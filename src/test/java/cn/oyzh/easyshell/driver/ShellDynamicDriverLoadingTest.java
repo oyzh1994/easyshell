@@ -1,12 +1,9 @@
 package cn.oyzh.easyshell.driver;
 
-import cn.oyzh.fx.db.driver.JdbcDriverClassLoader;
 import org.junit.Test;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.net.URL;
-import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
 
@@ -27,7 +24,9 @@ public class ShellDynamicDriverLoadingTest {
             "cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil",
             "cn.oyzh.easyshell.postgresql.ShellPostgresqlClient",
             "cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil",
-            "cn.oyzh.easyshell.sqlserver.ShellSqlServerClient"
+            "cn.oyzh.easyshell.sqlserver.ShellSqlServerClient",
+            "cn.oyzh.easyshell.h2.ShellH2Client",
+            "cn.oyzh.easyshell.sqlite.ShellSqliteClient"
     );
 
     private static final Set<String> DRIVER_PACKAGES = Set.of(
@@ -36,7 +35,9 @@ public class ShellDynamicDriverLoadingTest {
             "org.postgresql.",
             "org.mariadb.jdbc.",
             "com.mysql.",
-            "com.microsoft.sqlserver.jdbc."
+            "com.microsoft.sqlserver.jdbc.",
+            "org.h2.",
+            "org.sqlite.JDBC"
     );
 
     @Test
@@ -47,23 +48,6 @@ public class ShellDynamicDriverLoadingTest {
             Class<?> type = Class.forName(className, true, loader);
             assertSame(className + " should not resolve a non-bundled JDBC driver",
                     loader, type.getClassLoader());
-        }
-    }
-
-    @Test
-    public void driverBridgeLoadsWithItsJdbcDriverClassLoader() throws Exception {
-        URL driverJar = Path.of(Class.forName("com.mysql.cj.protocol.StandardSocketFactory")
-                .getProtectionDomain().getCodeSource().getLocation().toURI()).toUri().toURL();
-        URL applicationClasses = Path.of(Class.forName("cn.oyzh.easyshell.driver.ShellJdbcDriverContext")
-                .getProtectionDomain().getCodeSource().getLocation().toURI()).toUri().toURL();
-        String bridgeName = "cn.oyzh.easyshell.mysql.ShellMysqlProxySocketFactory";
-        JdbcDriverClassLoader loader = new JdbcDriverClassLoader(
-                new URL[]{driverJar, applicationClasses}, Set.of(bridgeName));
-        try {
-            Class<?> bridge = Class.forName(bridgeName, true, loader);
-            assertSame(loader, bridge.getClassLoader());
-        } finally {
-            loader.close();
         }
     }
 

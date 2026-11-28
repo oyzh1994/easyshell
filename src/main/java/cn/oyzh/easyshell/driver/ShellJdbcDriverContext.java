@@ -48,8 +48,6 @@ public final class ShellJdbcDriverContext {
 
     static {
         MANAGER.addClassPath(codeSource(ShellJdbcDriverContext.class));
-        MANAGER.addChildFirstClass("cn.oyzh.easyshell.mysql.ShellMysqlProxySocketFactory");
-        MANAGER.addChildFirstClass("cn.oyzh.easyshell.mariadb.ShellMariadbProxySocketFactory");
         DBConnManager.configureProvider(MANAGER, ShellJdbcDriverContext::onMissingDriver);
     }
 

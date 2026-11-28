@@ -66,6 +66,7 @@ import cn.oyzh.easyshell.query.mysql.ShellMysqlExecuteResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExplainResult;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlUtil;
+import cn.oyzh.easyshell.util.ShellDatabaseProxyTunnel;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBConnConfig;
 import cn.oyzh.fx.db.DBConnManager;
@@ -83,6 +84,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 
+import java.io.IOException;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
@@ -118,6 +120,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * ssh端口转发器
      */
     private SSHJumpForwarder jumpForwarder;
+
+    private ShellDatabaseProxyTunnel proxyTunnel;
 
     /**
      * db信息
@@ -279,14 +283,19 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         // 代理处理
         if (this.shellConnect.isEnableProxy()) {
             ShellProxyConfig proxyConfig = this.shellConnect.getProxyConfig();
-            connConfig.setProxyHost(proxyConfig.getHost());
-            connConfig.setProxyPort(proxyConfig.getPort());
-            connConfig.setProxyType(proxyConfig.getProtocol());
-            if (proxyConfig.isPasswordAuth()) {
-                connConfig.setProxyUser(proxyConfig.getUser());
-                connConfig.setProxyPassword(proxyConfig.getPassword());
+            this.closeProxyTunnel();
+            try {
+                this.proxyTunnel = new ShellDatabaseProxyTunnel(proxyConfig, ip, port,
+                        this.shellConnect.connectTimeOutMs());
+                int localPort = this.proxyTunnel.start();
+                connConfig.setHost("127.0.0.1");
+                connConfig.setPort(localPort);
+                if (this.jumpForwarder != null) {
+                    connConfig.setHost(ip);
+                }
+            } catch (IOException ex) {
+                throw new RuntimeException("Failed to start MySQL proxy tunnel", ex);
             }
-            connConfig.setSocketFactory("cn.oyzh.easyshell.mysql.ShellMysqlProxySocketFactory");
         }
         this.getConnManager().setConfig(connConfig);
     }
@@ -300,9 +309,17 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             this.removeStateListener(this.stateListener);
             this.connManager = null;
             this.jumpForwarder = null;
+            this.closeProxyTunnel();
         } catch (Exception ex) {
             ex.printStackTrace();
             JulLog.warn("Mysql client close error.", ex);
+        }
+    }
+
+    private void closeProxyTunnel() {
+        if (this.proxyTunnel != null) {
+            this.proxyTunnel.close();
+            this.proxyTunnel = null;
         }
     }
 
