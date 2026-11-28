@@ -38,9 +38,13 @@ public class OracleIndex extends DBObject implements DBName, DBIndex, ObjectCopi
     /**
      * 类型
      * 1. normal
-     * 2. unique
      */
     private String type;
+
+    /**
+     * 是否唯一索引
+     */
+    private boolean unique;
 
     /**
      * 方式
@@ -98,12 +102,17 @@ public class OracleIndex extends DBObject implements DBName, DBIndex, ObjectCopi
      */
     @Override
     public boolean isUnique() {
-        return StringUtil.equalsIgnoreCase(this.getType(), "UNIQUE");
+        return this.unique || StringUtil.equalsIgnoreCase(this.getType(), "UNIQUE");
     }
 
     @Override
     public void setUnique(boolean unique) {
-        this.setType(unique ? "UNIQUE" : "NORMAL");
+        this.unique = unique;
+        if (StringUtil.equalsIgnoreCase(this.type, "UNIQUE")) {
+            this.type = "NORMAL";
+        }
+        super.putOriginalData("unique", unique);
+        super.putOriginalData("type", this.type);
     }
 
     /**
@@ -122,8 +131,14 @@ public class OracleIndex extends DBObject implements DBName, DBIndex, ObjectCopi
      * @param type 类型
      */
     public void setType(String type) {
-        this.type = type;
-        super.putOriginalData("type", type);
+        if (StringUtil.equalsIgnoreCase(type, "UNIQUE")) {
+            this.unique = true;
+            this.type = "NORMAL";
+        } else {
+            this.type = type;
+        }
+        super.putOriginalData("type", this.type);
+        super.putOriginalData("unique", this.unique);
     }
 
     /**
@@ -143,20 +158,13 @@ public class OracleIndex extends DBObject implements DBName, DBIndex, ObjectCopi
      * @param noneUnique 非唯一标识
      */
     public void type(String type, int noneUnique) {
+        this.setUnique(noneUnique == 0);
+        this.setType("NORMAL");
         if (StringUtil.equalsIgnoreCase(type, "BITMAP")) {
-            this.setType(noneUnique == 0 ? "UNIQUE" : "NORMAL");
             this.setMethod("BITMAP");
         } else if (StringUtil.containsIgnoreCase(type, "FUNCTION")) {
-            this.setType(noneUnique == 0 ? "UNIQUE" : "NORMAL");
             this.setMethod("FUNCTION");
-        } else if (StringUtil.equalsIgnoreCase(type, "BTREE") && noneUnique == 0) {
-            this.setType("UNIQUE");
-            this.setMethod("BTREE");
-        } else if (StringUtil.equalsIgnoreCase(type, "BTREE") && noneUnique == 1) {
-            this.setType("NORMAL");
-            this.setMethod("BTREE");
         } else {
-            this.setType("NORMAL");
             this.setMethod("BTREE");
         }
     }
@@ -167,7 +175,8 @@ public class OracleIndex extends DBObject implements DBName, DBIndex, ObjectCopi
      * @return 类型名称
      */
     public String typeName() {
-        if (this.type == null || "NORMAL".equalsIgnoreCase(this.type)) {
+        if (this.type == null || "NORMAL".equalsIgnoreCase(this.type)
+                || "UNIQUE".equalsIgnoreCase(this.type)) {
             return null;
         }
         return this.type.toUpperCase();
@@ -186,7 +195,10 @@ public class OracleIndex extends DBObject implements DBName, DBIndex, ObjectCopi
     public void copy(OracleIndex t1) {
         if (t1 != null) {
             this.setName(t1.name);
-            this.setType(t1.type);
+            this.type = StringUtil.equalsIgnoreCase(t1.type, "UNIQUE") ? "NORMAL" : t1.type;
+            this.unique = t1.isUnique();
+            super.putOriginalData("type", this.type);
+            super.putOriginalData("unique", this.unique);
             this.setMethod(t1.method);
             this.setColumns(t1.columns);
             this.setSeqIndex(t1.seqIndex);

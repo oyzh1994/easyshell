@@ -13,7 +13,6 @@ public class ShellMariadbIndexTypeComboBox extends FXComboBox<String> {
     @Override
     public void initNode() {
         this.addItem("NORMAL");
-        this.addItem("UNIQUE");
         this.addItem("FULLTEXT");
         this.addItem("SPATIAL");
         super.initNode();

@@ -2468,17 +2468,20 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             }
             StringBuilder builder = new StringBuilder("CREATE ");
             // 类型前缀
+            if (index.isUnique()) {
+                builder.append("UNIQUE ");
+            }
             String typeName = index.typeName();
             if (typeName != null) {
                 builder.append(typeName).append(" ");
             }
             builder.append("INDEX ")
-                    .append(DBUtil.wrap(index.getName(), DBDialect.MYSQL))
+                    .append(DBUtil.wrap(index.getName(), DBDialect.MARIADB))
                     .append(" ON ")
-                    .append(DBUtil.wrap(dbName, index.getTableName(), DBDialect.MYSQL))
+                    .append(DBUtil.wrap(dbName, index.getTableName(), DBDialect.MARIADB))
                     .append(" (");
             for (MariadbIndex.IndexColumn column : index.getColumns()) {
-                builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.MYSQL));
+                builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.MARIADB));
                 if (column.getSubPart() != null && column.getSubPart() > 0) {
                     builder.append("(").append(column.getSubPart()).append(")");
                 }
@@ -2492,7 +2495,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             }
             // 索引注释
             if (StringUtil.isNotBlank(index.getComment())) {
-                builder.append(" COMMENT ").append(DBUtil.wrapData(index.getComment(), DBDialect.MYSQL));
+                builder.append(" COMMENT ").append(DBUtil.wrapData(index.getComment(), DBDialect.MARIADB));
             }
             return builder.toString();
         } catch (Exception ex) {
@@ -2536,8 +2539,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      */
     public void dropIndex(String dbName, String indexName, String tableName) {
-        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.MYSQL)
-                + " ON " + DBUtil.wrap(dbName, tableName, DBDialect.MYSQL);
+        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.MARIADB)
+                + " ON " + DBUtil.wrap(dbName, tableName, DBDialect.MARIADB);
         this.executeIndexSql(dbName, List.of(sql));
     }
 

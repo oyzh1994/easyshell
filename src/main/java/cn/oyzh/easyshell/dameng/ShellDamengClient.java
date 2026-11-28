@@ -2667,10 +2667,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             return null;
         }
         StringBuilder builder = new StringBuilder("CREATE ");
-        String typeName = index.typeName();
-        // 达梦不支持 FULLTEXT/SPATIAL
-        if (typeName != null && !"FULLTEXT".equalsIgnoreCase(typeName) && !"SPATIAL".equalsIgnoreCase(typeName)) {
-            builder.append(typeName).append(" ");
+        if (index.isUnique()) {
+            builder.append("UNIQUE ");
+        }
+        if (StringUtil.isNotBlank(index.methodPrefix())) {
+            builder.append(index.methodPrefix()).append(" ");
         }
         builder.append("INDEX ")
                 .append(DBUtil.wrap(index.getName(), DBDialect.DAMENG))

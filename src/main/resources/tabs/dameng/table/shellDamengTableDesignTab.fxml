@@ -80,9 +80,9 @@
             <DBStatusTableView fixedCellSize="30" fx:id="indexTable" flexHeight="100%" flexWidth="100%">
                 <columns>
                     <DBStatusColumn/>
-                    <FXTableColumn flexWidth="60% - 290" valueName="nameControl" text="%base.name"/>
+                    <FXTableColumn flexWidth="60% - 240" valueName="nameControl" text="%base.name"/>
                     <FXTableColumn flexWidth="40%" valueName="columnControl" text="%base.column"/>
-                    <FXTableColumn realWidth="125" valueName="typeControl" text="%base.indexType"/>
+                    <FXTableColumn realWidth="75" valueName="uniqueControl" text="%shell.index.unique"/>
                     <FXTableColumn realWidth="125" valueName="methodControl" text="%base.indexMethod"/>
                 </columns>
             </DBStatusTableView>

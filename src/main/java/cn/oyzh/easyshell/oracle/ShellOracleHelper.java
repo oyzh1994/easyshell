@@ -792,7 +792,8 @@ public class ShellOracleHelper {
         StringBuilder definition = new StringBuilder("CREATE ");
         if (index.isUnique()) {
             definition.append("UNIQUE ");
-        } else if (StringUtil.equalsIgnoreCase(index.methodName(), "BITMAP")) {
+        }
+        if (StringUtil.equalsIgnoreCase(index.methodName(), "BITMAP")) {
             definition.append("BITMAP ");
         }
         definition.append("INDEX ");

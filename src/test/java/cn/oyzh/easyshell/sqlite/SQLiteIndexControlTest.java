@@ -23,7 +23,8 @@ public class SQLiteIndexControlTest {
 
         assertEquals("lower(name), status COLLATE NOCASE DESC", control.getColumnDefinition());
         assertEquals("status = 1 AND name <> '('", control.getWhere());
-        assertEquals("UNIQUE", control.getIndexType());
+        assertEquals("NORMAL", control.getIndexType());
+        assertTrue(control.isUnique());
         assertEquals(java.util.List.of("lower(name)", "status"), control.getColumns());
     }
 

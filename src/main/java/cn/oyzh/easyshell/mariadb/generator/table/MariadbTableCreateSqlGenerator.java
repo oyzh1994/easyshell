@@ -271,6 +271,9 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
             if (index.isUnique()) {
                 builder.append(" UNIQUE");
             }
+            if (index.typeName() != null) {
+                builder.append(" ").append(index.typeName());
+            }
             builder.append(" INDEX ")
                     .append(DBUtil.wrap(index.getName(), DBDialect.MARIADB))
                     .append(" (");

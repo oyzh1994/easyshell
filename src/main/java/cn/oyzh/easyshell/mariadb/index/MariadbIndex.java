@@ -26,11 +26,15 @@ public class MariadbIndex extends DBObject implements DBIndex, ObjectCopier<Mari
     /**
      * 类型
      * 1. normal
-     * 2. unique
-     * 3. fulltext
-     * 4. spatial
+     * 2. fulltext
+     * 3. spatial
      */
     private String type;
+
+    /**
+     * 是否唯一索引
+     */
+    private boolean unique;
 
     /**
      * 方式
@@ -99,12 +103,17 @@ public class MariadbIndex extends DBObject implements DBIndex, ObjectCopier<Mari
      */
     @Override
     public boolean isUnique() {
-        return StringUtil.equalsIgnoreCase(this.getType(), "UNIQUE");
+        return this.unique || StringUtil.equalsIgnoreCase(this.getType(), "UNIQUE");
     }
 
     @Override
     public void setUnique(boolean unique) {
-        this.setType(unique ? "UNIQUE" : "NORMAL");
+        this.unique = unique;
+        if (StringUtil.equalsIgnoreCase(this.type, "UNIQUE")) {
+            this.type = "NORMAL";
+        }
+        super.putOriginalData("unique", unique);
+        super.putOriginalData("type", this.type);
     }
 
     /**
@@ -123,8 +132,14 @@ public class MariadbIndex extends DBObject implements DBIndex, ObjectCopier<Mari
      * @param type 类型
      */
     public void setType(String type) {
-        this.type = type;
-        super.putOriginalData("type", type);
+        if (StringUtil.equalsIgnoreCase(type, "UNIQUE")) {
+            this.unique = true;
+            this.type = "NORMAL";
+        } else {
+            this.type = type;
+        }
+        super.putOriginalData("type", this.type);
+        super.putOriginalData("unique", this.unique);
     }
 
     /**
@@ -154,28 +169,19 @@ public class MariadbIndex extends DBObject implements DBIndex, ObjectCopier<Mari
      * @param noneUnique 非唯一标识
      */
     public void type(String type, int noneUnique) {
-        if (StringUtil.equalsIgnoreCase(type, "HASH") && noneUnique == 0) {
-            this.setType("UNIQUE");
-            this.setMethod("HASH");
-        } else if (StringUtil.equalsIgnoreCase(type, "HASH") && noneUnique == 1) {
-            this.setType("NORMAL");
-            this.setMethod("HASH");
-        } else if (StringUtil.equalsIgnoreCase(type, "BTREE") && noneUnique == 0) {
-            this.setType("UNIQUE");
-            this.setMethod("BTREE");
-        } else if (StringUtil.equalsIgnoreCase(type, "BTREE") && noneUnique == 1) {
-            this.setType("NORMAL");
-            this.setMethod("BTREE");
-        } else if (StringUtil.equalsIgnoreCase(type, "fulltext")) {
-            this.setType("FULLTEXT");
-            this.setMethod("");
-        } else if (StringUtil.equalsIgnoreCase(type, "spatial")) {
-            this.setType("SPATIAL");
-            this.setMethod("");
+        String resolvedType = StringUtil.equalsAnyIgnoreCase(type, "FULLTEXT", "SPATIAL")
+                ? type.toUpperCase() : "NORMAL";
+        String resolvedMethod;
+        if (StringUtil.equalsAnyIgnoreCase(type, "HASH", "BTREE")) {
+            resolvedMethod = type.toUpperCase();
+        } else if (StringUtil.equalsAnyIgnoreCase(type, "FULLTEXT", "SPATIAL")) {
+            resolvedMethod = "";
         } else {
-            this.setType("NORMAL");
-            this.setMethod("BTREE");
+            resolvedMethod = "BTREE";
         }
+        this.setUnique(noneUnique == 0);
+        this.setType(resolvedType);
+        this.setMethod(resolvedMethod);
     }
 
     /**
@@ -184,7 +190,8 @@ public class MariadbIndex extends DBObject implements DBIndex, ObjectCopier<Mari
      * @return 类型名称
      */
     public String typeName() {
-        if (this.type == null || "NORMAL".equalsIgnoreCase(this.type)) {
+        if (this.type == null || "NORMAL".equalsIgnoreCase(this.type)
+                || "UNIQUE".equalsIgnoreCase(this.type)) {
             return null;
         }
         return this.type.toUpperCase();
@@ -214,7 +221,10 @@ public class MariadbIndex extends DBObject implements DBIndex, ObjectCopier<Mari
     public void copy(MariadbIndex t1) {
         if (t1 != null) {
             this.setName(t1.name);
-            this.setType(t1.type);
+            this.type = StringUtil.equalsIgnoreCase(t1.type, "UNIQUE") ? "NORMAL" : t1.type;
+            this.unique = t1.isUnique();
+            super.putOriginalData("type", this.type);
+            super.putOriginalData("unique", this.unique);
             this.setMethod(t1.method);
             this.setComment(t1.comment);
             this.setColumns(t1.columns);

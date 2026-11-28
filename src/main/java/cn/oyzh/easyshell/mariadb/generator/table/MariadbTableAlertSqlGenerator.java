@@ -388,6 +388,9 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
                 // 新增索引
                 builder.append(" ADD");
                 // 类型名称
+                if (index.isUnique()) {
+                    builder.append(" UNIQUE");
+                }
                 if (index.typeName() != null) {
                     builder.append(" ").append(index.typeName());
                 }

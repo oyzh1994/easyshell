@@ -376,7 +376,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
             if (DBObjectList.isCreated(index) || DBObjectList.isChanged(index)) {
                 StringBuilder builder = new StringBuilder("CREATE ");
                 // PostgreSQL仅支持 UNIQUE 前缀，FULLTEXT/SPATIAL 等类型忽略
-                if (StringUtil.equalsIgnoreCase(index.typeName(), "UNIQUE")) {
+                if (index.isUnique()) {
                     builder.append("UNIQUE ");
                 }
                 builder.append("INDEX ")

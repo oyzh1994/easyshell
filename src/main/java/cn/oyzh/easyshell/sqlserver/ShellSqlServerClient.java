@@ -2510,7 +2510,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     continue;
                 }
                 result.append("\nCREATE ");
-                if (StringUtil.equalsIgnoreCase(index.getType(), "UNIQUE")) {
+                if (index.isUnique()) {
                     result.append("UNIQUE ");
                 }
                 if (StringUtil.isNotBlank(index.getMethod())) {
@@ -2770,7 +2770,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                         continue;
                     }
                     builder.append("\n\nCREATE ");
-                    if ("UNIQUE".equalsIgnoreCase(index.getType())) {
+                    if (index.isUnique()) {
                         builder.append("UNIQUE ");
                     }
                     builder.append("INDEX ").append(DBUtil.wrap(index.getName(), DBDialect.SQLSERVER))

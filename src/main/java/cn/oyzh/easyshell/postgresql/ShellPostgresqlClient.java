@@ -2747,7 +2747,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         continue;
                     }
                     builder.append("\n\nCREATE ");
-                    if ("UNIQUE".equalsIgnoreCase(index.getType())) {
+                    if (index.isUnique()) {
                         builder.append("UNIQUE ");
                     }
                     builder.append("INDEX ").append(DBUtil.wrap(index.getName(), DBDialect.POSTGRESQL))

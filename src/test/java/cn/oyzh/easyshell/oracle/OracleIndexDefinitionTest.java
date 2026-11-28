@@ -59,6 +59,10 @@ public class OracleIndexDefinitionTest {
         OracleIndex bitmap = this.index("IDX_C", "T_C", "NORMAL", "BITMAP", "C1");
         assertEquals("CREATE BITMAP INDEX \"DEMO\".\"IDX_C\" ON \"DEMO\".\"T_C\" (\"C1\")",
                 ShellOracleHelper.buildCreateIndexSql("DEMO", bitmap));
+        // 唯一性与索引方式相互独立
+        OracleIndex uniqueBitmap = this.index("IDX_D", "T_D", "UNIQUE", "BITMAP", "C1");
+        assertEquals("CREATE UNIQUE BITMAP INDEX \"DEMO\".\"IDX_D\" ON \"DEMO\".\"T_D\" (\"C1\")",
+                ShellOracleHelper.buildCreateIndexSql("DEMO", uniqueBitmap));
     }
 
     @Test

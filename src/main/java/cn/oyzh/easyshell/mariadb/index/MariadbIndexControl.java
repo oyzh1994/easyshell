@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbIndexTypeComboBox;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.i18n.I18nHelper;
 
@@ -72,13 +73,27 @@ public class MariadbIndexControl extends MariadbIndex {
     }
 
     /**
+     * 获取唯一组件
+     *
+     * @return 唯一组件
+     */
+    public FXCheckBox getUniqueControl() {
+        FXCheckBox checkBox = new FXCheckBox();
+        checkBox.setSelected(this.isUnique());
+        checkBox.selectedChanged((observable, oldValue, newValue) -> this.setUnique(newValue));
+        TableViewUtil.rowOnCtrlS(checkBox);
+        TableViewUtil.selectRowOnMouseClicked(checkBox);
+        return checkBox;
+    }
+
+    /**
      * 获取类型组件
      *
      * @return 类型组件
      */
     public ShellMariadbIndexTypeComboBox getTypeControl() {
         ShellMariadbIndexTypeComboBox comboBox = new ShellMariadbIndexTypeComboBox();
-        comboBox.selectFirstIfNull(this.getType());
+        comboBox.selectFirstIfNull(this.typeName());
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setType(newValue));
         TableViewUtil.rowOnCtrlS(comboBox);
         TableViewUtil.selectRowOnMouseClicked(comboBox);

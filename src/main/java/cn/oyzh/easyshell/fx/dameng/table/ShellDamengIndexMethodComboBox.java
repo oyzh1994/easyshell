@@ -14,5 +14,10 @@ public class ShellDamengIndexMethodComboBox extends FXComboBox<String> {
         this.addItem("");
         this.addItem("BTREE");
         this.addItem("HASH");
+        this.addItem("BITMAP");
+        this.addItem("CLUSTER");
+        this.addItem("FULLTEXT");
+        this.addItem("SPATIAL");
+        this.addItem("FUNCTION");
     }
 }

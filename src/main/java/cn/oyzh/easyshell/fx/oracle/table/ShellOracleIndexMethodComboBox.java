@@ -14,5 +14,6 @@ public class ShellOracleIndexMethodComboBox extends FXComboBox<String> {
         this.addItem("");
         this.addItem("BTREE");
         this.addItem("BITMAP");
+        this.addItem("FUNCTION");
     }
 }

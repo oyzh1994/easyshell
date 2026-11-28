@@ -219,7 +219,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
             // 索引新增用独立CREATE INDEX语句
             if (DBObjectList.isCreated(index) || DBObjectList.isChanged(index)) {
                 StringBuilder builder = new StringBuilder("CREATE ");
-                if (StringUtil.equalsIgnoreCase(index.typeName(), "UNIQUE")) {
+                if (index.isUnique()) {
                     builder.append("UNIQUE ");
                 }
                 if (StringUtil.isNotBlank(index.getMethod())) {

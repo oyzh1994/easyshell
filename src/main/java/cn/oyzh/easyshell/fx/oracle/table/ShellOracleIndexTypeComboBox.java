@@ -13,6 +13,5 @@ public class ShellOracleIndexTypeComboBox extends FXComboBox<String> {
     @Override
     public void initNode() {
         this.addItem("NORMAL");
-        this.addItem("UNIQUE");
     }
 }

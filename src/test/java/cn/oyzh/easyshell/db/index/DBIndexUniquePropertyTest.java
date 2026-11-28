@@ -1,0 +1,245 @@
+package cn.oyzh.easyshell.db.index;
+
+import cn.oyzh.easyshell.dameng.column.DamengColumn;
+import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.easyshell.dameng.generator.table.DamengTableCreateSqlGenerator;
+import cn.oyzh.easyshell.dameng.index.DamengIndex;
+import cn.oyzh.easyshell.dameng.table.DamengCreateTableParam;
+import cn.oyzh.easyshell.dameng.table.DamengTable;
+import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
+import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
+import cn.oyzh.easyshell.mysql.index.MysqlIndex;
+import cn.oyzh.easyshell.mysql.index.MysqlIndexControl;
+import cn.oyzh.easyshell.mysql.table.MysqlCreateTableParam;
+import cn.oyzh.easyshell.mysql.table.MysqlTable;
+import cn.oyzh.easyshell.oracle.index.OracleIndex;
+import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
+import cn.oyzh.easyshell.sqlite.index.SQLiteIndexControl;
+import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
+import cn.oyzh.fx.db.DBObjects;
+import org.junit.Test;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * 各数据库索引唯一属性测试。
+ */
+public class DBIndexUniquePropertyTest {
+
+    @Test
+    public void testMysqlUniqueIsIndependentFromIndexType() {
+        MysqlIndex index = new MysqlIndex();
+        index.setType("FULLTEXT");
+        index.setMethod("HASH");
+        index.setUnique(true);
+
+        assertTrue(index.isUnique());
+        assertEquals("FULLTEXT", index.typeName());
+        assertEquals("HASH", index.getMethod());
+
+        index.setUnique(false);
+        assertFalse(index.isUnique());
+        assertEquals("FULLTEXT", index.typeName());
+        assertEquals("HASH", index.getMethod());
+
+        MysqlIndex legacy = new MysqlIndex();
+        legacy.setType("UNIQUE");
+        legacy.setMethod("BTREE");
+        assertTrue(legacy.isUnique());
+        assertEquals("NORMAL", legacy.getType());
+        assertEquals("BTREE", legacy.getMethod());
+    }
+
+    @Test
+    public void testMysqlDefinitionKeepsUniqueAndStrongType() {
+        MysqlTable table = new MysqlTable();
+        table.setDbName("demo");
+        table.setName("item");
+
+        MysqlColumn column = new MysqlColumn("name");
+        column.setType("VARCHAR");
+        column.setSize(100);
+
+        MysqlIndex index = new MysqlIndex();
+        index.setName("idx_item_name");
+        index.setCreated(true);
+        index.type("FULLTEXT", 0);
+        index.addColumn("name", 0);
+
+        MysqlCreateTableParam param = new MysqlCreateTableParam();
+        param.setTable(table);
+        param.setColumns(new MysqlColumns(List.of(column)));
+        param.setIndexes(new DBObjects<>(List.of(index)));
+        param.setForeignKeys(new DBObjects<>());
+        param.setChecks(new DBObjects<>());
+        param.setTriggers(new DBObjects<>());
+
+        String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
+        assertTrue(sql, sql.contains("UNIQUE FULLTEXT INDEX"));
+    }
+
+    @Test
+    public void testOtherDatabasesKeepUniqueAndMethodIndependent() {
+        MariadbIndex mariadb = new MariadbIndex();
+        mariadb.type("HASH", 0);
+        assertTrue(mariadb.isUnique());
+        assertEquals("HASH", mariadb.methodName());
+
+        OracleIndex oracle = new OracleIndex();
+        oracle.type("BITMAP", 0);
+        assertTrue(oracle.isUnique());
+        assertEquals("BITMAP", oracle.methodName());
+
+        PostgresqlIndex postgresql = new PostgresqlIndex();
+        postgresql.type("HASH", 0);
+        assertTrue(postgresql.isUnique());
+        assertEquals("HASH", postgresql.methodName());
+
+        SqlServerIndex sqlServer = new SqlServerIndex();
+        sqlServer.type("BTREE", 0);
+        sqlServer.setMethod("CLUSTERED");
+        assertTrue(sqlServer.isUnique());
+        assertEquals("CLUSTERED", sqlServer.methodName());
+
+        DamengIndex dameng = new DamengIndex();
+        dameng.type("HASH", 0);
+        assertTrue(dameng.isUnique());
+        assertEquals("HASH", dameng.methodName());
+    }
+
+    @Test
+    public void testDamengSpecialIndexMethodsArePreserved() {
+        DamengIndex bitmap = new DamengIndex();
+        bitmap.type("BITMAP", 1);
+        assertFalse(bitmap.isUnique());
+        assertEquals("BITMAP", bitmap.methodName());
+        assertEquals("BITMAP", bitmap.methodPrefix());
+
+        DamengIndex function = new DamengIndex();
+        function.type("FUNCTION-BASED NORMAL", 1);
+        assertEquals("FUNCTION", function.methodName());
+        assertEquals("", function.methodPrefix());
+
+        DamengTable table = new DamengTable();
+        table.setSchema("DEMO");
+        table.setName("ITEM");
+
+        DamengColumn column = new DamengColumn("STATUS");
+        column.setType("INT");
+
+        bitmap.setName("IDX_ITEM_STATUS");
+        bitmap.setCreated(true);
+        bitmap.addColumn("STATUS");
+
+        DamengCreateTableParam param = new DamengCreateTableParam();
+        param.setTable(table);
+        param.setColumns(new DamengColumns(List.of(column)));
+        param.setIndexes(new DBObjects<>(List.of(bitmap)));
+        param.setForeignKeys(new DBObjects<>());
+        param.setChecks(new DBObjects<>());
+        param.setTriggers(new DBObjects<>());
+
+        String sql = DamengTableCreateSqlGenerator.generateSqlSingle(param);
+        assertTrue(sql, sql.contains("CREATE BITMAP INDEX"));
+    }
+
+    @Test
+    public void testCopyDoesNotMarkUniqueIndexAsChanged() {
+        MysqlIndex source = new MysqlIndex();
+        source.setName("idx_item");
+        source.setType("UNIQUE");
+        source.setMethod("BTREE");
+        source.addColumn("id", 0);
+
+        MysqlIndexControl control = MysqlIndexControl.of(source);
+        assertTrue(control.isUnique());
+        assertEquals("NORMAL", control.getType());
+        assertEquals("BTREE", control.getMethod());
+        assertFalse(control.isChanged());
+    }
+
+    @Test
+    public void testSqliteUniqueToggleRebuildsDefinition() {
+        SQLiteIndexControl index = new SQLiteIndexControl();
+        index.setName("idx_item");
+        index.setTableName("item");
+        index.setDefinition("CREATE UNIQUE INDEX idx_item ON item (id);");
+
+        assertTrue(index.isUnique());
+        assertEquals("NORMAL", index.getIndexType());
+        index.setUnique(false);
+        assertFalse(index.isUnique());
+        assertTrue(index.getDefinition().startsWith("CREATE INDEX"));
+        index.setUnique(true);
+        assertTrue(index.isUnique());
+        assertTrue(index.getDefinition().startsWith("CREATE UNIQUE INDEX"));
+    }
+
+    @Test
+    public void testIndexDesignExposesUniqueAsCheckboxColumn() throws Exception {
+        String[] dialects = {"mysql", "mariadb", "oracle", "postgresql", "sqlserver", "dameng", "sqlite"};
+        for (String dialect : dialects) {
+            String design = switch (dialect) {
+                case "sqlserver" -> "shellSqlServerTableDesignTab.fxml";
+                case "sqlite" -> "shellSqliteTableDesignTab.fxml";
+                default -> "shell" + Character.toUpperCase(dialect.charAt(0)) + dialect.substring(1)
+                        + "TableDesignTab.fxml";
+            };
+            String fxml = Files.readString(Path.of("src/main/resources/tabs", dialect, "table", design));
+            String indexFxml = fxml.substring(fxml.indexOf("fx:id=\"indexTable\""));
+            assertTrue(dialect, indexFxml.contains("valueName=\"uniqueControl\""));
+            assertTrue(dialect, indexFxml.contains("%shell.index.unique"));
+            boolean hasIndexType = "mysql".equals(dialect) || "mariadb".equals(dialect);
+            assertEquals(dialect, hasIndexType, indexFxml.contains("valueName=\"typeControl\""));
+            assertEquals(dialect, !"sqlite".equals(dialect), indexFxml.contains("valueName=\"methodControl\""));
+        }
+    }
+
+    @Test
+    public void testOnlyMysqlDialectsKeepIndependentIndexType() throws Exception {
+        for (String dialect : List.of("mysql", "mariadb")) {
+            String combo = Files.readString(Path.of(
+                    "src/main/java/cn/oyzh/easyshell/fx", dialect, "table",
+                    this.indexTypeComboBox(dialect)));
+            assertTrue(dialect, combo.contains("FULLTEXT"));
+            assertTrue(dialect, combo.contains("SPATIAL"));
+        }
+        for (String dialect : List.of("oracle", "postgresql", "sqlserver", "dameng", "sqlite")) {
+            String combo = Files.readString(Path.of(
+                    "src/main/java/cn/oyzh/easyshell/fx", dialect, "table",
+                    this.indexTypeComboBox(dialect)));
+            assertFalse(dialect, combo.contains("FULLTEXT"));
+            assertFalse(dialect, combo.contains("SPATIAL"));
+            assertTrue(dialect, combo.contains("\"NORMAL\""));
+        }
+    }
+
+    @Test
+    public void testMethodOptionsCoverSupportedSpecialIndexes() throws Exception {
+        String oracle = Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/fx/oracle/table/ShellOracleIndexMethodComboBox.java"));
+        assertTrue(oracle.contains("\"FUNCTION\""));
+
+        String dameng = Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/fx/dameng/table/ShellDamengIndexMethodComboBox.java"));
+        for (String method : List.of("HASH", "BITMAP", "CLUSTER", "FULLTEXT", "SPATIAL", "FUNCTION")) {
+            assertTrue(method, dameng.contains("\"" + method + "\""));
+        }
+    }
+
+    private String indexTypeComboBox(String dialect) {
+        if ("sqlserver".equals(dialect)) {
+            return "ShellSqlServerIndexTypeComboBox.java";
+        }
+        return "Shell" + Character.toUpperCase(dialect.charAt(0)) + dialect.substring(1)
+                + "IndexTypeComboBox.java";
+    }
+}

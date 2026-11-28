@@ -13,6 +13,5 @@ public class ShellPostgresqlIndexTypeComboBox extends FXComboBox<String> {
     @Override
     public void initNode() {
         this.addItem("NORMAL");
-        this.addItem("UNIQUE");
     }
 }

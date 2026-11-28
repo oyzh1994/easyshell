@@ -4,9 +4,10 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.fx.oracle.table.ShellOracleIndexFieldTextFiled;
 import cn.oyzh.easyshell.fx.oracle.table.ShellOracleIndexMethodComboBox;
-import cn.oyzh.easyshell.fx.oracle.table.ShellOracleIndexTypeComboBox;
+//import cn.oyzh.easyshell.fx.oracle.table.ShellOracleIndexTypeComboBox;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.i18n.I18nHelper;
 
@@ -72,20 +73,35 @@ public class OracleIndexControl extends OracleIndex {
     }
 
     /**
-     * 获取类型组件
+     * 获取唯一组件
      *
-     * @return 类型组件
+     * @return 唯一组件
      */
-    public ShellOracleIndexTypeComboBox getTypeControl() {
-        ShellOracleIndexTypeComboBox comboBox = new ShellOracleIndexTypeComboBox();
-        comboBox.selectFirstIfNull(this.getType());
-        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setType(newValue));
-        TableViewUtil.rowOnCtrlS(comboBox);
-        TableViewUtil.selectRowOnMouseClicked(comboBox);
-        // 初始化数据
-        this.setType(comboBox.getValue());
-        return comboBox;
+    public FXCheckBox getUniqueControl() {
+        FXCheckBox checkBox = new FXCheckBox();
+        checkBox.setSelected(this.isUnique());
+        checkBox.selectedChanged((observable, oldValue, newValue) -> this.setUnique(newValue));
+        TableViewUtil.rowOnCtrlS(checkBox);
+        TableViewUtil.selectRowOnMouseClicked(checkBox);
+        return checkBox;
     }
+
+    // 索引类型仅剩 NORMAL，索引方式由 methodControl 提供。
+    // /**
+    //  * 获取类型组件
+    //  *
+    //  * @return 类型组件
+    //  */
+    // public ShellOracleIndexTypeComboBox getTypeControl() {
+    //     ShellOracleIndexTypeComboBox comboBox = new ShellOracleIndexTypeComboBox();
+    //     comboBox.selectFirstIfNull(this.typeName());
+    //     comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setType(newValue));
+    //     TableViewUtil.rowOnCtrlS(comboBox);
+    //     TableViewUtil.selectRowOnMouseClicked(comboBox);
+    //     // 初始化数据
+    //     this.setType(comboBox.getValue());
+    //     return comboBox;
+    // }
 
     /**
      * 获取方式组件

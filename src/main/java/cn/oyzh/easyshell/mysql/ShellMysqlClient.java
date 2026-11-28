@@ -2469,6 +2469,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             }
             StringBuilder builder = new StringBuilder("CREATE ");
             // 类型前缀
+            if (index.isUnique()) {
+                builder.append("UNIQUE ");
+            }
             String typeName = index.typeName();
             if (typeName != null) {
                 builder.append(typeName).append(" ");

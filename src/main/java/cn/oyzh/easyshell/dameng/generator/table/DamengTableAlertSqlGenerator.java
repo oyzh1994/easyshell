@@ -340,9 +340,11 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
             // 索引新增用独立CREATE INDEX语句
             if (DBObjectList.isCreated(index) || DBObjectList.isChanged(index)) {
                 StringBuilder builder = new StringBuilder("CREATE ");
-                // 达梦不支持 FULLTEXT/SPATIAL，仅保留 UNIQUE
-                if (index.typeName() != null && !"FULLTEXT".equalsIgnoreCase(index.typeName()) && !"SPATIAL".equalsIgnoreCase(index.typeName())) {
-                    builder.append(index.typeName()).append(" ");
+                if (index.isUnique()) {
+                    builder.append("UNIQUE ");
+                }
+                if (StringUtil.isNotBlank(index.methodPrefix())) {
+                    builder.append(index.methodPrefix()).append(" ");
                 }
                 builder.append("INDEX ")
                         .append(DBUtil.wrap(index.getName(), DBDialect.DAMENG))

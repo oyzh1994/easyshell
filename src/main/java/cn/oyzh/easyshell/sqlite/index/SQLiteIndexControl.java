@@ -2,20 +2,20 @@ package cn.oyzh.easyshell.sqlite.index;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexFieldTextFiled;
-import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexMethodComboBox;
-import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexTypeComboBox;
+//import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexMethodComboBox;
+//import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexTypeComboBox;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.i18n.I18nHelper;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Pattern;
 
 /**
  * SQLite 索引设计组件。
@@ -24,9 +24,6 @@ import java.util.regex.Pattern;
  * @since 2026-11-02
  */
 public class SQLiteIndexControl extends SQLiteIndex {
-
-    private static final Pattern UNIQUE_INDEX = Pattern.compile(
-            "(?is)^\\s*CREATE\\s+UNIQUE\\s+INDEX\\b");
 
     private List<? extends SQLiteColumn> columnList;
 
@@ -66,6 +63,20 @@ public class SQLiteIndexControl extends SQLiteIndex {
         TableViewUtil.rowOnCtrlS(field);
         TableViewUtil.selectRowOnMouseClicked(field);
         return field;
+    }
+
+    /**
+     * 获取唯一组件
+     *
+     * @return 唯一组件
+     */
+    public FXCheckBox getUniqueControl() {
+        FXCheckBox checkBox = new FXCheckBox();
+        checkBox.setSelected(this.isUnique());
+        checkBox.selectedChanged((observable, oldValue, newValue) -> this.setUnique(newValue));
+        TableViewUtil.rowOnCtrlS(checkBox);
+        TableViewUtil.selectRowOnMouseClicked(checkBox);
+        return checkBox;
     }
 
     public List<String> getColumns() {
@@ -169,25 +180,26 @@ public class SQLiteIndexControl extends SQLiteIndex {
                 ? value : value.substring(0, end);
     }
 
-    public ShellSqliteIndexTypeComboBox getTypeControl() {
-        ShellSqliteIndexTypeComboBox comboBox = new ShellSqliteIndexTypeComboBox();
-        comboBox.selectFirstIfNull(this.getIndexType());
-        comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.setDefinition(this.buildDefinition(this.getName(), this.getColumnDefinition(), this.getWhere(), newValue));
-            this.setChanged(true);
-        });
-        TableViewUtil.rowOnCtrlS(comboBox);
-        TableViewUtil.selectRowOnMouseClicked(comboBox);
-        return comboBox;
-    }
-
-    public ShellSqliteIndexMethodComboBox getMethodControl() {
-        ShellSqliteIndexMethodComboBox comboBox = new ShellSqliteIndexMethodComboBox();
-        comboBox.selectFirstIfNull("BTREE");
-        TableViewUtil.rowOnCtrlS(comboBox);
-        TableViewUtil.selectRowOnMouseClicked(comboBox);
-        return comboBox;
-    }
+    // SQLite 索引类型固定为 NORMAL，方法固定为 BTREE，均无需展示配置列。
+    // public ShellSqliteIndexTypeComboBox getTypeControl() {
+    //     ShellSqliteIndexTypeComboBox comboBox = new ShellSqliteIndexTypeComboBox();
+    //     comboBox.selectFirstIfNull(this.getIndexType());
+    //     comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
+    //         this.setDefinition(this.buildDefinition(this.getName(), this.getColumnDefinition(), this.getWhere()));
+    //         this.setChanged(true);
+    //     });
+    //     TableViewUtil.rowOnCtrlS(comboBox);
+    //     TableViewUtil.selectRowOnMouseClicked(comboBox);
+    //     return comboBox;
+    // }
+    //
+    // public ShellSqliteIndexMethodComboBox getMethodControl() {
+    //     ShellSqliteIndexMethodComboBox comboBox = new ShellSqliteIndexMethodComboBox();
+    //     comboBox.selectFirstIfNull("BTREE");
+    //     TableViewUtil.rowOnCtrlS(comboBox);
+    //     TableViewUtil.selectRowOnMouseClicked(comboBox);
+    //     return comboBox;
+    // }
 
     public ClearableTextField getWhereControl() {
         ClearableTextField field = new ClearableTextField();
@@ -244,17 +256,12 @@ public class SQLiteIndexControl extends SQLiteIndex {
     }
 
     public String getIndexType() {
-        return UNIQUE_INDEX.matcher(StringUtil.blankToDefault(this.getDefinition(), "")).find()
-                ? "UNIQUE" : "NORMAL";
+        return "NORMAL";
     }
 
     private String buildDefinition(String name, String columns, String where) {
-        return this.buildDefinition(name, columns, where, this.getIndexType());
-    }
-
-    private String buildDefinition(String name, String columns, String where, String type) {
         StringBuilder builder = new StringBuilder("CREATE ");
-        if ("UNIQUE".equalsIgnoreCase(type)) {
+        if (this.isUnique()) {
             builder.append("UNIQUE ");
         }
         builder.append("INDEX ")

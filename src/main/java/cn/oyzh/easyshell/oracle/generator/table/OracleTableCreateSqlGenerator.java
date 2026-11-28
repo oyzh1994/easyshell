@@ -342,7 +342,8 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
         StringBuilder prefix = new StringBuilder();
         if (index.isUnique()) {
             prefix.append("UNIQUE ");
-        } else if ("BITMAP".equalsIgnoreCase(index.methodName())) {
+        }
+        if ("BITMAP".equalsIgnoreCase(index.methodName())) {
             prefix.append("BITMAP ");
         }
         return prefix.toString();

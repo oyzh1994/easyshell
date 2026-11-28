@@ -81,9 +81,8 @@
                     <DBStatusColumn/>
                     <FXTableColumn flexWidth="20%" valueName="nameControl" text="%base.name"/>
                     <FXTableColumn flexWidth="30%" valueName="columnControl" text="%base.column"/>
-                    <FXTableColumn realWidth="125" valueName="typeControl" text="%base.indexType"/>
-                    <FXTableColumn realWidth="125" valueName="methodControl" text="%base.indexMethod"/>
-                    <FXTableColumn flexWidth="50% - 290" valueName="whereControl" text="%base.condition"/>
+                    <FXTableColumn realWidth="75" valueName="uniqueControl" text="%shell.index.unique"/>
+                    <FXTableColumn flexWidth="50% - 115" valueName="whereControl" text="%base.condition"/>
                 </columns>
             </DBStatusTableView>
         </FixedTab>

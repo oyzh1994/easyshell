@@ -26,9 +26,13 @@ public class DamengIndex extends DBObject implements DBIndex, ObjectCopier<Damen
     /**
      * 类型
      * 1. normal
-     * 2. unique
      */
     private String type;
+
+    /**
+     * 是否唯一索引
+     */
+    private boolean unique;
 
     /**
      * 方式
@@ -91,12 +95,17 @@ public class DamengIndex extends DBObject implements DBIndex, ObjectCopier<Damen
      */
     @Override
     public boolean isUnique() {
-        return StringUtil.equalsIgnoreCase(this.getMethod(), "UNIQUE");
+        return this.unique || StringUtil.equalsIgnoreCase(this.getType(), "UNIQUE");
     }
 
     @Override
     public void setUnique(boolean unique) {
-        this.setMethod(unique ? "UNIQUE" : "NORMAL");
+        this.unique = unique;
+        if (StringUtil.equalsIgnoreCase(this.type, "UNIQUE")) {
+            this.type = "NORMAL";
+        }
+        super.putOriginalData("unique", unique);
+        super.putOriginalData("type", this.type);
     }
 
     /**
@@ -115,8 +124,14 @@ public class DamengIndex extends DBObject implements DBIndex, ObjectCopier<Damen
      * @param type 类型
      */
     public void setType(String type) {
-        this.type = type;
-        super.putOriginalData("type", type);
+        if (StringUtil.equalsIgnoreCase(type, "UNIQUE")) {
+            this.unique = true;
+            this.type = "NORMAL";
+        } else {
+            this.type = type;
+        }
+        super.putOriginalData("type", this.type);
+        super.putOriginalData("unique", this.unique);
     }
 
     /**
@@ -136,22 +151,26 @@ public class DamengIndex extends DBObject implements DBIndex, ObjectCopier<Damen
      * @param noneUnique 非唯一标识
      */
     public void type(String type, int noneUnique) {
-        if (StringUtil.equalsIgnoreCase(type, "HASH") && noneUnique == 0) {
-            this.setType("UNIQUE");
-            this.setMethod("HASH");
-        } else if (StringUtil.equalsIgnoreCase(type, "HASH") && noneUnique == 1) {
-            this.setType("NORMAL");
-            this.setMethod("HASH");
-        } else if (StringUtil.equalsIgnoreCase(type, "BTREE") && noneUnique == 0) {
-            this.setType("UNIQUE");
-            this.setMethod("BTREE");
-        } else if (StringUtil.equalsIgnoreCase(type, "BTREE") && noneUnique == 1) {
-            this.setType("NORMAL");
-            this.setMethod("BTREE");
+        this.setUnique(noneUnique == 0);
+        this.setType("NORMAL");
+        String method;
+        if (StringUtil.containsIgnoreCase(type, "BITMAP")) {
+            method = "BITMAP";
+        } else if (StringUtil.containsIgnoreCase(type, "FUNCTION")) {
+            method = "FUNCTION";
+        } else if (StringUtil.containsIgnoreCase(type, "FULLTEXT")
+                || StringUtil.containsIgnoreCase(type, "CONTEXT")) {
+            method = "FULLTEXT";
+        } else if (StringUtil.containsIgnoreCase(type, "CLUSTER")) {
+            method = "CLUSTER";
+        } else if (StringUtil.containsIgnoreCase(type, "SPATIAL")) {
+            method = "SPATIAL";
+        } else if (StringUtil.equalsAnyIgnoreCase(type, "HASH", "BTREE")) {
+            method = type.toUpperCase();
         } else {
-            this.setType("NORMAL");
-            this.setMethod("BTREE");
+            method = "BTREE";
         }
+        this.setMethod(method);
     }
 
     /**
@@ -160,7 +179,8 @@ public class DamengIndex extends DBObject implements DBIndex, ObjectCopier<Damen
      * @return 类型名称
      */
     public String typeName() {
-        if (this.type == null || "NORMAL".equalsIgnoreCase(this.type)) {
+        if (this.type == null || "NORMAL".equalsIgnoreCase(this.type)
+                || "UNIQUE".equalsIgnoreCase(this.type)) {
             return null;
         }
         return this.type.toUpperCase();
@@ -173,6 +193,20 @@ public class DamengIndex extends DBObject implements DBIndex, ObjectCopier<Damen
      */
     public String methodName() {
         return StringUtil.emptyToNull(this.method);
+    }
+
+    /**
+     * 获取 CREATE INDEX 前的方法前缀。
+     * BTREE 和函数索引使用默认 CREATE INDEX 语法，不输出前缀。
+     *
+     * @return 方法前缀
+     */
+    public String methodPrefix() {
+        if (StringUtil.equalsAnyIgnoreCase(this.method,
+                "HASH", "BITMAP", "CLUSTER", "FULLTEXT", "SPATIAL")) {
+            return this.method.toUpperCase();
+        }
+        return "";
     }
 
     @Override
@@ -190,7 +224,10 @@ public class DamengIndex extends DBObject implements DBIndex, ObjectCopier<Damen
     public void copy(DamengIndex t1) {
         if (t1 != null) {
             this.setName(t1.name);
-            this.setType(t1.type);
+            this.type = StringUtil.equalsIgnoreCase(t1.type, "UNIQUE") ? "NORMAL" : t1.type;
+            this.unique = t1.isUnique();
+            super.putOriginalData("type", this.type);
+            super.putOriginalData("unique", this.unique);
             this.setMethod(t1.method);
             this.setColumns(t1.columns);
             this.setSeqIndex(t1.seqIndex);
