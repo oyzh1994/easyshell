@@ -21,7 +21,7 @@ public class ShellTriggerHelper {
      * <p>兼容 CREATE OR REPLACE、EDITIONABLE、DEFINER、TEMP、CONSTRAINT、IF NOT EXISTS、ALTER TRIGGER
      */
     private static final Pattern CREATE_TRIGGER_PATTERN = Pattern.compile(
-            "(?is)^\\s*(?:CREATE|ALTER)\\s+(?:OR\\s+REPLACE\\s+)?"
+            "(?mis)^\\s*(?:CREATE|ALTER)\\s+(?:OR\\s+REPLACE\\s+)?"
                     + "(?:FORCE\\s+)?"
                     + "(?:EDITIONABLE\\s+|NONEDITIONABLE\\s+)?"
                     + "(?:DEFINER\\s*=\\s*\\S+\\s+)?"
@@ -118,5 +118,16 @@ public class ShellTriggerHelper {
      */
     public static String stripTerminator(String definition) {
         return ShellIndexHelper.stripTerminator(definition);
+    }
+
+    /**
+     * 将触发器定义中的触发器名称替换为新名称
+     *
+     * @param definition   触发器定义
+     * @param newName      新触发器名称
+     * @return 替换后的定义
+     */
+    public static String renameDefinition(String definition, String newName) {
+        return ShellIndexHelper.replaceDefinitionName(definition, CREATE_TRIGGER_PATTERN, newName);
     }
 }

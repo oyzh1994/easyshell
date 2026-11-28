@@ -37,4 +37,20 @@ public class ShellTypeEventUtil {
         event.setTarget(target);
         EventUtil.postSync(event);
     }
+
+    /**
+     * 类型重命名事件
+     *
+     * @param target  类型设计目标
+     * @param type    类型
+     * @param newName 新类型名称
+     */
+    public static void renameType(ShellTypeTarget target, DBTypeDefinition type, String newName) {
+        ShellTypeRenamedEvent event = new ShellTypeRenamedEvent();
+        event.data(type);
+        event.setTarget(target);
+        event.setOldName(type == null ? null : type.getName());
+        event.setNewName(newName);
+        EventUtil.post(event);
+    }
 }

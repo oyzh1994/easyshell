@@ -6,6 +6,9 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellTriggerRenamedEvent;
+import cn.oyzh.easyshell.event.db.type.ShellTypeRenamedEvent;
 import cn.oyzh.easyshell.event.db.index.ShellIndexDesignEvent;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDesignEvent;
@@ -722,6 +725,25 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
      *
      * @param event 事件
      */
+    /**
+     * type重命名事件
+     */
+    @EventSubscribe
+    private void onTypeRenamed(ShellTypeRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (event.dialect() != DBDialect.SQLSERVER) {
+            return;
+        }
+        try {
+            ShellTypeDesignTab tab = this.getTypeDesignTab(event.getTarget(), event.typeName());
+            if (tab != null) {
+                tab.closeTab();
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
     @EventSubscribe
     private void onTypeDropped(ShellTypeDroppedEvent event) {
         if (event.dialect() != DBDialect.SQLSERVER) {
@@ -785,6 +807,25 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
      *
      * @param event 事件
      */
+    /**
+     * trigger重命名事件
+     */
+    @EventSubscribe
+    private void onTriggerRenamed(ShellTriggerRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (event.dialect() != DBDialect.SQLSERVER) {
+            return;
+        }
+        try {
+            ShellTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
+            if (tab != null) {
+                tab.closeTab();
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
     @EventSubscribe
     private void onTriggerDropped(ShellTriggerDroppedEvent event) {
         if (event.dialect() != DBDialect.SQLSERVER) {
@@ -843,6 +884,26 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
      *
      * @param event 事件
      */
+    /**
+     * index重命名事件
+     */
+    @EventSubscribe
+    private void onIndexRenamed(ShellIndexRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (event.dialect() != DBDialect.SQLSERVER) {
+            return;
+        }
+        try {
+            ShellIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
+            if (tab != null) {
+                tab.closeTab();
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        ShellSqlServerQueryUtil.refreshIndex(this.getClient());
+    }
+
     @EventSubscribe
     private void onIndexDropped(ShellIndexDroppedEvent event) {
         if (event.dialect() != DBDialect.SQLSERVER) {

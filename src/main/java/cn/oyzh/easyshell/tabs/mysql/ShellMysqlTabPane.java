@@ -5,6 +5,8 @@ import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellTriggerRenamedEvent;
 import cn.oyzh.easyshell.event.db.index.ShellIndexDesignEvent;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDesignEvent;
@@ -737,6 +739,25 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      *
      * @param event 事件
      */
+    /**
+     * trigger重命名事件
+     */
+    @EventSubscribe
+    private void onTriggerRenamed(ShellTriggerRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (event.dialect() != DBDialect.MYSQL) {
+            return;
+        }
+        try {
+            ShellTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
+            if (tab != null) {
+                tab.closeTab();
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
     @EventSubscribe
     private void onTriggerDropped(ShellTriggerDroppedEvent event) {
         if (event.dialect() != DBDialect.MYSQL) {
@@ -795,6 +816,26 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      *
      * @param event 事件
      */
+    /**
+     * index重命名事件
+     */
+    @EventSubscribe
+    private void onIndexRenamed(ShellIndexRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (event.dialect() != DBDialect.MYSQL) {
+            return;
+        }
+        try {
+            ShellIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
+            if (tab != null) {
+                tab.closeTab();
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        ShellMysqlQueryUtil.refreshIndex(this.getClient());
+    }
+
     @EventSubscribe
     private void onIndexDropped(ShellIndexDroppedEvent event) {
         if (event.dialect() != DBDialect.MYSQL) {

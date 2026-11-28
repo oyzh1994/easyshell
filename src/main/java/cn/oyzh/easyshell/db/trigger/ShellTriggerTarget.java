@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.db.trigger;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTrigger;
 
@@ -85,4 +88,37 @@ public interface ShellTriggerTarget {
      * 刷新触发器树节点
      */
     void reloadTriggers();
+
+    /**
+     * 重命名触发器
+     *
+     * @param oldName   原触发器名称
+     * @param newName   新触发器名称
+     * @param tableName 所属表名称
+     */
+    default void renameTrigger(String oldName, String newName, String tableName) {
+        String definition = this.selectTriggerDefinition(oldName);
+        if (StringUtil.isBlank(definition)) {
+            throw new ShellException("Trigger definition not found: " + oldName);
+        }
+        String newDefinition = ShellTriggerHelper.renameDefinition(definition, newName);
+        this.dropTrigger(oldName, tableName);
+        this.executeTriggerSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
+    }
+
+    /**
+     * 克隆触发器
+     *
+     * @param oldName   原触发器名称
+     * @param newName   新触发器名称
+     * @param tableName 所属表名称
+     */
+    default void cloneTrigger(String oldName, String newName, String tableName) {
+        String definition = this.selectTriggerDefinition(oldName);
+        if (StringUtil.isBlank(definition)) {
+            throw new ShellException("Trigger definition not found: " + oldName);
+        }
+        String newDefinition = ShellTriggerHelper.renameDefinition(definition, newName);
+        this.executeTriggerSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
+    }
 }

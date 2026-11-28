@@ -1,20 +1,27 @@
 package cn.oyzh.easyshell.trees.type;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.event.db.type.ShellTypeEventUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.DeleteSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.DesignSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.RenameSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
+import cn.oyzh.fx.plus.window.StageManager;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 数据库树自定义类型节点
@@ -97,9 +104,13 @@ public class ShellTypeTreeItem extends RichTreeItem<ShellTypeTreeItemValue> {
         List<MenuItem> items = new ArrayList<>();
         FXMenuItem design = new FXMenuItem(new DesignSVGGlyph(), ShellI18nHelper.designType(), this::design);
         items.add(design);
+        FXMenuItem rename = new FXMenuItem(new RenameSVGGlyph(), ShellI18nHelper.renameType(), this::rename);
+        items.add(rename);
         FXMenuItem delete = new FXMenuItem(new DeleteSVGGlyph(), ShellI18nHelper.deleteType(), this::delete);
         items.add(delete);
         items.add(MenuItemHelper.separator());
+        FXMenuItem clone = new FXMenuItem(new CopySVGGlyph(), ShellI18nHelper.cloneType(), this::cloneType);
+        items.add(clone);
         FXMenuItem refresh = MenuItemHelper.refreshData(this::refreshType);
         items.add(refresh);
         return items;
@@ -117,6 +128,50 @@ public class ShellTypeTreeItem extends RichTreeItem<ShellTypeTreeItemValue> {
      */
     private void refreshType() {
         this.target.reloadTypes();
+    }
+
+    @Override
+    public void rename() {
+        try {
+            String newName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.typeName(), this.getWindow());
+            // 名称为null或者跟当前名称相同，则忽略
+            if (newName == null || Objects.equals(newName, this.typeName())) {
+                return;
+            }
+            // 检查名称
+            if (StringUtil.isBlank(newName)) {
+                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
+                return;
+            }
+            String oldName = this.typeName();
+            this.target.renameType(oldName, newName, this.objectType());
+            // 先记录旧名称再更新节点值，避免异步事件读取到新名称
+            ShellTypeEventUtil.renameType(this.target, this.value, newName);
+            this.value.setName(newName);
+            this.refresh();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    /**
+     * 克隆类型
+     */
+    private void cloneType() {
+        StageManager.showMask(this.getWindow(), this::doCloneType);
+    }
+
+    /**
+     * 执行克隆类型
+     */
+    private void doCloneType() {
+        try {
+            String newName = this.typeName() + DBUtil.genCloneName();
+            this.target.cloneType(this.typeName(), newName, this.objectType());
+            this.target.reloadTypes();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
 
     @Override

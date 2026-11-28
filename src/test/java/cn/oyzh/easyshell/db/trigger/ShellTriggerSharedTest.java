@@ -10,6 +10,10 @@ import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
+import cn.oyzh.easyshell.event.db.trigger.ShellTriggerRenamedEvent;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -366,6 +370,79 @@ public class ShellTriggerSharedTest {
      *
      * @param task 任务
      */
+    @Test
+    public void triggerMenuOrderMatchesFunctionAndView() throws Throwable {
+        runOnFx(() -> {
+            RichTreeView view = new ShellMysqlTreeView();
+            ShellTriggerTreeItem item = new ShellTriggerTreeItem(
+                    new TestTrigger("TRG_OLD", "T_USER"), view, new TestTarget());
+            List<MenuItem> items = item.getMenuItems();
+            assertEquals(6, items.size());
+            assertEquals(ShellI18nHelper.designTrigger(), items.get(0).getText());
+            assertEquals(ShellI18nHelper.renameTrigger(), items.get(1).getText());
+            assertTrue(items.get(3) instanceof SeparatorMenuItem);
+            assertEquals(ShellI18nHelper.cloneTrigger(), items.get(4).getText());
+        });
+    }
+
+    @Test
+    public void allTriggerTargetsSupportRenameAndClone() throws NoSuchMethodException {
+        List<Class<?>> nodes = List.of(
+                cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
+                cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem.class,
+                cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem.class,
+                cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
+                cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
+                cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem.class,
+                cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem.class,
+                cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem.class);
+        for (Class<?> node : nodes) {
+            assertNotNull(node.getSimpleName(),
+                    node.getMethod("renameTrigger", String.class, String.class, String.class));
+            assertNotNull(node.getSimpleName(),
+                    node.getMethod("cloneTrigger", String.class, String.class, String.class));
+        }
+    }
+
+    @Test
+    public void allTabPanesHandleTriggerRenamed() throws NoSuchMethodException {
+        List<Class<?>> panes = List.of(
+                cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
+                cn.oyzh.easyshell.tabs.mysql.ShellMysqlTabPane.class,
+                cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane.class,
+                cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
+                cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
+                cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane.class,
+                cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane.class,
+                cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class);
+        for (Class<?> pane : panes) {
+            assertNotNull(pane.getSimpleName(),
+                    pane.getDeclaredMethod("onTriggerRenamed", ShellTriggerRenamedEvent.class));
+        }
+    }
+
+    @Test
+    public void triggerRenameDefinitionKeepsQualifiers() {
+        assertEquals("CREATE TRIGGER TRG_NEW BEFORE INSERT ON T_USER BEGIN END",
+                ShellTriggerHelper.renameDefinition(
+                        "CREATE TRIGGER TRG_OLD BEFORE INSERT ON T_USER BEGIN END", "TRG_NEW"));
+        assertEquals("CREATE OR REPLACE TRIGGER \"S\".\"TRG_NEW\" BEGIN NULL; END;",
+                ShellTriggerHelper.renameDefinition(
+                        "CREATE OR REPLACE TRIGGER \"S\".\"TRG_OLD\" BEGIN NULL; END;", "TRG_NEW"));
+    }
+
+    @Test
+    public void triggerRenamedEventKeepsOldName() {
+        ShellTriggerRenamedEvent event = new ShellTriggerRenamedEvent();
+        TestTrigger trigger = new TestTrigger("TRG_OLD", "T_USER");
+        event.data(trigger);
+        event.setOldName(trigger.getName());
+        event.setNewName("TRG_NEW");
+        trigger.setName("TRG_NEW");
+        assertEquals("TRG_OLD", event.triggerName());
+        assertEquals("TRG_NEW", event.newTriggerName());
+    }
+
     private static void runOnFx(Runnable task) throws Throwable {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<Throwable> errorRef = new AtomicReference<>();

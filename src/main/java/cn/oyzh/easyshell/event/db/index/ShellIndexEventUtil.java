@@ -37,4 +37,20 @@ public class ShellIndexEventUtil {
         event.setTarget(target);
         EventUtil.postSync(event);
     }
+
+    /**
+     * 索引重命名事件
+     *
+     * @param target  索引设计目标
+     * @param index   索引
+     * @param newName 新索引名称
+     */
+    public static void renameIndex(ShellIndexTarget target, DBIndex index, String newName) {
+        ShellIndexRenamedEvent event = new ShellIndexRenamedEvent();
+        event.data(index);
+        event.setTarget(target);
+        event.setOldName(index == null ? null : index.getName());
+        event.setNewName(newName);
+        EventUtil.post(event);
+    }
 }

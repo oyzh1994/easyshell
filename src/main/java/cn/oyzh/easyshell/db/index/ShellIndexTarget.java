@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.db.index;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndex;
 
@@ -85,4 +87,39 @@ public interface ShellIndexTarget {
      * 刷新索引树节点
      */
     void reloadIndexes();
+
+    /**
+     * 重命名索引
+     * <p>
+     * 复用索引定义完成重命名：先删除原索引，再以新名称执行定义。
+     *
+     * @param oldName   原索引名称
+     * @param newName   新索引名称
+     * @param tableName 所属表名称
+     */
+    default void renameIndex(String oldName, String newName, String tableName) {
+        String definition = this.selectIndexDefinition(oldName);
+        if (StringUtil.isBlank(definition)) {
+            throw new ShellException("Index definition not found: " + oldName);
+        }
+        String newDefinition = ShellIndexHelper.renameDefinition(definition, newName);
+        this.dropIndex(oldName, tableName);
+        this.executeIndexSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
+    }
+
+    /**
+     * 克隆索引
+     *
+     * @param oldName   原索引名称
+     * @param newName   新索引名称
+     * @param tableName 所属表名称
+     */
+    default void cloneIndex(String oldName, String newName, String tableName) {
+        String definition = this.selectIndexDefinition(oldName);
+        if (StringUtil.isBlank(definition)) {
+            throw new ShellException("Index definition not found: " + oldName);
+        }
+        String newDefinition = ShellIndexHelper.renameDefinition(definition, newName);
+        this.executeIndexSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
+    }
 }

@@ -37,4 +37,20 @@ public class ShellTriggerEventUtil {
         event.setTarget(target);
         EventUtil.postSync(event);
     }
+
+    /**
+     * 触发器重命名事件
+     *
+     * @param target  触发器设计目标
+     * @param trigger 触发器
+     * @param newName 新触发器名称
+     */
+    public static void renameTrigger(ShellTriggerTarget target, DBTrigger trigger, String newName) {
+        ShellTriggerRenamedEvent event = new ShellTriggerRenamedEvent();
+        event.data(trigger);
+        event.setTarget(target);
+        event.setOldName(trigger == null ? null : trigger.getName());
+        event.setNewName(newName);
+        EventUtil.post(event);
+    }
 }

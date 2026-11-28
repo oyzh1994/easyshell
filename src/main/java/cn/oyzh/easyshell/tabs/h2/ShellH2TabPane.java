@@ -5,6 +5,8 @@ import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
+import cn.oyzh.easyshell.event.db.trigger.ShellTriggerRenamedEvent;
 import cn.oyzh.easyshell.event.db.index.ShellIndexDesignEvent;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDesignEvent;
@@ -710,6 +712,37 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      *
      * @param event 事件
      */
+    @EventSubscribe
+    private void onTriggerRenamed(ShellTriggerRenamedEvent event) {
+        if (event.dialect() != DBDialect.H2) {
+            return;
+        }
+        try {
+            ShellTriggerDesignTab tab = this.getTriggerDesignTab(event.getTarget(), event.triggerName());
+            if (tab != null) {
+                tab.closeTab();
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    @EventSubscribe
+    private void onIndexRenamed(ShellIndexRenamedEvent event) {
+        if (event.dialect() != DBDialect.H2) {
+            return;
+        }
+        try {
+            ShellIndexDesignTab tab = this.getIndexDesignTab(event.getTarget(), event.indexName());
+            if (tab != null) {
+                tab.closeTab();
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        ShellH2QueryUtil.refreshIndex(this.getClient());
+    }
+
     @EventSubscribe
     private void onTriggerDropped(ShellTriggerDroppedEvent event) {
         if (event.dialect() != DBDialect.H2) {

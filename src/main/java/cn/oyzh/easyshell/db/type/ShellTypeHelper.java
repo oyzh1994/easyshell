@@ -21,7 +21,7 @@ public class ShellTypeHelper {
      * <p>兼容 CREATE OR REPLACE、EDITIONABLE、IF NOT EXISTS、TYPE BODY、DOMAIN
      */
     private static final Pattern CREATE_TYPE_PATTERN = Pattern.compile(
-            "(?is)^\\s*(?:CREATE|ALTER)\\s+(?:OR\\s+REPLACE\\s+)?"
+            "(?mis)^\\s*(?:CREATE|ALTER)\\s+(?:OR\\s+REPLACE\\s+)?"
                     + "(?:EDITIONABLE\\s+|NONEDITIONABLE\\s+)?"
                     + "(?:TYPE|DOMAIN|CLASS)\\s+(?:BODY\\s+)?"
                     + "(?:IF\\s+NOT\\s+EXISTS\\s+)?([^\\s(]+)");
@@ -102,5 +102,16 @@ public class ShellTypeHelper {
      */
     public static String stripTerminator(String definition) {
         return ShellIndexHelper.stripTerminator(definition);
+    }
+
+    /**
+     * 将类型定义中的类型名称替换为新名称（同时处理 CREATE TYPE 与 CREATE TYPE BODY）
+     *
+     * @param definition 类型定义
+     * @param newName    新类型名称
+     * @return 替换后的定义
+     */
+    public static String renameDefinition(String definition, String newName) {
+        return ShellIndexHelper.replaceDefinitionName(definition, CREATE_TYPE_PATTERN, newName);
     }
 }

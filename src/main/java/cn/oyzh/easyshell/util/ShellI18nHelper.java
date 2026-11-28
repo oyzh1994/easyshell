@@ -711,6 +711,14 @@ public class ShellI18nHelper {
         return text("shell.db.designIndex");
     }
 
+    public static String renameIndex() {
+        return text("shell.db.renameIndex");
+    }
+
+    public static String cloneIndex() {
+        return text("shell.db.cloneIndex");
+    }
+
     public static String indexDefinitionTip() {
         return text("shell.db.indexDefinitionTip");
     }
@@ -721,6 +729,14 @@ public class ShellI18nHelper {
 
     public static String designTrigger() {
         return text("shell.db.designTrigger");
+    }
+
+    public static String renameTrigger() {
+        return text("shell.db.renameTrigger");
+    }
+
+    public static String cloneTrigger() {
+        return text("shell.db.cloneTrigger");
     }
 
     public static String triggerDefinitionTip() {
@@ -737,6 +753,14 @@ public class ShellI18nHelper {
 
     public static String designType() {
         return text("shell.db.designType");
+    }
+
+    public static String renameType() {
+        return text("shell.db.renameType");
+    }
+
+    public static String cloneType() {
+        return text("shell.db.cloneType");
     }
 
     public static String typeDefinitionTip() {

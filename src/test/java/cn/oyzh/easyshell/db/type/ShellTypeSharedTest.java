@@ -10,6 +10,11 @@ import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
+import cn.oyzh.easyshell.event.db.type.ShellTypeRenamedEvent;
+import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -362,6 +367,71 @@ public class ShellTypeSharedTest {
      *
      * @param task 任务
      */
+    @Test
+    public void typeMenuOrderMatchesFunctionAndView() throws Throwable {
+        runOnFx(() -> {
+            RichTreeView view = new ShellMysqlTreeView();
+            ShellTypeTreeItem item = new ShellTypeTreeItem(new TestType("T_OLD", "OBJECT"), view, new TestTarget());
+            List<MenuItem> items = item.getMenuItems();
+            assertEquals(6, items.size());
+            assertEquals(ShellI18nHelper.designType(), items.get(0).getText());
+            assertEquals(ShellI18nHelper.renameType(), items.get(1).getText());
+            assertTrue(items.get(3) instanceof SeparatorMenuItem);
+            assertEquals(ShellI18nHelper.cloneType(), items.get(4).getText());
+        });
+    }
+
+    @Test
+    public void allTypeTargetsSupportRenameAndClone() throws NoSuchMethodException {
+        List<Class<?>> nodes = List.of(
+                cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
+                cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
+                cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
+                cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem.class);
+        for (Class<?> node : nodes) {
+            assertNotNull(node.getSimpleName(),
+                    node.getMethod("renameType", String.class, String.class, String.class));
+            assertNotNull(node.getSimpleName(),
+                    node.getMethod("cloneType", String.class, String.class, String.class));
+        }
+    }
+
+    @Test
+    public void allTabPanesHandleTypeRenamed() throws NoSuchMethodException {
+        List<Class<?>> panes = List.of(
+                cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
+                cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
+                cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
+                cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane.class);
+        for (Class<?> pane : panes) {
+            assertNotNull(pane.getSimpleName(),
+                    pane.getDeclaredMethod("onTypeRenamed", ShellTypeRenamedEvent.class));
+        }
+    }
+
+    @Test
+    public void typeRenameDefinitionKeepsBodyAndQualifiers() {
+        assertEquals("CREATE TYPE T_NEW AS OBJECT (N NUMBER)",
+                ShellTypeHelper.renameDefinition("CREATE TYPE T_OLD AS OBJECT (N NUMBER)", "T_NEW"));
+        String definition = "CREATE TYPE \"S\".\"T_OLD\" AS OBJECT (N NUMBER)\n"
+                + "CREATE TYPE BODY \"S\".\"T_OLD\" AS END;";
+        assertEquals("CREATE TYPE \"S\".\"T_NEW\" AS OBJECT (N NUMBER)\n"
+                        + "CREATE TYPE BODY \"S\".\"T_NEW\" AS END;",
+                ShellTypeHelper.renameDefinition(definition, "T_NEW"));
+    }
+
+    @Test
+    public void typeRenamedEventKeepsOldName() {
+        ShellTypeRenamedEvent event = new ShellTypeRenamedEvent();
+        TestType type = new TestType("T_OLD", "OBJECT");
+        event.data(type);
+        event.setOldName(type.getName());
+        event.setNewName("T_NEW");
+        type.setName("T_NEW");
+        assertEquals("T_OLD", event.typeName());
+        assertEquals("T_NEW", event.newTypeName());
+    }
+
     private static void runOnFx(Runnable task) throws Throwable {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<Throwable> errorRef = new AtomicReference<>();

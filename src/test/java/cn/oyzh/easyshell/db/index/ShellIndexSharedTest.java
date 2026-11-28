@@ -11,6 +11,10 @@ import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
+import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.SeparatorMenuItem;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -257,6 +261,81 @@ public class ShellIndexSharedTest {
      *
      * @param task 任务
      */
+    @Test
+    public void indexMenuOrderMatchesFunctionAndView() throws Throwable {
+        runOnFx(() -> {
+            RichTreeView view = new ShellMysqlTreeView();
+            ShellIndexTreeItem item = new ShellIndexTreeItem(new TestIndex("IDX_NAME", "T_USER"), view, new TestTarget());
+            List<MenuItem> items = item.getMenuItems();
+            assertEquals(6, items.size());
+            assertEquals(ShellI18nHelper.designIndex(), items.get(0).getText());
+            assertEquals(ShellI18nHelper.renameIndex(), items.get(1).getText());
+            assertTrue(items.get(3) instanceof SeparatorMenuItem);
+            assertEquals(ShellI18nHelper.cloneIndex(), items.get(4).getText());
+        });
+    }
+
+    @Test
+    public void allIndexTargetsSupportRenameAndClone() throws NoSuchMethodException {
+        List<Class<?>> nodes = List.of(
+                cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem.class,
+                cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem.class,
+                cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem.class,
+                cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem.class,
+                cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem.class,
+                cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem.class,
+                cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem.class,
+                cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem.class);
+        for (Class<?> node : nodes) {
+            assertNotNull(node.getSimpleName(),
+                    node.getMethod("renameIndex", String.class, String.class, String.class));
+            assertNotNull(node.getSimpleName(),
+                    node.getMethod("cloneIndex", String.class, String.class, String.class));
+        }
+    }
+
+    @Test
+    public void allTabPanesHandleIndexRenamed() throws NoSuchMethodException {
+        List<Class<?>> panes = List.of(
+                cn.oyzh.easyshell.tabs.oracle.ShellOracleTabPane.class,
+                cn.oyzh.easyshell.tabs.mysql.ShellMysqlTabPane.class,
+                cn.oyzh.easyshell.tabs.mariadb.ShellMariadbTabPane.class,
+                cn.oyzh.easyshell.tabs.postgresql.ShellPostgresqlTabPane.class,
+                cn.oyzh.easyshell.tabs.sqlserver.ShellSqlServerTabPane.class,
+                cn.oyzh.easyshell.tabs.dameng.ShellDamengTabPane.class,
+                cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane.class,
+                cn.oyzh.easyshell.tabs.h2.ShellH2TabPane.class);
+        for (Class<?> pane : panes) {
+            assertNotNull(pane.getSimpleName(),
+                    pane.getDeclaredMethod("onIndexRenamed", ShellIndexRenamedEvent.class));
+        }
+    }
+
+    @Test
+    public void indexRenameDefinitionKeepsQualifiers() {
+        assertEquals("CREATE INDEX IDX_NEW ON T_USER (C1)",
+                ShellIndexHelper.renameDefinition("CREATE INDEX IDX_OLD ON T_USER (C1)", "IDX_NEW"));
+        assertEquals("CREATE UNIQUE INDEX \"S\".\"IDX_NEW\" ON \"S\".\"T_USER\" (\"C1\")",
+                ShellIndexHelper.renameDefinition(
+                        "CREATE UNIQUE INDEX \"S\".\"IDX_OLD\" ON \"S\".\"T_USER\" (\"C1\")", "IDX_NEW"));
+        assertEquals("CREATE INDEX IF NOT EXISTS `IDX_NEW` ON `t` (`c`)",
+                ShellIndexHelper.renameDefinition("CREATE INDEX IF NOT EXISTS `IDX_OLD` ON `t` (`c`)", "IDX_NEW"));
+        assertEquals("DROP INDEX IDX_OLD",
+                ShellIndexHelper.renameDefinition("DROP INDEX IDX_OLD", "IDX_NEW"));
+    }
+
+    @Test
+    public void indexRenamedEventKeepsOldName() {
+        ShellIndexRenamedEvent event = new ShellIndexRenamedEvent();
+        TestIndex index = new TestIndex("IDX_OLD", "T_USER");
+        event.data(index);
+        event.setOldName(index.getName());
+        event.setNewName("IDX_NEW");
+        index.setName("IDX_NEW");
+        assertEquals("IDX_OLD", event.indexName());
+        assertEquals("IDX_NEW", event.newIndexName());
+    }
+
     private static void runOnFx(Runnable task) throws Throwable {
         CountDownLatch latch = new CountDownLatch(1);
         AtomicReference<Throwable> errorRef = new AtomicReference<>();

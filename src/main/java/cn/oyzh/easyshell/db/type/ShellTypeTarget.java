@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.db.type;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTypeDefinition;
 
@@ -85,4 +88,37 @@ public interface ShellTypeTarget {
      * 刷新类型树节点
      */
     void reloadTypes();
+
+    /**
+     * 重命名类型
+     *
+     * @param oldName    原类型名称
+     * @param newName    新类型名称
+     * @param objectType 对象类型
+     */
+    default void renameType(String oldName, String newName, String objectType) {
+        String definition = this.selectTypeDefinition(oldName);
+        if (StringUtil.isBlank(definition)) {
+            throw new ShellException("Type definition not found: " + oldName);
+        }
+        String newDefinition = ShellTypeHelper.renameDefinition(definition, newName);
+        this.dropType(oldName, objectType);
+        this.executeTypeSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
+    }
+
+    /**
+     * 克隆类型
+     *
+     * @param oldName    原类型名称
+     * @param newName    新类型名称
+     * @param objectType 对象类型
+     */
+    default void cloneType(String oldName, String newName, String objectType) {
+        String definition = this.selectTypeDefinition(oldName);
+        if (StringUtil.isBlank(definition)) {
+            throw new ShellException("Type definition not found: " + oldName);
+        }
+        String newDefinition = ShellTypeHelper.renameDefinition(definition, newName);
+        this.executeTypeSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
+    }
 }
