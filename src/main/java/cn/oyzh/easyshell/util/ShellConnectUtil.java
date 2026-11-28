@@ -234,6 +234,9 @@ public class ShellConnectUtil {
                     client.close();
                 }
             } catch (Throwable ex) {
+                if (ShellDBDriverExceptionUtil.isMissingDriver(ex)) {
+                    return;
+                }
                 ex.printStackTrace();
                 MessageBox.exception(ex, adapter.stage());
             }

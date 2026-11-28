@@ -11,10 +11,14 @@ import cn.oyzh.easyshell.fx.driver.ShellDriverTypeComboBox;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
 import javafx.application.Platform;
+import javafx.scene.layout.Region;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
 import java.lang.reflect.Field;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
@@ -81,6 +85,12 @@ public class ShellDriverFxmlTest {
                 Field driverCombo = ShellDriverInstallController.class.getDeclaredField("driverCombo");
                 driverCombo.setAccessible(true);
                 assertNotNull(driverCombo.get(installPage.getController()));
+                Field progressLabel = ShellDriverInstallController.class.getDeclaredField("progressLabel");
+                progressLabel.setAccessible(true);
+                cn.oyzh.fx.plus.controls.label.FXLabel progress =
+                        (cn.oyzh.fx.plus.controls.label.FXLabel) progressLabel.get(installPage.getController());
+                assertEquals(Region.USE_PREF_SIZE, progress.getMinWidth(), 0);
+                assertTrue(progress.isWrapText());
 
                 FXMLResult header = FXMLLoaderExt.loadFromUrl("/fxml/header.fxml");
                 assertTrue(header.getController() instanceof HeaderController);
@@ -95,6 +105,38 @@ public class ShellDriverFxmlTest {
         assertTrue("driver FXML load timed out", done.await(20, TimeUnit.SECONDS));
         if (error.get() != null) {
             throw new AssertionError("driver FXML load failed", error.get());
+        }
+    }
+
+    @Test
+    public void allJdbcConnectionFormsExposeDriverProviderTab() throws Exception {
+        List<String> resources = List.of(
+                "/fxml/connect/mysql/shellAddMysqlConnect.fxml",
+                "/fxml/connect/mysql/shellUpdateMysqlConnect.fxml",
+                "/fxml/connect/mariadb/shellAddMariadbConnect.fxml",
+                "/fxml/connect/mariadb/shellUpdateMariadbConnect.fxml",
+                "/fxml/connect/oracle/shellAddOracleConnect.fxml",
+                "/fxml/connect/oracle/shellUpdateOracleConnect.fxml",
+                "/fxml/connect/dameng/shellAddDamengConnect.fxml",
+                "/fxml/connect/dameng/shellUpdateDamengConnect.fxml",
+                "/fxml/connect/postgresql/shellAddPostgresqlConnect.fxml",
+                "/fxml/connect/postgresql/shellUpdatePostgresqlConnect.fxml",
+                "/fxml/connect/sqlserver/shellAddSqlServerConnect.fxml",
+                "/fxml/connect/sqlserver/shellUpdateSqlServerConnect.fxml",
+                "/fxml/connect/sqlite/shellAddSqliteConnect.fxml",
+                "/fxml/connect/sqlite/shellUpdateSqliteConnect.fxml",
+                "/fxml/connect/h2/shellAddH2Connect.fxml",
+                "/fxml/connect/h2/shellUpdateH2Connect.fxml"
+        );
+        for (String resource : resources) {
+            try (InputStream stream = ShellDriverFxmlTest.class.getResourceAsStream(resource)) {
+                assertNotNull("missing FXML: " + resource, stream);
+                String content = new String(stream.readAllBytes(), StandardCharsets.UTF_8);
+                assertTrue(resource + " should expose the driver tab",
+                        content.contains("<FixedTab text=\"%shell.driver\">"));
+                assertTrue(resource + " should host the provider selector",
+                        content.contains("<ShellDriverProviderPane fx:id=\"driverPane\"/>"));
+            }
         }
     }
 }

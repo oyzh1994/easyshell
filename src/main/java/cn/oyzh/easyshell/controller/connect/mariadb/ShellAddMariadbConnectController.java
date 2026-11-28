@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.controller.connect.mariadb;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane;
 import cn.oyzh.easyshell.domain.ShellGroup;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
@@ -51,6 +52,9 @@ import javafx.stage.WindowEvent;
         value = FXConst.FXML_PATH + "connect/mariadb/shellAddMariadbConnect.fxml"
 )
 public class ShellAddMariadbConnectController extends StageController {
+
+    @FXML
+    private ShellDriverProviderPane driverPane;
 
     /**
      * 用户名
@@ -238,6 +242,7 @@ public class ShellAddMariadbConnectController extends StageController {
             int timeout = this.connectTimeOut.getIntValue();
             // 创建连接信息
             ShellConnect shellConnect = new ShellConnect();
+            this.driverPane.applyTo(shellConnect);
             shellConnect.setType(ShellPrototype.MARIADB);
             shellConnect.setHost(host);
             shellConnect.setConnectTimeOut(timeout);
@@ -291,6 +296,7 @@ public class ShellAddMariadbConnectController extends StageController {
         }
         try {
             ShellConnect shellConnect = new ShellConnect();
+            this.driverPane.applyTo(shellConnect);
             String env = this.env.getTextTrim();
             String name = this.name.getTextTrim();
             String remark = this.remark.getTextTrim();
@@ -379,6 +385,7 @@ public class ShellAddMariadbConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
+        this.driverPane.setDbType("MARIADB");
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.MARIADB);
         this.stage.switchOnTab();

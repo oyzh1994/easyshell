@@ -40,11 +40,10 @@
                         styleClass="driver-field"/>
         </FXVBox>
         <FXVBox styleClass="driver-progress-card" spacing="9">
-            <FXHBox alignment="CENTER_LEFT" spacing="8">
-                <FXLabel fx:id="progressLabel" text="%shell.driver.selectVersion"
-                         maxWidth="Infinity" styleClass="driver-progress-label" HBox.hgrow="ALWAYS"/>
-                <FXLabel text="JDBC" styleClass="driver-progress-badge"/>
-            </FXHBox>
+            <FXLabel fx:id="progressLabel" text="%shell.driver.selectVersion"
+                     minWidth="0" minHeight="-Infinity" maxWidth="Infinity"
+                     maxHeight="-Infinity" wrapText="false"
+                     styleClass="driver-progress-label"/>
             <FXProgressBar fx:id="progressBar" progress="0" maxWidth="Infinity" prefHeight="7"/>
         </FXVBox>
         <FXPane VBox.vgrow="ALWAYS"/>

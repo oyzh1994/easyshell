@@ -5,6 +5,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
@@ -70,6 +71,7 @@ import cn.oyzh.easyshell.query.oracle.OracleExplainResult;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.easyshell.util.oracle.OracleComplexValueUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
+import cn.oyzh.easyshell.util.driver.DriverReflectionUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBColumn;
 import cn.oyzh.fx.db.DBConnConfig;
@@ -287,6 +289,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         int port = Integer.parseInt(host.substring(separator + 1));
         // 连接配置
         DBConnConfig connConfig = new DBConnConfig();
+        ShellDBProviderConfig.apply(connConfig, this.shellConnect, "ORACLE");
         connConfig.setHost(ip);
         connConfig.setPort(port);
         connConfig.setDatabase(this.shellConnect.getDatabase());
@@ -1940,9 +1943,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             Object jdbcValue = OracleComplexValueUtil.toJdbcValue(connection, oracleColumn, value);
             if (jdbcValue == null) {
                 OracleComplexValueUtil.setNull(statement, index, oracleColumn);
-            } else if (statement instanceof oracle.jdbc.OraclePreparedStatement oracleStatement
-                    && jdbcValue instanceof oracle.sql.Datum datum) {
-                oracleStatement.setOracleObject(index, datum);
+            } else if (DriverReflectionUtil.isType(jdbcValue, "oracle.sql.Datum")) {
+                this.setOracleObject(statement, index, jdbcValue);
             } else {
                 statement.setObject(index, jdbcValue,
                         oracleColumn.isCollectionType() ? Types.ARRAY : Types.STRUCT);
@@ -2043,23 +2045,48 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                                  int index, Object value) throws SQLException {
         OffsetDateTime dateTime = this.toOffsetDateTime(value);
         if (dateTime != null) {
-            oracle.sql.TIMESTAMPTZ timestampTz = new oracle.sql.TIMESTAMPTZ(dateTime);
-            if (statement instanceof oracle.jdbc.OraclePreparedStatement oracleStatement) {
-                oracleStatement.setOracleObject(index, timestampTz);
-            } else {
-                statement.setObject(index, dateTime);
-            }
+            Object timestampTz = this.newOracleTimestamptz(connection, dateTime);
+            this.setOracleObjectOrObject(statement, index, timestampTz);
         } else if (value instanceof CharSequence sequence) {
             // 兼容Oracle原生TIMESTAMPTZ字符串格式。
-            oracle.sql.TIMESTAMPTZ timestampTz = new oracle.sql.TIMESTAMPTZ(
-                    connection, sequence.toString());
-            if (statement instanceof oracle.jdbc.OraclePreparedStatement oracleStatement) {
-                oracleStatement.setOracleObject(index, timestampTz);
-            } else {
-                statement.setObject(index, timestampTz);
-            }
+            Object timestampTz = this.newOracleTimestamptz(connection, sequence.toString());
+            this.setOracleObjectOrObject(statement, index, timestampTz);
         } else {
             DBUtil.setVal(statement, value, index);
+        }
+    }
+
+    private void setOracleObjectOrObject(PreparedStatement statement, int index, Object value)
+            throws SQLException {
+        try {
+            DriverReflectionUtil.invoke(statement, "setOracleObject", index, value);
+        } catch (NoSuchMethodException ignored) {
+            statement.setObject(index, value);
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            throw new SQLException("Failed to bind Oracle JDBC value", ex);
+        }
+    }
+
+    private void setOracleObject(PreparedStatement statement, int index, Object value)
+            throws SQLException {
+        try {
+            DriverReflectionUtil.invoke(statement, "setOracleObject", index, value);
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            throw new SQLException("Failed to bind Oracle JDBC object", ex);
+        }
+    }
+
+    private Object newOracleTimestamptz(Connection connection, Object value) throws SQLException {
+        ClassLoader loader = connection.getClass().getClassLoader();
+        try {
+            if (value instanceof OffsetDateTime dateTime) {
+                return DriverReflectionUtil.construct(loader, "oracle.sql.TIMESTAMPTZ",
+                        new Class<?>[]{OffsetDateTime.class}, dateTime);
+            }
+            return DriverReflectionUtil.construct(loader, "oracle.sql.TIMESTAMPTZ",
+                    new Class<?>[]{Connection.class, String.class}, connection, value.toString());
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            throw new SQLException("Failed to create Oracle TIMESTAMPTZ value", ex);
         }
     }
 

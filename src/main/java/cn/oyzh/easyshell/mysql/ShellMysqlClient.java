@@ -5,6 +5,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
 import cn.oyzh.easyshell.db.trigger.ShellSelectTriggerParam;
@@ -78,7 +79,6 @@ import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.ssh.domain.SSHConnect;
 import cn.oyzh.ssh.jump.SSHJumpForwarder;
-import com.mysql.cj.conf.PropertyDefinitions;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
@@ -111,7 +111,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     static {
         // 禁用mysql主动清理线程
-        System.setProperty(PropertyDefinitions.SYSP_disableAbandonedConnectionCleanup, "true");
+        System.setProperty("com.mysql.cj.disableAbandonedConnectionCleanup", "true");
     }
 
     /**
@@ -269,6 +269,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         int port = Integer.parseInt(host.split(":")[1]);
         // 连接配置
         DBConnConfig connConfig = new DBConnConfig();
+        ShellDBProviderConfig.apply(connConfig, this.shellConnect, "MYSQL");
         connConfig.setHost(ip);
         connConfig.setPort(port);
         connConfig.setUser(this.shellConnect.getUser());
@@ -285,7 +286,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 connConfig.setProxyUser(proxyConfig.getUser());
                 connConfig.setProxyPassword(proxyConfig.getPassword());
             }
-            connConfig.setSocketFactory(ShellMysqlProxySocketFactory.class.getName());
+            connConfig.setSocketFactory("cn.oyzh.easyshell.mysql.ShellMysqlProxySocketFactory");
         }
         this.getConnManager().setConfig(connConfig);
     }

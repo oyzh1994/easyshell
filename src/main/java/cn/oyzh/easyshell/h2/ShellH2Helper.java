@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.h2;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
 import cn.oyzh.easyshell.h2.column.H2Column;
@@ -34,6 +35,7 @@ public final class ShellH2Helper {
      */
     public static ShellH2ConnConfig connConfig(ShellConnect connect) {
         ShellH2ConnConfig config = new ShellH2ConnConfig();
+        ShellDBProviderConfig.apply(config, connect, "H2");
         Properties environment = parseEnvironment(connect.getEnvironment());
         String urlMode = environment.getProperty("urlMode",
                 environment.getProperty("url_mode", "file"));

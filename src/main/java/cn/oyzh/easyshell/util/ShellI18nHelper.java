@@ -1595,6 +1595,10 @@ public class ShellI18nHelper {
         return text("shell.driver.install");
     }
 
+    public static String driverManage() {
+        return text("shell.driver.manage");
+    }
+
     public static String driverUpgrade() {
         return text("shell.driver.upgrade");
     }

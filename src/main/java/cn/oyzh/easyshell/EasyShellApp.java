@@ -12,6 +12,7 @@ import cn.oyzh.common.system.ProcessInstanceLock;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.exception.ShellExceptionParser;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -48,7 +49,6 @@ import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.i18n.I18nManager;
-import com.mysql.cj.conf.PropertyDefinitions;
 import javafx.scene.input.KeyCode;
 import javafx.scene.input.KeyCodeCombination;
 import javafx.scene.input.KeyEvent;
@@ -200,6 +200,8 @@ public class EasyShellApp extends FXApplication implements EventListener {
             ThemeManager.apply(setting.themeConfig());
             // 应用透明度
             OpacityManager.apply(setting.opacityConfig());
+            // 初始化动态 JDBC Provider
+            ShellJdbcDriverContext.initialize();
             // 注册异常处理器
             MessageBox.registerExceptionParser(ShellExceptionParser.INSTANCE);
             // 注册事件处理

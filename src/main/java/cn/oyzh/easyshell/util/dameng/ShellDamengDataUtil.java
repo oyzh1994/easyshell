@@ -6,26 +6,20 @@ import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
+import cn.oyzh.easyshell.util.driver.DriverReflectionUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBDataUtil;
 import cn.oyzh.fx.db.util.DBUtil;
-import dm.jdbc.driver.DmdbArray;
-import dm.jdbc.driver.DmdbBFile;
-import dm.jdbc.driver.DmdbBlob;
-import dm.jdbc.driver.DmdbClob;
-import dm.jdbc.driver.DmdbIntervalDT;
-import dm.jdbc.driver.DmdbIntervalYM;
-import dm.jdbc.driver.DmdbNumeric;
-import dm.jdbc.driver.DmdbRowId;
-import dm.jdbc.driver.DmdbSQLXML;
-import dm.jdbc.driver.DmdbStruct;
-import dm.jdbc.driver.DmdbType;
-import dm.jdbc.internal.desc.Column;
 
+import java.lang.reflect.Field;
 import java.sql.Blob;
 import java.sql.Clob;
+import java.sql.Array;
 import java.sql.Ref;
+import java.sql.RowId;
 import java.sql.SQLException;
+import java.sql.SQLXML;
+import java.sql.Struct;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -690,35 +684,40 @@ public class ShellDamengDataUtil {
         if (value == null) {
             return null;
         }
-        if (value instanceof DmdbClob clob) {
-            return clob.data == null ? readClob(clob) : clob.data;
-        }
-        if (value instanceof DmdbBlob blob) {
-            return blob.data == null ? readBlob(blob) : blob.data;
-        }
-        if (value instanceof DmdbIntervalYM || value instanceof DmdbIntervalDT) {
+        if (DriverReflectionUtil.isType(value,
+                "dm.jdbc.driver.DmdbIntervalYM", "dm.jdbc.driver.DmdbIntervalDT")) {
             return value.toString();
         }
-        if (value instanceof DmdbNumeric numeric) {
-            return numeric.toBigDecimal(false);
+        if (DriverReflectionUtil.isType(value, "dm.jdbc.driver.DmdbNumeric")) {
+            try {
+                return DriverReflectionUtil.invoke(value, "toBigDecimal", false);
+            } catch (ReflectiveOperationException | RuntimeException ex) {
+                return value.toString();
+            }
         }
-        if (value instanceof DmdbBFile bFile) {
-            return bFile.getFullName();
+        if (DriverReflectionUtil.isType(value, "dm.jdbc.driver.DmdbBFile")) {
+            try {
+                return DriverReflectionUtil.invoke(value, "getFullName");
+            } catch (ReflectiveOperationException | RuntimeException ex) {
+                return value.toString();
+            }
         }
-        if (value instanceof DmdbRowId rowId) {
-            return rowId.toString();
+        if (value instanceof RowId) {
+            return value.toString();
         }
-        if (value instanceof DmdbSQLXML sqlXml) {
+        if (value instanceof SQLXML sqlXml) {
             try {
                 return sqlXml.getString();
             } catch (SQLException ex) {
                 return sqlXml;
             }
         }
-        if (value instanceof DmdbArray array) {
+        if (DriverReflectionUtil.isType(value, "dm.jdbc.driver.DmdbArray")
+                && value instanceof Array array) {
             return arrayLiteral(array);
         }
-        if (value instanceof DmdbStruct struct) {
+        if (DriverReflectionUtil.isType(value, "dm.jdbc.driver.DmdbStruct")
+                && value instanceof Struct struct) {
             return structLiteral(struct);
         }
         if (value instanceof Ref) {
@@ -730,14 +729,7 @@ public class ShellDamengDataUtil {
         if (value instanceof Blob blob) {
             return readBlob(blob);
         }
-        if (value instanceof java.sql.SQLXML sqlXml) {
-            try {
-                return sqlXml.getString();
-            } catch (SQLException ex) {
-                return sqlXml;
-            }
-        }
-        if (value instanceof java.sql.Array || value instanceof java.sql.Struct || value instanceof java.sql.RowId) {
+        if (value instanceof Array || value instanceof Struct) {
             return value.toString();
         }
         return value;
@@ -818,7 +810,7 @@ public class ShellDamengDataUtil {
         return text;
     }
 
-    private static String structLiteral(DmdbStruct struct) {
+    private static String structLiteral(Struct struct) {
         try {
             Object[] attributes = struct.getAttributes();
             StringBuilder builder = new StringBuilder(struct.getSQLTypeName()).append("(");
@@ -826,17 +818,8 @@ public class ShellDamengDataUtil {
                 if (i > 0) {
                     builder.append(",");
                 }
-                String typeName = null;
-                Column typeColumn = null;
-                if (struct.m_strctDesc != null
-                        && struct.m_strctDesc.m_fieldsObj != null
-                        && i < struct.m_strctDesc.m_fieldsObj.length
-                        && struct.m_strctDesc.m_fieldsObj[i] != null
-                        && struct.m_strctDesc.m_fieldsObj[i].column != null) {
-                    typeColumn = struct.m_strctDesc.m_fieldsObj[i].column;
-                    typeName = typeColumn.typeName;
-                }
-                builder.append(complexAttributeLiteral(attributes[i], typeName, typeColumn));
+                builder.append(complexAttributeLiteral(
+                        attributes[i], damengAttributeTypeName(struct, i)));
             }
             return builder.append(")").toString();
         } catch (SQLException ex) {
@@ -844,16 +827,18 @@ public class ShellDamengDataUtil {
         }
     }
 
-    private static String arrayLiteral(DmdbArray array) {
+    private static String arrayLiteral(Array array) {
         try {
             Object values = array.getArray();
-            String itemTypeName = array.m_arrDesc == null || array.m_arrDesc.m_arrObj == null
-                    || array.m_arrDesc.m_arrObj.column == null
-                    ? null : array.m_arrDesc.m_arrObj.column.typeName;
-            Column itemType = array.m_arrDesc == null || array.m_arrDesc.m_arrObj == null
-                    ? null : array.m_arrDesc.m_arrObj.column;
-            String arrayTypeName = array.m_arrDesc == null
-                    ? array.getBaseTypeName() : array.m_arrDesc.getFulName();
+            Object descriptor = field(array, "m_arrDesc");
+            Object arrayObject = field(descriptor, "m_arrObj");
+            Object itemColumn = field(arrayObject, "column");
+            String itemTypeName = stringField(itemColumn, "typeName");
+            String arrayTypeName = descriptor == null
+                    ? array.getBaseTypeName() : invokeString(descriptor, "getFulName");
+            if (StringUtil.isBlank(arrayTypeName)) {
+                arrayTypeName = array.getBaseTypeName();
+            }
             StringBuilder builder = new StringBuilder(arrayTypeName).append("(");
             int length = values == null ? 0 : java.lang.reflect.Array.getLength(values);
             for (int i = 0; i < length; i++) {
@@ -861,7 +846,7 @@ public class ShellDamengDataUtil {
                     builder.append(",");
                 }
                 builder.append(complexAttributeLiteral(
-                        java.lang.reflect.Array.get(values, i), itemTypeName, itemType));
+                        java.lang.reflect.Array.get(values, i), itemTypeName));
             }
             return builder.append(")").toString();
         } catch (SQLException ex) {
@@ -869,17 +854,51 @@ public class ShellDamengDataUtil {
         }
     }
 
-    private static String complexAttributeLiteral(Object value, String typeName, Column column) {
+    private static String complexAttributeLiteral(Object value, String typeName) {
         if (value == null) {
             return "NULL";
         }
-        if ((column != null && (DmdbType.isCharacter(column.type)
-                || column.type == DmdbType.CLOB))
-                || (typeName != null && StringUtil.containsAnyIgnoreCase(typeName,
-                "CHAR", "CLOB", "TEXT"))) {
+        if (typeName != null && StringUtil.containsAnyIgnoreCase(typeName,
+                "CHAR", "CLOB", "TEXT")) {
             return DBUtil.wrapString(value.toString(), DBDialect.DAMENG);
         }
         return value.toString();
+    }
+
+    private static String damengAttributeTypeName(Struct struct, int index) {
+        Object descriptor = field(struct, "m_strctDesc");
+        Object fields = field(descriptor, "m_fieldsObj");
+        if (fields == null || index >= java.lang.reflect.Array.getLength(fields)) {
+            return null;
+        }
+        Object field = java.lang.reflect.Array.get(fields, index);
+        return stringField(field(field, "column"), "typeName");
+    }
+
+    private static Object field(Object target, String name) {
+        if (target == null) {
+            return null;
+        }
+        try {
+            Field field = target.getClass().getField(name);
+            return field.get(target);
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    private static String stringField(Object target, String name) {
+        Object value = field(target, name);
+        return value == null ? null : value.toString();
+    }
+
+    private static String invokeString(Object target, String method) {
+        try {
+            Object value = DriverReflectionUtil.invoke(target, method);
+            return value == null ? null : value.toString();
+        } catch (ReflectiveOperationException | RuntimeException ignored) {
+            return null;
+        }
     }
 
     private static String readClob(Clob clob) {

@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.controller.driver;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.driver.ShellDriverVersionItem;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledActionTableColumn;
@@ -47,6 +48,11 @@ import java.util.function.Consumer;
         value = FXConst.FXML_PATH + "driver/shellDriver.fxml"
 )
 public class ShellDriverController extends StageController {
+
+    /**
+     * 打开页面时需要提示的缺失驱动名称。
+     */
+    public static final String PROP_MISSING_DRIVER = "missingDriver";
 
     @FXML
     private ShellDriverInstalledTableView driverTable;
@@ -150,8 +156,19 @@ public class ShellDriverController extends StageController {
         ShellDriverInstalledActionTableColumn.setOpenAction(this::openVersion);
         this.installButton.setDisable(false);
         this.refresh();
+        FXUtil.runLater(this::showPendingDriverTip);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
+    }
+
+    /**
+     * 消费打开页面时附带的缺失驱动属性。
+     */
+    public void showPendingDriverTip() {
+        String missingDriver = this.removeProp(PROP_MISSING_DRIVER);
+        if (StringUtil.isNotBlank(missingDriver)) {
+            MessageBox.warn(ShellI18nHelper.driverNotInstalled(missingDriver), this.getWindow());
+        }
     }
 
     @Override
@@ -211,7 +228,8 @@ public class ShellDriverController extends StageController {
         if (!MessageBox.confirm(ShellI18nHelper.driverConfirmRemove(label), this.getWindow())) {
             return;
         }
-        if (this.driverManager.removeVersion(item.getDriver(), item.getVersion().getVersion())) {
+        if (this.driverManager.removeVersion(item.getDriver(), item.getVersion().getVersion(),
+                item.getVersion().getSource())) {
             this.refresh();
         } else {
             MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
@@ -225,7 +243,8 @@ public class ShellDriverController extends StageController {
         ThreadUtil.start(() -> {
             try {
                 JdbcDriverManager.VerifyResult result = this.driverManager.verify(
-                        item.getDriver(), item.getVersion().getVersion());
+                        item.getDriver(), item.getVersion().getVersion(),
+                        item.getVersion().getSource());
                 FXUtil.runLater(() -> {
                     if (result.success()) {
                         MessageBox.info(ShellI18nHelper.driverVerifySuccess(result.message()), this.getWindow());

@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.controller.connect.sqlite;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane;
 import cn.oyzh.easyshell.domain.ShellGroup;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
@@ -41,6 +42,9 @@ import java.nio.file.Path;
 public class ShellAddSqliteConnectController extends StageController {
 
     @FXML
+    private ShellDriverProviderPane driverPane;
+
+    @FXML
     private ClearableTextField name;
 
     @FXML
@@ -71,6 +75,7 @@ public class ShellAddSqliteConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
+        this.driverPane.setDbType("SQLITE");
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.SQLITE);
         this.connectTimeOut.setValue(5);
@@ -137,6 +142,7 @@ public class ShellAddSqliteConnectController extends StageController {
                     this.env.getText(), "createIfMissing", String.valueOf(this.createIfMissing.isSelected()));
             ShellSqliteHelper.parseEnvironment(environmentText);
             ShellConnect connect = new ShellConnect();
+            this.driverPane.applyTo(connect);
             connect.setType(ShellPrototype.SQLITE);
             connect.setName(nameText);
             connect.setHost(file.toString());

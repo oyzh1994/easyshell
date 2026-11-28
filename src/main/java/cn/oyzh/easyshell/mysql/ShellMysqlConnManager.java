@@ -4,10 +4,8 @@ package cn.oyzh.easyshell.mysql;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBConnManager;
-import com.mysql.cj.conf.PropertyKey;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Properties;
@@ -251,16 +249,14 @@ public class ShellMysqlConnManager extends DBConnManager {
     //    }
 
     @Override
-    public Connection initConnection(String dbName, String user, String password) throws ClassNotFoundException, SQLException {
-        // 加载JDBC驱动
-        Class.forName("com.mysql.cj.jdbc.Driver");
+    public Connection initConnection(String dbName, String user, String password) throws Exception {
         String host = this.getConnectionString();
         if (dbName != null) {
             host += dbName;
         }
         Properties props = new Properties();
-        props.put(PropertyKey.USER.getKeyName(), user);
-        props.put(PropertyKey.PASSWORD.getKeyName(), password);
+        props.put("user", user);
+        props.put("password", password);
         // props.put(PropertyKey.tcpNoDelay.getKeyName(), "true");
         // props.put(PropertyKey.tcpKeepAlive.getKeyName(), "true");
         // props.put(PropertyKey.autoReconnect.getKeyName(), "true");
@@ -272,13 +268,13 @@ public class ShellMysqlConnManager extends DBConnManager {
             props.put("_proxyUser", this.config.getProxyUser());
             props.put("_proxyPort", this.config.getProxyPort() + "");
             props.put("_proxyPassword", this.config.getProxyPassword());
-            props.put(PropertyKey.socketFactory.getKeyName(), this.config.getSocketFactory());
+            props.put("socketFactory", this.config.getSocketFactory());
         }
         // 预设环境参数设置
-        props.put(PropertyKey.useSSL.getKeyName(), this.config.isUseSSL() ? "true" : "false");
+        props.put("useSSL", this.config.isUseSSL() ? "true" : "false");
         int connectTimeout = Math.max(1, this.getConnectTimeout()) * 1000;
-        props.put(PropertyKey.socketTimeout.getKeyName(), String.valueOf(connectTimeout));
-        props.put(PropertyKey.connectTimeout.getKeyName(), String.valueOf(connectTimeout));
+        props.put("socketTimeout", String.valueOf(connectTimeout));
+        props.put("connectTimeout", String.valueOf(connectTimeout));
         props.putAll(ShellMysqlHelper.DEFAULT_ENVIRONMENT);
 
         // 自定义环境参数设置
@@ -294,7 +290,7 @@ public class ShellMysqlConnManager extends DBConnManager {
             JulLog.info("connect prop: {}={}", entry.getKey(), entry.getValue());
         }
         // 创建数据库连接
-        Connection connection = DriverManager.getConnection(host, props);
+        Connection connection = this.openConnection(host, props);
         // 打印信息
         Properties info = connection.getClientInfo();
         for (Map.Entry<Object, Object> entry : info.entrySet()) {

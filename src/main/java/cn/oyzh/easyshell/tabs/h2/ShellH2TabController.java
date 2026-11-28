@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.tabs.ShellBaseTabController;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.util.ShellClientUtil;
+import cn.oyzh.easyshell.util.ShellDBDriverExceptionUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.gui.text.field.FilterTextField;
 import cn.oyzh.fx.plus.controls.pane.FXSplitPane;
@@ -117,6 +118,9 @@ public class ShellH2TabController extends ShellBaseTabController {
                 ShellH2QueryUtil.updateIndex(this.client);
                 this.hideLeft();
             } catch (Throwable ex) {
+                if (ShellDBDriverExceptionUtil.isMissingDriver(ex)) {
+                    return;
+                }
                 if (!ThreadUtil.isInterrupted()) {
                     ex.printStackTrace();
                     MessageBox.exception(ex, this.getWindow());

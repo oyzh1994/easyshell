@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.controller.connect.postgresql;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.event.ShellEventUtil;
@@ -51,6 +52,9 @@ import javafx.stage.WindowEvent;
         value = FXConst.FXML_PATH + "connect/postgresql/shellUpdatePostgresqlConnect.fxml"
 )
 public class ShellUpdatePostgresqlConnectController extends StageController {
+
+    @FXML
+    private ShellDriverProviderPane driverPane;
 
     /**
      * 用户名
@@ -257,6 +261,7 @@ public class ShellUpdatePostgresqlConnectController extends StageController {
             int timeout = this.connectTimeOut.getIntValue();
             // 创建连接信息
             ShellConnect shellConnect = new ShellConnect();
+            this.driverPane.applyTo(shellConnect);
             shellConnect.setType(ShellPrototype.POSTGRESQL);
             shellConnect.setHost(host);
             shellConnect.setDatabase(this.database.getTextTrim());
@@ -317,6 +322,8 @@ public class ShellUpdatePostgresqlConnectController extends StageController {
             boolean sslMode = this.sslMode.isSelected();
             String osType = this.osType.getSelectedItem();
             int connectTimeOut = this.connectTimeOut.getIntValue();
+
+            this.driverPane.applyTo(this.shellConnect);
 
             this.shellConnect.setName(name);
             this.shellConnect.setOsType(osType);
@@ -396,7 +403,9 @@ public class ShellUpdatePostgresqlConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
+        this.driverPane.setDbType("POSTGRESQL");
         this.shellConnect = this.getProp("shellConnect");
+        this.driverPane.configure("POSTGRESQL", this.shellConnect);
         this.name.setText(this.shellConnect.getName());
         this.hostIp.setText(this.shellConnect.hostIp());
         this.remark.setText(this.shellConnect.getRemark());

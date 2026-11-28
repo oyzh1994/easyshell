@@ -7,7 +7,6 @@ import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.fx.db.DBConnManager;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Properties;
@@ -38,9 +37,7 @@ public class ShellSqlServerConnManager extends DBConnManager {
     }
 
     @Override
-    public Connection initConnection(String dbName, String user, String password) throws ClassNotFoundException, SQLException {
-        // 加载JDBC驱动
-        Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+    public Connection initConnection(String dbName, String user, String password) throws Exception {
         // SQL Server一个连接对应一个数据库，数据库名优先取传入值，其次取配置值，最后使用master
         String database = dbName;
         if (StringUtil.isBlank(database)) {
@@ -75,7 +72,7 @@ public class ShellSqlServerConnManager extends DBConnManager {
             JulLog.info("connect prop: {}={}", entry.getKey(), entry.getValue());
         }
         // 创建数据库连接
-        Connection connection = DriverManager.getConnection(host, props);
+        Connection connection = this.openConnection(host, props);
         // 打印信息
         Properties info = connection.getClientInfo();
         for (Map.Entry<Object, Object> entry : info.entrySet()) {

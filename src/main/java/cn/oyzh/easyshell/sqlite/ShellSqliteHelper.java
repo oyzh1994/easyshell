@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.sqlite;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.query.sqlite.SQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
@@ -33,6 +34,7 @@ public final class ShellSqliteHelper {
      */
     public static ShellSqliteConnConfig connConfig(ShellConnect connect) {
         ShellSqliteConnConfig config = new ShellSqliteConnConfig();
+        ShellDBProviderConfig.apply(config, connect, "SQLITE");
         Properties environment = parseEnvironment(connect.getEnvironment());
         config.setHost(connect.getHost());
         config.setReadOnly(connect.isReadonly());

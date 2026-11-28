@@ -10,11 +10,11 @@ import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
+import cn.oyzh.easyshell.util.driver.DriverReflectionUtil;
 import cn.oyzh.fx.db.DBColumn;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import com.alibaba.fastjson2.JSON;
-import org.postgresql.util.PGobject;
 
 import java.nio.charset.StandardCharsets;
 import java.sql.Array;
@@ -420,8 +420,14 @@ public class ShellPostgresqlDataUtil {
             return null;
         }
         // PostgreSQL扩展类型，如json、jsonb、xml、interval、inet、几何类型等
-        if (value instanceof PGobject pgObject) {
-            return pgObject.isNull() ? null : pgObject.getValue();
+        if (DriverReflectionUtil.isType(value, "org.postgresql.util.PGobject")) {
+            try {
+                Object isNull = DriverReflectionUtil.invoke(value, "isNull");
+                return Boolean.TRUE.equals(isNull)
+                        ? null : DriverReflectionUtil.invoke(value, "getValue");
+            } catch (ReflectiveOperationException | RuntimeException ex) {
+                return value.toString();
+            }
         }
         // 数组类型，如text[]、integer[]等
         if (value instanceof Array array) {

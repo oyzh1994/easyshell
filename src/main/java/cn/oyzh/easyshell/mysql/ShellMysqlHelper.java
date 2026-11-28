@@ -6,7 +6,6 @@ import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
-import com.mysql.cj.conf.PropertyKey;
 
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -405,15 +404,15 @@ public class ShellMysqlHelper {
     public static Map<String, Object> DEFAULT_ENVIRONMENT = new HashMap<>();
 
     static {
-        DEFAULT_ENVIRONMENT.put(PropertyKey.tcpNoDelay.getKeyName(), "true");
-        DEFAULT_ENVIRONMENT.put(PropertyKey.tcpKeepAlive.getKeyName(), "true");
-        DEFAULT_ENVIRONMENT.put(PropertyKey.autoReconnect.getKeyName(), "true");
-        DEFAULT_ENVIRONMENT.put(PropertyKey.characterEncoding.getKeyName(), "utf8");
-        DEFAULT_ENVIRONMENT.put(PropertyKey.allowPublicKeyRetrieval.getKeyName(), "true");
-        DEFAULT_ENVIRONMENT.put(PropertyKey.zeroDateTimeBehavior.getKeyName(), "convertToNull");
-        DEFAULT_ENVIRONMENT.put(PropertyKey.connectionTimeZone.getKeyName(),
+        DEFAULT_ENVIRONMENT.put("tcpNoDelay", "true");
+        DEFAULT_ENVIRONMENT.put("tcpKeepAlive", "true");
+        DEFAULT_ENVIRONMENT.put("autoReconnect", "true");
+        DEFAULT_ENVIRONMENT.put("characterEncoding", "utf8");
+        DEFAULT_ENVIRONMENT.put("allowPublicKeyRetrieval", "true");
+        DEFAULT_ENVIRONMENT.put("zeroDateTimeBehavior", "convertToNull");
+        DEFAULT_ENVIRONMENT.put("connectionTimeZone",
                 TimeZone.getDefault().getID());
-        DEFAULT_ENVIRONMENT.put(PropertyKey.maxReconnects.getKeyName(), 1);
+        DEFAULT_ENVIRONMENT.put("maxReconnects", 1);
     }
 
     /**

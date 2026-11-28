@@ -6,11 +6,11 @@ import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
+import cn.oyzh.easyshell.util.driver.DriverReflectionUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBDataUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import com.alibaba.fastjson2.JSON;
-import org.mariadb.jdbc.type.Geometry;
 
 import java.sql.Array;
 import java.sql.Blob;
@@ -571,8 +571,8 @@ public class ShellMariadbDataUtil {
                 throw new ShellException(ex);
             }
         }
-        if (value instanceof Geometry geometry) {
-            return geometry.toString();
+        if (DriverReflectionUtil.isType(value, "org.mariadb.jdbc.type.Geometry")) {
+            return value.toString();
         }
         if (value instanceof Array || value instanceof Struct || value instanceof Ref || value instanceof RowId) {
             return value.toString();

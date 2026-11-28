@@ -9,7 +9,6 @@ import cn.oyzh.fx.db.DBConnManager;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.Map;
@@ -24,8 +23,7 @@ import java.util.Properties;
 public class ShellOracleConnManager extends DBConnManager {
 
     @Override
-    public Connection initConnection(String schema, String user, String password) throws ClassNotFoundException, SQLException {
-        Class.forName("oracle.jdbc.OracleDriver");
+    public Connection initConnection(String schema, String user, String password) throws Exception {
         DBConnConfig config = this.getConfig();
         Properties properties = new Properties();
         properties.setProperty("user", StringUtil.blankToDefault(user, config.getUser()));
@@ -62,7 +60,7 @@ public class ShellOracleConnManager extends DBConnManager {
                     JulLog.info("oracle connect prop: {}={}", entry.getKey(), entry.getValue());
                 }
             }
-            Connection connection = DriverManager.getConnection(connectionString, properties);
+            Connection connection = this.openConnection(connectionString, properties);
             if (StringUtil.isNotBlank(schema)) {
                 this.useSchema(connection, schema);
             }

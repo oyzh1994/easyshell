@@ -7,7 +7,6 @@ import cn.oyzh.fx.db.DBConnManager;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.util.Map;
 import java.util.Properties;
 
@@ -21,7 +20,6 @@ public class ShellSqliteConnManager extends DBConnManager {
 
     @Override
     public Connection initConnection(String name, String user, String password) throws Exception {
-        Class.forName("org.sqlite.JDBC");
         ShellSqliteConnConfig fileConfig = this.fileConfig();
         Path file = fileConfig.resolveFilePath();
         this.prepareFile(file, fileConfig);
@@ -41,7 +39,7 @@ public class ShellSqliteConnManager extends DBConnManager {
         for (Map.Entry<Object, Object> entry : props.entrySet()) {
             JulLog.info("sqlite connect prop: {}={}", entry.getKey(), entry.getValue());
         }
-        return DriverManager.getConnection(this.getConnectionString(), props);
+        return this.openConnection(this.getConnectionString(), props);
     }
 
     /**

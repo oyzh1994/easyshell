@@ -5,6 +5,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
 import cn.oyzh.easyshell.db.trigger.ShellSelectTriggerParam;
@@ -273,6 +274,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         int port = Integer.parseInt(host.split(":")[1]);
         // 连接配置
         DBConnConfig connConfig = new DBConnConfig();
+        ShellDBProviderConfig.apply(connConfig, this.shellConnect, "POSTGRESQL");
         connConfig.setHost(ip);
         connConfig.setPort(port);
         connConfig.setUser(this.shellConnect.getUser());

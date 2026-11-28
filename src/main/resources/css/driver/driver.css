@@ -106,8 +106,10 @@
 }
 
 .driver-button {
-    -fx-min-height: 32;
-    -fx-padding: 5 12 5 12;
+    -fx-min-height: 30;
+    -fx-pref-height: 30;
+    -fx-max-height: 30;
+    -fx-padding: 4 12 4 12;
     -fx-graphic-text-gap: 6;
     -fx-background-color: -color-bg-subtle;
     -fx-text-fill: -color-fg-default;
@@ -392,15 +394,8 @@
     -fx-font-size: 12px;
     -fx-font-weight: bold;
     -fx-text-fill: -color-fg-default;
-}
-
-.driver-progress-badge {
-    -fx-padding: 2 8 2 8;
-    -fx-background-color: -color-accent-muted;
-    -fx-background-radius: 999;
-    -fx-text-fill: -color-accent-fg;
-    -fx-font-size: 9px;
-    -fx-font-weight: bold;
+    -fx-min-height: 22;
+    -fx-padding: 1 0 3 0;
 }
 
 .driver-progress-card .progress-bar {

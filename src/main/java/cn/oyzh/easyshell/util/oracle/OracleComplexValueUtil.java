@@ -6,8 +6,6 @@ import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleTypeMeta;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
-import oracle.sql.ARRAY;
-import oracle.sql.ArrayDescriptor;
 
 import java.math.BigDecimal;
 import java.sql.Array;
@@ -264,8 +262,7 @@ public final class OracleComplexValueUtil {
         for (int i = 0; i < list.size(); i++) {
             values[i] = convertValue(connection, element.owner, element.type, list.get(i));
         }
-        ArrayDescriptor descriptor = ArrayDescriptor.createDescriptor(typeName(owner, type), connection);
-        return new ARRAY(descriptor, connection, values);
+        return connection.createArrayOf(typeName(owner, type), values);
     }
 
     private static Object convertValue(Connection connection, String owner, String type, Object value)

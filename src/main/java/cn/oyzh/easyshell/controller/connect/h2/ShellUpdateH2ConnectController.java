@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.controller.connect.h2;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.fx.h2.H2DatabaseFileField;
@@ -44,6 +45,9 @@ import java.nio.file.Path;
         value = FXConst.FXML_PATH + "connect/h2/shellUpdateH2Connect.fxml"
 )
 public class ShellUpdateH2ConnectController extends StageController {
+
+    @FXML
+    private ShellDriverProviderPane driverPane;
 
     @FXML
     private ClearableTextField name;
@@ -109,7 +113,9 @@ public class ShellUpdateH2ConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
+        this.driverPane.setDbType("H2");
         this.shellConnect = this.getProp("shellConnect");
+        this.driverPane.configure("H2", this.shellConnect);
         this.osType.selectType(ShellPrototype.H2);
         this.name.setText(this.shellConnect.getName());
         this.connectTimeOut.setValue(this.shellConnect.getConnectTimeOut());

@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.tabs.ShellBaseTabController;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.util.ShellClientUtil;
+import cn.oyzh.easyshell.util.ShellDBDriverExceptionUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.fx.gui.text.field.FilterTextField;
@@ -106,6 +107,9 @@ public class ShellOracleTabController extends ShellBaseTabController {
                         ShellOracleQueryUtil.updateIndex(this.client);
                         this.hideLeft();
                     } catch (Throwable ex) {
+                        if (ShellDBDriverExceptionUtil.isMissingDriver(ex)) {
+                            return;
+                        }
                         if (!ThreadUtil.isInterrupted()) {
                             ex.printStackTrace();
                             MessageBox.exception(ex, this.getWindow());

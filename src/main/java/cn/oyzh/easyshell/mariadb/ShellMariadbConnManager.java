@@ -6,7 +6,6 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBConnManager;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Properties;
@@ -250,9 +249,7 @@ public class ShellMariadbConnManager extends DBConnManager {
     //    }
 
     @Override
-    public Connection initConnection(String dbName, String user, String password) throws ClassNotFoundException, SQLException {
-        // 加载JDBC驱动
-        Class.forName("org.mariadb.jdbc.Driver");
+    public Connection initConnection(String dbName, String user, String password) throws Exception {
         String host = this.getConnectionString();
         if (dbName != null) {
             host += dbName;
@@ -291,7 +288,7 @@ public class ShellMariadbConnManager extends DBConnManager {
             JulLog.info("connect prop: {}={}", entry.getKey(), entry.getValue());
         }
         // 创建数据库连接
-        Connection connection = DriverManager.getConnection(host, props);
+        Connection connection = this.openConnection(host, props);
         // 打印信息
         Properties info = connection.getClientInfo();
         for (Map.Entry<Object, Object> entry : info.entrySet()) {

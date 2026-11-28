@@ -18,6 +18,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.connect.sqlite.ShellUpdateSqliteConnectController"
         realWidth="680" realHeight="520">
@@ -118,6 +119,9 @@
                     </VBox.margin>
                 </FXTextArea>
             </FXVBox>
+        </FixedTab>
+        <FixedTab text="%shell.driver">
+            <ShellDriverProviderPane fx:id="driverPane"/>
         </FixedTab>
     </FXTabPane>
     <FXHBox realHeight="50" flexWidth="100%">

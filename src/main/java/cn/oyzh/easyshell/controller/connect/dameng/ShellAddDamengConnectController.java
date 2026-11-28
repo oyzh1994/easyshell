@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.controller.connect.dameng;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane;
 import cn.oyzh.easyshell.domain.ShellGroup;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
@@ -47,6 +48,9 @@ import javafx.stage.WindowEvent;
  */
 @StageAttribute(stageStyle = FXStageStyle.EXTENDED, modality = Modality.APPLICATION_MODAL, value = FXConst.FXML_PATH + "connect/dameng/shellAddDamengConnect.fxml")
 public class ShellAddDamengConnectController extends StageController {
+
+    @FXML
+    private ShellDriverProviderPane driverPane;
 
     /**
      * 用户名
@@ -234,6 +238,7 @@ public class ShellAddDamengConnectController extends StageController {
             int timeout = this.connectTimeOut.getIntValue();
             // 创建连接信息
             ShellConnect shellConnect = new ShellConnect();
+            this.driverPane.applyTo(shellConnect);
             shellConnect.setType(ShellPrototype.DAMENG);
             shellConnect.setHost(host);
             shellConnect.setConnectTimeOut(timeout);
@@ -287,6 +292,7 @@ public class ShellAddDamengConnectController extends StageController {
         }
         try {
             ShellConnect shellConnect = new ShellConnect();
+            this.driverPane.applyTo(shellConnect);
             String env = this.env.getTextTrim();
             String name = this.name.getTextTrim();
             String remark = this.remark.getTextTrim();
@@ -375,6 +381,7 @@ public class ShellAddDamengConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
+        this.driverPane.setDbType("DM");
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.DAMENG);
         this.stage.switchOnTab();

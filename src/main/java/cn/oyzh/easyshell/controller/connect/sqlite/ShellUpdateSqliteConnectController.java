@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.controller.connect.sqlite;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.fx.ShellOsTypeComboBox;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteDatabaseFileField;
@@ -40,6 +41,9 @@ import java.nio.file.Path;
 public class ShellUpdateSqliteConnectController extends StageController {
 
     @FXML
+    private ShellDriverProviderPane driverPane;
+
+    @FXML
     private ClearableTextField name;
 
     @FXML
@@ -70,7 +74,9 @@ public class ShellUpdateSqliteConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
+        this.driverPane.setDbType("SQLITE");
         this.shellConnect = this.getProp("shellConnect");
+        this.driverPane.configure("SQLITE", this.shellConnect);
         this.osType.selectType(ShellPrototype.SQLITE);
         this.name.setText(this.shellConnect.getName());
         this.filePath.setText(this.shellConnect.getHost());

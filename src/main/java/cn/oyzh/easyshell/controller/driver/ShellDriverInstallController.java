@@ -140,6 +140,10 @@ public class ShellDriverInstallController extends StageController {
     private void loadVersions(JdbcDriver target) {
         int requestId = ++this.versionRequestId;
         this.progressLabel.text(ShellI18nHelper.driverSelectVersion());
+        List<String> knownVersions = this.manifestVersions(target);
+        if (!knownVersions.isEmpty()) {
+            this.applyVersions(target, knownVersions);
+        }
         ThreadUtil.start(() -> {
             try {
                 List<String> versions = this.driverManager.availableVersions(target);
@@ -147,11 +151,9 @@ public class ShellDriverInstallController extends StageController {
                     if (requestId != this.versionRequestId || target != this.driver) {
                         return;
                     }
-                    this.versionCombo.getItems().setAll(versions);
                     if (!versions.isEmpty()) {
-                        this.versionCombo.value(versions.get(0));
-                        this.versionCombo.setDisable(false);
-                    } else {
+                        this.applyVersions(target, versions);
+                    } else if (this.versionCombo.getItems().isEmpty()) {
                         MessageBox.warn(ShellI18nHelper.driverNoVersions(), this.getWindow());
                     }
                     this.updateInstallButton();
@@ -160,11 +162,35 @@ public class ShellDriverInstallController extends StageController {
                 JulLog.debug("load driver versions failed", ex);
                 FXUtil.runLater(() -> {
                     if (requestId == this.versionRequestId) {
-                        MessageBox.error(ShellI18nHelper.driverVersionsFail(message(ex)), this.getWindow());
+                        if (this.versionCombo.getItems().isEmpty()) {
+                            MessageBox.error(ShellI18nHelper.driverVersionsFail(message(ex)), this.getWindow());
+                        }
                     }
                 });
             }
         });
+    }
+
+    private List<String> manifestVersions(JdbcDriver target) {
+        List<String> versions = new java.util.ArrayList<>();
+        if (target != null && StringUtil.isNotBlank(target.getLatestVersion())) {
+            versions.add(target.getLatestVersion());
+        }
+        return versions;
+    }
+
+    private void applyVersions(JdbcDriver target, List<String> versions) {
+        if (target != this.driver || versions == null || versions.isEmpty()) {
+            return;
+        }
+        String selected = this.versionCombo.value();
+        this.versionCombo.getItems().setAll(versions);
+        if (selected == null || !versions.contains(selected)) {
+            selected = versions.get(0);
+        }
+        this.versionCombo.value(selected);
+        this.versionCombo.setDisable(false);
+        this.updateInstallButton();
     }
 
     private void updateInstallButton() {

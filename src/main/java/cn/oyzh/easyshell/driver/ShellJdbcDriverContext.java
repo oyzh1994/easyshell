@@ -1,10 +1,17 @@
 package cn.oyzh.easyshell.driver;
 
 import cn.oyzh.easyshell.ShellConst;
+import cn.oyzh.easyshell.controller.driver.ShellDriverController;
+import cn.oyzh.fx.db.DBConnManager;
+import cn.oyzh.fx.db.DBDriverNotFoundException;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
+import cn.oyzh.fx.plus.util.FXUtil;
+import cn.oyzh.fx.plus.window.StageAdapter;
+import cn.oyzh.fx.plus.window.StageManager;
 
 import java.nio.file.Paths;
+import java.net.URL;
 import java.util.List;
 
 /**
@@ -39,6 +46,45 @@ public final class ShellJdbcDriverContext {
      */
     public static final JdbcDriverManager MANAGER = new JdbcDriverManager(REGISTRY);
 
+    static {
+        MANAGER.addClassPath(codeSource(ShellJdbcDriverContext.class));
+        MANAGER.addChildFirstClass("cn.oyzh.easyshell.mysql.ShellMysqlProxySocketFactory");
+        MANAGER.addChildFirstClass("cn.oyzh.easyshell.mariadb.ShellMariadbProxySocketFactory");
+        DBConnManager.configureProvider(MANAGER, ShellJdbcDriverContext::onMissingDriver);
+    }
+
     private ShellJdbcDriverContext() {
+    }
+
+    /**
+     * 初始化 Provider 连接配置。
+     */
+    public static void initialize() {
+        // 触发静态块
+    }
+
+    private static URL codeSource(Class<?> type) {
+        if (type == null || type.getProtectionDomain() == null
+                || type.getProtectionDomain().getCodeSource() == null) {
+            return null;
+        }
+        return type.getProtectionDomain().getCodeSource().getLocation();
+    }
+
+    private static void onMissingDriver(DBDriverNotFoundException exception) {
+        FXUtil.runLater(() -> {
+            StageAdapter driverStage = StageManager.parseStage(ShellDriverController.class);
+            String name = exception.getDriverId() == null || exception.getDriverId().isBlank()
+                    ? exception.getDbType() : exception.getDriverId();
+            driverStage.setProp(ShellDriverController.PROP_MISSING_DRIVER, name);
+            if (driverStage.isShowing()) {
+                driverStage.front();
+                if (driverStage.controller() instanceof ShellDriverController controller) {
+                    controller.showPendingDriverTip();
+                }
+            } else {
+                driverStage.display();
+            }
+        });
     }
 }

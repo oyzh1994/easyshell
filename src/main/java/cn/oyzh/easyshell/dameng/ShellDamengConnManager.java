@@ -4,10 +4,8 @@ package cn.oyzh.easyshell.dameng;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBConnManager;
-import dm.jdbc.driver.Configuration;
 
 import java.sql.Connection;
-import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Map;
 import java.util.Properties;
@@ -22,16 +20,14 @@ import java.util.Properties;
 public class ShellDamengConnManager extends DBConnManager {
 
     @Override
-    public Connection initConnection(String dbName, String user, String password) throws ClassNotFoundException, SQLException {
-        // 加载JDBC驱动
-        Class.forName("dm.jdbc.driver.DmDriver");
+    public Connection initConnection(String dbName, String user, String password) throws Exception {
         String host = this.getConnectionString();
         if (dbName != null) {
             host += dbName;
         }
         Properties props = new Properties();
-        props.put(Configuration.user.getName(), config.getUser());
-        props.put(Configuration.password.getName(), config.getPassword());
+        props.put("user", config.getUser());
+        props.put("password", config.getPassword());
         // 自定义环境参数设置
         String envs = this.config.getEnv();
         if (StringUtil.isNotBlank(envs)) {
@@ -45,7 +41,7 @@ public class ShellDamengConnManager extends DBConnManager {
             JulLog.info("connect prop: {}={}", entry.getKey(), entry.getValue());
         }
         // 创建数据库连接
-        Connection connection = DriverManager.getConnection(host, props);
+        Connection connection = this.openConnection(host, props);
         // 打印信息
         Properties info = connection.getClientInfo();
         for (Map.Entry<Object, Object> entry : info.entrySet()) {

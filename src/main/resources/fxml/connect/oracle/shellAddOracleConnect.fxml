@@ -30,6 +30,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverProviderPane?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.connect.oracle.ShellAddOracleConnectController" realWidth="750"
         realHeight="600">
@@ -294,6 +295,9 @@
                     </FXVBox.margin>
                 </ShellJumpTableView>
             </FXVBox>
+        </FixedTab>
+        <FixedTab text="%shell.driver">
+            <ShellDriverProviderPane fx:id="driverPane"/>
         </FixedTab>
     </FXTabPane>
     <FXHBox flexWidth="100%" realHeight="50">
