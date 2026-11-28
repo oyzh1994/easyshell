@@ -63,7 +63,9 @@ public class MysqlColumnControl extends MysqlColumn {
         if (this.getSize() != null) {
             textField.setValue(this.getSize());
         } else if (this.supportSize() && this.isCreated() && this.suggestSize() != null) {
-            textField.setValue(this.suggestSize());
+            Integer suggestSize = this.suggestSize();
+            textField.setValue(suggestSize);
+            this.setSize(suggestSize);
         }
         textField.addTextChangeListener((observable, oldValue, newValue) -> this.setSize(textField.getIntValue()));
         TableViewUtil.selectRowOnMouseClicked(textField);
@@ -94,7 +96,12 @@ public class MysqlColumnControl extends MysqlColumn {
     public DBFiledTypeComboBox getTypeControl() {
         DBFiledTypeComboBox comboBox = new DBFiledTypeComboBox();
         comboBox.setDialect(DBDialect.MYSQL);
-        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setType(newValue));
+        comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
+            this.setType(newValue);
+            if (this.isCreated() && this.getSize() == null && this.supportSize()) {
+                this.setSize(this.suggestSize());
+            }
+        });
         comboBox.selectFirstIfNull(this.getType());
         TableViewUtil.rowOnCtrlS(comboBox);
         TableViewUtil.selectRowOnMouseClicked(comboBox);

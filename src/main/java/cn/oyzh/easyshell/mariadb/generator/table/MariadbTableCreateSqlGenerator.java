@@ -165,8 +165,13 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
             builder.append(" ").append(column.getType());
 
             // 字段长度
-            if (column.supportSize() && column.getSize() != null) {
-                builder.append("(").append(column.getSize());
+            Integer size = column.getSize();
+            if (size == null && column.supportSize()
+                    && (column.supportString() || column.supportBinary())) {
+                size = column.suggestSize();
+            }
+            if (column.supportSize() && size != null) {
+                builder.append("(").append(size);
                 // 小数位
                 if (column.supportDigits() && column.getDigits() != null) {
                     builder.append(",").append(column.getDigits());
