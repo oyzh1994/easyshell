@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.controller.driver.ShellDriverInstallController?>
+<?import cn.oyzh.fx.gui.button.CancelButton?>
+<?import cn.oyzh.fx.gui.button.SubmitButton?>
+<?import cn.oyzh.fx.gui.svg.glyph.database.DriverSVGGlyph?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.FXProgressBar?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.combo.FXComboBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.pane.FXPane?>
+<?import cn.oyzh.fx.plus.controls.pane.FXStackPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.fx.plus.controls.button.IconButton?>
+<?import cn.oyzh.fx.gui.svg.glyph.database.InstallSVGGlyph?>
+<FXVBox styleClass="driver-dialog-root" xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.driver.ShellDriverInstallController"
+        realWidth="600" realHeight="500">
+    <FXHeaderBar/>
+    <FXVBox styleClass="driver-dialog-body" flexWidth="100%" flexHeight="100% - 30" spacing="14">
+        <FXHBox styleClass="driver-dialog-hero" alignment="CENTER_LEFT" spacing="13">
+            <FXStackPane styleClass="driver-dialog-icon">
+                <DriverSVGGlyph/>
+            </FXStackPane>
+            <FXVBox spacing="2" HBox.hgrow="ALWAYS">
+                <FXLabel fx:id="driverLabel" styleClass="driver-dialog-title"/>
+                <FXLabel fx:id="driverMetaLabel" styleClass="driver-dialog-subtitle"/>
+            </FXVBox>
+        </FXHBox>
+        <FXVBox styleClass="driver-form-card" spacing="7">
+            <FXLabel text="%shell.driver.dbType" styleClass="driver-field-label"/>
+            <FXComboBox fx:id="driverCombo" realHeight="34" maxWidth="Infinity"
+                        styleClass="driver-field"/>
+        </FXVBox>
+        <FXVBox styleClass="driver-form-card" spacing="7">
+            <FXLabel text="%shell.driver.availableVersions" styleClass="driver-field-label"/>
+            <FXComboBox fx:id="versionCombo" realHeight="34" maxWidth="Infinity"
+                        styleClass="driver-field"/>
+        </FXVBox>
+        <FXVBox styleClass="driver-progress-card" spacing="9">
+            <FXHBox alignment="CENTER_LEFT" spacing="8">
+                <FXLabel fx:id="progressLabel" text="%shell.driver.selectVersion"
+                         maxWidth="Infinity" styleClass="driver-progress-label" HBox.hgrow="ALWAYS"/>
+                <FXLabel text="JDBC" styleClass="driver-progress-badge"/>
+            </FXHBox>
+            <FXProgressBar fx:id="progressBar" progress="0" maxWidth="Infinity" prefHeight="7"/>
+        </FXVBox>
+        <FXPane VBox.vgrow="ALWAYS"/>
+        <FXHBox styleClass="driver-dialog-actions" alignment="CENTER_RIGHT" spacing="9">
+            <FXPane HBox.hgrow="ALWAYS"/>
+            <IconButton fx:id="installButton" text="%shell.driver.install"
+                          onAction="#install" styleClass="driver-button,driver-button-primary">
+                <graphic>
+                    <InstallSVGGlyph/>
+                </graphic>
+            </IconButton>
+            <CancelButton onAction="#cancel" styleClass="driver-button,driver-button-danger"/>
+        </FXHBox>
+    </FXVBox>
+</FXVBox>

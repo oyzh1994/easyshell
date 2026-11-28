@@ -13,6 +13,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import cn.oyzh.fx.gui.svg.label.ChatSVGLabel?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverSVGLabel?>
 <FXHeaderBar xmlns:fx="http://javafx.com/fxml/1" fx:controller="cn.oyzh.easyshell.controller.HeaderController"
              fx:id="root">
     <content>
@@ -22,6 +23,11 @@
                     <Insets left="10" top="7"/>
                 </HBox.margin>
             </LayoutSVGLabel>
+            <ShellDriverSVGLabel tipText="%shell.driver" onMousePrimaryClicked="#driver">
+                <HBox.margin>
+                    <Insets left="10" top="7"/>
+                </HBox.margin>
+            </ShellDriverSVGLabel>
             <KeySVGLabel tipText="%base.key1Manager" onMousePrimaryClicked="#key">
                 <HBox.margin>
                     <Insets left="10" top="7"/>

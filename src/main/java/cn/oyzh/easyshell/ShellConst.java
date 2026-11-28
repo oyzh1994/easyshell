@@ -88,6 +88,15 @@ public class ShellConst {
 //    }
 
     /**
+     * 获取 JDBC 驱动存放路径
+     *
+     * @return 驱动路径
+     */
+    public static String getDriverPath() {
+        return getStorePath() + "drivers" + File.separator;
+    }
+
+    /**
      * 获取缓存路径
      *
      * @return 缓存路径

@@ -1,0 +1,266 @@
+package cn.oyzh.easyshell.controller.driver;
+
+import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.thread.ThreadUtil;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.driver.JdbcDriver;
+import cn.oyzh.fx.db.driver.JdbcDriverManager;
+import cn.oyzh.fx.plus.FXConst;
+import cn.oyzh.fx.plus.controller.StageController;
+import cn.oyzh.fx.plus.controls.FXProgressBar;
+import cn.oyzh.fx.plus.controls.button.FXButton;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+import cn.oyzh.fx.plus.controls.label.FXLabel;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.util.FXUtil;
+import cn.oyzh.fx.plus.window.FXStageStyle;
+import cn.oyzh.fx.plus.window.StageAttribute;
+import javafx.fxml.FXML;
+import javafx.stage.Modality;
+import javafx.stage.WindowEvent;
+import javafx.util.StringConverter;
+
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * JDBC 驱动类型、版本选择与安装页面。
+ *
+ * @author oyzh
+ * @since 2026-11-29
+ */
+@StageAttribute(
+        stageStyle = FXStageStyle.EXTENDED,
+        cssUrls = "/css/driver/driver.css",
+        modality = Modality.APPLICATION_MODAL,
+        value = FXConst.FXML_PATH + "driver/shellDriverInstall.fxml"
+)
+public class ShellDriverInstallController extends StageController {
+
+    private static final Pattern DRIVER_NAME = Pattern.compile(
+            "^(.+?)\\s+(\\d+(?:\\.\\d+)*(?:\\.x)?)$");
+
+    @FXML
+    private FXComboBox<JdbcDriver> driverCombo;
+
+    @FXML
+    private FXLabel driverLabel;
+
+    @FXML
+    private FXLabel driverMetaLabel;
+
+    @FXML
+    private FXComboBox<String> versionCombo;
+
+    @FXML
+    private FXProgressBar progressBar;
+
+    @FXML
+    private FXLabel progressLabel;
+
+    @FXML
+    private FXButton installButton;
+
+    private JdbcDriver driver;
+
+    private Consumer<Object> onInstalled;
+
+    private int versionRequestId;
+
+    private final JdbcDriverManager driverManager = ShellJdbcDriverContext.MANAGER;
+
+    @Override
+    public void onWindowShown(WindowEvent event) {
+        super.onWindowShown(event);
+        JdbcDriver requested = this.getProp("driver");
+        this.onInstalled = this.getProp("onInstalled");
+        this.progressBar.progress(0);
+        this.progressLabel.text(ShellI18nHelper.driverSelectVersion());
+        this.initDriverCombo(requested);
+        this.versionCombo.valueProperty().addListener((observable, oldValue, newValue) ->
+                this.updateInstallButton());
+        this.stage.switchOnTab();
+        this.stage.hideOnEscape();
+    }
+
+    private void initDriverCombo(JdbcDriver requested) {
+        List<JdbcDriver> drivers = this.driverManager.list().stream()
+                .filter(driver -> !driver.isCustom())
+                .filter(JdbcDriver::isAutoDownload)
+                .filter(driver -> !StringUtil.isBlank(driver.getMaven()))
+                .toList();
+        this.driverCombo.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(JdbcDriver driver) {
+                return driver == null ? "" : driverComboText(driver);
+            }
+
+            @Override
+            public JdbcDriver fromString(String text) {
+                return null;
+            }
+        });
+        this.driverCombo.getItems().setAll(drivers);
+        this.driverCombo.valueProperty().addListener((observable, oldValue, newValue) ->
+                this.switchDriver(newValue));
+        if (drivers.isEmpty()) {
+            this.installButton.setDisable(true);
+            MessageBox.warn(ShellI18nHelper.driverNoVersions(), this.getWindow());
+            return;
+        }
+        JdbcDriver initial = drivers.stream()
+                .filter(driver -> requested != null && requested.getId().equals(driver.getId()))
+                .findFirst()
+                .orElse(drivers.get(0));
+        this.driverCombo.value(initial);
+    }
+
+    private void switchDriver(JdbcDriver driver) {
+        this.driver = driver;
+        this.versionCombo.getItems().clear();
+        this.versionCombo.setDisable(true);
+        this.installButton.setDisable(true);
+        if (driver == null) {
+            this.driverLabel.clear();
+            this.driverMetaLabel.clear();
+            return;
+        }
+        this.driverLabel.text(driverComboText(driver));
+        this.driverMetaLabel.text(driver.getMaven() + "  ·  " + driver.getDbType());
+        this.loadVersions(driver);
+    }
+
+    /**
+     * 异步加载所选驱动的仓库可用版本。
+     */
+    private void loadVersions(JdbcDriver target) {
+        int requestId = ++this.versionRequestId;
+        this.progressLabel.text(ShellI18nHelper.driverSelectVersion());
+        ThreadUtil.start(() -> {
+            try {
+                List<String> versions = this.driverManager.availableVersions(target);
+                FXUtil.runLater(() -> {
+                    if (requestId != this.versionRequestId || target != this.driver) {
+                        return;
+                    }
+                    this.versionCombo.getItems().setAll(versions);
+                    if (!versions.isEmpty()) {
+                        this.versionCombo.value(versions.get(0));
+                        this.versionCombo.setDisable(false);
+                    } else {
+                        MessageBox.warn(ShellI18nHelper.driverNoVersions(), this.getWindow());
+                    }
+                    this.updateInstallButton();
+                });
+            } catch (Exception ex) {
+                JulLog.debug("load driver versions failed", ex);
+                FXUtil.runLater(() -> {
+                    if (requestId == this.versionRequestId) {
+                        MessageBox.error(ShellI18nHelper.driverVersionsFail(message(ex)), this.getWindow());
+                    }
+                });
+            }
+        });
+    }
+
+    private void updateInstallButton() {
+        this.installButton.setDisable(this.driver == null
+                || this.versionCombo.isDisable()
+                || StringUtil.isBlank(this.versionCombo.value()));
+    }
+
+    /**
+     * 安装选中版本。
+     */
+    @FXML
+    private void install() {
+        String version = this.versionCombo.value();
+        if (this.driver == null || StringUtil.isBlank(version)) {
+            MessageBox.warn(ShellI18nHelper.driverSelectVersion(), this.getWindow());
+            return;
+        }
+        this.driverCombo.setDisable(true);
+        this.versionCombo.setDisable(true);
+        this.installButton.setDisable(true);
+        this.progressBar.progress(0);
+        this.progressLabel.text(ShellI18nHelper.driverDownloading(this.driver.displayName()));
+        ThreadUtil.start(() -> {
+            try {
+                this.driverManager.install(this.driver, version, text -> FXUtil.runLater(() -> {
+                    this.progressBar.progress(this.parseProgress(text));
+                    this.progressLabel.text(ShellI18nHelper.driverDownloading(this.driver.displayName())
+                            + "  " + text);
+                }));
+                FXUtil.runLater(() -> {
+                    this.progressBar.progress(1);
+                    if (this.onInstalled != null) {
+                        this.onInstalled.accept(version);
+                    }
+                    MessageBox.okToast(ShellI18nHelper.driverInstallSuccess(), this.getWindow());
+                    this.closeWindow();
+                });
+            } catch (Exception ex) {
+                JulLog.debug("install driver version failed", ex);
+                FXUtil.runLater(() -> {
+                    this.driverCombo.setDisable(false);
+                    this.versionCombo.setDisable(false);
+                    this.updateInstallButton();
+                    MessageBox.error(ShellI18nHelper.driverInstallFail(message(ex)), this.getWindow());
+                });
+            }
+        });
+    }
+
+    /**
+     * 取消。
+     */
+    @FXML
+    private void cancel() {
+        this.closeWindow();
+    }
+
+    @Override
+    public String getViewTitle() {
+        return ShellI18nHelper.driverInstallTitle();
+    }
+
+    private double parseProgress(String text) {
+        if (StringUtil.isBlank(text)) {
+            return 0;
+        }
+        String value = text.trim();
+        if (value.endsWith("%")) {
+            value = value.substring(0, value.length() - 1);
+        }
+        try {
+            return Math.max(0, Math.min(100, Double.parseDouble(value))) / 100;
+        } catch (NumberFormatException ignored) {
+            return 0;
+        }
+    }
+
+    private static String message(Throwable ex) {
+        if (ex == null) {
+            return "";
+        }
+        String message = ex.getMessage();
+        return message == null || message.isBlank() ? ex.getClass().getSimpleName() : message;
+    }
+
+    static String driverComboText(JdbcDriver driver) {
+        if (driver == null) {
+            return "";
+        }
+        String name = StringUtil.isBlank(driver.getName())
+                ? driver.displayName() : driver.getName().trim();
+        Matcher matcher = DRIVER_NAME.matcher(name);
+        if (!matcher.matches()) {
+            return name;
+        }
+        return matcher.group(1) + " (" + matcher.group(2) + ")";
+    }
+}

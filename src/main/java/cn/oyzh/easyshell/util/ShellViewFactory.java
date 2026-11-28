@@ -72,6 +72,7 @@ import cn.oyzh.easyshell.controller.docker.ShellDockerRunController;
 import cn.oyzh.easyshell.controller.docker.ShellDockerSaveController;
 import cn.oyzh.easyshell.controller.docker.ShellDockerTagController;
 import cn.oyzh.easyshell.controller.docker.ShellDockerVersionController;
+import cn.oyzh.easyshell.controller.driver.ShellDriverController;
 import cn.oyzh.easyshell.controller.file.ShellFileEditController;
 import cn.oyzh.easyshell.controller.file.ShellFileErrorController;
 import cn.oyzh.easyshell.controller.file.ShellFileInfoController;
@@ -1702,6 +1703,22 @@ public class ShellViewFactory {
     public static void snippet() {
         try {
             Class<?> clazz = ShellSnippetController.class;
+            if (StageManager.frontStage(clazz)) {
+                return;
+            }
+            StageManager.showStage(clazz);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * JDBC 驱动管理
+     */
+    public static void driver() {
+        try {
+            Class<?> clazz = ShellDriverController.class;
             if (StageManager.frontStage(clazz)) {
                 return;
             }

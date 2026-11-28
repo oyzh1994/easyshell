@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.controller.driver.ShellDriverImportController?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverPathField?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverTypeComboBox?>
+<?import cn.oyzh.fx.gui.button.CancelButton?>
+<?import cn.oyzh.fx.gui.button.SubmitButton?>
+<?import cn.oyzh.fx.gui.button.TestButton?>
+<?import cn.oyzh.fx.gui.svg.glyph.database.DriverSVGGlyph?>
+<?import cn.oyzh.fx.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.pane.FXPane?>
+<?import cn.oyzh.fx.plus.controls.pane.FXStackPane?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox styleClass="driver-dialog-root" xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.driver.ShellDriverImportController"
+        realWidth="660" realHeight="520">
+    <FXHeaderBar/>
+    <FXVBox styleClass="driver-dialog-body" flexWidth="100%" flexHeight="100% - 30" spacing="14">
+        <FXHBox styleClass="driver-dialog-hero" alignment="CENTER_LEFT" spacing="13">
+            <FXStackPane styleClass="driver-dialog-icon">
+                <DriverSVGGlyph/>
+            </FXStackPane>
+            <FXVBox spacing="2">
+                <FXLabel text="%shell.driver.importTitle" styleClass="driver-dialog-title"/>
+                <FXLabel text="%shell.driver.fileTip" styleClass="driver-dialog-subtitle"/>
+            </FXVBox>
+        </FXHBox>
+        <FXVBox styleClass="driver-form-card" spacing="12" VBox.vgrow="ALWAYS">
+            <FXVBox spacing="5">
+                <FXLabel text="%shell.driver.name" styleClass="driver-field-label"/>
+                <ClearableTextField fx:id="nameField" realHeight="32"
+                                    maxWidth="Infinity" maxLen="1024"
+                                    styleClass="driver-field"/>
+            </FXVBox>
+            <FXVBox spacing="5">
+                <FXLabel text="%shell.driver.file" styleClass="driver-field-label"/>
+                <ShellDriverPathField fx:id="pathField" require="true" realHeight="32"
+                                      maxWidth="Infinity" tipText="%shell.driver.fileTip"
+                                      styleClass="driver-field"/>
+            </FXVBox>
+            <FXVBox spacing="5">
+                <FXLabel text="%shell.driver.driverClass" styleClass="driver-field-label"/>
+                <FXHBox spacing="8">
+                    <ClearableTextField fx:id="classField" require="true" realHeight="32"
+                                        maxWidth="Infinity" maxLen="512"
+                                        styleClass="driver-field" HBox.hgrow="ALWAYS"/>
+                    <TestButton text="%shell.driver.detect" onAction="#detect"
+                                styleClass="driver-button"/>
+                </FXHBox>
+            </FXVBox>
+            <FXVBox spacing="5">
+                <FXLabel text="%shell.driver.dbType" styleClass="driver-field-label"/>
+                <ShellDriverTypeComboBox fx:id="typeCombo" realHeight="32"
+                                         maxWidth="Infinity" styleClass="driver-field"/>
+            </FXVBox>
+            <FXLabel fx:id="detectLabel" visible="false" managed="false"
+                     maxWidth="Infinity" wrapText="true" styleClass="driver-detect-result"/>
+        </FXVBox>
+        <FXHBox styleClass="driver-dialog-actions" alignment="CENTER_RIGHT" spacing="9">
+            <FXPane HBox.hgrow="ALWAYS"/>
+            <SubmitButton text="%shell.driver.import" onAction="#save"
+                          styleClass="driver-button,driver-button-primary"/>
+            <CancelButton onAction="#cancel" styleClass="driver-button,driver-button-danger"/>
+        </FXHBox>
+    </FXVBox>
+</FXVBox>

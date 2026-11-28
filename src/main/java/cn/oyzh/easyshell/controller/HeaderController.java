@@ -134,6 +134,14 @@ public class HeaderController extends StageController {
     }
 
     /**
+     * 驱动
+     */
+    @FXML
+    private void driver() {
+        ShellViewFactory.driver();
+    }
+
+    /**
      * 工具箱
      */
     @FXML
@@ -242,6 +250,9 @@ public class HeaderController extends StageController {
 
             FXMenuItem snippet = new FXMenuItem(I18nHelper.snippet(), this::snippet);
             features1.getItems().add(snippet);
+
+            FXMenuItem driver = new FXMenuItem(ShellI18nHelper.driver(), this::driver);
+            features1.getItems().add(driver);
 
             FXMenuItem message = new FXMenuItem(I18nHelper.message(), this::message);
             features1.getItems().add(message);

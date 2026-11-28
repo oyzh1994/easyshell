@@ -1,0 +1,420 @@
+/*
+ * JDBC driver library
+ * Uses the application theme color tokens so light, dark and custom themes
+ * keep the same hierarchy and interaction states.
+ */
+
+.driver-root,
+.driver-dialog-root {
+    -fx-background-color: -color-bg-default;
+}
+
+.driver-content {
+    -fx-padding: 18 22 16 22;
+    -fx-background-color: -color-bg-default;
+}
+
+.driver-hero {
+    -fx-padding: 15 17 15 17;
+    -fx-background-color: linear-gradient(to bottom right, -color-accent-subtle, -color-bg-subtle);
+    -fx-background-radius: 14;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+}
+
+.driver-hero-icon,
+.driver-dialog-icon {
+    -fx-alignment: CENTER;
+    -fx-background-color: -color-accent-muted;
+    -fx-background-radius: 11;
+    -fx-min-width: 52;
+    -fx-min-height: 52;
+    -fx-pref-width: 52;
+    -fx-pref-height: 52;
+    -fx-max-width: 52;
+    -fx-max-height: 52;
+}
+
+.driver-hero-icon .svg-glyph,
+.driver-dialog-icon .svg-glyph {
+    -fx-background-color: -color-accent-fg;
+}
+
+.driver-title {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.driver-subtitle {
+    -fx-font-size: 12px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.driver-stat {
+    -fx-min-width: 105;
+    -fx-pref-width: 105;
+    -fx-padding: 8 12 8 12;
+    -fx-background-color: -color-bg-default;
+    -fx-background-radius: 10;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+}
+
+.driver-stat.driver-stat-accent {
+    -fx-background-color: -color-success-subtle;
+    -fx-border-color: -color-success-muted;
+}
+
+.driver-stat-value {
+    -fx-font-size: 19px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.driver-stat.driver-stat-accent .driver-stat-value {
+    -fx-text-fill: -color-success-fg;
+}
+
+.driver-stat-label {
+    -fx-font-size: 10px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.driver-toolbar {
+    -fx-min-height: 36;
+}
+
+.driver-search,
+.driver-field {
+    -fx-background-color: -color-bg-subtle;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-background-radius: 8;
+    -fx-text-fill: -color-fg-default;
+    -fx-prompt-text-fill: -color-fg-subtle;
+}
+
+.driver-search:focused,
+.driver-field:focused {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-accent-emphasis;
+    -fx-border-width: 1.5;
+}
+
+.driver-button {
+    -fx-min-height: 32;
+    -fx-padding: 5 12 5 12;
+    -fx-graphic-text-gap: 6;
+    -fx-background-color: -color-bg-subtle;
+    -fx-text-fill: -color-fg-default;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-font-weight: bold;
+    -fx-cursor: hand;
+}
+
+.driver-button:hover {
+    -fx-background-color: -color-bg-inset;
+    -fx-border-color: -color-border-default;
+}
+
+.driver-button .svg-glyph {
+    -fx-background-color: -color-fg-muted;
+}
+
+.driver-button.driver-button-primary {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-text-fill: -color-fg-emphasis;
+    -fx-border-color: transparent;
+}
+
+.driver-button.driver-button-primary:hover {
+    -fx-background-color: -color-accent-6;
+}
+
+.driver-button.driver-button-primary .svg-glyph {
+    -fx-background-color: -color-fg-emphasis;
+}
+
+.driver-button.driver-button-danger {
+    -fx-background-color: -color-danger-subtle;
+    -fx-text-fill: -color-danger-fg;
+    -fx-border-color: -color-danger-muted;
+}
+
+.driver-button.driver-button-danger .svg-glyph {
+    -fx-background-color: -color-danger-fg;
+}
+
+.driver-button.driver-button-quiet {
+    -fx-background-color: transparent;
+}
+
+.driver-button.driver-button-quiet:hover {
+    -fx-background-color: -color-bg-subtle;
+}
+
+.driver-button.driver-button-compact {
+    -fx-min-height: 28;
+    -fx-padding: 3 10 3 10;
+    -fx-font-size: 11px;
+}
+
+.driver-button:disabled {
+    -fx-opacity: 0.45;
+}
+
+.driver-table {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: -color-border-muted;
+    -fx-border-width: 1;
+    -fx-border-radius: 12;
+    -fx-background-radius: 12;
+    -fx-padding: 1;
+    -fx-table-cell-border-color: transparent;
+}
+
+.driver-table .column-header-background {
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 11 11 0 0;
+    -fx-border-color: transparent transparent -color-border-muted transparent;
+    -fx-border-width: 0 0 1 0;
+}
+
+.driver-table .column-header,
+.driver-table .filler {
+    -fx-background-color: transparent;
+    -fx-size: 36px;
+}
+
+.driver-table .column-header .label {
+    -fx-text-fill: -color-fg-muted;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-alignment: CENTER_LEFT;
+    -fx-padding: 0 8 0 8;
+}
+
+.driver-table .table-row-cell {
+    -fx-background-color: -color-bg-default;
+    -fx-border-color: transparent transparent -color-border-subtle transparent;
+    -fx-border-width: 0 0 1 0;
+    -fx-cell-size: 58px;
+}
+
+.driver-installed-table .table-row-cell {
+    -fx-cell-size: 48px;
+}
+
+.driver-table .table-row-cell:filled:hover {
+    -fx-background-color: -color-accent-subtle;
+}
+
+.driver-table .table-row-cell:filled:selected {
+    -fx-background-color: -color-accent-subtle;
+    -fx-border-color: transparent transparent -color-accent-muted transparent;
+}
+
+.driver-table .table-cell {
+    -fx-padding: 0 12 0 12;
+    -fx-alignment: CENTER_LEFT;
+    -fx-text-fill: -color-fg-default;
+    -fx-border-color: transparent;
+}
+
+.driver-table .table-column {
+    -fx-border-color: transparent;
+}
+
+.driver-table .placeholder .label {
+    -fx-text-fill: -color-fg-muted;
+}
+
+.driver-identity-cell {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.driver-type-icon {
+    -fx-alignment: CENTER;
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 9;
+    -fx-min-width: 36;
+    -fx-min-height: 36;
+    -fx-pref-width: 36;
+    -fx-pref-height: 36;
+    -fx-max-width: 36;
+    -fx-max-height: 36;
+}
+
+.driver-type-icon .svg-glyph {
+    -fx-background-color: -color-accent-fg;
+}
+
+.driver-driver-name {
+    -fx-font-size: 13px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.driver-driver-meta {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.driver-status-cell {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.driver-status-pill {
+    -fx-padding: 2 8 2 8;
+    -fx-background-radius: 999;
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+}
+
+.driver-status-installed {
+    -fx-background-color: -color-success-subtle;
+    -fx-text-fill: -color-success-fg;
+}
+
+.driver-status-missing {
+    -fx-background-color: -color-warning-subtle;
+    -fx-text-fill: -color-warning-fg;
+}
+
+.driver-status-local {
+    -fx-background-color: -color-accent-subtle;
+    -fx-text-fill: -color-accent-fg;
+}
+
+.driver-current-version {
+    -fx-font-size: 10px;
+    -fx-text-fill: -color-fg-subtle;
+}
+
+.driver-row-action {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent;
+    -fx-background-radius: 7;
+    -fx-padding: 5;
+    -fx-cursor: hand;
+}
+
+.driver-row-action:hover {
+    -fx-background-color: -color-accent-muted;
+}
+
+.driver-row-action .svg-glyph {
+    -fx-background-color: -color-fg-muted;
+}
+
+.driver-row-action.driver-row-danger:hover {
+    -fx-background-color: -color-danger-subtle;
+}
+
+.driver-row-action.driver-row-danger:hover .svg-glyph {
+    -fx-background-color: -color-danger-fg;
+}
+
+.driver-installed-actions {
+    -fx-alignment: CENTER_LEFT;
+}
+
+.driver-dialog-body {
+    -fx-padding: 18 20 18 20;
+    -fx-background-color: -color-bg-default;
+}
+
+.driver-dialog-hero {
+    -fx-padding: 14;
+    -fx-background-color: linear-gradient(to bottom right, -color-accent-subtle, -color-bg-subtle);
+    -fx-background-radius: 12;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+}
+
+.driver-dialog-icon {
+    -fx-min-width: 46;
+    -fx-min-height: 46;
+    -fx-pref-width: 46;
+    -fx-pref-height: 46;
+    -fx-max-width: 46;
+    -fx-max-height: 46;
+}
+
+.driver-dialog-title {
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.driver-dialog-subtitle {
+    -fx-font-size: 11px;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.driver-form-card,
+.driver-progress-card {
+    -fx-padding: 15;
+    -fx-background-color: -color-bg-subtle;
+    -fx-background-radius: 11;
+    -fx-border-color: -color-border-muted;
+    -fx-border-radius: 11;
+    -fx-border-width: 1;
+}
+
+.driver-field-label {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-muted;
+}
+
+.driver-detect-result {
+    -fx-padding: 8 10 8 10;
+    -fx-background-color: -color-success-subtle;
+    -fx-background-radius: 7;
+    -fx-text-fill: -color-success-fg;
+    -fx-font-size: 11px;
+}
+
+.driver-progress-card {
+    -fx-background-color: linear-gradient(to right, -color-accent-subtle, -color-bg-subtle);
+}
+
+.driver-progress-label {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -color-fg-default;
+}
+
+.driver-progress-badge {
+    -fx-padding: 2 8 2 8;
+    -fx-background-color: -color-accent-muted;
+    -fx-background-radius: 999;
+    -fx-text-fill: -color-accent-fg;
+    -fx-font-size: 9px;
+    -fx-font-weight: bold;
+}
+
+.driver-progress-card .progress-bar {
+    -fx-accent: -color-accent-emphasis;
+    -fx-background-color: -color-bg-inset;
+    -fx-background-radius: 999;
+}
+
+.driver-progress-card .progress-bar > .bar {
+    -fx-background-color: -color-accent-emphasis;
+    -fx-background-radius: 999;
+    -fx-background-insets: 0;
+}
+
+.driver-dialog-actions {
+    -fx-padding: 2 0 0 0;
+}

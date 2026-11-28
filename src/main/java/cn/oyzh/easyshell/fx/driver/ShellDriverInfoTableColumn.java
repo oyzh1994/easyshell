@@ -1,0 +1,93 @@
+package cn.oyzh.easyshell.fx.driver;
+
+import cn.oyzh.fx.db.driver.JdbcDriver;
+import cn.oyzh.fx.gui.svg.glyph.database.DamengSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.H2SVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.MariadbSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.MysqlSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.OracleSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.PostgreSQLSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.SqlServerSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.SqliteSVGGlyph;
+import cn.oyzh.fx.plus.controls.box.FXHBox;
+import cn.oyzh.fx.plus.controls.box.FXVBox;
+import cn.oyzh.fx.plus.controls.label.FXLabel;
+import cn.oyzh.fx.plus.controls.pane.FXStackPane;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
+import cn.oyzh.fx.plus.controls.table.FXTableCell;
+import cn.oyzh.fx.plus.controls.table.FXTableColumn;
+import javafx.beans.property.ReadOnlyObjectWrapper;
+
+import java.util.Locale;
+
+/**
+ * 驱动身份列：数据库图标、驱动名称与用途说明。
+ *
+ * @author oyzh
+ * @since 2026-11-29
+ */
+public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDriver> {
+
+    public ShellDriverInfoTableColumn() {
+        this.setCellValueFactory(data -> new ReadOnlyObjectWrapper<>(data.getValue()));
+        this.setCellFactory(column -> new InfoCell());
+    }
+
+    private static final class InfoCell extends FXTableCell<JdbcDriver, JdbcDriver> {
+
+        private final FXHBox content = new FXHBox();
+
+        private final FXStackPane iconBox = new FXStackPane();
+
+        private final FXLabel nameLabel = new FXLabel();
+
+        private final FXLabel metaLabel = new FXLabel();
+
+        private InfoCell() {
+            this.content.setSpacing(11);
+            this.content.getStyleClass().add("driver-identity-cell");
+            this.iconBox.getStyleClass().add("driver-type-icon");
+            this.nameLabel.getStyleClass().add("driver-driver-name");
+            this.metaLabel.getStyleClass().add("driver-driver-meta");
+            FXVBox textBox = new FXVBox();
+            textBox.setSpacing(2);
+            textBox.getChildren().addAll(this.nameLabel, this.metaLabel);
+            this.content.getChildren().addAll(this.iconBox, textBox);
+            this.setLineHeight(58);
+        }
+
+        @Override
+        protected void updateItem(JdbcDriver item, boolean empty) {
+            super.updateItem(item, empty);
+            super.setText(null);
+            if (empty || item == null) {
+                super.setGraphic(null);
+                return;
+            }
+            this.iconBox.getChildren().setAll(iconFor(item.getDbType()));
+            this.nameLabel.text(item.displayName());
+            String dbType = item.getDbType() == null
+                    ? "" : item.getDbType().toUpperCase(Locale.ROOT);
+            String remark = item.remark();
+            this.metaLabel.text(remark == null || remark.isBlank() ? dbType : dbType + "  ·  " + remark);
+            super.setGraphic(this.content);
+            this.initLineHeight();
+        }
+    }
+
+    private static SVGGlyph iconFor(String dbType) {
+        String type = dbType == null ? "" : dbType.toUpperCase(Locale.ROOT);
+        return switch (type) {
+            case "MYSQL" -> new MysqlSVGGlyph();
+            case "MARIADB" -> new MariadbSVGGlyph();
+            case "ORACLE" -> new OracleSVGGlyph();
+            case "DM" -> new DamengSVGGlyph();
+            case "POSTGRESQL" -> new PostgreSQLSVGGlyph();
+            case "SQLSERVER" -> new SqlServerSVGGlyph();
+            case "SQLITE" -> new SqliteSVGGlyph();
+            case "H2" -> new H2SVGGlyph();
+            default -> new DatabaseSVGGlyph();
+        };
+    }
+}

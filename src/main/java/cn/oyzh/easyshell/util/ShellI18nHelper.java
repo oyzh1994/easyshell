@@ -1549,4 +1549,206 @@ public class ShellI18nHelper {
         return text("shell.record.showColumnComment");
     }
 
+    // ==================== JDBC 驱动管理 ====================
+
+    public static String driver() {
+        return text("shell.driver");
+    }
+
+    public static String driverTitle() {
+        return text("shell.driver.title");
+    }
+
+    public static String driverName() {
+        return text("shell.driver.name");
+    }
+
+    public static String driverDbType() {
+        return text("shell.driver.dbType");
+    }
+
+    public static String driverVersion() {
+        return text("shell.driver.version");
+    }
+
+    public static String driverCurrentVersion() {
+        return text("shell.driver.currentVersion");
+    }
+
+    public static String driverLatestVersion() {
+        return text("shell.driver.latestVersion");
+    }
+
+    public static String driverClass() {
+        return text("shell.driver.driverClass");
+    }
+
+    public static String driverLicense() {
+        return text("shell.driver.license");
+    }
+
+    public static String driverSearchTip() {
+        return text("shell.driver.searchTip");
+    }
+
+    public static String driverInstall() {
+        return text("shell.driver.install");
+    }
+
+    public static String driverUpgrade() {
+        return text("shell.driver.upgrade");
+    }
+
+    public static String driverImport() {
+        return text("shell.driver.import");
+    }
+
+    public static String driverDetect() {
+        return text("shell.driver.detect");
+    }
+
+    public static String driverImportTitle() {
+        return text("shell.driver.importTitle");
+    }
+
+    public static String driverFile() {
+        return text("shell.driver.file");
+    }
+
+    public static String driverFileTip() {
+        return text("shell.driver.fileTip");
+    }
+
+    public static String driverChooseFile() {
+        return text("shell.driver.chooseFile");
+    }
+
+    public static String driverChooseDir() {
+        return text("shell.driver.chooseDir");
+    }
+
+    public static String driverNameRequired() {
+        return text("shell.driver.nameRequired");
+    }
+
+    public static String driverPathRequired() {
+        return text("shell.driver.pathRequired");
+    }
+
+    public static String driverClassRequired() {
+        return text("shell.driver.classRequired");
+    }
+
+    public static String driverDetected(Object count, Object version) {
+        return text("shell.driver.detected", count, version);
+    }
+
+    public static String driverDetectFail(Object error) {
+        return text("shell.driver.detectFail", error);
+    }
+
+    public static String driverRemove() {
+        return text("shell.driver.remove");
+    }
+
+    public static String driverTest() {
+        return text("shell.driver.test");
+    }
+
+    public static String driverRefresh() {
+        return text("shell.driver.refresh");
+    }
+
+    public static String driverOpen() {
+        return text("shell.driver.open");
+    }
+
+    public static String driverStatus(String status) {
+        return text("shell.driver.status." + status);
+    }
+
+    public static String driverRemark() {
+        return text("shell.driver.remark");
+    }
+
+    public static String driverInstalled() {
+        return text("shell.driver.installed");
+    }
+
+    public static String driverInstallTitle() {
+        return text("shell.driver.installTitle");
+    }
+
+    public static String driverSource(String source) {
+        return text("shell.driver.source." + source);
+    }
+
+    public static String driverAvailableVersions() {
+        return text("shell.driver.availableVersions");
+    }
+
+    public static String driverSelectVersion() {
+        return text("shell.driver.selectVersion");
+    }
+
+    public static String driverNoVersions() {
+        return text("shell.driver.noVersions");
+    }
+
+    public static String driverVersionsFail(Object error) {
+        return text("shell.driver.versionsFail", error);
+    }
+
+    public static String driverOperation() {
+        return text("shell.driver.operation");
+    }
+
+    public static String driverConfirmRemove(Object name) {
+        return text("shell.driver.confirmRemove", name);
+    }
+
+    public static String driverInstallSuccess() {
+        return text("shell.driver.installSuccess");
+    }
+
+    public static String driverInstallFail(Object error) {
+        return text("shell.driver.installFail", error);
+    }
+
+    public static String driverImportSuccess() {
+        return text("shell.driver.importSuccess");
+    }
+
+    public static String driverImportFail(Object error) {
+        return text("shell.driver.importFail", error);
+    }
+
+    public static String driverVerifySuccess(Object value) {
+        return text("shell.driver.verifySuccess", value);
+    }
+
+    public static String driverVerifyFail(Object error) {
+        return text("shell.driver.verifyFail", error);
+    }
+
+    public static String driverNoAutoDownload() {
+        return text("shell.driver.noAutoDownload");
+    }
+
+    public static String driverNotInstalled(Object name) {
+        return text("shell.driver.notInstalled", name);
+    }
+
+    public static String driverDownloading(Object name) {
+        return text("shell.driver.downloading", name);
+    }
+
+    public static String driverNoDriverClass() {
+        return text("shell.driver.noDriverClass");
+    }
+
+    public static String driverOpenDirFail(Object error) {
+        return text("shell.driver.openDirFail", error);
+    }
+
 }

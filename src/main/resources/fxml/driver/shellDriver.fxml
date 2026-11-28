@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledActionTableColumn?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledTableView?>
+<?import cn.oyzh.easyshell.fx.driver.ShellDriverSourceTableColumn?>
+<?import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.database.DriverSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.database.InstallSVGGlyph?>
+<?import cn.oyzh.fx.gui.text.field.ClearableTextField?>
+<?import cn.oyzh.fx.plus.controls.FXHeaderBar?>
+<?import cn.oyzh.fx.plus.controls.box.FXHBox?>
+<?import cn.oyzh.fx.plus.controls.box.FXVBox?>
+<?import cn.oyzh.fx.plus.controls.button.FXButton?>
+<?import cn.oyzh.fx.plus.controls.label.FXLabel?>
+<?import cn.oyzh.fx.plus.controls.pane.FXPane?>
+<?import cn.oyzh.fx.plus.controls.pane.FXStackPane?>
+<?import cn.oyzh.fx.plus.controls.table.FXTableColumn?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<FXVBox styleClass="driver-root" xmlns:fx="http://javafx.com/fxml/1"
+        fx:controller="cn.oyzh.easyshell.controller.driver.ShellDriverController"
+        realWidth="1080" realHeight="700">
+    <FXHeaderBar/>
+    <FXVBox styleClass="driver-content" flexWidth="100%" flexHeight="100% - 30" spacing="14">
+        <FXHBox styleClass="driver-hero" alignment="CENTER_LEFT" spacing="14">
+            <FXStackPane styleClass="driver-hero-icon">
+                <DriverSVGGlyph/>
+            </FXStackPane>
+            <FXVBox spacing="3" HBox.hgrow="ALWAYS">
+                <FXLabel text="%shell.driver.title" styleClass="driver-title"/>
+                <FXLabel text="%shell.driver.subtitle" styleClass="driver-subtitle"/>
+            </FXVBox>
+            <FXVBox styleClass="driver-stat,driver-stat-accent" alignment="CENTER_LEFT" spacing="1">
+                <FXLabel fx:id="installedCountLabel" text="--" styleClass="driver-stat-value"/>
+                <FXLabel text="%shell.driver.installed" styleClass="driver-stat-label"/>
+            </FXVBox>
+        </FXHBox>
+        <FXHBox styleClass="driver-toolbar" alignment="CENTER_LEFT" spacing="9">
+            <ClearableTextField fx:id="searchField" focusTraversable="false"
+                                realHeight="32" prefWidth="420"
+                                styleClass="driver-search"
+                                tipText="%shell.driver.searchTip"/>
+            <FXPane HBox.hgrow="ALWAYS"/>
+            <FXButton text="%shell.driver.import" onAction="#importJar" styleClass="driver-button">
+                <graphic>
+                    <AddSVGGlyph/>
+                </graphic>
+            </FXButton>
+            <FXButton fx:id="installButton" text="%shell.driver.install"
+                      onAction="#install" tipText="%shell.driver.install"
+                      styleClass="driver-button,driver-button-primary">
+                <graphic>
+                    <InstallSVGGlyph/>
+                </graphic>
+            </FXButton>
+            <FXButton text="%shell.driver.refresh" onAction="#refresh"
+                      styleClass="driver-button,driver-button-quiet">
+                <graphic>
+                    <RefreshSVGGlyph/>
+                </graphic>
+            </FXButton>
+        </FXHBox>
+        <ShellDriverInstalledTableView fx:id="driverTable" VBox.vgrow="ALWAYS" minHeight="220">
+            <columns>
+                <FXTableColumn prefWidth="90" valueName="dbType" text="%shell.driver.dbType"/>
+                <FXTableColumn prefWidth="140" valueName="name" text="%shell.driver.name"/>
+                <FXTableColumn prefWidth="110" valueName="versionText" text="%shell.driver.version"/>
+                <FXTableColumn prefWidth="320" valueName="driverClass" text="%shell.driver.driverClass"/>
+                <ShellDriverSourceTableColumn prefWidth="80" text="%shell.driver.source"/>
+                <ShellDriverInstalledActionTableColumn prefWidth="250" text="%shell.driver.operation"/>
+            </columns>
+        </ShellDriverInstalledTableView>
+    </FXVBox>
+</FXVBox>

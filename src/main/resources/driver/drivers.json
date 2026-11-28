@@ -1,0 +1,229 @@
+{
+  "schemaVersion": 3,
+  "snapshotDate": "2026-11-29",
+  "mirrors": [
+    {
+      "name": "aliyun-public",
+      "baseUrl": "https://maven.aliyun.com/repository/public",
+      "domestic": true
+    },
+    {
+      "name": "aliyun-central",
+      "baseUrl": "https://maven.aliyun.com/repository/central",
+      "domestic": true
+    },
+    {
+      "name": "huawei",
+      "baseUrl": "https://repo.huaweicloud.com/repository/maven",
+      "domestic": true
+    },
+    {
+      "name": "tencent",
+      "baseUrl": "https://mirrors.cloud.tencent.com/nexus/repository/maven-public",
+      "domestic": true
+    },
+    {
+      "name": "maven-central",
+      "baseUrl": "https://repo1.maven.org/maven2",
+      "domestic": false
+    },
+    {
+      "name": "apache-central",
+      "baseUrl": "https://repo.maven.apache.org/maven2",
+      "domestic": false
+    },
+    {
+      "name": "google-central",
+      "baseUrl": "https://maven-central.storage-download.googleapis.com/maven2",
+      "domestic": false
+    }
+  ],
+  "drivers": [
+    {
+      "id": "mysql-9",
+      "name": "MySQL",
+      "dbType": "MYSQL",
+      "maven": "com.mysql:mysql-connector-j:9.7.0",
+      "latestVersion": "9.7.0",
+      "versionPrefix": "9.",
+      "jarFile": "mysql-connector-j-9.7.0.jar",
+      "driverClass": "com.mysql.cj.jdbc.Driver",
+      "urlPattern": "jdbc:mysql://{host}:{port}/{database}",
+      "defaultPort": 3306,
+      "deps": ["com.google.protobuf:protobuf-java:4.31.1"],
+      "license": "GPL-2.0",
+      "autoDownload": true,
+      "versionVerified": true
+    },
+    {
+      "id": "mysql5",
+      "name": "MySQL 5.x",
+      "dbType": "MYSQL",
+      "maven": "mysql:mysql-connector-java:5.1.49",
+      "latestVersion": "5.1.49",
+      "versionPrefix": "5.1.",
+      "jarFile": "mysql-connector-java-5.1.49.jar",
+      "driverClass": "com.mysql.jdbc.Driver",
+      "urlPattern": "jdbc:mysql://{host}:{port}/{database}",
+      "defaultPort": 3306,
+      "deps": [],
+      "license": "GPL-2.0",
+      "autoDownload": true,
+      "versionVerified": true
+    },
+    {
+      "id": "mariadb-3",
+      "name": "MariaDB",
+      "dbType": "MARIADB",
+      "maven": "org.mariadb.jdbc:mariadb-java-client:3.5.8",
+      "latestVersion": "3.5.8",
+      "versionPrefix": "3.",
+      "jarFile": "mariadb-java-client-3.5.8.jar",
+      "driverClass": "org.mariadb.jdbc.Driver",
+      "urlPattern": "jdbc:mariadb://{host}:{port}/{database}",
+      "defaultPort": 3306,
+      "deps": [],
+      "license": "LGPL-2.1",
+      "autoDownload": true,
+      "versionVerified": true
+    },
+    {
+      "id": "postgresql-42",
+      "name": "PostgreSQL",
+      "dbType": "POSTGRESQL",
+      "maven": "org.postgresql:postgresql:42.7.3",
+      "latestVersion": "42.7.3",
+      "versionPrefix": "42.",
+      "jarFile": "postgresql-42.7.3.jar",
+      "driverClass": "org.postgresql.Driver",
+      "urlPattern": "jdbc:postgresql://{host}:{port}/{database}",
+      "defaultPort": 5432,
+      "deps": ["org.checkerframework:checker-qual:3.42.0"],
+      "license": "BSD-2-Clause",
+      "autoDownload": true,
+      "versionVerified": true
+    },
+    {
+      "id": "h2-25",
+      "name": "H2 2.5.x",
+      "dbType": "H2",
+      "maven": "com.h2database:h2:2.5.252",
+      "latestVersion": "2.5.252",
+      "versionPrefix": "2.5.",
+      "jarFile": "h2-2.5.252.jar",
+      "driverClass": "org.h2.Driver",
+      "urlPattern": "jdbc:h2:{path}",
+      "defaultPort": null,
+      "deps": [],
+      "license": "MPL-2.0",
+      "autoDownload": true,
+      "versionVerified": true
+    },
+    {
+      "id": "h2-2",
+      "name": "H2 2.4.x",
+      "dbType": "H2",
+      "maven": "com.h2database:h2:2.4.240",
+      "latestVersion": "2.4.240",
+      "versionPrefix": "2.4.",
+      "jarFile": "h2-2.4.240.jar",
+      "driverClass": "org.h2.Driver",
+      "urlPattern": "jdbc:h2:{path}",
+      "defaultPort": null,
+      "deps": [],
+      "license": "MPL-2.0",
+      "autoDownload": true,
+      "versionVerified": true
+    },
+    {
+      "id": "h2-14",
+      "name": "H2 1.x",
+      "dbType": "H2",
+      "maven": "com.h2database:h2:1.4.200",
+      "latestVersion": "1.4.200",
+      "versionPrefix": "1.4.",
+      "jarFile": "h2-1.4.200.jar",
+      "driverClass": "org.h2.Driver",
+      "urlPattern": "jdbc:h2:{path}",
+      "defaultPort": null,
+      "deps": [],
+      "license": "MPL-2.0",
+      "autoDownload": true,
+      "versionVerified": true
+    },
+    {
+      "id": "sqlite-3",
+      "name": "SQLite",
+      "dbType": "SQLITE",
+      "maven": "org.xerial:sqlite-jdbc:3.53.1.0",
+      "latestVersion": "3.53.1.0",
+      "versionPrefix": "3.",
+      "jarFile": "sqlite-jdbc-3.53.1.0.jar",
+      "driverClass": "org.sqlite.JDBC",
+      "urlPattern": "jdbc:sqlite:{path}",
+      "defaultPort": null,
+      "deps": [],
+      "license": "Apache-2.0",
+      "autoDownload": true,
+      "versionVerified": false
+    },
+    {
+      "id": "oracle-23",
+      "name": "Oracle",
+      "dbType": "ORACLE",
+      "maven": "com.oracle.database.jdbc:ojdbc11:23.26.4.0.0",
+      "latestVersion": "23.26.4.0.0",
+      "versionPrefix": "23.",
+      "jarFile": "ojdbc11-23.26.4.0.0.jar",
+      "driverClass": "oracle.jdbc.OracleDriver",
+      "urlPattern": "jdbc:oracle:thin:@//{host}:{port}/{service}",
+      "urlPatternSid": "jdbc:oracle:thin:@{host}:{port}:{sid}",
+      "defaultPort": 1521,
+      "deps": [
+        "com.oracle.database.jdbc:ucp11:{version}",
+        "com.oracle.database.jdbc:rsi:{version}",
+        "com.oracle.database.security:oraclepki:{version}",
+        "com.oracle.database.ha:simplefan:{version}",
+        "com.oracle.database.ha:ons:{version}",
+        "com.oracle.database.nls:orai18n:{version}",
+        "com.oracle.database.xml:xdb:{version}",
+        "com.oracle.database.xml:xmlparserv2:{version}"
+      ],
+      "license": "FUTC",
+      "autoDownload": true,
+      "versionVerified": true
+    },
+    {
+      "id": "sqlserver-13",
+      "name": "SQL Server",
+      "dbType": "SQLSERVER",
+      "maven": "com.microsoft.sqlserver:mssql-jdbc:13.6.0.jre11",
+      "latestVersion": "13.6.0.jre11",
+      "versionPrefix": "13.",
+      "jarFile": "mssql-jdbc-13.6.0.jre11.jar",
+      "driverClass": "com.microsoft.sqlserver.jdbc.SQLServerDriver",
+      "urlPattern": "jdbc:sqlserver://{host}:{port};databaseName={database};encrypt=true;trustServerCertificate=true",
+      "defaultPort": 1433,
+      "deps": [],
+      "license": "MIT",
+      "autoDownload": true,
+      "versionVerified": true
+    },
+    {
+      "id": "dm-8",
+      "name": "达梦",
+      "dbType": "DM",
+      "maven": "com.dameng:DmJdbcDriver18:8.1.3.140",
+      "latestVersion": "8.1.3.140",
+      "versionPrefix": "8.",
+      "jarFile": "DmJdbcDriver18-8.1.3.140.jar",
+      "driverClass": "dm.jdbc.driver.DmDriver",
+      "urlPattern": "jdbc:dm://{host}:{port}/{database}",
+      "defaultPort": 5236,
+      "deps": [],
+      "license": "proprietary",
+      "autoDownload": true,
+      "versionVerified": true
+    }
+  ]
+}
