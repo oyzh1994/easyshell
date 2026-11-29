@@ -19,6 +19,7 @@
 <?import cn.oyzh.easyshell.fx.svg.glyph.zk.ZookeeperSVGGlyph?>
 <?import cn.oyzh.fx.gui.button.NextStepButton?>
 <?import cn.oyzh.fx.gui.svg.glyph.ConnectionSVGGlyph?>
+<?import cn.oyzh.fx.gui.svg.glyph.database.DB2SVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.database.DamengSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.database.MariadbSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.database.MongodbSVGGlyph?>
@@ -397,6 +398,18 @@
                                                 <OracleSVGGlyph sizeStr="22,22"/>
                                             </FXStackPane>
                                             <FXLabel text="Oracle" styleClass="connect-card-name"/>
+                                            <FXLabel text="%base.database" styleClass="connect-card-category"/>
+                                        </FXVBox>
+                                    </graphic>
+                                </FXRadioButton>
+                                <FXRadioButton styleClass="connect-type-card" toggleGroup="$cardGroup"
+                                               userData="db2" onMouseClicked="#onCardClicked">
+                                    <graphic>
+                                        <FXVBox spacing="5" alignment="CENTER_LEFT">
+                                            <FXStackPane styleClass="connect-card-icon">
+                                                <DB2SVGGlyph sizeStr="22,22"/>
+                                            </FXStackPane>
+                                            <FXLabel text="DB2" styleClass="connect-card-name"/>
                                             <FXLabel text="%base.database" styleClass="connect-card-category"/>
                                         </FXVBox>
                                     </graphic>

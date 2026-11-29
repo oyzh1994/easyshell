@@ -52,7 +52,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertTrue(root instanceof FXVBox);
 
         Parent sectionBox = sectionBox(result);
-        assertEquals(30, allCards(sectionBox).size());
+        assertEquals(32, allCards(sectionBox).size());
         assertEquals(6, sectionBox.lookupAll(".connect-guide-section").size());
         assertEquals(7, root.lookupAll(".connect-guide-category").size());
         assertTrue(root.lookup(".connect-guide-search") instanceof FXTextField);
@@ -79,7 +79,7 @@ public class ShellAddConnectGuidFxmlTest {
         assertEquals(ShellI18nHelper.connectGuidSubtitle(), subtitle.text);
         assertNotNull(empty);
         assertEquals(ShellI18nHelper.connectGuidEmpty(), empty.getText());
-        assertTrue(resultCount.text.contains("30"));
+        assertTrue(resultCount.text.contains("32"));
         assertTrue(selection.text.contains("SSH"));
 
         // 默认选中 ssh
@@ -110,17 +110,17 @@ public class ShellAddConnectGuidFxmlTest {
         assertTrue(sectionBox.lookup(".connect-guide-empty").isManaged());
 
         runOnFx(search::clear);
-        assertEquals(30, visibleCards(sectionBox).size());
+        assertEquals(32, visibleCards(sectionBox).size());
         assertFalse(sectionBox.lookup(".connect-guide-empty").isManaged());
 
         FXRadioButton database = category(root, "DATABASE");
         runOnFx(database::fire);
-        assertEquals(8, visibleCards(sectionBox).size());
+        assertEquals(10, visibleCards(sectionBox).size());
         assertTrue(visibleCards(sectionBox).stream()
                 .allMatch(node -> "DATABASE".equals(node.getParent().getParent().getUserData())));
 
         runOnFx(category(root, "ALL")::fire);
-        assertEquals(30, visibleCards(sectionBox).size());
+        assertEquals(32, visibleCards(sectionBox).size());
     }
 
     @Test
@@ -130,14 +130,14 @@ public class ShellAddConnectGuidFxmlTest {
         Parent sectionBox = sectionBox(result);
 
         // 卡片协议 id 契约：新增/删除协议入口时同步维护这里
-        List<String> expectedIds = List.of("dameng", "ftp", "http", "local", "mariadb", "mongodb",
+        List<String> expectedIds = List.of("dameng", "db2", "ftp", "h2", "http", "local", "mariadb", "mongodb",
                         "mosh", "mysql", "oracle", "postgresql", "rdp", "redis", "rlogin", "rsh",
                         "s3", "s3_cos", "s3_minio", "s3_obs", "s3_oss", "serial", "sftp", "smb",
                         "sqlite", "sqlserver", "ssh", "telnet", "valkey", "vnc", "webdav", "zookeeper")
                 .stream().sorted().toList();
         List<String> cardIds = allCards(sectionBox).stream()
                 .map(node -> (String) node.getUserData()).sorted().toList();
-        assertEquals(30, expectedIds.size());
+        assertEquals(32, expectedIds.size());
         assertEquals(expectedIds, cardIds);
 
         List<String> sectionCategories = sectionBox.lookupAll(".connect-guide-section").stream()
@@ -158,7 +158,7 @@ public class ShellAddConnectGuidFxmlTest {
         AtomicReference<Scene> sceneRef = new AtomicReference<>();
         runOnFx(() -> sceneRef.set(new Scene(root, 960, 640)));
 
-        // 「全部」会把 30 张卡片全部渲染，最容易把父 VBox 拖入收缩模式；
+        // 「全部」会把 32 张卡片全部渲染，最容易把父 VBox 拖入收缩模式；
         // 逐个分类切换后，搜索框/工具栏/底部栏必须恒定保持 30px，滚动区高度不得随分类漂移。
         Double referenceScroll = null;
         for (String id : List.of("ALL", "TERMINAL", "FILE", "S3", "REMOTE", "DATABASE", "OTHER", "ALL")) {

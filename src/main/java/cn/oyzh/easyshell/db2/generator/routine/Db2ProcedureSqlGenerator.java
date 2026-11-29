@@ -1,0 +1,60 @@
+package cn.oyzh.easyshell.db2.generator.routine;//package cn.oyzh.easyshell.db2.generator.routine;
+//
+//import cn.oyzh.common.util.CollectionUtil;
+//import cn.oyzh.common.util.StringUtil;
+//import cn.oyzh.easyshell.db2.function.Db2Function;
+//import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
+//import cn.oyzh.easyshell.db2.routine.Db2RoutineParam;
+//import cn.oyzh.fx.db.DBDialect;
+//import cn.oyzh.fx.db.DBSqlGenerator;
+//import cn.oyzh.easyshell.util.db2.DBUtil;
+//
+//import java.util.List;
+//
+///**
+// * 国策sql生成器
+// *
+// * @author oyzh
+// * @since 2024/08/09
+// */
+//public class Db2ProcedureSqlGenerator extends DBSqlGenerator {
+//
+//    private void _generate(Db2Procedure procedure) {
+//        this.sqlBuilder.append("CREATE OR REPLACE PROCEDURE ");
+//        this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), DBDialect.DB2));
+//        // 参数
+//        this.sqlBuilder.append(" (");
+//        List<Db2RoutineParam> params = procedure.getParams();
+//        if (CollectionUtil.isNotEmpty(params)) {
+//            for (Db2RoutineParam param : params) {
+//                this.sqlBuilder.append("\n")
+//                        .append(param.getDefinition())
+//                        .append(",");
+//            }
+//        }
+//        StringUtil.deleteLast(this.sqlBuilder, ",");
+//        this.sqlBuilder.append("\n) ");
+//        String characteristic = procedure.getCharacteristic();
+//        if (StringUtil.isNotBlank(characteristic)) {
+//            if (characteristic.contains("PARALLEL_ENABLE")) {
+//                this.sqlBuilder.append(" \nPARALLEL_ENABLE");
+//            }
+//        }
+//        if (StringUtil.isNotBlank(procedure.getSecurityType())) {
+//            this.sqlBuilder.append(" \nAUTHID ")
+//                    .append(procedure.getSecurityType());
+//        }
+//        // 存储过程体
+//        this.sqlBuilder.append(" \nAS\n")
+//                .append(procedure.getDefinition());
+//    }
+//
+//    public String generateSingle(Db2Procedure param) {
+//        this._generate(param);
+//        return this.buildSqlSingle();
+//    }
+//
+//    public static String generateSqlSingle(Db2Procedure param) {
+//        return new Db2ProcedureSqlGenerator().generateSingle(param);
+//    }
+//}

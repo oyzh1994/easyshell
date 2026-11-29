@@ -1,5 +1,5 @@
 {
-  "schemaVersion": 9,
+  "schemaVersion": 10,
   "snapshotDate": "2026-11-29",
   "mirrors": [
     {
@@ -236,6 +236,26 @@
       "urlPatterns": ["jdbc:sqlserver://{host}:{port};databaseName={database};encrypt=true;trustServerCertificate=true"],
       "defaultPort": 1433,
       "license": "MIT",
+      "autoDownload": true,
+      "versionVerified": true
+    },
+    {
+      "id": "db2-jcc",
+      "name": "IBM Db2 (JCC)",
+      "type": "DB2",
+      "protocol": "jdbc",
+      "aliases": ["db2", "db2luw", "jcc"],
+      "default": true,
+      "jdkTarget": "8",
+      "maven": "com.ibm.db2:jcc:12.1.5.0",
+      "latestVersion": "12.1.5.0",
+      "versionPrefix": "12.1.",
+      "dependencyMode": "pom",
+      "jarFile": "jcc-12.1.5.0.jar",
+      "driverClass": "com.ibm.db2.jcc.DB2Driver",
+      "urlPatterns": ["jdbc:db2://{host}:{port}/{database}"],
+      "defaultPort": 50000,
+      "license": "IPLA",
       "autoDownload": true,
       "versionVerified": true
     },

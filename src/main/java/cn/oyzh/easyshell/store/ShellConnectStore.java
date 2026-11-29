@@ -227,6 +227,17 @@ public class ShellConnectStore extends JdbcStandardStore<ShellConnect> {
     }
 
     /**
+     * 加载DB2类型
+     *
+     * @return DB2类型连接
+     */
+    public List<ShellConnect> loadDb2Type() {
+        SelectParam selectParam = new SelectParam();
+        List<ShellConnect> connects = super.selectList(selectParam);
+        return connects.stream().filter(ShellConnect::isDb2Type).collect(Collectors.toList());
+    }
+
+    /**
      * 加载终端类型
      *
      * @return 终端类型连接

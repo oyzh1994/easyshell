@@ -1,0 +1,56 @@
+-- ---------------------------------------------------------------------------
+-- EasyShell DB2 测试库：复合语句对象（触发器、存储过程、函数）
+-- 使用 DB2 CLP 的 TERMINATOR 指令，使复合语句内部的分号不会提前结束语句。
+-- 容器初始化时若本文件执行失败，可手动执行：
+--   docker exec -it easyshell-db2 su - db2inst1 -c "db2 -tvf /var/custom/02_objects.sql"
+-- ---------------------------------------------------------------------------
+--#SET TERMINATOR @
+
+-- 连接目标数据库
+CONNECT TO TESTDB@
+
+-- 审计表
+CREATE TABLE DEMO.EMP_AUDIT (
+    AUDIT_ID  INTEGER NOT NULL GENERATED ALWAYS AS IDENTITY,
+    EMP_ID    INTEGER,
+    ACTION    VARCHAR(16),
+    ACTION_AT TIMESTAMP DEFAULT CURRENT TIMESTAMP,
+    CONSTRAINT PK_EMP_AUDIT PRIMARY KEY (AUDIT_ID)
+)@
+
+COMMENT ON TABLE DEMO.EMP_AUDIT IS '员工变更审计表'@
+
+-- 行级触发器：插入员工后记录审计
+CREATE TRIGGER DEMO.TRG_EMP_INS
+AFTER INSERT ON DEMO.EMP
+REFERENCING NEW AS N
+FOR EACH ROW
+BEGIN ATOMIC
+    INSERT INTO DEMO.EMP_AUDIT (EMP_ID, ACTION) VALUES (N.EMP_ID, 'INSERT');
+END@
+
+-- 存储过程
+CREATE PROCEDURE DEMO.P_RAISE_SALARY (IN P_DEPT_ID INTEGER, IN P_RATE DECIMAL(5,2))
+LANGUAGE SQL
+BEGIN ATOMIC
+    UPDATE DEMO.EMP SET SALARY = SALARY * (1 + P_RATE / 100) WHERE DEPT_ID = P_DEPT_ID;
+END@
+
+-- 标量函数
+CREATE FUNCTION DEMO.F_EMP_LEVEL (P_SALARY DECIMAL(12,2))
+RETURNS VARCHAR(16)
+LANGUAGE SQL
+DETERMINISTIC
+BEGIN ATOMIC
+    DECLARE V_LEVEL VARCHAR(16);
+    IF P_SALARY >= 30000 THEN
+        SET V_LEVEL = 'SENIOR';
+    ELSEIF P_SALARY >= 20000 THEN
+        SET V_LEVEL = 'MIDDLE';
+    ELSE
+        SET V_LEVEL = 'JUNIOR';
+    END IF;
+    RETURN V_LEVEL;
+END@
+
+--#SET TERMINATOR ;

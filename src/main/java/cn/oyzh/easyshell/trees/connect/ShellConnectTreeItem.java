@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.store.ShellConnectStore;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
+import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.easyshell.util.mongo.ShellMongoViewFactory;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
@@ -175,6 +176,11 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
         } else if (this.isOracleType()) {
             FXMenuItem transportData = MenuItemHelper.transportData(() -> {
                 ShellOracleViewFactory.transportData(this.value, null);
+            });
+            items.add(transportData);
+        } else if (this.isDb2Type()) {
+            FXMenuItem transportData = MenuItemHelper.transportData(() -> {
+                ShellDb2ViewFactory.transportData(this.value, null);
             });
             items.add(transportData);
         } else if (this.isSqliteType()) {
@@ -444,6 +450,15 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
     }
 
     /**
+     * 是否DB2类型
+     *
+     * @return 结果
+     */
+    public boolean isDb2Type() {
+        return value.isDb2Type();
+    }
+
+    /**
      * 是否PostgreSQL类型
      *
      * @return 结果
@@ -569,6 +584,8 @@ public class ShellConnectTreeItem extends RichTreeItem<ShellConnectTreeItemValue
             ShellViewFactory.updateSqlServerConnect(this.value);
         } else if (this.isOracleType()) {
             ShellViewFactory.updateOracleConnect(this.value);
+        } else if (this.isDb2Type()) {
+            ShellViewFactory.updateDb2Connect(this.value);
         } else if (this.isMongoType()) {
             ShellViewFactory.updateMongoConnect(this.value);
         } else if (this.isMoshType()) {

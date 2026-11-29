@@ -333,6 +333,8 @@ public class ShellAddConnectGuidController extends StageController {
                 ShellViewFactory.addSqlServerConnect(group);
             } else if (ShellPrototype.ORACLE.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addOracleConnect(group);
+            } else if (ShellPrototype.DB2.equalsIgnoreCase(userData)) {
+                ShellViewFactory.addDb2Connect(group);
             } else if (ShellPrototype.MONGO.equalsIgnoreCase(userData)) {
                 ShellViewFactory.addMongoConnect(group);
             } else if (ShellPrototype.MOSH.equalsIgnoreCase(userData)) {

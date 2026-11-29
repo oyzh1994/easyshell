@@ -140,6 +140,9 @@ public class ShellConnectTreeItemValue extends RichTreeItemValue {
         if (this.item().isOracleType()) {
             return Color.valueOf("#C74634");
         }
+        if (this.item().isDb2Type()) {
+            return Color.valueOf("#0F62FE");
+        }
         if (this.item().isSqliteType()) {
             return Color.valueOf("#2563EB");
         }

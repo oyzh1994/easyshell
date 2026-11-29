@@ -5,6 +5,8 @@ import cn.oyzh.easyshell.controller.AboutController;
 import cn.oyzh.easyshell.controller.MainController;
 import cn.oyzh.easyshell.controller.SettingController;
 import cn.oyzh.easyshell.controller.connect.ShellAddConnectGuidController;
+import cn.oyzh.easyshell.controller.connect.db2.ShellAddDb2ConnectController;
+import cn.oyzh.easyshell.controller.connect.db2.ShellUpdateDb2ConnectController;
 import cn.oyzh.easyshell.controller.connect.dameng.ShellAddDamengConnectController;
 import cn.oyzh.easyshell.controller.connect.dameng.ShellUpdateDamengConnectController;
 import cn.oyzh.easyshell.controller.connect.ftp.ShellAddFTPConnectController;
@@ -540,6 +542,22 @@ public class ShellViewFactory {
     }
 
     /**
+     * 新增DB2连接
+     *
+     * @param group 分组
+     */
+    public static void addDb2Connect(ShellGroup group) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellAddDb2ConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("group", group);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
      * 新增PostgreSQL连接
      *
      * @param group 分组
@@ -965,6 +983,22 @@ public class ShellViewFactory {
     public static void updateOracleConnect(ShellConnect connect) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellUpdateOracleConnectController.class, StageManager.getPrimaryStage());
+            adapter.setProp("shellConnect", connect);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 修改DB2连接
+     *
+     * @param connect 连接
+     */
+    public static void updateDb2Connect(ShellConnect connect) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellUpdateDb2ConnectController.class, StageManager.getPrimaryStage());
             adapter.setProp("shellConnect", connect);
             adapter.display();
         } catch (Exception ex) {

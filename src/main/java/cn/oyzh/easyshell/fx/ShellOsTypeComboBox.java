@@ -36,6 +36,7 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.fx.gui.svg.glyph.database.DamengSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.PostgreSQLSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.OracleSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.DB2SVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.MariadbSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.MongodbSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.MysqlSVGGlyph;
@@ -99,6 +100,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
         this.addItem(ShellPrototype.POSTGRESQL);
         this.addItem(ShellPrototype.SQLSERVER);
         this.addItem(ShellPrototype.ORACLE);
+        this.addItem(ShellPrototype.DB2);
         this.addItem(ShellPrototype.HTTP);
         this.addItem("Alibaba Cloud");
         this.addItem("Tencent Cloud");
@@ -183,6 +185,8 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             super.select(ShellPrototype.SQLSERVER);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.ORACLE)) {
             super.select(ShellPrototype.ORACLE);
+        } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.DB2)) {
+            super.select(ShellPrototype.DB2);
         } else if (StringUtil.equalsIgnoreCase(type, ShellPrototype.HTTP)) {
             super.select(ShellPrototype.HTTP);
         } else {
@@ -242,6 +246,7 @@ public class ShellOsTypeComboBox extends FXComboBox<String> {
             case "postgresql" -> new PostgreSQLSVGGlyph();
             case "sqlserver" -> new SqlServerSVGGlyph();
             case "oracle" -> new OracleSVGGlyph();
+            case "db2" -> new DB2SVGGlyph();
             case "http" -> new HttpSVGGlyph();
             case "ssh" -> new LinuxSVGGlyph();
             default -> new LinuxSVGGlyph();

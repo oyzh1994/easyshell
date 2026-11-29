@@ -1,0 +1,21 @@
+package cn.oyzh.easyshell.db2.column;
+
+import java.util.List;
+
+/**
+ * Db2对象/集合类型元数据。
+ */
+public record Db2TypeMeta(String owner, String name, String typeCode,
+                             List<Attribute> attributes, Db2TypeMeta element) {
+
+    public boolean isObject() {
+        return "OBJECT".equalsIgnoreCase(typeCode);
+    }
+
+    public boolean isCollection() {
+        return "COLLECTION".equalsIgnoreCase(typeCode);
+    }
+
+    public record Attribute(String name, Db2TypeMeta type) {
+    }
+}

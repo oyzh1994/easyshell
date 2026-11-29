@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.util;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.ftp.ShellFTPClient;
 import cn.oyzh.easyshell.http.ShellHttpClient;
@@ -118,6 +119,8 @@ public class ShellClientUtil {
             client = new ShellSqlServerClient(connect);
         } else if (connect.isOracleType()) {
             client = new ShellOracleClient(connect);
+        } else if (connect.isDb2Type()) {
+            client = new ShellDb2Client(connect);
         } else if (connect.isHttpType()) {
             client = new ShellHttpClient(connect);
         }

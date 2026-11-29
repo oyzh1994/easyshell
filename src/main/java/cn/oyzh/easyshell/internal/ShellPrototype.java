@@ -131,6 +131,9 @@ public class ShellPrototype {
     /** Oracle连接类型 */
     public static final String ORACLE = "Oracle";
 
+    /** DB2连接类型 */
+    public static final String DB2 = "DB2";
+
     /**
      * MongoDB 连接类型
      */

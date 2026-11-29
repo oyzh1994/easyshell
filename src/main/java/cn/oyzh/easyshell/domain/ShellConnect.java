@@ -1345,6 +1345,16 @@ public class ShellConnect implements ObjectCopier<ShellConnect>, Comparable<Shel
     }
 
     /**
+     * 是否DB2类型
+     *
+     * @return 结果
+     */
+    @JSONField(serialize = false, deserialize = false)
+    public boolean isDb2Type() {
+        return StringUtil.equalsAnyIgnoreCase(this.type, ShellPrototype.DB2);
+    }
+
+    /**
      * 是否 HTTP 工作区类型
      *
      * @return 结果

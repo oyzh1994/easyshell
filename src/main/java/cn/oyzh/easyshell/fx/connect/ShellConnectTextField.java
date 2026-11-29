@@ -151,6 +151,8 @@ public class ShellConnectTextField extends SelectTextFiled<ShellConnect> {
             this.connects = store.loadSqlServerType();
         } else if (ShellPrototype.ORACLE.equalsIgnoreCase(this.filterMode)) {
             this.connects = store.loadOracleType();
+        } else if (ShellPrototype.DB2.equalsIgnoreCase(this.filterMode)) {
+            this.connects = store.loadDb2Type();
         } else {
             this.connects = store.load();
         }
