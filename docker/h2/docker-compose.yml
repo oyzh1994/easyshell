@@ -20,7 +20,7 @@ services:
         - >-
           java -cp /opt/h2/h2.jar org.h2.tools.Shell
           -url jdbc:h2:tcp://localhost:9092/easyshell
-          -user sa -password ''
+          -user sa -password 'easyshell@2026'
           -sql 'SELECT 1' >/dev/null
       interval: 5s
       timeout: 5s

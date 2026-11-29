@@ -37,3 +37,5 @@ VALUES
     (1, 1, 'H2-ORDER-0001', 128.50, 'first order'),
     (2, 1, 'H2-ORDER-0002', 66.00, 'second order'),
     (3, 2, 'H2-ORDER-0003', 999.99, 'cross user order');
+
+ALTER USER SA SET PASSWORD 'easyshell@2026';

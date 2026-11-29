@@ -21,7 +21,7 @@ docker compose up -d --build
 端口：19092
 数据库：easyshell
 用户：sa
-密码：留空
+密码：easyshell@2026
 Schema：DEMO
 ```
 
@@ -51,7 +51,7 @@ http://127.0.0.1:18082
 ```text
 JDBC URL：jdbc:h2:tcp://localhost:9092/easyshell
 用户：sa
-密码：留空
+密码：easyshell@2026
 ```
 
 容器内访问 H2 Server 使用 9092，宿主机使用映射端口 19092。
@@ -78,7 +78,7 @@ docker compose logs -f h2
 docker exec easyshell-h2 sh -c \
   "java -cp /opt/h2/h2.jar org.h2.tools.Shell \
   -url jdbc:h2:tcp://localhost:9092/easyshell \
-  -user sa -password '' \
+  -user sa -password 'easyshell@2026' \
   -sql 'SELECT * FROM DEMO.TEST_USERS'"
 
 # 停止容器
