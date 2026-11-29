@@ -42,6 +42,11 @@ import java.util.regex.Pattern;
 )
 public class ShellDriverInstallController extends StageController {
 
+    /**
+     * 需要预选的数据库类型。
+     */
+    public static final String PROP_DRIVER_TYPE = "driverType";
+
     private static final Pattern DRIVER_NAME = Pattern.compile(
             "^(.+?)\\s+(\\d+(?:\\.\\d+)*(?:\\.x)?)$");
 
@@ -80,14 +85,14 @@ public class ShellDriverInstallController extends StageController {
         this.onInstalled = this.getProp("onInstalled");
         this.progressBar.progress(0);
         this.progressLabel.text(ShellI18nHelper.driverSelectVersion());
-        this.initDriverCombo();
+        this.initDriverCombo(this.getProp(PROP_DRIVER_TYPE));
         this.versionCombo.valueProperty().addListener((observable, oldValue, newValue) ->
                 this.updateInstallButton());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
 
-    private void initDriverCombo() {
+    private void initDriverCombo(String driverType) {
         List<JdbcDriver> drivers = this.driverManager.list().stream()
                 .filter(driver -> !driver.isCustom())
                 .filter(JdbcDriver::isAutoDownload)
@@ -112,7 +117,36 @@ public class ShellDriverInstallController extends StageController {
             MessageBox.warn(ShellI18nHelper.driverNoVersions(), this.getWindow());
             return;
         }
-        this.driverCombo.value(drivers.getFirst());
+        this.driverCombo.value(initialDriver(drivers, driverType));
+    }
+
+    /**
+     * 选择安装页初始驱动：优先匹配缺失类型，再优先该类型的默认驱动线。
+     *
+     * @param drivers    可安装驱动
+     * @param driverType 期望数据库类型，可为空
+     * @return 初始驱动
+     */
+    static JdbcDriver initialDriver(List<JdbcDriver> drivers, String driverType) {
+        if (drivers == null || drivers.isEmpty()) {
+            return null;
+        }
+        if (StringUtil.isBlank(driverType)) {
+            return drivers.getFirst();
+        }
+        JdbcDriver matched = null;
+        for (JdbcDriver driver : drivers) {
+            if (!driverType.trim().equalsIgnoreCase(driver.getType())) {
+                continue;
+            }
+            if (matched == null) {
+                matched = driver;
+            }
+            if (driver.isDefault()) {
+                return driver;
+            }
+        }
+        return matched == null ? drivers.getFirst() : matched;
     }
 
     private void switchDriver(JdbcDriver driver) {

@@ -54,6 +54,11 @@ public class ShellDriverController extends StageController {
      */
     public static final String PROP_MISSING_DRIVER = "missingDriver";
 
+    /**
+     * 打开页面时缺失驱动的数据库类型。
+     */
+    public static final String PROP_MISSING_DRIVER_TYPE = "missingDriverType";
+
     @FXML
     private ShellDriverInstalledTableView driverTable;
 
@@ -69,6 +74,11 @@ public class ShellDriverController extends StageController {
     private final JdbcDriverManager driverManager = ShellJdbcDriverContext.MANAGER;
 
     private List<ShellDriverVersionItem> allItems = new ArrayList<>();
+
+    /**
+     * 当前缺失驱动类型，仅用于下一次安装页预选。
+     */
+    private String missingDriverType;
 
     /**
      * 打开驱动导入页面。
@@ -96,6 +106,11 @@ public class ShellDriverController extends StageController {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellDriverInstallController.class, this.getWindow());
             adapter.setProp("onInstalled", (Consumer<Object>) value -> this.refresh());
+            if (StringUtil.isNotBlank(this.missingDriverType)) {
+                adapter.setProp(
+                        ShellDriverInstallController.PROP_DRIVER_TYPE,
+                        this.missingDriverType);
+            }
             adapter.display();
         } catch (Exception ex) {
             JulLog.debug("open driver install page failed", ex);
@@ -149,6 +164,7 @@ public class ShellDriverController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
+        this.missingDriverType = this.getProp(PROP_MISSING_DRIVER_TYPE);
         ShellDriverInstalledActionTableColumn.setRemoveAction(this::removeVersion);
         ShellDriverInstalledActionTableColumn.setVerifyAction(this::verifyVersion);
         ShellDriverInstalledActionTableColumn.setOpenAction(this::openVersion);
@@ -163,6 +179,7 @@ public class ShellDriverController extends StageController {
      * 消费打开页面时附带的缺失驱动属性。
      */
     public void showPendingDriverTip() {
+        this.missingDriverType = this.removeProp(PROP_MISSING_DRIVER_TYPE);
         String missingDriver = this.removeProp(PROP_MISSING_DRIVER);
         if (StringUtil.isNotBlank(missingDriver)) {
             MessageBox.warn(ShellI18nHelper.driverNotInstalled(missingDriver), this.getWindow());

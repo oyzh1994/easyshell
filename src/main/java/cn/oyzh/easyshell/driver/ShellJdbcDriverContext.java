@@ -75,6 +75,7 @@ public final class ShellJdbcDriverContext {
             String name = exception.getDriverId() == null || exception.getDriverId().isBlank()
                     ? exception.getType() : exception.getDriverId();
             driverStage.setProp(ShellDriverController.PROP_MISSING_DRIVER, name);
+            driverStage.setProp(ShellDriverController.PROP_MISSING_DRIVER_TYPE, exception.getType());
             if (driverStage.isShowing()) {
                 driverStage.front();
                 if (driverStage.controller() instanceof ShellDriverController controller) {
