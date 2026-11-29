@@ -1,0 +1,32 @@
+name: easyshell-h2
+
+services:
+  h2:
+    build:
+      context: .
+      args:
+        H2_VERSION: "2.5.252"
+    image: easyshell/h2:2.5.252
+    container_name: easyshell-h2
+    restart: unless-stopped
+    ports:
+      - "19092:9092"
+      - "18082:8082"
+    volumes:
+      - easyshell-h2-data:/opt/h2/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          java -cp /opt/h2/h2.jar org.h2.tools.Shell
+          -url jdbc:h2:tcp://localhost:9092/easyshell
+          -user sa -password ''
+          -sql 'SELECT 1' >/dev/null
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 5s
+
+volumes:
+  easyshell-h2-data:
+    name: easyshell-h2-data
