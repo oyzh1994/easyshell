@@ -75,7 +75,7 @@ public class ShellAddSqliteConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("SQLITE");
+        this.driverPane.setType("SQLITE");
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.SQLITE);
         this.connectTimeOut.setValue(5);

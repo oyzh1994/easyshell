@@ -391,7 +391,7 @@ public class ShellAddOracleConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("ORACLE");
+        this.driverPane.setType("ORACLE");
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.ORACLE);
         this.stage.switchOnTab();

@@ -403,7 +403,7 @@ public class ShellUpdatePostgresqlConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("POSTGRESQL");
+        this.driverPane.setType("POSTGRESQL");
         this.shellConnect = this.getProp("shellConnect");
         this.driverPane.configure("POSTGRESQL", this.shellConnect);
         this.name.setText(this.shellConnect.getName());

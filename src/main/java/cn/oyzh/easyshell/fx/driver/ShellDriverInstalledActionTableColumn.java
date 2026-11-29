@@ -48,45 +48,42 @@ public class ShellDriverInstalledActionTableColumn extends FXTableColumn<ShellDr
 
         private final FXHBox content = new FXHBox();
 
-        private final FXButton openButton = new FXButton();
-
-        private final FXButton verifyButton = new FXButton();
-
-        private final FXButton removeButton = new FXButton();
-
         private ActionCell() {
             this.content.setSpacing(6);
-            this.content.getStyleClass().add("driver-installed-actions");
-            this.openButton.setText(ShellI18nHelper.driverOpen());
-            this.openButton.setGraphic(new OpenSVGGlyph());
-            this.openButton.getStyleClass().addAll(
+            this.content.addClass("driver-installed-actions");
+            FXButton openButton = new FXButton();
+            openButton.setText(ShellI18nHelper.driverOpen());
+            openButton.setGraphic(new OpenSVGGlyph());
+            openButton.addClass(
                     "driver-button", "driver-button-quiet", "driver-button-compact");
-            this.openButton.setOnAction(event -> {
+            openButton.setOnAction(event -> {
                 ShellDriverVersionItem item = this.getTableItem();
                 if (openAction != null && item != null) {
                     openAction.accept(item);
                 }
             });
-            this.verifyButton.setText(ShellI18nHelper.driverTest());
-            this.verifyButton.setGraphic(new VerifySVGGlyph());
-            this.verifyButton.getStyleClass().addAll("driver-button", "driver-button-compact");
-            this.verifyButton.setOnAction(event -> {
+            FXButton verifyButton = new FXButton();
+            verifyButton.setText(ShellI18nHelper.driverTest());
+            verifyButton.setGraphic(new VerifySVGGlyph());
+            verifyButton.addClass("driver-button", "driver-button-compact");
+            verifyButton.setOnAction(event -> {
                 ShellDriverVersionItem item = this.getTableItem();
                 if (verifyAction != null && item != null) {
                     verifyAction.accept(item);
                 }
             });
-            this.removeButton.setText(ShellI18nHelper.driverRemove());
-            this.removeButton.setGraphic(new DeleteSVGGlyph());
-            this.removeButton.getStyleClass().addAll(
+            FXButton removeButton = new FXButton();
+            removeButton.setText(ShellI18nHelper.driverRemove());
+            removeButton.setGraphic(new DeleteSVGGlyph());
+            removeButton.addClass(
                     "driver-button", "driver-button-danger", "driver-button-compact");
-            this.removeButton.setOnAction(event -> {
+            removeButton.setOnAction(event -> {
                 ShellDriverVersionItem item = this.getTableItem();
                 if (removeAction != null && item != null) {
                     removeAction.accept(item);
                 }
             });
-            this.content.getChildren().addAll(this.openButton, this.verifyButton, this.removeButton);
+            this.content.addChild(openButton, verifyButton, removeButton);
             this.setLineHeight(48);
         }
 

@@ -42,8 +42,8 @@ public final class ShellDBProviderConfig {
         return connect == null ? null : connect.getExtra(EXTRA_DRIVER_SOURCE);
     }
 
-    public static void apply(DBConnConfig config, ShellConnect connect, String dbType) {
-        config.setDbType(dbType);
+    public static void apply(DBConnConfig config, ShellConnect connect, String type) {
+        config.setType(type);
         if (connect == null) {
             return;
         }

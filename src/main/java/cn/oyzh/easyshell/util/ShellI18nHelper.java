@@ -1563,8 +1563,8 @@ public class ShellI18nHelper {
         return text("shell.driver.name");
     }
 
-    public static String driverDbType() {
-        return text("shell.driver.dbType");
+    public static String driverType() {
+        return text("shell.driver.type");
     }
 
     public static String driverVersion() {
@@ -1753,6 +1753,14 @@ public class ShellI18nHelper {
 
     public static String driverOpenDirFail(Object error) {
         return text("shell.driver.openDirFail", error);
+    }
+
+    public static String driverJdkIncompatible(Object required, Object current) {
+        return text("shell.driver.jdkIncompatible", required, current);
+    }
+
+    public static String driverInUse(Object count) {
+        return text("shell.driver.inUse", count);
     }
 
 }

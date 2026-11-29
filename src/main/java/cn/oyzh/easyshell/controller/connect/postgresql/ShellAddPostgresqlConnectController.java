@@ -393,7 +393,7 @@ public class ShellAddPostgresqlConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("POSTGRESQL");
+        this.driverPane.setType("POSTGRESQL");
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.POSTGRESQL);
         this.stage.switchOnTab();

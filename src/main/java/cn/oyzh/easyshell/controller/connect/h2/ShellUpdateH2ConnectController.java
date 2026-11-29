@@ -113,7 +113,7 @@ public class ShellUpdateH2ConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("H2");
+        this.driverPane.setType("H2");
         this.shellConnect = this.getProp("shellConnect");
         this.driverPane.configure("H2", this.shellConnect);
         this.osType.selectType(ShellPrototype.H2);

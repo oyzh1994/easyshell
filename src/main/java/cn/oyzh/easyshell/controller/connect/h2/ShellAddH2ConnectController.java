@@ -114,7 +114,7 @@ public class ShellAddH2ConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("H2");
+        this.driverPane.setType("H2");
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.H2);
         this.connectTimeOut.setValue(5);

@@ -391,7 +391,7 @@ public class ShellUpdateDamengConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("DM");
+        this.driverPane.setType("DM");
         this.shellConnect = this.getProp("shellConnect");
         this.driverPane.configure("DM", this.shellConnect);
         this.name.setText(this.shellConnect.getName());

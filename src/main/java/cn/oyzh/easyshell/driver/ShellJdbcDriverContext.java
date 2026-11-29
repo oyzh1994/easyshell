@@ -32,7 +32,7 @@ public final class ShellJdbcDriverContext {
     /**
      * 当前支持的数据库类型，本地驱动也按此列表选择。
      */
-    public static final List<String> SUPPORTED_DB_TYPES = List.of(
+    public static final List<String> SUPPORTED_TYPES = List.of(
             "MYSQL", "MARIADB", "ORACLE", "DM", "POSTGRESQL", "SQLITE", "H2", "SQLSERVER");
 
     /**
@@ -73,7 +73,7 @@ public final class ShellJdbcDriverContext {
         FXUtil.runLater(() -> {
             StageAdapter driverStage = StageManager.parseStage(ShellDriverController.class);
             String name = exception.getDriverId() == null || exception.getDriverId().isBlank()
-                    ? exception.getDbType() : exception.getDriverId();
+                    ? exception.getType() : exception.getDriverId();
             driverStage.setProp(ShellDriverController.PROP_MISSING_DRIVER, name);
             if (driverStage.isShowing()) {
                 driverStage.front();

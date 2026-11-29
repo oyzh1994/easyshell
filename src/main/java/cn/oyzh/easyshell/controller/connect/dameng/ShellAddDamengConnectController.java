@@ -381,7 +381,7 @@ public class ShellAddDamengConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("DM");
+        this.driverPane.setType("DM");
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.DAMENG);
         this.stage.switchOnTab();

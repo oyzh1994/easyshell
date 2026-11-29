@@ -12,7 +12,7 @@ import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 public class ShellDriverTypeComboBox extends FXComboBox<String> {
 
     public ShellDriverTypeComboBox() {
-        this.addItems(ShellJdbcDriverContext.SUPPORTED_DB_TYPES.toArray(String[]::new));
-        this.value(ShellJdbcDriverContext.SUPPORTED_DB_TYPES.get(0));
+        this.addItems(ShellJdbcDriverContext.SUPPORTED_TYPES.toArray(String[]::new));
+        this.value(ShellJdbcDriverContext.SUPPORTED_TYPES.get(0));
     }
 }

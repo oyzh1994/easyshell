@@ -393,7 +393,7 @@ public class ShellAddSqlServerConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("SQLSERVER");
+        this.driverPane.setType("SQLSERVER");
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.SQLSERVER);
         this.stage.switchOnTab();

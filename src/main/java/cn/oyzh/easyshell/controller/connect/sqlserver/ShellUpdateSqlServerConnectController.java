@@ -403,7 +403,7 @@ public class ShellUpdateSqlServerConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("SQLSERVER");
+        this.driverPane.setType("SQLSERVER");
         this.shellConnect = this.getProp("shellConnect");
         this.driverPane.configure("SQLSERVER", this.shellConnect);
         this.name.setText(this.shellConnect.getName());

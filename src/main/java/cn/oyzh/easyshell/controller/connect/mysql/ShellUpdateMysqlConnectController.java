@@ -387,7 +387,7 @@ public class ShellUpdateMysqlConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("MYSQL");
+        this.driverPane.setType("MYSQL");
         this.shellConnect = this.getProp("shellConnect");
         this.driverPane.configure("MYSQL", this.shellConnect);
         this.name.setText(this.shellConnect.getName());

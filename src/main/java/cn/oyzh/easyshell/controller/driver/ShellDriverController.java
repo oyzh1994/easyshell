@@ -95,8 +95,6 @@ public class ShellDriverController extends StageController {
     private void install() {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellDriverInstallController.class, this.getWindow());
-            ShellDriverVersionItem selected = this.driverTable.getSelectedItem();
-            adapter.setProp("driver", selected == null ? null : selected.getDriver());
             adapter.setProp("onInstalled", (Consumer<Object>) value -> this.refresh());
             adapter.display();
         } catch (Exception ex) {
@@ -132,7 +130,7 @@ public class ShellDriverController extends StageController {
                 }
             }
         }
-        items.sort(Comparator.comparing(ShellDriverVersionItem::getDbType,
+        items.sort(Comparator.comparing(ShellDriverVersionItem::getType,
                         Comparator.nullsLast(String::compareTo))
                 .thenComparing(ShellDriverVersionItem::getName, Comparator.nullsLast(String::compareTo))
                 .thenComparing(ShellDriverVersionItem::getVersionText,
@@ -191,11 +189,13 @@ public class ShellDriverController extends StageController {
             filtered = new ArrayList<>(this.allItems);
         } else {
             filtered = this.allItems.stream().filter(item ->
-                    contains(item.getDbType(), lower)
+                    contains(item.getType(), lower)
                             || contains(item.getName(), lower)
                             || contains(item.getVersionText(), lower)
                             || contains(item.getDriverClass(), lower)
-                            || contains(item.getDriver().getMaven(), lower)).toList();
+                            || contains(item.getDriver().getMaven(), lower)
+                            || item.getDriver().getAliases().stream()
+                            .anyMatch(alias -> contains(alias, lower))).toList();
         }
         this.driverTable.setItem(filtered);
         if (selected != null && filtered.contains(selected)) {
@@ -225,6 +225,13 @@ public class ShellDriverController extends StageController {
             return;
         }
         String label = item.getName() + " " + item.getVersionText();
+        int activeConnections = this.driverManager.activeConnectionCount(
+                item.getDriver().getId(), item.getVersion().getSource(),
+                item.getVersion().getVersion());
+        if (activeConnections > 0) {
+            MessageBox.warn(ShellI18nHelper.driverInUse(activeConnections), this.getWindow());
+            return;
+        }
         if (!MessageBox.confirm(ShellI18nHelper.driverConfirmRemove(label), this.getWindow())) {
             return;
         }

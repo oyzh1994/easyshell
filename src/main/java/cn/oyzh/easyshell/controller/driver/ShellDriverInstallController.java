@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
+import cn.oyzh.fx.db.driver.JdbcDriverUtil;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.FXProgressBar;
@@ -76,18 +77,17 @@ public class ShellDriverInstallController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        JdbcDriver requested = this.getProp("driver");
         this.onInstalled = this.getProp("onInstalled");
         this.progressBar.progress(0);
         this.progressLabel.text(ShellI18nHelper.driverSelectVersion());
-        this.initDriverCombo(requested);
+        this.initDriverCombo();
         this.versionCombo.valueProperty().addListener((observable, oldValue, newValue) ->
                 this.updateInstallButton());
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
 
-    private void initDriverCombo(JdbcDriver requested) {
+    private void initDriverCombo() {
         List<JdbcDriver> drivers = this.driverManager.list().stream()
                 .filter(driver -> !driver.isCustom())
                 .filter(JdbcDriver::isAutoDownload)
@@ -112,11 +112,7 @@ public class ShellDriverInstallController extends StageController {
             MessageBox.warn(ShellI18nHelper.driverNoVersions(), this.getWindow());
             return;
         }
-        JdbcDriver initial = drivers.stream()
-                .filter(driver -> requested != null && requested.getId().equals(driver.getId()))
-                .findFirst()
-                .orElse(drivers.get(0));
-        this.driverCombo.value(initial);
+        this.driverCombo.value(drivers.getFirst());
     }
 
     private void switchDriver(JdbcDriver driver) {
@@ -130,7 +126,15 @@ public class ShellDriverInstallController extends StageController {
             return;
         }
         this.driverLabel.text(driverComboText(driver));
-        this.driverMetaLabel.text(driver.getMaven() + "  ·  " + driver.getDbType());
+        String meta = driver.getMaven() + "  ·  " + driver.getType();
+        if (StringUtil.isNotBlank(driver.getJdkTarget())) {
+            meta += "  ·  JDK " + driver.getJdkTarget();
+        }
+        if (!JdbcDriverUtil.isJdkCompatible(driver)) {
+            meta += "  ·  " + ShellI18nHelper.driverJdkIncompatible(
+                    driver.getJdkTarget(), Runtime.version().feature());
+        }
+        this.driverMetaLabel.text(meta);
         this.loadVersions(driver);
     }
 
@@ -186,7 +190,7 @@ public class ShellDriverInstallController extends StageController {
         String selected = this.versionCombo.value();
         this.versionCombo.getItems().setAll(versions);
         if (selected == null || !versions.contains(selected)) {
-            selected = versions.get(0);
+            selected = versions.getFirst();
         }
         this.versionCombo.value(selected);
         this.versionCombo.setDisable(false);

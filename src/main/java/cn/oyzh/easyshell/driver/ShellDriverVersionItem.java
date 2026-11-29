@@ -28,8 +28,8 @@ public class ShellDriverVersionItem {
         return version;
     }
 
-    public String getDbType() {
-        return this.driver.getDbType();
+    public String getType() {
+        return this.driver.getType();
     }
 
     public String getName() {

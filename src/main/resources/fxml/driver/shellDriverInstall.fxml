@@ -30,7 +30,7 @@
             </FXVBox>
         </FXHBox>
         <FXVBox styleClass="driver-form-card" spacing="7">
-            <FXLabel text="%shell.driver.dbType" styleClass="driver-field-label"/>
+            <FXLabel text="%shell.driver.type" styleClass="driver-field-label"/>
             <FXComboBox fx:id="driverCombo" realHeight="34" maxWidth="Infinity"
                         styleClass="driver-field"/>
         </FXVBox>

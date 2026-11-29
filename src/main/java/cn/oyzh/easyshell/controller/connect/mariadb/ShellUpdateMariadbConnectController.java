@@ -387,7 +387,7 @@ public class ShellUpdateMariadbConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("MARIADB");
+        this.driverPane.setType("MARIADB");
         this.shellConnect = this.getProp("shellConnect");
         this.driverPane.configure("MARIADB", this.shellConnect);
         this.name.setText(this.shellConnect.getName());

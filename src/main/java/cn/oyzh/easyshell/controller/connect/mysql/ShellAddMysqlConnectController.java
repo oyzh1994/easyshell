@@ -385,7 +385,7 @@ public class ShellAddMysqlConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("MYSQL");
+        this.driverPane.setType("MYSQL");
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.MYSQL);
         this.stage.switchOnTab();

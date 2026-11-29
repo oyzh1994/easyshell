@@ -35,7 +35,7 @@ public class ShellDriverProviderPane extends FXVBox {
 
     private final FXLabel emptyLabel = new FXLabel();
 
-    private String dbType;
+    private String type;
 
     public ShellDriverProviderPane() {
         this.setSpacing(10);
@@ -90,13 +90,13 @@ public class ShellDriverProviderPane extends FXVBox {
         this.combo.setDisable(true);
     }
 
-    public void setDbType(String dbType) {
-        this.dbType = dbType == null ? "" : dbType.toUpperCase(Locale.ROOT);
+    public void setType(String type) {
+        this.type = type == null ? "" : type.toUpperCase(Locale.ROOT);
         this.reload();
     }
 
-    public void configure(String dbType, ShellConnect connect) {
-        this.setDbType(dbType);
+    public void configure(String type, ShellConnect connect) {
+        this.setType(type);
         if (connect != null) {
             this.select(ShellDBProviderConfig.driverId(connect),
                     ShellDBProviderConfig.driverVersion(connect),
@@ -132,9 +132,9 @@ public class ShellDriverProviderPane extends FXVBox {
     public void reload() {
         ProviderSelection selected = this.combo.value();
         List<ProviderSelection> items = new ArrayList<>();
-        if (this.dbType != null && !this.dbType.isBlank()) {
+        if (this.type != null && !this.type.isBlank()) {
             for (JdbcDriver driver : ShellJdbcDriverContext.MANAGER.list()) {
-                if (!this.dbType.equalsIgnoreCase(driver.getDbType())) {
+                if (!this.type.equalsIgnoreCase(driver.getType())) {
                     continue;
                 }
                 for (JdbcDriverVersion version : driver.getVersions()) {
@@ -155,7 +155,7 @@ public class ShellDriverProviderPane extends FXVBox {
         this.emptyLabel.setVisible(items.isEmpty());
         this.emptyLabel.setManaged(items.isEmpty());
         this.emptyLabel.setText(items.isEmpty()
-                ? ShellI18nHelper.driverNotInstalled(this.dbType) : "");
+                ? ShellI18nHelper.driverNotInstalled(this.type) : "");
         if (selected != null) {
             this.select(selected.driver().getId(),
                     selected.version().getVersion(), selected.version().getSource());

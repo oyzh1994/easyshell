@@ -62,11 +62,11 @@
         </FXHBox>
         <ShellDriverInstalledTableView fx:id="driverTable" VBox.vgrow="ALWAYS" minHeight="220">
             <columns>
-                <FXTableColumn prefWidth="90" valueName="dbType" text="%shell.driver.dbType"/>
+                <FXTableColumn prefWidth="90" valueName="type" text="%shell.driver.type"/>
                 <FXTableColumn prefWidth="140" valueName="name" text="%shell.driver.name"/>
                 <FXTableColumn prefWidth="110" valueName="versionText" text="%shell.driver.version"/>
                 <FXTableColumn prefWidth="320" valueName="driverClass" text="%shell.driver.driverClass"/>
-                <ShellDriverSourceTableColumn prefWidth="80" text="%shell.driver.source"/>
+                <ShellDriverSourceTableColumn text="%shell.driver.source"/>
                 <ShellDriverInstalledActionTableColumn prefWidth="250" text="%shell.driver.operation"/>
             </columns>
         </ShellDriverInstalledTableView>

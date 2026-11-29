@@ -385,7 +385,7 @@ public class ShellAddMariadbConnectController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.driverPane.setDbType("MARIADB");
+        this.driverPane.setType("MARIADB");
         this.group = this.getProp("group");
         this.osType.selectType(ShellPrototype.MARIADB);
         this.stage.switchOnTab();

@@ -8,7 +8,6 @@ import cn.oyzh.easyshell.fx.driver.ShellDriverPathField;
 import cn.oyzh.easyshell.fx.driver.ShellDriverTypeComboBox;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.driver.JdbcDriver;
-import cn.oyzh.fx.db.driver.JdbcDriverCoordinate;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
@@ -83,7 +82,7 @@ public class ShellDriverImportController extends StageController {
             JdbcDriverManager.ProbeResult result = this.driverManager.probe(path);
             FXUtil.runLater(() -> {
                 if (!result.driverClasses().isEmpty()) {
-                    this.classField.setText(result.driverClasses().get(0));
+                    this.classField.setText(result.driverClasses().getFirst());
                     this.classField.setTipText(String.join("\n", result.driverClasses()));
                     this.inferType(text, result.driverClasses());
                 }
@@ -105,7 +104,7 @@ public class ShellDriverImportController extends StageController {
         String name = this.nameField.getTextTrim();
         String path = this.pathField.getTextTrim();
         String driverClass = this.classField.getTextTrim();
-        String dbType = this.typeCombo.value();
+        String type = this.typeCombo.value();
         if (StringUtil.isBlank(path)) {
             MessageBox.warn(ShellI18nHelper.driverPathRequired(), this.getWindow());
             return;
@@ -115,7 +114,7 @@ public class ShellDriverImportController extends StageController {
             return;
         }
         this.async(() -> {
-            JdbcDriver driver = this.driverManager.importCustom(name, Paths.get(path), driverClass, dbType, name);
+            JdbcDriver driver = this.driverManager.importCustom(name, Paths.get(path), driverClass, type, name);
             FXUtil.runLater(() -> {
                 if (this.onImported != null) {
                     this.onImported.accept(driver);
@@ -184,14 +183,14 @@ public class ShellDriverImportController extends StageController {
             return;
         }
         for (String driverClass : driverClasses) {
-            String inferred = JdbcDriverCoordinate.inferDbType(fileName, driverClass);
-            if (ShellJdbcDriverContext.SUPPORTED_DB_TYPES.contains(inferred)) {
+            String inferred = this.driverManager.inferType(fileName, driverClass);
+            if (ShellJdbcDriverContext.SUPPORTED_TYPES.contains(inferred)) {
                 this.typeCombo.value(inferred);
                 return;
             }
         }
-        String inferred = JdbcDriverCoordinate.inferDbType(fileName, "");
-        if (ShellJdbcDriverContext.SUPPORTED_DB_TYPES.contains(inferred)) {
+        String inferred = this.driverManager.inferType(fileName, "");
+        if (ShellJdbcDriverContext.SUPPORTED_TYPES.contains(inferred)) {
             this.typeCombo.value(inferred);
         }
     }

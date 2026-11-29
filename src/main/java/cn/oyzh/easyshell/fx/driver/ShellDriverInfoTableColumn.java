@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.fx.driver;
 
 import cn.oyzh.fx.db.driver.JdbcDriver;
+import cn.oyzh.fx.db.driver.JdbcDriverUtil;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.DamengSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.H2SVGGlyph;
@@ -65,20 +67,28 @@ public class ShellDriverInfoTableColumn extends FXTableColumn<JdbcDriver, JdbcDr
                 super.setGraphic(null);
                 return;
             }
-            this.iconBox.getChildren().setAll(iconFor(item.getDbType()));
+            this.iconBox.getChildren().setAll(iconFor(item.getType()));
             this.nameLabel.text(item.displayName());
-            String dbType = item.getDbType() == null
-                    ? "" : item.getDbType().toUpperCase(Locale.ROOT);
+            String type = item.getType() == null
+                    ? "" : item.getType().toUpperCase(Locale.ROOT);
             String remark = item.remark();
-            this.metaLabel.text(remark == null || remark.isBlank() ? dbType : dbType + "  ·  " + remark);
+            String meta = remark == null || remark.isBlank() ? type : type + "  ·  " + remark;
+            if (item.getJdkTarget() != null && !item.getJdkTarget().isBlank()) {
+                meta += "  ·  JDK " + item.getJdkTarget();
+            }
+            if (!JdbcDriverUtil.isJdkCompatible(item)) {
+                meta += "  ·  " + ShellI18nHelper.driverJdkIncompatible(
+                        item.getJdkTarget(), Runtime.version().feature());
+            }
+            this.metaLabel.text(meta);
             super.setGraphic(this.content);
             this.initLineHeight();
         }
     }
 
-    private static SVGGlyph iconFor(String dbType) {
-        String type = dbType == null ? "" : dbType.toUpperCase(Locale.ROOT);
-        return switch (type) {
+    private static SVGGlyph iconFor(String type) {
+        String typeValue = type == null ? "" : type.toUpperCase(Locale.ROOT);
+        return switch (typeValue) {
             case "MYSQL" -> new MysqlSVGGlyph();
             case "MARIADB" -> new MariadbSVGGlyph();
             case "ORACLE" -> new OracleSVGGlyph();

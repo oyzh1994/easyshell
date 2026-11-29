@@ -1,12 +1,17 @@
 package cn.oyzh.easyshell.driver;
 
+import com.alibaba.fastjson2.JSON;
+import com.alibaba.fastjson2.JSONObject;
+
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.fx.db.DBConnConfig;
 import cn.oyzh.fx.db.DBConnManager;
 import cn.oyzh.fx.db.DBDriverNotFoundException;
 import cn.oyzh.fx.db.driver.JdbcDriver;
+import cn.oyzh.fx.db.driver.JdbcDriverArtifactResolver;
 import cn.oyzh.fx.db.driver.JdbcDriverClassLoader;
+import cn.oyzh.fx.db.driver.JdbcDriverConnection;
 import cn.oyzh.fx.db.driver.JdbcDriverCoordinate;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.db.driver.JdbcDriverMirror;
@@ -22,6 +27,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
 import java.sql.Connection;
+import java.sql.Driver;
+import java.sql.DriverPropertyInfo;
 import java.sql.ResultSet;
 import java.sql.Statement;
 import java.util.ArrayList;
@@ -29,14 +36,17 @@ import java.util.List;
 import java.util.Properties;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.logging.Logger;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipOutputStream;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -62,8 +72,8 @@ public class ShellJdbcDriverCoreTest {
                 JdbcDriverCoordinate.jarFileName("com.clickhouse:clickhouse-jdbc:0.9.8@all"));
         assertNull(JdbcDriverCoordinate.parse("../evil:artifact:1.0"));
         assertNull(JdbcDriverCoordinate.downloadUrl("http://repo1.maven.org/maven2", "g:a:1"));
-        assertEquals("DM", JdbcDriverCoordinate.inferDbType("DmJdbcDriver18.jar", "dm.jdbc.driver.DmDriver"));
-        assertEquals("MYSQL", JdbcDriverCoordinate.inferDbType("mysql-connector-j-9.7.0.jar", "com.mysql.cj.jdbc.Driver"));
+        assertEquals("DM", JdbcDriverCoordinate.inferType("DmJdbcDriver8.jar", "dm.jdbc.driver.DmDriver"));
+        assertEquals("MYSQL", JdbcDriverCoordinate.inferType("mysql-connector-j-9.7.0.jar", "com.mysql.cj.jdbc.Driver"));
     }
 
     @Test
@@ -72,62 +82,84 @@ public class ShellJdbcDriverCoreTest {
         JdbcDriverRegistry registry = new JdbcDriverRegistry(dir, ShellJdbcDriverContext.SEED_RESOURCE);
         List<JdbcDriver> drivers = registry.load();
 
-        Set<String> dbTypes = new java.util.HashSet<>();
+        Set<String> types = new java.util.HashSet<>();
         for (JdbcDriver driver : drivers) {
-            dbTypes.add(driver.getDbType());
+            types.add(driver.getType());
+            assertEquals(JdbcDriver.PROTOCOL_JDBC, driver.getProtocol());
             assertFalse("seed drivers should not be installed by default", driver.isInstalled());
             assertNull("seed drivers should not declare notes", driver.getNotes());
         }
-        assertTrue(dbTypes.containsAll(Set.of(
+        assertTrue(types.containsAll(Set.of(
                 "MYSQL", "MARIADB", "ORACLE", "DM", "POSTGRESQL", "SQLITE", "H2", "SQLSERVER")));
 
-        JdbcDriver mysql = JdbcDriverRegistry.findById(drivers, "mysql-9");
+        JdbcDriver mysql = JdbcDriverRegistry.findById(drivers, "mysql-6-or-later");
         assertNotNull(mysql);
-        assertEquals("MYSQL", mysql.getDbType());
-        assertEquals("9.7.0", mysql.getLatestVersion());
-        assertTrue(mysql.getDeps().contains("com.google.protobuf:protobuf-java:4.31.1"));
+        assertEquals("MYSQL", mysql.getType());
+        assertEquals("26.10.0", mysql.getLatestVersion());
+        assertEquals("6.0.0", mysql.getMinVersion());
+        assertTrue(mysql.isDefault());
+        assertTrue(mysql.getAliases().contains("mysql"));
+        assertEquals(List.of("jdbc:mysql://{host}:{port}/{database}"), mysql.getUrlPatterns());
 
-        JdbcDriver mysql5 = JdbcDriverRegistry.findById(drivers, "mysql5");
+        JdbcDriver mysql5 = JdbcDriverRegistry.findById(drivers, "mysql-5.x");
         assertNotNull(mysql5);
+        assertFalse(mysql5.isDefault());
         assertEquals("MySQL 5.x", mysql5.getName());
         assertEquals("com.mysql.jdbc.Driver", mysql5.getDriverClass());
         assertEquals("mysql:mysql-connector-java:5.1.49", mysql5.getMaven());
         assertEquals("com.mysql.cj.jdbc.Driver", mysql.getDriverClass());
 
-        JdbcDriver h2 = JdbcDriverRegistry.findById(drivers, "h2-25");
+        JdbcDriver h2 = JdbcDriverRegistry.findById(drivers, "h2-2.5-or-later");
         assertNotNull(h2);
-        assertEquals("H2 2.5.x", h2.getName());
+        assertEquals("H2 2.5 or later", h2.getName());
         assertEquals("2.5.252", h2.getLatestVersion());
-        assertEquals("2.5.", h2.getVersionPrefix());
-        assertEquals("H2 2.4.x", JdbcDriverRegistry.findById(drivers, "h2-2").getName());
-        assertEquals("H2 1.x", JdbcDriverRegistry.findById(drivers, "h2-14").getName());
-        assertEquals("MariaDB", JdbcDriverRegistry.findById(drivers, "mariadb-3").getName());
+        assertEquals("2.5.0", h2.getMinVersion());
+        JdbcDriver h2Legacy2 = JdbcDriverRegistry.findById(drivers, "h2-2-to-2.4");
+        assertNotNull(h2Legacy2);
+        assertEquals("H2 2.0 to 2.4", h2Legacy2.getName());
+        assertEquals("2.4.240", h2Legacy2.getLatestVersion());
+        assertEquals("2.5.0", h2Legacy2.getMaxVersionExclusive());
+        assertEquals("H2 1.x", JdbcDriverRegistry.findById(drivers, "h2-1.x").getName());
+        assertEquals("MariaDB 3.x", JdbcDriverRegistry.findById(drivers, "mariadb-3.x").getName());
+        assertEquals("MariaDB", JdbcDriverRegistry.findById(drivers, "mariadb-latest").getName());
         assertEquals("PostgreSQL", JdbcDriverRegistry.findById(drivers, "postgresql-42").getName());
         assertEquals("SQLite", JdbcDriverRegistry.findById(drivers, "sqlite-3").getName());
         assertEquals("Oracle", JdbcDriverRegistry.findById(drivers, "oracle-23").getName());
         assertEquals("SQL Server", JdbcDriverRegistry.findById(drivers, "sqlserver-13").getName());
         JdbcDriver oracle = JdbcDriverRegistry.findById(drivers, "oracle-23");
         assertTrue(oracle.isAutoDownload());
+        assertTrue(oracle.isDefault());
+        assertEquals(List.of("jdbc:oracle:thin:@"), oracle.getUrlPatterns());
+        assertEquals("com.oracle.database.jdbc:ojdbc11-production:{version}",
+                oracle.getDependencyPom());
         assertTrue(JdbcDriverUtil.matchesUrl(oracle,
                 "jdbc:oracle:thin:@tcp://localhost:1521/FREEPDB1"));
         assertTrue(JdbcDriverUtil.matchesUrl(oracle,
                 "jdbc:oracle:thin:@localhost:1521:ORCL"));
         assertTrue(JdbcDriverUtil.matchesUrl(oracle,
                 "jdbc:oracle:thin:@(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=localhost)(PORT=1521)))"));
-        assertEquals(8, oracle.getDeps().size());
-        assertTrue(oracle.getDeps().contains("com.oracle.database.xml:xdb:{version}"));
-        assertTrue(oracle.dependencyCoordinates("23.26.2.0.0")
-                .contains("com.oracle.database.xml:xmlparserv2:23.26.2.0.0"));
 
         JdbcDriver dm = JdbcDriverRegistry.findById(drivers, "dm-8");
         assertNotNull(dm);
-        assertEquals("达梦", dm.getName());
-        assertEquals("com.dameng:DmJdbcDriver18:8.1.3.140", dm.getMaven());
+        assertEquals("dm-8-jre8", dm.getName());
+        assertEquals("com.dameng:DmJdbcDriver8:8.1.5.45", dm.getMaven());
+        assertEquals("8.1.5.45", dm.getLatestVersion());
+        assertEquals("8", dm.getJdkTarget());
+        assertFalse(dm.isDefault());
         assertTrue(dm.isAutoDownload());
         assertNull(dm.getNotes());
+        JdbcDriver dm11 = JdbcDriverRegistry.findById(drivers, "dm-8-jre11");
+        assertNotNull(dm11);
+        assertEquals("dm-8-jre11", dm11.getName());
+        assertEquals("DM", dm11.getType());
+        assertEquals("com.dameng:DmJdbcDriver11:8.1.5.45", dm11.getMaven());
+        assertEquals("8.1.5.45", dm11.getLatestVersion());
+        assertEquals("11", dm11.getJdkTarget());
+        assertTrue(dm11.isDefault());
+        assertTrue(dm11.isAutoDownload());
 
         List<JdbcDriver> reloaded = registry.load();
-        assertNotNull(JdbcDriverRegistry.findById(reloaded, "mysql-9"));
+        assertNotNull(JdbcDriverRegistry.findById(reloaded, "mysql-6-or-later"));
     }
 
     @Test
@@ -138,7 +170,7 @@ public class ShellJdbcDriverCoreTest {
         assertNotNull(pg);
 
         Path versionDir = registry.versionDir(
-                "POSTGRESQL", JdbcDriverVersion.SOURCE_REMOTE, "42.7.3");
+                pg, JdbcDriverVersion.SOURCE_REMOTE, "42.7.3");
         Files.createDirectories(versionDir);
         Files.writeString(versionDir.resolve("postgresql-42.7.3.jar"), "fake");
         Files.writeString(versionDir.resolve("checker-qual-3.42.0.jar"), "fake");
@@ -150,26 +182,26 @@ public class ShellJdbcDriverCoreTest {
     }
 
     @Test
-    public void oracleInstallRequiresCompanionJars() throws Exception {
+    public void installedVersionRequiresRecordedCompanionJars() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-oracle-state").toPath();
         JdbcDriverRegistry registry = new JdbcDriverRegistry(dir, ShellJdbcDriverContext.SEED_RESOURCE);
         JdbcDriver oracle = JdbcDriverRegistry.findById(registry.load(), "oracle-23");
         assertNotNull(oracle);
         Path versionDir = registry.versionDir(
-                "ORACLE", JdbcDriverVersion.SOURCE_REMOTE, oracle.getLatestVersion());
+                oracle, JdbcDriverVersion.SOURCE_REMOTE, oracle.getLatestVersion());
         Files.createDirectories(versionDir);
         Files.writeString(versionDir.resolve("ojdbc11-23.26.4.0.0.jar"), "fake");
         assertFalse(JdbcDriverRegistry.findById(registry.load(), "oracle-23").isInstalled());
 
-        for (String dependency : oracle.dependencyCoordinates(oracle.getLatestVersion())) {
-            Files.writeString(versionDir.resolve(JdbcDriverCoordinate.jarFileName(dependency)), "fake");
-        }
+        String companion = "xdb-23.26.4.0.0.jar";
         writeRemoteMetadata(registry, oracle, oracle.getLatestVersion(),
-                Files.list(versionDir).map(file -> file.getFileName().toString()).toList());
+                List.of("ojdbc11-23.26.4.0.0.jar", companion));
+        assertFalse(JdbcDriverRegistry.findById(registry.load(), "oracle-23").isInstalled());
+        Files.writeString(versionDir.resolve(companion), "fake");
         oracle = JdbcDriverRegistry.findById(registry.load(), "oracle-23");
         assertTrue(oracle.isInstalled());
         assertEquals(1, oracle.getVersions().size());
-        assertEquals(9, registry.jarPaths(oracle.getVersions().get(0)).size());
+        assertEquals(2, registry.jarPaths(oracle.getVersions().get(0)).size());
     }
 
     @Test
@@ -186,6 +218,75 @@ public class ShellJdbcDriverCoreTest {
     }
 
     @Test
+    public void probeUsesServiceJarAsMainDriverInMultiJarDirectory() throws Exception {
+        Path dir = temporaryFolder.newFolder("probe-multi-jar").toPath();
+        Path dependency = dir.resolve("a-dependency-1.0.jar");
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(dependency))) {
+            zip.putNextEntry(new ZipEntry("dependency/data.txt"));
+            zip.write("dependency".getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+        Path driverJar = dir.resolve("zz-driver-2.3.jar");
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(driverJar))) {
+            zip.putNextEntry(new ZipEntry("META-INF/services/java.sql.Driver"));
+            zip.write("example.MyDriver\n".getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+        JdbcDriverRegistry registry = new JdbcDriverRegistry(
+                temporaryFolder.newFolder("probe-multi-jar-registry").toPath(),
+                ShellJdbcDriverContext.SEED_RESOURCE);
+        JdbcDriverManager manager = new JdbcDriverManager(registry);
+        JdbcDriverManager.ProbeResult result = manager.probe(dir, "example.MyDriver");
+        assertEquals(driverJar, result.mainJar());
+        assertEquals("2.3", result.version());
+        assertEquals(List.of("example.MyDriver"), result.driverClasses());
+
+        JdbcDriver driver = manager.importCustom(
+                "Multi jar driver", dir, "example.MyDriver", "MYSQL");
+        assertEquals("2.3", driver.getCurrentVersion());
+        Path versionDir = registry.versionDir(
+                "MYSQL", JdbcDriverVersion.SOURCE_LOCAL, "2.3");
+        JSONObject metadata = JSON.parseObject(Files.readString(
+                versionDir.resolve(JdbcDriverRegistry.METADATA_FILE)));
+        assertEquals("zz-driver-2.3.jar", metadata.getString("jarFile"));
+        assertEquals(List.of("a-dependency-1.0.jar"),
+                metadata.getJSONArray("depFiles").toList(String.class));
+    }
+
+    @Test
+    public void declaredDependencyModeResolvesClassifierAndOptionalArtifacts() throws Exception {
+        JdbcDriver driver = JSON.parseObject("""
+                {
+                  "id": "declared-driver",
+                  "dependencyMode": "declared",
+                  "artifacts": [
+                    {
+                      "maven": "com.example:extra:{version}",
+                      "classifier": "all",
+                      "type": "jar",
+                      "required": true
+                    },
+                    {
+                      "maven": "com.example:optional:{version}",
+                      "required": false
+                    }
+                  ]
+                }
+                """, JdbcDriver.class);
+        assertNotNull(driver);
+        assertEquals("declared", driver.getDependencyMode());
+        List<JdbcDriverArtifactResolver.ResolvedArtifact> artifacts =
+                JdbcDriverArtifactResolver.resolve(null, driver, "1.2.3",
+                        "com.example:driver:1.2.3", "driver-1.2.3.jar", List.of());
+        assertEquals(List.of(
+                new JdbcDriverArtifactResolver.ResolvedArtifact(
+                        "com.example:extra:1.2.3@all", true),
+                new JdbcDriverArtifactResolver.ResolvedArtifact(
+                        "com.example:optional:1.2.3", false)
+        ), artifacts);
+    }
+
+    @Test
     public void importCustomDriverStoresActualDriverClass() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-import").toPath();
         Path source = temporaryFolder.newFile("my-driver-1.2.3.jar").toPath();
@@ -199,15 +300,47 @@ public class ShellJdbcDriverCoreTest {
         JdbcDriver driver = manager.importCustom("My Driver", source, "example.MyDriver", "MYSQL");
 
         assertTrue(driver.isCustom());
+        assertEquals(JdbcDriver.PROTOCOL_JDBC, driver.getProtocol());
+        assertNull(driver.getJdkTarget());
         assertEquals("example.MyDriver", driver.getDriverClass());
         assertEquals("1.2.3", driver.getCurrentVersion());
         assertEquals("", driver.getStatusText());
-        assertEquals("jdbc:mysql://{host}:{port}/{database}", driver.getUrlPattern());
+        assertEquals(List.of("jdbc:mysql://{host}:{port}/{database}"),
+                driver.getUrlPatterns());
         Path versionDir = registry.versionDir("MYSQL", JdbcDriverVersion.SOURCE_LOCAL, "1.2.3");
         assertEquals("MYSQL-local-1.2.3", versionDir.getFileName().toString());
         assertTrue(Files.isRegularFile(versionDir.resolve("my-driver-1.2.3.jar")));
         assertTrue(Files.isRegularFile(versionDir.resolve(JdbcDriverRegistry.METADATA_FILE)));
+        assertEquals(JdbcDriver.PROTOCOL_JDBC, JSON.parseObject(Files.readString(
+                versionDir.resolve(JdbcDriverRegistry.METADATA_FILE))).getString("protocol"));
         assertNotNull(JdbcDriverRegistry.findById(manager.list(), driver.getId()));
+    }
+
+    @Test
+    public void importCustomDriverUsesUnknownVersionFallback() throws Exception {
+        Path dir = temporaryFolder.newFolder("drivers-unknown-version").toPath();
+        Path source = temporaryFolder.newFile("custom-driver.jar").toPath();
+        try (ZipOutputStream zip = new ZipOutputStream(Files.newOutputStream(source))) {
+            zip.putNextEntry(new ZipEntry("META-INF/services/java.sql.Driver"));
+            zip.write("example.UnknownVersionDriver\n".getBytes(StandardCharsets.UTF_8));
+            zip.closeEntry();
+        }
+        JdbcDriverRegistry registry = new JdbcDriverRegistry(dir, ShellJdbcDriverContext.SEED_RESOURCE);
+        JdbcDriverManager manager = new JdbcDriverManager(registry);
+        JdbcDriver driver = manager.importCustom(
+                "Unknown Version", source, "example.UnknownVersionDriver", "MYSQL");
+
+        assertEquals(JdbcDriverVersion.UNKNOWN_VERSION, driver.getCurrentVersion());
+        assertEquals(JdbcDriverVersion.UNKNOWN_VERSION,
+                driver.getVersions().getFirst().getVersion());
+        assertEquals("custom-mysql-unknown", driver.getId());
+        Path versionDir = registry.versionDir(
+                "MYSQL", JdbcDriverVersion.SOURCE_LOCAL, JdbcDriverVersion.UNKNOWN_VERSION);
+        assertEquals("MYSQL-local-unknown", versionDir.getFileName().toString());
+        assertTrue(Files.isRegularFile(versionDir.resolve("custom-driver.jar")));
+        assertEquals(JdbcDriverVersion.UNKNOWN_VERSION,
+                JdbcDriverRegistry.findById(manager.list(), driver.getId())
+                        .getVersions().getFirst().getVersion());
     }
 
     @Test
@@ -247,20 +380,32 @@ public class ShellJdbcDriverCoreTest {
     }
 
     @Test
+    public void urlPatternsAndAliasesSupportMultipleDatabaseFamilies() {
+        JdbcDriver driver = testDriver("compatible-db", "COMPATIBLE",
+                "jdbc:compatible:one:", "jdbc:compatible:two:");
+        driver.setAliases(List.of("compatible", "compatdb"));
+        assertTrue(JdbcDriverUtil.matchesUrl(driver, "jdbc:compatible:one://localhost/test"));
+        assertTrue(JdbcDriverUtil.matchesUrl(driver, "jdbc:compatible:two://localhost/test"));
+        assertFalse(JdbcDriverUtil.matchesUrl(driver, "jdbc:other://localhost/test"));
+        assertEquals("COMPATIBLE",
+                JdbcDriverUtil.inferType("compatdb-driver.jar", "", List.of(driver)));
+    }
+
+    @Test
     public void multipleInstalledVersionsCoexistAndUninstallIndependently() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-multi").toPath();
         JdbcDriverRegistry registry = new JdbcDriverRegistry(dir, ShellJdbcDriverContext.SEED_RESOURCE);
         JdbcDriverManager manager = new JdbcDriverManager(registry);
-        Path firstDir = registry.versionDir("H2", JdbcDriverVersion.SOURCE_REMOTE, "2.5.220");
-        Path secondDir = registry.versionDir("H2", JdbcDriverVersion.SOURCE_REMOTE, "2.5.252");
+        JdbcDriver seed = JdbcDriverRegistry.findById(registry.load(), "h2-2.5-or-later");
+        Path firstDir = registry.versionDir(seed, JdbcDriverVersion.SOURCE_REMOTE, "2.5.220");
+        Path secondDir = registry.versionDir(seed, JdbcDriverVersion.SOURCE_REMOTE, "2.5.252");
         Files.createDirectories(firstDir);
         Files.createDirectories(secondDir);
         Files.writeString(firstDir.resolve("h2-2.5.220.jar"), "fake");
         Files.writeString(secondDir.resolve("h2-2.5.252.jar"), "fake");
-        JdbcDriver seed = JdbcDriverRegistry.findById(registry.load(), "h2-25");
         writeRemoteMetadata(registry, seed, "2.5.220", List.of("h2-2.5.220.jar"));
         writeRemoteMetadata(registry, seed, "2.5.252", List.of("h2-2.5.252.jar"));
-        JdbcDriver h2 = JdbcDriverRegistry.findById(registry.load(), "h2-25");
+        JdbcDriver h2 = JdbcDriverRegistry.findById(registry.load(), "h2-2.5-or-later");
         assertEquals(2, h2.getVersions().size());
         assertTrue(h2.isInstalled());
         assertEquals("2.5.252", h2.activeVersion().getVersion());
@@ -268,7 +413,7 @@ public class ShellJdbcDriverCoreTest {
         assertTrue(manager.removeVersion(h2, "2.5.252", JdbcDriverVersion.SOURCE_REMOTE));
         assertFalse(Files.exists(secondDir));
         assertTrue(Files.isRegularFile(firstDir.resolve("h2-2.5.220.jar")));
-        h2 = JdbcDriverRegistry.findById(registry.load(), "h2-25");
+        h2 = JdbcDriverRegistry.findById(registry.load(), "h2-2.5-or-later");
         assertEquals(1, h2.getVersions().size());
         assertEquals("2.5.220", h2.activeVersion().getVersion());
     }
@@ -277,9 +422,9 @@ public class ShellJdbcDriverCoreTest {
     public void localAndRemoteSameVersionUseDifferentDirectories() throws Exception {
         Path dir = temporaryFolder.newFolder("drivers-sources").toPath();
         JdbcDriverRegistry registry = new JdbcDriverRegistry(dir, ShellJdbcDriverContext.SEED_RESOURCE);
-        JdbcDriver h2 = JdbcDriverRegistry.findById(registry.load(), "h2-25");
+        JdbcDriver h2 = JdbcDriverRegistry.findById(registry.load(), "h2-2.5-or-later");
 
-        Path remoteDir = registry.versionDir("H2", JdbcDriverVersion.SOURCE_REMOTE, "2.5.252");
+        Path remoteDir = registry.versionDir(h2, JdbcDriverVersion.SOURCE_REMOTE, "2.5.252");
         Path localDir = registry.versionDir("H2", JdbcDriverVersion.SOURCE_LOCAL, "2.5.252");
         Files.createDirectories(remoteDir);
         Files.createDirectories(localDir);
@@ -290,7 +435,7 @@ public class ShellJdbcDriverCoreTest {
         JdbcDriver local = new JdbcDriver();
         local.setId("custom-h2-2.5.252");
         local.setName("Local H2");
-        local.setDbType("H2");
+        local.setType("H2");
         local.setDriverClass("org.h2.Driver");
         local.setCustom(true);
         JdbcDriverVersion localVersion = new JdbcDriverVersion();
@@ -301,9 +446,9 @@ public class ShellJdbcDriverCoreTest {
         registry.writeMetadata(localDir, local, localVersion);
 
         List<JdbcDriver> loaded = registry.load();
-        assertEquals(1, JdbcDriverRegistry.findById(loaded, "h2-25").getVersions().size());
+        assertEquals(1, JdbcDriverRegistry.findById(loaded, "h2-2.5-or-later").getVersions().size());
         assertEquals(JdbcDriverVersion.SOURCE_REMOTE,
-                JdbcDriverRegistry.findById(loaded, "h2-25").getVersions().get(0).getSource());
+                JdbcDriverRegistry.findById(loaded, "h2-2.5-or-later").getVersions().get(0).getSource());
         assertEquals(1, JdbcDriverRegistry.findById(loaded, "custom-h2-2.5.252").getVersions().size());
         assertEquals(JdbcDriverVersion.SOURCE_LOCAL,
                 JdbcDriverRegistry.findById(loaded, "custom-h2-2.5.252").getVersions().get(0).getSource());
@@ -338,7 +483,7 @@ public class ShellJdbcDriverCoreTest {
         try {
             TestConnManager connManager = new TestConnManager();
             DBConnConfig config = new DBConnConfig();
-            config.setDbType("H2");
+            config.setType("H2");
             config.setDriverId("h2-25");
             config.setDriverVersion("2.5.252");
             config.setDriverSource(JdbcDriverVersion.SOURCE_LOCAL);
@@ -372,6 +517,47 @@ public class ShellJdbcDriverCoreTest {
     }
 
     @Test
+    public void connectionManagerPrefersDefaultDriverLine() throws Exception {
+        JdbcDriver defaultDriver = testDriver("h2-default", "H2", "jdbc:h2:");
+        JdbcDriver alternateDriver = testDriver("h2-alternate", "H2", "jdbc:h2:");
+        defaultDriver.setDefault(true);
+        JdbcDriverVersion defaultVersion = testVersion(
+                "2.5.100", JdbcDriverVersion.SOURCE_REMOTE);
+        defaultVersion.setInstalledAt(100);
+        defaultDriver.getVersions().add(defaultVersion);
+        JdbcDriverVersion alternateVersion = testVersion(
+                "2.5.252", JdbcDriverVersion.SOURCE_REMOTE);
+        alternateVersion.setInstalledAt(200);
+        alternateDriver.getVersions().add(alternateVersion);
+
+        RecordingDriverManager provider =
+                new RecordingDriverManager(List.of(alternateDriver, defaultDriver));
+        DBConnManager.configureProvider(provider, ignored -> {
+        });
+        try {
+            TestConnManager connManager = new TestConnManager();
+            DBConnConfig config = new DBConnConfig();
+            config.setType("H2");
+            connManager.setConfig(config);
+            assertNull(connManager.open("jdbc:h2:tcp://localhost/test", new Properties()));
+            assertEquals("h2-default", provider.driverId.get());
+            assertEquals("2.5.100", provider.version.get());
+
+            defaultDriver.setJdkTarget("99");
+            alternateDriver.setJdkTarget("11");
+            RecordingDriverManager compatibleProvider =
+                    new RecordingDriverManager(List.of(alternateDriver, defaultDriver));
+            DBConnManager.configureProvider(compatibleProvider, ignored -> {
+            });
+            assertNull(connManager.open("jdbc:h2:tcp://localhost/test", new Properties()));
+            assertEquals("h2-alternate", compatibleProvider.driverId.get());
+        } finally {
+            DBConnManager.configureProvider(ShellJdbcDriverContext.MANAGER, ignored -> {
+            });
+        }
+    }
+
+    @Test
     public void connectionManagerReportsUnknownConfiguredProviderWithoutNullPointer() throws Exception {
         RecordingDriverManager provider = new RecordingDriverManager(List.of());
         AtomicReference<DBDriverNotFoundException> missing = new AtomicReference<>();
@@ -379,7 +565,7 @@ public class ShellJdbcDriverCoreTest {
         try {
             TestConnManager connManager = new TestConnManager();
             DBConnConfig config = new DBConnConfig();
-            config.setDbType("ORACLE");
+            config.setType("ORACLE");
             config.setDriverId("removed-oracle-driver");
             config.setDriverVersion("23.26.4.0.0");
             config.setDriverSource(JdbcDriverVersion.SOURCE_REMOTE);
@@ -390,11 +576,11 @@ public class ShellJdbcDriverCoreTest {
                 org.junit.Assert.fail("missing provider should fail");
             } catch (DBDriverNotFoundException expected) {
                 assertEquals("removed-oracle-driver", expected.getDriverId());
-                assertEquals("ORACLE", expected.getDbType());
+                assertEquals("ORACLE", expected.getType());
             }
             assertNotNull(missing.get());
             assertEquals("removed-oracle-driver", missing.get().getDriverId());
-            assertEquals("ORACLE", missing.get().getDbType());
+            assertEquals("ORACLE", missing.get().getType());
         } finally {
             DBConnManager.configureProvider(ShellJdbcDriverContext.MANAGER, ignored -> {
             });
@@ -414,7 +600,7 @@ public class ShellJdbcDriverCoreTest {
 
         DBConnConfig config = new DBConnConfig();
         ShellDBProviderConfig.apply(config, copy, "MYSQL");
-        assertEquals("MYSQL", config.getDbType());
+        assertEquals("MYSQL", config.getType());
         assertEquals("mysql5", config.getDriverId());
         assertEquals("5.1.49", config.getDriverVersion());
         assertEquals(JdbcDriverVersion.SOURCE_REMOTE, config.getDriverSource());
@@ -429,11 +615,11 @@ public class ShellJdbcDriverCoreTest {
         String secondVersion = baseVersion + "-copy";
         Path dir = temporaryFolder.newFolder("drivers-h2-runtime").toPath();
         JdbcDriverRegistry registry = new JdbcDriverRegistry(dir, ShellJdbcDriverContext.SEED_RESOURCE);
-        JdbcDriver seed = JdbcDriverRegistry.findById(registry.load(), "h2-2");
+        JdbcDriver seed = JdbcDriverRegistry.findById(registry.load(), "h2-2-to-2.4");
         assertNotNull(seed);
         for (String version : List.of(baseVersion, secondVersion)) {
             Path versionDir = registry.versionDir(
-                    "H2", JdbcDriverVersion.SOURCE_REMOTE, version);
+                    seed, JdbcDriverVersion.SOURCE_REMOTE, version);
             Files.createDirectories(versionDir);
             String jarName = "h2-" + version + ".jar";
             Files.copy(sourceJar, versionDir.resolve(jarName), StandardCopyOption.REPLACE_EXISTING);
@@ -441,14 +627,15 @@ public class ShellJdbcDriverCoreTest {
         }
 
         JdbcDriverManager manager = new JdbcDriverManager(registry);
-        JdbcDriver h2 = JdbcDriverRegistry.findById(manager.list(), "h2-2");
+        JdbcDriver h2 = JdbcDriverRegistry.findById(manager.list(), "h2-2-to-2.4");
         Properties props = new Properties();
         props.setProperty("user", "sa");
         try (Connection first = manager.connect(h2, baseVersion,
                 JdbcDriverVersion.SOURCE_REMOTE, "jdbc:h2:mem:provider_a;DB_CLOSE_DELAY=-1", props);
              Connection second = manager.connect(h2, secondVersion,
                      JdbcDriverVersion.SOURCE_REMOTE, "jdbc:h2:mem:provider_b;DB_CLOSE_DELAY=-1", props)) {
-            assertNotSame(first.getClass().getClassLoader(), second.getClass().getClassLoader());
+            assertNotSame(first.getMetaData().getConnection().getClass().getClassLoader(),
+                    second.getMetaData().getConnection().getClass().getClassLoader());
             try (Statement statement = first.createStatement();
                  ResultSet resultSet = statement.executeQuery("SELECT 1")) {
                 assertTrue(resultSet.next());
@@ -457,9 +644,159 @@ public class ShellJdbcDriverCoreTest {
         }
     }
 
+    @Test
+    public void driverLoadingAndConnectUseDriverContextClassLoader() throws Exception {
+        Path dir = temporaryFolder.newFolder("drivers-tccl").toPath();
+        JdbcDriverRegistry registry = new JdbcDriverRegistry(dir, ShellJdbcDriverContext.SEED_RESOURCE);
+        JdbcDriver seed = JdbcDriverRegistry.findById(registry.load(), "h2-2.5-or-later");
+        assertNotNull(seed);
+        String version = "2.5.999";
+        Path versionDir = registry.versionDir(seed, JdbcDriverVersion.SOURCE_REMOTE, version);
+        Files.createDirectories(versionDir);
+        String jarName = "h2-" + version + ".jar";
+        Files.writeString(versionDir.resolve(jarName), "fake");
+
+        JdbcDriverVersion metadata = new JdbcDriverVersion();
+        metadata.setVersion(version);
+        metadata.setCoordinate(JdbcDriverCoordinate.withVersion(seed.getMaven(), version));
+        metadata.setDriverClass(ContextAwareDriver.class.getName());
+        metadata.setSource(JdbcDriverVersion.SOURCE_REMOTE);
+        metadata.setJarFile(jarName);
+        registry.writeMetadata(versionDir, seed, metadata);
+
+        JdbcDriverManager manager = new JdbcDriverManager(registry);
+        JdbcDriver driver = JdbcDriverRegistry.findById(manager.list(), seed.getId());
+        assertNotNull(driver);
+        Thread thread = Thread.currentThread();
+        ClassLoader original = thread.getContextClassLoader();
+
+        ContextAwareDriver.CONSTRUCTOR_CONTEXT.set(null);
+        assertTrue(manager.verify(driver, version, JdbcDriverVersion.SOURCE_REMOTE).success());
+        assertTrue(ContextAwareDriver.CONSTRUCTOR_CONTEXT.get() instanceof JdbcDriverClassLoader);
+        assertSame(original, thread.getContextClassLoader());
+
+        ContextAwareDriver.CONNECT_CONTEXT.set(null);
+        assertNull(manager.connect(driver, version, JdbcDriverVersion.SOURCE_REMOTE,
+                "jdbc:context-aware:test", new Properties()));
+        assertTrue(ContextAwareDriver.CONNECT_CONTEXT.get() instanceof JdbcDriverClassLoader);
+        assertSame(original, thread.getContextClassLoader());
+
+        try {
+            manager.connect(driver, version, JdbcDriverVersion.SOURCE_REMOTE,
+                    "jdbc:unsupported:test", new Properties());
+            org.junit.Assert.fail("unsupported URL should fail");
+        } catch (java.io.IOException expected) {
+            // 异常路径同样必须恢复 TCCL
+        }
+        assertSame(original, thread.getContextClassLoader());
+    }
+
+    @Test
+    public void driverLifecycleJdkAndServerVersionAreEnforced() throws Exception {
+        Path sourceJar = Path.of(Class.forName("org.h2.Driver")
+                .getProtectionDomain().getCodeSource().getLocation().toURI());
+        String version = JdbcDriverRegistry.normalizeVersion(JdbcDriverUtil.readVersion(sourceJar));
+        assertFalse(version.isBlank());
+        Path dir = temporaryFolder.newFolder("drivers-lifecycle").toPath();
+        JdbcDriverRegistry registry = new JdbcDriverRegistry(dir, ShellJdbcDriverContext.SEED_RESOURCE);
+        JdbcDriver seed = JdbcDriverRegistry.findById(registry.load(), "h2-2.5-or-later");
+        assertNotNull(seed);
+        Path versionDir = registry.versionDir(seed, JdbcDriverVersion.SOURCE_REMOTE, version);
+        Files.createDirectories(versionDir);
+        String jarName = "h2-" + version + ".jar";
+        Files.copy(sourceJar, versionDir.resolve(jarName), StandardCopyOption.REPLACE_EXISTING);
+        writeRemoteMetadata(registry, seed, version, List.of(jarName));
+
+        JdbcDriverManager manager = new JdbcDriverManager(registry);
+        JdbcDriver driver = JdbcDriverRegistry.findById(manager.list(), seed.getId());
+        assertNotNull(driver);
+        driver.setJdkTarget("99");
+        JdbcDriverManager.VerifyResult verify = manager.verify(
+                driver, version, JdbcDriverVersion.SOURCE_REMOTE);
+        assertFalse(verify.success());
+        assertTrue(verify.message().contains("JDK 99"));
+        try {
+            manager.connect(driver, version, JdbcDriverVersion.SOURCE_REMOTE,
+                    "jdbc:h2:mem:jdk_incompatible", new Properties());
+            org.junit.Assert.fail("incompatible JDK target should fail before connecting");
+        } catch (java.io.IOException ex) {
+            assertTrue(ex.getMessage().contains("JDK 99"));
+        }
+        assertEquals(0, manager.activeConnectionCount(
+                driver.getId(), JdbcDriverVersion.SOURCE_REMOTE, version));
+
+        driver.setJdkTarget(null);
+        driver.setServerVersionMin("3.0");
+        Properties properties = new Properties();
+        properties.setProperty("user", "sa");
+        Connection connection = manager.connect(driver, version,
+                JdbcDriverVersion.SOURCE_REMOTE,
+                "jdbc:h2:mem:driver_lifecycle;DB_CLOSE_DELAY=-1", properties);
+        assertTrue(connection instanceof JdbcDriverConnection);
+        JdbcDriverConnection managed = (JdbcDriverConnection) connection;
+        assertEquals("H2", managed.getConnectionInfo().productName());
+        assertFalse(managed.getConnectionInfo().serverVersionCompatible());
+        assertTrue(managed.getConnectionInfo().warning().contains("required minimum 3.0"));
+        assertEquals(managed.getConnectionInfo(),
+                JdbcDriverManager.connectionInfo(connection));
+        assertEquals(1, manager.activeConnectionCount(
+                driver.getId(), JdbcDriverVersion.SOURCE_REMOTE, version));
+        assertFalse(manager.removeVersion(driver, version, JdbcDriverVersion.SOURCE_REMOTE));
+        assertTrue(Files.exists(versionDir));
+        connection.close();
+        assertEquals(0, manager.activeConnectionCount(
+                driver.getId(), JdbcDriverVersion.SOURCE_REMOTE, version));
+        assertTrue(manager.removeVersion(driver, version, JdbcDriverVersion.SOURCE_REMOTE));
+        assertFalse(Files.exists(versionDir));
+    }
+
+    @Test
+    public void damengJre8AndJre11DriversCoexist() throws Exception {
+        Path dir = temporaryFolder.newFolder("drivers-dm-artifacts").toPath();
+        JdbcDriverRegistry registry = new JdbcDriverRegistry(dir, ShellJdbcDriverContext.SEED_RESOURCE);
+        JdbcDriver jre8 = JdbcDriverRegistry.findById(registry.load(), "dm-8");
+        JdbcDriver jre11 = JdbcDriverRegistry.findById(registry.load(), "dm-8-jre11");
+        assertNotNull(jre8);
+        assertNotNull(jre11);
+
+        String version = jre8.getLatestVersion();
+        Path jre8Dir = registry.versionDir(jre8, JdbcDriverVersion.SOURCE_REMOTE, version);
+        Path jre11Dir = registry.versionDir(jre11, JdbcDriverVersion.SOURCE_REMOTE, version);
+        assertNotEquals(jre8Dir, jre11Dir);
+        assertEquals("dm-8-remote-" + version + "-jdk8", jre8Dir.getFileName().toString());
+        assertEquals("dm-8-jre11-remote-" + version + "-jdk11", jre11Dir.getFileName().toString());
+
+        Files.createDirectories(jre8Dir);
+        Files.createDirectories(jre11Dir);
+        Files.writeString(jre8Dir.resolve("DmJdbcDriver8-" + version + ".jar"), "jre8");
+        Files.writeString(jre11Dir.resolve("DmJdbcDriver11-" + version + ".jar"), "jre11");
+        writeRemoteMetadata(registry, jre8, version,
+                List.of("DmJdbcDriver8-" + version + ".jar"));
+        writeRemoteMetadata(registry, jre11, version,
+                List.of("DmJdbcDriver11-" + version + ".jar"));
+
+        List<JdbcDriver> loaded = registry.load();
+        JdbcDriver loadedJre8 = JdbcDriverRegistry.findById(loaded, "dm-8");
+        JdbcDriver loadedJre11 = JdbcDriverRegistry.findById(loaded, "dm-8-jre11");
+        assertNotNull(loadedJre8);
+        assertNotNull(loadedJre11);
+        assertEquals(1, loadedJre8.getVersions().size());
+        assertEquals(1, loadedJre11.getVersions().size());
+        assertEquals("8", loadedJre8.getJdkTarget());
+        assertEquals("11", loadedJre11.getJdkTarget());
+        assertEquals("8", JSON.parseObject(Files.readString(
+                jre8Dir.resolve(JdbcDriverRegistry.METADATA_FILE))).getString("jdkTarget"));
+        assertEquals("11", JSON.parseObject(Files.readString(
+                jre11Dir.resolve(JdbcDriverRegistry.METADATA_FILE))).getString("jdkTarget"));
+        assertEquals("com.dameng:DmJdbcDriver8:" + version,
+                loadedJre8.getVersions().getFirst().getCoordinate());
+        assertEquals("com.dameng:DmJdbcDriver11:" + version,
+                loadedJre11.getVersions().getFirst().getCoordinate());
+    }
+
     private static void writeRemoteMetadata(JdbcDriverRegistry registry, JdbcDriver driver,
                                             String version, List<String> jars) {
-        Path dir = registry.versionDir(driver.getDbType(), JdbcDriverVersion.SOURCE_REMOTE, version);
+        Path dir = registry.versionDir(driver, JdbcDriverVersion.SOURCE_REMOTE, version);
         JdbcDriverVersion metadata = new JdbcDriverVersion();
         metadata.setVersion(version);
         metadata.setCoordinate(driver.getMaven() == null ? null
@@ -471,13 +808,13 @@ public class ShellJdbcDriverCoreTest {
         registry.writeMetadata(dir, driver, metadata);
     }
 
-    private static JdbcDriver testDriver(String id, String dbType, String urlPattern) {
+    private static JdbcDriver testDriver(String id, String type, String... urlPatterns) {
         JdbcDriver driver = new JdbcDriver();
         driver.setId(id);
-        driver.setName(dbType);
-        driver.setDbType(dbType);
+        driver.setName(type);
+        driver.setType(type);
         driver.setDriverClass("example.Driver");
-        driver.setUrlPattern(urlPattern);
+        driver.setUrlPatterns(List.of(urlPatterns));
         return driver;
     }
 
@@ -535,6 +872,53 @@ public class ShellJdbcDriverCoreTest {
         @Override
         public String getConnectionString() {
             return "";
+        }
+    }
+
+    public static final class ContextAwareDriver implements Driver {
+
+        static final AtomicReference<ClassLoader> CONSTRUCTOR_CONTEXT = new AtomicReference<>();
+
+        static final AtomicReference<ClassLoader> CONNECT_CONTEXT = new AtomicReference<>();
+
+        public ContextAwareDriver() {
+            CONSTRUCTOR_CONTEXT.set(Thread.currentThread().getContextClassLoader());
+        }
+
+        @Override
+        public Connection connect(String url, Properties info) {
+            CONNECT_CONTEXT.set(Thread.currentThread().getContextClassLoader());
+            return null;
+        }
+
+        @Override
+        public boolean acceptsURL(String url) {
+            return url != null && url.startsWith("jdbc:context-aware:");
+        }
+
+        @Override
+        public DriverPropertyInfo[] getPropertyInfo(String url, Properties info) {
+            return new DriverPropertyInfo[0];
+        }
+
+        @Override
+        public int getMajorVersion() {
+            return 1;
+        }
+
+        @Override
+        public int getMinorVersion() {
+            return 0;
+        }
+
+        @Override
+        public boolean jdbcCompliant() {
+            return true;
+        }
+
+        @Override
+        public Logger getParentLogger() {
+            return Logger.getLogger(ContextAwareDriver.class.getName());
         }
     }
 
