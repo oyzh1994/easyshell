@@ -181,8 +181,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return schema 名称
      */
     public String schema() {
-        return StringUtil.blankToDefault(this.h2Config().getSchema(), "PUBLIC")
-                .toUpperCase(Locale.ROOT);
+        return "PUBLIC";
     }
 
     /**

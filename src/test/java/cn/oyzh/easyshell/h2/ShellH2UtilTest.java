@@ -65,13 +65,17 @@ public class ShellH2UtilTest {
     public void testEnvironment() {
         String env = ShellH2Helper.defaultEnvironment();
         Assert.assertTrue(env.contains("urlMode=file"));
-        Assert.assertTrue(env.contains("schema=PUBLIC"));
+        Assert.assertFalse(env.contains("schema="));
         Properties parsed = ShellH2Helper.parseEnvironment(env);
         Assert.assertEquals("file", parsed.getProperty("urlMode"));
         // setEnvironmentValue 保留顺序并替换值
-        String updated = ShellH2Helper.setEnvironmentValue(env, "schema", "TEST");
-        Assert.assertTrue(updated.contains("schema=TEST"));
-        Assert.assertTrue(updated.indexOf("urlMode") < updated.indexOf("schema"));
+        String updated = ShellH2Helper.setEnvironmentValue(env, "urlMode", "tcp");
+        Assert.assertTrue(updated.contains("urlMode=tcp"));
+        // 历史 schema 配置会被删除
+        String removed = ShellH2Helper.removeEnvironmentValue(
+                "urlMode=tcp\nschema=PUBLIC\ncreateIfMissing=false\n", "schema");
+        Assert.assertFalse(removed.contains("schema="));
+        Assert.assertTrue(removed.contains("urlMode=tcp"));
         // 无对应键时追加
         String appended = ShellH2Helper.setEnvironmentValue(env, "autoServer", "true");
         Assert.assertTrue(appended.contains("autoServer=true"));
@@ -111,7 +115,6 @@ public class ShellH2UtilTest {
         Assert.assertEquals(file.toAbsolutePath().normalize(),
                 config.actualFilePath());
         Assert.assertFalse(config.isCreateIfMissing());
-        Assert.assertEquals("PUBLIC", config.getSchema());
         Assert.assertTrue(config.isFileMode());
         Assert.assertFalse(config.isReadOnly());
     }
@@ -129,7 +132,7 @@ public class ShellH2UtilTest {
         Assert.assertTrue(manager.getConnectionString()
                 .startsWith("jdbc:h2:file:" + file.toAbsolutePath().normalize()));
         Assert.assertTrue(manager.getConnectionString().contains("IFEXISTS=TRUE"));
-        Assert.assertTrue(manager.getConnectionString().contains("SCHEMA=PUBLIC"));
+        Assert.assertFalse(manager.getConnectionString().contains("SCHEMA="));
 
         // 文件不存在且未开启创建时报错
         Path missing = this.tempDir.resolve("missingdb");
@@ -155,7 +158,7 @@ public class ShellH2UtilTest {
         tcp.setDatabase("testdb");
         ShellH2ConnManager manager4 = new ShellH2ConnManager();
         manager4.setConfig(ShellH2Helper.connConfig(tcp));
-        Assert.assertEquals("jdbc:h2:tcp://127.0.0.1:9092/testdb;SCHEMA=PUBLIC", manager4.getConnectionString());
+        Assert.assertEquals("jdbc:h2:tcp://127.0.0.1:9092/testdb", manager4.getConnectionString());
     }
 
     /**

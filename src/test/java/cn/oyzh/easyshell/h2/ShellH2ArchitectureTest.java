@@ -240,7 +240,7 @@ public class ShellH2ArchitectureTest {
             assertFalse(resource, content.contains("fx:id=\"memName\""));
             assertTrue(resource, content.contains("fx:id=\"host\""));
             assertTrue(resource, content.contains("fx:id=\"port\""));
-            assertTrue(resource, content.contains("fx:id=\"schema\""));
+            assertFalse(resource, content.contains("fx:id=\"schema\""));
             assertTrue(resource, content.contains("fx:id=\"createIfMissing\""));
             assertTrue(resource, content.contains("fx:id=\"readOnly\""));
         }

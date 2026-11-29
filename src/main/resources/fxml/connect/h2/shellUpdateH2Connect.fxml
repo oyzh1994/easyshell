@@ -127,16 +127,6 @@
                         </HBox.margin>
                     </PasswordTextField>
                 </FXHBox>
-                <InfoLabel text="%shell.h2.schema">
-                    <VBox.margin>
-                        <Insets left="30" top="10"/>
-                    </VBox.margin>
-                </InfoLabel>
-                <ClearableTextField fx:id="schema" tipText="PUBLIC" realHeight="30" flexWidth="100% - 180">
-                    <VBox.margin>
-                        <Insets left="30" top="5"/>
-                    </VBox.margin>
-                </ClearableTextField>
                 <InfoLabel text="%base.options">
                     <VBox.margin>
                         <Insets left="30" top="10"/>

@@ -169,9 +169,6 @@ public class ShellH2ConnManager extends DBConnManager {
      * @param config  配置
      */
     private void appendCommonProperties(StringBuilder builder, ShellH2ConnConfig config) {
-        if (StringUtil.isNotBlank(config.getSchema())) {
-            builder.append(";SCHEMA=").append(config.getSchema().trim());
-        }
         if (StringUtil.isNotBlank(config.getMode())) {
             builder.append(";MODE=").append(config.getMode().trim());
         }

@@ -22,14 +22,12 @@ docker compose up -d --build
 数据库：easyshell
 用户：sa
 密码：easyshell@2026
-Schema：DEMO
 ```
 
 连接环境中的关键配置：
 
 ```properties
 urlMode=tcp
-schema=DEMO
 ```
 
 生成 URL：
@@ -64,6 +62,8 @@ JDBC URL：jdbc:h2:tcp://localhost:9092/easyshell
 - `TEST_ORDERS`
 - 用户外键和索引
 - 3 个用户、3 个订单的幂等示例数据
+
+连接后可在 H2 Schema 树中选择并查看 `DEMO`。
 
 ## 5. 常用命令
 

@@ -38,7 +38,7 @@
 ### 3.2 明确不在本期范围
 
 - H2 文件加密（`CIPHER=AES`）与密钥管理；用户仍可通过环境参数自行附加。
-- 多 schema 可视化管理：第一期只管理当前默认 schema（默认 `PUBLIC`，可通过环境参数 `schema=` 指定）；用户可通过 `SET SCHEMA` SQL 使用其他 schema。
+- 多 schema 可视化管理：连接不再保存默认 schema，连接上下文固定从 `PUBLIC` 开始；所有 Schema 通过树的 Schema 分组浏览和选择。
 - 函数设计器：H2 的持久化函数为 Java 别名（`CREATE ALIAS`，指向 Java 方法或源码），无法用 SQL 表达式设计器表达；本期不提供函数设计器与函数分组节点，函数通过 SQL 终端/查询页执行 `CREATE ALIAS` 创建。
 - H2 Web Console、TCP/PG 服务器启动管理、`CREATE LINKED TABLE` 可视化。
 - 兼容模式（`MODE=MySQL` 等）的可视化切换；可通过环境参数 `mode=` 设置。
@@ -81,7 +81,7 @@
 
 ### 6.2 EasyShell H2 层
 
-- `ShellH2ConnConfig`：继承 `DBConnConfig`，保存连接模式（FILE/MEM/REMOTE）、只读、按需创建、默认 schema、兼容模式、AUTO_SERVER、DB_CLOSE_DELAY 等参数。
+- `ShellH2ConnConfig`：继承 `DBConnConfig`，保存连接模式（FILE/MEM/REMOTE）、只读、按需创建、兼容模式、AUTO_SERVER、DB_CLOSE_DELAY 等参数。
 - `H2DatabaseFileField`：EasyShell H2 专用文件路径选择组件（文件模式，扩展名不限，展示 `.mv.db` 提示）。
 - `H2Table`：名称、注释、SQL 定义、对象类型、约束、字段。
 - `H2View`：名称、注释、定义。
@@ -148,7 +148,7 @@
 
 ## 9. UI 交互
 
-- 连接窗口提供名称、连接模式单选（文件/内存/远程）、对应模式字段（文件路径 + 只读 + 创建策略；内存库名 + DB_CLOSE_DELAY；主机/端口/库名/用户名/密码）、默认 schema、环境参数、备注与测试连接。
+- 连接窗口提供名称、连接模式单选（文件/内存/远程）、对应模式字段（文件路径 + 只读 + 创建策略；内存库名 + DB_CLOSE_DELAY；主机/端口/库名/用户名/密码）、环境参数、备注与测试连接。
 - 文件模式使用 H2 专用控件（`H2DatabaseFileField`），实际数据库主文件必须为 `*.mv.db`；非标准后缀会在提交连接前给出明确错误，不会静默生成重复后缀文件。
 - H2 单库场景树根节点表示当前数据库（文件名/库名），其下直接展示表、视图、查询和终端分组，不设数据库动作节点与函数分组；树结构与 SQLite 完全对齐。
 - 连接打开后，表、视图和查询分组节点显示各自数量；双击按需加载子节点；新增表、视图或查询时增量插入对应分组并更新数量。

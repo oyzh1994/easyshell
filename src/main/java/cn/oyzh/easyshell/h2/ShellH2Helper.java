@@ -58,7 +58,6 @@ public final class ShellH2Helper {
                 environment.getProperty("url_mode", "file")));
         config.setCreateIfMissing(parseBoolean(environment.getProperty("createIfMissing",
                 environment.getProperty("create_if_missing", "false"))));
-        config.setSchema(environment.getProperty("schema", "PUBLIC"));
         config.setMode(environment.getProperty("mode", ""));
         config.setAutoServer(parseBoolean(environment.getProperty("autoServer",
                 environment.getProperty("auto_server", "false"))));
@@ -76,7 +75,6 @@ public final class ShellH2Helper {
     public static String defaultEnvironment() {
         return """
                 urlMode=file
-                schema=PUBLIC
                 createIfMissing=false
                 """;
     }
@@ -159,6 +157,29 @@ public final class ShellH2Helper {
         }
         if (!replaced) {
             builder.append(key).append('=').append(value).append(System.lineSeparator());
+        }
+        return builder.toString();
+    }
+
+    /**
+     * 删除环境参数。
+     *
+     * @param env 环境内容
+     * @param key 键
+     * @return 新环境内容
+     */
+    public static String removeEnvironmentValue(String env, String key) {
+        if (StringUtil.isBlank(env) || StringUtil.isBlank(key)) {
+            return env == null ? "" : env;
+        }
+        StringBuilder builder = new StringBuilder();
+        for (String line : env.split("\\R", -1)) {
+            String trimmed = line.trim();
+            int index = trimmed.indexOf('=');
+            if (index > 0 && key.equals(trimmed.substring(0, index).trim())) {
+                continue;
+            }
+            builder.append(line).append(System.lineSeparator());
         }
         return builder.toString();
     }

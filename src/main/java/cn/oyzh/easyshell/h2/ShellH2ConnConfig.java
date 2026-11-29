@@ -29,11 +29,6 @@ public class ShellH2ConnConfig extends DBConnConfig {
     private boolean createIfMissing;
 
     /**
-     * 默认 schema
-     */
-    private String schema = "PUBLIC";
-
-    /**
      * H2 兼容模式，如 MySQL、PostgreSQL 等，空表示不指定
      */
     private String mode = "";
@@ -146,24 +141,6 @@ public class ShellH2ConnConfig extends DBConnConfig {
      */
     public void setCreateIfMissing(boolean createIfMissing) {
         this.createIfMissing = createIfMissing;
-    }
-
-    /**
-     * 获取默认 schema。
-     *
-     * @return schema 名称
-     */
-    public String getSchema() {
-        return StringUtil.blankToDefault(this.schema, "PUBLIC");
-    }
-
-    /**
-     * 设置默认 schema。
-     *
-     * @param schema schema 名称
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
     }
 
     /**

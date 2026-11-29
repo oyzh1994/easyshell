@@ -87,9 +87,6 @@ public class ShellAddH2ConnectController extends StageController {
     private PasswordTextField password;
 
     @FXML
-    private ClearableTextField schema;
-
-    @FXML
     private NumberTextField connectTimeOut;
 
     @FXML
@@ -181,12 +178,11 @@ public class ShellAddH2ConnectController extends StageController {
     private ShellConnect buildConnect() {
         try {
             String mode = this.currentMode();
-            String schemaText = this.schema.getTextTrim();
             String hostValue;
-            String environmentText = ShellH2Helper.setEnvironmentValue(
-                    this.env.getText(), "urlMode", mode);
+            String environmentText = ShellH2Helper.removeEnvironmentValue(
+                    this.env.getText(), "schema");
             environmentText = ShellH2Helper.setEnvironmentValue(
-                    environmentText, "schema", StringUtil.isBlank(schemaText) ? "PUBLIC" : schemaText);
+                    environmentText, "urlMode", mode);
             environmentText = ShellH2Helper.setEnvironmentValue(
                     environmentText, "createIfMissing", String.valueOf(this.createIfMissing.isSelected()));
             ShellH2Helper.parseEnvironment(environmentText);
