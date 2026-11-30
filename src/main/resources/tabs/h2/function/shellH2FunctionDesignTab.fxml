@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import cn.oyzh.easyshell.fx.ShellDataEditor?>
 <?import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor?>
 <?import cn.oyzh.fx.gui.label.AccentLabel?>
 <?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
@@ -14,6 +13,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBEditor?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.tabs.h2.function.ShellH2FunctionDesignTabController"
         flexWidth="100%" flexHeight="100%">
@@ -68,8 +68,8 @@
             </FXVBox>
         </FixedTab>
         <FixedTab text="%base.preview">
-            <ShellDataEditor fx:id="preview" formatType="SQL" editable="false"
-                             flexWidth="100%" flexHeight="100%"/>
+            <ShellDBEditor dialect="H2" fx:id="preview" editable="false"
+                           flexWidth="100%" flexHeight="100%"/>
         </FixedTab>
     </RichTabPane>
 </FXVBox>

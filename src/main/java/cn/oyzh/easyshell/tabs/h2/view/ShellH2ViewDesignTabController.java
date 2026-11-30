@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.h2.schema.H2SchemaManager;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
+import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -30,7 +31,7 @@ public class ShellH2ViewDesignTabController extends RichTabController {
     private ShellH2QueryEditor definition;
 
     @FXML
-    private ShellDataEditor preview;
+    private Editor preview;
 
     @FXML
     private RichTabPane tabPane;

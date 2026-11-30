@@ -5,6 +5,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTypeDefinition;
@@ -44,7 +45,7 @@ public class ShellTypeDesignTabController extends RichTabController {
      * 类型定义
      */
     @FXML
-    private ShellDataEditor definition;
+    private ShellDBEditor definition;
 
     /**
      * 未保存标志位
@@ -128,6 +129,7 @@ public class ShellTypeDesignTabController extends RichTabController {
             this.definition.forgetHistory();
             NodeGroupUtil.display(this.getTab(), "action3");
         }
+        this.definition.setDialect(this.dialect());
         // 标记为结束
         FXUtil.runPulse(() -> this.initiating = false);
     }

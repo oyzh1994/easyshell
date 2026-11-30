@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.trees.h2.function.H2RoutineKind;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -36,7 +37,7 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
     private FXCheckBox deterministic;
 
     @FXML
-    private ShellDataEditor preview;
+    private Editor preview;
 
     private H2Routine function;
 

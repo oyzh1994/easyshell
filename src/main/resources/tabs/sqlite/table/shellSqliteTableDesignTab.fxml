@@ -19,6 +19,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBEditor?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.tabs.sqlite.table.ShellSqliteTableDesignTabController"
         flexWidth="100%" flexHeight="100%">
@@ -136,8 +137,8 @@
             <FXTextArea fx:id="constraints" flexWidth="100%" flexHeight="100%"/>
         </FixedTab>
         <FixedTab text="%shell.sqlite.preview" fx:id="previewTab">
-            <ShellDataEditor fx:id="preview" formatType="SQL" editable="false"
-                             flexWidth="100%" flexHeight="100%"/>
+            <ShellDBEditor dialect="SQLITE" fx:id="preview" editable="false"
+                           flexWidth="100%" flexHeight="100%"/>
         </FixedTab>
     </RichTabPane>
 </FXVBox>

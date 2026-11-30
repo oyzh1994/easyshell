@@ -13,6 +13,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBEditor?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.controller.postgresql.view.ShellPostgresqlViewInfoController" realWidth="750"
         realHeight="600">
@@ -35,12 +36,12 @@
                         <Insets left="30" top="10"/>
                     </VBox.margin>
                 </InfoLabel>
-                <ShellDataEditor lineNumbersEnabled="false" formatType="SQL" editable="false" fx:id="definition"
-                                 realHeight="180" flexWidth="100% - 180">
+                <ShellDBEditor dialect="POSTGRESQL" lineNumbersEnabled="false" editable="false" fx:id="definition"
+                               realHeight="180" flexWidth="100% - 180">
                     <VBox.margin>
                         <Insets left="30" top="5"/>
                     </VBox.margin>
-                </ShellDataEditor>
+                </ShellDBEditor>
                 <InfoLabel text="%base.comment">
                     <VBox.margin>
                         <Insets left="30" top="10"/>
@@ -55,13 +56,13 @@
         </FixedTab>
         <FixedTab text="%base.ddl">
             <FXVBox flexHeight="100%" flexWidth="100%">
-                <ShellDataEditor lineNumbersEnabled="false" formatType="SQL" editable="false" fx:id="createDefinition"
+                <ShellDBEditor dialect="POSTGRESQL" lineNumbersEnabled="false" editable="false" fx:id="createDefinition"
                                  flexHeight="100% - 20"
                                  flexWidth="100% - 60">
                     <VBox.margin>
                         <Insets left="30" top="10"/>
                     </VBox.margin>
-                </ShellDataEditor>
+                </ShellDBEditor>
             </FXVBox>
         </FixedTab>
     </FXTabPane>

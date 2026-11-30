@@ -25,6 +25,7 @@
 <?import cn.oyzh.fx.db.ui.DBFiledTypeComboBox?>
 <?import cn.oyzh.fx.db.ui.DBStatusTableView?>
 <?import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBEditor?>
 <FXVBox xmlns="http://javafx.com/javafx"
         xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.tabs.mariadb.function.ShellMariadbFunctionDesignTabController" flexWidth="100%"
@@ -203,7 +204,7 @@
             </FXVBox>
         </FixedTab>
         <FixedTab text="%base.preview" fx:id="previewTab">
-            <ShellDataEditor formatType="SQL" editable="false" fx:id="preview" flexWidth="100%" flexHeight="100%"/>
+            <ShellDBEditor dialect="MARIADB" editable="false" fx:id="preview" flexWidth="100%" flexHeight="100%"/>
         </FixedTab>
     </RichTabPane>
 </FXVBox>

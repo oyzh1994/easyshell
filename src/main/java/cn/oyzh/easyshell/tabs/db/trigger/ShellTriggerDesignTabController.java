@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.tabs.db.trigger;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
@@ -44,7 +45,7 @@ public class ShellTriggerDesignTabController extends RichTabController {
      * 触发器定义
      */
     @FXML
-    private ShellDataEditor definition;
+    private ShellDBEditor definition;
 
     /**
      * 未保存标志位
@@ -128,6 +129,7 @@ public class ShellTriggerDesignTabController extends RichTabController {
             this.definition.forgetHistory();
             NodeGroupUtil.display(this.getTab(), "action3");
         }
+        this.definition.setDialect(this.dialect());
         // 标记为结束
         FXUtil.runPulse(() -> this.initiating = false);
     }

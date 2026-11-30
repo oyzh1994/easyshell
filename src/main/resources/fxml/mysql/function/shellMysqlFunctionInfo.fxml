@@ -36,7 +36,7 @@
                         <Insets left="30" top="10"/>
                     </VBox.margin>
                 </InfoLabel>
-                <ShellDBEditor lineNumbersEnabled="false" formatType="SQL" editable="false" fx:id="definition"
+                <ShellDBEditor dialect="MYSQL" lineNumbersEnabled="false" editable="false" fx:id="definition"
                                realHeight="180" flexWidth="100% - 180">
                     <VBox.margin>
                         <Insets left="30" top="5"/>
@@ -56,13 +56,13 @@
         </FixedTab>
         <FixedTab text="%base.ddl">
             <FXVBox flexHeight="100%" flexWidth="100%">
-                <ShellDataEditor lineNumbersEnabled="false" formatType="SQL" editable="false" fx:id="createDefinition"
+                <ShellDBEditor dialect="MYSQL" lineNumbersEnabled="false" editable="false" fx:id="createDefinition"
                                  flexHeight="100% - 20"
                                  flexWidth="100% - 60">
                     <VBox.margin>
                         <Insets left="30" top="10"/>
                     </VBox.margin>
-                </ShellDataEditor>
+                </ShellDBEditor>
             </FXVBox>
         </FixedTab>
     </FXTabPane>

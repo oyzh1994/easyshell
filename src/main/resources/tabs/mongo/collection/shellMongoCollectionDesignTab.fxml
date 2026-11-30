@@ -18,6 +18,7 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBEditor?>
 <FXVBox xmlns="http://javafx.com/javafx"
         xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.tabs.mongo.collection.ShellMongoCollectionDesignTabController"
@@ -141,8 +142,8 @@
             </FXVBox>
         </FixedTab>
         <FixedTab text="%base.preview" fx:id="previewTab">
-            <ShellDataEditor formatType="JAVASCRIPT" editable="false" fx:id="preview" flexWidth="100%"
-                             flexHeight="100%"/>
+            <ShellDBEditor dialect="MONGODB" formatType="JAVASCRIPT" editable="false" fx:id="preview" flexWidth="100%"
+                           flexHeight="100%"/>
         </FixedTab>
     </RichTabPane>
 </FXVBox>

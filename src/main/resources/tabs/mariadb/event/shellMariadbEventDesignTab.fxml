@@ -216,7 +216,7 @@
             </FXVBox>
         </FixedTab>
         <FixedTab text="%base.preview">
-            <ShellDataEditor formatType="SQL" editable="false" fx:id="preview" flexWidth="100%"
+            <ShellDBEditor dialect="MARIADB" editable="false" fx:id="preview" flexWidth="100%"
                              flexHeight="100%"/>
         </FixedTab>
     </RichTabPane>
