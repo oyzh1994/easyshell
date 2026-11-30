@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.util.sqlserver;
 
-import cn.oyzh.easyshell.controller.sqlserver.data.ShellSqlServerDataDumpController;
-import cn.oyzh.easyshell.controller.sqlserver.data.ShellSqlServerDataExportController;
-import cn.oyzh.easyshell.controller.sqlserver.data.ShellSqlServerDataImportController;
-import cn.oyzh.easyshell.controller.sqlserver.data.ShellSqlServerDataRunSqlFileController;
-import cn.oyzh.easyshell.controller.sqlserver.data.ShellSqlServerDataTransportController;
+// import cn.oyzh.easyshell.controller.sqlserver.data.ShellSqlServerDataDumpController;
+// import cn.oyzh.easyshell.controller.sqlserver.data.ShellSqlServerDataExportController;
+// import cn.oyzh.easyshell.controller.sqlserver.data.ShellSqlServerDataImportController;
+// import cn.oyzh.easyshell.controller.sqlserver.data.ShellSqlServerDataRunSqlFileController;
+// import cn.oyzh.easyshell.controller.sqlserver.data.ShellSqlServerDataTransportController;
 import cn.oyzh.easyshell.controller.sqlserver.function.ShellSqlServerFunctionInfoController;
 import cn.oyzh.easyshell.controller.sqlserver.procedure.ShellSqlServerProcedureInfoController;
 import cn.oyzh.easyshell.controller.sqlserver.schema.ShellSqlServerSchemaAddController;
@@ -15,6 +15,7 @@ import cn.oyzh.easyshell.controller.sqlserver.view.ShellSqlServerViewInfoControl
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataExportTable;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
+import cn.oyzh.easyshell.db.data.ShellDBDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.trees.sqlserver.function.ShellSqlServerFunctionTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.procedure.ShellSqlServerProcedureTreeItem;
@@ -42,7 +43,9 @@ public class ShellSqlServerViewFactory {
      * @param tableName 表名称
      */
     public static void exportData(ShellSqlServerClient client, String schema, String tableName) {
-        exportData(client, schema, tableName, 0, null);
+        // exportData(client, schema, tableName, 0, null);
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.exportData(client, schema, tableName);
     }
 
     /**
@@ -55,22 +58,24 @@ public class ShellSqlServerViewFactory {
      * @param exportTable 导出表
      */
     public static void exportData(ShellSqlServerClient client, String schema, String tableName, int exportMode, ShellSqlServerDataExportTable exportTable) {
-        try {
-            Class<?> clazz = ShellSqlServerDataExportController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", schema);
-            adapter.setProp("dbClient", client);
-            adapter.setProp("tableName", tableName);
-            adapter.setProp("exportMode", exportMode);
-            adapter.setProp("exportTable", exportTable);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellSqlServerDataExportController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.setProp("tableName", tableName);
+        //     adapter.setProp("exportMode", exportMode);
+        //     adapter.setProp("exportTable", exportTable);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.exportData(client, schema, tableName, exportMode, exportTable);
     }
 
     /**
@@ -80,19 +85,21 @@ public class ShellSqlServerViewFactory {
      * @param schema 模式
      */
     public static void importData(ShellSqlServerClient client, String schema) {
-        try {
-            Class<?> clazz = ShellSqlServerDataImportController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", schema);
-            adapter.setProp("dbClient", client);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellSqlServerDataImportController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.importData(client, schema);
     }
 
     /**
@@ -104,21 +111,23 @@ public class ShellSqlServerViewFactory {
      * @param dumpType  导出类型 1.库 2.表
      */
     public static void dumpData(ShellSqlServerClient client, String schema, String tableName, int dumpType) {
-        try {
-            Class<?> clazz = ShellSqlServerDataDumpController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dumpType", dumpType);
-            adapter.setProp("dbName", schema);
-            adapter.setProp("dbClient", client);
-            adapter.setProp("tableName", tableName);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellSqlServerDataDumpController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dumpType", dumpType);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.setProp("tableName", tableName);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.dumpData(client, schema, tableName, dumpType);
     }
 
     /**
@@ -128,19 +137,21 @@ public class ShellSqlServerViewFactory {
      * @param schema 模式
      */
     public static void runSqlFile(ShellSqlServerClient client, String schema) {
-        try {
-            Class<?> clazz = ShellSqlServerDataRunSqlFileController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", schema);
-            adapter.setProp("dbClient", client);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellSqlServerDataRunSqlFileController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.runFile(client, schema);
     }
 
     /**
@@ -150,19 +161,21 @@ public class ShellSqlServerViewFactory {
      * @param schema  模式
      */
     public static void transportData(ShellConnect connect, String schema) {
-        try {
-            Class<?> clazz = ShellSqlServerDataTransportController.class;
-            if (StageManager.frontStage(clazz, "connect", connect)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("connect", connect);
-            adapter.setProp("dbName", schema);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellSqlServerDataTransportController.class;
+        //     if (StageManager.frontStage(clazz, "connect", connect)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("connect", connect);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.transportData(connect, schema);
     }
 
     /**

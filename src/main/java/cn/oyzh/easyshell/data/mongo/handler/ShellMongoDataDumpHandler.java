@@ -201,12 +201,10 @@ public class ShellMongoDataDumpHandler extends DBDataDumpHandler {
                     String createDefinition = """
                             db.getCollection('system.js').insert({
                                 _id: $id,
-                                value: Code('$code')
-                            })
+                                value: $code
+                            });
                             """;
-                    String code = function.getCode();
-                    code = code.replace("\r", "\\r");
-                    code = code.replace("\n", "\\n");
+                    String code = ShellMongoDataUtil.toCodeScript(function.getCode());
                     createDefinition = createDefinition.replace("$id", id).replace("$code", code);
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropFunction, createDefinition));
                     this.processedIncr();

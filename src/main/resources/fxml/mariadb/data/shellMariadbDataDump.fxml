@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 已停用：数据工作流页面已统一，请使用 fxml/db/data/shellDBDataDump.fxml，本文件仅作历史参考，不再被任何入口加载。 -->
 <?import cn.oyzh.fx.db.data.ui.DBDataDumpTypeComboBox?>
 <?import cn.oyzh.fx.gui.button.CloseButton?>
 <?import cn.oyzh.fx.gui.button.DumpButton?>

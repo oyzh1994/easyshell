@@ -1,0 +1,138 @@
+package cn.oyzh.easyshell.db.data.adapter;
+
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mongo.ShellMongoClient;
+import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.fx.db.DBDialect;
+
+/**
+ * 数据工作流适配器注册表
+ * <p>
+ * 按实际客户端类型解析适配器，不使用连接名称、数据库名称判断，也不使用反射。
+ *
+ * @author oyzh
+ * @since 2026-12-01
+ */
+public final class ShellDataAdapters {
+
+    private static final ShellDataAdapter MYSQL = new MysqlDataAdapter();
+
+    private static final ShellDataAdapter MARIADB = new MariadbDataAdapter();
+
+    private static final ShellDataAdapter DAMENG = new DamengDataAdapter();
+
+    private static final ShellDataAdapter DB2 = new Db2DataAdapter();
+
+    private static final ShellDataAdapter H2 = new H2DataAdapter();
+
+    private static final ShellDataAdapter ORACLE = new OracleDataAdapter();
+
+    private static final ShellDataAdapter POSTGRESQL = new PostgresqlDataAdapter();
+
+    private static final ShellDataAdapter SQLITE = new SqliteDataAdapter();
+
+    private static final ShellDataAdapter SQLSERVER = new SqlServerDataAdapter();
+
+    private static final ShellDataAdapter MONGO = new MongoDataAdapter();
+
+    private ShellDataAdapters() {
+    }
+
+    /**
+     * 按客户端解析适配器
+     *
+     * @param client 客户端
+     * @return 适配器，不支持时返回null
+     */
+    public static ShellDataAdapter of(Object client) {
+        if (client instanceof ShellMysqlClient) {
+            return MYSQL;
+        }
+        if (client instanceof ShellMariadbClient) {
+            return MARIADB;
+        }
+        if (client instanceof ShellDamengClient) {
+            return DAMENG;
+        }
+        if (client instanceof ShellDb2Client) {
+            return DB2;
+        }
+        if (client instanceof ShellH2Client) {
+            return H2;
+        }
+        if (client instanceof ShellOracleClient) {
+            return ORACLE;
+        }
+        if (client instanceof ShellPostgresqlClient) {
+            return POSTGRESQL;
+        }
+        if (client instanceof ShellSqliteClient) {
+            return SQLITE;
+        }
+        if (client instanceof ShellSqlServerClient) {
+            return SQLSERVER;
+        }
+        if (client instanceof ShellMongoClient) {
+            return MONGO;
+        }
+        return null;
+    }
+
+    /**
+     * 按方言解析适配器
+     *
+     * @param dialect 方言
+     * @return 适配器，不支持时返回null
+     */
+    public static ShellDataAdapter of(DBDialect dialect) {
+        if (dialect == null) {
+            return null;
+        }
+        return switch (dialect) {
+            case MYSQL -> MYSQL;
+            case MARIADB -> MARIADB;
+            case DAMENG -> DAMENG;
+            case DB2 -> DB2;
+            case H2 -> H2;
+            case ORACLE -> ORACLE;
+            case POSTGRESQL -> POSTGRESQL;
+            case SQLITE -> SQLITE;
+            case SQLSERVER -> SQLSERVER;
+            case MONGODB -> MONGO;
+        };
+    }
+
+    /**
+     * 按方言解析连接原型
+     * <p>
+     * 用于连接选择框的类型过滤，保持与旧页面的连接过滤行为一致。
+     *
+     * @param dialect 方言
+     * @return 连接原型，不支持时返回null
+     */
+    public static String prototypeOf(DBDialect dialect) {
+        if (dialect == null) {
+            return null;
+        }
+        return switch (dialect) {
+            case MYSQL -> ShellPrototype.MYSQL;
+            case MARIADB -> ShellPrototype.MARIADB;
+            case DAMENG -> ShellPrototype.DAMENG;
+            case DB2 -> ShellPrototype.DB2;
+            case H2 -> ShellPrototype.H2;
+            case ORACLE -> ShellPrototype.ORACLE;
+            case POSTGRESQL -> ShellPrototype.POSTGRESQL;
+            case SQLITE -> ShellPrototype.SQLITE;
+            case SQLSERVER -> ShellPrototype.SQLSERVER;
+            case MONGODB -> ShellPrototype.MONGO;
+        };
+    }
+}

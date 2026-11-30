@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.util.dameng;
 
-import cn.oyzh.easyshell.controller.dameng.data.ShellDamengDataDumpController;
-import cn.oyzh.easyshell.controller.dameng.data.ShellDamengDataExportController;
-import cn.oyzh.easyshell.controller.dameng.data.ShellDamengDataImportController;
-import cn.oyzh.easyshell.controller.dameng.data.ShellDamengDataRunSqlFileController;
-import cn.oyzh.easyshell.controller.dameng.data.ShellDamengDataTransportController;
+// import cn.oyzh.easyshell.controller.dameng.data.ShellDamengDataDumpController;
+// import cn.oyzh.easyshell.controller.dameng.data.ShellDamengDataExportController;
+// import cn.oyzh.easyshell.controller.dameng.data.ShellDamengDataImportController;
+// import cn.oyzh.easyshell.controller.dameng.data.ShellDamengDataRunSqlFileController;
+// import cn.oyzh.easyshell.controller.dameng.data.ShellDamengDataTransportController;
 import cn.oyzh.easyshell.controller.dameng.function.ShellDamengFunctionInfoController;
 import cn.oyzh.easyshell.controller.dameng.procedure.ShellDamengProcedureInfoController;
 import cn.oyzh.easyshell.controller.dameng.schema.ShellDamengSchemaAddController;
@@ -15,6 +15,7 @@ import cn.oyzh.easyshell.controller.dameng.view.ShellDamengViewInfoController;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
+import cn.oyzh.easyshell.db.data.ShellDBDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.trees.dameng.function.ShellDamengFunctionTreeItem;
 import cn.oyzh.easyshell.trees.dameng.procedure.ShellDamengProcedureTreeItem;
@@ -42,7 +43,9 @@ public class ShellDamengViewFactory {
      * @param tableName 表名称
      */
     public static void exportData(ShellDamengClient client, String schema, String tableName) {
-        exportData(client, schema, tableName, 0, null);
+        // exportData(client, schema, tableName, 0, null);
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.exportData(client, schema, tableName);
     }
 
     /**
@@ -55,22 +58,24 @@ public class ShellDamengViewFactory {
      * @param exportTable 导出表
      */
     public static void exportData(ShellDamengClient client, String schema, String tableName, int exportMode, ShellDamengDataExportTable exportTable) {
-        try {
-            Class<?> clazz = ShellDamengDataExportController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", schema);
-            adapter.setProp("dbClient", client);
-            adapter.setProp("tableName", tableName);
-            adapter.setProp("exportMode", exportMode);
-            adapter.setProp("exportTable", exportTable);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellDamengDataExportController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.setProp("tableName", tableName);
+        //     adapter.setProp("exportMode", exportMode);
+        //     adapter.setProp("exportTable", exportTable);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.exportData(client, schema, tableName, exportMode, exportTable);
     }
 
     /**
@@ -80,19 +85,21 @@ public class ShellDamengViewFactory {
      * @param schema 模式
      */
     public static void importData(ShellDamengClient client, String schema) {
-        try {
-            Class<?> clazz = ShellDamengDataImportController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", schema);
-            adapter.setProp("dbClient", client);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellDamengDataImportController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.importData(client, schema);
     }
 
     /**
@@ -104,21 +111,23 @@ public class ShellDamengViewFactory {
      * @param dumpType  导出类型 1.库 2.表
      */
     public static void dumpData(ShellDamengClient client, String schema, String tableName, int dumpType) {
-        try {
-            Class<?> clazz = ShellDamengDataDumpController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dumpType", dumpType);
-            adapter.setProp("dbName", schema);
-            adapter.setProp("dbClient", client);
-            adapter.setProp("tableName", tableName);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellDamengDataDumpController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dumpType", dumpType);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.setProp("tableName", tableName);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.dumpData(client, schema, tableName, dumpType);
     }
 
     /**
@@ -128,19 +137,21 @@ public class ShellDamengViewFactory {
      * @param schema 模式
      */
     public static void runSqlFile(ShellDamengClient client, String schema) {
-        try {
-            Class<?> clazz = ShellDamengDataRunSqlFileController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", schema);
-            adapter.setProp("dbClient", client);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellDamengDataRunSqlFileController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.runFile(client, schema);
     }
 
     /**
@@ -150,19 +161,21 @@ public class ShellDamengViewFactory {
      * @param schema  模式
      */
     public static void transportData(ShellConnect connect, String schema) {
-        try {
-            Class<?> clazz = ShellDamengDataTransportController.class;
-            if (StageManager.frontStage(clazz, "connect", connect)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("connect", connect);
-            adapter.setProp("dbName", schema);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellDamengDataTransportController.class;
+        //     if (StageManager.frontStage(clazz, "connect", connect)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("connect", connect);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.transportData(connect, schema);
     }
 
     /**

@@ -1,0 +1,137 @@
+package cn.oyzh.easyshell.db.data;
+
+import cn.oyzh.fx.db.DBDialect;
+
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 数据工作流能力注册表
+ * <p>
+ * 能力只描述页面差异：支持的对象类型、文件格式、文件后缀、对象名称文案。
+ * 数据库之间的算法差异由 {@link cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter} 承载。
+ *
+ * @author oyzh
+ * @since 2026-12-01
+ */
+public final class ShellDataCapabilitiesRegistry {
+
+    /**
+     * 关系型数据库导出格式，与旧页面单选按钮顺序保持一致
+     */
+    private static final List<String> SQL_EXPORT_FORMATS =
+            List.of("sql", "json", "xml", "csv", "html", "xls", "xlsx", "txt");
+
+    /**
+     * 关系型数据库导入格式
+     */
+    private static final List<String> SQL_IMPORT_FORMATS =
+            List.of("json", "xml", "csv", "txt", "excel");
+
+    /**
+     * MongoDB导出格式
+     */
+    private static final List<String> MONGO_EXPORT_FORMATS =
+            List.of("js", "json", "xml", "csv", "html", "xls", "xlsx", "txt");
+
+    /**
+     * MongoDB导入格式，旧页面已停用txt
+     */
+    private static final List<String> MONGO_IMPORT_FORMATS =
+            List.of("json", "xml", "csv", "excel");
+
+    /**
+     * 带类型、序列的数据库传输对象
+     */
+    private static final List<ShellDataObjectType> SEQUENCE_OBJECTS = List.of(
+            ShellDataObjectType.TABLE,
+            ShellDataObjectType.VIEW,
+            ShellDataObjectType.FUNCTION,
+            ShellDataObjectType.PROCEDURE,
+            ShellDataObjectType.TRIGGER,
+            ShellDataObjectType.SEQUENCE);
+
+    /**
+     * MySQL、MariaDB传输对象
+     */
+    private static final List<ShellDataObjectType> EVENT_OBJECTS = List.of(
+            ShellDataObjectType.TABLE,
+            ShellDataObjectType.VIEW,
+            ShellDataObjectType.FUNCTION,
+            ShellDataObjectType.PROCEDURE,
+            ShellDataObjectType.TRIGGER,
+            ShellDataObjectType.EVENT);
+
+    /**
+     * H2、SQLite传输对象
+     */
+    private static final List<ShellDataObjectType> TABLE_OBJECTS = List.of(
+            ShellDataObjectType.TABLE,
+            ShellDataObjectType.VIEW);
+
+    /**
+     * MongoDB传输对象
+     */
+    private static final List<ShellDataObjectType> MONGO_OBJECTS = List.of(
+            ShellDataObjectType.TABLE,
+            ShellDataObjectType.FUNCTION);
+
+    /**
+     * 注册表
+     */
+    private static final Map<DBDialect, ShellDataCapabilities> REGISTRY = init();
+
+    /**
+     * 初始化注册表
+     *
+     * @return 注册表
+     */
+    private static Map<DBDialect, ShellDataCapabilities> init() {
+        Map<DBDialect, ShellDataCapabilities> map = new EnumMap<>(DBDialect.class);
+        map.put(DBDialect.MYSQL, new ShellDataCapabilities(DBDialect.MYSQL,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
+        map.put(DBDialect.MARIADB, new ShellDataCapabilities(DBDialect.MARIADB,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
+        map.put(DBDialect.DAMENG, new ShellDataCapabilities(DBDialect.DAMENG,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, SEQUENCE_OBJECTS, "sql", "sql", false));
+        map.put(DBDialect.DB2, new ShellDataCapabilities(DBDialect.DB2,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, SEQUENCE_OBJECTS, "sql", "sql", false));
+        map.put(DBDialect.ORACLE, new ShellDataCapabilities(DBDialect.ORACLE,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, SEQUENCE_OBJECTS, "sql", "sql", false));
+        map.put(DBDialect.POSTGRESQL, new ShellDataCapabilities(DBDialect.POSTGRESQL,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, SEQUENCE_OBJECTS, "sql", "sql", false));
+        map.put(DBDialect.SQLSERVER, new ShellDataCapabilities(DBDialect.SQLSERVER,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, SEQUENCE_OBJECTS, "sql", "sql", false));
+        map.put(DBDialect.H2, new ShellDataCapabilities(DBDialect.H2,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
+        map.put(DBDialect.SQLITE, new ShellDataCapabilities(DBDialect.SQLITE,
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
+        map.put(DBDialect.MONGODB, new ShellDataCapabilities(DBDialect.MONGODB,
+                "base.collectionName", MONGO_EXPORT_FORMATS, MONGO_IMPORT_FORMATS, MONGO_OBJECTS, "js", "js", true));
+        return map;
+    }
+
+    private ShellDataCapabilitiesRegistry() {
+    }
+
+    /**
+     * 获取能力
+     *
+     * @param dialect 方言
+     * @return 能力，不支持时返回null
+     */
+    public static ShellDataCapabilities of(DBDialect dialect) {
+        return dialect == null ? null : REGISTRY.get(dialect);
+    }
+
+    /**
+     * 是否支持
+     *
+     * @param dialect 方言
+     * @return 结果
+     */
+    public static boolean support(DBDialect dialect) {
+        return of(dialect) != null;
+    }
+}

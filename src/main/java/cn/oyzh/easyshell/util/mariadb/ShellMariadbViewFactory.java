@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.util.mariadb;
 
-import cn.oyzh.easyshell.controller.mariadb.data.ShellMariadbDataDumpController;
-import cn.oyzh.easyshell.controller.mariadb.data.ShellMariadbDataExportController;
-import cn.oyzh.easyshell.controller.mariadb.data.ShellMariadbDataImportController;
-import cn.oyzh.easyshell.controller.mariadb.data.ShellMariadbDataRunSqlFileController;
-import cn.oyzh.easyshell.controller.mariadb.data.ShellMariadbDataTransportController;
+// import cn.oyzh.easyshell.controller.mariadb.data.ShellMariadbDataDumpController;
+// import cn.oyzh.easyshell.controller.mariadb.data.ShellMariadbDataExportController;
+// import cn.oyzh.easyshell.controller.mariadb.data.ShellMariadbDataImportController;
+// import cn.oyzh.easyshell.controller.mariadb.data.ShellMariadbDataRunSqlFileController;
+// import cn.oyzh.easyshell.controller.mariadb.data.ShellMariadbDataTransportController;
 import cn.oyzh.easyshell.controller.mariadb.database.ShellMariadbDatabaseAddController;
 import cn.oyzh.easyshell.controller.mariadb.database.ShellMariadbDatabaseUpdateController;
 import cn.oyzh.easyshell.controller.mariadb.event.ShellMariadbEventInfoController;
@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.controller.mariadb.procedure.ShellMariadbProcedureInfoC
 import cn.oyzh.easyshell.controller.mariadb.table.ShellMariadbTableInfoController;
 import cn.oyzh.easyshell.controller.mariadb.view.ShellMariadbViewInfoController;
 import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataExportTable;
+import cn.oyzh.easyshell.db.data.ShellDBDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
@@ -42,7 +43,9 @@ public class ShellMariadbViewFactory {
      * @param tableName 表名称
      */
     public static void exportData(ShellMariadbClient client, String dbName, String tableName) {
-        exportData(client, dbName, tableName, 0, null);
+        // exportData(client, dbName, tableName, 0, null);
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.exportData(client, dbName, tableName);
     }
 
     /**
@@ -55,22 +58,24 @@ public class ShellMariadbViewFactory {
      * @param exportTable 导出表
      */
     public static void exportData(ShellMariadbClient client, String dbName, String tableName, int exportMode, ShellMariadbDataExportTable exportTable) {
-        try {
-            Class<?> clazz = ShellMariadbDataExportController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", dbName);
-            adapter.setProp("dbClient", client);
-            adapter.setProp("tableName", tableName);
-            adapter.setProp("exportMode", exportMode);
-            adapter.setProp("exportTable", exportTable);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMariadbDataExportController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.setProp("tableName", tableName);
+        //     adapter.setProp("exportMode", exportMode);
+        //     adapter.setProp("exportTable", exportTable);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.exportData(client, dbName, tableName, exportMode, exportTable);
     }
 
     /**
@@ -80,19 +85,21 @@ public class ShellMariadbViewFactory {
      * @param dbName 数据库名称
      */
     public static void importData(ShellMariadbClient client, String dbName) {
-        try {
-            Class<?> clazz = ShellMariadbDataImportController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", dbName);
-            adapter.setProp("dbClient", client);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMariadbDataImportController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.importData(client, dbName);
     }
 
     /**
@@ -104,21 +111,23 @@ public class ShellMariadbViewFactory {
      * @param dumpType  导出类型 1.库 2.表
      */
     public static void dumpData(ShellMariadbClient client, String dbName, String tableName, int dumpType) {
-        try {
-            Class<?> clazz = ShellMariadbDataDumpController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dumpType", dumpType);
-            adapter.setProp("dbName", dbName);
-            adapter.setProp("dbClient", client);
-            adapter.setProp("tableName", tableName);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMariadbDataDumpController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dumpType", dumpType);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.setProp("tableName", tableName);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.dumpData(client, dbName, tableName, dumpType);
     }
 
     /**
@@ -128,19 +137,21 @@ public class ShellMariadbViewFactory {
      * @param dbName 数据库名称
      */
     public static void runSqlFile(ShellMariadbClient client, String dbName) {
-        try {
-            Class<?> clazz = ShellMariadbDataRunSqlFileController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", dbName);
-            adapter.setProp("dbClient", client);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMariadbDataRunSqlFileController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.runFile(client, dbName);
     }
 
     /**
@@ -168,19 +179,21 @@ public class ShellMariadbViewFactory {
      * @param dbName  数据库
      */
     public static void transportData(ShellConnect connect, String dbName) {
-        try {
-            Class<?> clazz = ShellMariadbDataTransportController.class;
-            if (StageManager.frontStage(clazz, "connect", connect)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("connect", connect);
-            adapter.setProp("dbName", dbName);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMariadbDataTransportController.class;
+        //     if (StageManager.frontStage(clazz, "connect", connect)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("connect", connect);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.transportData(connect, dbName);
     }
 
     /**

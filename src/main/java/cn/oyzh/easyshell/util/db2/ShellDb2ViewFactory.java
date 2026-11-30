@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.util.db2;
 
-import cn.oyzh.easyshell.controller.db2.data.ShellDb2DataDumpController;
-import cn.oyzh.easyshell.controller.db2.data.ShellDb2DataExportController;
-import cn.oyzh.easyshell.controller.db2.data.ShellDb2DataImportController;
-import cn.oyzh.easyshell.controller.db2.data.ShellDb2DataRunSqlFileController;
-import cn.oyzh.easyshell.controller.db2.data.ShellDb2DataTransportController;
+// import cn.oyzh.easyshell.controller.db2.data.ShellDb2DataDumpController;
+// import cn.oyzh.easyshell.controller.db2.data.ShellDb2DataExportController;
+// import cn.oyzh.easyshell.controller.db2.data.ShellDb2DataImportController;
+// import cn.oyzh.easyshell.controller.db2.data.ShellDb2DataRunSqlFileController;
+// import cn.oyzh.easyshell.controller.db2.data.ShellDb2DataTransportController;
 import cn.oyzh.easyshell.controller.db2.function.ShellDb2FunctionInfoController;
 import cn.oyzh.easyshell.controller.db2.procedure.ShellDb2ProcedureInfoController;
 import cn.oyzh.easyshell.controller.db2.schema.ShellDb2SchemaAddController;
@@ -15,6 +15,7 @@ import cn.oyzh.easyshell.controller.db2.view.ShellDb2ViewInfoController;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportTable;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
+import cn.oyzh.easyshell.db.data.ShellDBDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.trees.db2.function.ShellDb2FunctionTreeItem;
 import cn.oyzh.easyshell.trees.db2.procedure.ShellDb2ProcedureTreeItem;
@@ -42,7 +43,9 @@ public class ShellDb2ViewFactory {
      * @param tableName 表名称
      */
     public static void exportData(ShellDb2Client client, String schema, String tableName) {
-        exportData(client, schema, tableName, 0, null);
+        // exportData(client, schema, tableName, 0, null);
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.exportData(client, schema, tableName);
     }
 
     /**
@@ -55,22 +58,24 @@ public class ShellDb2ViewFactory {
      * @param exportTable 导出表
      */
     public static void exportData(ShellDb2Client client, String schema, String tableName, int exportMode, ShellDb2DataExportTable exportTable) {
-        try {
-            Class<?> clazz = ShellDb2DataExportController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", schema);
-            adapter.setProp("dbClient", client);
-            adapter.setProp("tableName", tableName);
-            adapter.setProp("exportMode", exportMode);
-            adapter.setProp("exportTable", exportTable);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellDb2DataExportController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.setProp("tableName", tableName);
+        //     adapter.setProp("exportMode", exportMode);
+        //     adapter.setProp("exportTable", exportTable);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.exportData(client, schema, tableName, exportMode, exportTable);
     }
 
     /**
@@ -80,19 +85,21 @@ public class ShellDb2ViewFactory {
      * @param schema 模式
      */
     public static void importData(ShellDb2Client client, String schema) {
-        try {
-            Class<?> clazz = ShellDb2DataImportController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", schema);
-            adapter.setProp("dbClient", client);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellDb2DataImportController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.importData(client, schema);
     }
 
     /**
@@ -104,21 +111,23 @@ public class ShellDb2ViewFactory {
      * @param dumpType  导出类型 1.库 2.表
      */
     public static void dumpData(ShellDb2Client client, String schema, String tableName, int dumpType) {
-        try {
-            Class<?> clazz = ShellDb2DataDumpController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dumpType", dumpType);
-            adapter.setProp("dbName", schema);
-            adapter.setProp("dbClient", client);
-            adapter.setProp("tableName", tableName);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellDb2DataDumpController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dumpType", dumpType);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.setProp("tableName", tableName);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.dumpData(client, schema, tableName, dumpType);
     }
 
     /**
@@ -128,19 +137,21 @@ public class ShellDb2ViewFactory {
      * @param schema 模式
      */
     public static void runSqlFile(ShellDb2Client client, String schema) {
-        try {
-            Class<?> clazz = ShellDb2DataRunSqlFileController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", schema);
-            adapter.setProp("dbClient", client);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellDb2DataRunSqlFileController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.runFile(client, schema);
     }
 
     /**
@@ -150,19 +161,21 @@ public class ShellDb2ViewFactory {
      * @param schema  模式
      */
     public static void transportData(ShellConnect connect, String schema) {
-        try {
-            Class<?> clazz = ShellDb2DataTransportController.class;
-            if (StageManager.frontStage(clazz, "connect", connect)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("connect", connect);
-            adapter.setProp("dbName", schema);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellDb2DataTransportController.class;
+        //     if (StageManager.frontStage(clazz, "connect", connect)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("connect", connect);
+        //     adapter.setProp("dbName", schema);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.transportData(connect, schema);
     }
 
     /**

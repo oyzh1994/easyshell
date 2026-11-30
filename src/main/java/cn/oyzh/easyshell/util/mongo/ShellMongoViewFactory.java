@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.util.mongo;
 
-import cn.oyzh.easyshell.controller.mongo.data.ShellMongoDataDumpController;
-import cn.oyzh.easyshell.controller.mongo.data.ShellMongoDataExportController;
-import cn.oyzh.easyshell.controller.mongo.data.ShellMongoDataImportController;
-import cn.oyzh.easyshell.controller.mongo.data.ShellMongoDataTransportController;
-import cn.oyzh.easyshell.controller.mongo.data.ShellMongoRunScriptFileController;
+// import cn.oyzh.easyshell.controller.mongo.data.ShellMongoDataDumpController;
+// import cn.oyzh.easyshell.controller.mongo.data.ShellMongoDataExportController;
+// import cn.oyzh.easyshell.controller.mongo.data.ShellMongoDataImportController;
+// import cn.oyzh.easyshell.controller.mongo.data.ShellMongoDataTransportController;
+// import cn.oyzh.easyshell.controller.mongo.data.ShellMongoRunScriptFileController;
 import cn.oyzh.easyshell.controller.mongo.collection.ShellMongoCollectionInfoController;
 import cn.oyzh.easyshell.controller.mongo.document.ShellMongoBucketDocumentUpdateController;
 import cn.oyzh.easyshell.controller.mongo.document.ShellMongoCollectionDocumentAddController;
@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.controller.mongo.function.ShellMongoFunctionInfoControl
 import cn.oyzh.easyshell.controller.mongo.user.ShellMongoUserCreateController;
 import cn.oyzh.easyshell.controller.mongo.view.ShellMongoViewInfoController;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataExportCollection;
+import cn.oyzh.easyshell.db.data.ShellDBDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.bucket.MongoBucketFile;
@@ -99,7 +100,9 @@ public class ShellMongoViewFactory {
      * @param collectionName 集合名称
      */
     public static void exportData(ShellMongoClient client, String dbName, String collectionName) {
-        exportData(client, dbName, collectionName, 0, null);
+        // exportData(client, dbName, collectionName, 0, null);
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.exportData(client, dbName, collectionName);
     }
 
     /**
@@ -112,22 +115,24 @@ public class ShellMongoViewFactory {
      * @param exportCollection 导出集合
      */
     public static void exportData(ShellMongoClient client, String dbName, String collectionName, int exportMode, ShellMongoDataExportCollection exportCollection) {
-        try {
-            Class<?> clazz = ShellMongoDataExportController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", dbName);
-            adapter.setProp("dbClient", client);
-            adapter.setProp("collectionName", collectionName);
-            adapter.setProp("exportMode", exportMode);
-            adapter.setProp("exportTable", exportCollection);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMongoDataExportController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.setProp("collectionName", collectionName);
+        //     adapter.setProp("exportMode", exportMode);
+        //     adapter.setProp("exportTable", exportCollection);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.exportData(client, dbName, collectionName, exportMode, exportCollection);
     }
 
     /**
@@ -137,19 +142,21 @@ public class ShellMongoViewFactory {
      * @param dbName 数据库名称
      */
     public static void importData(ShellMongoClient client, String dbName) {
-        try {
-            Class<?> clazz = ShellMongoDataImportController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", dbName);
-            adapter.setProp("dbClient", client);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMongoDataImportController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.importData(client, dbName);
     }
 
     /**
@@ -161,21 +168,23 @@ public class ShellMongoViewFactory {
      * @param dumpType  导出类型 1.库 2.表
      */
     public static void dumpData(ShellMongoClient client, String dbName, String tableName, int dumpType) {
-        try {
-            Class<?> clazz = ShellMongoDataDumpController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dumpType", dumpType);
-            adapter.setProp("dbName", dbName);
-            adapter.setProp("dbClient", client);
-            adapter.setProp("tableName", tableName);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMongoDataDumpController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dumpType", dumpType);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.setProp("tableName", tableName);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.dumpData(client, dbName, tableName, dumpType);
     }
 
     /**
@@ -185,19 +194,21 @@ public class ShellMongoViewFactory {
      * @param dbName 数据库名称
      */
     public static void runScriptFile(ShellMongoClient client, String dbName) {
-        try {
-            Class<?> clazz = ShellMongoRunScriptFileController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", dbName);
-            adapter.setProp("dbClient", client);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMongoRunScriptFileController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.runFile(client, dbName);
     }
 
 //    /**
@@ -228,19 +239,21 @@ public class ShellMongoViewFactory {
      * @param dbName  数据库
      */
     public static void transportData(ShellConnect connect, String dbName) {
-        try {
-            Class<?> clazz = ShellMongoDataTransportController.class;
-            if (StageManager.frontStage(clazz, "connect", connect)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("connect", connect);
-            adapter.setProp("dbName", dbName);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMongoDataTransportController.class;
+        //     if (StageManager.frontStage(clazz, "connect", connect)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("connect", connect);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.transportData(connect, dbName);
     }
 
     /**

@@ -292,7 +292,7 @@ public class ShellMongoDataUtil {
                 return "Code('')";
             }
             String code = value instanceof Code c ? c.getCode() : value.toString();
-            return "Code('" + escapeScriptString(code) + "')";
+            return toCodeScript(code);
         }
 
         if (value != null) {
@@ -305,8 +305,33 @@ public class ShellMongoDataUtil {
         return null;
     }
 
-    private static String escapeScriptString(String value) {
-        return value.replace("\\", "\\\\").replace("'", "\\'");
+    /**
+     * 转换为 MongoDB JavaScript 代码字面量。
+     *
+     * @param code 代码
+     * @return Code(...) 表达式
+     */
+    public static String toCodeScript(String code) {
+        return "Code('" + escapeScriptString(code) + "')";
+    }
+
+    /**
+     * 转义 JavaScript 单引号字符串。
+     *
+     * @param value 字符串
+     * @return 转义后的字符串
+     */
+    public static String escapeScriptString(String value) {
+        if (value == null) {
+            return "";
+        }
+        return value.replace("\\", "\\\\")
+                .replace("\r", "\\r")
+                .replace("\n", "\\n")
+                .replace("\t", "\\t")
+                .replace("\u2028", "\\u2028")
+                .replace("\u2029", "\\u2029")
+                .replace("'", "\\'");
     }
 
     /**
@@ -485,10 +510,11 @@ public class ShellMongoDataUtil {
                     { upsert: true }
                 );
                 """;
+        String id = buildRecordValue(function.getName(), 0).toString();
         script = script.replace("$collectionName", ShellMongoUtil.SYSTEM_JS);
-        script = script.replace("$id", function.getName());
-        script = script.replace("$name", function.getName());
-        script = script.replace("$code", function.getCode());
+        script = script.replace("$id", id);
+        script = script.replace("$name", id);
+        script = script.replace("$code", escapeScriptString(function.getCode()));
         return script;
     }
 

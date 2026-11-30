@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.util.mysql;
 
-import cn.oyzh.easyshell.controller.mysql.data.ShellMysqlDataDumpController;
-import cn.oyzh.easyshell.controller.mysql.data.ShellMysqlDataExportController;
-import cn.oyzh.easyshell.controller.mysql.data.ShellMysqlDataImportController;
-import cn.oyzh.easyshell.controller.mysql.data.ShellMysqlDataRunSqlFileController;
-import cn.oyzh.easyshell.controller.mysql.data.ShellMysqlDataTransportController;
+// import cn.oyzh.easyshell.controller.mysql.data.ShellMysqlDataDumpController;
+// import cn.oyzh.easyshell.controller.mysql.data.ShellMysqlDataExportController;
+// import cn.oyzh.easyshell.controller.mysql.data.ShellMysqlDataImportController;
+// import cn.oyzh.easyshell.controller.mysql.data.ShellMysqlDataRunSqlFileController;
+// import cn.oyzh.easyshell.controller.mysql.data.ShellMysqlDataTransportController;
 import cn.oyzh.easyshell.controller.mysql.database.ShellMysqlDatabaseAddController;
 import cn.oyzh.easyshell.controller.mysql.database.ShellMysqlDatabaseUpdateController;
 import cn.oyzh.easyshell.controller.mysql.event.ShellMysqlEventInfoController;
@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.controller.mysql.procedure.ShellMysqlProcedureInfoContr
 import cn.oyzh.easyshell.controller.mysql.table.ShellMysqlTableInfoController;
 import cn.oyzh.easyshell.controller.mysql.view.ShellMysqlViewInfoController;
 import cn.oyzh.easyshell.data.mysql.dto.ShellMysqlDataExportTable;
+import cn.oyzh.easyshell.db.data.ShellDBDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
@@ -42,7 +43,9 @@ public class ShellMysqlViewFactory {
      * @param tableName 表名称
      */
     public static void exportData(ShellMysqlClient client, String dbName, String tableName) {
-        exportData(client, dbName, tableName, 0, null);
+        // exportData(client, dbName, tableName, 0, null);
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.exportData(client, dbName, tableName);
     }
 
     /**
@@ -55,22 +58,24 @@ public class ShellMysqlViewFactory {
      * @param exportTable 导出表
      */
     public static void exportData(ShellMysqlClient client, String dbName, String tableName, int exportMode, ShellMysqlDataExportTable exportTable) {
-        try {
-            Class<?> clazz = ShellMysqlDataExportController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", dbName);
-            adapter.setProp("dbClient", client);
-            adapter.setProp("tableName", tableName);
-            adapter.setProp("exportMode", exportMode);
-            adapter.setProp("exportTable", exportTable);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMysqlDataExportController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.setProp("tableName", tableName);
+        //     adapter.setProp("exportMode", exportMode);
+        //     adapter.setProp("exportTable", exportTable);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.exportData(client, dbName, tableName, exportMode, exportTable);
     }
 
     /**
@@ -80,19 +85,21 @@ public class ShellMysqlViewFactory {
      * @param dbName 数据库名称
      */
     public static void importData(ShellMysqlClient client, String dbName) {
-        try {
-            Class<?> clazz = ShellMysqlDataImportController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", dbName);
-            adapter.setProp("dbClient", client);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMysqlDataImportController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.importData(client, dbName);
     }
 
     /**
@@ -104,21 +111,23 @@ public class ShellMysqlViewFactory {
      * @param dumpType 导出类型 1.库 2.表
      */
     public static void dumpData(ShellMysqlClient client, String dbName, String tableName, int dumpType) {
-        try {
-            Class<?> clazz = ShellMysqlDataDumpController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dumpType", dumpType);
-            adapter.setProp("dbName", dbName);
-            adapter.setProp("dbClient", client);
-            adapter.setProp("tableName", tableName);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMysqlDataDumpController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dumpType", dumpType);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.setProp("tableName", tableName);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.dumpData(client, dbName, tableName, dumpType);
     }
 
     /**
@@ -128,19 +137,21 @@ public class ShellMysqlViewFactory {
      * @param dbName 数据库名称
      */
     public static void runSqlFile(ShellMysqlClient client, String dbName) {
-        try {
-            Class<?> clazz = ShellMysqlDataRunSqlFileController.class;
-            if (StageManager.frontStage(clazz, "dbClient", client)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("dbName", dbName);
-            adapter.setProp("dbClient", client);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMysqlDataRunSqlFileController.class;
+        //     if (StageManager.frontStage(clazz, "dbClient", client)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.setProp("dbClient", client);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.runFile(client, dbName);
     }
 
     /**
@@ -168,19 +179,21 @@ public class ShellMysqlViewFactory {
      * @param dbName  数据库
      */
     public static void transportData(ShellConnect connect, String dbName) {
-        try {
-            Class<?> clazz = ShellMysqlDataTransportController.class;
-            if (StageManager.frontStage(clazz, "connect", connect)) {
-                return;
-            }
-            StageAdapter adapter = StageManager.parseStage(clazz);
-            adapter.setProp("connect", connect);
-            adapter.setProp("dbName", dbName);
-            adapter.display();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
+        // try {
+        //     Class<?> clazz = ShellMysqlDataTransportController.class;
+        //     if (StageManager.frontStage(clazz, "connect", connect)) {
+        //         return;
+        //     }
+        //     StageAdapter adapter = StageManager.parseStage(clazz);
+        //     adapter.setProp("connect", connect);
+        //     adapter.setProp("dbName", dbName);
+        //     adapter.display();
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     MessageBox.exception(ex, StageManager.getFrontWindow());
+        // }
+        // 已停用原实现，统一委托到通用页面
+        ShellDBDataViewFactory.transportData(connect, dbName);
     }
 
     /**

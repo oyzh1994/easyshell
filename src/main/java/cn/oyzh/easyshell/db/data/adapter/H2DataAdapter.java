@@ -1,0 +1,259 @@
+package cn.oyzh.easyshell.db.data.adapter;
+
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.schema.H2Schema;
+import cn.oyzh.easyshell.fx.h2.table.ShellH2TableComboBox;
+import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
+import cn.oyzh.easyshell.data.h2.dto.H2DataExportColumn;
+import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
+import cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler;
+import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
+import cn.oyzh.easyshell.data.h2.handler.H2DataImportHandler;
+import cn.oyzh.easyshell.data.h2.handler.H2DataRunSqlFileHandler;
+import cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler;
+import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
+import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
+import cn.oyzh.easyshell.db.data.ShellDataObjectType;
+import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
+import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
+import cn.oyzh.fx.db.data.handler.DataDumpHandler;
+import cn.oyzh.fx.db.data.handler.DataExportHandler;
+import cn.oyzh.fx.db.data.handler.DataImportHandler;
+import cn.oyzh.fx.db.data.handler.DataRunFileHandler;
+import cn.oyzh.fx.db.data.handler.DataTransportHandler;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * H2数据工作流适配器
+ *
+ * @author oyzh
+ * @since 2026-12-01
+ */
+public class H2DataAdapter implements ShellDataAdapter {
+
+    @Override
+    public DBDialect dialect() {
+        return DBDialect.H2;
+    }
+
+    @Override
+    public ShellDataCapabilities capabilities() {
+        return ShellDataCapabilitiesRegistry.of(this.dialect());
+    }
+
+    @Override
+    public List<String> databases(Object client) {
+        List<String> list = new ArrayList<>();
+        for (H2Schema schema : ((ShellH2Client) client).selectSchemas()) {
+            list.add(schema.getName());
+        }
+        return list;
+    }
+
+    @Override
+    public List<? extends DBName> objects(Object client, String dbName, ShellDataObjectType type) {
+        ShellH2Client dbClient = (ShellH2Client) client;
+        return switch (type) {
+            case TABLE -> dbClient.selectTables(dbName);
+            case VIEW -> dbClient.selectViews(dbName);
+            default -> List.of();
+        };
+    }
+
+    @Override
+    public List<? extends DBName> exportObjects(Object client, String dbName) {
+        List<DBName> list = new ArrayList<>();
+        list.addAll(((ShellH2Client) client).selectTables(dbName));
+        list.addAll(((ShellH2Client) client).selectViews(dbName));
+        return list;
+    }
+
+    @Override
+    public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
+        List<H2DataExportColumn> list = new ArrayList<>();
+        for (H2Column column : ((ShellH2Client) client).selectColumns(dbName, objectName)) {
+            H2DataExportColumn exportColumn = new H2DataExportColumn();
+            exportColumn.copy(column);
+            list.add(exportColumn);
+        }
+        return list;
+    }
+
+    @Override
+    public FXComboBox<String> createObjectComboBox(Object client, String dbName, String defaultName) {
+        ShellH2TableComboBox comboBox = new ShellH2TableComboBox();
+        comboBox.init(defaultName, (ShellH2Client) client);
+        return comboBox;
+    }
+
+    @Override
+    public String version(Object client) {
+        return ((ShellH2Client) client).selectVersion();
+    }
+
+    @Override
+    public String defaultDatabase(Object client) {
+        return ((ShellH2Client) client).schema();
+    }
+
+    @Override
+    public DataDumpHandler createDumpHandler(Object client, String dbName) {
+        return new H2DataDumpHandler((ShellH2Client) client, dbName);
+    }
+
+    @Override
+    public DataExportHandler createExportHandler(Object client, String dbName) {
+        return new H2DataExportHandler((ShellH2Client) client, dbName);
+    }
+
+    @Override
+    public DataImportHandler createImportHandler(Object client, String dbName) {
+        return new H2DataImportHandler((ShellH2Client) client, dbName);
+    }
+
+    @Override
+    public DataRunFileHandler createRunFileHandler(Object client, String dbName) {
+        return new H2DataRunSqlFileHandler((ShellH2Client) client, dbName);
+    }
+
+    @Override
+    public DataTransportHandler createTransportHandler() {
+        return new H2DataTransportHandler();
+    }
+
+    @Override
+    public void applyExportHandler(DataExportHandler handler, List<ShellDataExportTable> tables, ShellDataExportOptions options) {
+        H2DataExportHandler exportHandler = (H2DataExportHandler) handler;
+        exportHandler.setFileType(options.getFileType());
+        exportHandler.setTables(this.convertTables(tables));
+        exportHandler.dateFormat(options.getDateFormat());
+        exportHandler.fieldToAttr(options.isFieldToAttr());
+        exportHandler.earlyVersion(options.isEarlyVersion());
+        exportHandler.fieldSeparator(options.getFieldSeparator());
+        exportHandler.recordSeparator(options.getRecordSeparator());
+        exportHandler.includeTitle(options.isIncludeTitle());
+        exportHandler.txtIdentifier(options.getTxtIdentifier());
+        exportHandler.getConfig().setContinueWithError(options.isContinueWithError());
+    }
+
+    /**
+     * 转换导出对象
+     *
+     * @param tables 通用导出对象
+     * @return Provider导出对象
+     */
+    private List<H2DataExportTable> convertTables(List<ShellDataExportTable> tables) {
+        List<H2DataExportTable> list = new ArrayList<>();
+        for (ShellDataExportTable table : tables) {
+            if (table.getOrigin() instanceof H2DataExportTable origin) {
+                origin.setFilePath(table.getFilePath());
+                origin.setExtension(table.getExtension());
+                for (int i = 0; i < table.getColumns().size(); i++) {
+                    ((H2DataExportColumn) table.getColumns().get(i)).setSelected(table.getColumnSelected().get(i));
+                }
+                list.add(origin);
+                continue;
+            }
+            H2DataExportTable exportTable = new H2DataExportTable();
+            exportTable.setName(table.getName());
+            exportTable.setFilePath(table.getFilePath());
+            exportTable.setExtension(table.getExtension());
+            List<H2DataExportColumn> columns = new ArrayList<>();
+            for (DBColumn column : table.getColumns()) {
+                columns.add((H2DataExportColumn) column);
+            }
+            exportTable.columns(columns);
+            List<H2DataExportColumn> copiedColumns = exportTable.getColumns();
+            for (int i = 0; i < copiedColumns.size(); i++) {
+                copiedColumns.get(i).setSelected(table.getColumnSelected().get(i));
+            }
+            list.add(exportTable);
+        }
+        return list;
+    }
+
+    @Override
+    public void applyImportHandler(DataImportHandler handler, List<ShellDataImportFile> files, ShellDataImportOptions options) {
+        H2DataImportHandler importHandler = (H2DataImportHandler) handler;
+        importHandler.setFileType(options.getFileType());
+        importHandler.setFiles(this.convertFiles(files));
+        importHandler.fieldSeparator(options.getFieldSeparator());
+        importHandler.recordSeparator(options.getRecordSeparator());
+        importHandler.txtIdentifier(options.getTxtIdentifier());
+        importHandler.dateFormat(options.getDateFormat());
+        importHandler.attrToColumn(options.isAttrToColumn());
+        importHandler.setContinueWithErrors(options.isContinueWithErrors());
+        importHandler.importMode(options.getImportMode());
+        importHandler.columnIndex(options.getColumnIndex());
+        importHandler.dataRowStarts(options.getDataRowStarts());
+        importHandler.recordLabel(options.getRecordLabel());
+    }
+
+    /**
+     * 转换导入文件
+     *
+     * @param files 通用导入文件
+     * @return Provider导入文件
+     */
+    private List<H2DataImportFile> convertFiles(List<ShellDataImportFile> files) {
+        List<H2DataImportFile> list = new ArrayList<>();
+        for (ShellDataImportFile file : files) {
+            H2DataImportFile importFile = new H2DataImportFile();
+            importFile.setClient((ShellH2Client) file.getClient());
+            importFile.setFile(file.getFile());
+            importFile.setTargetTableName(file.getTargetTableName());
+            list.add(importFile);
+        }
+        return list;
+    }
+
+    @Override
+    public void applyTransportHandler(DataTransportHandler handler,
+                                      Object sourceClient,
+                                      Object targetClient,
+                                      String sourceDatabase,
+                                      String targetDatabase,
+                                      int dataType,
+                                      Map<ShellDataObjectType, List<DBDataTransportObject>> objects) {
+        H2DataTransportHandler transportHandler = (H2DataTransportHandler) handler;
+        transportHandler.setDataType(dataType);
+        transportHandler.setSourceClient((ShellH2Client) sourceClient);
+        transportHandler.setTargetClient((ShellH2Client) targetClient);
+        transportHandler.setSourceDatabase(sourceDatabase);
+        transportHandler.setTargetDatabase(targetDatabase);
+        transportHandler.setTables(objects.get(ShellDataObjectType.TABLE));
+        transportHandler.setViews(objects.get(ShellDataObjectType.VIEW));
+    }
+
+    @Override
+    public ShellDataExportTable wrapExportTable(Object origin) {
+        H2DataExportTable exportTable = (H2DataExportTable) origin;
+        ShellDataExportTable table = new ShellDataExportTable();
+        table.setOrigin(exportTable);
+        table.setName(exportTable.getName());
+        table.setFilePath(exportTable.getFilePath());
+        table.setExtension(exportTable.getExtension());
+        table.setRecords(exportTable.getRecords());
+        table.columns(exportTable.getColumns());
+        return table;
+    }
+
+    @Override
+    public ShellDataImportFile createImportFile(Object client, String dbName) {
+        ShellDataImportFile file = new ShellDataImportFile();
+        file.setAdapter(this);
+        file.setClient(client);
+        file.setDbName(dbName);
+        return file;
+    }
+}
