@@ -16,7 +16,11 @@ import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.terminal.TerminalPane;
 import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
+import cn.oyzh.fx.terminal.complete.BaseTerminalCompleteHandler;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
+import cn.oyzh.fx.terminal.help.BaseTerminalHelpHandler;
+import cn.oyzh.fx.terminal.key.BaseTerminalKeyHandler;
+import cn.oyzh.fx.terminal.mouse.BaseTerminalMouseHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 import cn.oyzh.fx.terminal.util.TerminalUtil;
 import javafx.scene.text.Font;
@@ -734,11 +738,11 @@ public class SqlServerTerminalPane extends TerminalPane {
 
     @Override
     public void initNode() {
-        this.keyHandler(SqlServerTerminalKeyHandler.INSTANCE);
-        this.helpHandler(SqlServerTerminalHelpHandler.INSTANCE);
-        this.mouseHandler(SqlServerTerminalMouseHandler.INSTANCE);
+        this.keyHandler(BaseTerminalKeyHandler.of());
+        this.helpHandler(BaseTerminalHelpHandler.of());
+        this.mouseHandler(BaseTerminalMouseHandler.of());
         this.historyHandler(ShellTerminalHistoryHandler.INSTANCE);
-        this.completeHandler(SqlServerTerminalCompleteHandler.INSTANCE);
+        this.completeHandler(BaseTerminalCompleteHandler.of());
         super.initNode();
     }
 

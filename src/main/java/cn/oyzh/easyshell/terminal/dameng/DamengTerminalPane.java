@@ -16,7 +16,13 @@ import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.terminal.TerminalPane;
 import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
+import cn.oyzh.fx.terminal.complete.BaseTerminalCompleteHandler;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
+import cn.oyzh.fx.terminal.help.BaseTerminalHelpHandler;
+import cn.oyzh.fx.terminal.key.BaseTerminalKeyHandler;
+import cn.oyzh.fx.terminal.key.TerminalKeyHandler;
+import cn.oyzh.fx.terminal.mouse.BaseTerminalMouseHandler;
+import cn.oyzh.fx.terminal.mouse.TerminalMouseHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 import javafx.scene.text.Font;
 
@@ -410,11 +416,11 @@ public class DamengTerminalPane extends TerminalPane {
 
     @Override
     public void initNode() {
-        this.keyHandler(DamengTerminalKeyHandler.INSTANCE);
-        this.helpHandler(DamengTerminalHelpHandler.INSTANCE);
-        this.mouseHandler(DamengTerminalMouseHandler.INSTANCE);
+        this.keyHandler(BaseTerminalKeyHandler.of());
+        this.helpHandler(BaseTerminalHelpHandler.of());
+        this.mouseHandler(BaseTerminalMouseHandler.of());
+        this.completeHandler(BaseTerminalCompleteHandler.of());
         this.historyHandler(ShellTerminalHistoryHandler.INSTANCE);
-        this.completeHandler(DamengTerminalCompleteHandler.INSTANCE);
         super.initNode();
     }
 

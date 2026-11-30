@@ -19,6 +19,8 @@ import cn.oyzh.fx.terminal.TerminalPane;
 import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
+import cn.oyzh.fx.terminal.key.BaseTerminalKeyHandler;
+import cn.oyzh.fx.terminal.mouse.BaseTerminalMouseHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ChangeListener;
@@ -397,9 +399,9 @@ public class ZKTerminalPane extends TerminalPane {
 
     @Override
     public void initNode() {
-        this.keyHandler(ZKTerminalKeyHandler.INSTANCE);
+        this.keyHandler(BaseTerminalKeyHandler.of());
         this.helpHandler(ZKTerminalHelpHandler.INSTANCE);
-        this.mouseHandler(ZKTerminalMouseHandler.INSTANCE);
+        this.mouseHandler(BaseTerminalMouseHandler.of());
         this.historyHandler(ShellTerminalHistoryHandler.INSTANCE);
         this.completeHandler(ZKTerminalCompleteHandler.INSTANCE);
         super.initNode();
