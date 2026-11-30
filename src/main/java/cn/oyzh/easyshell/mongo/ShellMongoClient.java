@@ -802,7 +802,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             return Collections.emptyList();
         }
         String dbName = records.getFirst().getColumns().dbName();
-        String collectionName = records.getFirst().getColumns().collectionName();
+        String collectionName = records.getFirst().getColumns().tableName();
         if (StringUtil.isBlank(dbName) || StringUtil.isBlank(collectionName)) {
             throw new ShellException("Mongo collection target is missing");
         }

@@ -62,6 +62,7 @@ import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.sql.DBBaseSqlParser;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -2030,6 +2031,11 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
+    }
+
+    @Override
+    public DBQueryResults<? extends DBQueryResult> executeSql(String schema, String sql) {
+        return this.executeSql(sql);
     }
 
     public DBQueryResults<ShellSQLiteExecuteResult> executeSql(String sql) {

@@ -213,17 +213,17 @@ public class MysqlRecord extends DBObject implements DBRecord, ObjectCopier<Mysq
         return recordData;
     }
 
-    @Override
-    public DBRecordData getChangedRecordData() {
-        DBRecordData recordData = new DBRecordData();
-        for (MysqlColumn column : this.getColumns()) {
-            MysqlRecordProperty property = (MysqlRecordProperty) this.getProperty(column.getName());
-            if (property != null && !column.isGenerated() && property.isChanged()) {
-                recordData.put(property.getColumn(), property.get());
-            }
-        }
-        return recordData;
-    }
+//    @Override
+//    public DBRecordData getChangedRecordData() {
+//        DBRecordData recordData = new DBRecordData();
+//        for (MysqlColumn column : this.getColumns()) {
+//            MysqlRecordProperty property = (MysqlRecordProperty) this.getProperty(column.getName());
+//            if (property != null && !column.isGenerated() && property.isChanged()) {
+//                recordData.put(property.getColumn(), property.get());
+//            }
+//        }
+//        return recordData;
+//    }
 
     /**
      * 转换为map集合

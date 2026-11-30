@@ -405,7 +405,7 @@ public class ShellOracleQuerySelectTabController extends RichTabController {
             ShellOracleDataExportTable exportTable = new ShellOracleDataExportTable();
             exportTable.setSelected(true);
             exportTable.setName(query.getName());
-            exportTable.columns(this.result.getColumns());
+            exportTable.columns(this.result.columnList());
             exportTable.setRecords(this.result.getRecords());
             String schema = StringUtil.isNotBlank(this.result.schema())
                     ? this.result.schema() : this.dbItem.schema();

@@ -8,6 +8,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.sql.Connection;
+import java.sql.DatabaseMetaData;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
@@ -547,6 +548,60 @@ public class ShellDamengHelper {
             columns.add(dbColumn);
         }
         return columns;
+    }
+
+    /**
+     * 使用来源表元数据补齐查询结果字段信息。
+     *
+     * @param connection 连接
+     * @param schema     模式
+     * @param tableName  表
+     * @param columns    查询结果字段
+     * @throws SQLException 异常
+     */
+    public static void enrichColumnMetadata(Connection connection, String schema, String tableName,
+                                            DamengColumns columns) throws SQLException {
+        if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(tableName)
+                || columns == null || columns.isEmpty()) {
+            return;
+        }
+        String sql = """
+                SELECT COLUMN_NAME, DATA_TYPE, DATA_LENGTH, DATA_SCALE, DATA_DEFAULT, NULLABLE
+                FROM ALL_TAB_COLUMNS
+                WHERE OWNER = ?
+                  AND TABLE_NAME = ?
+                """;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, schema);
+            statement.setString(2, tableName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    DamengColumn column = columns.column(resultSet.getString("COLUMN_NAME"));
+                    if (column == null) {
+                        continue;
+                    }
+                    String type = resultSet.getString("DATA_TYPE");
+                    if (StringUtil.isNotBlank(type) && !StringUtil.startWithIgnoreCase(type, "CLASS")) {
+                        column.setType(type);
+                    }
+                    column.setSize(resultSet.getInt("DATA_LENGTH"));
+                    column.setDigits(resultSet.getInt("DATA_SCALE"));
+                    column.setDefaultValue(resultSet.getObject("DATA_DEFAULT"));
+                    column.setNullable("Y".equalsIgnoreCase(resultSet.getString("NULLABLE")));
+                }
+            }
+        }
+        DatabaseMetaData metaData = connection.getMetaData();
+        try (ResultSet resultSet = metaData.getColumns(null, schema, tableName, null)) {
+            while (resultSet.next()) {
+                DamengColumn column = columns.column(resultSet.getString("COLUMN_NAME"));
+                if (column == null) {
+                    continue;
+                }
+                column.setAutoIncrement("YES".equalsIgnoreCase(
+                        resultSet.getString("IS_AUTOINCREMENT")));
+            }
+        }
     }
 
     //    public static String showCreateView(Connection connection, String viewName) throws Exception {

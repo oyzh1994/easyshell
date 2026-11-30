@@ -1,11 +1,18 @@
 package cn.oyzh.easyshell.query.mysql;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.mysql.ShellMysqlHelper;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
-import cn.oyzh.fx.db.query.DBQueryResult;
+import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
+import cn.oyzh.fx.db.query.DBExecuteResult;
+import cn.oyzh.fx.db.query.DBQuerySource;
 
-import java.util.Collections;
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.util.List;
 
 /**
@@ -14,128 +21,81 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public abstract class ShellMysqlQueryResult extends DBQueryResult {
+public abstract class ShellMysqlQueryResult
+        extends DBExecuteResult<MysqlColumn, MysqlColumns, MysqlRecord> {
 
-//    /**
-//     * 字段列表
-//     */
-//    protected MysqlColumns columns;
-//
-//    /**
-//     * 行列表
-//     */
-//    protected List<MysqlRecord> records;
-//
-//    @Override
-//    public int getCount() {
-//        return this.records == null ? 0 : this.records.size();
-//    }
-//
-//    /**
-//     * 获取数据库名称
-//     *
-//     * @return 数据库名称
-//     */
-//    public String dbName() {
-//        if (this.columns != null) {
-//            for (MysqlColumn column : this.columns) {
-//                return column.getDbName();
-//            }
-//        }
-//        return null;
-//    }
-//
-//    /**
-//     * 获取表名称
-//     *
-//     * @return 表名称
-//     */
-//    public String tableName() {
-//        if (this.columns != null) {
-//            for (MysqlColumn column : this.columns) {
-//                return column.getTableName();
-//            }
-//        }
-//        return null;
-//    }
-//
-//    /**
-//     * 获取主键
-//     *
-//     * @return 主键
-//     */
-//    public MysqlColumn getPrimaryKey() {
-//        if (this.columns != null) {
-//            for (MysqlColumn column : this.columns) {
-//                if (column.isAutoIncrement()) {
-//                    return column;
-//                }
-//            }
-//        }
-//        return null;
-//    }
-//
-//    /**
-//     * 是否可更新
-//     *
-//     * @return 结果
-//     */
-//    public boolean isUpdatable() {
-//        if (this.columns != null) {
-//            for (MysqlColumn column : this.columns) {
-//                if (column.isAutoIncrement()) {
-//                    return true;
-//                }
-//            }
-//        }
-//        return false;
-//    }
-//
-//    /**
-//     * 获取字段列表
-//     *
-//     * @return 字段列表
-//     */
-//    public List<MysqlColumn> columnList() {
-//        if (this.columns == null) {
-//            return Collections.emptyList();
-//        }
-//        return this.columns;
-//    }
-//
-//    /**
-//     * 获取字段列表
-//     *
-//     * @return 字段列表
-//     */
-//    public MysqlColumns getColumns() {
-//        return columns;
-//    }
-//
-//    /**
-//     * 设置字段列表
-//     *
-//     * @param columns 字段列表
-//     */
-//    public void setColumns(MysqlColumns columns) {
-//        this.columns = columns;
-//    }
-//
-//    /**
-//     * 获取行列表
-//     *
-//     * @return 行列表
-//     */
-//    public List<MysqlRecord> getRecords() {
-//        return records;
-//    }
-//
-//    /**
-//     * 设置行列表
-//     *
-//     * @param records 行列表
-//     */
-//    public void setRecords(List<MysqlRecord> records) {
-//        this.records = records;
-//    }
+    @Override
+    public MysqlColumns getColumns() {
+        return (MysqlColumns) super.getColumns();
+    }
+
+    @Override
+    public List<MysqlRecord> getRecords() {
+        return (List<MysqlRecord>) super.getRecords();
+    }
+
+    @Override
+    protected MysqlColumns parseColumns(ResultSet resultSet) throws Exception {
+        return ShellMysqlHelper.parseColumns(resultSet);
+    }
+
+    @Override
+    protected MysqlRecord createRecord(MysqlColumns columns, boolean readonly) {
+        return new MysqlRecord(columns, readonly);
+    }
+
+    @Override
+    protected DBQuerySource readSource(ResultSetMetaData metaData) throws Exception {
+        if (metaData.getColumnCount() == 0) {
+            return new DBQuerySource(null, null);
+        }
+        return new DBQuerySource(metaData.getCatalogName(1), metaData.getTableName(1));
+    }
+
+    @Override
+    protected void enrichColumnMetadata(Connection connection, String schema,
+                                        String tableName) throws Exception {
+        ShellMysqlHelper.enrichColumnMetadata(
+                connection, schema, tableName, this.getColumns());
+    }
+
+    @Override
+    protected Object normalizeValue(Connection connection, MysqlColumn column,
+                                    Object value) throws Exception {
+        if (column.supportGeometry()) {
+            value = ShellMysqlHelper.getGeometryString(connection, value);
+        }
+        return ShellMysqlDataUtil.valueStandardization(column, value);
+    }
+
+    @Override
+    protected String currentSchema(Connection connection) {
+        try {
+            return connection == null ? null : connection.getCatalog();
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    @Override
+    protected boolean initPrimaryKeys(Connection connection, String schema,
+                                      String tableName) throws Exception {
+        if (connection == null || StringUtil.isBlank(schema)
+                || StringUtil.isBlank(tableName)) {
+            return false;
+        }
+        boolean found = false;
+        DatabaseMetaData metaData = connection.getMetaData();
+        try (ResultSet keys = metaData.getPrimaryKeys(schema, null, tableName)) {
+            while (keys.next()) {
+                MysqlColumn column = this.getColumns().column(
+                        keys.getString("COLUMN_NAME"));
+                if (column != null) {
+                    found = true;
+                    column.setPrimaryKey(true);
+                }
+            }
+        }
+        return found;
+    }
 }

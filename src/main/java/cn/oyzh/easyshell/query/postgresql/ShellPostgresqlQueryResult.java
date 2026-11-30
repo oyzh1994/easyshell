@@ -2,15 +2,16 @@ package cn.oyzh.easyshell.query.postgresql;
 
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
-import cn.oyzh.fx.db.query.DBQueryResult;
+import cn.oyzh.fx.db.query.DBExecuteResult;
 
+import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -19,7 +20,47 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public abstract class ShellPostgresqlQueryResult extends DBQueryResult {
+public abstract class ShellPostgresqlQueryResult
+        extends DBExecuteResult<PostgresqlColumn, PostgresqlColumns, PostgresqlRecord> {
+
+    @Override
+    public PostgresqlColumns getColumns() {
+        return (PostgresqlColumns) super.getColumns();
+    }
+
+    @Override
+    public List<PostgresqlRecord> getRecords() {
+        return (List<PostgresqlRecord>) super.getRecords();
+    }
+
+    @Override
+    protected PostgresqlColumns parseColumns(ResultSet resultSet) throws Exception {
+        return ShellPostgresqlHelper.parseColumns(resultSet);
+    }
+
+    @Override
+    protected PostgresqlRecord createRecord(PostgresqlColumns columns, boolean readonly) {
+        return new PostgresqlRecord(columns, readonly);
+    }
+
+    @Override
+    protected Object readValue(ResultSet resultSet, PostgresqlColumn column,
+                               int index) throws Exception {
+        return this.getValue(resultSet, column, index);
+    }
+
+    @Override
+    protected void enrichColumnMetadata(Connection connection, String schema,
+                                        String tableName) throws Exception {
+        ShellPostgresqlHelper.enrichColumnMetadata(
+                connection, schema, tableName, this.getColumns());
+    }
+
+    @Override
+    protected Object normalizeValue(Connection connection, PostgresqlColumn column,
+                                    Object value) throws Exception {
+        return this.parseValue(column, value);
+    }
 
 //    /**
 //     * 字段列表

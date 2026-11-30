@@ -538,13 +538,18 @@ public class ShellSqlServerHelper {
         String sql = """
                 SELECT
                     C.NAME AS COLUMN_NAME,
+                    C.IS_NULLABLE,
                     C.IS_IDENTITY,
                     C.IS_COMPUTED,
+                    DC.DEFINITION AS DEFAULT_VALUE,
                     CC.DEFINITION AS GENERATED_EXPRESSION,
                     CC.IS_PERSISTED AS GENERATED_PERSISTED
                 FROM SYS.TABLES T
                 JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = T.SCHEMA_ID
                 JOIN SYS.COLUMNS C ON C.OBJECT_ID = T.OBJECT_ID
+                LEFT JOIN SYS.DEFAULT_CONSTRAINTS DC
+                  ON DC.PARENT_OBJECT_ID = C.OBJECT_ID
+                 AND DC.PARENT_COLUMN_ID = C.COLUMN_ID
                 LEFT JOIN SYS.COMPUTED_COLUMNS CC
                   ON CC.OBJECT_ID = C.OBJECT_ID
                  AND CC.COLUMN_ID = C.COLUMN_ID
@@ -560,6 +565,8 @@ public class ShellSqlServerHelper {
                     if (column == null) {
                         continue;
                     }
+                    column.setNullable(resultSet.getBoolean("IS_NULLABLE"));
+                    column.setDefaultValue(resultSet.getString("DEFAULT_VALUE"));
                     column.setAutoIncrement(resultSet.getBoolean("IS_IDENTITY"));
                     boolean generated = resultSet.getBoolean("IS_COMPUTED");
                     column.setGenerated(generated);

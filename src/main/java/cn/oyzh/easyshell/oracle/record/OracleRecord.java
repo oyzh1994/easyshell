@@ -214,17 +214,17 @@ public class OracleRecord extends DBObject implements DBRecord, ObjectCopier<Ora
         return recordData;
     }
 
-    @Override
-    public DBRecordData getChangedRecordData() {
-        DBRecordData recordData = new DBRecordData();
-        for (String columnName : this.columns()) {
-            OracleRecordProperty property = (OracleRecordProperty) this.getProperty(columnName);
-            if (property != null && property.isChanged() && property.getColumn().isDmlWritable()) {
-                recordData.put(property.getColumn(), property.get());
-            }
-        }
-        return recordData;
-    }
+//    @Override
+//    public DBRecordData getChangedRecordData() {
+//        DBRecordData recordData = new DBRecordData();
+//        for (String columnName : this.columns()) {
+//            OracleRecordProperty property = (OracleRecordProperty) this.getProperty(columnName);
+//            if (property != null && property.isChanged() && property.getColumn().isDmlWritable()) {
+//                recordData.put(property.getColumn(), property.get());
+//            }
+//        }
+//        return recordData;
+//    }
 
     /**
      * 转换为map集合

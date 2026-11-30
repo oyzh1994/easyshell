@@ -215,17 +215,17 @@ public class DamengRecord extends DBObject implements DBRecord, ObjectCopier<Dam
         return recordData;
     }
 
-    @Override
-    public DBRecordData getChangedRecordData() {
-        DBRecordData recordData = new DBRecordData();
-        for (DamengColumn column : this.getColumns()) {
-            DamengRecordProperty property = (DamengRecordProperty) this.getProperty(column.getName());
-            if (property != null && !column.isGenerated() && property.isChanged()) {
-                recordData.put(property.getColumn(), property.get());
-            }
-        }
-        return recordData;
-    }
+//    @Override
+//    public DBRecordData getChangedRecordData() {
+//        DBRecordData recordData = new DBRecordData();
+//        for (DamengColumn column : this.getColumns()) {
+//            DamengRecordProperty property = (DamengRecordProperty) this.getProperty(column.getName());
+//            if (property != null && !column.isGenerated() && property.isChanged()) {
+//                recordData.put(property.getColumn(), property.get());
+//            }
+//        }
+//        return recordData;
+//    }
 
     /**
      * 转换为map集合

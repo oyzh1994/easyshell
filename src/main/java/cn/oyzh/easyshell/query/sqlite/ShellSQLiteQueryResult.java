@@ -4,10 +4,19 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
-import cn.oyzh.fx.db.query.DBQueryResult;
+import cn.oyzh.easyshell.sqlite.ShellSqliteHelper;
+import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
+import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
+import cn.oyzh.fx.db.query.DBExecuteResult;
+import cn.oyzh.fx.db.query.DBQuerySource;
 
-import java.util.Collections;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
 
 /**
  * SQLite查询结果
@@ -15,7 +24,106 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public abstract class ShellSQLiteQueryResult extends DBQueryResult {
+public abstract class ShellSQLiteQueryResult
+        extends DBExecuteResult<SQLiteColumn, SQLiteColumns, SQLiteRecord> {
+
+    @Override
+    public SQLiteColumns getColumns() {
+        return (SQLiteColumns) super.getColumns();
+    }
+
+    @Override
+    public List<SQLiteRecord> getRecords() {
+        return (List<SQLiteRecord>) super.getRecords();
+    }
+
+    @Override
+    protected SQLiteColumns parseColumns(ResultSet resultSet) throws Exception {
+        SQLiteColumns columns = new SQLiteColumns();
+        ResultSetMetaData metaData = resultSet.getMetaData();
+        for (int index = 1; index <= metaData.getColumnCount(); index++) {
+            SQLiteColumn column = new SQLiteColumn();
+            String typeName = metaData.getColumnTypeName(index);
+            column.setName(metaData.getColumnLabel(index));
+            column.setSize(ShellSqliteColumnUtil.normalizeJdbcSize(typeName));
+            column.setType(typeName);
+            column.setPosition(index);
+            column.setDbName("main");
+            column.setTableName(metaData.getTableName(index));
+            column.setNotNull(metaData.isNullable(index)
+                    == ResultSetMetaData.columnNoNulls);
+            column.setAutoIncrement(metaData.isAutoIncrement(index));
+            columns.add(column);
+        }
+        return columns;
+    }
+
+    @Override
+    protected DBQuerySource readSource(ResultSetMetaData metaData) throws Exception {
+        if (metaData.getColumnCount() == 0) {
+            return new DBQuerySource("main", null);
+        }
+        String dbName = metaData.getCatalogName(1);
+        return new DBQuerySource(
+                StringUtil.isBlank(dbName) ? "main" : dbName,
+                metaData.getTableName(1));
+    }
+
+    @Override
+    protected SQLiteRecord createRecord(SQLiteColumns columns, boolean readonly) {
+        return new SQLiteRecord(columns, readonly);
+    }
+
+    @Override
+    protected void enrichColumnMetadata(Connection connection, String schema,
+                                        String tableName) throws Exception {
+        ShellSqliteHelper.enrichColumnMetadata(
+                connection, schema, tableName, this.getColumns());
+    }
+
+    @Override
+    protected Object normalizeValue(Connection connection, SQLiteColumn column,
+                                    Object value) {
+        return ShellSqliteDataUtil.valueStandardization(column, value);
+    }
+
+    /**
+     * 根据表字段补充查询结果字段信息
+     *
+     * @param tableColumns 表字段列表
+     */
+    public void enrichColumns(List<SQLiteColumn> tableColumns) {
+        if (this.columns == null || this.columns.isEmpty()
+                || tableColumns == null || tableColumns.isEmpty()) {
+            return;
+        }
+        Map<String, SQLiteColumn> columnMap = new HashMap<>();
+        for (SQLiteColumn column : tableColumns) {
+            columnMap.put(column.getName().toLowerCase(Locale.ROOT), column);
+        }
+        String dbName = this.dbName();
+        String tableName = this.tableName();
+        for (SQLiteColumn column : this.getColumns()) {
+            SQLiteColumn tableColumn = columnMap.get(
+                    column.getName().toLowerCase(Locale.ROOT));
+            if (tableColumn == null) {
+                continue;
+            }
+            String label = column.getName();
+            String type = column.getType();
+            Integer size = column.getSize();
+            column.copy(tableColumn);
+            column.setName(label);
+            column.setType(type);
+            column.setSize(size == null ? tableColumn.getSize() : size);
+            if (StringUtil.isBlank(column.getDbName())) {
+                column.setDbName(dbName);
+            }
+            if (StringUtil.isBlank(column.getTableName())) {
+                column.setTableName(tableName);
+            }
+        }
+    }
 
 //    /**
 //     * 字段列表
@@ -27,10 +135,6 @@ public abstract class ShellSQLiteQueryResult extends DBQueryResult {
 //     */
 //    protected List<SQLiteRecord> records;
 //
-    /**
-     * 是否只读
-     */
-    protected boolean readonly;
 //
 //    @Override
 //    public int getCount() {
@@ -142,12 +246,4 @@ public abstract class ShellSQLiteQueryResult extends DBQueryResult {
 //        this.records = records;
 //    }
 
-    /**
-     * 是否只读
-     *
-     * @return 结果
-     */
-    public boolean isReadonly() {
-        return this.readonly;
-    }
 }

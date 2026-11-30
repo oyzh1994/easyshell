@@ -1,11 +1,17 @@
 package cn.oyzh.easyshell.query.dameng;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.dameng.ShellDamengHelper;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
-import cn.oyzh.fx.db.query.DBQueryResult;
+import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
+import cn.oyzh.fx.db.query.DBExecuteResult;
 
-import java.util.Collections;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.List;
 
 /**
@@ -14,128 +20,54 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public abstract class ShellDamengQueryResult extends DBQueryResult {
+public abstract class ShellDamengQueryResult
+        extends DBExecuteResult<DamengColumn, DamengColumns, DamengRecord> {
 
-//    /**
-//     * 字段列表
-//     */
-//    protected DamengColumns columns;
-//
-//    /**
-//     * 行列表
-//     */
-//    protected List<DamengRecord> records;
-//
-//    @Override
-//    public int getCount() {
-//        return this.records == null ? 0 : this.records.size();
-//    }
-//
-//    /**
-//     * 获取模式名称
-//     *
-//     * @return 模式名称
-//     */
-//    public String schema() {
-//        if (this.columns != null) {
-//            for (DamengColumn column : this.columns) {
-//                return column.getSchema();
-//            }
-//        }
-//        return null;
-//    }
-//
-//    /**
-//     * 获取表名称
-//     *
-//     * @return 表名称
-//     */
-//    public String tableName() {
-//        if (this.columns != null) {
-//            for (DamengColumn column : this.columns) {
-//                return column.getTableName();
-//            }
-//        }
-//        return null;
-//    }
-//
-//    /**
-//     * 获取主键
-//     *
-//     * @return 主键
-//     */
-//    public DamengColumn getPrimaryKey() {
-//        if (this.columns != null) {
-//            for (DamengColumn column : this.columns) {
-//                if (column.isAutoIncrement()) {
-//                    return column;
-//                }
-//            }
-//        }
-//        return null;
-//    }
-//
-//    /**
-//     * 是否可更新
-//     *
-//     * @return 结果
-//     */
-//    public boolean isUpdatable() {
-//        if (this.columns != null) {
-//            for (DamengColumn column : this.columns) {
-//                if (column.isAutoIncrement()) {
-//                    return true;
-//                }
-//            }
-//        }
-//        return false;
-//    }
-//
-//    /**
-//     * 获取字段列表
-//     *
-//     * @return 字段列表
-//     */
-//    public List<DamengColumn> columnList() {
-//        if (this.columns == null) {
-//            return Collections.emptyList();
-//        }
-//        return this.columns;
-//    }
-//
-//    /**
-//     * 获取字段列表
-//     *
-//     * @return 字段列表
-//     */
-//    public DamengColumns getColumns() {
-//        return columns;
-//    }
-//
-//    /**
-//     * 设置字段列表
-//     *
-//     * @param columns 字段列表
-//     */
-//    public void setColumns(DamengColumns columns) {
-//        this.columns = columns;
-//    }
-//
-//    /**
-//     * 获取行列表
-//     *
-//     * @return 行列表
-//     */
-//    public List<DamengRecord> getRecords() {
-//        return records;
-//    }
-//
-//    /**
-//     * 设置行列表
-//     *
-//     * @param records 行列表
-//     */
-//    public void setRecords(List<DamengRecord> records) {
-//        this.records = records;
-//    }
+    @Override
+    public DamengColumns getColumns() {
+        return (DamengColumns) super.getColumns();
+    }
+
+    @Override
+    public List<DamengRecord> getRecords() {
+        return (List<DamengRecord>) super.getRecords();
+    }
+
+    @Override
+    protected DamengColumns parseColumns(ResultSet resultSet) throws Exception {
+        return ShellDamengHelper.parseColumns(resultSet);
+    }
+
+    @Override
+    protected DamengRecord createRecord(DamengColumns columns, boolean readonly) {
+        return new DamengRecord(columns, readonly);
+    }
+
+    @Override
+    protected void enrichColumnMetadata(Connection connection, String schema,
+                                        String tableName) throws Exception {
+        ShellDamengHelper.enrichColumnMetadata(
+                connection, schema, tableName, this.getColumns());
+    }
+
+    @Override
+    protected Object normalizeValue(Connection connection, DamengColumn column,
+                                    Object value) {
+        return ShellDamengDataUtil.valueStandardization(column, value);
+    }
+
+    @Override
+    protected String currentSchema(Connection connection) {
+        String current = super.currentSchema(connection);
+        if (StringUtil.isNotBlank(current)) {
+            return current;
+        }
+        try (Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(
+                     "SELECT SF_GET_SCHEMA_NAME_BY_ID(CURRENT_SCHID)")) {
+            return resultSet.next() ? resultSet.getString(1) : null;
+        } catch (SQLException ignored) {
+            return null;
+        }
+    }
 }

@@ -72,7 +72,7 @@ public class ShellMongoExcelTypeFileWriter extends ShellMongoTypeFileWriter {
         // 重置行索引
         this.xlsRowIndex = 1;
         // 创建一个新的工作表sheet
-        Sheet sheet = this.workbook.createSheet(columns.collectionName());
+        Sheet sheet = this.workbook.createSheet(columns.tableName());
         // 创建列名行
         Row headerRow = sheet.createRow(0);
         // 写入列名

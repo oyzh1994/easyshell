@@ -1,11 +1,18 @@
 package cn.oyzh.easyshell.query.mariadb;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.mariadb.ShellMariadbHelper;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
-import cn.oyzh.fx.db.query.DBQueryResult;
+import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
+import cn.oyzh.fx.db.query.DBExecuteResult;
+import cn.oyzh.fx.db.query.DBQuerySource;
 
-import java.util.Collections;
+import java.sql.Connection;
+import java.sql.DatabaseMetaData;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
 import java.util.List;
 
 /**
@@ -14,128 +21,81 @@ import java.util.List;
  * @author oyzh
  * @since 2026-10-09
  */
-public abstract class ShellMariadbQueryResult extends DBQueryResult {
+public abstract class ShellMariadbQueryResult
+        extends DBExecuteResult<MariadbColumn, MariadbColumns, MariadbRecord> {
 
-//    /**
-//     * 字段列表
-//     */
-//    protected MariadbColumns columns;
-//
-//    /**
-//     * 行列表
-//     */
-//    protected List<MariadbRecord> records;
-//
-//    @Override
-//    public int getCount() {
-//        return this.records == null ? 0 : this.records.size();
-//    }
-//
-//    /**
-//     * 获取数据库名称
-//     *
-//     * @return 数据库名称
-//     */
-//    public String dbName() {
-//        if (this.columns != null) {
-//            for (MariadbColumn column : this.columns) {
-//                return column.getDbName();
-//            }
-//        }
-//        return null;
-//    }
-//
-//    /**
-//     * 获取表名称
-//     *
-//     * @return 表名称
-//     */
-//    public String tableName() {
-//        if (this.columns != null) {
-//            for (MariadbColumn column : this.columns) {
-//                return column.getTableName();
-//            }
-//        }
-//        return null;
-//    }
-//
-//    /**
-//     * 获取主键
-//     *
-//     * @return 主键
-//     */
-//    public MariadbColumn getPrimaryKey() {
-//        if (this.columns != null) {
-//            for (MariadbColumn column : this.columns) {
-//                if (column.isAutoIncrement()) {
-//                    return column;
-//                }
-//            }
-//        }
-//        return null;
-//    }
-//
-//    /**
-//     * 是否可更新
-//     *
-//     * @return 结果
-//     */
-//    public boolean isUpdatable() {
-//        if (this.columns != null) {
-//            for (MariadbColumn column : this.columns) {
-//                if (column.isAutoIncrement()) {
-//                    return true;
-//                }
-//            }
-//        }
-//        return false;
-//    }
-//
-//    /**
-//     * 获取字段列表
-//     *
-//     * @return 字段列表
-//     */
-//    public List<MariadbColumn> columnList() {
-//        if (this.columns == null) {
-//            return Collections.emptyList();
-//        }
-//        return this.columns;
-//    }
-//
-//    /**
-//     * 获取字段列表
-//     *
-//     * @return 字段列表
-//     */
-//    public MariadbColumns getColumns() {
-//        return columns;
-//    }
-//
-//    /**
-//     * 设置字段列表
-//     *
-//     * @param columns 字段列表
-//     */
-//    public void setColumns(MariadbColumns columns) {
-//        this.columns = columns;
-//    }
-//
-//    /**
-//     * 获取行列表
-//     *
-//     * @return 行列表
-//     */
-//    public List<MariadbRecord> getRecords() {
-//        return records;
-//    }
-//
-//    /**
-//     * 设置行列表
-//     *
-//     * @param records 行列表
-//     */
-//    public void setRecords(List<MariadbRecord> records) {
-//        this.records = records;
-//    }
+    @Override
+    public MariadbColumns getColumns() {
+        return (MariadbColumns) super.getColumns();
+    }
+
+    @Override
+    public List<MariadbRecord> getRecords() {
+        return (List<MariadbRecord>) super.getRecords();
+    }
+
+    @Override
+    protected MariadbColumns parseColumns(ResultSet resultSet) throws Exception {
+        return ShellMariadbHelper.parseColumns(resultSet);
+    }
+
+    @Override
+    protected MariadbRecord createRecord(MariadbColumns columns, boolean readonly) {
+        return new MariadbRecord(columns, readonly);
+    }
+
+    @Override
+    protected DBQuerySource readSource(ResultSetMetaData metaData) throws Exception {
+        if (metaData.getColumnCount() == 0) {
+            return new DBQuerySource(null, null);
+        }
+        return new DBQuerySource(metaData.getCatalogName(1), metaData.getTableName(1));
+    }
+
+    @Override
+    protected void enrichColumnMetadata(Connection connection, String schema,
+                                        String tableName) throws Exception {
+        ShellMariadbHelper.enrichColumnMetadata(
+                connection, schema, tableName, this.getColumns());
+    }
+
+    @Override
+    protected Object normalizeValue(Connection connection, MariadbColumn column,
+                                    Object value) throws Exception {
+        if (column.supportGeometry()) {
+            value = ShellMariadbHelper.getGeometryString(connection, value);
+        }
+        return ShellMariadbDataUtil.valueStandardization(column, value);
+    }
+
+    @Override
+    protected String currentSchema(Connection connection) {
+        try {
+            return connection == null ? null : connection.getCatalog();
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    @Override
+    protected boolean initPrimaryKeys(Connection connection, String schema,
+                                      String tableName) throws Exception {
+        if (connection == null || StringUtil.isBlank(schema)
+                || StringUtil.isBlank(tableName)) {
+            return false;
+        }
+        boolean found = false;
+        DatabaseMetaData metaData = connection.getMetaData();
+        try (ResultSet keys = metaData.getPrimaryKeys(schema, null, tableName)) {
+            while (keys.next()) {
+                MariadbColumn column = this.getColumns().column(
+                        keys.getString("COLUMN_NAME"));
+                if (column != null) {
+                    found = true;
+                    column.setPrimaryKey(true);
+                }
+            }
+        }
+        return found;
+    }
 }

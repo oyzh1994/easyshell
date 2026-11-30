@@ -217,17 +217,17 @@ public class Db2Record extends DBObject implements DBRecord, ObjectCopier<Db2Rec
         return recordData;
     }
 
-    @Override
-    public DBRecordData getChangedRecordData() {
-        DBRecordData recordData = new DBRecordData();
-        for (String columnName : this.columns()) {
-            Db2RecordProperty property = (Db2RecordProperty) this.getProperty(columnName);
-            if (property != null && property.isChanged() && property.getColumn().isDmlWritable()) {
-                recordData.put(property.getColumn(), property.get());
-            }
-        }
-        return recordData;
-    }
+//    @Override
+//    public DBRecordData getChangedRecordData() {
+//        DBRecordData recordData = new DBRecordData();
+//        for (String columnName : this.columns()) {
+//            Db2RecordProperty property = (Db2RecordProperty) this.getProperty(columnName);
+//            if (property != null && property.isChanged() && property.getColumn().isDmlWritable()) {
+//                recordData.put(property.getColumn(), property.get());
+//            }
+//        }
+//        return recordData;
+//    }
 
     /**
      * 转换为map集合

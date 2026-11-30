@@ -9,8 +9,6 @@ import cn.oyzh.fx.db.DBDialect;
 import org.junit.Test;
 
 import java.lang.reflect.Proxy;
-import java.sql.Connection;
-import java.sql.ResultSet;
 import java.sql.SQLXML;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -83,11 +81,6 @@ public class PostgresqlQueryResultValueTest {
 
         private Object parse(PostgresqlColumn column, Object value) throws Exception {
             return this.parseValue(column, value);
-        }
-
-        @Override
-        public void parseResult(ResultSet resultSet, Connection connection,
-                                boolean readonly) {
         }
     }
 }

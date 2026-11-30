@@ -344,7 +344,8 @@ public class ShellMysqlHelper {
             return;
         }
         String sql = """
-                SELECT COLUMN_NAME, COLUMN_TYPE, EXTRA, GENERATION_EXPRESSION
+                SELECT COLUMN_NAME, COLUMN_TYPE, IS_NULLABLE, COLUMN_DEFAULT, COLUMN_KEY,
+                       EXTRA, GENERATION_EXPRESSION
                 FROM INFORMATION_SCHEMA.COLUMNS
                 WHERE TABLE_SCHEMA = ?
                   AND TABLE_NAME = ?
@@ -361,6 +362,11 @@ public class ShellMysqlHelper {
                     String columnType = resultSet.getString("COLUMN_TYPE");
                     if (StringUtil.isNotBlank(columnType)) {
                         column.setType(columnType);
+                    }
+                    column.setNullable(!"NO".equalsIgnoreCase(resultSet.getString("IS_NULLABLE")));
+                    column.setDefaultValue(resultSet.getObject("COLUMN_DEFAULT"));
+                    if ("PRI".equalsIgnoreCase(resultSet.getString("COLUMN_KEY"))) {
+                        column.setPrimaryKey(true);
                     }
                     column.parseExtra(resultSet.getString("EXTRA"));
                     column.setGenerated(column.isGenerated());

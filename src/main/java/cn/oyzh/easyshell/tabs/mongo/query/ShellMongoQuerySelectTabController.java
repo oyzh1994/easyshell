@@ -139,7 +139,7 @@ public class ShellMongoQuerySelectTabController extends RichTabController {
         this.reload();
         if (result.isUpdatable()) {
             if (this.changeListener == null) {
-                this.changeListener = new DBStatusListener(this.result.dbName() + ":" + this.result.collectionName()) {
+                this.changeListener = new DBStatusListener(this.result.dbName() + ":" + this.result.tableName()) {
                     @Override
                     public void changed(ObservableValue<?> observable, Object oldValue, Object newValue) {
                         apply.enable();
@@ -433,7 +433,7 @@ public class ShellMongoQuerySelectTabController extends RichTabController {
             ShellMongoDataExportCollection exportTable = new ShellMongoDataExportCollection();
             exportTable.setSelected(true);
             exportTable.setName(query.getName());
-            exportTable.columns(this.result.getColumns());
+            exportTable.columns(this.result.columnList());
             exportTable.setRecords(this.result.getRecords());
             ShellMongoViewFactory.exportData(this.dbItem.client(), this.result.dbName(), null, 1, exportTable);
         } catch (Exception ex) {

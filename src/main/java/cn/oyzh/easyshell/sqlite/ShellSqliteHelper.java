@@ -5,10 +5,16 @@ import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.column.SQLiteColumnDefinitionParser;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.util.DBUtil;
 
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -23,6 +29,62 @@ import java.util.Properties;
 public final class ShellSqliteHelper {
 
     private ShellSqliteHelper() {
+    }
+
+    /**
+     * 使用来源表元数据补齐查询结果字段信息。
+     *
+     * @param connection 连接
+     * @param dbName     数据库
+     * @param tableName  表
+     * @param columns    查询结果字段
+     * @throws SQLException 异常
+     */
+    public static void enrichColumnMetadata(Connection connection, String dbName, String tableName,
+                                            List<SQLiteColumn> columns) throws SQLException {
+        if (connection == null || StringUtil.isBlank(dbName) || StringUtil.isBlank(tableName)
+                || columns == null || columns.isEmpty()) {
+            return;
+        }
+        String pragma = "PRAGMA " + dbName + ".table_xinfo(" + quote(tableName) + ")";
+        try (Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery(pragma)) {
+            while (resultSet.next()) {
+                SQLiteColumn column = findColumn(columns, resultSet.getString("name"));
+                if (column == null) {
+                    continue;
+                }
+                column.setDbName(dbName);
+                column.setTableName(tableName);
+                column.setType(resultSet.getString("type"));
+                column.setNotNull(resultSet.getInt("notnull") == 1);
+                column.setDefaultValue(resultSet.getString("dflt_value"));
+                column.setPrimaryKey(resultSet.getInt("pk") > 0);
+                column.setHidden(resultSet.getInt("hidden") > 0);
+            }
+        }
+        String createSql = null;
+        String master = quote(dbName) + ".sqlite_master";
+        String sql = "SELECT sql FROM " + master
+                + " WHERE lower(name) = lower(?) AND type IN ('table', 'view') LIMIT 1";
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, tableName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    createSql = resultSet.getString(1);
+                }
+            }
+        }
+        SQLiteColumnDefinitionParser.enrich(columns, createSql);
+    }
+
+    private static SQLiteColumn findColumn(List<SQLiteColumn> columns, String name) {
+        for (SQLiteColumn column : columns) {
+            if (StringUtil.equalsIgnoreCase(column.getName(), name)) {
+                return column;
+            }
+        }
+        return null;
     }
 
     /**
@@ -291,7 +353,8 @@ public final class ShellSqliteHelper {
         }
         List<String> headers = result.getColumns().stream().map(column -> displayValue(column.getName())).toList();
         List<List<String>> rows = new ArrayList<>();
-        for (SQLiteRecord record : result.getRecords()) {
+        List<SQLiteRecord> records = result.getRecords();
+        for (SQLiteRecord record : records) {
             List<String> row = new ArrayList<>();
             for (SQLiteColumn column : result.getColumns()) {
                 row.add(displayValue(record.getValue(column)));

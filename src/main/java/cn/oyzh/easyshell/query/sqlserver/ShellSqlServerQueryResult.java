@@ -1,14 +1,17 @@
 package cn.oyzh.easyshell.query.sqlserver;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
-import cn.oyzh.fx.db.query.DBQueryResult;
+import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
+import cn.oyzh.fx.db.query.DBExecuteResult;
+import cn.oyzh.fx.db.query.DBQuerySource;
 
+import java.sql.Connection;
 import java.sql.ResultSet;
 import java.sql.SQLException;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -17,7 +20,73 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public abstract class ShellSqlServerQueryResult extends DBQueryResult {
+public abstract class ShellSqlServerQueryResult
+        extends DBExecuteResult<SqlServerColumn, SqlServerColumns, SqlServerRecord> {
+
+    @Override
+    public SqlServerColumns getColumns() {
+        return (SqlServerColumns) super.getColumns();
+    }
+
+    @Override
+    public List<SqlServerRecord> getRecords() {
+        return (List<SqlServerRecord>) super.getRecords();
+    }
+
+    /**
+     * SQL Server 只有能安全定位来源表时才允许编辑。
+     *
+     * @return 是否可更新
+     */
+    @Override
+    public boolean isUpdatable() {
+        return StringUtil.isNotBlank(this.tableName()) && super.isUpdatable();
+    }
+
+    @Override
+    protected SqlServerColumns parseColumns(ResultSet resultSet) throws Exception {
+        return ShellSqlServerHelper.parseColumns(resultSet);
+    }
+
+    @Override
+    protected SqlServerRecord createRecord(SqlServerColumns columns, boolean readonly) {
+        return new SqlServerRecord(columns, readonly);
+    }
+
+    @Override
+    protected Object readValue(ResultSet resultSet, SqlServerColumn column,
+                               int index) throws Exception {
+        return this.getValue(resultSet, column, index);
+    }
+
+    @Override
+    protected void enrichColumnMetadata(Connection connection, String schema,
+                                        String tableName) throws Exception {
+        ShellSqlServerHelper.enrichColumnMetadata(
+                connection, schema, tableName, this.getColumns());
+    }
+
+    @Override
+    protected Object normalizeValue(Connection connection, SqlServerColumn column,
+                                    Object value) throws Exception {
+        return this.parseValue(column, value);
+    }
+
+    @Override
+    protected DBQuerySource resolveSourceName(String sql, String defaultSchema) {
+        ShellSqlServerQuerySource source = ShellSqlServerQuerySource.parse(sql);
+        return source == null ? null : new DBQuerySource(source.schema(), source.table());
+    }
+
+    /**
+     * 回填查询结果所属表。
+     */
+    public void fillSource() {
+        DBQuerySource source = this.resolveSourceName(this.content, this.schema());
+        if (source != null) {
+            this.fillColumnSource(source.schema(), source.name());
+        }
+    }
 
 //    /**
 //     * 字段列表
@@ -191,6 +260,22 @@ public abstract class ShellSqlServerQueryResult extends DBQueryResult {
      * @throws SQLException 异常
      */
     protected Object parseValue(Object value) throws SQLException {
+        return this.parseValue(null, value);
+    }
+
+    /**
+     * 解析字段值，转换为便于界面展示的形式。
+     *
+     * @param column 字段
+     * @param value  字段值
+     * @return 解析后的字段值
+     * @throws SQLException 异常
+     */
+    protected Object parseValue(SqlServerColumn column, Object value) throws SQLException {
+        if (value == null) {
+            return null;
+        }
+        value = ShellSqlServerDataUtil.valueStandardization(column, value);
         if (value == null) {
             return null;
         }

@@ -1,27 +1,22 @@
 package cn.oyzh.easyshell.terminal.sqlserver;
 
-import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
-import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.terminal.ShellTerminalHistoryHandler;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.plus.font.FontManager;
 import cn.oyzh.fx.plus.util.FXUtil;
-import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
-import cn.oyzh.fx.terminal.complete.BaseTerminalCompleteHandler;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
-import cn.oyzh.fx.terminal.help.BaseTerminalHelpHandler;
-import cn.oyzh.fx.terminal.key.BaseTerminalKeyHandler;
-import cn.oyzh.fx.terminal.mouse.BaseTerminalMouseHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 import cn.oyzh.fx.terminal.util.TerminalUtil;
 import javafx.scene.text.Font;
@@ -188,25 +183,25 @@ public class SqlServerTerminalPane extends DBTerminalPane {
         return this.client != null && this.client.isClosed();
     }
 
-//    /**
-//     * 临时连接处理
-//     */
-//    protected void initByTemporary() {
-//        this.outputLine("Please enter connection info or SQL.");
-//        this.appendByPrompt("");
-//        this.enableInput();
-//        this.flushAndMoveCaretEnd();
-//    }
-//
-//    /**
-//     * 常驻连接处理
-//     */
-//    protected void initByPermanent() {
-//        this.flushPrompt();
-//        this.appendByPrompt("");
-//        this.enableInput();
-//        this.flushAndMoveCaretEnd();
-//    }
+    //    /**
+    //     * 临时连接处理
+    //     */
+    //    protected void initByTemporary() {
+    //        this.outputLine("Please enter connection info or SQL.");
+    //        this.appendByPrompt("");
+    //        this.enableInput();
+    //        this.flushAndMoveCaretEnd();
+    //    }
+    //
+    //    /**
+    //     * 常驻连接处理
+    //     */
+    //    protected void initByPermanent() {
+    //        this.flushPrompt();
+    //        this.appendByPrompt("");
+    //        this.enableInput();
+    //        this.flushAndMoveCaretEnd();
+    //    }
 
     // /**
     //  * 刷新光标并移动到尾部
@@ -256,17 +251,17 @@ public class SqlServerTerminalPane extends DBTerminalPane {
         }
     }
 
-//    @Override
-//    public void fontSizeIncr() {
-//        super.fontSizeIncr();
-//        this.saveFontSize();
-//    }
-//
-//    @Override
-//    public void fontSizeDecr() {
-//        super.fontSizeDecr();
-//        this.saveFontSize();
-//    }
+    //    @Override
+    //    public void fontSizeIncr() {
+    //        super.fontSizeIncr();
+    //        this.saveFontSize();
+    //    }
+    //
+    //    @Override
+    //    public void fontSizeDecr() {
+    //        super.fontSizeDecr();
+    //        this.saveFontSize();
+    //    }
 
     /**
      * 保存字体大小
@@ -297,12 +292,7 @@ public class SqlServerTerminalPane extends DBTerminalPane {
      */
     private boolean timing = true;
 
-    /**
-     * 执行输入的终端命令
-     *
-     * @param input 输入内容
-     * @return 执行结果
-     */
+    @Override
     public TerminalExecuteResult eval(String input) {
         // psql风格元命令
         if (input != null && input.stripLeading().startsWith("\\")) {
@@ -689,34 +679,34 @@ public class SqlServerTerminalPane extends DBTerminalPane {
         return sb.toString();
     }
 
-//    @Override
-//    protected TerminalCommandHandler findHandler(String input) {
-//        TerminalCommandHandler<?, ?> handler = TerminalManager.findHandler(SqlServerTerminalPane.TERMINAL_NAME, input);
-//        if (handler == null) {
-//            handler = new SqlServerTerminalCommandHandler<>() {
-//
-//                @Override
-//                public String commandName() {
-//                    return "";
-//                }
-//
-//                @Override
-//                public TerminalExecuteResult execute(TerminalCommand command, SqlServerTerminalPane terminal) {
-//                    String input = command.getContent();
-//                    return terminal.eval(input);
-//                }
-//            };
-//        }
-//        return handler;
-//    }
+    //    @Override
+    //    protected TerminalCommandHandler findHandler(String input) {
+    //        TerminalCommandHandler<?, ?> handler = TerminalManager.findHandler(SqlServerTerminalPane.TERMINAL_NAME, input);
+    //        if (handler == null) {
+    //            handler = new SqlServerTerminalCommandHandler<>() {
+    //
+    //                @Override
+    //                public String commandName() {
+    //                    return "";
+    //                }
+    //
+    //                @Override
+    //                public TerminalExecuteResult execute(TerminalCommand command, SqlServerTerminalPane terminal) {
+    //                    String input = command.getContent();
+    //                    return terminal.eval(input);
+    //                }
+    //            };
+    //        }
+    //        return handler;
+    //    }
 
     @Override
     public void initNode() {
-//        this.keyHandler(BaseTerminalKeyHandler.of());
-//        this.helpHandler(BaseTerminalHelpHandler.of());
-//        this.mouseHandler(BaseTerminalMouseHandler.of());
+        //        this.keyHandler(BaseTerminalKeyHandler.of());
+        //        this.helpHandler(BaseTerminalHelpHandler.of());
+        //        this.mouseHandler(BaseTerminalMouseHandler.of());
         this.historyHandler(ShellTerminalHistoryHandler.INSTANCE);
-//        this.completeHandler(BaseTerminalCompleteHandler.of());
+        //        this.completeHandler(BaseTerminalCompleteHandler.of());
         super.initNode();
     }
 

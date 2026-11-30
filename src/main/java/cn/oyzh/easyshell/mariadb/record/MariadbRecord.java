@@ -213,18 +213,17 @@ public class MariadbRecord extends DBObject implements DBRecord, ObjectCopier<Ma
         return recordData;
     }
 
-    @Override
-    public DBRecordData getChangedRecordData() {
-        DBRecordData recordData = new DBRecordData();
-        for (MariadbColumn column : this.getColumns()) {
-            MariadbRecordProperty property = (MariadbRecordProperty) this.getProperty(column.getName());
-            if (property != null && !column.isGenerated() && property.isChanged()) {
-                recordData.put(property.getColumn(), property.get());
-            }
-        }
-        return recordData;
-    }
-
+//    @Override
+//    public DBRecordData getChangedRecordData() {
+//        DBRecordData recordData = new DBRecordData();
+//        for (MariadbColumn column : this.getColumns()) {
+//            MariadbRecordProperty property = (MariadbRecordProperty) this.getProperty(column.getName());
+//            if (property != null && !column.isGenerated() && property.isChanged()) {
+//                recordData.put(property.getColumn(), property.get());
+//            }
+//        }
+//        return recordData;
+//    }
 
     /**
      * 转换为map集合

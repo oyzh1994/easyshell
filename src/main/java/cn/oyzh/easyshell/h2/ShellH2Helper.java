@@ -11,6 +11,10 @@ import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -25,6 +29,81 @@ import java.util.Properties;
 public final class ShellH2Helper {
 
     private ShellH2Helper() {
+    }
+
+    /**
+     * 使用来源表元数据补齐查询结果字段信息。
+     *
+     * @param connection 连接
+     * @param schema     模式
+     * @param tableName  表
+     * @param columns    查询结果字段
+     * @throws SQLException 异常
+     */
+    public static void enrichColumnMetadata(Connection connection, String schema, String tableName,
+                                            List<H2Column> columns) throws SQLException {
+        if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(tableName)
+                || columns == null || columns.isEmpty()) {
+            return;
+        }
+        String sql = """
+                SELECT COLUMN_NAME, DATA_TYPE, CHARACTER_MAXIMUM_LENGTH, NUMERIC_PRECISION,
+                       NUMERIC_SCALE, COLUMN_DEFAULT, IS_NULLABLE, IS_IDENTITY,
+                       IS_GENERATED, GENERATION_EXPRESSION
+                FROM INFORMATION_SCHEMA.COLUMNS
+                WHERE TABLE_SCHEMA = ?
+                  AND TABLE_NAME = ?
+                """;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, schema);
+            statement.setString(2, tableName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    H2Column column = findColumn(columns, resultSet.getString("COLUMN_NAME"));
+                    if (column == null) {
+                        continue;
+                    }
+                    String type = resultSet.getString("DATA_TYPE");
+                    if (StringUtil.isNotBlank(type)) {
+                        column.setType(type);
+                    }
+                    Integer size = number(resultSet.getObject("CHARACTER_MAXIMUM_LENGTH"));
+                    if (size == null) {
+                        size = number(resultSet.getObject("NUMERIC_PRECISION"));
+                    }
+                    column.setSize(size);
+                    column.setDigits(number(resultSet.getObject("NUMERIC_SCALE")));
+                    column.setNullable(!"NO".equalsIgnoreCase(resultSet.getString("IS_NULLABLE")));
+                    column.setDefaultValue(resultSet.getString("COLUMN_DEFAULT"));
+                    column.setIdentity("YES".equalsIgnoreCase(resultSet.getString("IS_IDENTITY")));
+                    boolean generated = "ALWAYS".equalsIgnoreCase(
+                            resultSet.getString("IS_GENERATED"));
+                    column.setGenerated(generated);
+                    if (generated) {
+                        column.setGeneratedExpression(
+                                resultSet.getString("GENERATION_EXPRESSION"));
+                    }
+                }
+            }
+        }
+    }
+
+    private static H2Column findColumn(List<H2Column> columns, String name) {
+        for (H2Column column : columns) {
+            if (StringUtil.equalsIgnoreCase(column.getName(), name)) {
+                return column;
+            }
+        }
+        return null;
+    }
+
+    private static Integer number(Object value) {
+        if (!(value instanceof Number number)) {
+            return null;
+        }
+        long result = number.longValue();
+        return result < Integer.MIN_VALUE || result > Integer.MAX_VALUE
+                ? null : (int) result;
     }
 
     /**
@@ -344,7 +423,8 @@ public final class ShellH2Helper {
         }
         List<String> headers = result.getColumns().stream().map(column -> displayValue(column.getName())).toList();
         List<List<String>> rows = new ArrayList<>();
-        for (H2Record record : result.getRecords()) {
+        List<H2Record> records = result.getRecords();
+        for (H2Record record : records) {
             List<String> row = new ArrayList<>();
             for (H2Column column : result.getColumns()) {
                 row.add(displayValue(record.getValue(column)));

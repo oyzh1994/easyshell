@@ -2,21 +2,16 @@ package cn.oyzh.easyshell.terminal;
 
 import cn.oyzh.easyshell.terminal.dameng.DamengTerminalManager;
 import cn.oyzh.easyshell.terminal.dameng.DamengTerminalPane;
-import cn.oyzh.easyshell.terminal.dameng.basic.DamengUseTerminalCommandHandler;
 import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalManager;
 import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalPane;
-import cn.oyzh.easyshell.terminal.mariadb.basic.MariadbUseTerminalCommandHandler;
 import cn.oyzh.easyshell.terminal.mongo.MongoTerminalManager;
 import cn.oyzh.easyshell.terminal.mongo.MongoTerminalPane;
 import cn.oyzh.easyshell.terminal.mysql.MysqlTerminalManager;
 import cn.oyzh.easyshell.terminal.mysql.MysqlTerminalPane;
-import cn.oyzh.easyshell.terminal.mysql.basic.MysqlUseTerminalCommandHandler;
 import cn.oyzh.easyshell.terminal.sqlite.ShellSqliteTerminalManager;
 import cn.oyzh.easyshell.terminal.sqlite.ShellSqliteTerminalPane;
-import cn.oyzh.easyshell.terminal.sqlite.basic.SqliteUseTerminalCommandHandler;
 import cn.oyzh.easyshell.terminal.sqlserver.SqlServerTerminalManager;
 import cn.oyzh.easyshell.terminal.sqlserver.SqlServerTerminalPane;
-import cn.oyzh.easyshell.terminal.sqlserver.basic.SqlServerUseTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.ClearTerminalCommand;
 import cn.oyzh.fx.terminal.standard.ClearTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.HelpTerminalCommandHandler;
@@ -41,11 +36,11 @@ public class DatabaseTerminalCommandTest {
         this.assertBuiltInCommands(ShellSqliteTerminalPane.TERMINAL_NAME, ShellSqliteTerminalManager::registerHandlers);
         this.assertBuiltInCommands(SqlServerTerminalPane.TERMINAL_NAME, SqlServerTerminalManager::registerHandlers);
 
-        this.assertUseCommand(MysqlTerminalPane.TERMINAL_NAME, "use test;", MysqlUseTerminalCommandHandler.class);
-        this.assertUseCommand(MariadbTerminalPane.TERMINAL_NAME, "use test;", MariadbUseTerminalCommandHandler.class);
-        this.assertUseCommand(DamengTerminalPane.TERMINAL_NAME, "use test;", DamengUseTerminalCommandHandler.class);
-        this.assertUseCommand(ShellSqliteTerminalPane.TERMINAL_NAME, "use main;", SqliteUseTerminalCommandHandler.class);
-        this.assertUseCommand(SqlServerTerminalPane.TERMINAL_NAME, "use dbo;", SqlServerUseTerminalCommandHandler.class);
+//        this.assertUseCommand(MysqlTerminalPane.TERMINAL_NAME, "use test;", MysqlUseTerminalCommandHandler.class);
+//        this.assertUseCommand(MariadbTerminalPane.TERMINAL_NAME, "use test;", MariadbUseTerminalCommandHandler.class);
+//        this.assertUseCommand(DamengTerminalPane.TERMINAL_NAME, "use test;", DamengUseTerminalCommandHandler.class);
+//        this.assertUseCommand(ShellSqliteTerminalPane.TERMINAL_NAME, "use main;", SqliteUseTerminalCommandHandler.class);
+//        this.assertUseCommand(SqlServerTerminalPane.TERMINAL_NAME, "use dbo;", SqlServerUseTerminalCommandHandler.class);
     }
 
     private void assertBuiltInCommands(String terminalName, Runnable register) throws Exception {

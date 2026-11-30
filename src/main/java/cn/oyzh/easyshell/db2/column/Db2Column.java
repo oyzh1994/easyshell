@@ -1135,11 +1135,7 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
         return this.isAnyDataType() || this.isObjectType() || this.isCollectionType();
     }
 
-    /**
-     * 是否允许参与新增和修改
-     *
-     * @return 结果
-     */
+    @Override
     public boolean isDmlWritable() {
         return !this.isGenerated() && !this.isBfile() && !this.isAnyDataType();
     }
