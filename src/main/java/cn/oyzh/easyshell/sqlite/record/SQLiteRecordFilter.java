@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.sqlite.record;
 
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.condition.SQLiteCondition;
 import cn.oyzh.easyshell.sqlite.condition.SQLiteConditionUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.ui.DBConditionComboBox;
 import cn.oyzh.fx.db.ui.DBColumnComboBox;
@@ -24,7 +24,7 @@ import java.util.List;
  */
 public class SQLiteRecordFilter extends DBRecordFilter {
 
-    private SQLiteCondition condition;
+    private DBCondition condition;
 
     @Override
     public Object value() throws Exception {
@@ -92,7 +92,7 @@ public class SQLiteRecordFilter extends DBRecordFilter {
         SQLiteConditionUtil.ensureRegistered();
         DBConditionComboBox comboBox = new DBConditionComboBox(DBDialect.SQLITE);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.condition = (SQLiteCondition) newValue;
+            this.condition = newValue;
             this.updateValueControl();
         });
         comboBox.selectFirstIfNull(this.condition);
@@ -108,11 +108,11 @@ public class SQLiteRecordFilter extends DBRecordFilter {
         return this.condition.isRequireCondition();
     }
 
-    public SQLiteCondition getCondition() {
+    public DBCondition getCondition() {
         return this.condition;
     }
 
-    public void setCondition(SQLiteCondition condition) {
+    public void setCondition(DBCondition condition) {
         this.condition = condition;
     }
 }

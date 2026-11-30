@@ -1,12 +1,9 @@
 package cn.oyzh.easyshell.postgresql.condition;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.condition.DBConditionManager;
-import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.condition.*;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import javafx.scene.Node;
 
@@ -36,26 +33,26 @@ public class PostgresqlConditionUtil {
      * 初始化
      */
     public static void init() {
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlNotContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlGtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlLtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlNotEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlNullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlNotNullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlEmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlNotEmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlLtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlGtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlInListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlNotInListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlBetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlNotBetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlStartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlEndWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlNotStartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.POSTGRESQL, PostgresqlNotEndWithCondition.INSTANCE);
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBContainsCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotContainsCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBEqCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBGtCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBLtCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotEqCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNullCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotNullCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBEmptyCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotEmptyCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBLtEqCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBGtEqCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBInListCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotInListCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBBetweenCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotBetweenCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBStartWithCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBEndWithCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotStartWithCondition.of(DBDialect.POSTGRESQL));
+        DBConditionManager.putCondition(DBDialect.POSTGRESQL, DBNotEndWithCondition.of(DBDialect.POSTGRESQL));
     }
 
 //    /**
@@ -92,8 +89,8 @@ public class PostgresqlConditionUtil {
      * @param condition 条件
      * @return 结果
      */
-    public static boolean isInCondition(PostgresqlCondition condition) {
-        return condition == PostgresqlInListCondition.INSTANCE || condition == PostgresqlNotInListCondition.INSTANCE;
+    public static boolean isInCondition(DBCondition condition) {
+        return condition instanceof DBInListCondition;
     }
 
     /**
@@ -102,8 +99,8 @@ public class PostgresqlConditionUtil {
      * @param condition 条件
      * @return 结果
      */
-    public static boolean isBetweenCondition(PostgresqlCondition condition) {
-        return condition == PostgresqlBetweenCondition.INSTANCE || condition == PostgresqlNotBetweenCondition.INSTANCE;
+    public static boolean isBetweenCondition(DBCondition condition) {
+        return condition instanceof DBBetweenCondition;
     }
 
     /**
@@ -113,8 +110,8 @@ public class PostgresqlConditionUtil {
      * @param condition 条件
      * @return 节点
      */
-    public static List<Node> generateNode(PostgresqlColumn column, PostgresqlCondition condition) {
-        condition = condition == null ? (PostgresqlCondition) DBConditionManager.conditions(DBDialect.POSTGRESQL).getFirst() : condition;
+    public static List<Node> generateNode(PostgresqlColumn column, DBCondition condition) {
+        condition = condition == null ? DBConditionManager.conditions(DBDialect.POSTGRESQL).getFirst() : condition;
         List<Node> list = new ArrayList<>();
         if (isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();

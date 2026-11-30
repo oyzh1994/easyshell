@@ -1,12 +1,9 @@
 package cn.oyzh.easyshell.sqlserver.condition;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordFilter;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.condition.DBConditionManager;
-import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.condition.*;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import javafx.scene.Node;
 
@@ -36,26 +33,26 @@ public class SqlServerConditionUtil {
      * 初始化
      */
     public static void init() {
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerNotContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerGtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerLtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerNotEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerNullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerNotNullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerEmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerNotEmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerLtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerGtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerInListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerNotInListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerBetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerNotBetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerStartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerEndWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerNotStartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.SQLSERVER, SqlServerNotEndWithCondition.INSTANCE);
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBContainsCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotContainsCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBEqCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBGtCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBLtCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotEqCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNullCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotNullCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBEmptyCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotEmptyCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBLtEqCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBGtEqCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBInListCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotInListCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBBetweenCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotBetweenCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBStartWithCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBEndWithCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotStartWithCondition.of(DBDialect.SQLSERVER));
+        DBConditionManager.putCondition(DBDialect.SQLSERVER, DBNotEndWithCondition.of(DBDialect.SQLSERVER));
     }
 
 //    /**
@@ -92,8 +89,8 @@ public class SqlServerConditionUtil {
      * @param condition 条件
      * @return 结果
      */
-    public static boolean isInCondition(SqlServerCondition condition) {
-        return condition == SqlServerInListCondition.INSTANCE || condition == SqlServerNotInListCondition.INSTANCE;
+    public static boolean isInCondition(DBCondition condition) {
+        return condition instanceof DBInListCondition;
     }
 
     /**
@@ -102,8 +99,8 @@ public class SqlServerConditionUtil {
      * @param condition 条件
      * @return 结果
      */
-    public static boolean isBetweenCondition(SqlServerCondition condition) {
-        return condition == SqlServerBetweenCondition.INSTANCE || condition == SqlServerNotBetweenCondition.INSTANCE;
+    public static boolean isBetweenCondition(DBCondition condition) {
+        return condition instanceof DBBetweenCondition;
     }
 
     /**
@@ -113,8 +110,8 @@ public class SqlServerConditionUtil {
      * @param condition 条件
      * @return 节点
      */
-    public static List<Node> generateNode(SqlServerColumn column, SqlServerCondition condition) {
-        condition = condition == null ? (SqlServerCondition) DBConditionManager.conditions(DBDialect.SQLSERVER).getFirst() : condition;
+    public static List<Node> generateNode(SqlServerColumn column, DBCondition condition) {
+        condition = condition == null ? DBConditionManager.conditions(DBDialect.SQLSERVER).getFirst() : condition;
         List<Node> list = new ArrayList<>();
         if (isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();

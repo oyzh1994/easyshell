@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.sqlserver.type;
 
 import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * SqlServer用户自定义类型定义
@@ -8,7 +9,7 @@ import cn.oyzh.fx.db.DBTypeDefinition;
  * @author oyzh
  * @since 2026-11-25
  */
-public class SqlServerTypeDefinition implements DBTypeDefinition {
+public class SqlServerTypeDefinition extends DBObject implements DBTypeDefinition {
 
     public static final String OBJECT_TYPE_ALIAS = "ALIAS";
 
@@ -37,6 +38,7 @@ public class SqlServerTypeDefinition implements DBTypeDefinition {
     @Override
     public void setName(String name) {
         this.name = name;
+        super.putOriginalData("name", name);
     }
 
     @Override
@@ -47,6 +49,7 @@ public class SqlServerTypeDefinition implements DBTypeDefinition {
     @Override
     public void setObjectType(String objectType) {
         this.objectType = objectType;
+        super.putOriginalData("objectType", objectType);
     }
 
     @Override
@@ -57,5 +60,6 @@ public class SqlServerTypeDefinition implements DBTypeDefinition {
     @Override
     public void setCreateDefinition(String createDefinition) {
         this.createDefinition = createDefinition;
+        super.putOriginalData("createDefinition", createDefinition);
     }
 }

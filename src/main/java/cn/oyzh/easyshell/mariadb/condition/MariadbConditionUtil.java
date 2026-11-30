@@ -1,12 +1,9 @@
 package cn.oyzh.easyshell.mariadb.condition;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.record.MariadbRecordFilter;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.condition.DBConditionManager;
-import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.condition.*;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import javafx.scene.Node;
 
@@ -36,26 +33,26 @@ public class MariadbConditionUtil {
      * 初始化
      */
     public static void init() {
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbNotContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbNotEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbGtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbGtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbLtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbLtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbNullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbNotNullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbEmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbNotEmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbInListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbNotInListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbBetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbNotBetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbStartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbNotStartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbEndWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MARIADB, MariadbNotEndWithCondition.INSTANCE);
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBContainsCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotContainsCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBEqCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotEqCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBGtCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBGtEqCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBLtEqCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBLtCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBNullCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotNullCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBEmptyCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotEmptyCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBInListCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotInListCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBBetweenCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotBetweenCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBStartWithCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotStartWithCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBEndWithCondition.of(DBDialect.MARIADB));
+        DBConditionManager.putCondition(DBDialect.MARIADB, DBNotEndWithCondition.of(DBDialect.MARIADB));
     }
 
 //    /**
@@ -92,8 +89,8 @@ public class MariadbConditionUtil {
      * @param condition 条件
      * @return 结果
      */
-    public static boolean isInCondition(MariadbCondition condition) {
-        return condition == MariadbInListCondition.INSTANCE || condition == MariadbNotInListCondition.INSTANCE;
+    public static boolean isInCondition(DBCondition condition) {
+        return condition instanceof DBInListCondition;
     }
 
     /**
@@ -102,8 +99,8 @@ public class MariadbConditionUtil {
      * @param condition 条件
      * @return 结果
      */
-    public static boolean isBetweenCondition(MariadbCondition condition) {
-        return condition == MariadbBetweenCondition.INSTANCE || condition == MariadbNotBetweenCondition.INSTANCE;
+    public static boolean isBetweenCondition(DBCondition condition) {
+        return condition instanceof DBBetweenCondition;
     }
 
     /**
@@ -113,8 +110,8 @@ public class MariadbConditionUtil {
      * @param condition 条件
      * @return 节点
      */
-    public static List<Node> generateNode(MariadbColumn column, MariadbCondition condition) {
-        condition = condition == null ? (MariadbCondition) DBConditionManager.conditions(DBDialect.MARIADB).getFirst() : condition;
+    public static List<Node> generateNode(MariadbColumn column, DBCondition condition) {
+        condition = condition == null ? DBConditionManager.conditions(DBDialect.MARIADB).getFirst() : condition;
         List<Node> list = new ArrayList<>();
         if (isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();

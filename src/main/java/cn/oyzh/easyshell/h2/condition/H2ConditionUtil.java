@@ -1,14 +1,10 @@
 package cn.oyzh.easyshell.h2.condition;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
-import cn.oyzh.easyshell.h2.record.H2RecordFilter;
 import cn.oyzh.easyshell.util.h2.ShellH2NodeUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.condition.DBConditionManager;
+import cn.oyzh.fx.db.condition.*;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.Node;
 
 import java.util.ArrayList;
@@ -32,34 +28,31 @@ public class H2ConditionUtil {
         DBConditionManager.registerInitializer(DBDialect.H2, H2ConditionUtil::init);
     }
 
-    public static final H2Condition CONTAINS = H2ContainsCondition.INSTANCE;
-    public static final H2Condition NOT_CONTAINS = H2NotContainsCondition.INSTANCE;
-    public static final H2Condition EQ = H2EqCondition.INSTANCE;
-    public static final H2Condition NOT_EQ = H2NotEqCondition.INSTANCE;
-    public static final H2Condition GT = H2GtCondition.INSTANCE;
-    public static final H2Condition GT_EQ = H2GtEqCondition.INSTANCE;
-    public static final H2Condition LT_EQ = H2LtEqCondition.INSTANCE;
-    public static final H2Condition LT = H2LtCondition.INSTANCE;
-    public static final H2Condition NULL = H2NullCondition.INSTANCE;
-    public static final H2Condition NOT_NULL = H2NotNullCondition.INSTANCE;
-    public static final H2Condition EMPTY = H2EmptyCondition.INSTANCE;
-    public static final H2Condition NOT_EMPTY = H2NotEmptyCondition.INSTANCE;
-    public static final H2Condition IN = H2InListCondition.INSTANCE;
-    public static final H2Condition NOT_IN = H2NotInListCondition.INSTANCE;
-    public static final H2Condition BETWEEN = H2BetweenCondition.INSTANCE;
-    public static final H2Condition NOT_BETWEEN = H2NotBetweenCondition.INSTANCE;
-    public static final H2Condition START_WITH = H2StartWithCondition.INSTANCE;
-    public static final H2Condition NOT_START_WITH = H2NotStartWithCondition.INSTANCE;
-    public static final H2Condition END_WITH = H2EndWithCondition.INSTANCE;
-    public static final H2Condition NOT_END_WITH = H2NotEndWithCondition.INSTANCE;
-
     private H2ConditionUtil() {
     }
 
     public static void init() {
-        for (H2Condition condition : List.of(CONTAINS, NOT_CONTAINS, EQ, NOT_EQ, GT, GT_EQ,
-                LT_EQ, LT, NULL, NOT_NULL, EMPTY, NOT_EMPTY, IN, NOT_IN, BETWEEN, NOT_BETWEEN,
-                START_WITH, NOT_START_WITH, END_WITH, NOT_END_WITH)) {
+        for (DBCondition condition : List.of(
+                DBContainsCondition.of(DBDialect.H2),
+                DBNotContainsCondition.of(DBDialect.H2),
+                DBEqCondition.of(DBDialect.H2),
+                DBNotEqCondition.of(DBDialect.H2),
+                DBGtCondition.of(DBDialect.H2),
+                DBGtEqCondition.of(DBDialect.H2),
+                DBLtEqCondition.of(DBDialect.H2),
+                DBLtCondition.of(DBDialect.H2),
+                DBNullCondition.of(DBDialect.H2),
+                DBNotNullCondition.of(DBDialect.H2),
+                DBEmptyCondition.of(DBDialect.H2),
+                DBNotEmptyCondition.of(DBDialect.H2),
+                DBInListCondition.of(DBDialect.H2),
+                DBNotInListCondition.of(DBDialect.H2),
+                DBBetweenCondition.of(DBDialect.H2),
+                DBNotBetweenCondition.of(DBDialect.H2),
+                DBStartWithCondition.of(DBDialect.H2),
+                DBNotStartWithCondition.of(DBDialect.H2),
+                DBEndWithCondition.of(DBDialect.H2),
+                DBNotEndWithCondition.of(DBDialect.H2))) {
             DBConditionManager.putCondition(DBDialect.H2, condition);
         }
     }
@@ -92,16 +85,16 @@ public class H2ConditionUtil {
 //        return builder.toString();
 //    }
 
-    public static boolean isInCondition(H2Condition condition) {
-        return condition == IN || condition == NOT_IN;
+    public static boolean isInCondition(DBCondition condition) {
+        return condition instanceof DBInListCondition;
     }
 
-    public static boolean isBetweenCondition(H2Condition condition) {
-        return condition == BETWEEN || condition == NOT_BETWEEN;
+    public static boolean isBetweenCondition(DBCondition condition) {
+        return condition instanceof DBBetweenCondition;
     }
 
-    public static List<Node> generateNode(H2Column column, H2Condition condition) {
-        condition = condition == null ? CONTAINS : condition;
+    public static List<Node> generateNode(H2Column column, DBCondition condition) {
+        condition = condition == null ? DBConditionManager.conditions(DBDialect.H2).getFirst() : condition;
         List<Node> nodes = new ArrayList<>();
         if (isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();

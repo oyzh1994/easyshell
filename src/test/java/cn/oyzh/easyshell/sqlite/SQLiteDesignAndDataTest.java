@@ -13,8 +13,6 @@ import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryPromptItem;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryToken;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryTokenAnalyzer;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
-import cn.oyzh.easyshell.sqlite.condition.SQLiteCondition;
-import cn.oyzh.easyshell.sqlite.condition.SQLiteConditionUtil;
 import cn.oyzh.easyshell.sqlite.check.SQLiteCheck;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumnDefinitionParser;
@@ -32,6 +30,17 @@ import cn.oyzh.easyshell.sqlite.trigger.SQLiteTriggerControl;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.condition.DBBetweenCondition;
+import cn.oyzh.fx.db.condition.DBContainsCondition;
+import cn.oyzh.fx.db.condition.DBCondition;
+import cn.oyzh.fx.db.condition.DBEmptyCondition;
+import cn.oyzh.fx.db.condition.DBGtEqCondition;
+import cn.oyzh.fx.db.condition.DBInListCondition;
+import cn.oyzh.fx.db.condition.DBNotContainsCondition;
+import cn.oyzh.fx.db.condition.DBNotEmptyCondition;
+import cn.oyzh.fx.db.condition.DBNotNullCondition;
+import cn.oyzh.fx.db.condition.DBNullCondition;
 import cn.oyzh.fx.db.util.DBUtil;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -57,6 +66,16 @@ import static org.junit.Assert.fail;
  */
 public class SQLiteDesignAndDataTest {
 
+    private static final DBCondition CONTAINS = DBContainsCondition.of(DBDialect.SQLITE);
+    private static final DBCondition NOT_CONTAINS = DBNotContainsCondition.of(DBDialect.SQLITE);
+    private static final DBCondition NULL = DBNullCondition.of(DBDialect.SQLITE);
+    private static final DBCondition NOT_NULL = DBNotNullCondition.of(DBDialect.SQLITE);
+    private static final DBCondition EMPTY = DBEmptyCondition.of(DBDialect.SQLITE);
+    private static final DBCondition NOT_EMPTY = DBNotEmptyCondition.of(DBDialect.SQLITE);
+    private static final DBCondition IN = DBInListCondition.of(DBDialect.SQLITE);
+    private static final DBCondition BETWEEN = DBBetweenCondition.of(DBDialect.SQLITE);
+    private static final DBCondition GT_EQ = DBGtEqCondition.of(DBDialect.SQLITE);
+
     @BeforeClass
     public static void initColumnFields() {
         ShellSqliteColumnUtil.init();
@@ -64,14 +83,14 @@ public class SQLiteDesignAndDataTest {
 
     @Test
     public void testSqliteRecordFilterConditions() {
-        assertEquals("LIKE '%ab%'", SQLiteConditionUtil.CONTAINS.wrapCondition("name", "ab"));
-        assertEquals("NOT LIKE '%ab%'", SQLiteConditionUtil.NOT_CONTAINS.wrapCondition("name", "ab"));
-        assertEquals("IS NULL", SQLiteConditionUtil.NULL.wrapCondition("name", null));
-        assertEquals("IS NOT NULL", SQLiteConditionUtil.NOT_NULL.wrapCondition("name", null));
-        assertEquals("= ''", SQLiteConditionUtil.EMPTY.wrapCondition("name", null));
-        assertEquals("<> ''", SQLiteConditionUtil.NOT_EMPTY.wrapCondition("name", null));
-        assertEquals("IN ('a', 'b')", SQLiteConditionUtil.IN.wrapCondition("name", "a, b"));
-        assertEquals("BETWEEN 1 AND 9", SQLiteConditionUtil.BETWEEN.wrapCondition("age", List.of(1, 9)));
+        assertEquals("LIKE '%ab%'", CONTAINS.wrapCondition("name", "ab"));
+        assertEquals("NOT LIKE '%ab%'", NOT_CONTAINS.wrapCondition("name", "ab"));
+        assertEquals("IS NULL", NULL.wrapCondition("name", null));
+        assertEquals("IS NOT NULL", NOT_NULL.wrapCondition("name", null));
+        assertEquals("=''", EMPTY.wrapCondition("name", null));
+        assertEquals("!=''", NOT_EMPTY.wrapCondition("name", null));
+        assertEquals("IN ('a', 'b')", IN.wrapCondition("name", "a, b"));
+        assertEquals("BETWEEN 1 AND 9", BETWEEN.wrapCondition("age", List.of(1, 9)));
     }
 
     @Test
@@ -234,40 +253,40 @@ public class SQLiteDesignAndDataTest {
             List<SQLiteColumn> columns = client.selectColumns("filter_item");
 
             SQLiteRecordFilter contains = this.filter(columns, "name",
-                    SQLiteConditionUtil.CONTAINS, "a", "AND");
+                    CONTAINS, "a", "AND");
             assertTrue(DBUtil.buildCondition(List.of(contains))
                     .contains("LIKE '%a%'"));
             assertEquals(3, client.selectRowCount("filter_item",
                     DBUtil.buildCondition(List.of(contains))));
 
             SQLiteRecordFilter isNull = this.filter(columns, "note",
-                    SQLiteConditionUtil.NULL, null, "AND");
+                    NULL, null, "AND");
             assertEquals(2, client.selectRowCount("filter_item",
                     DBUtil.buildCondition(List.of(isNull))));
 
             SQLiteRecordFilter inList = this.filter(columns, "name",
-                    SQLiteConditionUtil.IN, "Alice, Carol", "AND");
+                    IN, "Alice, Carol", "AND");
             assertEquals(2, client.selectRowCount("filter_item",
                     DBUtil.buildCondition(List.of(inList))));
 
             SQLiteRecordFilter between = this.filter(columns, "age",
-                    SQLiteConditionUtil.BETWEEN, List.of(20, 30), "AND");
+                    BETWEEN, List.of(20, 30), "AND");
             assertEquals(3, client.selectRowCount("filter_item",
                     DBUtil.buildCondition(List.of(between))));
             assertEquals(2, client.selectRecords("filter_item", columns, 1, 2,
                     DBUtil.buildCondition(List.of(between))).size());
 
             SQLiteRecordFilter blank = this.filter(columns, "name",
-                    SQLiteConditionUtil.CONTAINS, null, "AND");
+                    CONTAINS, null, "AND");
             String blankCondition = DBUtil.buildCondition(List.of(blank, contains));
             assertFalse(blankCondition.startsWith("AND"));
             assertFalse(blankCondition.endsWith("AND"));
             assertEquals(3, client.selectRowCount("filter_item", blankCondition));
 
             SQLiteRecordFilter older = this.filter(columns, "age",
-                    SQLiteConditionUtil.GT_EQ, 30, "OR");
+                    GT_EQ, 30, "OR");
             SQLiteRecordFilter nullNote = this.filter(columns, "note",
-                    SQLiteConditionUtil.NULL, null, "AND");
+                    NULL, null, "AND");
             String mixedCondition = DBUtil.buildCondition(List.of(older, nullNote));
             assertTrue(mixedCondition.contains(">= 30 OR"));
             assertTrue(mixedCondition.contains("IS NULL"));
@@ -795,7 +814,7 @@ public class SQLiteDesignAndDataTest {
     }
 
     private SQLiteRecordFilter filter(List<SQLiteColumn> columns, String column,
-                                      SQLiteCondition condition, Object value, String joinSymbol) {
+                                      DBCondition condition, Object value, String joinSymbol) {
         SQLiteRecordFilter filter = new SQLiteRecordFilter();
         filter.setColumns(columns);
         filter.setColumn(columns.stream()

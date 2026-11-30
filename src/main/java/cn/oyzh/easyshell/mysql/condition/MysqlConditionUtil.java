@@ -1,12 +1,9 @@
 package cn.oyzh.easyshell.mysql.condition;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.record.MysqlRecordFilter;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.condition.DBConditionManager;
-import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.condition.*;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import javafx.scene.Node;
 
@@ -36,26 +33,26 @@ public class MysqlConditionUtil {
      * 初始化
      */
     public static void init() {
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlNotContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlNotEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlGtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlGtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlLtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlLtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlNullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlNotNullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlEmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlNotEmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlInListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlNotInListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlBetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlNotBetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlStartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlNotStartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlEndWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.MYSQL, MysqlNotEndWithCondition.INSTANCE);
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBContainsCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotContainsCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBEqCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotEqCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBGtCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBGtEqCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBLtEqCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBLtCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBNullCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotNullCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBEmptyCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotEmptyCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBInListCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotInListCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBBetweenCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotBetweenCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBStartWithCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotStartWithCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBEndWithCondition.of(DBDialect.MYSQL));
+        DBConditionManager.putCondition(DBDialect.MYSQL, DBNotEndWithCondition.of(DBDialect.MYSQL));
     }
 
 //    /**
@@ -92,8 +89,8 @@ public class MysqlConditionUtil {
      * @param condition 条件
      * @return 结果
      */
-    public static boolean isInCondition(MysqlCondition condition) {
-        return condition == MysqlInListCondition.INSTANCE || condition == MysqlNotInListCondition.INSTANCE;
+    public static boolean isInCondition(DBCondition condition) {
+        return condition instanceof DBInListCondition;
     }
 
     /**
@@ -102,8 +99,8 @@ public class MysqlConditionUtil {
      * @param condition 条件
      * @return 结果
      */
-    public static boolean isBetweenCondition(MysqlCondition condition) {
-        return condition == MysqlBetweenCondition.INSTANCE || condition == MysqlNotBetweenCondition.INSTANCE;
+    public static boolean isBetweenCondition(DBCondition condition) {
+        return condition instanceof DBBetweenCondition;
     }
 
     /**
@@ -113,8 +110,8 @@ public class MysqlConditionUtil {
      * @param condition 条件
      * @return 节点
      */
-    public static List<Node> generateNode(MysqlColumn column, MysqlCondition condition) {
-        condition = condition == null ? (MysqlCondition) DBConditionManager.conditions(DBDialect.MYSQL).getFirst() : condition;
+    public static List<Node> generateNode(MysqlColumn column, DBCondition condition) {
+        condition = condition == null ? DBConditionManager.conditions(DBDialect.MYSQL).getFirst() : condition;
         List<Node> list = new ArrayList<>();
         if (isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();

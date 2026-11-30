@@ -1,21 +1,22 @@
 package cn.oyzh.easyshell.db.index;
 
+import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTabController;
 import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
-import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.plus.ext.FXMLResult;
+import javafx.application.Platform;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SeparatorMenuItem;
-import javafx.application.Platform;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -53,7 +54,7 @@ public class ShellIndexSharedTest {
     /**
      * 测试用索引
      */
-    private static class TestIndex implements DBIndex {
+    private static class TestIndex extends DBObject implements DBIndex {
 
         private String name;
 
@@ -259,7 +260,6 @@ public class ShellIndexSharedTest {
     /**
      * 在JavaFX线程执行任务并等待完成
      *
-     * @param task 任务
      */
     @Test
     public void indexMenuOrderMatchesFunctionAndView() throws Throwable {

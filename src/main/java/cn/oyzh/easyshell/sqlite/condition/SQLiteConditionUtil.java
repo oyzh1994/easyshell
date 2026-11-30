@@ -1,14 +1,10 @@
 package cn.oyzh.easyshell.sqlite.condition;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
-import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.condition.DBConditionManager;
+import cn.oyzh.fx.db.condition.*;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.Node;
 
 import java.util.ArrayList;
@@ -32,34 +28,31 @@ public class SQLiteConditionUtil {
         DBConditionManager.registerInitializer(DBDialect.SQLITE, SQLiteConditionUtil::init);
     }
 
-    public static final SQLiteCondition CONTAINS = SQLiteContainsCondition.INSTANCE;
-    public static final SQLiteCondition NOT_CONTAINS = SQLiteNotContainsCondition.INSTANCE;
-    public static final SQLiteCondition EQ = SQLiteEqCondition.INSTANCE;
-    public static final SQLiteCondition NOT_EQ = SQLiteNotEqCondition.INSTANCE;
-    public static final SQLiteCondition GT = SQLiteGtCondition.INSTANCE;
-    public static final SQLiteCondition GT_EQ = SQLiteGtEqCondition.INSTANCE;
-    public static final SQLiteCondition LT_EQ = SQLiteLtEqCondition.INSTANCE;
-    public static final SQLiteCondition LT = SQLiteLtCondition.INSTANCE;
-    public static final SQLiteCondition NULL = SQLiteNullCondition.INSTANCE;
-    public static final SQLiteCondition NOT_NULL = SQLiteNotNullCondition.INSTANCE;
-    public static final SQLiteCondition EMPTY = SQLiteEmptyCondition.INSTANCE;
-    public static final SQLiteCondition NOT_EMPTY = SQLiteNotEmptyCondition.INSTANCE;
-    public static final SQLiteCondition IN = SQLiteInListCondition.INSTANCE;
-    public static final SQLiteCondition NOT_IN = SQLiteNotInListCondition.INSTANCE;
-    public static final SQLiteCondition BETWEEN = SQLiteBetweenCondition.INSTANCE;
-    public static final SQLiteCondition NOT_BETWEEN = SQLiteNotBetweenCondition.INSTANCE;
-    public static final SQLiteCondition START_WITH = SQLiteStartWithCondition.INSTANCE;
-    public static final SQLiteCondition NOT_START_WITH = SQLiteNotStartWithCondition.INSTANCE;
-    public static final SQLiteCondition END_WITH = SQLiteEndWithCondition.INSTANCE;
-    public static final SQLiteCondition NOT_END_WITH = SQLiteNotEndWithCondition.INSTANCE;
-
     private SQLiteConditionUtil() {
     }
 
     public static void init() {
-        for (SQLiteCondition condition : List.of(CONTAINS, NOT_CONTAINS, EQ, NOT_EQ, GT, GT_EQ,
-                LT_EQ, LT, NULL, NOT_NULL, EMPTY, NOT_EMPTY, IN, NOT_IN, BETWEEN, NOT_BETWEEN,
-                START_WITH, NOT_START_WITH, END_WITH, NOT_END_WITH)) {
+        for (DBCondition condition : List.of(
+                DBContainsCondition.of(DBDialect.SQLITE),
+                DBNotContainsCondition.of(DBDialect.SQLITE),
+                DBEqCondition.of(DBDialect.SQLITE),
+                DBNotEqCondition.of(DBDialect.SQLITE),
+                DBGtCondition.of(DBDialect.SQLITE),
+                DBGtEqCondition.of(DBDialect.SQLITE),
+                DBLtEqCondition.of(DBDialect.SQLITE),
+                DBLtCondition.of(DBDialect.SQLITE),
+                DBNullCondition.of(DBDialect.SQLITE),
+                DBNotNullCondition.of(DBDialect.SQLITE),
+                DBEmptyCondition.of(DBDialect.SQLITE),
+                DBNotEmptyCondition.of(DBDialect.SQLITE),
+                DBInListCondition.of(DBDialect.SQLITE),
+                DBNotInListCondition.of(DBDialect.SQLITE),
+                DBBetweenCondition.of(DBDialect.SQLITE),
+                DBNotBetweenCondition.of(DBDialect.SQLITE),
+                DBStartWithCondition.of(DBDialect.SQLITE),
+                DBNotStartWithCondition.of(DBDialect.SQLITE),
+                DBEndWithCondition.of(DBDialect.SQLITE),
+                DBNotEndWithCondition.of(DBDialect.SQLITE))) {
             DBConditionManager.putCondition(DBDialect.SQLITE, condition);
         }
     }
@@ -92,16 +85,16 @@ public class SQLiteConditionUtil {
 //        return builder.toString();
 //    }
 
-    public static boolean isInCondition(SQLiteCondition condition) {
-        return condition == IN || condition == NOT_IN;
+    public static boolean isInCondition(DBCondition condition) {
+        return condition instanceof DBInListCondition;
     }
 
-    public static boolean isBetweenCondition(SQLiteCondition condition) {
-        return condition == BETWEEN || condition == NOT_BETWEEN;
+    public static boolean isBetweenCondition(DBCondition condition) {
+        return condition instanceof DBBetweenCondition;
     }
 
-    public static List<Node> generateNode(SQLiteColumn column, SQLiteCondition condition) {
-        condition = condition == null ? CONTAINS : condition;
+    public static List<Node> generateNode(SQLiteColumn column, DBCondition condition) {
+        condition = condition == null ? DBConditionManager.conditions(DBDialect.SQLITE).getFirst() : condition;
         List<Node> nodes = new ArrayList<>();
         if (isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();

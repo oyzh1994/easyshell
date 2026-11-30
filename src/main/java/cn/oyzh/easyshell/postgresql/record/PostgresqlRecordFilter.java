@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.postgresql.record;
 
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.condition.PostgresqlCondition;
 import cn.oyzh.easyshell.postgresql.condition.PostgresqlConditionUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.ui.DBConditionComboBox;
 import cn.oyzh.fx.db.ui.DBColumnComboBox;
@@ -28,7 +28,7 @@ public class PostgresqlRecordFilter extends DBRecordFilter {
     /**
      * 条件
      */
-    private PostgresqlCondition condition;
+    private DBCondition condition;
 
     @Override
     public Object value() throws Exception {
@@ -104,7 +104,7 @@ public class PostgresqlRecordFilter extends DBRecordFilter {
         PostgresqlConditionUtil.ensureRegistered();
         DBConditionComboBox comboBox = new DBConditionComboBox(DBDialect.POSTGRESQL);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.condition = (PostgresqlCondition) newValue;
+            this.condition = newValue;
             this.updateValueControl();
         });
         comboBox.selectFirstIfNull(this.condition);
@@ -135,7 +135,7 @@ public class PostgresqlRecordFilter extends DBRecordFilter {
      *
      * @return 查询条件
      */
-    public PostgresqlCondition getCondition() {
+    public DBCondition getCondition() {
         return condition;
     }
 
@@ -144,7 +144,7 @@ public class PostgresqlRecordFilter extends DBRecordFilter {
      *
      * @param condition 查询条件
      */
-    public void setCondition(PostgresqlCondition condition) {
+    public void setCondition(DBCondition condition) {
         this.condition = condition;
     }
 }

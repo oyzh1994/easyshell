@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.sqlserver.record;
 
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.condition.SqlServerCondition;
 import cn.oyzh.easyshell.sqlserver.condition.SqlServerConditionUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.ui.DBConditionComboBox;
 import cn.oyzh.fx.db.ui.DBColumnComboBox;
@@ -28,7 +28,7 @@ public class SqlServerRecordFilter extends DBRecordFilter {
     /**
      * 条件
      */
-    private SqlServerCondition condition;
+    private DBCondition condition;
 
     @Override
     public Object value() throws Exception {
@@ -104,7 +104,7 @@ public class SqlServerRecordFilter extends DBRecordFilter {
         SqlServerConditionUtil.ensureRegistered();
         DBConditionComboBox comboBox = new DBConditionComboBox(DBDialect.SQLSERVER);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.condition = (SqlServerCondition) newValue;
+            this.condition = newValue;
             this.updateValueControl();
         });
         comboBox.selectFirstIfNull(this.condition);
@@ -135,7 +135,7 @@ public class SqlServerRecordFilter extends DBRecordFilter {
      *
      * @return 查询条件
      */
-    public SqlServerCondition getCondition() {
+    public DBCondition getCondition() {
         return condition;
     }
 
@@ -144,7 +144,7 @@ public class SqlServerRecordFilter extends DBRecordFilter {
      *
      * @param condition 查询条件
      */
-    public void setCondition(SqlServerCondition condition) {
+    public void setCondition(DBCondition condition) {
         this.condition = condition;
     }
 }

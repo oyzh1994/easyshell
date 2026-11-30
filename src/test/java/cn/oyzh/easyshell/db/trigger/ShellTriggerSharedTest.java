@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.trees.trigger.ShellTriggerTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
@@ -52,7 +53,7 @@ public class ShellTriggerSharedTest {
     /**
      * 测试用触发器
      */
-    private static class TestTrigger implements DBTrigger {
+    private static class TestTrigger extends DBObject implements DBTrigger {
 
         private String name;
 

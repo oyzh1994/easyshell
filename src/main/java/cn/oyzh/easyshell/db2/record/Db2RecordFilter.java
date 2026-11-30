@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.db2.record;
 
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.condition.Db2Condition;
 import cn.oyzh.easyshell.db2.condition.Db2ConditionUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.ui.DBConditionComboBox;
 import cn.oyzh.fx.db.ui.DBColumnComboBox;
@@ -28,7 +28,7 @@ public class Db2RecordFilter extends DBRecordFilter {
     /**
      * 条件
      */
-    private Db2Condition condition;
+    private DBCondition condition;
 
     @Override
     public Object value() throws Exception {
@@ -104,7 +104,7 @@ public class Db2RecordFilter extends DBRecordFilter {
         Db2ConditionUtil.ensureRegistered();
         DBConditionComboBox comboBox = new DBConditionComboBox(DBDialect.DB2);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.condition = (Db2Condition) newValue;
+            this.condition = newValue;
             this.updateValueControl();
         });
         comboBox.selectFirstIfNull(this.condition);
@@ -135,7 +135,7 @@ public class Db2RecordFilter extends DBRecordFilter {
      *
      * @return 查询条件
      */
-    public Db2Condition getCondition() {
+    public DBCondition getCondition() {
         return condition;
     }
 
@@ -144,7 +144,7 @@ public class Db2RecordFilter extends DBRecordFilter {
      *
      * @param condition 查询条件
      */
-    public void setCondition(Db2Condition condition) {
+    public void setCondition(DBCondition condition) {
         this.condition = condition;
     }
 }

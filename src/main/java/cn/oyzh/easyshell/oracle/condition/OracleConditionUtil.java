@@ -1,12 +1,9 @@
 package cn.oyzh.easyshell.oracle.condition;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
 import cn.oyzh.easyshell.util.oracle.ShellOracleNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.condition.DBConditionManager;
-import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.condition.*;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import javafx.scene.Node;
 
@@ -36,26 +33,26 @@ public class OracleConditionUtil {
      * 初始化
      */
     public static void init() {
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleNotContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleGtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleLtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleNotEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleNullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleNotNullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleEmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleNotEmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleLtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleGtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleInListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleNotInListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleBetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleNotBetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleStartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleEndWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleNotStartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.ORACLE, OracleNotEndWithCondition.INSTANCE);
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBContainsCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotContainsCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBEqCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBGtCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBLtCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotEqCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBNullCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotNullCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBEmptyCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotEmptyCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBLtEqCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBGtEqCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBInListCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotInListCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBBetweenCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotBetweenCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBStartWithCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBEndWithCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotStartWithCondition.of(DBDialect.ORACLE));
+        DBConditionManager.putCondition(DBDialect.ORACLE, DBNotEndWithCondition.of(DBDialect.ORACLE));
     }
 
 //    /**
@@ -92,8 +89,8 @@ public class OracleConditionUtil {
      * @param condition 条件
      * @return 结果
      */
-    public static boolean isInCondition(OracleCondition condition) {
-        return condition == OracleInListCondition.INSTANCE || condition == OracleNotInListCondition.INSTANCE;
+    public static boolean isInCondition(DBCondition condition) {
+        return condition instanceof DBInListCondition;
     }
 
     /**
@@ -102,8 +99,8 @@ public class OracleConditionUtil {
      * @param condition 条件
      * @return 结果
      */
-    public static boolean isBetweenCondition(OracleCondition condition) {
-        return condition == OracleBetweenCondition.INSTANCE || condition == OracleNotBetweenCondition.INSTANCE;
+    public static boolean isBetweenCondition(DBCondition condition) {
+        return condition instanceof DBBetweenCondition;
     }
 
     /**
@@ -113,8 +110,8 @@ public class OracleConditionUtil {
      * @param condition 条件
      * @return 节点
      */
-    public static List<Node> generateNode(OracleColumn column, OracleCondition condition) {
-        condition = condition == null ? (OracleCondition) DBConditionManager.conditions(DBDialect.ORACLE).getFirst() : condition;
+    public static List<Node> generateNode(OracleColumn column, DBCondition condition) {
+        condition = condition == null ? DBConditionManager.conditions(DBDialect.ORACLE).getFirst() : condition;
         List<Node> list = new ArrayList<>();
         if (isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();

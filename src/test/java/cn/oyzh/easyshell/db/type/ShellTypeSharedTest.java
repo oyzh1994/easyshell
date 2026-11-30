@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.trees.type.ShellTypeTreeItem;
 import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
@@ -53,7 +54,7 @@ public class ShellTypeSharedTest {
     /**
      * 测试用类型
      */
-    private static class TestType implements DBTypeDefinition {
+    private static class TestType extends DBObject implements DBTypeDefinition {
 
         private String name;
 
@@ -365,7 +366,6 @@ public class ShellTypeSharedTest {
     /**
      * 在JavaFX线程执行任务并等待完成
      *
-     * @param task 任务
      */
     @Test
     public void typeMenuOrderMatchesFunctionAndView() throws Throwable {

@@ -1,12 +1,31 @@
 package cn.oyzh.easyshell.dameng.condition;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.record.DamengRecordFilter;
 import cn.oyzh.easyshell.util.dameng.ShellDamengNodeUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.condition.DBBetweenCondition;
+import cn.oyzh.fx.db.condition.DBConditionUtil;
+import cn.oyzh.fx.db.condition.DBContainsCondition;
+import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.condition.DBConditionManager;
-import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.condition.DBEmptyCondition;
+import cn.oyzh.fx.db.condition.DBEndWithCondition;
+import cn.oyzh.fx.db.condition.DBEqCondition;
+import cn.oyzh.fx.db.condition.DBGtCondition;
+import cn.oyzh.fx.db.condition.DBGtEqCondition;
+import cn.oyzh.fx.db.condition.DBInListCondition;
+import cn.oyzh.fx.db.condition.DBLtCondition;
+import cn.oyzh.fx.db.condition.DBLtEqCondition;
+import cn.oyzh.fx.db.condition.DBNotBetweenCondition;
+import cn.oyzh.fx.db.condition.DBNotContainsCondition;
+import cn.oyzh.fx.db.condition.DBNotEmptyCondition;
+import cn.oyzh.fx.db.condition.DBNotEndWithCondition;
+import cn.oyzh.fx.db.condition.DBNotEqCondition;
+import cn.oyzh.fx.db.condition.DBNotInListCondition;
+import cn.oyzh.fx.db.condition.DBNotNullCondition;
+import cn.oyzh.fx.db.condition.DBNotStartWithCondition;
+import cn.oyzh.fx.db.condition.DBNullCondition;
+import cn.oyzh.fx.db.condition.DBStartWithCondition;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import javafx.scene.Node;
 
@@ -36,26 +55,26 @@ public class DamengConditionUtil {
      * 初始化
      */
     public static void init() {
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengNotContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengGtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengLtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengNotEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengNullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengNotNullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengEmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengNotEmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengLtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengGtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengInListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengNotInListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengBetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengNotBetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengStartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengEndWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengNotStartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DAMENG, DamengNotEndWithCondition.INSTANCE);
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBContainsCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBNotContainsCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBEqCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBGtCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBLtCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBNotEqCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBNullCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBNotNullCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBEmptyCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBNotEmptyCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBLtEqCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBGtEqCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBInListCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBNotInListCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBBetweenCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBNotBetweenCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBStartWithCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBEndWithCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBNotStartWithCondition.of(DBDialect.DAMENG));
+        DBConditionManager.putCondition(DBDialect.DAMENG, DBNotEndWithCondition.of(DBDialect.DAMENG));
     }
 
 //    /**
@@ -86,25 +105,25 @@ public class DamengConditionUtil {
 //        return conditions.toString();
 //    }
 
-    /**
-     * 是否in条件
-     *
-     * @param condition 条件
-     * @return 结果
-     */
-    public static boolean isInCondition(DamengCondition condition) {
-        return condition == DamengInListCondition.INSTANCE || condition == DamengNotInListCondition.INSTANCE;
-    }
-
-    /**
-     * 是否介于条件
-     *
-     * @param condition 条件
-     * @return 结果
-     */
-    public static boolean isBetweenCondition(DamengCondition condition) {
-        return condition == DamengBetweenCondition.INSTANCE || condition == DamengNotBetweenCondition.INSTANCE;
-    }
+//    /**
+//     * 是否in条件
+//     *
+//     * @param condition 条件
+//     * @return 结果
+//     */
+//    public static boolean isInCondition(DBCondition condition) {
+//        return condition instanceof DBInListCondition;
+//    }
+//
+//    /**
+//     * 是否介于条件
+//     *
+//     * @param condition 条件
+//     * @return 结果
+//     */
+//    public static boolean isBetweenCondition(DBCondition condition) {
+//        return condition instanceof DBBetweenCondition;
+//    }
 
     /**
      * 生成节点
@@ -113,14 +132,14 @@ public class DamengConditionUtil {
      * @param condition 条件
      * @return 节点
      */
-    public static List<Node> generateNode(DamengColumn column, DamengCondition condition) {
-        condition = condition == null ? (DamengCondition) DBConditionManager.conditions(DBDialect.DAMENG).getFirst() : condition;
+    public static List<Node> generateNode(DamengColumn column, DBCondition condition) {
+        condition = condition == null ? DBConditionManager.conditions(DBDialect.DAMENG).getFirst() : condition;
         List<Node> list = new ArrayList<>();
-        if (isInCondition(condition)) {
+        if (DBConditionUtil.isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();
             node.setDisable(!condition.isRequireCondition());
             list.add(node);
-        } else if (isBetweenCondition(condition)) {
+        } else if (DBConditionUtil.isBetweenCondition(condition)) {
             Node node1 = ShellDamengNodeUtil.generateNode(column, false);
             Node node2 = ShellDamengNodeUtil.generateNode(column, false);
             node1.setDisable(!condition.isRequireCondition());

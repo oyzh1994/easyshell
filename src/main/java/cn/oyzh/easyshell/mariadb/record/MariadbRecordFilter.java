@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.mariadb.record;
 
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.condition.MariadbCondition;
 import cn.oyzh.easyshell.mariadb.condition.MariadbConditionUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.ui.DBConditionComboBox;
 import cn.oyzh.fx.db.ui.DBColumnComboBox;
@@ -28,7 +28,7 @@ public class MariadbRecordFilter extends DBRecordFilter {
     /**
      * 条件
      */
-    private MariadbCondition condition;
+    private DBCondition condition;
 
     @Override
     public Object value() throws Exception {
@@ -104,7 +104,7 @@ public class MariadbRecordFilter extends DBRecordFilter {
         MariadbConditionUtil.ensureRegistered();
         DBConditionComboBox comboBox = new DBConditionComboBox(DBDialect.MARIADB);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.condition = (MariadbCondition) newValue;
+            this.condition = newValue;
             this.updateValueControl();
         });
         comboBox.selectFirstIfNull(this.condition);
@@ -135,7 +135,7 @@ public class MariadbRecordFilter extends DBRecordFilter {
      *
      * @return 查询条件
      */
-    public MariadbCondition getCondition() {
+    public DBCondition getCondition() {
         return condition;
     }
 
@@ -144,7 +144,7 @@ public class MariadbRecordFilter extends DBRecordFilter {
      *
      * @param condition 查询条件
      */
-    public void setCondition(MariadbCondition condition) {
+    public void setCondition(DBCondition condition) {
         this.condition = condition;
     }
 }

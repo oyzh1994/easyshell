@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.dameng.record;
 
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.condition.DamengCondition;
 import cn.oyzh.easyshell.dameng.condition.DamengConditionUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.ui.DBConditionComboBox;
 import cn.oyzh.fx.db.ui.DBColumnComboBox;
@@ -28,7 +28,7 @@ public class DamengRecordFilter extends DBRecordFilter {
     /**
      * 条件
      */
-    private DamengCondition condition;
+    private DBCondition condition;
 
     @Override
     public Object value() throws Exception {
@@ -104,7 +104,7 @@ public class DamengRecordFilter extends DBRecordFilter {
         DamengConditionUtil.ensureRegistered();
         DBConditionComboBox comboBox = new DBConditionComboBox(DBDialect.DAMENG);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.condition = (DamengCondition) newValue;
+            this.condition = newValue;
             this.updateValueControl();
         });
         comboBox.selectFirstIfNull(this.condition);
@@ -135,7 +135,7 @@ public class DamengRecordFilter extends DBRecordFilter {
      *
      * @return 查询条件
      */
-    public DamengCondition getCondition() {
+    public DBCondition getCondition() {
         return condition;
     }
 
@@ -144,7 +144,7 @@ public class DamengRecordFilter extends DBRecordFilter {
      *
      * @param condition 查询条件
      */
-    public void setCondition(DamengCondition condition) {
+    public void setCondition(DBCondition condition) {
         this.condition = condition;
     }
 }

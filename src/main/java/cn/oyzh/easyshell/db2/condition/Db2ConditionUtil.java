@@ -1,12 +1,9 @@
 package cn.oyzh.easyshell.db2.condition;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.record.Db2RecordFilter;
 import cn.oyzh.easyshell.util.db2.ShellDb2NodeUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.condition.DBConditionManager;
-import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.condition.*;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import javafx.scene.Node;
 
@@ -36,26 +33,26 @@ public class Db2ConditionUtil {
      * 初始化
      */
     public static void init() {
-        DBConditionManager.putCondition(DBDialect.DB2, Db2ContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2NotContainsCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2EqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2GtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2LtCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2NotEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2NullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2NotNullCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2EmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2NotEmptyCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2LtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2GtEqCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2InListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2NotInListCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2BetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2NotBetweenCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2StartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2EndWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2NotStartWithCondition.INSTANCE);
-        DBConditionManager.putCondition(DBDialect.DB2, Db2NotEndWithCondition.INSTANCE);
+        DBConditionManager.putCondition(DBDialect.DB2, DBContainsCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBNotContainsCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBEqCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBGtCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBLtCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBNotEqCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBNullCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBNotNullCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBEmptyCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBNotEmptyCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBLtEqCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBGtEqCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBInListCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBNotInListCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBBetweenCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBNotBetweenCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBStartWithCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBEndWithCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBNotStartWithCondition.of(DBDialect.DB2));
+        DBConditionManager.putCondition(DBDialect.DB2, DBNotEndWithCondition.of(DBDialect.DB2));
     }
 
 //    /**
@@ -92,8 +89,8 @@ public class Db2ConditionUtil {
      * @param condition 条件
      * @return 结果
      */
-    public static boolean isInCondition(Db2Condition condition) {
-        return condition == Db2InListCondition.INSTANCE || condition == Db2NotInListCondition.INSTANCE;
+    public static boolean isInCondition(DBCondition condition) {
+        return condition instanceof DBInListCondition;
     }
 
     /**
@@ -102,8 +99,8 @@ public class Db2ConditionUtil {
      * @param condition 条件
      * @return 结果
      */
-    public static boolean isBetweenCondition(Db2Condition condition) {
-        return condition == Db2BetweenCondition.INSTANCE || condition == Db2NotBetweenCondition.INSTANCE;
+    public static boolean isBetweenCondition(DBCondition condition) {
+        return condition instanceof DBBetweenCondition;
     }
 
     /**
@@ -113,8 +110,8 @@ public class Db2ConditionUtil {
      * @param condition 条件
      * @return 节点
      */
-    public static List<Node> generateNode(Db2Column column, Db2Condition condition) {
-        condition = condition == null ? (Db2Condition) DBConditionManager.conditions(DBDialect.DB2).getFirst() : condition;
+    public static List<Node> generateNode(Db2Column column, DBCondition condition) {
+        condition = condition == null ? DBConditionManager.conditions(DBDialect.DB2).getFirst() : condition;
         List<Node> list = new ArrayList<>();
         if (isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();

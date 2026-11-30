@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.oracle.record;
 
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.condition.OracleCondition;
 import cn.oyzh.easyshell.oracle.condition.OracleConditionUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.ui.DBConditionComboBox;
 import cn.oyzh.fx.db.ui.DBColumnComboBox;
@@ -28,7 +28,7 @@ public class OracleRecordFilter extends DBRecordFilter {
     /**
      * 条件
      */
-    private OracleCondition condition;
+    private DBCondition condition;
 
     @Override
     public Object value() throws Exception {
@@ -104,7 +104,7 @@ public class OracleRecordFilter extends DBRecordFilter {
         OracleConditionUtil.ensureRegistered();
         DBConditionComboBox comboBox = new DBConditionComboBox(DBDialect.ORACLE);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.condition = (OracleCondition) newValue;
+            this.condition = newValue;
             this.updateValueControl();
         });
         comboBox.selectFirstIfNull(this.condition);
@@ -135,7 +135,7 @@ public class OracleRecordFilter extends DBRecordFilter {
      *
      * @return 查询条件
      */
-    public OracleCondition getCondition() {
+    public DBCondition getCondition() {
         return condition;
     }
 
@@ -144,7 +144,7 @@ public class OracleRecordFilter extends DBRecordFilter {
      *
      * @param condition 查询条件
      */
-    public void setCondition(OracleCondition condition) {
+    public void setCondition(DBCondition condition) {
         this.condition = condition;
     }
 }

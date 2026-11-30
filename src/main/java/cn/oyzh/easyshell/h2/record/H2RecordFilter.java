@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.h2.record;
 
 import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.condition.H2Condition;
 import cn.oyzh.easyshell.h2.condition.H2ConditionUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.condition.DBCondition;
 import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.ui.DBConditionComboBox;
 import cn.oyzh.fx.db.ui.DBColumnComboBox;
@@ -24,7 +24,7 @@ import java.util.List;
  */
 public class H2RecordFilter extends DBRecordFilter {
 
-    private H2Condition condition;
+    private DBCondition condition;
 
     @Override
     public Object value() throws Exception {
@@ -92,7 +92,7 @@ public class H2RecordFilter extends DBRecordFilter {
         H2ConditionUtil.ensureRegistered();
         DBConditionComboBox comboBox = new DBConditionComboBox(DBDialect.H2);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.condition = (H2Condition) newValue;
+            this.condition = newValue;
             this.updateValueControl();
         });
         comboBox.selectFirstIfNull(this.condition);
@@ -108,11 +108,11 @@ public class H2RecordFilter extends DBRecordFilter {
         return this.condition.isRequireCondition();
     }
 
-    public H2Condition getCondition() {
+    public DBCondition getCondition() {
         return this.condition;
     }
 
-    public void setCondition(H2Condition condition) {
+    public void setCondition(DBCondition condition) {
         this.condition = condition;
     }
 }
