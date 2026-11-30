@@ -21,7 +21,7 @@ import cn.oyzh.easyshell.oracle.trigger.OracleTriggerControl;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.fx.oracle.table.ShellOracleTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
-import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.ui.DBStatusTableView;

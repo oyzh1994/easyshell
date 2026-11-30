@@ -11,8 +11,8 @@ import cn.oyzh.easyshell.postgresql.table.PostgresqlCreateTableParam;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBObjectList;
-import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.object.DBObjectList;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 

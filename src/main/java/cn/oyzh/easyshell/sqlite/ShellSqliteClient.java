@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
-import cn.oyzh.easyshell.query.sqlite.SQLiteExecuteResult;
+import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.check.SQLiteCheck;
 import cn.oyzh.easyshell.sqlite.check.SQLiteChecks;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
@@ -58,9 +58,10 @@ import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
-import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.sql.DBBaseSqlParser;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -1515,7 +1516,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     private List<DBColumnValue> recordValues(DBRecordData recordData) {
         List<DBColumnValue> values = new ArrayList<>();
-        for (Map.Entry<cn.oyzh.fx.db.DBColumn, Object> entry : recordData.entrySet()) {
+        for (Map.Entry<DBColumn, Object> entry : recordData.entrySet()) {
             values.add(new DBColumnValue(entry.getKey().getName(), entry.getValue()));
         }
         return values;

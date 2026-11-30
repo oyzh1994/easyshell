@@ -59,9 +59,10 @@ import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
-import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.sql.DBBaseSqlParser;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -2194,7 +2195,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     private List<DBColumnValue> recordValues(DBRecordData recordData) {
         List<DBColumnValue> values = new ArrayList<>();
-        for (Map.Entry<cn.oyzh.fx.db.DBColumn, Object> entry : recordData.entrySet()) {
+        for (Map.Entry<DBColumn, Object> entry : recordData.entrySet()) {
             values.add(new DBColumnValue(entry.getKey().getName(),
                     ShellH2DataUtil.jdbcValue(entry.getKey(), entry.getValue())));
         }
@@ -2203,7 +2204,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     private List<DBColumnValue> insertRecordValues(DBRecordData recordData) {
         List<DBColumnValue> values = new ArrayList<>();
-        for (Map.Entry<cn.oyzh.fx.db.DBColumn, Object> entry : recordData.entrySet()) {
+        for (Map.Entry<DBColumn, Object> entry : recordData.entrySet()) {
             if (entry.getValue() == null || entry.getKey().isGenerated()) {
                 continue;
             }

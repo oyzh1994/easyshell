@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.mariadb.record.MariadbUpdateRecordParam;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
-import cn.oyzh.fx.db.DBObjectList;
+import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;

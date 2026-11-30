@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
-import cn.oyzh.fx.db.DBColumnFieldManager;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import org.junit.Test;
 

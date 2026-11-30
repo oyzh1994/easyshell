@@ -6,7 +6,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
-import cn.oyzh.fx.db.DBObject;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.DBView;
 import javafx.beans.property.SimpleStringProperty;
 

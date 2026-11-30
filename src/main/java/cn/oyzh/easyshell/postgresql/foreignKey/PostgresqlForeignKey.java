@@ -4,11 +4,10 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBForeignKey;
-import cn.oyzh.fx.db.DBObject;
+import cn.oyzh.fx.db.object.DBObject;
 import javafx.beans.property.SimpleStringProperty;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * PostgreSQL外键

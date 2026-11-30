@@ -6,7 +6,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
-import cn.oyzh.fx.db.DBObject;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.DBView;
 import javafx.beans.property.SimpleStringProperty;
 

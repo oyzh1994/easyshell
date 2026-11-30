@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
-import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.object.DBObjects;
 
 import java.util.List;
 

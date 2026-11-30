@@ -2,12 +2,11 @@ package cn.oyzh.easyshell.tabs.sqlite.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteResultTableView;
-import cn.oyzh.easyshell.query.sqlite.SQLiteExecuteResult;
+import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.text.FXText;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
 /**

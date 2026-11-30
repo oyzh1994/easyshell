@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.oracle.trigger;
 //
 //import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
-//import cn.oyzh.fx.db.DBObjectList;
+//import cn.oyzh.fx.db.object.DBObjectList;
 //
 //import java.util.List;
 //

@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.dameng.foreignKey;
 //
-//import cn.oyzh.fx.db.DBObjectList;
+//import cn.oyzh.fx.db.object.DBObjectList;
 //
 //import java.util.Collection;
 //

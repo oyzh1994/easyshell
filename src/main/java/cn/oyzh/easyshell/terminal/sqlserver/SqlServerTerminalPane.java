@@ -1,9 +1,8 @@
 package cn.oyzh.easyshell.terminal.sqlserver;
 
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
-import cn.oyzh.easyshell.query.sqlserver.SqlServerExecuteResult;
+import cn.oyzh.easyshell.sqlserver.query.SqlServerExecuteResult;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
@@ -20,7 +19,6 @@ import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 import cn.oyzh.fx.terminal.util.TerminalUtil;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.text.Font;
 
 import java.util.HashSet;

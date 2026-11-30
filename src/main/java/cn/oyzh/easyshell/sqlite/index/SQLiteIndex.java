@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaManager;
 import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaObject;
 import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.DBObject;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.regex.Pattern;

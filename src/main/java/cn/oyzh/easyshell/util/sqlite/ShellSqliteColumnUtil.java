@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.util.sqlite;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBColumnField;
-import cn.oyzh.fx.db.DBColumnFieldManager;
+import cn.oyzh.fx.db.column.DBColumnField;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 
 import java.sql.Types;

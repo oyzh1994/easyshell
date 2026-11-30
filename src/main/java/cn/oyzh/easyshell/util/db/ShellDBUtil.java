@@ -4,7 +4,7 @@
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.common.util.UUIDUtil;
 //import cn.oyzh.fx.db.DBDialect;
-//import cn.oyzh.fx.db.DBColumn;
+//import cn.oyzh.fx.db.column.DBColumn;
 //import cn.oyzh.easyshell.exception.ShellException;
 //import cn.oyzh.fx.plus.font.FontManager;
 //import cn.oyzh.fx.plus.font.FontUtil;

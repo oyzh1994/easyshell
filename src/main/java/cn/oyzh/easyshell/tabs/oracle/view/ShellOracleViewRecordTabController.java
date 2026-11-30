@@ -14,7 +14,7 @@ import cn.oyzh.easyshell.popups.oracle.ShellOracleRecordFilterPopupController;
 import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.trees.oracle.view.ShellOracleViewTreeItem;
-import cn.oyzh.fx.db.DBObjectList;
+import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;

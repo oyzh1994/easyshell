@@ -11,7 +11,7 @@ import cn.oyzh.easyshell.postgresql.table.PostgresqlCreateTableParam;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
-import cn.oyzh.fx.db.DBColumnFieldManager;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import org.junit.Test;
 

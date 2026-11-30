@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.db2;
 
-import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
@@ -20,6 +19,7 @@ import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.easyshell.db2.sequence.Db2CreateSequenceParam;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.easyshell.util.db2.ShellDb2Util;
+import cn.oyzh.fx.db.object.DBObjects;
 import org.junit.Test;
 
 import java.math.BigDecimal;
@@ -427,7 +427,7 @@ public class Db2DdlSyntaxTest {
         Db2AlertTableParam param = new Db2AlertTableParam();
         param.setTable(table);
         param.setColumns(new Db2Columns(List.of(id, name)));
-        param.setIndexes(new cn.oyzh.fx.db.DBObjects<>(List.of(nameIndex, uniqueIndex)));
+        param.setIndexes(new DBObjects<>(List.of(nameIndex, uniqueIndex)));
         List<String> sqlList = Db2TableAlertSqlGenerator.generateSql(param);
         String sql = String.join("\n", sqlList);
         int alterIndex = sql.indexOf("ALTER TABLE \"DEMO\".\"t2\" ALTER COLUMN");

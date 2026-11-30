@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.dameng.check;
 //
-//import cn.oyzh.fx.db.DBObjectList;
+//import cn.oyzh.fx.db.object.DBObjectList;
 //
 //import java.util.List;
 //

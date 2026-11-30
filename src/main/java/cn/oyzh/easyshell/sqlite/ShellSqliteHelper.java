@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.sqlite;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.query.sqlite.SQLiteExecuteResult;
+import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.fx.db.query.DBQueryResults;
@@ -12,7 +12,6 @@ import cn.oyzh.fx.db.util.DBUtil;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
-import java.util.Map;
 import java.util.Properties;
 
 /**

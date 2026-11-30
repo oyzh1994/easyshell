@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.popups.mysql.ShellMysqlRecordFilterPopupController;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTableTreeItem;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
-import cn.oyzh.fx.db.DBObjectList;
+import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;

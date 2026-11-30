@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
 import cn.oyzh.easyshell.db2.index.Db2Index;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
-import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.object.DBObjects;
 
 import java.util.List;
 

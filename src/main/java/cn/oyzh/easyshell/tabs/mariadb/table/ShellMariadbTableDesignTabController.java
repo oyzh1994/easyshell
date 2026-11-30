@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.tabs.mariadb.table;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCharsetComboBox;
 import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox;
@@ -25,7 +24,7 @@ import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTriggerControl;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.ui.DBStatusTableView;

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.oracle.table;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBObject;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.DBTable;
 import javafx.beans.property.SimpleStringProperty;
 

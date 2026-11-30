@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.fx.oracle.record.ShellOracleRecordColumn;
 import cn.oyzh.easyshell.fx.oracle.record.ShellOracleRecordTableView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
-import cn.oyzh.fx.db.DBObjectList;
+import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;

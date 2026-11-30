@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.h2;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
-import cn.oyzh.fx.db.DBColumnFieldManager;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import org.junit.After;
 import org.junit.Assert;

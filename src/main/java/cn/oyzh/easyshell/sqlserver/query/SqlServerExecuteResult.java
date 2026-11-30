@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.query.sqlserver;
+package cn.oyzh.easyshell.sqlserver.query;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
@@ -61,7 +61,7 @@ public class SqlServerExecuteResult extends SqlServerQueryResult {
      * SQL Server JDBC 的 ResultSetMetaData 通常不返回 schema 和 tableName，
      * 对可安全编辑的单表查询从 SQL 中恢复来源表。
      */
-    void fillSource() {
+    public void fillSource() {
         if (this.columns == null || this.columns.isEmpty() || StringUtil.isBlank(this.content)) {
             return;
         }

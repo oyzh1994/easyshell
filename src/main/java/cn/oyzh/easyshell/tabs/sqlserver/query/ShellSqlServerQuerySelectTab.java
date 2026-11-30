@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.sqlserver.query;
 
-import cn.oyzh.easyshell.query.sqlserver.SqlServerExecuteResult;
+import cn.oyzh.easyshell.sqlserver.query.SqlServerExecuteResult;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.sqlserver.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.query.sqlserver.SqlServerExplainResult;
+import cn.oyzh.easyshell.sqlserver.query.SqlServerExplainResult;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.fx.sqlserver.record.ShellSqlServerRecordColumn;
 import cn.oyzh.easyshell.fx.sqlserver.record.ShellSqlServerRecordTableView;
@@ -13,7 +13,6 @@ import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.fx.plus.controls.text.FXText;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
 import java.util.ArrayList;

@@ -5,11 +5,10 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.fx.db.DBForeignKey;
-import cn.oyzh.fx.db.DBObject;
+import cn.oyzh.fx.db.object.DBObject;
 import javafx.beans.property.SimpleStringProperty;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * Db2外键

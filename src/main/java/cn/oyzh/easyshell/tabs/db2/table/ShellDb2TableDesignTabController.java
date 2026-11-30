@@ -21,7 +21,7 @@ import cn.oyzh.easyshell.db2.trigger.Db2TriggerControl;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.fx.db2.table.ShellDb2TableSpaceComboBox;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
-import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.ui.DBStatusTableView;

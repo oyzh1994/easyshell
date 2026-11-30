@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.fx.dameng.record.ShellDamengRecordColumn;
 import cn.oyzh.easyshell.fx.dameng.record.ShellDamengRecordTableView;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
-import cn.oyzh.fx.db.DBObjectList;
+import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;

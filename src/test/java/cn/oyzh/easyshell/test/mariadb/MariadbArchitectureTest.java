@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.mariadb.condition.MariadbConditionUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
-import cn.oyzh.fx.db.DBColumnFieldManager;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.DBConditionManager;
 import org.junit.Test;

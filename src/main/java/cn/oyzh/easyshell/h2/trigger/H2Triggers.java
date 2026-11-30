@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.h2.trigger;
 
-import cn.oyzh.fx.db.DBObjectList;
+import cn.oyzh.fx.db.object.DBObjectList;
 
 import java.util.Collection;
 

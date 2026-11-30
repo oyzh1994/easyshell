@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.mongo.index;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBObject;
+import cn.oyzh.fx.db.object.DBObject;
 import org.bson.Document;
 
 import java.util.Map;

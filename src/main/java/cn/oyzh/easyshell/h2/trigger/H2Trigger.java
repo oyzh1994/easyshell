@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.trigger.H2TriggerCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.schema.H2SchemaObject;
 import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.DBObject;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;

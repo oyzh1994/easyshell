@@ -6,7 +6,6 @@ import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerForeignKeyPolicyComboB
 import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerIndexMethodComboBox;
 import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerTriggerPolicyComboBox;
 import cn.oyzh.easyshell.fx.sqlserver.routine.ShellSqlServerParamModeComboBox;
-import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
@@ -46,9 +45,9 @@ import cn.oyzh.easyshell.controller.connect.sqlserver.ShellAddSqlServerConnectCo
 import cn.oyzh.easyshell.controller.connect.sqlserver.ShellUpdateSqlServerConnectController;
 import cn.oyzh.easyshell.tabs.sqlserver.table.ShellSqlServerTableColumnExtraController;
 import cn.oyzh.fx.db.DBRecordData;
-import cn.oyzh.fx.db.DBColumnFieldManager;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.gui.text.field.BinaryTextFiled;

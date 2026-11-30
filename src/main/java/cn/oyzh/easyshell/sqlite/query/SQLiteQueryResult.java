@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.query.sqlite;
+package cn.oyzh.easyshell.sqlite.query;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;

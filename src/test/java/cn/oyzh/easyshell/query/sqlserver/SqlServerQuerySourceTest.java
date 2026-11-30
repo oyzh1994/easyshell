@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.query.sqlserver;
 
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
+import cn.oyzh.easyshell.sqlserver.query.SqlServerExecuteResult;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;

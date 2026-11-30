@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.sqlserver;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.query.sqlserver.SqlServerQueryObject;
+import cn.oyzh.easyshell.sqlserver.query.SqlServerQueryObject;
 import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataExportTable;
 import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataImportFile;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataExportHandler;
@@ -42,7 +42,7 @@ import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
-import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.object.DBObjects;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;

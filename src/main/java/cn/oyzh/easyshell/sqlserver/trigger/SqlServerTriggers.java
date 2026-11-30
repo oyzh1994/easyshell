@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.sqlserver.trigger;
 //
 //import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
-//import cn.oyzh.fx.db.DBObjectList;
+//import cn.oyzh.fx.db.object.DBObjectList;
 //
 //import java.util.List;
 //

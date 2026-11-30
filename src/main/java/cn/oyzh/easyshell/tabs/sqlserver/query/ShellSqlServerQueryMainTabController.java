@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.tabs.sqlserver.query;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.query.sqlserver.SqlServerExecuteResult;
-import cn.oyzh.easyshell.query.sqlserver.SqlServerExplainResult;
+import cn.oyzh.easyshell.sqlserver.query.SqlServerExecuteResult;
+import cn.oyzh.easyshell.sqlserver.query.SqlServerExplainResult;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryEditor;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;

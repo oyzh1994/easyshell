@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordColumn;
 import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordTableView;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
-import cn.oyzh.fx.db.DBObjectList;
+import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;

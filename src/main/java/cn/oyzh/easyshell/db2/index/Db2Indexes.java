@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.db2.index;
 //
 //import cn.oyzh.easyshell.db2.index.Db2Index;
-//import cn.oyzh.fx.db.DBObjectList;
+//import cn.oyzh.fx.db.object.DBObjectList;
 //
 //import java.util.Collection;
 //

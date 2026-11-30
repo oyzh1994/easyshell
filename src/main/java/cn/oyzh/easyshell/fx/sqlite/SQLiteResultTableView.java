@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.fx.sqlite;
 
 import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordColumn;
 import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordTableRow;
-import cn.oyzh.easyshell.query.sqlite.SQLiteExecuteResult;
+import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.fx.db.ui.DBStatusColumn;

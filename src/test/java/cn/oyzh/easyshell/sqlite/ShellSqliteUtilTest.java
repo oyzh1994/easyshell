@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
-import cn.oyzh.fx.db.DBColumnFieldManager;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBNodeUtil;
 import javafx.scene.paint.Color;

@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.mysql.foreignKey;
 //
-//import cn.oyzh.fx.db.DBObjectList;
+//import cn.oyzh.fx.db.object.DBObjectList;
 //
 //import java.util.Collection;
 //

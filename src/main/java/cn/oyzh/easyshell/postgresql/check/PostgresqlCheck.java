@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.postgresql.check;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBCheck;
-import cn.oyzh.fx.db.DBObject;
+import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * PostgreSQL数据库检查约束

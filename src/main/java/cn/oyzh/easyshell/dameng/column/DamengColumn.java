@@ -7,10 +7,10 @@ import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
-import cn.oyzh.fx.db.DBColumn;
-import cn.oyzh.fx.db.DBColumnFieldManager;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBObject;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.util.DBUtil;
 import javafx.beans.property.SimpleBooleanProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -417,11 +417,7 @@ public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<Dam
         return (String) super.getOriginalData("autoIncrementType");
     }
 
-    /**
-     * 是否IDENTITY自动递增类型
-     *
-     * @return 结果
-     */
+    @Override
     public boolean isIdentityAutoIncrementType() {
         return StringUtil.equalsIgnoreCase(this.autoIncrementType, "IDENTITY");
     }
