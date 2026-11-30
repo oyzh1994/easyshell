@@ -2,9 +2,8 @@ package cn.oyzh.easyshell.tabs.db2.query;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
-import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportTable;
-import cn.oyzh.easyshell.query.db2.Db2ExecuteResult;
+import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.record.Db2DeleteRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
@@ -14,7 +13,9 @@ import cn.oyzh.easyshell.db2.record.Db2UpdateRecordParam;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.fx.db2.record.ShellDb2RecordColumn;
 import cn.oyzh.easyshell.fx.db2.record.ShellDb2RecordTableView;
+import cn.oyzh.easyshell.query.db2.Db2ExecuteResult;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.fx.db.DBObjectList;
 import cn.oyzh.fx.db.DBRecordData;
@@ -32,7 +33,6 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
@@ -289,9 +289,9 @@ public class ShellDb2QuerySelectTabController extends RichTabController {
         } else {// 主键不存在，则根据所有字段更新
             // 变更数据
             DBRecordData changedRecordData = record.getChangedRecordData();
-//            // 原始数据
-//            DBRecordData originalRecordData = record.getOriginalRecordData();
-//            param.setUpdateRecord(originalRecordData);
+            //            // 原始数据
+            //            DBRecordData originalRecordData = record.getOriginalRecordData();
+            //            param.setUpdateRecord(originalRecordData);
             param.setUpdateRecord(changedRecordData);
             // 更新行
             this.dbItem.client().updateRecord(param);
@@ -314,7 +314,7 @@ public class ShellDb2QuerySelectTabController extends RichTabController {
         }
         // 序列
         for (Db2Column column : record.getColumns()) {
-            if(column.isDefaultValueSequence()){
+            if (column.isDefaultValueSequence()) {
                 Db2RecordPrimaryKey primaryKey = new Db2RecordPrimaryKey();
                 primaryKey.init(column, record);
                 return primaryKey;
@@ -495,7 +495,7 @@ public class ShellDb2QuerySelectTabController extends RichTabController {
             if (newValue != null) {
                 newValue.setEditable(true);
             }
-            this.recordTable.refresh();
+//            this.recordTable.refresh();
         });
         this.discard.disableProperty().bind(this.apply.disableProperty());
         this.apply.disabledProperty().addListener((observable, oldValue, newValue) -> {

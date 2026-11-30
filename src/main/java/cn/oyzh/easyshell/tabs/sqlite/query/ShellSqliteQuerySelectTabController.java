@@ -488,7 +488,7 @@ public class ShellSqliteQuerySelectTabController extends RichTabController {
             if (newValue != null) {
                 newValue.setEditable(true);
             }
-            this.recordTable.refresh();
+            //            this.recordTable.refresh();;
         });
         this.discard.disableProperty().bind(this.apply.disableProperty());
         this.apply.disabledProperty().addListener((observable, oldValue, newValue) -> {

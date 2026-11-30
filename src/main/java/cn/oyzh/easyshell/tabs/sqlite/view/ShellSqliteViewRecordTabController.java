@@ -551,7 +551,7 @@ public class ShellSqliteViewRecordTabController extends RichTabController {
             if (newValue != null) {
                 newValue.setEditable(false);
             }
-            this.recordTable.refresh();
+            //            this.recordTable.refresh();;
         });
         this.recordTable.setCtrlSAction(this::apply);
         NodeUtil.nodeOnCtrlS(this.root, this::apply);

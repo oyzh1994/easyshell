@@ -262,7 +262,7 @@ public class ShellMongoViewRecordTabController extends RichTabController {
             if (newValue != null) {
                 newValue.setEditable(false);
             }
-            this.recordTable.refresh();
+            //            this.recordTable.refresh();;
         });
     }
 }

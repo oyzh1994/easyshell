@@ -558,7 +558,7 @@ public class ShellH2ViewRecordTabController extends RichTabController {
             if (newValue != null) {
                 newValue.setEditable(this.updatable);
             }
-            this.recordTable.refresh();
+            //            this.recordTable.refresh();;
         });
         this.recordTable.setCtrlSAction(this::apply);
         NodeUtil.nodeOnCtrlS(this.root, this::apply);

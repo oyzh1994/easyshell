@@ -632,7 +632,7 @@ public class ShellPostgresqlTableRecordTabController extends RichTabController {
             if (newValue != null) {
                 newValue.setEditable(true);
             }
-            this.recordTable.refresh();
+            //            this.recordTable.refresh();;
         });
         this.recordTable.setCtrlSAction(this::apply);
         NodeUtil.nodeOnCtrlS(this.root, this::apply);
