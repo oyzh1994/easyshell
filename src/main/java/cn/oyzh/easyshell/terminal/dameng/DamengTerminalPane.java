@@ -6,11 +6,11 @@ import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
-import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.terminal.ShellTerminalHistoryHandler;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.plus.font.FontManager;
 import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.terminal.TerminalPane;
@@ -26,9 +26,7 @@ import cn.oyzh.fx.terminal.mouse.TerminalMouseHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 import javafx.scene.text.Font;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * 达梦终端文本域
@@ -36,7 +34,7 @@ import java.util.Set;
  * @author oyzh
  * @since 2026-06-16
  */
-public class DamengTerminalPane extends TerminalPane {
+public class DamengTerminalPane extends DBTerminalPane {
 
     @Override
     public Font getEditorFont() {
@@ -54,6 +52,7 @@ public class DamengTerminalPane extends TerminalPane {
      *
      * @return 达梦客户端
      */
+    @Override
     public ShellDamengClient getClient() {
         return client;
     }
@@ -74,7 +73,7 @@ public class DamengTerminalPane extends TerminalPane {
 
     @Override
     public void flushPrompt() {
-        String str = this.schema;
+        String str = this.getSchema();
         str += "@" + this.shellConnect().getName();
         if (this.isConnecting()) {
             str += ShellI18nHelper.terminalConnectingPrompt();
@@ -100,29 +99,29 @@ public class DamengTerminalPane extends TerminalPane {
         return TERMINAL_NAME;
     }
 
-    /**
-     * 数据库名称
-     */
-    private String schema;
-
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String getSchema() {
-        return schema;
-    }
-
-    /**
-     * 设置数据库名称并刷新提示符
-     *
-     * @param schema 数据库名称
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
-        this.flushPrompt();
-    }
+//    /**
+//     * 数据库名称
+//     */
+//    private String schema;
+//
+//    /**
+//     * 获取数据库名称
+//     *
+//     * @return 数据库名称
+//     */
+//    public String getSchema() {
+//        return schema;
+//    }
+//
+//    /**
+//     * 设置数据库名称并刷新提示符
+//     *
+//     * @param schema 数据库名称
+//     */
+//    public void setSchema(String schema) {
+//        this.schema = schema;
+//        this.flushPrompt();
+//    }
 
     /**
      * 初始化
@@ -190,25 +189,25 @@ public class DamengTerminalPane extends TerminalPane {
         return this.client != null && this.client.isClosed();
     }
 
-    /**
-     * 临时连接处理
-     */
-    private void initByTemporary() {
-        this.outputLine("Please enter connection info or SQL.");
-        this.appendByPrompt("");
-        this.enableInput();
-        this.flushAndMoveCaretEnd();
-    }
-
-    /**
-     * 常驻连接处理
-     */
-    private void initByPermanent() {
-        this.flushPrompt();
-        this.appendByPrompt("");
-        this.enableInput();
-        this.flushAndMoveCaretEnd();
-    }
+//    /**
+//     * 临时连接处理
+//     */
+//    private void initByTemporary() {
+//        this.outputLine("Please enter connection info or SQL.");
+//        this.appendByPrompt("");
+//        this.enableInput();
+//        this.flushAndMoveCaretEnd();
+//    }
+//
+//    /**
+//     * 常驻连接处理
+//     */
+//    private void initByPermanent() {
+//        this.flushPrompt();
+//        this.appendByPrompt("");
+//        this.enableInput();
+//        this.flushAndMoveCaretEnd();
+//    }
 
     // /**
     //  * 刷新光标并移动到尾部
@@ -257,23 +256,24 @@ public class DamengTerminalPane extends TerminalPane {
             super.enableInput();
         }
     }
-
-    @Override
-    public void fontSizeIncr() {
-        super.fontSizeIncr();
-        this.saveFontSize();
-    }
-
-    @Override
-    public void fontSizeDecr() {
-        super.fontSizeDecr();
-        this.saveFontSize();
-    }
+//
+//    @Override
+//    public void fontSizeIncr() {
+//        super.fontSizeIncr();
+//        this.saveFontSize();
+//    }
+//
+//    @Override
+//    public void fontSizeDecr() {
+//        super.fontSizeDecr();
+//        this.saveFontSize();
+//    }
 
     /**
      * 保存字体大小
      */
-    private void saveFontSize() {
+    @Override
+    protected void saveFontSize() {
         ShellSetting setting = ShellSettingStore.SETTING;
         setting.setTerminalFontSize((byte) this.getFontSize());
         ShellSettingStore.INSTANCE.replace(setting);
@@ -288,162 +288,140 @@ public class DamengTerminalPane extends TerminalPane {
     //     super.destroy();
     // }
 
-    /**
-     * 执行输入的终端命令
-     *
-     * @param input 输入内容
-     * @return 执行结果
-     */
-    public TerminalExecuteResult eval(String input) {
-        TerminalExecuteResult terminalResult = new TerminalExecuteResult();
-        try {
-            if (this.schema == null) {
-                terminalResult.setResult("No schema selected. Use 'use <schema>' to select one.");
-                return terminalResult;
-            }
-            DBQueryResults<ShellDamengExecuteResult> results = this.client.executeSql(this.schema, input);
-            if (!results.isSuccess()) {
-                terminalResult.setException(new RuntimeException(results.getErrMsg()));
-            } else if (results.isEmpty()) {
-                terminalResult.setResult("OK");
-            } else {
-                StringBuilder sb = new StringBuilder();
-                for (ShellDamengExecuteResult result : results.getResults()) {
-                    if (result.isSuccess()) {
-                        if (result.getUpdateCount() > 0) {
-                            sb.append("Query OK, ").append(result.getUpdateCount()).append(" rows affected");
-                            long ms = result.getUsedMs();
-                            if (ms > 0) {
-                                sb.append(" (").append(ms).append(" ms)");
-                            }
-                            sb.append(this.lineEndingText());
-                        } else if (result.getRecords() != null && !result.getRecords().isEmpty()) {
-                            sb.append(this.formatResultSet(result));
-                        } else {
-                            sb.append("OK").append(this.lineEndingText());
-                        }
-                    } else {
-                        sb.append("ERROR: ").append(result.getMsg()).append(this.lineEndingText());
-                    }
-                }
-                terminalResult.setResult(sb.toString().trim());
-            }
-        } catch (Exception ex) {
-            terminalResult.setException(ex);
-        }
-        return terminalResult;
-    }
-
-    /**
-     * 格式化结果集
-     *
-     * @param result 结果集
-     * @return 结果
-     */
-    private String formatResultSet(ShellDamengExecuteResult result) {
-        StringBuilder sb = new StringBuilder();
-        DamengColumns columns = result.getColumns();
-        List<DamengRecord> records = result.getRecords();
-        if (columns == null || records == null) {
-            return "";
-        }
-
-        int colCount = columns.size();
-        int[] colWidths = new int[colCount];
-        for (int i = 0; i < colCount; i++) {
-            colWidths[i] = Math.max(colWidths[i], columns.get(i).getName().length());
-        }
-        for (DamengRecord record : records) {
-            for (int i = 0; i < colCount; i++) {
-                Object val = record.getValue(columns.get(i).getName());
-                String str = val == null ? "NULL" : val.toString();
-                colWidths[i] = Math.max(colWidths[i], str.length());
-            }
-        }
-
-        // header
-        for (int i = 0; i < colCount; i++) {
-            sb.append(String.format("%-" + (colWidths[i] + 2) + "s", columns.get(i).getName()));
-        }
-        sb.append(this.lineEndingText());
-
-        // separator
-        for (int i = 0; i < colCount; i++) {
-            sb.append("-".repeat(colWidths[i]));
-            sb.append("  ");
-        }
-        sb.append(this.lineEndingText());
-
-        // data rows
-        for (DamengRecord record : records) {
-            for (int i = 0; i < colCount; i++) {
-                Object val = record.getValue(columns.get(i).getName());
-                String str = val == null ? "NULL" : val.toString();
-                sb.append(String.format("%-" + (colWidths[i] + 2) + "s", str));
-            }
-            sb.append(this.lineEndingText());
-        }
-
-        sb.append("#").append(records.size()).append(" row(s) in set");
-
-        long ms = result.getUsedMs();
-        if (ms > 0) {
-            sb.append(" (").append(ms).append(" ms)");
-        }
-        return sb.toString();
-    }
-
-    @Override
-    protected TerminalCommandHandler findHandler(String input) {
-        TerminalCommandHandler<?, ?> handler = TerminalManager.findHandler(DamengTerminalPane.TERMINAL_NAME, input);
-        if (handler == null) {
-            handler = new DamengTerminalCommandHandler<>() {
-
-                @Override
-                public String commandName() {
-                    return "";
-                }
-
-                @Override
-                public TerminalExecuteResult execute(TerminalCommand command, DamengTerminalPane terminal) {
-                    String input = command.getContent();
-                    return terminal.eval(input);
-                }
-            };
-        }
-        return handler;
-    }
+//    /**
+//     * 执行输入的终端命令
+//     *
+//     * @param input 输入内容
+//     * @return 执行结果
+//     */
+//    public TerminalExecuteResult eval(String input) {
+//        TerminalExecuteResult terminalResult = new TerminalExecuteResult();
+//        try {
+//            if (this.schema == null) {
+//                terminalResult.setResult("No schema selected. Use 'use <schema>' to select one.");
+//                return terminalResult;
+//            }
+//            DBQueryResults<ShellDamengExecuteResult> results = this.client.executeSql(this.schema, input);
+//            if (!results.isSuccess()) {
+//                terminalResult.setException(new RuntimeException(results.getErrMsg()));
+//            } else if (results.isEmpty()) {
+//                terminalResult.setResult("OK");
+//            } else {
+//                StringBuilder sb = new StringBuilder();
+//                for (ShellDamengExecuteResult result : results.getResults()) {
+//                    if (result.isSuccess()) {
+//                        if (result.getUpdateCount() > 0) {
+//                            sb.append("Query OK, ").append(result.getUpdateCount()).append(" rows affected");
+//                            long ms = result.getUsedMs();
+//                            if (ms > 0) {
+//                                sb.append(" (").append(ms).append(" ms)");
+//                            }
+//                            sb.append(this.lineEndingText());
+//                        } else if (result.getRecords() != null && !result.getRecords().isEmpty()) {
+//                            sb.append(this.formatResultSet(result));
+//                        } else {
+//                            sb.append("OK").append(this.lineEndingText());
+//                        }
+//                    } else {
+//                        sb.append("ERROR: ").append(result.getMsg()).append(this.lineEndingText());
+//                    }
+//                }
+//                terminalResult.setResult(sb.toString().trim());
+//            }
+//        } catch (Exception ex) {
+//            terminalResult.setException(ex);
+//        }
+//        return terminalResult;
+//    }
+//
+//    /**
+//     * 格式化结果集
+//     *
+//     * @param result 结果集
+//     * @return 结果
+//     */
+//    private String formatResultSet(ShellDamengExecuteResult result) {
+//        StringBuilder sb = new StringBuilder();
+//        DamengColumns columns = result.getColumns();
+//        List<DamengRecord> records = result.getRecords();
+//        if (columns == null || records == null) {
+//            return "";
+//        }
+//
+//        int colCount = columns.size();
+//        int[] colWidths = new int[colCount];
+//        for (int i = 0; i < colCount; i++) {
+//            colWidths[i] = Math.max(colWidths[i], columns.get(i).getName().length());
+//        }
+//        for (DamengRecord record : records) {
+//            for (int i = 0; i < colCount; i++) {
+//                Object val = record.getValue(columns.get(i).getName());
+//                String str = val == null ? "NULL" : val.toString();
+//                colWidths[i] = Math.max(colWidths[i], str.length());
+//            }
+//        }
+//
+//        // header
+//        for (int i = 0; i < colCount; i++) {
+//            sb.append(String.format("%-" + (colWidths[i] + 2) + "s", columns.get(i).getName()));
+//        }
+//        sb.append(this.lineEndingText());
+//
+//        // separator
+//        for (int i = 0; i < colCount; i++) {
+//            sb.append("-".repeat(colWidths[i]));
+//            sb.append("  ");
+//        }
+//        sb.append(this.lineEndingText());
+//
+//        // data rows
+//        for (DamengRecord record : records) {
+//            for (int i = 0; i < colCount; i++) {
+//                Object val = record.getValue(columns.get(i).getName());
+//                String str = val == null ? "NULL" : val.toString();
+//                sb.append(String.format("%-" + (colWidths[i] + 2) + "s", str));
+//            }
+//            sb.append(this.lineEndingText());
+//        }
+//
+//        sb.append("#").append(records.size()).append(" row(s) in set");
+//
+//        long ms = result.getUsedMs();
+//        if (ms > 0) {
+//            sb.append(" (").append(ms).append(" ms)");
+//        }
+//        return sb.toString();
+//    }
+//
+//    @Override
+//    protected TerminalCommandHandler findHandler(String input) {
+//        TerminalCommandHandler<?, ?> handler = TerminalManager.findHandler(DamengTerminalPane.TERMINAL_NAME, input);
+//        if (handler == null) {
+//            handler = new DamengTerminalCommandHandler<>() {
+//
+//                @Override
+//                public String commandName() {
+//                    return "";
+//                }
+//
+//                @Override
+//                public TerminalExecuteResult execute(TerminalCommand command, DamengTerminalPane terminal) {
+//                    String input = command.getContent();
+//                    return terminal.eval(input);
+//                }
+//            };
+//        }
+//        return handler;
+//    }
 
     @Override
     public void initNode() {
-        this.keyHandler(BaseTerminalKeyHandler.of());
-        this.helpHandler(BaseTerminalHelpHandler.of());
-        this.mouseHandler(BaseTerminalMouseHandler.of());
-        this.completeHandler(BaseTerminalCompleteHandler.of());
+//        this.keyHandler(BaseTerminalKeyHandler.of());
+//        this.helpHandler(BaseTerminalHelpHandler.of());
+//        this.mouseHandler(BaseTerminalMouseHandler.of());
+//        this.completeHandler(BaseTerminalCompleteHandler.of());
         this.historyHandler(ShellTerminalHistoryHandler.INSTANCE);
         super.initNode();
-    }
-
-    /**
-     * 是否已初始化提示词
-     */
-    private boolean initPrompts;
-
-    @Override
-    public Set<String> getPrompts() {
-        if (!this.initPrompts) {
-            this.initPrompts = true;
-            Set<String> prompts = super.getPrompts();
-            if (prompts == null) {
-                prompts = new HashSet<>();
-            } else {
-                prompts = new HashSet<>(prompts);
-            }
-            // 设置内容提示符
-            prompts.addAll(ShellDamengQueryUtil.getDbKeywords());
-            this.setPrompts(prompts);
-        }
-        return super.getPrompts();
     }
 
 }

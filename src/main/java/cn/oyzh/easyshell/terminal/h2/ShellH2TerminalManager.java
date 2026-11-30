@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.terminal.h2;
 
-import cn.oyzh.easyshell.terminal.h2.basic.H2ShowDatabasesTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.h2.basic.H2ShowDbsTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.h2.basic.H2ShowTablesTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.h2.basic.H2UseTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowDatabasesTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowDbsTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowSchemasTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowTablesTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBUseTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.ClearTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.HelpTerminalCommandHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
@@ -28,9 +29,10 @@ public final class ShellH2TerminalManager {
         TerminalManager.registerHandler(ShellH2TerminalPane.TERMINAL_NAME, ClearTerminalCommandHandler.class);
 
         // 基础命令
-        TerminalManager.registerHandler(ShellH2TerminalPane.TERMINAL_NAME, H2ShowDatabasesTerminalCommandHandler.class);
-        TerminalManager.registerHandler(ShellH2TerminalPane.TERMINAL_NAME, H2ShowDbsTerminalCommandHandler.class);
-        TerminalManager.registerHandler(ShellH2TerminalPane.TERMINAL_NAME, H2ShowTablesTerminalCommandHandler.class);
-        TerminalManager.registerHandler(ShellH2TerminalPane.TERMINAL_NAME, H2UseTerminalCommandHandler.class);
+        TerminalManager.registerHandler(ShellH2TerminalPane.TERMINAL_NAME, DBUseTerminalCommandHandler.class);
+        TerminalManager.registerHandler(ShellH2TerminalPane.TERMINAL_NAME, DBShowDbsTerminalCommandHandler.class);
+        TerminalManager.registerHandler(ShellH2TerminalPane.TERMINAL_NAME, DBShowTablesTerminalCommandHandler.class);
+        TerminalManager.registerHandler(ShellH2TerminalPane.TERMINAL_NAME, DBShowSchemasTerminalCommandHandler.class);
+        TerminalManager.registerHandler(ShellH2TerminalPane.TERMINAL_NAME, DBShowDatabasesTerminalCommandHandler.class);
     }
 }

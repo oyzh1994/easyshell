@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.h2.database;
 
-import cn.oyzh.fx.db.DBDatabse;
+import cn.oyzh.fx.db.DBDatabase;
 
 /**
  * H2数据库
@@ -8,7 +8,7 @@ import cn.oyzh.fx.db.DBDatabse;
  * @author oyzh
  * @since 2026-11-28
  */
-public class H2Database implements DBDatabse {
+public class H2Database implements DBDatabase {
 
     /**
      * 库名称

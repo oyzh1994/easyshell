@@ -11,12 +11,9 @@ import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.view.DamengView;
 import cn.oyzh.easyshell.util.dameng.ShellDamengUtil;
-import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
@@ -28,11 +25,6 @@ import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
  * @since 2025-11-06
  */
 public class ShellDamengQueryUtil {
-
-    /**
-     * 关键字
-     */
-    private static final Set<String> DB_KEYWORDS = new HashSet<>();
 
     /**
      * 数据库
@@ -69,92 +61,6 @@ public class ShellDamengQueryUtil {
      */
     private static final List<DamengColumn> DB_COLUMNS = new CopyOnWriteArrayList<>();
 
-    static {
-        // dml
-        DB_KEYWORDS.add("SELECT");
-        DB_KEYWORDS.add("UPDATE");
-        DB_KEYWORDS.add("DELETE");
-        DB_KEYWORDS.add("FROM");
-        DB_KEYWORDS.add("WHERE");
-        DB_KEYWORDS.add("WHEN");
-        DB_KEYWORDS.add("INSERT INTO");
-
-        // ddl
-        DB_KEYWORDS.add("DATABASE");
-        DB_KEYWORDS.add("DATABASES");
-        DB_KEYWORDS.add("SHOW");
-        DB_KEYWORDS.add("ALTER TABLE");
-        DB_KEYWORDS.add("CREATE TABLE");
-        DB_KEYWORDS.add("DROP TABLE");
-        DB_KEYWORDS.add("CHANGE");
-        DB_KEYWORDS.add("COLUMN");
-        DB_KEYWORDS.add("CHARACTER SET");
-        DB_KEYWORDS.add("COMMENT");
-        DB_KEYWORDS.add("FIRST");
-        DB_KEYWORDS.add("COLLATE");
-
-        // query
-        DB_KEYWORDS.add("AS");
-        DB_KEYWORDS.add("LIKE");
-        DB_KEYWORDS.add("IN");
-        DB_KEYWORDS.add("BETWEEN");
-        DB_KEYWORDS.add("AND");
-        DB_KEYWORDS.add("OR");
-        DB_KEYWORDS.add("NOT");
-        DB_KEYWORDS.add("NULL");
-        DB_KEYWORDS.add("IS");
-        DB_KEYWORDS.add("CASE");
-        DB_KEYWORDS.add("THEN");
-        DB_KEYWORDS.add("ELSE");
-        DB_KEYWORDS.add("END");
-        DB_KEYWORDS.add("GROUP BY");
-        DB_KEYWORDS.add("ORDER BY");
-        DB_KEYWORDS.add("LIMIT");
-        DB_KEYWORDS.add("HAVING");
-        DB_KEYWORDS.add("ON");
-        DB_KEYWORDS.add("JOIN");
-        DB_KEYWORDS.add("LEFT JOIN");
-        DB_KEYWORDS.add("RIGHT JOIN");
-        DB_KEYWORDS.add("CROSS JOIN");
-        DB_KEYWORDS.add("FULL JOIN");
-        DB_KEYWORDS.add("INNER JOIN");
-        DB_KEYWORDS.add("INTERSECT");
-        DB_KEYWORDS.add("UNION");
-        DB_KEYWORDS.add("UNION ALL");
-        DB_KEYWORDS.add("EXCEPT");
-        DB_KEYWORDS.add("COUNT");
-        DB_KEYWORDS.add("SUM");
-        DB_KEYWORDS.add("MAX");
-        DB_KEYWORDS.add("MIN");
-        DB_KEYWORDS.add("AVG");
-        DB_KEYWORDS.add("DISTINCT");
-        DB_KEYWORDS.add("ASC");
-        DB_KEYWORDS.add("DESC");
-        DB_KEYWORDS.add("EXISTS");
-        DB_KEYWORDS.add("ANY");
-        DB_KEYWORDS.add("ALL");
-
-        // 函数
-        DB_KEYWORDS.add("CONCAT");
-        DB_KEYWORDS.add("LENGTH");
-        DB_KEYWORDS.add("SUBSTRING");
-        DB_KEYWORDS.add("UPPER");
-        DB_KEYWORDS.add("LOWER");
-        DB_KEYWORDS.add("TRIM");
-        DB_KEYWORDS.add("ROUND");
-
-        DB_KEYWORDS.addAll(List.of(DBUtil.SQL_KEYWORDS));
-    }
-
-    /**
-     * 获取关键字列表
-     *
-     * @return 关键字列表
-     */
-    public static Set<String> getKeywords() {
-        return DB_KEYWORDS;
-    }
-
     /**
      * 获取模式列表
      *
@@ -171,31 +77,6 @@ public class ShellDamengQueryUtil {
      */
     public static List<DamengTable> getTables() {
         return DB_TABLES;
-    }
-
-    /**
-     * 获取关键字列表
-     *
-     * @return 结果
-     */
-    public static Set<String> getDbKeywords() {
-        Set<String> list = new HashSet<>(getKeywords());
-//        for (DBName name : DB_SCHEMAS) {
-//            list.add(name.getName());
-//        }
-//        for (DBName name : DB_TABLES) {
-//            list.add(name.getName());
-//        }
-//        for (DBName name : DB_VIEWS) {
-//            list.add(name.getName());
-//        }
-//        for (DBName name : DB_FUNCTIONS) {
-//            list.add(name.getName());
-//        }
-//        for (DBName name : DB_PROCEDURES) {
-//            list.add(name.getName());
-//        }
-        return list;
     }
 
     /**

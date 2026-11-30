@@ -3,7 +3,6 @@ package cn.oyzh.easyshell.terminal.h2;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
-import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Columns;
 import cn.oyzh.easyshell.h2.record.H2Record;
@@ -13,7 +12,7 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.plus.font.FontManager;
 import cn.oyzh.fx.plus.util.FXUtil;
-import cn.oyzh.fx.terminal.TerminalPane;
+import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.complete.BaseTerminalCompleteHandler;
@@ -24,9 +23,7 @@ import cn.oyzh.fx.terminal.mouse.BaseTerminalMouseHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 import javafx.scene.text.Font;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * H2 SQL 终端。
@@ -34,7 +31,7 @@ import java.util.Set;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2TerminalPane extends TerminalPane {
+public class ShellH2TerminalPane extends DBTerminalPane {
 
     public static final String TERMINAL_NAME = "h2";
 
@@ -55,7 +52,7 @@ public class ShellH2TerminalPane extends TerminalPane {
      * @return 数据库名称
      */
     public String getDbName() {
-        return this.dbName;
+        return dbName;
     }
 
     /**
@@ -109,7 +106,7 @@ public class ShellH2TerminalPane extends TerminalPane {
 
     @Override
     public void flushPrompt() {
-        String str = this.dbName;
+        String str = this.getDbName();
         str += "@" + this.shellConnect().getName();
         if (this.isConnecting()) {
             str += ShellI18nHelper.terminalConnectingPrompt();
@@ -150,25 +147,25 @@ public class ShellH2TerminalPane extends TerminalPane {
         return this.client != null && this.client.isClosed();
     }
 
-    /**
-     * 临时连接处理
-     */
-    private void initByTemporary() {
-        this.outputLine("Please enter connection info or SQL.");
-        this.appendByPrompt("");
-        this.enableInput();
-        this.flushAndMoveCaretEnd();
-    }
-
-    /**
-     * 常驻连接处理
-     */
-    private void initByPermanent() {
-        this.flushPrompt();
-        this.appendByPrompt("");
-        this.enableInput();
-        this.flushAndMoveCaretEnd();
-    }
+//    /**
+//     * 临时连接处理
+//     */
+//    protected void initByTemporary() {
+//        this.outputLine("Please enter connection info or SQL.");
+//        this.appendByPrompt("");
+//        this.enableInput();
+//        this.flushAndMoveCaretEnd();
+//    }
+//
+//    /**
+//     * 常驻连接处理
+//     */
+//    protected void initByPermanent() {
+//        this.flushPrompt();
+//        this.appendByPrompt("");
+//        this.enableInput();
+//        this.flushAndMoveCaretEnd();
+//    }
 
     @Override
     public void enableInput() {
@@ -191,175 +188,153 @@ public class ShellH2TerminalPane extends TerminalPane {
         return FontManager.toFont(setting.terminalFontConfig());
     }
 
-    /**
-     * 执行SQL。
-     *
-     * @param input 输入
-     * @return 执行结果
-     */
-    public TerminalExecuteResult eval(String input) {
-        TerminalExecuteResult terminalResult = new TerminalExecuteResult();
-        try {
-            if (this.dbName == null) {
-                terminalResult.setResult("No database selected.");
-                return terminalResult;
-            }
-            DBQueryResults<ShellH2ExecuteResult> results =
-                    this.client.executeSql(this.dbName, input);
-            if (!results.isSuccess()) {
-                terminalResult.setException(new RuntimeException(results.getErrMsg()));
-            } else if (results.isEmpty()) {
-                terminalResult.setResult("OK");
-            } else {
-                StringBuilder sb = new StringBuilder();
-                for (ShellH2ExecuteResult result : results.getResults()) {
-                    if (result.isSuccess()) {
-                        if (result.getUpdateCount() > 0) {
-                            sb.append("Query OK, ").append(result.getUpdateCount()).append(" rows affected");
-                            long ms = result.getUsedMs();
-                            if (ms > 0) {
-                                sb.append(" (").append(ms).append(" ms)");
-                            }
-                            sb.append(this.lineEndingText());
-                        } else if (result.getRecords() != null && !result.getRecords().isEmpty()) {
-                            sb.append(this.formatResultSet(result));
-                        } else {
-                            sb.append("OK").append(this.lineEndingText());
-                        }
-                    } else {
-                        sb.append("ERROR: ").append(result.getMsg()).append(this.lineEndingText());
-                    }
-                }
-                terminalResult.setResult(sb.toString().trim());
-            }
-        } catch (Exception ex) {
-            terminalResult.setException(ex);
-        }
-        return terminalResult;
-    }
-
-    /**
-     * 格式化结果集
-     *
-     * @param result 结果集
-     * @return 结果
-     */
-    private String formatResultSet(ShellH2ExecuteResult result) {
-        StringBuilder sb = new StringBuilder();
-        H2Columns columns = result.getColumns();
-        List<H2Record> records = result.getRecords();
-        if (columns == null || records == null) {
-            return "";
-        }
-
-        int colCount = columns.size();
-        int[] colWidths = new int[colCount];
-        for (int i = 0; i < colCount; i++) {
-            colWidths[i] = Math.max(colWidths[i], columns.get(i).getName().length());
-        }
-        for (H2Record record : records) {
-            for (int i = 0; i < colCount; i++) {
-                Object val = record.getValue(columns.get(i));
-                String str = val == null ? "NULL" : val.toString();
-                colWidths[i] = Math.max(colWidths[i], str.length());
-            }
-        }
-
-        // header
-        for (int i = 0; i < colCount; i++) {
-            sb.append(String.format("%-" + (colWidths[i] + 2) + "s", columns.get(i).getName()));
-        }
-        sb.append(this.lineEndingText());
-
-        // separator
-        for (int i = 0; i < colCount; i++) {
-            sb.append("-".repeat(colWidths[i]));
-            sb.append("  ");
-        }
-        sb.append(this.lineEndingText());
-
-        // data rows
-        for (H2Record record : records) {
-            for (int i = 0; i < colCount; i++) {
-                Object val = record.getValue(columns.get(i));
-                String str = val == null ? "NULL" : val.toString();
-                sb.append(String.format("%-" + (colWidths[i] + 2) + "s", str));
-            }
-            sb.append(this.lineEndingText());
-        }
-
-        sb.append("#").append(records.size()).append(" row(s) in set");
-
-        long ms = result.getUsedMs();
-        if (ms > 0) {
-            sb.append(" (").append(ms).append(" ms)");
-        }
-        return sb.toString();
-    }
-
-    @Override
-    protected TerminalCommandHandler<?, ?> findHandler(String input) {
-        TerminalCommandHandler<?, ?> handler = TerminalManager.findHandler(TERMINAL_NAME, input);
-        if (handler != null) {
-            return handler;
-        }
-        return new ShellH2TerminalCommandHandler<TerminalCommand>() {
-            @Override
-            public String commandName() {
-                return "";
-            }
-
-            @Override
-            public TerminalExecuteResult execute(TerminalCommand command, ShellH2TerminalPane terminal) {
-                return terminal.eval(command.getContent());
-            }
-        };
-    }
+//    /**
+//     * 执行SQL。
+//     *
+//     * @param input 输入
+//     * @return 执行结果
+//     */
+//    public TerminalExecuteResult eval(String input) {
+//        TerminalExecuteResult terminalResult = new TerminalExecuteResult();
+//        try {
+//            if (this.getDbName() == null) {
+//                terminalResult.setResult("No database selected.");
+//                return terminalResult;
+//            }
+//            DBQueryResults<ShellH2ExecuteResult> results =
+//                    this.client.executeSql(this.getDbName(), input);
+//            if (!results.isSuccess()) {
+//                terminalResult.setException(new RuntimeException(results.getErrMsg()));
+//            } else if (results.isEmpty()) {
+//                terminalResult.setResult("OK");
+//            } else {
+//                StringBuilder sb = new StringBuilder();
+//                for (ShellH2ExecuteResult result : results.getResults()) {
+//                    if (result.isSuccess()) {
+//                        if (result.getUpdateCount() > 0) {
+//                            sb.append("Query OK, ").append(result.getUpdateCount()).append(" rows affected");
+//                            long ms = result.getUsedMs();
+//                            if (ms > 0) {
+//                                sb.append(" (").append(ms).append(" ms)");
+//                            }
+//                            sb.append(this.lineEndingText());
+//                        } else if (result.getRecords() != null && !result.getRecords().isEmpty()) {
+//                            sb.append(this.formatResultSet(result));
+//                        } else {
+//                            sb.append("OK").append(this.lineEndingText());
+//                        }
+//                    } else {
+//                        sb.append("ERROR: ").append(result.getMsg()).append(this.lineEndingText());
+//                    }
+//                }
+//                terminalResult.setResult(sb.toString().trim());
+//            }
+//        } catch (Exception ex) {
+//            terminalResult.setException(ex);
+//        }
+//        return terminalResult;
+//    }
+//
+//    /**
+//     * 格式化结果集
+//     *
+//     * @param result 结果集
+//     * @return 结果
+//     */
+//    private String formatResultSet(ShellH2ExecuteResult result) {
+//        StringBuilder sb = new StringBuilder();
+//        H2Columns columns = result.getColumns();
+//        List<H2Record> records = result.getRecords();
+//        if (columns == null || records == null) {
+//            return "";
+//        }
+//
+//        int colCount = columns.size();
+//        int[] colWidths = new int[colCount];
+//        for (int i = 0; i < colCount; i++) {
+//            colWidths[i] = Math.max(colWidths[i], columns.get(i).getName().length());
+//        }
+//        for (H2Record record : records) {
+//            for (int i = 0; i < colCount; i++) {
+//                Object val = record.getValue(columns.get(i));
+//                String str = val == null ? "NULL" : val.toString();
+//                colWidths[i] = Math.max(colWidths[i], str.length());
+//            }
+//        }
+//
+//        // header
+//        for (int i = 0; i < colCount; i++) {
+//            sb.append(String.format("%-" + (colWidths[i] + 2) + "s", columns.get(i).getName()));
+//        }
+//        sb.append(this.lineEndingText());
+//
+//        // separator
+//        for (int i = 0; i < colCount; i++) {
+//            sb.append("-".repeat(colWidths[i]));
+//            sb.append("  ");
+//        }
+//        sb.append(this.lineEndingText());
+//
+//        // data rows
+//        for (H2Record record : records) {
+//            for (int i = 0; i < colCount; i++) {
+//                Object val = record.getValue(columns.get(i));
+//                String str = val == null ? "NULL" : val.toString();
+//                sb.append(String.format("%-" + (colWidths[i] + 2) + "s", str));
+//            }
+//            sb.append(this.lineEndingText());
+//        }
+//
+//        sb.append("#").append(records.size()).append(" row(s) in set");
+//
+//        long ms = result.getUsedMs();
+//        if (ms > 0) {
+//            sb.append(" (").append(ms).append(" ms)");
+//        }
+//        return sb.toString();
+//    }
+//<?, ?> findHandler(String input) {
+//        TerminalCommandHandler<?, ?> handler = TerminalManager.findHandler(TERMINAL_NAME, input);
+//        if (handler != null) {
+//            return handler;
+//        }
+//        return new ShellH2TerminalCommandHandler<TerminalCommand>() {
+//            @Override
+//            public String commandName() {
+//                return "";
+//            }
+//
+//            @Override
+//            public TerminalExecuteResult execute(TerminalCommand command, ShellH2TerminalPane terminal) {
+//                return terminal.eval(command.getContent());
+//            }
+//        };
+//    }
 
     @Override
     public void initNode() {
-        this.keyHandler(BaseTerminalKeyHandler.of());
-        this.helpHandler(BaseTerminalHelpHandler.of());
-        this.mouseHandler(BaseTerminalMouseHandler.of());
+//        this.keyHandler(BaseTerminalKeyHandler.of());
+//        this.helpHandler(BaseTerminalHelpHandler.of());
+//        this.mouseHandler(BaseTerminalMouseHandler.of());
         this.historyHandler(ShellTerminalHistoryHandler.INSTANCE);
-        this.completeHandler(BaseTerminalCompleteHandler.of());
+//        this.completeHandler(BaseTerminalCompleteHandler.of());
         super.initNode();
     }
 
-    /**
-     * 是否已初始化提示词
-     */
-    private boolean initPrompts;
+//    @Override
+//    public void fontSizeIncr() {
+//        super.fontSizeIncr();
+//        this.saveFontSize();
+//    }
+//
+//    @Override
+//    public void fontSizeDecr() {
+//        super.fontSizeDecr();
+//        this.saveFontSize();
+//    }
 
     @Override
-    public Set<String> getPrompts() {
-        if (!this.initPrompts) {
-            this.initPrompts = true;
-            Set<String> prompts = super.getPrompts();
-            if (prompts == null) {
-                prompts = new HashSet<>();
-            } else {
-                prompts = new HashSet<>(prompts);
-            }
-            prompts.addAll(ShellH2QueryUtil.getKeywords());
-            this.setPrompts(prompts);
-        }
-        return super.getPrompts();
-    }
-
-    @Override
-    public void fontSizeIncr() {
-        super.fontSizeIncr();
-        this.saveFontSize();
-    }
-
-    @Override
-    public void fontSizeDecr() {
-        super.fontSizeDecr();
-        this.saveFontSize();
-    }
-
-    private void saveFontSize() {
+    protected void saveFontSize() {
         ShellSetting setting = ShellSettingStore.SETTING;
         setting.setTerminalFontSize((byte) this.getFontSize());
         ShellSettingStore.INSTANCE.replace(setting);

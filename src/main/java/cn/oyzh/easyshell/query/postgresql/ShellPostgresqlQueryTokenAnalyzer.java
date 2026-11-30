@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.query.postgresql;
 
 import cn.oyzh.common.thread.ThreadUtil;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.query.DBSqlQueryPromptCategory;
 import cn.oyzh.fx.db.query.DBSqlQueryTokenAnalyzer;
 
@@ -38,7 +39,7 @@ public class ShellPostgresqlQueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<S
         List<ShellPostgresqlQueryPromptItem> items = new CopyOnWriteArrayList<>();
         List<Runnable> tasks = new ArrayList<>();
         if (token.isPossibilityKeyword()) {
-            tasks.add(() -> ShellPostgresqlQueryUtil.getKeywords().forEach(keyword ->
+            tasks.add(() -> DBUtil.SQL_KEYWORDS.forEach(keyword ->
                     this.addPrompt(items, token, text, minCorr, TYPE_KEYWORD, keyword,
                             null, null, DBSqlQueryPromptCategory.KEYWORD)));
         }

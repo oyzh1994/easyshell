@@ -160,10 +160,12 @@ Do not silently collapse NULL into `''`.
   create and alter, and a live test must prove `SYSCAT.COLUMNS.IDENTITY='Y'` and a
   generated-key insert.
 - Insert fails with `SQLSTATE 23502` on a primary key and the catalog shows
-  `IDENTITY=N`: first verify that the intended primary key was configured as
-  identity or given a sequence default. The add-row path omits primary-key columns;
-  do not make ordinary primary keys writable merely to work around incomplete
-  generated-key metadata. Cover the intended identity flag in the live fixture.
+  `IDENTITY=N`: an ordinary user-entered primary key must be included in
+  `DBRecordData` and the INSERT column list. Only identity keys and sequence-backed
+  defaults may be omitted. Cover a manually entered `VARCHAR` primary key in the
+  add-row path for every SQL adapter. Omitting every column merely because it is a
+  primary key produces false `SQLCODE=-407` failures; H2/SQLite already implement
+  the correct filtering, while Mongo uses its map-based write path and is excluded.
 - Empty string becomes NULL: preserve it in delimited/XML/Excel paths explicitly.
 - Decimal overflow fails with DB2/JCC `SQLCODE=-4220` / `SQLSTATE=22003` and an
   opaque BigDecimal conversion message. Before binding `DECIMAL(p,s)`, round to the

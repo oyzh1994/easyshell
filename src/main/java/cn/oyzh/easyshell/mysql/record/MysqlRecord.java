@@ -196,8 +196,8 @@ public class MysqlRecord extends DBObject implements DBRecord, ObjectCopier<Mysq
             if (column.isGenerated()) {
                 continue;
             }
-            // 主键忽略
-            if (column.isPrimaryKey() || column.isAutoIncrement()) {
+            // 仅忽略数据库生成的主键；用户手工输入的主键必须参与 INSERT。
+            if (column.isAutoIncrement() || column.isDefaultValueSequence()) {
                 continue;
             }
             Object value = property.get();

@@ -1,19 +1,20 @@
 package cn.oyzh.easyshell.terminal.sqlserver;
 
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
-import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.terminal.ShellTerminalHistoryHandler;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.plus.font.FontManager;
 import cn.oyzh.fx.plus.util.FXUtil;
-import cn.oyzh.fx.terminal.TerminalPane;
+import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.complete.BaseTerminalCompleteHandler;
@@ -25,9 +26,7 @@ import cn.oyzh.fx.terminal.util.TerminalManager;
 import cn.oyzh.fx.terminal.util.TerminalUtil;
 import javafx.scene.text.Font;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * SqlServer终端文本域
@@ -35,7 +34,7 @@ import java.util.Set;
  * @author oyzh
  * @since 2026-06-16
  */
-public class SqlServerTerminalPane extends TerminalPane {
+public class SqlServerTerminalPane extends DBTerminalPane {
 
     @Override
     public Font getEditorFont() {
@@ -73,7 +72,7 @@ public class SqlServerTerminalPane extends TerminalPane {
 
     @Override
     public void flushPrompt() {
-        String str = this.schema;
+        String str = this.getSchema();
         str += "@" + this.shellConnect().getName();
         if (this.isConnecting()) {
             str += ShellI18nHelper.terminalConnectingPrompt();
@@ -189,25 +188,25 @@ public class SqlServerTerminalPane extends TerminalPane {
         return this.client != null && this.client.isClosed();
     }
 
-    /**
-     * 临时连接处理
-     */
-    private void initByTemporary() {
-        this.outputLine("Please enter connection info or SQL.");
-        this.appendByPrompt("");
-        this.enableInput();
-        this.flushAndMoveCaretEnd();
-    }
-
-    /**
-     * 常驻连接处理
-     */
-    private void initByPermanent() {
-        this.flushPrompt();
-        this.appendByPrompt("");
-        this.enableInput();
-        this.flushAndMoveCaretEnd();
-    }
+//    /**
+//     * 临时连接处理
+//     */
+//    protected void initByTemporary() {
+//        this.outputLine("Please enter connection info or SQL.");
+//        this.appendByPrompt("");
+//        this.enableInput();
+//        this.flushAndMoveCaretEnd();
+//    }
+//
+//    /**
+//     * 常驻连接处理
+//     */
+//    protected void initByPermanent() {
+//        this.flushPrompt();
+//        this.appendByPrompt("");
+//        this.enableInput();
+//        this.flushAndMoveCaretEnd();
+//    }
 
     // /**
     //  * 刷新光标并移动到尾部
@@ -257,22 +256,23 @@ public class SqlServerTerminalPane extends TerminalPane {
         }
     }
 
-    @Override
-    public void fontSizeIncr() {
-        super.fontSizeIncr();
-        this.saveFontSize();
-    }
-
-    @Override
-    public void fontSizeDecr() {
-        super.fontSizeDecr();
-        this.saveFontSize();
-    }
+//    @Override
+//    public void fontSizeIncr() {
+//        super.fontSizeIncr();
+//        this.saveFontSize();
+//    }
+//
+//    @Override
+//    public void fontSizeDecr() {
+//        super.fontSizeDecr();
+//        this.saveFontSize();
+//    }
 
     /**
      * 保存字体大小
      */
-    private void saveFontSize() {
+    @Override
+    protected void saveFontSize() {
         ShellSetting setting = ShellSettingStore.SETTING;
         setting.setTerminalFontSize((byte) this.getFontSize());
         ShellSettingStore.INSTANCE.replace(setting);
@@ -308,43 +308,12 @@ public class SqlServerTerminalPane extends TerminalPane {
         if (input != null && input.stripLeading().startsWith("\\")) {
             return this.evalMetaCommand(input.trim());
         }
-        TerminalExecuteResult terminalResult = new TerminalExecuteResult();
-        try {
-            if (this.schema == null) {
-                terminalResult.setResult("No schema selected. Use '\\c <schema>' or 'use <schema>' to select one.");
-                return terminalResult;
-            }
-            DBQueryResults<ShellSqlServerExecuteResult> results = this.client.executeSql(this.schema, input);
-            if (!results.isSuccess()) {
-                terminalResult.setException(new RuntimeException(results.getErrMsg()));
-            } else if (results.isEmpty()) {
-                terminalResult.setResult("OK");
-            } else {
-                StringBuilder sb = new StringBuilder();
-                for (ShellSqlServerExecuteResult result : results.getResults()) {
-                    if (result.isSuccess()) {
-                        if (result.getUpdateCount() > 0) {
-                            sb.append("Query OK, ").append(result.getUpdateCount()).append(" rows affected");
-                            long ms = result.getUsedMs();
-                            if (this.timing && ms > 0) {
-                                sb.append(" (").append(ms).append(" ms)");
-                            }
-                            sb.append(this.lineEndingText());
-                        } else if (result.getRecords() != null && !result.getRecords().isEmpty()) {
-                            sb.append(this.formatResultSet(result));
-                        } else {
-                            sb.append("OK").append(this.lineEndingText());
-                        }
-                    } else {
-                        sb.append("ERROR: ").append(result.getMsg()).append(this.lineEndingText());
-                    }
-                }
-                terminalResult.setResult(sb.toString().trim());
-            }
-        } catch (Exception ex) {
-            terminalResult.setException(ex);
+        if (this.getSchema() == null) {
+            TerminalExecuteResult terminalResult = new TerminalExecuteResult();
+            terminalResult.setResult("No schema selected. Use '\\c <schema>' or 'use <schema>' to select one.");
+            return terminalResult;
         }
-        return terminalResult;
+        return super.eval(input);
     }
 
     /**
@@ -387,7 +356,7 @@ public class SqlServerTerminalPane extends TerminalPane {
                 return this.evalMetaQuery("SELECT s.name AS [Schema], t.name AS [Name],"
                         + " USER_NAME(t.principal_id) AS [Owner]"
                         + " FROM sys.tables t JOIN sys.schemas s ON s.schema_id = t.schema_id"
-                        + " WHERE s.name = " + this.sqlLiteral(this.schema)
+                        + " WHERE s.name = " + this.sqlLiteral(this.getSchema())
                         + " AND t.name LIKE " + this.likeLiteral(arg)
                         + " ORDER BY s.name, t.name");
             case "\\d":
@@ -398,7 +367,7 @@ public class SqlServerTerminalPane extends TerminalPane {
                             + " WHEN 'IF' THEN 'inline function' WHEN 'TF' THEN 'table function'"
                             + " WHEN 'SO' THEN 'sequence' ELSE o.type_desc END AS [Type]"
                             + " FROM sys.objects o JOIN sys.schemas s ON s.schema_id = o.schema_id"
-                            + " WHERE s.name = " + this.sqlLiteral(this.schema)
+                            + " WHERE s.name = " + this.sqlLiteral(this.getSchema())
                             + " AND o.type IN ('U','V','P','FN','IF','TF','SO')"
                             + " ORDER BY s.name, o.name");
                 }
@@ -412,7 +381,7 @@ public class SqlServerTerminalPane extends TerminalPane {
                         + " TYPE_NAME((SELECT TOP 1 p.user_type_id FROM sys.parameters p"
                         + " WHERE p.object_id = o.object_id AND p.parameter_id = 0)) AS [Result]"
                         + " FROM sys.objects o JOIN sys.schemas s ON s.schema_id = o.schema_id"
-                        + " WHERE s.name = " + this.sqlLiteral(this.schema)
+                        + " WHERE s.name = " + this.sqlLiteral(this.getSchema())
                         + " AND o.type IN ('FN','IF','TF','FS','FT','AF')"
                         + (arg == null ? "" : " AND o.name LIKE " + this.likeLiteral(arg))
                         + " ORDER BY s.name, o.name");
@@ -420,14 +389,14 @@ public class SqlServerTerminalPane extends TerminalPane {
                 return this.evalMetaQuery("SELECT s.name AS [Schema], v.name AS [Name],"
                         + " USER_NAME(v.principal_id) AS [Owner]"
                         + " FROM sys.views v JOIN sys.schemas s ON s.schema_id = v.schema_id"
-                        + " WHERE s.name = " + this.sqlLiteral(this.schema)
+                        + " WHERE s.name = " + this.sqlLiteral(this.getSchema())
                         + (arg == null ? "" : " AND v.name LIKE " + this.likeLiteral(arg))
                         + " ORDER BY s.name, v.name");
             case "\\ds":
                 return this.evalMetaQuery("SELECT s.name AS [Schema], q.name AS [Name],"
                         + " TYPE_NAME(q.user_type_id) AS [Type]"
                         + " FROM sys.sequences q JOIN sys.schemas s ON s.schema_id = q.schema_id"
-                        + " WHERE s.name = " + this.sqlLiteral(this.schema)
+                        + " WHERE s.name = " + this.sqlLiteral(this.getSchema())
                         + (arg == null ? "" : " AND q.name LIKE " + this.likeLiteral(arg))
                         + " ORDER BY s.name, q.name");
             case "\\dp":
@@ -436,14 +405,14 @@ public class SqlServerTerminalPane extends TerminalPane {
                         + " HAS_PERMS_BY_NAME(QUOTENAME(s.name) + '.' + QUOTENAME(o.name),"
                         + " 'OBJECT', 'SELECT') AS [Can Select]"
                         + " FROM sys.objects o JOIN sys.schemas s ON s.schema_id = o.schema_id"
-                        + " WHERE s.name = " + this.sqlLiteral(this.schema)
+                        + " WHERE s.name = " + this.sqlLiteral(this.getSchema())
                         + " AND o.type IN ('U','V','P','FN','IF','TF','SO')"
                         + (arg == null ? "" : " AND o.name LIKE " + this.likeLiteral(arg))
                         + " ORDER BY s.name, o.name");
             case "\\c":
             case "\\connect":
                 if (arg == null) {
-                    return this.message("You are connected to schema \"" + this.schema + "\".");
+                    return this.message("You are connected to schema \"" + this.getSchema() + "\".");
                 }
                 return this.execCommand("use " + this.unquote(arg) + ";");
             case "\\x":
@@ -489,7 +458,7 @@ public class SqlServerTerminalPane extends TerminalPane {
     private TerminalExecuteResult evalMetaQuery(String sql) {
         TerminalExecuteResult result = TerminalExecuteResult.ok();
         try {
-            DBQueryResults<ShellSqlServerExecuteResult> results = this.client.executeSql(this.schema, sql);
+            DBQueryResults<ShellSqlServerExecuteResult> results = this.client.executeSql(this.getSchema(), sql);
             if (!results.isSuccess()) {
                 result.setException(new RuntimeException(results.getErrMsg()));
                 return result;
@@ -549,7 +518,7 @@ public class SqlServerTerminalPane extends TerminalPane {
                 + " ON dc.parent_object_id = c.object_id AND dc.parent_column_id = c.column_id"
                 + " WHERE o.name = " + this.sqlLiteral(table)
                 + (schema == null
-                ? " AND s.name = " + this.sqlLiteral(this.schema)
+                ? " AND s.name = " + this.sqlLiteral(this.getSchema())
                 : " AND s.name = " + this.sqlLiteral(schema))
                 + " ORDER BY c.column_id";
         return this.evalMetaQuery(sql);
@@ -626,7 +595,7 @@ public class SqlServerTerminalPane extends TerminalPane {
             return this.formatExpandedResultSet(result);
         }
         StringBuilder sb = new StringBuilder();
-        SqlServerColumns columns = result.getColumns();
+        List<SqlServerColumn> columns = result.getColumns();
         List<SqlServerRecord> records = result.getRecords();
         if (columns == null || records == null) {
             return "";
@@ -677,6 +646,16 @@ public class SqlServerTerminalPane extends TerminalPane {
         return sb.toString();
     }
 
+    @Override
+    protected String formatResultSet(DBQueryResult result) {
+        return this.formatResultSet((ShellSqlServerExecuteResult) result);
+    }
+
+    @Override
+    protected boolean showTiming(long usedMs) {
+        return this.timing && super.showTiming(usedMs);
+    }
+
     /**
      * 格式化结果集，展开显示（psql的\x模式）
      *
@@ -684,7 +663,7 @@ public class SqlServerTerminalPane extends TerminalPane {
      * @return 结果
      */
     private String formatExpandedResultSet(ShellSqlServerExecuteResult result) {
-        SqlServerColumns columns = result.getColumns();
+        List<SqlServerColumn> columns = result.getColumns();
         List<SqlServerRecord> records = result.getRecords();
         if (columns == null || records == null) {
             return "";
@@ -715,57 +694,35 @@ public class SqlServerTerminalPane extends TerminalPane {
         return sb.toString();
     }
 
-    @Override
-    protected TerminalCommandHandler findHandler(String input) {
-        TerminalCommandHandler<?, ?> handler = TerminalManager.findHandler(SqlServerTerminalPane.TERMINAL_NAME, input);
-        if (handler == null) {
-            handler = new SqlServerTerminalCommandHandler<>() {
-
-                @Override
-                public String commandName() {
-                    return "";
-                }
-
-                @Override
-                public TerminalExecuteResult execute(TerminalCommand command, SqlServerTerminalPane terminal) {
-                    String input = command.getContent();
-                    return terminal.eval(input);
-                }
-            };
-        }
-        return handler;
-    }
+//    @Override
+//    protected TerminalCommandHandler findHandler(String input) {
+//        TerminalCommandHandler<?, ?> handler = TerminalManager.findHandler(SqlServerTerminalPane.TERMINAL_NAME, input);
+//        if (handler == null) {
+//            handler = new SqlServerTerminalCommandHandler<>() {
+//
+//                @Override
+//                public String commandName() {
+//                    return "";
+//                }
+//
+//                @Override
+//                public TerminalExecuteResult execute(TerminalCommand command, SqlServerTerminalPane terminal) {
+//                    String input = command.getContent();
+//                    return terminal.eval(input);
+//                }
+//            };
+//        }
+//        return handler;
+//    }
 
     @Override
     public void initNode() {
-        this.keyHandler(BaseTerminalKeyHandler.of());
-        this.helpHandler(BaseTerminalHelpHandler.of());
-        this.mouseHandler(BaseTerminalMouseHandler.of());
+//        this.keyHandler(BaseTerminalKeyHandler.of());
+//        this.helpHandler(BaseTerminalHelpHandler.of());
+//        this.mouseHandler(BaseTerminalMouseHandler.of());
         this.historyHandler(ShellTerminalHistoryHandler.INSTANCE);
-        this.completeHandler(BaseTerminalCompleteHandler.of());
+//        this.completeHandler(BaseTerminalCompleteHandler.of());
         super.initNode();
-    }
-
-    /**
-     * 是否已初始化提示词
-     */
-    private boolean initPrompts;
-
-    @Override
-    public Set<String> getPrompts() {
-        if (!this.initPrompts) {
-            this.initPrompts = true;
-            Set<String> prompts = super.getPrompts();
-            if (prompts == null) {
-                prompts = new HashSet<>();
-            } else {
-                prompts = new HashSet<>(prompts);
-            }
-            // 设置内容提示符
-            prompts.addAll(ShellSqlServerQueryUtil.getDbKeywords());
-            this.setPrompts(prompts);
-        }
-        return super.getPrompts();
     }
 
 }

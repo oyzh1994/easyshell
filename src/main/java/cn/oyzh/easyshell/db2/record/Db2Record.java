@@ -195,8 +195,8 @@ public class Db2Record extends DBObject implements DBRecord, ObjectCopier<Db2Rec
             if (property == null || !column.isDmlWritable()) {
                 continue;
             }
-            // 主键忽略
-            if (column.isPrimaryKey() || column.isAutoIncrement()) {
+            // 仅忽略由数据库生成的自增/序列主键；用户手工输入的主键必须参与 INSERT。
+            if (column.isAutoIncrement() || column.isDefaultValueSequence()) {
                 continue;
             }
             Object value = property.get();

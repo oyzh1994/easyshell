@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.terminal.mariadb;
 
-import cn.oyzh.easyshell.terminal.mariadb.basic.MariadbShowDatabasesTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.mariadb.basic.MariadbShowDbsTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.mariadb.basic.MariadbShowTablesTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.mariadb.basic.MariadbUseTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowDatabasesTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowDbsTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowSchemasTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowTablesTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBUseTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.ClearTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.HelpTerminalCommandHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
@@ -23,9 +24,10 @@ public class MariadbTerminalManager {
         TerminalManager.registerHandler(MariadbTerminalPane.TERMINAL_NAME, HelpTerminalCommandHandler.class);
         TerminalManager.registerHandler(MariadbTerminalPane.TERMINAL_NAME, ClearTerminalCommandHandler.class);
 
-        TerminalManager.registerHandler(MariadbTerminalPane.TERMINAL_NAME, MariadbShowDatabasesTerminalCommandHandler.class);
-        TerminalManager.registerHandler(MariadbTerminalPane.TERMINAL_NAME, MariadbShowDbsTerminalCommandHandler.class);
-        TerminalManager.registerHandler(MariadbTerminalPane.TERMINAL_NAME, MariadbShowTablesTerminalCommandHandler.class);
-        TerminalManager.registerHandler(MariadbTerminalPane.TERMINAL_NAME, MariadbUseTerminalCommandHandler.class);
+        TerminalManager.registerHandler(MariadbTerminalPane.TERMINAL_NAME, DBUseTerminalCommandHandler.class);
+        TerminalManager.registerHandler(MariadbTerminalPane.TERMINAL_NAME, DBShowDbsTerminalCommandHandler.class);
+        TerminalManager.registerHandler(MariadbTerminalPane.TERMINAL_NAME, DBShowTablesTerminalCommandHandler.class);
+        TerminalManager.registerHandler(MariadbTerminalPane.TERMINAL_NAME, DBShowSchemasTerminalCommandHandler.class);
+        TerminalManager.registerHandler(MariadbTerminalPane.TERMINAL_NAME, DBShowDatabasesTerminalCommandHandler.class);
     }
 }

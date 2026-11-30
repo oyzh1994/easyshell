@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.query.h2;
 
 import cn.oyzh.common.thread.ThreadUtil;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.query.DBSqlQueryPromptCategory;
 import cn.oyzh.fx.db.query.DBSqlQueryTokenAnalyzer;
 
@@ -38,7 +39,7 @@ public class ShellH2QueryTokenAnalyzer extends DBSqlQueryTokenAnalyzer<ShellH2Qu
         List<ShellH2QueryPromptItem> items = new CopyOnWriteArrayList<>();
         List<Runnable> tasks = new ArrayList<>();
         if (token.isPossibilityKeyword()) {
-            tasks.add(() -> ShellH2QueryUtil.getKeywords().forEach(keyword ->
+            tasks.add(() -> DBUtil.SQL_KEYWORDS.forEach(keyword ->
                     this.addPrompt(items, token, text, minCorr, TYPE_KEYWORD, keyword,
                             null, null, DBSqlQueryPromptCategory.KEYWORD)));
         }

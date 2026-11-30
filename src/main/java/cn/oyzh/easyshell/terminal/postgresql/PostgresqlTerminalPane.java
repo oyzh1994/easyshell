@@ -4,21 +4,22 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
-import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.terminal.ShellTerminalHistoryHandler;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.plus.font.FontManager;
 import cn.oyzh.fx.plus.util.FXUtil;
-import cn.oyzh.fx.terminal.TerminalPane;
+import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.complete.BaseTerminalCompleteHandler;
@@ -32,9 +33,7 @@ import javafx.scene.text.Font;
 
 import java.sql.Connection;
 import java.sql.Statement;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 /**
  * PostgreSQL终端文本域
@@ -42,7 +41,7 @@ import java.util.Set;
  * @author oyzh
  * @since 2026-06-16
  */
-public class PostgresqlTerminalPane extends TerminalPane {
+public class PostgresqlTerminalPane extends DBTerminalPane {
 
     @Override
     public Font getEditorFont() {
@@ -80,7 +79,7 @@ public class PostgresqlTerminalPane extends TerminalPane {
 
     @Override
     public void flushPrompt() {
-        String str = this.schema;
+        String str = this.getSchema();
         str += "@" + this.shellConnect().getName();
         if (this.isConnecting()) {
             str += ShellI18nHelper.terminalConnectingPrompt();
@@ -196,20 +195,20 @@ public class PostgresqlTerminalPane extends TerminalPane {
         return this.client != null && this.client.isClosed();
     }
 
-    /**
-     * 临时连接处理
-     */
-    private void initByTemporary() {
-        this.outputLine("Please enter connection info or SQL.");
-        this.appendByPrompt("");
-        this.enableInput();
-        this.flushAndMoveCaretEnd();
-    }
+//    /**
+//     * 临时连接处理
+//     */
+//    protected void initByTemporary() {
+//        this.outputLine("Please enter connection info or SQL.");
+//        this.appendByPrompt("");
+//        this.enableInput();
+//        this.flushAndMoveCaretEnd();
+//    }
 
     /**
      * 常驻连接处理
      */
-    private void initByPermanent() {
+    protected void initByPermanent() {
         this.applySearchPath();
         this.flushPrompt();
         this.appendByPrompt("");
@@ -221,16 +220,16 @@ public class PostgresqlTerminalPane extends TerminalPane {
      * 应用当前模式的 search_path，确保终端中未限定模式的 SQL 使用提示符中的模式
      */
     private void applySearchPath() {
-        if (this.schema == null || this.schema.isBlank() || this.client == null || !this.client.isConnected()) {
+        if (this.getSchema() == null || this.getSchema().isBlank() || this.client == null || !this.client.isConnected()) {
             return;
         }
         Statement statement = null;
         try {
             Connection connection = this.client.getConnManager().connection();
             statement = connection.createStatement();
-            statement.execute("SET search_path TO " + DBUtil.wrap(this.schema, DBDialect.POSTGRESQL));
+            statement.execute("SET search_path TO " + DBUtil.wrap(this.getSchema(), DBDialect.POSTGRESQL));
         } catch (Exception ex) {
-            JulLog.warn("set terminal search_path error, schema: {}", this.schema, ex);
+            JulLog.warn("set terminal search_path error, schema: {}", this.getSchema(), ex);
         } finally {
             IOUtil.close(statement);
         }
@@ -284,22 +283,23 @@ public class PostgresqlTerminalPane extends TerminalPane {
         }
     }
 
-    @Override
-    public void fontSizeIncr() {
-        super.fontSizeIncr();
-        this.saveFontSize();
-    }
-
-    @Override
-    public void fontSizeDecr() {
-        super.fontSizeDecr();
-        this.saveFontSize();
-    }
+//    @Override
+//    public void fontSizeIncr() {
+//        super.fontSizeIncr();
+//        this.saveFontSize();
+//    }
+//
+//    @Override
+//    public void fontSizeDecr() {
+//        super.fontSizeDecr();
+//        this.saveFontSize();
+//    }
 
     /**
      * 保存字体大小
      */
-    private void saveFontSize() {
+    @Override
+    protected void saveFontSize() {
         ShellSetting setting = ShellSettingStore.SETTING;
         setting.setTerminalFontSize((byte) this.getFontSize());
         ShellSettingStore.INSTANCE.replace(setting);
@@ -335,43 +335,12 @@ public class PostgresqlTerminalPane extends TerminalPane {
         if (input != null && input.stripLeading().startsWith("\\")) {
             return this.evalMetaCommand(input.trim());
         }
-        TerminalExecuteResult terminalResult = new TerminalExecuteResult();
-        try {
-            if (this.schema == null) {
-                terminalResult.setResult("No schema selected. Use '\\c <schema>' or 'use <schema>' to select one.");
-                return terminalResult;
-            }
-            DBQueryResults<ShellPostgresqlExecuteResult> results = this.client.executeSql(this.schema, input);
-            if (!results.isSuccess()) {
-                terminalResult.setException(new RuntimeException(results.getErrMsg()));
-            } else if (results.isEmpty()) {
-                terminalResult.setResult("OK");
-            } else {
-                StringBuilder sb = new StringBuilder();
-                for (ShellPostgresqlExecuteResult result : results.getResults()) {
-                    if (result.isSuccess()) {
-                        if (result.getUpdateCount() > 0) {
-                            sb.append("Query OK, ").append(result.getUpdateCount()).append(" rows affected");
-                            long ms = result.getUsedMs();
-                            if (this.timing && ms > 0) {
-                                sb.append(" (").append(ms).append(" ms)");
-                            }
-                            sb.append(this.lineEndingText());
-                        } else if (result.getRecords() != null && !result.getRecords().isEmpty()) {
-                            sb.append(this.formatResultSet(result));
-                        } else {
-                            sb.append("OK").append(this.lineEndingText());
-                        }
-                    } else {
-                        sb.append("ERROR: ").append(result.getMsg()).append(this.lineEndingText());
-                    }
-                }
-                terminalResult.setResult(sb.toString().trim());
-            }
-        } catch (Exception ex) {
-            terminalResult.setException(ex);
+        if (this.getSchema() == null) {
+            TerminalExecuteResult terminalResult = new TerminalExecuteResult();
+            terminalResult.setResult("No schema selected. Use '\\c <schema>' or 'use <schema>' to select one.");
+            return terminalResult;
         }
-        return terminalResult;
+        return super.eval(input);
     }
 
     /**
@@ -455,7 +424,7 @@ public class PostgresqlTerminalPane extends TerminalPane {
             case "\\c":
             case "\\connect":
                 if (arg == null) {
-                    return this.message("You are connected to schema \"" + this.schema + "\".");
+                    return this.message("You are connected to schema \"" + this.getSchema() + "\".");
                 }
                 return this.execCommand("use " + this.unquote(arg) + ";");
             case "\\x":
@@ -501,7 +470,7 @@ public class PostgresqlTerminalPane extends TerminalPane {
     private TerminalExecuteResult evalMetaQuery(String sql) {
         TerminalExecuteResult result = TerminalExecuteResult.ok();
         try {
-            DBQueryResults<ShellPostgresqlExecuteResult> results = this.client.executeSql(this.schema, sql);
+            DBQueryResults<ShellPostgresqlExecuteResult> results = this.client.executeSql(this.getSchema(), sql);
             if (!results.isSuccess()) {
                 result.setException(new RuntimeException(results.getErrMsg()));
                 return result;
@@ -627,7 +596,7 @@ public class PostgresqlTerminalPane extends TerminalPane {
             return this.formatExpandedResultSet(result);
         }
         StringBuilder sb = new StringBuilder();
-        PostgresqlColumns columns = result.getColumns();
+        List<PostgresqlColumn> columns = result.getColumns();
         List<PostgresqlRecord> records = result.getRecords();
         if (columns == null || records == null) {
             return "";
@@ -678,6 +647,16 @@ public class PostgresqlTerminalPane extends TerminalPane {
         return sb.toString();
     }
 
+    @Override
+    protected String formatResultSet(DBQueryResult result) {
+        return this.formatResultSet((ShellPostgresqlExecuteResult) result);
+    }
+
+    @Override
+    protected boolean showTiming(long usedMs) {
+        return this.timing && super.showTiming(usedMs);
+    }
+
     /**
      * 格式化结果集，展开显示（psql的\x模式）
      *
@@ -685,7 +664,7 @@ public class PostgresqlTerminalPane extends TerminalPane {
      * @return 结果
      */
     private String formatExpandedResultSet(ShellPostgresqlExecuteResult result) {
-        PostgresqlColumns columns = result.getColumns();
+        List<PostgresqlColumn> columns = result.getColumns();
         List<PostgresqlRecord> records = result.getRecords();
         if (columns == null || records == null) {
             return "";
@@ -726,57 +705,35 @@ public class PostgresqlTerminalPane extends TerminalPane {
         return value.toString();
     }
 
-    @Override
-    protected TerminalCommandHandler findHandler(String input) {
-        TerminalCommandHandler<?, ?> handler = TerminalManager.findHandler(PostgresqlTerminalPane.TERMINAL_NAME, input);
-        if (handler == null) {
-            handler = new PostgresqlTerminalCommandHandler<>() {
-
-                @Override
-                public String commandName() {
-                    return "";
-                }
-
-                @Override
-                public TerminalExecuteResult execute(TerminalCommand command, PostgresqlTerminalPane terminal) {
-                    String input = command.getContent();
-                    return terminal.eval(input);
-                }
-            };
-        }
-        return handler;
-    }
+//    @Override
+//    protected TerminalCommandHandler findHandler(String input) {
+//        TerminalCommandHandler<?, ?> handler = TerminalManager.findHandler(PostgresqlTerminalPane.TERMINAL_NAME, input);
+//        if (handler == null) {
+//            handler = new PostgresqlTerminalCommandHandler<>() {
+//
+//                @Override
+//                public String commandName() {
+//                    return "";
+//                }
+//
+//                @Override
+//                public TerminalExecuteResult execute(TerminalCommand command, PostgresqlTerminalPane terminal) {
+//                    String input = command.getContent();
+//                    return terminal.eval(input);
+//                }
+//            };
+//        }
+//        return handler;
+//    }
 
     @Override
     public void initNode() {
-        this.keyHandler(BaseTerminalKeyHandler.of());
-        this.helpHandler(BaseTerminalHelpHandler.of());
-        this.mouseHandler(BaseTerminalMouseHandler.of());
+//        this.keyHandler(BaseTerminalKeyHandler.of());
+//        this.helpHandler(BaseTerminalHelpHandler.of());
+//        this.mouseHandler(BaseTerminalMouseHandler.of());
         this.historyHandler(ShellTerminalHistoryHandler.INSTANCE);
-        this.completeHandler(BaseTerminalCompleteHandler.of());
+//        this.completeHandler(BaseTerminalCompleteHandler.of());
         super.initNode();
-    }
-
-    /**
-     * 是否已初始化提示词
-     */
-    private boolean initPrompts;
-
-    @Override
-    public Set<String> getPrompts() {
-        if (!this.initPrompts) {
-            this.initPrompts = true;
-            Set<String> prompts = super.getPrompts();
-            if (prompts == null) {
-                prompts = new HashSet<>();
-            } else {
-                prompts = new HashSet<>(prompts);
-            }
-            // 设置内容提示符
-            prompts.addAll(ShellPostgresqlQueryUtil.getDbKeywords());
-            this.setPrompts(prompts);
-        }
-        return super.getPrompts();
     }
 
 }

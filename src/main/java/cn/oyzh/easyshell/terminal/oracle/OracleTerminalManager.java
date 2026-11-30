@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.terminal.oracle;
 
-import cn.oyzh.easyshell.terminal.oracle.OracleTerminalPane;
-import cn.oyzh.easyshell.terminal.oracle.basic.OracleShowDatabasesTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.oracle.basic.OracleShowDbsTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.oracle.basic.OracleShowTablesTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.oracle.basic.OracleUseTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowDatabasesTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowDbsTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowSchemasTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowTablesTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBUseTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.ClearTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.HelpTerminalCommandHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
@@ -26,9 +26,10 @@ public class OracleTerminalManager {
         TerminalManager.registerHandler(OracleTerminalPane.TERMINAL_NAME, ClearTerminalCommandHandler.class);
 
         // 基础命令
-        TerminalManager.registerHandler(OracleTerminalPane.TERMINAL_NAME, OracleShowDatabasesTerminalCommandHandler.class);
-        TerminalManager.registerHandler(OracleTerminalPane.TERMINAL_NAME, OracleShowDbsTerminalCommandHandler.class);
-        TerminalManager.registerHandler(OracleTerminalPane.TERMINAL_NAME, OracleShowTablesTerminalCommandHandler.class);
-        TerminalManager.registerHandler(OracleTerminalPane.TERMINAL_NAME, OracleUseTerminalCommandHandler.class);
+        TerminalManager.registerHandler(OracleTerminalPane.TERMINAL_NAME, DBUseTerminalCommandHandler.class);
+        TerminalManager.registerHandler(OracleTerminalPane.TERMINAL_NAME, DBShowDbsTerminalCommandHandler.class);
+        TerminalManager.registerHandler(OracleTerminalPane.TERMINAL_NAME, DBShowTablesTerminalCommandHandler.class);
+        TerminalManager.registerHandler(OracleTerminalPane.TERMINAL_NAME, DBShowSchemasTerminalCommandHandler.class);
+        TerminalManager.registerHandler(OracleTerminalPane.TERMINAL_NAME, DBShowDatabasesTerminalCommandHandler.class);
     }
 }

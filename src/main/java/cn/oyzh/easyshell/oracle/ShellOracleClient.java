@@ -2523,22 +2523,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询模式列表
-     *
-     * @return 模式列表
-     */
+    @Override
     public List<OracleSchema> selectSchemas() {
         try {
             Statement statement = this.getConnManager().connection().createStatement();
-            // 查询当前用户有权限访问的schema：优先显示有对象的schema，也包含当前用户自己的schema
-            //            String sql = """
-            //                    SELECT DISTINCT OWNER FROM ALL_OBJECTS
-            //                    UNION
-            //                    SELECT USERNAME FROM ALL_USERS
-            //                    ORDER BY 1
-            //                    """;
-
             List<OracleSchema> list = new ArrayList<>();
             String sql = "SELECT USERNAME AS SCHEMA_NAME FROM ALL_USERS ORDER BY USERNAME";
             this.printSql(sql);

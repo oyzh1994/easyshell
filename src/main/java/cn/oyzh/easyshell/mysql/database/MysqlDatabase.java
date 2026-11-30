@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.mysql.database;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBDatabse;
+import cn.oyzh.fx.db.DBDatabase;
 import javafx.beans.property.SimpleStringProperty;
 
 /**
@@ -10,7 +10,7 @@ import javafx.beans.property.SimpleStringProperty;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MysqlDatabase implements DBDatabse {
+public class MysqlDatabase implements DBDatabase {
 
     /**
      * 库名称

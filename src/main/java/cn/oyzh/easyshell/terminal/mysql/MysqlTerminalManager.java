@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.terminal.mysql;
 
-import cn.oyzh.easyshell.terminal.mysql.basic.MysqlShowDatabasesTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.mysql.basic.MysqlShowDbsTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.mysql.basic.MysqlShowTablesTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.mysql.basic.MysqlUseTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowDatabasesTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowDbsTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowSchemasTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowTablesTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBUseTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.ClearTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.HelpTerminalCommandHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
@@ -23,9 +24,10 @@ public class MysqlTerminalManager {
         TerminalManager.registerHandler(MysqlTerminalPane.TERMINAL_NAME, HelpTerminalCommandHandler.class);
         TerminalManager.registerHandler(MysqlTerminalPane.TERMINAL_NAME, ClearTerminalCommandHandler.class);
 
-        TerminalManager.registerHandler(MysqlTerminalPane.TERMINAL_NAME, MysqlUseTerminalCommandHandler.class);
-        TerminalManager.registerHandler(MysqlTerminalPane.TERMINAL_NAME, MysqlShowDbsTerminalCommandHandler.class);
-        TerminalManager.registerHandler(MysqlTerminalPane.TERMINAL_NAME, MysqlShowTablesTerminalCommandHandler.class);
-        TerminalManager.registerHandler(MysqlTerminalPane.TERMINAL_NAME, MysqlShowDatabasesTerminalCommandHandler.class);
+        TerminalManager.registerHandler(MysqlTerminalPane.TERMINAL_NAME, DBUseTerminalCommandHandler.class);
+        TerminalManager.registerHandler(MysqlTerminalPane.TERMINAL_NAME, DBShowDbsTerminalCommandHandler.class);
+        TerminalManager.registerHandler(MysqlTerminalPane.TERMINAL_NAME, DBShowTablesTerminalCommandHandler.class);
+        TerminalManager.registerHandler(MysqlTerminalPane.TERMINAL_NAME, DBShowSchemasTerminalCommandHandler.class);
+        TerminalManager.registerHandler(MysqlTerminalPane.TERMINAL_NAME, DBShowDatabasesTerminalCommandHandler.class);
     }
 }

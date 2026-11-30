@@ -4,14 +4,14 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
 import cn.oyzh.easyshell.db.trigger.ShellSelectTriggerParam;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.type.ShellSelectTypeParam;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
-import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
+import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.event.ShellEventUtil;
@@ -74,16 +74,16 @@ import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBConnConfig;
 import cn.oyzh.fx.db.DBConnManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBRawQueryResults;
-import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.ssh.domain.SSHConnect;
@@ -3117,22 +3117,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询模式列表
-     *
-     * @return 模式列表
-     */
+    @Override
     public List<PostgresqlSchema> selectSchemas() {
         try {
             Statement statement = this.getConnManager().connection().createStatement();
-            // 查询当前用户有权限访问的schema：优先显示有对象的schema，也包含当前用户自己的schema
-            //            String sql = """
-            //                    SELECT DISTINCT OWNER FROM ALL_OBJECTS
-            //                    UNION
-            //                    SELECT USERNAME FROM ALL_USERS
-            //                    ORDER BY 1
-            //                    """;
-
             List<PostgresqlSchema> list = new ArrayList<>();
             String sql;
             //            if (this.isDbaRole()) {

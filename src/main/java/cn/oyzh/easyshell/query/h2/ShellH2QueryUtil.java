@@ -5,9 +5,7 @@ import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.fx.db.util.DBUtil;
 
-import java.util.Arrays;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArraySet;
 
@@ -21,8 +19,6 @@ import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
  */
 public final class ShellH2QueryUtil {
 
-    private static final Set<String> KEYWORDS = new CopyOnWriteArraySet<>(Arrays.asList(DBUtil.SQL_KEYWORDS));
-
     private static final Set<String> DATABASES = new CopyOnWriteArraySet<>();
 
     private static final Set<String> TABLES = new CopyOnWriteArraySet<>();
@@ -30,10 +26,6 @@ public final class ShellH2QueryUtil {
     private static final Set<String> VIEWS = new CopyOnWriteArraySet<>();
 
     private ShellH2QueryUtil() {
-    }
-
-    public static Set<String> getKeywords() {
-        return Set.copyOf(KEYWORDS);
     }
 
     public static Set<String> getDatabases() {

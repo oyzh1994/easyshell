@@ -3051,11 +3051,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询模式列表
-     *
-     * @return 模式列表
-     */
+    @Override
     public List<SqlServerSchema> selectSchemas() {
         try {
             Statement statement = this.getConnManager().connection().createStatement();

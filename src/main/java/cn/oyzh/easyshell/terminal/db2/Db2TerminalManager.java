@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.terminal.db2;
 
-import cn.oyzh.easyshell.terminal.db2.Db2TerminalPane;
-import cn.oyzh.easyshell.terminal.db2.basic.Db2ShowDatabasesTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.db2.basic.Db2ShowDbsTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.db2.basic.Db2ShowTablesTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.db2.basic.Db2UseTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowDatabasesTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowDbsTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowSchemasTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowTablesTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBUseTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.ClearTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.HelpTerminalCommandHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
@@ -26,9 +26,10 @@ public class Db2TerminalManager {
         TerminalManager.registerHandler(Db2TerminalPane.TERMINAL_NAME, ClearTerminalCommandHandler.class);
 
         // 基础命令
-        TerminalManager.registerHandler(Db2TerminalPane.TERMINAL_NAME, Db2ShowDatabasesTerminalCommandHandler.class);
-        TerminalManager.registerHandler(Db2TerminalPane.TERMINAL_NAME, Db2ShowDbsTerminalCommandHandler.class);
-        TerminalManager.registerHandler(Db2TerminalPane.TERMINAL_NAME, Db2ShowTablesTerminalCommandHandler.class);
-        TerminalManager.registerHandler(Db2TerminalPane.TERMINAL_NAME, Db2UseTerminalCommandHandler.class);
+        TerminalManager.registerHandler(Db2TerminalPane.TERMINAL_NAME, DBUseTerminalCommandHandler.class);
+        TerminalManager.registerHandler(Db2TerminalPane.TERMINAL_NAME, DBShowDbsTerminalCommandHandler.class);
+        TerminalManager.registerHandler(Db2TerminalPane.TERMINAL_NAME, DBShowTablesTerminalCommandHandler.class);
+        TerminalManager.registerHandler(Db2TerminalPane.TERMINAL_NAME, DBShowSchemasTerminalCommandHandler.class);
+        TerminalManager.registerHandler(Db2TerminalPane.TERMINAL_NAME, DBShowDatabasesTerminalCommandHandler.class);
     }
 }

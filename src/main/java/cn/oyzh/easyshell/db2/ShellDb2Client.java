@@ -4,20 +4,12 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
-import cn.oyzh.easyshell.domain.ShellJumpConfig;
-import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
 import cn.oyzh.easyshell.db.trigger.ShellSelectTriggerParam;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.type.ShellSelectTypeParam;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
-import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
-import cn.oyzh.easyshell.event.ShellEventUtil;
-import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.easyshell.internal.ShellBaseClient;
-import cn.oyzh.easyshell.internal.ShellClientChecker;
-import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
@@ -66,6 +58,14 @@ import cn.oyzh.easyshell.db2.view.Db2AlertViewParam;
 import cn.oyzh.easyshell.db2.view.Db2CreateViewParam;
 import cn.oyzh.easyshell.db2.view.Db2SelectViewParam;
 import cn.oyzh.easyshell.db2.view.Db2View;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.domain.ShellJumpConfig;
+import cn.oyzh.easyshell.domain.ShellProxyConfig;
+import cn.oyzh.easyshell.event.ShellEventUtil;
+import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.internal.ShellClientChecker;
+import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExplainResult;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
@@ -73,15 +73,15 @@ import cn.oyzh.easyshell.util.db2.Db2ComplexValueUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 import cn.oyzh.easyshell.util.driver.DriverReflectionUtil;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBConnConfig;
 import cn.oyzh.fx.db.DBConnManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.sql.DBDb2Pagination;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.util.DBDataUtil;
@@ -2588,11 +2588,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询模式列表
-     *
-     * @return 模式列表
-     */
+    @Override
     public List<Db2Schema> selectSchemas() {
         try {
             Statement statement = this.getConnManager().connection().createStatement();
@@ -2988,8 +2984,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             switch (type) {
                 case "SEQUENCE" -> sql = "SELECT COUNT(*) FROM SYSCAT.SEQUENCES WHERE SEQSCHEMA = ? AND SEQNAME = ?";
                 case "TRIGGER" -> sql = "SELECT COUNT(*) FROM SYSCAT.TRIGGERS WHERE TRIGSCHEMA = ? AND TRIGNAME = ?";
-                case "FUNCTION" -> sql = "SELECT COUNT(*) FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = ? AND ROUTINENAME = ? AND ROUTINETYPE = 'F'";
-                case "PROCEDURE" -> sql = "SELECT COUNT(*) FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = ? AND ROUTINENAME = ? AND ROUTINETYPE = 'P'";
+                case "FUNCTION" ->
+                        sql = "SELECT COUNT(*) FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = ? AND ROUTINENAME = ? AND ROUTINETYPE = 'F'";
+                case "PROCEDURE" ->
+                        sql = "SELECT COUNT(*) FROM SYSCAT.ROUTINES WHERE ROUTINESCHEMA = ? AND ROUTINENAME = ? AND ROUTINETYPE = 'P'";
                 case "VIEW" -> sql = "SELECT COUNT(*) FROM SYSCAT.VIEWS WHERE VIEWSCHEMA = ? AND VIEWNAME = ?";
                 default -> sql = "SELECT COUNT(*) FROM SYSCAT.TABLES WHERE TABSCHEMA = ? AND TABNAME = ?";
             }
@@ -4006,7 +4004,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @return 记录列表
      */
     public List<Db2Record> viewRecords(String schema, String viewName, Long start, Long limit,
-                                          List<Db2RecordFilter> filters, List<Db2Column> columns) {
+                                       List<Db2RecordFilter> filters, List<Db2Column> columns) {
         try {
             Connection connection = this.getConnManager().connection(schema);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
@@ -4042,15 +4040,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     }
                 }
                 try (ResultSet resultSet = statement.executeQuery()) {
-                DBUtil.printMetaData(resultSet);
-                while (resultSet.next()) {
-                    Object[] row = new Object[recordColumns.size()];
-                    int index = 0;
-                    for (Db2Column column : recordColumns) {
-                        row[index++] = ShellDb2DataUtil.materialize(resultSet, column);
+                    DBUtil.printMetaData(resultSet);
+                    while (resultSet.next()) {
+                        Object[] row = new Object[recordColumns.size()];
+                        int index = 0;
+                        for (Db2Column column : recordColumns) {
+                            row[index++] = ShellDb2DataUtil.materialize(resultSet, column);
+                        }
+                        rows.add(row);
                     }
-                    rows.add(row);
-                }
                 }
             }
             // 对象和集合的转换会查询类型元数据，必须在结果集关闭后执行，

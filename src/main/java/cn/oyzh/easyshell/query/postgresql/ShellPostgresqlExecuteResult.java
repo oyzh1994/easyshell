@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.query.postgresql;
 
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 
 import java.sql.Connection;
@@ -27,14 +28,15 @@ public class ShellPostgresqlExecuteResult extends ShellPostgresqlQueryResult {
         this.records = new ArrayList<>();
         this.columns = ShellPostgresqlHelper.parseColumns(resultSet);
         while (resultSet.next()) {
-            PostgresqlRecord record = new PostgresqlRecord(columns, readonly);
+            PostgresqlColumns columns1 = (PostgresqlColumns) this.getColumns();
+            PostgresqlRecord record = new PostgresqlRecord(columns1, readonly);
             int colIndex = 1;
-            for (PostgresqlColumn dbColumn : this.columns) {
+            for (PostgresqlColumn dbColumn : columns1) {
                 // 获取字段值并处理PostgreSQL特有类型（json/jsonb、bytea、uuid、数组等）
                 Object data = this.getValue(resultSet, dbColumn, colIndex++);
                 record.putValue(dbColumn, this.parseValue(dbColumn, data));
             }
-            this.records.add(record);
+            this.addRecord(record);
         }
     }
 

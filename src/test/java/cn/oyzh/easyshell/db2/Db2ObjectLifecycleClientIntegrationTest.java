@@ -11,6 +11,9 @@ import cn.oyzh.easyshell.db2.index.Db2Index;
 import cn.oyzh.easyshell.db2.procedure.Db2AlertProcedureParam;
 import cn.oyzh.easyshell.db2.procedure.Db2CreateProcedureParam;
 import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
+import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
+import cn.oyzh.easyshell.db2.record.Db2Record;
+import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.routine.Db2RoutineParam;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
 import cn.oyzh.easyshell.db2.sequence.Db2AlertSequenceParam;
@@ -169,6 +172,35 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             dropTable(data);
             dropTable(renamed);
             dropTable(log);
+        }
+    }
+
+    @Test
+    public void insertRecordIncludesUserEnteredPrimaryKey() {
+        String table = "OBJ_MANUAL_PK";
+        dropTable(table);
+        try {
+            execute("CREATE TABLE " + quoted(table)
+                    + " (\"CODE\" VARCHAR(1) NOT NULL PRIMARY KEY, \"LABEL\" VARCHAR(40))");
+            Db2Columns columns = new Db2Columns(client.selectColumns(
+                    new cn.oyzh.easyshell.db2.column.Db2SelectColumnParam(SCHEMA, table)));
+            Db2Record record = new Db2Record(columns);
+            record.putValue("CODE", "C");
+            record.putValue("LABEL", "aa");
+
+            Db2RecordPrimaryKey primaryKey = new Db2RecordPrimaryKey();
+            primaryKey.init(columns.column("CODE"), record);
+            Db2InsertRecordParam param = new Db2InsertRecordParam();
+            param.setSchema(SCHEMA);
+            param.setTableName(table);
+            param.setRecord(record.getRecordData());
+            param.setPrimaryKey(primaryKey);
+
+            assertEquals(1, client.insertRecord(param));
+            assertEquals("aa", scalarString("SELECT \"LABEL\" AS \"value\" FROM "
+                    + quoted(table) + " WHERE \"CODE\" = 'C'"));
+        } finally {
+            dropTable(table);
         }
     }
 

@@ -201,11 +201,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return value;
     }
 
-    /**
-     * 查询用户模式。
-     *
-     * @return 模式列表
-     */
+    @Override
     public List<H2Schema> selectSchemas() {
         String sql = """
                 SELECT SCHEMA_NAME, SCHEMA_OWNER

@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.terminal.postgresql;
 
-import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalPane;
-import cn.oyzh.easyshell.terminal.postgresql.basic.PostgresqlShowDatabasesTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.postgresql.basic.PostgresqlShowDbsTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.postgresql.basic.PostgresqlShowTablesTerminalCommandHandler;
-import cn.oyzh.easyshell.terminal.postgresql.basic.PostgresqlUseTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowDatabasesTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowDbsTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowSchemasTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBShowTablesTerminalCommandHandler;
+import cn.oyzh.fx.db.terminal.DBUseTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.ClearTerminalCommandHandler;
 import cn.oyzh.fx.terminal.standard.HelpTerminalCommandHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
@@ -26,9 +26,10 @@ public class PostgresqlTerminalManager {
         TerminalManager.registerHandler(PostgresqlTerminalPane.TERMINAL_NAME, ClearTerminalCommandHandler.class);
 
         // 基础命令
-        TerminalManager.registerHandler(PostgresqlTerminalPane.TERMINAL_NAME, PostgresqlShowDatabasesTerminalCommandHandler.class);
-        TerminalManager.registerHandler(PostgresqlTerminalPane.TERMINAL_NAME, PostgresqlShowDbsTerminalCommandHandler.class);
-        TerminalManager.registerHandler(PostgresqlTerminalPane.TERMINAL_NAME, PostgresqlShowTablesTerminalCommandHandler.class);
-        TerminalManager.registerHandler(PostgresqlTerminalPane.TERMINAL_NAME, PostgresqlUseTerminalCommandHandler.class);
+        TerminalManager.registerHandler(PostgresqlTerminalPane.TERMINAL_NAME, DBUseTerminalCommandHandler.class);
+        TerminalManager.registerHandler(PostgresqlTerminalPane.TERMINAL_NAME, DBShowDbsTerminalCommandHandler.class);
+        TerminalManager.registerHandler(PostgresqlTerminalPane.TERMINAL_NAME, DBShowTablesTerminalCommandHandler.class);
+        TerminalManager.registerHandler(PostgresqlTerminalPane.TERMINAL_NAME, DBShowSchemasTerminalCommandHandler.class);
+        TerminalManager.registerHandler(PostgresqlTerminalPane.TERMINAL_NAME, DBShowDatabasesTerminalCommandHandler.class);
     }
 }

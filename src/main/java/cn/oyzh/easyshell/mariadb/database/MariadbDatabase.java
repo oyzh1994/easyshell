@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.mariadb.database;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBDatabse;
+import cn.oyzh.fx.db.DBDatabase;
 import javafx.beans.property.SimpleStringProperty;
 
 /**
@@ -10,7 +10,7 @@ import javafx.beans.property.SimpleStringProperty;
  * @author oyzh
  * @since 2026-10-09
  */
-public class MariadbDatabase implements DBDatabse {
+public class MariadbDatabase implements DBDatabase {
 
     /**
      * 库名称

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite.database;
 
-import cn.oyzh.fx.db.DBDatabse;
+import cn.oyzh.fx.db.DBDatabase;
 
 /**
  * SQLite数据库
@@ -8,7 +8,7 @@ import cn.oyzh.fx.db.DBDatabse;
  * @author oyzh
  * @since 2026-11-02
  */
-public class SQLiteDatabase implements DBDatabse {
+public class SQLiteDatabase implements DBDatabase {
 
     /**
      * 库名称
