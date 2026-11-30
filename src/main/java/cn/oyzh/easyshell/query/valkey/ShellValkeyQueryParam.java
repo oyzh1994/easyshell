@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query.valkey;
 
 
-import cn.oyzh.easyshell.terminal.valkey2.ValkeyCommandTokenizer;
+import cn.oyzh.easyshell.terminal.valkey.ValkeyCommandTokenizer;
 
 import java.util.ArrayList;
 import java.util.List;

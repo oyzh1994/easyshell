@@ -1,6 +1,6 @@
-package cn.oyzh.easyshell.terminal.valkey2;
+package cn.oyzh.easyshell.terminal.valkey;
 
-import cn.oyzh.easyshell.terminal.valkey2.basic.ValkeyConnectCommandHandler;
+import cn.oyzh.easyshell.terminal.valkey.basic.ValkeyConnectCommandHandler;
 import cn.oyzh.fx.terminal.standard.ClearTerminalCommandHandler;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 

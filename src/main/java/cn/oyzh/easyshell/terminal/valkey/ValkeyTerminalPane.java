@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.terminal.valkey2;
+package cn.oyzh.easyshell.terminal.valkey;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.TaskManager;

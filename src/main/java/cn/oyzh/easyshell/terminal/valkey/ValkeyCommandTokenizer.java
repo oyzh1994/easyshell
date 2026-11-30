@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.terminal.valkey2;
+package cn.oyzh.easyshell.terminal.valkey;
 
 import java.util.ArrayList;
 import java.util.List;

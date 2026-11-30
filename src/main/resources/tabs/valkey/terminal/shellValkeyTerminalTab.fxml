@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.easyshell.terminal.valkey2.ValkeyTerminalPane?>
+<?import cn.oyzh.easyshell.terminal.valkey.ValkeyTerminalPane?>
 <ValkeyTerminalPane xmlns="http://javafx.com/javafx"
                    xmlns:fx="http://javafx.com/fxml"
                    fx:controller="cn.oyzh.easyshell.tabs.valkey.terminal.ShellValkeyTerminalTabController"

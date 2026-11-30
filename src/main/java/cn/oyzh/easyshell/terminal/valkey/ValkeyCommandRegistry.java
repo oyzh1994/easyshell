@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.terminal.valkey2;
+package cn.oyzh.easyshell.terminal.valkey;
 
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import io.valkey.resps.CommandDocument;

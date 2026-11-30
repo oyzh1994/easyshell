@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.terminal.valkey2;
+package cn.oyzh.easyshell.terminal.valkey;
 
 import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
