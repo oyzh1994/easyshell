@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.sqlserver.query;
+package cn.oyzh.easyshell.query.sqlserver;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
@@ -16,7 +16,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class SqlServerExecuteResult extends SqlServerQueryResult {
+public class ShellSqlServerExecuteResult extends ShellSqlServerQueryResult {
 
     /**
      * 是否全字段
@@ -65,7 +65,7 @@ public class SqlServerExecuteResult extends SqlServerQueryResult {
         if (this.columns == null || this.columns.isEmpty() || StringUtil.isBlank(this.content)) {
             return;
         }
-        SqlServerQuerySource source = SqlServerQuerySource.parse(this.content);
+        ShellSqlServerQuerySource source = ShellSqlServerQuerySource.parse(this.content);
         if (source == null) {
             return;
         }

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.sqlserver;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.sqlserver.query.SqlServerQueryObject;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryObject;
 import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataExportTable;
 import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataImportFile;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataExportHandler;
@@ -364,7 +364,7 @@ public class SqlServerIntegrationTest {
         client.executeSqlSimple(SOURCE_SCHEMA, "CREATE PROCEDURE ["
                 + SOURCE_SCHEMA + "].[" + procedure + "] AS SELECT 1");
 
-        List<SqlServerQueryObject> objects = client.selectQueryObjects();
+        List<ShellSqlServerQueryObject> objects = client.selectQueryObjects();
         assertTrue(objects.stream().anyMatch(object -> SOURCE_SCHEMA.equals(object.schema())
                 && table.equals(object.name()) && "U".equals(object.type())));
         assertTrue(objects.stream().anyMatch(object -> SOURCE_SCHEMA.equals(object.schema())

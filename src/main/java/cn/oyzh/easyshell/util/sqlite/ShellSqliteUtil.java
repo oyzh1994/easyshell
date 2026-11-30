@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.util.sqlite;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
@@ -59,11 +59,11 @@ public final class ShellSqliteUtil {
         return ShellSqliteHelper.displayValue(value);
     }
 
-    public static String formatResult(SQLiteExecuteResult result) {
+    public static String formatResult(ShellSQLiteExecuteResult result) {
         return ShellSqliteHelper.formatResult(result);
     }
 
-    public static String formatResults(DBQueryResults<SQLiteExecuteResult> results) {
+    public static String formatResults(DBQueryResults<ShellSQLiteExecuteResult> results) {
         return ShellSqliteHelper.formatResults(results);
     }
 

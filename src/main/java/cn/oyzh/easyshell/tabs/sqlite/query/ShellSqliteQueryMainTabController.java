@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.sqlite.query;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
-import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
@@ -173,13 +173,13 @@ public class ShellSqliteQueryMainTabController extends RichTabController {
     private void doRun(String sql) {
         try {
             this.resultTabPane.disable();
-            DBQueryResults<SQLiteExecuteResult> results = this.dbItem.executeSql(sql);
+            DBQueryResults<ShellSQLiteExecuteResult> results = this.dbItem.executeSql(sql);
             this.clearTabs();
             int showType = 1;
             this.initInfoTab(results);
             if (!results.isEmpty()) {
                 int index = 1;
-                for (SQLiteExecuteResult result : results.getResults()) {
+                for (ShellSQLiteExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         FXTab fxTab = this.initSelectTab(result, ShellI18nHelper.numberedLabel(I18nHelper.result(), index++));
                         this.resultTabPane.addTab(fxTab);
@@ -210,13 +210,13 @@ public class ShellSqliteQueryMainTabController extends RichTabController {
         try {
             String sql = this.queryArea.getTextTrim();
             this.resultTabPane.disable();
-            DBQueryResults<SQLiteExecuteResult> results = this.dbItem.explainSql(sql);
+            DBQueryResults<ShellSQLiteExecuteResult> results = this.dbItem.explainSql(sql);
             this.clearTabs();
             int showType = 1;
             this.initInfoTab(results);
             if (!results.isEmpty()) {
                 int index = 1;
-                for (SQLiteExecuteResult result : results.getResults()) {
+                for (ShellSQLiteExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         FXTab fxTab = this.initExplainTab(result, ShellI18nHelper.numberedLabel(I18nHelper.explain(), index++));
                         this.resultTabPane.addTab(fxTab);
@@ -255,7 +255,7 @@ public class ShellSqliteQueryMainTabController extends RichTabController {
      * @param title  标题
      * @return 标签页组件
      */
-    private ShellSqliteQuerySelectTab initSelectTab(SQLiteExecuteResult result, String title) {
+    private ShellSqliteQuerySelectTab initSelectTab(ShellSQLiteExecuteResult result, String title) {
         ShellSqliteQuerySelectTab selectTab = new ShellSqliteQuerySelectTab();
         selectTab.init(title, result, this.dbItem);
         selectTab.setId("resultTab");
@@ -270,7 +270,7 @@ public class ShellSqliteQueryMainTabController extends RichTabController {
      * @param title  标题
      * @return 标签页组件
      */
-    private ShellSqliteQueryExplainTab initExplainTab(SQLiteExecuteResult result, String title) {
+    private ShellSqliteQueryExplainTab initExplainTab(ShellSQLiteExecuteResult result, String title) {
         ShellSqliteQueryExplainTab explainTab = new ShellSqliteQueryExplainTab();
         explainTab.init(title, result);
         explainTab.setId("explainTab");

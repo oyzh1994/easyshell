@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.h2.query;
 
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 
@@ -23,7 +23,7 @@ public class ShellH2QueryExplainTab extends RichTab {
      * @param title  标题
      * @param result 执行结果
      */
-    public void init(String title, H2ExecuteResult result) {
+    public void init(String title, ShellH2ExecuteResult result) {
         this.setTitle(title);
         this.controller().init(result);
     }
@@ -46,7 +46,7 @@ public class ShellH2QueryExplainTab extends RichTab {
      * @param result 执行结果
      * @return 实例对象
      */
-    public static ShellH2QueryExplainTab of(String title, H2ExecuteResult result) {
+    public static ShellH2QueryExplainTab of(String title, ShellH2ExecuteResult result) {
         ShellH2QueryExplainTab tab = new ShellH2QueryExplainTab();
         tab.init(title, result);
         return tab;

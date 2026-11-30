@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.sqlite.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteResultTableView;
-import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.text.FXText;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -44,14 +44,14 @@ public class ShellSqliteQueryExplainTabController extends RichTabController {
     /**
      * 执行结果
      */
-    private SQLiteExecuteResult result;
+    private ShellSQLiteExecuteResult result;
 
     /**
      * 执行初始化
      *
      * @param result 执行结果
      */
-    public void init(SQLiteExecuteResult result) {
+    public void init(ShellSQLiteExecuteResult result) {
         this.result = result;
         this.initDataList();
     }

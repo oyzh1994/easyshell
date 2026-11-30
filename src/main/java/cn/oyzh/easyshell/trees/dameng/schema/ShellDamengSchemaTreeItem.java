@@ -43,8 +43,8 @@ import cn.oyzh.easyshell.dameng.view.DamengCreateViewParam;
 import cn.oyzh.easyshell.dameng.view.DamengView;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
-import cn.oyzh.easyshell.query.dameng.DamengExecuteResult;
-import cn.oyzh.easyshell.query.dameng.DamengExplainResult;
+import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
+import cn.oyzh.easyshell.query.dameng.ShellDamengExplainResult;
 import cn.oyzh.easyshell.trees.dameng.ShellDamengTreeItem;
 import cn.oyzh.easyshell.trees.dameng.function.ShellDamengFunctionTreeItem;
 import cn.oyzh.easyshell.trees.dameng.function.ShellDamengFunctionsTreeItem;
@@ -674,7 +674,7 @@ public class ShellDamengSchemaTreeItem extends ShellDamengTreeItem<ShellDamengSc
      * @param sql sql语句
      * @return 执行结果
      */
-    public DBQueryResults<DamengExecuteResult> executeSql(String sql) {
+    public DBQueryResults<ShellDamengExecuteResult> executeSql(String sql) {
         return this.client().executeSql(this.schema(), sql);
     }
 
@@ -684,7 +684,7 @@ public class ShellDamengSchemaTreeItem extends ShellDamengTreeItem<ShellDamengSc
      * @param sql sql语句
      * @return 执行结果
      */
-    public DamengExecuteResult executeSingleSql(String sql) {
+    public ShellDamengExecuteResult executeSingleSql(String sql) {
         return this.client().executeSingleSql(this.schema(), sql);
     }
 
@@ -694,7 +694,7 @@ public class ShellDamengSchemaTreeItem extends ShellDamengTreeItem<ShellDamengSc
      * @param sql sql语句
      * @return 解析结果
      */
-    public DBQueryResults<DamengExplainResult> explainSql(String sql) {
+    public DBQueryResults<ShellDamengExplainResult> explainSql(String sql) {
         return this.client().explainSql(this.schema(), sql);
     }
 

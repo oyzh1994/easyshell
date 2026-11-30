@@ -16,7 +16,7 @@ import java.util.ArrayList;
  * @author oyzh
  * @since 2025-11-06
  */
-public class Db2ExplainResult extends Db2QueryResult {
+public class ShellDb2ExplainResult extends ShellDb2QueryResult {
 
     @Override
     public void parseResult(ResultSet resultSet, Connection connection, boolean readonly) throws SQLException {

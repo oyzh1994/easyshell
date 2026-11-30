@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.tabs.dameng.query;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.query.dameng.DamengExecuteResult;
-import cn.oyzh.easyshell.query.dameng.DamengExplainResult;
+import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
+import cn.oyzh.easyshell.query.dameng.ShellDamengExplainResult;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
@@ -175,13 +175,13 @@ public class ShellDamengQueryMainTabController extends RichTabController {
     private void doRun(String sql) {
         try {
             this.resultTabPane.disable();
-            DBQueryResults<DamengExecuteResult> results = this.dbItem.executeSql(sql);
+            DBQueryResults<ShellDamengExecuteResult> results = this.dbItem.executeSql(sql);
             this.clearTabs();
             int showType = 1;
             this.initInfoTab(results);
             if (!results.isEmpty()) {
                 int index = 1;
-                for (DamengExecuteResult result : results.getResults()) {
+                for (ShellDamengExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         FXTab fxTab = this.initSelectTab(result, ShellI18nHelper.numberedLabel(I18nHelper.result(), index++));
                         this.resultTabPane.addTab(fxTab);
@@ -212,13 +212,13 @@ public class ShellDamengQueryMainTabController extends RichTabController {
         try {
             String sql = this.queryArea.getTextTrim();
             this.resultTabPane.disable();
-            DBQueryResults<DamengExplainResult> results = this.dbItem.explainSql(sql);
+            DBQueryResults<ShellDamengExplainResult> results = this.dbItem.explainSql(sql);
             this.clearTabs();
             int showType = 1;
             this.initInfoTab(results);
             if (!results.isEmpty()) {
                 int index = 1;
-                for (DamengExplainResult result : results.getResults()) {
+                for (ShellDamengExplainResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         FXTab fxTab = this.initExplainTab(result, ShellI18nHelper.numberedLabel(I18nHelper.explain(), index++));
                         this.resultTabPane.addTab(fxTab);
@@ -257,7 +257,7 @@ public class ShellDamengQueryMainTabController extends RichTabController {
      * @param title  标题
      * @return tab组件
      */
-    private ShellDamengQuerySelectTab initSelectTab(DamengExecuteResult result, String title) {
+    private ShellDamengQuerySelectTab initSelectTab(ShellDamengExecuteResult result, String title) {
         ShellDamengQuerySelectTab selectTab = new ShellDamengQuerySelectTab();
         selectTab.init(title, result, this.dbItem);
         selectTab.setId("resultTab");
@@ -272,7 +272,7 @@ public class ShellDamengQueryMainTabController extends RichTabController {
      * @param title  标题
      * @return tab组件
      */
-    private ShellDamengQueryExplainTab initExplainTab(DamengExplainResult result, String title) {
+    private ShellDamengQueryExplainTab initExplainTab(ShellDamengExplainResult result, String title) {
         ShellDamengQueryExplainTab selectTab = new ShellDamengQueryExplainTab();
         selectTab.init(title, result);
         selectTab.setId("explainTab");

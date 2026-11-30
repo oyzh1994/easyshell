@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.db2.record.Db2UpdateRecordParam;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.fx.db2.record.ShellDb2RecordColumn;
 import cn.oyzh.easyshell.fx.db2.record.ShellDb2RecordTableView;
-import cn.oyzh.easyshell.query.db2.Db2ExecuteResult;
+import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
@@ -88,7 +88,7 @@ public class ShellDb2QuerySelectTabController extends RichTabController {
     /**
      * 执行结果
      */
-    private Db2ExecuteResult result;
+    private ShellDb2ExecuteResult result;
 
     /**
      * 新增
@@ -130,7 +130,7 @@ public class ShellDb2QuerySelectTabController extends RichTabController {
      * @param result 执行结果
      * @param dbItem db树表节点
      */
-    public void init(Db2ExecuteResult result, ShellDb2SchemaTreeItem dbItem) {
+    public void init(ShellDb2ExecuteResult result, ShellDb2SchemaTreeItem dbItem) {
         this.result = result;
         this.dbItem = dbItem;
         if (result.isUpdatable()) {

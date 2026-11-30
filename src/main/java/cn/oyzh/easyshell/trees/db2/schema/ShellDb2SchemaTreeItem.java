@@ -42,8 +42,8 @@ import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-import cn.oyzh.easyshell.query.db2.Db2ExecuteResult;
-import cn.oyzh.easyshell.query.db2.Db2ExplainResult;
+import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
+import cn.oyzh.easyshell.query.db2.ShellDb2ExplainResult;
 import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db2.ShellDb2TreeItem;
@@ -694,7 +694,7 @@ public class ShellDb2SchemaTreeItem extends ShellDb2TreeItem<ShellDb2SchemaTreeI
      * @param sql sql语句
      * @return 执行结果
      */
-    public DBQueryResults<Db2ExecuteResult> executeSql(String sql) {
+    public DBQueryResults<ShellDb2ExecuteResult> executeSql(String sql) {
         return this.client().executeSql(this.schema(), sql);
     }
 
@@ -704,7 +704,7 @@ public class ShellDb2SchemaTreeItem extends ShellDb2TreeItem<ShellDb2SchemaTreeI
      * @param sql sql语句
      * @return 执行结果
      */
-    public Db2ExecuteResult executeSingleSql(String sql) {
+    public ShellDb2ExecuteResult executeSingleSql(String sql) {
         return this.client().executeSingleSql(this.schema(), sql);
     }
 
@@ -714,7 +714,7 @@ public class ShellDb2SchemaTreeItem extends ShellDb2TreeItem<ShellDb2SchemaTreeI
      * @param sql sql语句
      * @return 解析结果
      */
-    public DBQueryResults<Db2ExplainResult> explainSql(String sql) {
+    public DBQueryResults<ShellDb2ExplainResult> explainSql(String sql) {
         return this.client().explainSql(this.schema(), sql);
     }
 

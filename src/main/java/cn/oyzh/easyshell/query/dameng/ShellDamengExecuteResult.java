@@ -14,7 +14,7 @@ import java.util.ArrayList;
  * @author oyzh
  * @since 2025-11-06
  */
-public class DamengExecuteResult extends DamengQueryResult {
+public class ShellDamengExecuteResult extends ShellDamengQueryResult {
 
     /**
      * 是否全字段

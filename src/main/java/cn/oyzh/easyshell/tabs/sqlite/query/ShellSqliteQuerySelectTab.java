@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.sqlite.query;
 
-import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
@@ -25,7 +25,7 @@ public class ShellSqliteQuerySelectTab extends RichTab {
      * @param result 执行结果
      * @param dbItem 数据库树节点
      */
-    public void init(String title, SQLiteExecuteResult result, ShellSqliteRootTreeItem dbItem) {
+    public void init(String title, ShellSQLiteExecuteResult result, ShellSqliteRootTreeItem dbItem) {
         this.setTitle(title);
         this.controller().init(result, dbItem);
     }
@@ -49,7 +49,7 @@ public class ShellSqliteQuerySelectTab extends RichTab {
      * @param dbItem 数据库树节点
      * @return 实例对象
      */
-    public static ShellSqliteQuerySelectTab of(String title, SQLiteExecuteResult result, ShellSqliteRootTreeItem dbItem) {
+    public static ShellSqliteQuerySelectTab of(String title, ShellSQLiteExecuteResult result, ShellSqliteRootTreeItem dbItem) {
         ShellSqliteQuerySelectTab tab = new ShellSqliteQuerySelectTab();
         tab.init(title, result, dbItem);
         return tab;

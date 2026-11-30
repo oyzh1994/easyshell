@@ -53,7 +53,7 @@ import cn.oyzh.easyshell.h2.view.H2ViewUpdateMapping;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;
 import cn.oyzh.fx.db.DBClient;
@@ -2260,7 +2260,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param sql SQL
      */
     public void executeSqlSimple(String sql) {
-        DBQueryResults<H2ExecuteResult> results = this.executeSql(sql);
+        DBQueryResults<ShellH2ExecuteResult> results = this.executeSql(sql);
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
         }
@@ -2273,7 +2273,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param sql    SQL
      */
     public void executeSqlSimple(String dbName, String sql) {
-        DBQueryResults<H2ExecuteResult> results = this.executeSql(dbName, sql);
+        DBQueryResults<ShellH2ExecuteResult> results = this.executeSql(dbName, sql);
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
         }
@@ -2285,8 +2285,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param sql SQL
      * @return 执行结果
      */
-    public H2ExecuteResult executeSingleSql(String sql) {
-        DBQueryResults<H2ExecuteResult> results = this.executeSql(sql);
+    public ShellH2ExecuteResult executeSingleSql(String sql) {
+        DBQueryResults<ShellH2ExecuteResult> results = this.executeSql(sql);
         return this.firstExecuteResult(results);
     }
 
@@ -2297,19 +2297,19 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param sql    SQL
      * @return 执行结果
      */
-    public H2ExecuteResult executeSingleSql(String dbName, String sql) {
-        DBQueryResults<H2ExecuteResult> results = this.executeSql(dbName, sql);
+    public ShellH2ExecuteResult executeSingleSql(String dbName, String sql) {
+        DBQueryResults<ShellH2ExecuteResult> results = this.executeSql(dbName, sql);
         return this.firstExecuteResult(results);
     }
 
-    private H2ExecuteResult firstExecuteResult(DBQueryResults<H2ExecuteResult> results) {
+    private ShellH2ExecuteResult firstExecuteResult(DBQueryResults<ShellH2ExecuteResult> results) {
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
         }
         if (results.getResults() == null || results.getResults().isEmpty()) {
             return null;
         }
-        for (H2ExecuteResult result : results.getResults()) {
+        for (ShellH2ExecuteResult result : results.getResults()) {
             if (result.isSuccess()) {
                 return result;
             }
@@ -3291,7 +3291,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    public DBQueryResults<H2ExecuteResult> executeSql(String sql) {
+    public DBQueryResults<ShellH2ExecuteResult> executeSql(String sql) {
         return this.executeSql(this.schema(), sql);
     }
 
@@ -3302,8 +3302,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param sql    SQL
      * @return 执行结果
      */
-    public DBQueryResults<H2ExecuteResult> executeSql(String dbName, String sql) {
-        DBQueryResults<H2ExecuteResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellH2ExecuteResult> executeSql(String dbName, String sql) {
+        DBQueryResults<ShellH2ExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
         Statement statement = null;
         String oldSchema = null;
@@ -3329,7 +3329,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             statement = connection.createStatement();
             for (String execSql : sqlList) {
                 failedSql = execSql;
-                H2ExecuteResult result = new H2ExecuteResult();
+                ShellH2ExecuteResult result = new ShellH2ExecuteResult();
                 result.setContent(execSql);
                 long startTime = System.nanoTime();
                 try {
@@ -3402,7 +3402,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param result 查询结果
      * @param sql    SQL
      */
-    private void enrichExecuteResult(H2ExecuteResult result, String sql, String schema) {
+    private void enrichExecuteResult(ShellH2ExecuteResult result, String sql, String schema) {
         result.setFullColumn(new DBBaseSqlParser(sql, this.dialect()).isFullColumn(sql));
         String tableName = result.tableName();
         if (StringUtil.isBlank(tableName)) {
@@ -3427,7 +3427,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param sql SQL
      * @return 分析结果
      */
-    public DBQueryResults<H2ExecuteResult> explainSql(String sql) {
+    public DBQueryResults<ShellH2ExecuteResult> explainSql(String sql) {
         return this.explainSql(this.schema(), sql);
     }
 
@@ -3438,8 +3438,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param sql    SQL
      * @return 分析结果
      */
-    public DBQueryResults<H2ExecuteResult> explainSql(String dbName, String sql) {
-        DBQueryResults<H2ExecuteResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellH2ExecuteResult> explainSql(String dbName, String sql) {
+        DBQueryResults<ShellH2ExecuteResult> results = new DBQueryResults<>();
         List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
         for (String statement : sqlList) {
             if (StringUtil.isBlank(statement)) {
@@ -3447,9 +3447,9 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             }
             String explain = statement.trim().toUpperCase(Locale.ROOT).startsWith("EXPLAIN")
                     ? statement : "EXPLAIN PLAN FOR " + statement;
-            DBQueryResults<H2ExecuteResult> one = this.executeSql(dbName, explain);
+            DBQueryResults<ShellH2ExecuteResult> one = this.executeSql(dbName, explain);
             if (one.getResults() != null) {
-                for (H2ExecuteResult result : one.getResults()) {
+                for (ShellH2ExecuteResult result : one.getResults()) {
                     result.setContent(statement);
                     results.addResult(result);
                 }

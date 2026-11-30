@@ -7,7 +7,6 @@ import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
-import cn.oyzh.easyshell.sqlserver.query.SqlServerQueryObject;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
@@ -420,7 +419,7 @@ public class ShellSqlServerQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 List<SqlServerTable> tables = new CopyOnWriteArrayList<>();
-                for (SqlServerQueryObject object : client.selectQueryObjects()) {
+                for (ShellSqlServerQueryObject object : client.selectQueryObjects()) {
                     if ("U".equals(object.type())) {
                         tables.add(toTable(object));
                     }
@@ -448,7 +447,7 @@ public class ShellSqlServerQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 List<SqlServerView> views = new CopyOnWriteArrayList<>();
-                for (SqlServerQueryObject object : client.selectQueryObjects()) {
+                for (ShellSqlServerQueryObject object : client.selectQueryObjects()) {
                     if ("V".equals(object.type())) {
                         views.add(toView(object));
                     }
@@ -476,7 +475,7 @@ public class ShellSqlServerQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 List<SqlServerFunction> functions = new CopyOnWriteArrayList<>();
-                for (SqlServerQueryObject object : client.selectQueryObjects()) {
+                for (ShellSqlServerQueryObject object : client.selectQueryObjects()) {
                     switch (object.type()) {
                         case "FN", "IF", "TF", "FS", "FT", "AF" -> functions.add(toFunction(object));
                         default -> {
@@ -506,7 +505,7 @@ public class ShellSqlServerQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 List<SqlServerProcedure> procedures = new CopyOnWriteArrayList<>();
-                for (SqlServerQueryObject object : client.selectQueryObjects()) {
+                for (ShellSqlServerQueryObject object : client.selectQueryObjects()) {
                     if ("P".equals(object.type())) {
                         procedures.add(toProcedure(object));
                     }
@@ -571,7 +570,7 @@ public class ShellSqlServerQueryUtil {
             List<SqlServerFunction> functions = new CopyOnWriteArrayList<>();
             List<SqlServerProcedure> procedures = new CopyOnWriteArrayList<>();
             List<SqlServerSequence> sequences = new CopyOnWriteArrayList<>();
-            for (SqlServerQueryObject object : client.selectQueryObjects()) {
+            for (ShellSqlServerQueryObject object : client.selectQueryObjects()) {
                 switch (object.type()) {
                     case "U" -> tables.add(toTable(object));
                     case "V" -> views.add(toView(object));
@@ -612,28 +611,28 @@ public class ShellSqlServerQueryUtil {
         }
     }
 
-    private static SqlServerTable toTable(SqlServerQueryObject object) {
+    private static SqlServerTable toTable(ShellSqlServerQueryObject object) {
         SqlServerTable table = new SqlServerTable();
         table.setSchema(object.schema());
         table.setName(object.name());
         return table;
     }
 
-    private static SqlServerView toView(SqlServerQueryObject object) {
+    private static SqlServerView toView(ShellSqlServerQueryObject object) {
         SqlServerView view = new SqlServerView();
         view.setSchema(object.schema());
         view.setName(object.name());
         return view;
     }
 
-    private static SqlServerFunction toFunction(SqlServerQueryObject object) {
+    private static SqlServerFunction toFunction(ShellSqlServerQueryObject object) {
         SqlServerFunction function = new SqlServerFunction();
         function.setSchema(object.schema());
         function.setName(object.name());
         return function;
     }
 
-    private static SqlServerProcedure toProcedure(SqlServerQueryObject object) {
+    private static SqlServerProcedure toProcedure(ShellSqlServerQueryObject object) {
         SqlServerProcedure procedure = new SqlServerProcedure();
         procedure.setSchema(object.schema());
         procedure.setName(object.name());

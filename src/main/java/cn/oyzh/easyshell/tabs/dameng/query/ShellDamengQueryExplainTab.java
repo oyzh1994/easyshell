@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.dameng.query;
 
-import cn.oyzh.easyshell.query.dameng.DamengExplainResult;
+import cn.oyzh.easyshell.query.dameng.ShellDamengExplainResult;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 
@@ -23,7 +23,7 @@ public class ShellDamengQueryExplainTab extends RichTab {
      * @param title 标题
      * @param result 结果
      */
-    public void init(String title, DamengExplainResult result) {
+    public void init(String title, ShellDamengExplainResult result) {
         this.setTitle(title);
         this.controller().init(result);
     }
@@ -46,7 +46,7 @@ public class ShellDamengQueryExplainTab extends RichTab {
      * @param result 结果
      * @return 实例对象
      */
-    public static ShellDamengQueryExplainTab of(String title, DamengExplainResult result) {
+    public static ShellDamengQueryExplainTab of(String title, ShellDamengExplainResult result) {
         ShellDamengQueryExplainTab tab = new ShellDamengQueryExplainTab();
         tab.init(title, result);
         return tab;

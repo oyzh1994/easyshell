@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.h2.query;
 
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
@@ -25,11 +25,11 @@ public class ShellH2QuerySelectTab extends RichTab {
      * @param result 执行结果
      * @param dbItem 数据库树节点
      */
-    public void init(String title, H2ExecuteResult result, ShellH2RootTreeItem dbItem) {
+    public void init(String title, ShellH2ExecuteResult result, ShellH2RootTreeItem dbItem) {
         this.init(title, result, dbItem, dbItem.client().schema());
     }
 
-    public void init(String title, H2ExecuteResult result,
+    public void init(String title, ShellH2ExecuteResult result,
                      ShellH2RootTreeItem dbItem, String schema) {
         this.setTitle(title);
         this.controller().init(result, dbItem, schema);
@@ -54,13 +54,13 @@ public class ShellH2QuerySelectTab extends RichTab {
      * @param dbItem 数据库树节点
      * @return 实例对象
      */
-    public static ShellH2QuerySelectTab of(String title, H2ExecuteResult result, ShellH2RootTreeItem dbItem) {
+    public static ShellH2QuerySelectTab of(String title, ShellH2ExecuteResult result, ShellH2RootTreeItem dbItem) {
         ShellH2QuerySelectTab tab = new ShellH2QuerySelectTab();
         tab.init(title, result, dbItem);
         return tab;
     }
 
-    public static ShellH2QuerySelectTab of(String title, H2ExecuteResult result,
+    public static ShellH2QuerySelectTab of(String title, ShellH2ExecuteResult result,
                                            ShellH2RootTreeItem dbItem, String schema) {
         ShellH2QuerySelectTab tab = new ShellH2QuerySelectTab();
         tab.init(title, result, dbItem, schema);

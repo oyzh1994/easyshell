@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.sqlserver.query;
+package cn.oyzh.easyshell.query.sqlserver;
 
 /**
  * SQL Server查询补全使用的对象索引项。
@@ -7,5 +7,5 @@ package cn.oyzh.easyshell.sqlserver.query;
  * @param name   对象名称
  * @param type   对象类型
  */
-public record SqlServerQueryObject(String schema, String name, String type) {
+public record ShellSqlServerQueryObject(String schema, String name, String type) {
 }

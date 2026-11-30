@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.terminal.sqlite;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
-import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
@@ -200,14 +200,14 @@ public class ShellSqliteTerminalPane extends TerminalPane {
                 terminalResult.setResult("No database selected.");
                 return terminalResult;
             }
-            DBQueryResults<SQLiteExecuteResult> results = this.client.executeSql(input);
+            DBQueryResults<ShellSQLiteExecuteResult> results = this.client.executeSql(input);
             if (!results.isSuccess()) {
                 terminalResult.setException(new RuntimeException(results.getErrMsg()));
             } else if (results.isEmpty()) {
                 terminalResult.setResult("OK");
             } else {
                 StringBuilder sb = new StringBuilder();
-                for (SQLiteExecuteResult result : results.getResults()) {
+                for (ShellSQLiteExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         if (result.getUpdateCount() > 0) {
                             sb.append("Query OK, ").append(result.getUpdateCount()).append(" rows affected");
@@ -239,7 +239,7 @@ public class ShellSqliteTerminalPane extends TerminalPane {
      * @param result 结果集
      * @return 结果
      */
-    private String formatResultSet(SQLiteExecuteResult result) {
+    private String formatResultSet(ShellSQLiteExecuteResult result) {
         StringBuilder sb = new StringBuilder();
         SQLiteColumns columns = result.getColumns();
         List<SQLiteRecord> records = result.getRecords();

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.fx.h2;
 
 import cn.oyzh.easyshell.fx.h2.record.ShellH2RecordColumn;
 import cn.oyzh.easyshell.fx.h2.record.ShellH2RecordTableRow;
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.fx.db.ui.DBStatusColumn;
@@ -33,7 +33,7 @@ public class H2ResultTableView extends FXTableView<H2Record> {
      *
      * @param result 查询结果
      */
-    public void setResult(H2ExecuteResult result) {
+    public void setResult(ShellH2ExecuteResult result) {
         this.setResult(result == null ? List.of() : result.getColumns(),
                 result == null ? List.of() : result.getRecords());
     }

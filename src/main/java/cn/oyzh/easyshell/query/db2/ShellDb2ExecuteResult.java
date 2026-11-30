@@ -27,7 +27,7 @@ import java.util.regex.Pattern;
  * @author oyzh
  * @since 2025-11-06
  */
-public class Db2ExecuteResult extends Db2QueryResult {
+public class ShellDb2ExecuteResult extends ShellDb2QueryResult {
 
     private static final Pattern FROM_SOURCE = Pattern.compile(
             "\\bFROM\\s+((?:\"[^\"]+\"|[A-Za-z][A-Za-z0-9_$#]*)(?:\\s*\\.\\s*(?:\"[^\"]+\"|[A-Za-z][A-Za-z0-9_$#]*))?)",

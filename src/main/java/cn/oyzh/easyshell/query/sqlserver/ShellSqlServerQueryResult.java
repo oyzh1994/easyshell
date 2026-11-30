@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.sqlserver.query;
+package cn.oyzh.easyshell.query.sqlserver;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
@@ -17,7 +17,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public abstract class SqlServerQueryResult extends DBQueryResult {
+public abstract class ShellSqlServerQueryResult extends DBQueryResult {
 
     /**
      * 字段列表

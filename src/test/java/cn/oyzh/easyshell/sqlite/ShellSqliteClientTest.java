@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.llm.LLMDBToolsUtil;
-import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.database.SQLiteDatabase;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
@@ -78,7 +78,7 @@ public class ShellSqliteClientTest {
         readOnly.start();
         assertTrue(readOnly.isConnected());
         assertEquals(1, readOnly.selectTables().size());
-        DBQueryResults<SQLiteExecuteResult> failed = readOnly.executeSql("INSERT INTO item(name) VALUES('blocked')");
+        DBQueryResults<ShellSQLiteExecuteResult> failed = readOnly.executeSql("INSERT INTO item(name) VALUES('blocked')");
         assertFalse(failed.isSuccess());
         readOnly.close();
     }
@@ -128,7 +128,7 @@ public class ShellSqliteClientTest {
                         + "CREATE VIEW item_view AS SELECT name FROM item;"
                         + "INSERT INTO item(name, age) VALUES('first', 18);"));
 
-        SQLiteExecuteResult allColumns = client.executeSingleSql("SELECT * FROM item");
+        ShellSQLiteExecuteResult allColumns = client.executeSingleSql("SELECT * FROM item");
         assertTrue(allColumns.isUpdatable());
         assertTrue(allColumns.isFullColumn());
         assertEquals("main", allColumns.dbName());
@@ -142,7 +142,7 @@ public class ShellSqliteClientTest {
                         + "real_value DOUBLE, numeric_value DECIMAL(10,2), blob_value BLOB, "
                         + "date_value DATE, time_value TIME, datetime_value DATETIME, "
                         + "boolean_value BOOLEAN, json_value JSON);"));
-        SQLiteExecuteResult typedResult = client.executeSingleSql("SELECT * FROM jdbc_types");
+        ShellSQLiteExecuteResult typedResult = client.executeSingleSql("SELECT * FROM jdbc_types");
         assertEquals("VARCHAR", typedResult.getColumns().column("text_value").getType());
         assertEquals(Integer.valueOf(20), typedResult.getColumns().column("text_value").getSize());
         assertEquals("BIGINT", typedResult.getColumns().column("integer_value").getType());
@@ -155,21 +155,21 @@ public class ShellSqliteClientTest {
         assertEquals("BOOLEAN", typedResult.getColumns().column("boolean_value").getType());
         assertEquals("JSON", typedResult.getColumns().column("json_value").getType());
 
-        SQLiteExecuteResult withoutPrimaryKey = client.executeSingleSql("SELECT name FROM item");
+        ShellSQLiteExecuteResult withoutPrimaryKey = client.executeSingleSql("SELECT name FROM item");
         assertFalse(withoutPrimaryKey.isUpdatable());
         assertFalse(withoutPrimaryKey.isFullColumn());
 
-        SQLiteExecuteResult partialColumns = client.executeSingleSql("SELECT id, name FROM item");
+        ShellSQLiteExecuteResult partialColumns = client.executeSingleSql("SELECT id, name FROM item");
         assertTrue(partialColumns.isUpdatable());
         assertFalse(partialColumns.isFullColumn());
 
-        SQLiteExecuteResult nonAutoIncrementKey = client.executeSingleSql("SELECT * FROM typed_item");
+        ShellSQLiteExecuteResult nonAutoIncrementKey = client.executeSingleSql("SELECT * FROM typed_item");
         assertTrue(nonAutoIncrementKey.isUpdatable());
         assertNotNull(nonAutoIncrementKey.getPrimaryKey());
         assertEquals("code", nonAutoIncrementKey.getPrimaryKey().getName());
         assertFalse(nonAutoIncrementKey.getPrimaryKey().isAutoIncrement());
 
-        SQLiteExecuteResult viewResult = client.executeSingleSql("SELECT * FROM item_view");
+        ShellSQLiteExecuteResult viewResult = client.executeSingleSql("SELECT * FROM item_view");
         assertFalse(viewResult.isUpdatable());
         assertTrue(viewResult.isFullColumn());
         client.close();
@@ -230,7 +230,7 @@ public class ShellSqliteClientTest {
             assertTrue(total.isReadonly());
             assertFalse(total.getValue() instanceof javafx.scene.Node);
 
-            SQLiteExecuteResult result = client.executeSingleSql("SELECT * FROM item");
+            ShellSQLiteExecuteResult result = client.executeSingleSql("SELECT * FROM item");
             assertTrue(result.getColumns().column("total").isGenerated());
             SQLiteRecord queryRecord = result.getRecords().getFirst();
             DBRecordProperty queryPrice = queryRecord.getProperty("price");
@@ -294,23 +294,23 @@ public class ShellSqliteClientTest {
         ShellSqliteClient client = this.client(file, false, true);
         client.start();
         this.assertSuccess(client.executeSql("CREATE TABLE item (id INTEGER PRIMARY KEY, name TEXT, data BLOB)"));
-        DBQueryResults<SQLiteExecuteResult> explain = client.explainSql("SELECT * FROM item WHERE id = 1");
+        DBQueryResults<ShellSQLiteExecuteResult> explain = client.explainSql("SELECT * FROM item WHERE id = 1");
         assertTrue(explain.getErrMsg(), explain.isSuccess());
         assertFalse(explain.getResults().isEmpty());
         assertFalse(explain.getResults().getFirst().getColumns().isEmpty());
 
-        DBQueryResults<SQLiteExecuteResult> rolledBack = client.executeSql(
+        DBQueryResults<ShellSQLiteExecuteResult> rolledBack = client.executeSql(
                 "INSERT INTO item(name) VALUES('rollback'); INSERT INTO missing VALUES(1)");
         assertFalse(rolledBack.isSuccess());
         assertEquals(0, client.selectRowCount("item"));
 
-        DBQueryResults<SQLiteExecuteResult> committed = client.executeSql(
+        DBQueryResults<ShellSQLiteExecuteResult> committed = client.executeSql(
                 "INSERT INTO item(name,data) VALUES('中文', X'00FF');"
                         + "INSERT INTO item(name,data) VALUES(NULL, NULL);"
                         + "SELECT * FROM item ORDER BY id");
         assertTrue(committed.isSuccess());
         assertEquals(3, committed.getResults().size());
-        SQLiteExecuteResult result = committed.getResults().get(2);
+        ShellSQLiteExecuteResult result = committed.getResults().get(2);
         assertEquals(2, result.getCount());
         assertEquals("中文", result.getRecords().getFirst().getValue("name"));
         assertArrayEquals(new byte[]{0, (byte) 0xFF}, (byte[]) result.getRecords().getFirst().getValue("data"));
@@ -326,12 +326,12 @@ public class ShellSqliteClientTest {
         llmTools.close();
         assertEquals("NULL", ShellSqliteHelper.displayValue(result.getRecords().get(1).getValue("name")));
 
-        DBQueryResults<SQLiteExecuteResult> explicit = client.executeSql(
+        DBQueryResults<ShellSQLiteExecuteResult> explicit = client.executeSql(
                 "BEGIN; INSERT INTO item(name) VALUES('explicit'); COMMIT;");
         assertTrue(explicit.isSuccess());
         assertEquals(3, client.selectRowCount("item"));
 
-        DBQueryResults<SQLiteExecuteResult> savepoint = client.executeSql(
+        DBQueryResults<ShellSQLiteExecuteResult> savepoint = client.executeSql(
                 "SAVEPOINT s1; INSERT INTO item(name) VALUES('savepoint rollback'); "
                         + "ROLLBACK TO s1; INSERT INTO item(name) VALUES('savepoint commit'); RELEASE s1; COMMIT;");
         assertTrue(savepoint.isSuccess());
@@ -352,7 +352,7 @@ public class ShellSqliteClientTest {
             assertEquals(1, resultSet.getInt("value"));
         }
 
-        DBQueryResults<SQLiteExecuteResult> invalid = client.executeSql("SELECT * FROM");
+        DBQueryResults<ShellSQLiteExecuteResult> invalid = client.executeSql("SELECT * FROM");
         assertFalse(invalid.isSuccess());
         assertNotNull(invalid.getErrMsg());
         client.close();
@@ -423,7 +423,7 @@ public class ShellSqliteClientTest {
 
         this.assertSuccess(client.executeSql("BEGIN; INSERT INTO item DEFAULT VALUES;"));
         assertFalse(client.getConnManager().getServerConnection().getAutoCommit());
-        DBQueryResults<SQLiteExecuteResult> failed = client.executeSql("INSERT INTO missing VALUES(1)");
+        DBQueryResults<ShellSQLiteExecuteResult> failed = client.executeSql("INSERT INTO missing VALUES(1)");
         assertFalse(failed.isSuccess());
         assertTrue(client.getConnManager().getServerConnection().getAutoCommit());
         assertEquals(1, client.selectRowCount("item"));
@@ -557,7 +557,7 @@ public class ShellSqliteClientTest {
         return this.workDirectory.resolve(name);
     }
 
-    private void assertSuccess(DBQueryResults<SQLiteExecuteResult> results) {
+    private void assertSuccess(DBQueryResults<ShellSQLiteExecuteResult> results) {
         assertNotNull(results);
         assertTrue(results.getErrMsg(), results.isSuccess());
     }

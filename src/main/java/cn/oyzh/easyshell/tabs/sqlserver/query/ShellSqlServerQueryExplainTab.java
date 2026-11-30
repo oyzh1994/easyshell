@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.sqlserver.query;
 
-import cn.oyzh.easyshell.sqlserver.query.SqlServerExplainResult;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExplainResult;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 
@@ -23,7 +23,7 @@ public class ShellSqlServerQueryExplainTab extends RichTab {
      * @param title 标题
      * @param result 结果
      */
-    public void init(String title, SqlServerExplainResult result) {
+    public void init(String title, ShellSqlServerExplainResult result) {
         this.setTitle(title);
         this.controller().init(result);
     }
@@ -46,7 +46,7 @@ public class ShellSqlServerQueryExplainTab extends RichTab {
      * @param result 结果
      * @return 实例对象
      */
-    public static ShellSqlServerQueryExplainTab of(String title, SqlServerExplainResult result) {
+    public static ShellSqlServerQueryExplainTab of(String title, ShellSqlServerExplainResult result) {
         ShellSqlServerQueryExplainTab tab = new ShellSqlServerQueryExplainTab();
         tab.init(title, result);
         return tab;

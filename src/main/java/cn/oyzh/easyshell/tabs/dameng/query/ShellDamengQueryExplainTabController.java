@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.dameng.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.query.dameng.DamengExplainResult;
+import cn.oyzh.easyshell.query.dameng.ShellDamengExplainResult;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.fx.dameng.record.ShellDamengRecordColumn;
 import cn.oyzh.easyshell.fx.dameng.record.ShellDamengRecordTableView;
@@ -13,7 +13,6 @@ import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.fx.plus.controls.text.FXText;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
 import java.util.ArrayList;
@@ -54,14 +53,14 @@ public class ShellDamengQueryExplainTabController extends RichTabController {
     /**
      * 执行结果
      */
-    private DamengExplainResult result;
+    private ShellDamengExplainResult result;
 
     /**
      * 执行初始化
      *
      * @param result 执行结果
      */
-    public void init(DamengExplainResult result ) {
+    public void init(ShellDamengExplainResult result ) {
         this.result = result;
         this.initDataList();
     }

@@ -24,7 +24,7 @@ import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.query.db2.Db2ExecuteResult;
+import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBConnManager;
 import cn.oyzh.fx.db.DBRecordData;
@@ -141,11 +141,11 @@ public class Db2ComplexTypeClientIntegrationTest {
         Db2Record inserted = insertSeed(sourceClient, SOURCE_SCHEMA);
         long id = number(inserted.getValue("ID")).longValue();
 
-        DBQueryResults<Db2ExecuteResult> results = sourceClient.executeSql(
+        DBQueryResults<ShellDb2ExecuteResult> results = sourceClient.executeSql(
                 SOURCE_SCHEMA,
                 "SELECT * FROM \"" + SOURCE_SCHEMA + "\".\"" + TABLE + "\" ORDER BY \"ID\"");
         assertTrue(results.getErrMsg(), results.isSuccess());
-        Db2ExecuteResult queryResult = results.getResults().getFirst();
+        ShellDb2ExecuteResult queryResult = results.getResults().getFirst();
         assertTrue(queryResult.isSuccess());
         assertEquals(1, queryResult.getCount());
         assertEquals(TABLE, queryResult.tableName());
@@ -179,7 +179,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertValues(seedValues(), viewRecords.getFirst());
         assertVirtualText(viewRecords.getFirst(), "alpha O'Reilly 中文 😀");
 
-        DBQueryResults<Db2ExecuteResult> viewQuery = sourceClient.executeSql(
+        DBQueryResults<ShellDb2ExecuteResult> viewQuery = sourceClient.executeSql(
                 SOURCE_SCHEMA,
                 "SELECT * FROM \"" + SOURCE_SCHEMA + "\".\"" + VIEW + "\"");
         assertTrue(viewQuery.getErrMsg(), viewQuery.isSuccess());
@@ -441,7 +441,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             assertEquals(1, sourceClient.insertRecord(insertParam));
             long generatedId = number(generatedPrimaryKey.getReturnData()).longValue();
 
-            DBQueryResults<Db2ExecuteResult> result = sourceClient.executeSql(SOURCE_SCHEMA,
+            DBQueryResults<ShellDb2ExecuteResult> result = sourceClient.executeSql(SOURCE_SCHEMA,
                     "SELECT \"ab\" FROM \"" + SOURCE_SCHEMA + "\".\"" + tableName
                             + "\" WHERE \"id\" = " + generatedId);
             assertTrue(result.isSuccess());
@@ -528,12 +528,12 @@ public class Db2ComplexTypeClientIntegrationTest {
             sourceParam.setTriggers(new DBObjects<>(List.of(trigger)));
             sourceClient.createTable(sourceParam);
 
-            DBQueryResults<Db2ExecuteResult> insert = sourceClient.executeSql(
+            DBQueryResults<ShellDb2ExecuteResult> insert = sourceClient.executeSql(
                     SOURCE_SCHEMA, "INSERT INTO \"" + SOURCE_SCHEMA + "\".\""
                             + sourceTable + "\"(\"name\") VALUES ('source')");
             assertTrue(insert.getErrMsg(), insert.isSuccess());
 
-            DBQueryResults<Db2ExecuteResult> result = sourceClient.executeSql(
+            DBQueryResults<ShellDb2ExecuteResult> result = sourceClient.executeSql(
                     SOURCE_SCHEMA, "SELECT \"name\" FROM \"" + SOURCE_SCHEMA + "\".\""
                             + targetTable + "\"");
             assertTrue(result.getErrMsg(), result.isSuccess());
@@ -585,7 +585,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             assertEquals(1, sourceClient.insertRecord(insertParam));
             assertNotNull(primaryKey.getReturnData());
 
-            DBQueryResults<Db2ExecuteResult> sourceResult = sourceClient.executeSql(
+            DBQueryResults<ShellDb2ExecuteResult> sourceResult = sourceClient.executeSql(
                     SOURCE_SCHEMA, "SELECT \"id\", \"name\" FROM \"" + SOURCE_SCHEMA
                             + "\".\"" + sourceTable + "\"");
             assertTrue(sourceResult.getErrMsg(), sourceResult.isSuccess());
@@ -593,7 +593,7 @@ public class Db2ComplexTypeClientIntegrationTest {
                     number(sourceResult.getResults().getFirst().getRecords()
                             .getFirst().getValue("id")).longValue());
 
-            DBQueryResults<Db2ExecuteResult> targetResult = sourceClient.executeSql(
+            DBQueryResults<ShellDb2ExecuteResult> targetResult = sourceClient.executeSql(
                     SOURCE_SCHEMA, "SELECT \"name\" FROM \"" + SOURCE_SCHEMA
                             + "\".\"" + targetTable + "\" ORDER BY \"id\"");
             assertTrue(targetResult.getErrMsg(), targetResult.isSuccess());
@@ -665,7 +665,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             assertTrue(indexNames.contains("index_name"));
             assertTrue(indexNames.contains("index_id_name"));
 
-            DBQueryResults<Db2ExecuteResult> insert = sourceClient.executeSql(
+            DBQueryResults<ShellDb2ExecuteResult> insert = sourceClient.executeSql(
                     SOURCE_SCHEMA, "INSERT INTO \"" + SOURCE_SCHEMA + "\".\""
                             + tableName + "\"(\"name\") VALUES ('abc')");
             assertTrue(insert.getErrMsg(), insert.isSuccess());

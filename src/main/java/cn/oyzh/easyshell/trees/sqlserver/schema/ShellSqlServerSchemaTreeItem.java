@@ -43,8 +43,8 @@ import cn.oyzh.easyshell.sqlserver.view.SqlServerCreateViewParam;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
-import cn.oyzh.easyshell.sqlserver.query.SqlServerExecuteResult;
-import cn.oyzh.easyshell.sqlserver.query.SqlServerExplainResult;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExplainResult;
 import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.function.ShellSqlServerFunctionTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.function.ShellSqlServerFunctionsTreeItem;
@@ -674,7 +674,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
      * @param sql sql语句
      * @return 执行结果
      */
-    public DBQueryResults<SqlServerExecuteResult> executeSql(String sql) {
+    public DBQueryResults<ShellSqlServerExecuteResult> executeSql(String sql) {
         return this.client().executeSql(this.schema(), sql);
     }
 
@@ -684,7 +684,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
      * @param sql sql语句
      * @return 执行结果
      */
-    public SqlServerExecuteResult executeSingleSql(String sql) {
+    public ShellSqlServerExecuteResult executeSingleSql(String sql) {
         return this.client().executeSingleSql(this.schema(), sql);
     }
 
@@ -694,7 +694,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
      * @param sql sql语句
      * @return 解析结果
      */
-    public DBQueryResults<SqlServerExplainResult> explainSql(String sql) {
+    public DBQueryResults<ShellSqlServerExplainResult> explainSql(String sql) {
         return this.client().explainSql(this.schema(), sql);
     }
 

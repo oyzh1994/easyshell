@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.sqlite.query;
+package cn.oyzh.easyshell.query.sqlite;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
@@ -15,7 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public abstract class SQLiteQueryResult extends DBQueryResult {
+public abstract class ShellSQLiteQueryResult extends DBQueryResult {
 
     /**
      * 字段列表

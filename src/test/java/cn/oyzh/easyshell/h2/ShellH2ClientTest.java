@@ -17,7 +17,7 @@ import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.fx.db.DBRecordData;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import org.junit.After;
@@ -29,7 +29,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
-import java.util.Map;
 
 /**
  * H2 客户端集成测试：生命周期、元数据、SQL 执行、事务、记录与对象生命周期。
@@ -236,7 +235,7 @@ public class ShellH2ClientTest {
         try {
             client.createSchema("APP");
             client.executeSqlSimple("APP", "CREATE TABLE ITEM(ID INT)");
-            H2ExecuteResult result = client.executeSingleSql(
+            ShellH2ExecuteResult result = client.executeSingleSql(
                     "APP", "SELECT * FROM ITEM");
             Assert.assertEquals("APP", result.dbName());
 
@@ -460,7 +459,7 @@ public class ShellH2ClientTest {
         ShellH2Client readonlyClient = new ShellH2Client(this.connect(file, true, false));
         readonlyClient.start(5);
         Assert.assertTrue(readonlyClient.isConnected());
-        DBQueryResults<H2ExecuteResult> results = readonlyClient.executeSql("INSERT INTO t1 VALUES(2, 'b')");
+        DBQueryResults<ShellH2ExecuteResult> results = readonlyClient.executeSql("INSERT INTO t1 VALUES(2, 'b')");
         Assert.assertFalse(results.isSuccess());
         readonlyClient.close();
     }
@@ -778,7 +777,7 @@ public class ShellH2ClientTest {
         client.start(5);
 
         // 多语句单事务：全部成功
-        DBQueryResults<H2ExecuteResult> results = client.executeSql(
+        DBQueryResults<ShellH2ExecuteResult> results = client.executeSql(
                 "CREATE TABLE t(id INT PRIMARY KEY, v VARCHAR(10));"
                         + "INSERT INTO t VALUES(1, 'a');"
                         + "INSERT INTO t VALUES(2, 'b')");
@@ -787,13 +786,13 @@ public class ShellH2ClientTest {
         Assert.assertEquals(2, client.selectRowCount("t"));
 
         // 多语句失败回滚
-        DBQueryResults<H2ExecuteResult> failed = client.executeSql(
+        DBQueryResults<ShellH2ExecuteResult> failed = client.executeSql(
                 "INSERT INTO t VALUES(3, 'c');INSERT INTO t VALUES(1, 'dup')");
         Assert.assertFalse(failed.isSuccess());
         Assert.assertEquals(2, client.selectRowCount("t"));
 
         // 错误语句记录错误信息
-        DBQueryResults<H2ExecuteResult> error = client.executeSql("SELECT * FROM not_exists");
+        DBQueryResults<ShellH2ExecuteResult> error = client.executeSql("SELECT * FROM not_exists");
         Assert.assertFalse(error.isSuccess());
         Assert.assertNotNull(error.getErrMsg());
         client.close();
@@ -946,7 +945,7 @@ public class ShellH2ClientTest {
         Assert.assertTrue(record.getProperties().get(generated.getName()).isReadonly());
         Assert.assertFalse(record.getRecordData().columns().stream()
                 .anyMatch(name -> "price_with_tax".equalsIgnoreCase(name)));
-        H2ExecuteResult queryResult = client.executeSql("SELECT * FROM g")
+        ShellH2ExecuteResult queryResult = client.executeSql("SELECT * FROM g")
                 .getResults().getFirst();
         H2Column queryGenerated = queryResult.getColumns().column("price_with_tax");
         Assert.assertTrue(queryGenerated.isGenerated());

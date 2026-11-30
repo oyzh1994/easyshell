@@ -4,7 +4,7 @@ import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.fx.h2.record.ShellH2RecordColumn;
 import cn.oyzh.easyshell.fx.h2.record.ShellH2RecordTableView;
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2Columns;
 import cn.oyzh.easyshell.h2.record.H2DeleteRecordParam;
@@ -88,7 +88,7 @@ public class ShellH2QuerySelectTabController extends RichTabController {
     /**
      * 执行结果
      */
-    private H2ExecuteResult result;
+    private ShellH2ExecuteResult result;
 
     /**
      * 模式
@@ -135,11 +135,11 @@ public class ShellH2QuerySelectTabController extends RichTabController {
      * @param result 执行结果
      * @param dbItem 数据库树节点
      */
-    public void init(H2ExecuteResult result, ShellH2RootTreeItem dbItem) {
+    public void init(ShellH2ExecuteResult result, ShellH2RootTreeItem dbItem) {
         this.init(result, dbItem, dbItem.client().schema());
     }
 
-    public void init(H2ExecuteResult result, ShellH2RootTreeItem dbItem, String schema) {
+    public void init(ShellH2ExecuteResult result, ShellH2RootTreeItem dbItem, String schema) {
         this.result = result;
         this.dbItem = dbItem;
         this.schema = dbItem.client().schema(schema);

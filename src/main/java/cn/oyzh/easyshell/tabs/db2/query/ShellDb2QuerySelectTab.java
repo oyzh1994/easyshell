@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.db2.query;
 
-import cn.oyzh.easyshell.query.db2.Db2ExecuteResult;
+import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
@@ -25,7 +25,7 @@ public class ShellDb2QuerySelectTab extends RichTab {
      * @param result 结果
      * @param dbItem 数据库树节点
      */
-    public void init(String title, Db2ExecuteResult result, ShellDb2SchemaTreeItem dbItem) {
+    public void init(String title, ShellDb2ExecuteResult result, ShellDb2SchemaTreeItem dbItem) {
         this.setTitle(title);
         this.controller().init(result, dbItem);
     }
@@ -49,7 +49,7 @@ public class ShellDb2QuerySelectTab extends RichTab {
      * @param dbItem 数据库树节点
      * @return 实例对象
      */
-    public static ShellDb2QuerySelectTab of(String title, Db2ExecuteResult result, ShellDb2SchemaTreeItem dbItem) {
+    public static ShellDb2QuerySelectTab of(String title, ShellDb2ExecuteResult result, ShellDb2SchemaTreeItem dbItem) {
         ShellDb2QuerySelectTab tab = new ShellDb2QuerySelectTab();
         tab.init(title, result, dbItem);
         return tab;

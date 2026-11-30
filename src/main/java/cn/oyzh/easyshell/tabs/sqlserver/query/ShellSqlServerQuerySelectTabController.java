@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.sqlserver.query;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataExportTable;
-import cn.oyzh.easyshell.sqlserver.query.SqlServerExecuteResult;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerDeleteRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerInsertRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
@@ -87,7 +87,7 @@ public class ShellSqlServerQuerySelectTabController extends RichTabController {
     /**
      * 执行结果
      */
-    private SqlServerExecuteResult result;
+    private ShellSqlServerExecuteResult result;
 
     /**
      * 新增
@@ -129,7 +129,7 @@ public class ShellSqlServerQuerySelectTabController extends RichTabController {
      * @param result 执行结果
      * @param dbItem db树表节点
      */
-    public void init(SqlServerExecuteResult result, ShellSqlServerSchemaTreeItem dbItem) {
+    public void init(ShellSqlServerExecuteResult result, ShellSqlServerSchemaTreeItem dbItem) {
         this.result = result;
         this.dbItem = dbItem;
         if (result.isUpdatable()) {

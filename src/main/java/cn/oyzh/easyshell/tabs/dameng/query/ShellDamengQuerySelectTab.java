@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.dameng.query;
 
-import cn.oyzh.easyshell.query.dameng.DamengExecuteResult;
+import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
@@ -25,7 +25,7 @@ public class ShellDamengQuerySelectTab extends RichTab {
      * @param result 结果
      * @param dbItem 数据库树节点
      */
-    public void init(String title, DamengExecuteResult result, ShellDamengSchemaTreeItem dbItem) {
+    public void init(String title, ShellDamengExecuteResult result, ShellDamengSchemaTreeItem dbItem) {
         this.setTitle(title);
         this.controller().init(result, dbItem);
     }
@@ -49,7 +49,7 @@ public class ShellDamengQuerySelectTab extends RichTab {
      * @param dbItem 数据库树节点
      * @return 实例对象
      */
-    public static ShellDamengQuerySelectTab of(String title, DamengExecuteResult result, ShellDamengSchemaTreeItem dbItem) {
+    public static ShellDamengQuerySelectTab of(String title, ShellDamengExecuteResult result, ShellDamengSchemaTreeItem dbItem) {
         ShellDamengQuerySelectTab tab = new ShellDamengQuerySelectTab();
         tab.init(title, result, dbItem);
         return tab;

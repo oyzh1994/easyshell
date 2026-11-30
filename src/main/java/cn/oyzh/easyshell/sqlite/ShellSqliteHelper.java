@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.sqlite;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.fx.db.query.DBQueryResults;
@@ -282,7 +282,7 @@ public final class ShellSqliteHelper {
      * @param result 查询结果
      * @return 文本表格
      */
-    public static String formatResult(SQLiteExecuteResult result) {
+    public static String formatResult(ShellSQLiteExecuteResult result) {
         if (result == null) {
             return "";
         }
@@ -328,7 +328,7 @@ public final class ShellSqliteHelper {
      * @param results 结果集合
      * @return 文本
      */
-    public static String formatResults(DBQueryResults<SQLiteExecuteResult> results) {
+    public static String formatResults(DBQueryResults<ShellSQLiteExecuteResult> results) {
         if (results == null) {
             return "";
         }
@@ -336,8 +336,8 @@ public final class ShellSqliteHelper {
             return "ERROR: " + results.getErrMsg();
         }
         StringBuilder builder = new StringBuilder();
-        List<SQLiteExecuteResult> resultItems = results.getResults() == null ? List.of() : results.getResults();
-        for (SQLiteExecuteResult result : resultItems) {
+        List<ShellSQLiteExecuteResult> resultItems = results.getResults() == null ? List.of() : results.getResults();
+        for (ShellSQLiteExecuteResult result : resultItems) {
             if (builder.length() > 0) {
                 builder.append(System.lineSeparator());
             }

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.terminal.h2;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Columns;
@@ -18,7 +18,6 @@ import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 import cn.oyzh.fx.terminal.util.TerminalManager;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.text.Font;
 
 import java.util.HashSet;
@@ -201,7 +200,7 @@ public class ShellH2TerminalPane extends TerminalPane {
                 terminalResult.setResult("No database selected.");
                 return terminalResult;
             }
-            DBQueryResults<H2ExecuteResult> results =
+            DBQueryResults<ShellH2ExecuteResult> results =
                     this.client.executeSql(this.dbName, input);
             if (!results.isSuccess()) {
                 terminalResult.setException(new RuntimeException(results.getErrMsg()));
@@ -209,7 +208,7 @@ public class ShellH2TerminalPane extends TerminalPane {
                 terminalResult.setResult("OK");
             } else {
                 StringBuilder sb = new StringBuilder();
-                for (H2ExecuteResult result : results.getResults()) {
+                for (ShellH2ExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         if (result.getUpdateCount() > 0) {
                             sb.append("Query OK, ").append(result.getUpdateCount()).append(" rows affected");
@@ -241,7 +240,7 @@ public class ShellH2TerminalPane extends TerminalPane {
      * @param result 结果集
      * @return 结果
      */
-    private String formatResultSet(H2ExecuteResult result) {
+    private String formatResultSet(ShellH2ExecuteResult result) {
         StringBuilder sb = new StringBuilder();
         H2Columns columns = result.getColumns();
         List<H2Record> records = result.getRecords();

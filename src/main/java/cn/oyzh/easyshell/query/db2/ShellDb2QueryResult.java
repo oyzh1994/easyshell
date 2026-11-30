@@ -1,30 +1,31 @@
-package cn.oyzh.easyshell.query.dameng;
+package cn.oyzh.easyshell.query.db2;
 
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
-import cn.oyzh.easyshell.dameng.record.DamengRecord;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.fx.db.query.DBQueryResult;
 
 import java.util.Collections;
 import java.util.List;
 
 /**
- * 达梦查询结果
+ * Db2查询结果
  *
  * @author oyzh
  * @since 2025-11-06
  */
-public abstract class DamengQueryResult extends DBQueryResult {
+public abstract class ShellDb2QueryResult extends DBQueryResult {
 
     /**
      * 字段列表
      */
-    protected DamengColumns columns;
+    protected Db2Columns columns;
 
     /**
      * 行列表
      */
-    protected List<DamengRecord> records;
+    protected List<Db2Record> records;
 
     @Override
     public int getCount() {
@@ -38,7 +39,7 @@ public abstract class DamengQueryResult extends DBQueryResult {
      */
     public String schema() {
         if (this.columns != null) {
-            for (DamengColumn column : this.columns) {
+            for (Db2Column column : this.columns) {
                 return column.getSchema();
             }
         }
@@ -52,7 +53,7 @@ public abstract class DamengQueryResult extends DBQueryResult {
      */
     public String tableName() {
         if (this.columns != null) {
-            for (DamengColumn column : this.columns) {
+            for (Db2Column column : this.columns) {
                 return column.getTableName();
             }
         }
@@ -64,9 +65,19 @@ public abstract class DamengQueryResult extends DBQueryResult {
      *
      * @return 主键
      */
-    public DamengColumn getPrimaryKey() {
+    public Db2Column getPrimaryKey() {
         if (this.columns != null) {
-            for (DamengColumn column : this.columns) {
+            for (Db2Column column : this.columns) {
+                if (column.isPrimaryKey() && column.isAutoIncrement()) {
+                    return column;
+                }
+            }
+            for (Db2Column column : this.columns) {
+                if (column.isPrimaryKey()) {
+                    return column;
+                }
+            }
+            for (Db2Column column : this.columns) {
                 if (column.isAutoIncrement()) {
                     return column;
                 }
@@ -81,14 +92,7 @@ public abstract class DamengQueryResult extends DBQueryResult {
      * @return 结果
      */
     public boolean isUpdatable() {
-        if (this.columns != null) {
-            for (DamengColumn column : this.columns) {
-                if (column.isAutoIncrement()) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        return this.getPrimaryKey() != null;
     }
 
     /**
@@ -96,7 +100,7 @@ public abstract class DamengQueryResult extends DBQueryResult {
      *
      * @return 字段列表
      */
-    public List<DamengColumn> columnList() {
+    public List<Db2Column> columnList() {
         if (this.columns == null) {
             return Collections.emptyList();
         }
@@ -108,7 +112,7 @@ public abstract class DamengQueryResult extends DBQueryResult {
      *
      * @return 字段列表
      */
-    public DamengColumns getColumns() {
+    public Db2Columns getColumns() {
         return columns;
     }
 
@@ -117,8 +121,25 @@ public abstract class DamengQueryResult extends DBQueryResult {
      *
      * @param columns 字段列表
      */
-    public void setColumns(DamengColumns columns) {
+    public void setColumns(Db2Columns columns) {
         this.columns = columns;
+    }
+
+    /**
+     * 回填字段所属模式
+     * Db2表达式、聚合等结果的元数据通常不返回模式，使用执行SQL时的当前模式补充
+     *
+     * @param schema 模式名称
+     */
+    public void fillSchema(String schema) {
+        if (StringUtil.isBlank(schema) || this.columns == null) {
+            return;
+        }
+        for (Db2Column column : this.columns) {
+            if (StringUtil.isBlank(column.getSchema())) {
+                column.setSchema(schema);
+            }
+        }
     }
 
     /**
@@ -126,7 +147,7 @@ public abstract class DamengQueryResult extends DBQueryResult {
      *
      * @return 行列表
      */
-    public List<DamengRecord> getRecords() {
+    public List<Db2Record> getRecords() {
         return records;
     }
 
@@ -135,7 +156,7 @@ public abstract class DamengQueryResult extends DBQueryResult {
      *
      * @param records 行列表
      */
-    public void setRecords(List<DamengRecord> records) {
+    public void setRecords(List<Db2Record> records) {
         this.records = records;
     }
 }

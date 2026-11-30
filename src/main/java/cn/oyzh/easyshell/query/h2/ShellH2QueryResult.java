@@ -15,7 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public abstract class H2QueryResult extends DBQueryResult {
+public abstract class ShellH2QueryResult extends DBQueryResult {
 
     /**
      * 字段列表

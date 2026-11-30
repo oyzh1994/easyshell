@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.terminal.sqlserver;
 
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
-import cn.oyzh.easyshell.sqlserver.query.SqlServerExecuteResult;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
@@ -310,14 +310,14 @@ public class SqlServerTerminalPane extends TerminalPane {
                 terminalResult.setResult("No schema selected. Use '\\c <schema>' or 'use <schema>' to select one.");
                 return terminalResult;
             }
-            DBQueryResults<SqlServerExecuteResult> results = this.client.executeSql(this.schema, input);
+            DBQueryResults<ShellSqlServerExecuteResult> results = this.client.executeSql(this.schema, input);
             if (!results.isSuccess()) {
                 terminalResult.setException(new RuntimeException(results.getErrMsg()));
             } else if (results.isEmpty()) {
                 terminalResult.setResult("OK");
             } else {
                 StringBuilder sb = new StringBuilder();
-                for (SqlServerExecuteResult result : results.getResults()) {
+                for (ShellSqlServerExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         if (result.getUpdateCount() > 0) {
                             sb.append("Query OK, ").append(result.getUpdateCount()).append(" rows affected");
@@ -485,13 +485,13 @@ public class SqlServerTerminalPane extends TerminalPane {
     private TerminalExecuteResult evalMetaQuery(String sql) {
         TerminalExecuteResult result = TerminalExecuteResult.ok();
         try {
-            DBQueryResults<SqlServerExecuteResult> results = this.client.executeSql(this.schema, sql);
+            DBQueryResults<ShellSqlServerExecuteResult> results = this.client.executeSql(this.schema, sql);
             if (!results.isSuccess()) {
                 result.setException(new RuntimeException(results.getErrMsg()));
                 return result;
             }
             StringBuilder builder = new StringBuilder();
-            for (SqlServerExecuteResult executeResult : results.getResults()) {
+            for (ShellSqlServerExecuteResult executeResult : results.getResults()) {
                 if (executeResult.isSuccess()) {
                     if (executeResult.getRecords() != null && !executeResult.getRecords().isEmpty()) {
                         if (!builder.isEmpty()) {
@@ -616,7 +616,7 @@ public class SqlServerTerminalPane extends TerminalPane {
      * @param result 结果集
      * @return 结果
      */
-    private String formatResultSet(SqlServerExecuteResult result) {
+    private String formatResultSet(ShellSqlServerExecuteResult result) {
         // 展开显示
         if (this.expanded) {
             return this.formatExpandedResultSet(result);
@@ -679,7 +679,7 @@ public class SqlServerTerminalPane extends TerminalPane {
      * @param result 结果集
      * @return 结果
      */
-    private String formatExpandedResultSet(SqlServerExecuteResult result) {
+    private String formatExpandedResultSet(ShellSqlServerExecuteResult result) {
         SqlServerColumns columns = result.getColumns();
         List<SqlServerRecord> records = result.getRecords();
         if (columns == null || records == null) {

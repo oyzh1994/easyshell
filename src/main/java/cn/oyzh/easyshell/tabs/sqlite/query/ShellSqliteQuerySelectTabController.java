@@ -4,7 +4,7 @@ import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordColumn;
 import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordTableView;
-import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
 import cn.oyzh.easyshell.sqlite.record.SQLiteDeleteRecordParam;
@@ -88,7 +88,7 @@ public class ShellSqliteQuerySelectTabController extends RichTabController {
     /**
      * 执行结果
      */
-    private SQLiteExecuteResult result;
+    private ShellSQLiteExecuteResult result;
 
     /**
      * 新增
@@ -130,7 +130,7 @@ public class ShellSqliteQuerySelectTabController extends RichTabController {
      * @param result 执行结果
      * @param dbItem 数据库树节点
      */
-    public void init(SQLiteExecuteResult result, ShellSqliteRootTreeItem dbItem) {
+    public void init(ShellSQLiteExecuteResult result, ShellSqliteRootTreeItem dbItem) {
         this.result = result;
         this.dbItem = dbItem;
         if (result.isUpdatable()) {

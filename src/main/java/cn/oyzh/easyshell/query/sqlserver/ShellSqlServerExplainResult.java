@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.sqlserver.query;
+package cn.oyzh.easyshell.query.sqlserver;
 
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
@@ -18,7 +18,7 @@ import java.util.ArrayList;
  * @author oyzh
  * @since 2025-11-06
  */
-public class SqlServerExplainResult extends SqlServerQueryResult {
+public class ShellSqlServerExplainResult extends ShellSqlServerQueryResult {
 
     @Override
     public void parseResult(ResultSet resultSet, Connection connection, boolean readonly) throws SQLException {

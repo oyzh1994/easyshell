@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.db2.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.query.db2.Db2ExplainResult;
+import cn.oyzh.easyshell.query.db2.ShellDb2ExplainResult;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.fx.db2.record.ShellDb2RecordColumn;
 import cn.oyzh.easyshell.fx.db2.record.ShellDb2RecordTableView;
@@ -13,7 +13,6 @@ import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.fx.plus.controls.text.FXText;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
 import java.util.ArrayList;
@@ -54,14 +53,14 @@ public class ShellDb2QueryExplainTabController extends RichTabController {
     /**
      * 执行结果
      */
-    private Db2ExplainResult result;
+    private ShellDb2ExplainResult result;
 
     /**
      * 执行初始化
      *
      * @param result 执行结果
      */
-    public void init(Db2ExplainResult result ) {
+    public void init(ShellDb2ExplainResult result ) {
         this.result = result;
         this.initDataList();
     }

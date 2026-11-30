@@ -28,7 +28,7 @@ import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.query.db2.Db2ExecuteResult;
+import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBConnManager;
 import cn.oyzh.fx.db.DBDialect;
@@ -819,16 +819,16 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         return record.getValue(record.columns().iterator().next());
     }
 
-    private static Db2ExecuteResult execute(String sql) {
-        DBQueryResults<Db2ExecuteResult> results = client.executeSql(SCHEMA, sql);
+    private static ShellDb2ExecuteResult execute(String sql) {
+        DBQueryResults<ShellDb2ExecuteResult> results = client.executeSql(SCHEMA, sql);
         assertTrue(results.getErrMsg(), results.isSuccess());
-        Db2ExecuteResult result = results.getResults().getFirst();
+        ShellDb2ExecuteResult result = results.getResults().getFirst();
         assertTrue(result.getMsg(), result.isSuccess());
         return result;
     }
 
-    private static Db2ExecuteResult executeResult(String sql) {
-        DBQueryResults<Db2ExecuteResult> results = client.executeSql(SCHEMA, sql);
+    private static ShellDb2ExecuteResult executeResult(String sql) {
+        DBQueryResults<ShellDb2ExecuteResult> results = client.executeSql(SCHEMA, sql);
         return results.getResults().getFirst();
     }
 

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.fx.sqlite;
 
 import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordColumn;
 import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordTableRow;
-import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.fx.db.ui.DBStatusColumn;
@@ -33,7 +33,7 @@ public class SQLiteResultTableView extends FXTableView<SQLiteRecord> {
      *
      * @param result 查询结果
      */
-    public void setResult(SQLiteExecuteResult result) {
+    public void setResult(ShellSQLiteExecuteResult result) {
         this.setResult(result == null ? List.of() : result.getColumns(),
                 result == null ? List.of() : result.getRecords());
     }

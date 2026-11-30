@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.terminal.dameng;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
-import cn.oyzh.easyshell.query.dameng.DamengExecuteResult;
+import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
@@ -18,7 +18,6 @@ import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 import cn.oyzh.fx.terminal.util.TerminalManager;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.text.Font;
 
 import java.util.HashSet;
@@ -296,14 +295,14 @@ public class DamengTerminalPane extends TerminalPane {
                 terminalResult.setResult("No schema selected. Use 'use <schema>' to select one.");
                 return terminalResult;
             }
-            DBQueryResults<DamengExecuteResult> results = this.client.executeSql(this.schema, input);
+            DBQueryResults<ShellDamengExecuteResult> results = this.client.executeSql(this.schema, input);
             if (!results.isSuccess()) {
                 terminalResult.setException(new RuntimeException(results.getErrMsg()));
             } else if (results.isEmpty()) {
                 terminalResult.setResult("OK");
             } else {
                 StringBuilder sb = new StringBuilder();
-                for (DamengExecuteResult result : results.getResults()) {
+                for (ShellDamengExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         if (result.getUpdateCount() > 0) {
                             sb.append("Query OK, ").append(result.getUpdateCount()).append(" rows affected");
@@ -335,7 +334,7 @@ public class DamengTerminalPane extends TerminalPane {
      * @param result 结果集
      * @return 结果
      */
-    private String formatResultSet(DamengExecuteResult result) {
+    private String formatResultSet(ShellDamengExecuteResult result) {
         StringBuilder sb = new StringBuilder();
         DamengColumns columns = result.getColumns();
         List<DamengRecord> records = result.getRecords();

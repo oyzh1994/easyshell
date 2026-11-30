@@ -66,8 +66,8 @@ import cn.oyzh.easyshell.db2.view.Db2AlertViewParam;
 import cn.oyzh.easyshell.db2.view.Db2CreateViewParam;
 import cn.oyzh.easyshell.db2.view.Db2SelectViewParam;
 import cn.oyzh.easyshell.db2.view.Db2View;
-import cn.oyzh.easyshell.query.db2.Db2ExecuteResult;
-import cn.oyzh.easyshell.query.db2.Db2ExplainResult;
+import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
+import cn.oyzh.easyshell.query.db2.ShellDb2ExplainResult;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.easyshell.util.db2.Db2ComplexValueUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
@@ -422,8 +422,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行结果
      */
-    public DBQueryResults<Db2ExecuteResult> executeSql(String schema, String sql) {
-        DBQueryResults<Db2ExecuteResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellDb2ExecuteResult> executeSql(String schema, String sql) {
+        DBQueryResults<ShellDb2ExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
         try {
             this.printSql(sql);
@@ -433,7 +433,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
-                Db2ExecuteResult result = new Db2ExecuteResult();
+                ShellDb2ExecuteResult result = new ShellDb2ExecuteResult();
                 result.setContent(execSql);
                 try {
                     long startTime = System.nanoTime();
@@ -473,7 +473,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param sql SQL语句
      * @return 执行结果
      */
-    public DBQueryResults<Db2ExecuteResult> executeSql(String sql) {
+    public DBQueryResults<ShellDb2ExecuteResult> executeSql(String sql) {
         return this.executeSql(null, sql);
     }
 
@@ -4852,8 +4852,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行计划结果
      */
-    public DBQueryResults<Db2ExplainResult> explainSql(String schema, String sql) {
-        DBQueryResults<Db2ExplainResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellDb2ExplainResult> explainSql(String schema, String sql) {
+        DBQueryResults<ShellDb2ExplainResult> results = new DBQueryResults<>();
         Connection connection = null;
         try {
             this.printSql(sql);
@@ -4863,7 +4863,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
-                Db2ExplainResult result = new Db2ExplainResult();
+                ShellDb2ExplainResult result = new ShellDb2ExplainResult();
                 try {
                     long startTime = System.nanoTime();
                     // DB2 LUW 使用 EXPLAIN PLAN FOR，不写 Oracle 的 PLAN_TABLE/STATEMENT_ID
@@ -4919,9 +4919,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行结果
      */
-    public Db2ExecuteResult executeSingleSql(String schema, String sql) {
+    public ShellDb2ExecuteResult executeSingleSql(String schema, String sql) {
         Connection connection = null;
-        Db2ExecuteResult result = new Db2ExecuteResult();
+        ShellDb2ExecuteResult result = new ShellDb2ExecuteResult();
         result.setContent(sql);
         try {
             this.printSql(sql);

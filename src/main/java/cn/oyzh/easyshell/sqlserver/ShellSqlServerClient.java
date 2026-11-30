@@ -67,9 +67,9 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
-import cn.oyzh.easyshell.sqlserver.query.SqlServerExecuteResult;
-import cn.oyzh.easyshell.sqlserver.query.SqlServerExplainResult;
-import cn.oyzh.easyshell.sqlserver.query.SqlServerQueryObject;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExplainResult;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryObject;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
@@ -406,8 +406,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行结果
      */
-    public DBQueryResults<SqlServerExecuteResult> executeSql(String schema, String sql) {
-        DBQueryResults<SqlServerExecuteResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellSqlServerExecuteResult> executeSql(String schema, String sql) {
+        DBQueryResults<ShellSqlServerExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -422,7 +422,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             connection.setAutoCommit(true);
             statement = connection.createStatement();
             for (String execSql : list) {
-                SqlServerExecuteResult result = new SqlServerExecuteResult();
+                ShellSqlServerExecuteResult result = new ShellSqlServerExecuteResult();
                 result.setContent(execSql);
                 try {
                     long startTime = System.nanoTime();
@@ -469,7 +469,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param sql SQL语句
      * @return 执行结果
      */
-    public DBQueryResults<SqlServerExecuteResult> executeSql(String sql) {
+    public DBQueryResults<ShellSqlServerExecuteResult> executeSql(String sql) {
         return this.executeSql(null, sql);
     }
 
@@ -3098,7 +3098,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @return 表和视图等对象索引项
      */
-    public List<SqlServerQueryObject> selectQueryObjects() {
+    public List<ShellSqlServerQueryObject> selectQueryObjects() {
         String sql = """
                 SELECT S.NAME AS SCHEMA_NAME, O.NAME AS OBJECT_NAME, O.TYPE AS OBJECT_TYPE
                 FROM SYS.OBJECTS O
@@ -3118,9 +3118,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 .newConnection(this.shellConnect.getDatabase());
              PreparedStatement statement = connection.prepareStatement(sql);
              ResultSet resultSet = statement.executeQuery()) {
-            List<SqlServerQueryObject> objects = new ArrayList<>();
+            List<ShellSqlServerQueryObject> objects = new ArrayList<>();
             while (resultSet.next()) {
-                objects.add(new SqlServerQueryObject(
+                objects.add(new ShellSqlServerQueryObject(
                         resultSet.getString("SCHEMA_NAME"),
                         resultSet.getString("OBJECT_NAME"),
                         resultSet.getString("OBJECT_TYPE").strip()
@@ -4741,8 +4741,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行计划结果
      */
-    public DBQueryResults<SqlServerExplainResult> explainSql(String schema, String sql) {
-        DBQueryResults<SqlServerExplainResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellSqlServerExplainResult> explainSql(String schema, String sql) {
+        DBQueryResults<ShellSqlServerExplainResult> results = new DBQueryResults<>();
         Connection connection = null;
         try {
             this.printSql(sql);
@@ -4751,7 +4751,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             connection = this.getConnManager().connection(schema);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
-                SqlServerExplainResult result = new SqlServerExplainResult();
+                ShellSqlServerExplainResult result = new ShellSqlServerExplainResult();
                 try {
                     String querySql = execSql.stripLeading();
                     result.setContent(querySql);
@@ -4786,11 +4786,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行结果
      */
-    public SqlServerExecuteResult executeSingleSql(String schema, String sql) {
+    public ShellSqlServerExecuteResult executeSingleSql(String schema, String sql) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
-        SqlServerExecuteResult result = new SqlServerExecuteResult();
+        ShellSqlServerExecuteResult result = new ShellSqlServerExecuteResult();
         result.setContent(sql);
         try {
             this.printSql(sql);

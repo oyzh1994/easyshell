@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.tabs.sqlserver.query;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.sqlserver.query.SqlServerExecuteResult;
-import cn.oyzh.easyshell.sqlserver.query.SqlServerExplainResult;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExplainResult;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryEditor;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
@@ -175,13 +175,13 @@ public class ShellSqlServerQueryMainTabController extends RichTabController {
     private void doRun(String sql) {
         try {
             this.resultTabPane.disable();
-            DBQueryResults<SqlServerExecuteResult> results = this.dbItem.executeSql(sql);
+            DBQueryResults<ShellSqlServerExecuteResult> results = this.dbItem.executeSql(sql);
             this.clearTabs();
             int showType = 1;
             this.initInfoTab(results);
             if (!results.isEmpty()) {
                 int index = 1;
-                for (SqlServerExecuteResult result : results.getResults()) {
+                for (ShellSqlServerExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         FXTab fxTab = this.initSelectTab(result, ShellI18nHelper.numberedLabel(I18nHelper.result(), index++));
                         this.resultTabPane.addTab(fxTab);
@@ -212,13 +212,13 @@ public class ShellSqlServerQueryMainTabController extends RichTabController {
         try {
             String sql = this.queryArea.getTextTrim();
             this.resultTabPane.disable();
-            DBQueryResults<SqlServerExplainResult> results = this.dbItem.explainSql(sql);
+            DBQueryResults<ShellSqlServerExplainResult> results = this.dbItem.explainSql(sql);
             this.clearTabs();
             int showType = 1;
             this.initInfoTab(results);
             if (!results.isEmpty()) {
                 int index = 1;
-                for (SqlServerExplainResult result : results.getResults()) {
+                for (ShellSqlServerExplainResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         FXTab fxTab = this.initExplainTab(result, ShellI18nHelper.numberedLabel(I18nHelper.explain(), index++));
                         this.resultTabPane.addTab(fxTab);
@@ -257,7 +257,7 @@ public class ShellSqlServerQueryMainTabController extends RichTabController {
      * @param title  标题
      * @return tab组件
      */
-    private ShellSqlServerQuerySelectTab initSelectTab(SqlServerExecuteResult result, String title) {
+    private ShellSqlServerQuerySelectTab initSelectTab(ShellSqlServerExecuteResult result, String title) {
         ShellSqlServerQuerySelectTab selectTab = new ShellSqlServerQuerySelectTab();
         selectTab.init(title, result, this.dbItem);
         selectTab.setId("resultTab");
@@ -272,7 +272,7 @@ public class ShellSqlServerQueryMainTabController extends RichTabController {
      * @param title  标题
      * @return tab组件
      */
-    private ShellSqlServerQueryExplainTab initExplainTab(SqlServerExplainResult result, String title) {
+    private ShellSqlServerQueryExplainTab initExplainTab(ShellSqlServerExplainResult result, String title) {
         ShellSqlServerQueryExplainTab selectTab = new ShellSqlServerQueryExplainTab();
         selectTab.init(title, result);
         selectTab.setId("explainTab");

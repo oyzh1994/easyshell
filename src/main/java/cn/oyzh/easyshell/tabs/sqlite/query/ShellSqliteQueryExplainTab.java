@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.sqlite.query;
 
-import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 
@@ -23,7 +23,7 @@ public class ShellSqliteQueryExplainTab extends RichTab {
      * @param title  标题
      * @param result 执行结果
      */
-    public void init(String title, SQLiteExecuteResult result) {
+    public void init(String title, ShellSQLiteExecuteResult result) {
         this.setTitle(title);
         this.controller().init(result);
     }
@@ -46,7 +46,7 @@ public class ShellSqliteQueryExplainTab extends RichTab {
      * @param result 执行结果
      * @return 实例对象
      */
-    public static ShellSqliteQueryExplainTab of(String title, SQLiteExecuteResult result) {
+    public static ShellSqliteQueryExplainTab of(String title, ShellSQLiteExecuteResult result) {
         ShellSqliteQueryExplainTab tab = new ShellSqliteQueryExplainTab();
         tab.init(title, result);
         return tab;

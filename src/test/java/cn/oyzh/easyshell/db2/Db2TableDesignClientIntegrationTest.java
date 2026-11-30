@@ -18,7 +18,7 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.query.db2.Db2ExecuteResult;
+import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
@@ -784,13 +784,13 @@ public class Db2TableDesignClientIntegrationTest {
         return left != null && right != null && left.equalsIgnoreCase(right);
     }
 
-    private static Db2ExecuteResult execute(String sql) {
-        DBQueryResults<Db2ExecuteResult> results = executeSql(sql);
+    private static ShellDb2ExecuteResult execute(String sql) {
+        DBQueryResults<ShellDb2ExecuteResult> results = executeSql(sql);
         assertTrue(results.getErrMsg(), results.isSuccess());
         return results.getResults().getFirst();
     }
 
-    private static DBQueryResults<Db2ExecuteResult> executeSql(String sql) {
+    private static DBQueryResults<ShellDb2ExecuteResult> executeSql(String sql) {
         return client.executeSql(SCHEMA, sql);
     }
 

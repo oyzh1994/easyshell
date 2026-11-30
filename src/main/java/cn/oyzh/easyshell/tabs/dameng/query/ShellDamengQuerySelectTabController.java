@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.dameng.query;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
-import cn.oyzh.easyshell.query.dameng.DamengExecuteResult;
+import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
 import cn.oyzh.easyshell.dameng.record.DamengDeleteRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
@@ -87,7 +87,7 @@ public class ShellDamengQuerySelectTabController extends RichTabController {
     /**
      * 执行结果
      */
-    private DamengExecuteResult result;
+    private ShellDamengExecuteResult result;
 
     /**
      * 新增
@@ -129,7 +129,7 @@ public class ShellDamengQuerySelectTabController extends RichTabController {
      * @param result 执行结果
      * @param dbItem db树表节点
      */
-    public void init(DamengExecuteResult result, ShellDamengSchemaTreeItem dbItem) {
+    public void init(ShellDamengExecuteResult result, ShellDamengSchemaTreeItem dbItem) {
         this.result = result;
         this.dbItem = dbItem;
         if (result.isUpdatable()) {

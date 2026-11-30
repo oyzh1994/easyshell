@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.sqlserver.query;
 
-import cn.oyzh.easyshell.sqlserver.query.SqlServerExecuteResult;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
@@ -25,7 +25,7 @@ public class ShellSqlServerQuerySelectTab extends RichTab {
      * @param result 结果
      * @param dbItem 数据库树节点
      */
-    public void init(String title, SqlServerExecuteResult result, ShellSqlServerSchemaTreeItem dbItem) {
+    public void init(String title, ShellSqlServerExecuteResult result, ShellSqlServerSchemaTreeItem dbItem) {
         this.setTitle(title);
         this.controller().init(result, dbItem);
     }
@@ -49,7 +49,7 @@ public class ShellSqlServerQuerySelectTab extends RichTab {
      * @param dbItem 数据库树节点
      * @return 实例对象
      */
-    public static ShellSqlServerQuerySelectTab of(String title, SqlServerExecuteResult result, ShellSqlServerSchemaTreeItem dbItem) {
+    public static ShellSqlServerQuerySelectTab of(String title, ShellSqlServerExecuteResult result, ShellSqlServerSchemaTreeItem dbItem) {
         ShellSqlServerQuerySelectTab tab = new ShellSqlServerQuerySelectTab();
         tab.init(title, result, dbItem);
         return tab;

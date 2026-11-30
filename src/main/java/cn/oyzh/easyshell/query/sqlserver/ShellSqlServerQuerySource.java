@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.sqlserver.query;
+package cn.oyzh.easyshell.query.sqlserver;
 
 import cn.oyzh.common.util.StringUtil;
 
@@ -11,7 +11,7 @@ import java.util.List;
  * @param schema 模式
  * @param table  表或视图
  */
-record SqlServerQuerySource(String schema, String table) {
+record ShellSqlServerQuerySource(String schema, String table) {
 
     /**
      * 解析单表行查询。
@@ -20,7 +20,7 @@ record SqlServerQuerySource(String schema, String table) {
      * @param sql SQL
      * @return 来源，无法安全定位时返回 null
      */
-    static SqlServerQuerySource parse(String sql) {
+    static ShellSqlServerQuerySource parse(String sql) {
         if (StringUtil.isBlank(sql)) {
             return null;
         }
@@ -68,7 +68,7 @@ record SqlServerQuerySource(String schema, String table) {
         List<String> parts = source.parts();
         String table = parts.getLast();
         String schema = parts.size() > 1 ? parts.get(parts.size() - 2) : null;
-        return new SqlServerQuerySource(schema, table);
+        return new ShellSqlServerQuerySource(schema, table);
     }
 
     /**

@@ -67,8 +67,8 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
-import cn.oyzh.easyshell.query.dameng.DamengExecuteResult;
-import cn.oyzh.easyshell.query.dameng.DamengExplainResult;
+import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
+import cn.oyzh.easyshell.query.dameng.ShellDamengExplainResult;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.fx.db.DBClient;
@@ -388,8 +388,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行结果
      */
-    public DBQueryResults<DamengExecuteResult> executeSql(String schema, String sql) {
-        DBQueryResults<DamengExecuteResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellDamengExecuteResult> executeSql(String schema, String sql) {
+        DBQueryResults<ShellDamengExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
         try {
             this.printSql(sql);
@@ -399,7 +399,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
-                DamengExecuteResult result = new DamengExecuteResult();
+                ShellDamengExecuteResult result = new ShellDamengExecuteResult();
                 result.setContent(execSql);
                 try {
                     long startTime = System.nanoTime();
@@ -437,7 +437,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param sql SQL语句
      * @return 执行结果
      */
-    public DBQueryResults<DamengExecuteResult> executeSql(String sql) {
+    public DBQueryResults<ShellDamengExecuteResult> executeSql(String sql) {
         return this.executeSql(null, sql);
     }
 
@@ -3712,8 +3712,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行计划结果
      */
-    public DBQueryResults<DamengExplainResult> explainSql(String schema, String sql) {
-        DBQueryResults<DamengExplainResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellDamengExplainResult> explainSql(String schema, String sql) {
+        DBQueryResults<ShellDamengExplainResult> results = new DBQueryResults<>();
         Connection connection = null;
         try {
             this.printSql(sql);
@@ -3723,7 +3723,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
-                DamengExplainResult result = new DamengExplainResult();
+                ShellDamengExplainResult result = new ShellDamengExplainResult();
                 try {
                     execSql = "EXPLAIN FOR " + execSql.stripLeading();
                     result.setContent(execSql);
@@ -3754,9 +3754,9 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行结果
      */
-    public DamengExecuteResult executeSingleSql(String schema, String sql) {
+    public ShellDamengExecuteResult executeSingleSql(String schema, String sql) {
         Connection connection = null;
-        DamengExecuteResult result = new DamengExecuteResult();
+        ShellDamengExecuteResult result = new ShellDamengExecuteResult();
         result.setContent(sql);
         try {
             this.printSql(sql);

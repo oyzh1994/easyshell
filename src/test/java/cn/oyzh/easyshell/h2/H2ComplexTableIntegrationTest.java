@@ -6,7 +6,6 @@ import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
 import cn.oyzh.easyshell.data.h2.handler.H2DataImportHandler;
 import cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
@@ -16,7 +15,7 @@ import cn.oyzh.easyshell.h2.schema.H2SchemaManager;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.fx.db.DBRecordData;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.query.DBQueryResults;
@@ -302,14 +301,14 @@ public class H2ComplexTableIntegrationTest {
         Assert.assertTrue(this.client.viewDefinition("DEMO_V_COMPLEX_DEPARTMENT")
                 .contains("VERSION"));
 
-        DBQueryResults<H2ExecuteResult> query = this.client.executeSql("""
+        DBQueryResults<ShellH2ExecuteResult> query = this.client.executeSql("""
                 SELECT E.ID, E.TITLE, E.AMOUNT, D.NAME AS DEPARTMENT_NAME
                 FROM DEMO_COMPLEX_EDIT E
                 JOIN DEMO_DEPARTMENT D ON D.ID = E.DEPARTMENT_ID
                 WHERE E.ID = 1
                 """);
         Assert.assertTrue(query.isSuccess());
-        H2ExecuteResult result = query.getResults().getFirst();
+        ShellH2ExecuteResult result = query.getResults().getFirst();
         Assert.assertTrue(result.isUpdatable());
         Assert.assertNotNull(result.getPrimaryKey());
         H2Record record = result.getRecords().getFirst();
@@ -326,7 +325,7 @@ public class H2ComplexTableIntegrationTest {
         update.setPrimaryKey(primaryKey);
         update.setUpdateRecord(changed);
         Assert.assertEquals(1, this.client.updateRecord(update));
-        H2ExecuteResult check = this.client.executeSql(
+        ShellH2ExecuteResult check = this.client.executeSql(
                 "SELECT TITLE FROM DEMO_COMPLEX_EDIT WHERE ID = 1")
                 .getResults().getFirst();
         Assert.assertEquals("Edited through query",
@@ -353,7 +352,7 @@ public class H2ComplexTableIntegrationTest {
         insert.setRecord(data);
         Assert.assertEquals(1, this.client.insertRecord(insert));
 
-        H2ExecuteResult result = this.client.executeSql("""
+        ShellH2ExecuteResult result = this.client.executeSql("""
                 SELECT COUNT(*) AS CNT
                 FROM DEMO_COMPLEX_EDIT
                 WHERE CODE = 'EDIT-NEW'
@@ -391,7 +390,7 @@ public class H2ComplexTableIntegrationTest {
         update.setUpdateRecord(changed);
 
         Assert.assertEquals(1, this.client.updateRecord(update));
-        H2ExecuteResult result = this.client.executeSql("""
+        ShellH2ExecuteResult result = this.client.executeSql("""
                 SELECT JSON_DATA
                 FROM DEMO_COMPLEX_EDIT
                 WHERE ID = 1

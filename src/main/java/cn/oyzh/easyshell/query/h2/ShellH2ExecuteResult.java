@@ -1,10 +1,11 @@
-package cn.oyzh.easyshell.sqlite.query;
+package cn.oyzh.easyshell.query.h2;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
-import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
+import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.column.H2Columns;
+import cn.oyzh.easyshell.h2.record.H2Record;
+import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
+import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
@@ -16,12 +17,12 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * SQLite SQL 执行结果。
+ * H2 SQL 执行结果。
  *
  * @author oyzh
  * @since 2026-11-02
  */
-public class SQLiteExecuteResult extends SQLiteQueryResult {
+public class ShellH2ExecuteResult extends ShellH2QueryResult {
 
     /**
      * 是否全字段
@@ -31,28 +32,32 @@ public class SQLiteExecuteResult extends SQLiteQueryResult {
     @Override
     public void parseResult(ResultSet resultSet, Connection connection, boolean readonly) throws Exception {
         this.readonly = readonly;
-        this.columns = new SQLiteColumns();
+        this.columns = new H2Columns();
         this.records = new ArrayList<>();
         ResultSetMetaData metaData = resultSet.getMetaData();
         for (int index = 1; index <= metaData.getColumnCount(); index++) {
-            SQLiteColumn column = new SQLiteColumn();
+            H2Column column = new H2Column();
             String typeName = metaData.getColumnTypeName(index);
             column.setName(metaData.getColumnLabel(index));
-            column.setSize(ShellSqliteColumnUtil.normalizeJdbcSize(typeName));
             column.setType(typeName);
-            //column.setType(ShellSqliteColumnUtil.normalizeJdbcType(metaData.getColumnType(index)));
+            int precision = metaData.getPrecision(index);
+            int scale = metaData.getScale(index);
+            column.setSize(precision > 0 ? precision : ShellH2ColumnUtil.normalizeJdbcSize(typeName));
+            column.setDigits(scale > 0 ? scale : null);
             column.setPosition(index);
-            // SQLite JDBC 的 catalog 元数据返回表名，数据库统一使用 main。
-            column.setDbName("main");
+            String schemaName = metaData.getSchemaName(index);
+            column.setDbName(StringUtil.isBlank(schemaName) ? null : schemaName);
             column.setTableName(metaData.getTableName(index));
             column.setNotNull(metaData.isNullable(index) == ResultSetMetaData.columnNoNulls);
-            column.setAutoIncrement(metaData.isAutoIncrement(index));
+            column.setIdentity(metaData.isAutoIncrement(index));
             this.columns.add(column);
         }
         while (resultSet.next()) {
-            SQLiteRecord record = new SQLiteRecord(this.columns, readonly);
+            H2Record record = new H2Record(this.columns, readonly);
             for (int index = 0; index < this.columns.size(); index++) {
-                record.putValue(this.columns.get(index), resultSet.getObject(index + 1));
+                H2Column column = this.columns.get(index);
+                record.putValue(column,
+                        ShellH2DataUtil.valueStandardization(column, resultSet.getObject(index + 1)));
             }
             this.records.add(record);
         }
@@ -63,18 +68,18 @@ public class SQLiteExecuteResult extends SQLiteQueryResult {
      *
      * @param tableColumns 表字段列表
      */
-    public void enrichColumns(List<SQLiteColumn> tableColumns) {
+    public void enrichColumns(List<H2Column> tableColumns) {
         if (this.columns == null || this.columns.isEmpty() || tableColumns == null || tableColumns.isEmpty()) {
             return;
         }
-        Map<String, SQLiteColumn> columnMap = new HashMap<>();
-        for (SQLiteColumn column : tableColumns) {
+        Map<String, H2Column> columnMap = new HashMap<>();
+        for (H2Column column : tableColumns) {
             columnMap.put(column.getName().toLowerCase(Locale.ROOT), column);
         }
         String dbName = this.dbName();
         String tableName = this.tableName();
-        for (SQLiteColumn column : this.columns) {
-            SQLiteColumn tableColumn = columnMap.get(column.getName().toLowerCase(Locale.ROOT));
+        for (H2Column column : this.columns) {
+            H2Column tableColumn = columnMap.get(column.getName().toLowerCase(Locale.ROOT));
             if (tableColumn == null) {
                 continue;
             }

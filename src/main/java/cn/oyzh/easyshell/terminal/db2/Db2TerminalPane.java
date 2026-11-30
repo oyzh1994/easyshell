@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.terminal.db2;
 
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
-import cn.oyzh.easyshell.query.db2.Db2ExecuteResult;
+import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
@@ -19,7 +19,6 @@ import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 import cn.oyzh.fx.terminal.util.TerminalManager;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.text.Font;
 
 import java.util.HashSet;
@@ -307,14 +306,14 @@ public class Db2TerminalPane extends TerminalPane {
                 terminalResult.setResult("No schema selected. Use 'use <schema>' to select one.");
                 return terminalResult;
             }
-            DBQueryResults<Db2ExecuteResult> results = this.client.executeSql(this.schema, input);
+            DBQueryResults<ShellDb2ExecuteResult> results = this.client.executeSql(this.schema, input);
             if (!results.isSuccess()) {
                 terminalResult.setException(new RuntimeException(results.getErrMsg()));
             } else if (results.isEmpty()) {
                 terminalResult.setResult("OK");
             } else {
                 StringBuilder sb = new StringBuilder();
-                for (Db2ExecuteResult result : results.getResults()) {
+                for (ShellDb2ExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         if (result.getUpdateCount() > 0) {
                             sb.append("Query OK, ").append(result.getUpdateCount()).append(" rows affected");
@@ -346,7 +345,7 @@ public class Db2TerminalPane extends TerminalPane {
      * @param result 结果集
      * @return 结果
      */
-    private String formatResultSet(Db2ExecuteResult result) {
+    private String formatResultSet(ShellDb2ExecuteResult result) {
         StringBuilder sb = new StringBuilder();
         Db2Columns columns = result.getColumns();
         List<Db2Record> records = result.getRecords();

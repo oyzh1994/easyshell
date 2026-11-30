@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.sqlserver.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.query.SqlServerExplainResult;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExplainResult;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.fx.sqlserver.record.ShellSqlServerRecordColumn;
 import cn.oyzh.easyshell.fx.sqlserver.record.ShellSqlServerRecordTableView;
@@ -53,14 +53,14 @@ public class ShellSqlServerQueryExplainTabController extends RichTabController {
     /**
      * 执行结果
      */
-    private SqlServerExplainResult result;
+    private ShellSqlServerExplainResult result;
 
     /**
      * 执行初始化
      *
      * @param result 执行结果
      */
-    public void init(SqlServerExplainResult result ) {
+    public void init(ShellSqlServerExplainResult result ) {
         this.result = result;
         this.initDataList();
     }

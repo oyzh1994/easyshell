@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.db.trigger.ShellSelectTriggerParam;
 import cn.oyzh.fx.db.DBTrigger;
@@ -23,7 +23,6 @@ import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.query.ShellH2QueriesTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TablesTreeItem;
-import cn.oyzh.easyshell.trees.h2.terminal.ShellH2TerminalTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewsTreeItem;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.DBIndex;
@@ -119,11 +118,11 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
      * @param sql SQL
      * @return 执行结果
      */
-    public DBQueryResults<H2ExecuteResult> executeSql(String sql) {
+    public DBQueryResults<ShellH2ExecuteResult> executeSql(String sql) {
         return this.client().executeSql(sql);
     }
 
-    public DBQueryResults<H2ExecuteResult> executeSql(String dbName, String sql) {
+    public DBQueryResults<ShellH2ExecuteResult> executeSql(String dbName, String sql) {
         return this.client().executeSql(dbName, sql);
     }
 
@@ -133,11 +132,11 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
      * @param sql SQL
      * @return 执行结果
      */
-    public H2ExecuteResult executeSingleSql(String sql) {
+    public ShellH2ExecuteResult executeSingleSql(String sql) {
         return this.client().executeSingleSql(sql);
     }
 
-    public H2ExecuteResult executeSingleSql(String dbName, String sql) {
+    public ShellH2ExecuteResult executeSingleSql(String dbName, String sql) {
         return this.client().executeSingleSql(dbName, sql);
     }
 
@@ -147,11 +146,11 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
      * @param sql SQL
      * @return 解释结果
      */
-    public DBQueryResults<H2ExecuteResult> explainSql(String sql) {
+    public DBQueryResults<ShellH2ExecuteResult> explainSql(String sql) {
         return this.client().explainSql(sql);
     }
 
-    public DBQueryResults<H2ExecuteResult> explainSql(String dbName, String sql) {
+    public DBQueryResults<ShellH2ExecuteResult> explainSql(String dbName, String sql) {
         return this.client().explainSql(dbName, sql);
     }
 

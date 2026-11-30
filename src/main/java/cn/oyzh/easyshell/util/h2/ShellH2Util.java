@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.util.h2;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2Columns;
 import cn.oyzh.easyshell.h2.record.H2Record;
@@ -59,11 +59,11 @@ public final class ShellH2Util {
         return ShellH2Helper.displayValue(value);
     }
 
-    public static String formatResult(H2ExecuteResult result) {
+    public static String formatResult(ShellH2ExecuteResult result) {
         return ShellH2Helper.formatResult(result);
     }
 
-    public static String formatResults(DBQueryResults<H2ExecuteResult> results) {
+    public static String formatResults(DBQueryResults<ShellH2ExecuteResult> results) {
         return ShellH2Helper.formatResults(results);
     }
 

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.h2;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.fx.db.DBDialect;
@@ -335,7 +335,7 @@ public final class ShellH2Helper {
      * @param result 查询结果
      * @return 文本表格
      */
-    public static String formatResult(H2ExecuteResult result) {
+    public static String formatResult(ShellH2ExecuteResult result) {
         if (result == null) {
             return "";
         }
@@ -381,7 +381,7 @@ public final class ShellH2Helper {
      * @param results 结果集合
      * @return 文本
      */
-    public static String formatResults(DBQueryResults<H2ExecuteResult> results) {
+    public static String formatResults(DBQueryResults<ShellH2ExecuteResult> results) {
         if (results == null) {
             return "";
         }
@@ -389,8 +389,8 @@ public final class ShellH2Helper {
             return "ERROR: " + results.getErrMsg();
         }
         StringBuilder builder = new StringBuilder();
-        List<H2ExecuteResult> resultItems = results.getResults() == null ? List.of() : results.getResults();
-        for (H2ExecuteResult result : resultItems) {
+        List<ShellH2ExecuteResult> resultItems = results.getResults() == null ? List.of() : results.getResults();
+        for (ShellH2ExecuteResult result : resultItems) {
             if (builder.length() > 0) {
                 builder.append(System.lineSeparator());
             }

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.h2.query;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
@@ -176,14 +176,14 @@ public class ShellH2QueryMainTabController extends RichTabController {
     private void doRun(String sql) {
         try {
             this.resultTabPane.disable();
-            DBQueryResults<H2ExecuteResult> results =
+            DBQueryResults<ShellH2ExecuteResult> results =
                     this.dbItem.executeSql(this.schema(), sql);
             this.clearTabs();
             int showType = 1;
             this.initInfoTab(results);
             if (!results.isEmpty()) {
                 int index = 1;
-                for (H2ExecuteResult result : results.getResults()) {
+                for (ShellH2ExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         FXTab fxTab = this.initSelectTab(result, ShellI18nHelper.numberedLabel(I18nHelper.result(), index++));
                         this.resultTabPane.addTab(fxTab);
@@ -214,14 +214,14 @@ public class ShellH2QueryMainTabController extends RichTabController {
         try {
             String sql = this.queryArea.getTextTrim();
             this.resultTabPane.disable();
-            DBQueryResults<H2ExecuteResult> results =
+            DBQueryResults<ShellH2ExecuteResult> results =
                     this.dbItem.explainSql(this.schema(), sql);
             this.clearTabs();
             int showType = 1;
             this.initInfoTab(results);
             if (!results.isEmpty()) {
                 int index = 1;
-                for (H2ExecuteResult result : results.getResults()) {
+                for (ShellH2ExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         FXTab fxTab = this.initExplainTab(result, ShellI18nHelper.numberedLabel(I18nHelper.explain(), index++));
                         this.resultTabPane.addTab(fxTab);
@@ -260,7 +260,7 @@ public class ShellH2QueryMainTabController extends RichTabController {
      * @param title  标题
      * @return 标签页组件
      */
-    private ShellH2QuerySelectTab initSelectTab(H2ExecuteResult result, String title) {
+    private ShellH2QuerySelectTab initSelectTab(ShellH2ExecuteResult result, String title) {
         ShellH2QuerySelectTab selectTab = new ShellH2QuerySelectTab();
         selectTab.init(title, result, this.dbItem, this.schema());
         selectTab.setId("resultTab");
@@ -279,7 +279,7 @@ public class ShellH2QueryMainTabController extends RichTabController {
      * @param title  标题
      * @return 标签页组件
      */
-    private ShellH2QueryExplainTab initExplainTab(H2ExecuteResult result, String title) {
+    private ShellH2QueryExplainTab initExplainTab(ShellH2ExecuteResult result, String title) {
         ShellH2QueryExplainTab explainTab = new ShellH2QueryExplainTab();
         explainTab.init(title, result);
         explainTab.setId("explainTab");

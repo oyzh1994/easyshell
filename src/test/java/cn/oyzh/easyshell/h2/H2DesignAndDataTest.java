@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.h2.record.H2SelectRecordParam;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import org.junit.After;
@@ -84,7 +84,7 @@ public class H2DesignAndDataTest {
             // CHECK 约束表
             client.executeSql("CREATE TABLE ck(id INT PRIMARY KEY, v INT CHECK (v >= 0))");
             client.executeSql("INSERT INTO ck VALUES(1, 1)");
-            DBQueryResults<H2ExecuteResult> violation = client.executeSql("INSERT INTO ck VALUES(2, -1)");
+            DBQueryResults<ShellH2ExecuteResult> violation = client.executeSql("INSERT INTO ck VALUES(2, -1)");
             Assert.assertFalse(violation.isSuccess());
         } finally {
             client.close();
@@ -166,7 +166,7 @@ public class H2DesignAndDataTest {
             ShellH2Client restore = new ShellH2Client(this.connect(restoreFile));
             restore.start();
             try {
-                DBQueryResults<H2ExecuteResult> restoreResults = restore.executeSql(dumpSql);
+                DBQueryResults<ShellH2ExecuteResult> restoreResults = restore.executeSql(dumpSql);
                 Assert.assertTrue("restore dump failed: " + restoreResults.getErrMsg(),
                         restoreResults.isSuccess());
                 Assert.assertEquals(2, restore.selectRowCount("item"));
@@ -324,7 +324,7 @@ public class H2DesignAndDataTest {
             ShellH2Client restore = new ShellH2Client(this.connect(restoreFile));
             restore.start();
             try {
-                DBQueryResults<H2ExecuteResult> restored = restore.executeSql(dumpSql);
+                DBQueryResults<ShellH2ExecuteResult> restored = restore.executeSql(dumpSql);
                 Assert.assertTrue(restored.getErrMsg(), restored.isSuccess());
                 cn.oyzh.easyshell.h2.record.H2SelectRecordParam restoreParam =
                         new cn.oyzh.easyshell.h2.record.H2SelectRecordParam();
@@ -369,7 +369,7 @@ public class H2DesignAndDataTest {
                 Assert.assertEquals(1, target.selectRecords(targetParam).size());
                 Assert.assertNotNull(target.selectView("TGT", "ITEM_VIEW"));
                 Assert.assertEquals(1, target.selectTriggers("TGT", "ITEM").size());
-                DBQueryResults<H2ExecuteResult> viewResult =
+                DBQueryResults<ShellH2ExecuteResult> viewResult =
                         target.executeSql("SELECT * FROM TGT.ITEM_VIEW");
                 Assert.assertTrue(viewResult.getErrMsg(), viewResult.isSuccess());
                 Assert.assertEquals(1, viewResult.getResults().getFirst()

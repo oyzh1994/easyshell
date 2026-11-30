@@ -2,12 +2,11 @@ package cn.oyzh.easyshell.tabs.h2.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.fx.h2.H2ResultTableView;
-import cn.oyzh.easyshell.query.h2.H2ExecuteResult;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.text.FXText;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
 /**
@@ -45,14 +44,14 @@ public class ShellH2QueryExplainTabController extends RichTabController {
     /**
      * 执行结果
      */
-    private H2ExecuteResult result;
+    private ShellH2ExecuteResult result;
 
     /**
      * 执行初始化
      *
      * @param result 执行结果
      */
-    public void init(H2ExecuteResult result) {
+    public void init(ShellH2ExecuteResult result) {
         this.result = result;
         this.initDataList();
     }

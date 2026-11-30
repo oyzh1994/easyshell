@@ -4,7 +4,7 @@ import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.db.trigger.ShellSelectTriggerParam;
 import cn.oyzh.fx.db.DBTrigger;
@@ -116,7 +116,7 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
      * @param sql SQL
      * @return 执行结果
      */
-    public DBQueryResults<SQLiteExecuteResult> executeSql(String sql) {
+    public DBQueryResults<ShellSQLiteExecuteResult> executeSql(String sql) {
         return this.client().executeSql(sql);
     }
 
@@ -126,7 +126,7 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
      * @param sql SQL
      * @return 执行结果
      */
-    public SQLiteExecuteResult executeSingleSql(String sql) {
+    public ShellSQLiteExecuteResult executeSingleSql(String sql) {
         return this.client().executeSingleSql(sql);
     }
 
@@ -136,7 +136,7 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
      * @param sql SQL
      * @return 解释结果
      */
-    public DBQueryResults<SQLiteExecuteResult> explainSql(String sql) {
+    public DBQueryResults<ShellSQLiteExecuteResult> explainSql(String sql) {
         return this.client().explainSql(sql);
     }
 

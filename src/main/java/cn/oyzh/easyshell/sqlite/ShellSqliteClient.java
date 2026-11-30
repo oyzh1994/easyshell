@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
-import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.check.SQLiteCheck;
 import cn.oyzh.easyshell.sqlite.check.SQLiteChecks;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
@@ -1531,7 +1531,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param sql SQL
      */
     public void executeSqlSimple(String sql) {
-        DBQueryResults<SQLiteExecuteResult> results = this.executeSql(sql);
+        DBQueryResults<ShellSQLiteExecuteResult> results = this.executeSql(sql);
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
         }
@@ -1543,15 +1543,15 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param sql SQL
      * @return 执行结果
      */
-    public SQLiteExecuteResult executeSingleSql(String sql) {
-        DBQueryResults<SQLiteExecuteResult> results = this.executeSql(sql);
+    public ShellSQLiteExecuteResult executeSingleSql(String sql) {
+        DBQueryResults<ShellSQLiteExecuteResult> results = this.executeSql(sql);
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
         }
         if (results.getResults() == null || results.getResults().isEmpty()) {
             return null;
         }
-        for (SQLiteExecuteResult result : results.getResults()) {
+        for (ShellSQLiteExecuteResult result : results.getResults()) {
             if (result.isSuccess()) {
                 return result;
             }
@@ -2032,8 +2032,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public DBQueryResults<SQLiteExecuteResult> executeSql(String sql) {
-        DBQueryResults<SQLiteExecuteResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellSQLiteExecuteResult> executeSql(String sql) {
+        DBQueryResults<ShellSQLiteExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
         Statement statement = null;
         boolean oldAutoCommit = true;
@@ -2054,7 +2054,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             statement = connection.createStatement();
             for (String execSql : sqlList) {
                 failedSql = execSql;
-                SQLiteExecuteResult result = new SQLiteExecuteResult();
+                ShellSQLiteExecuteResult result = new ShellSQLiteExecuteResult();
                 result.setContent(execSql);
                 long startTime = System.nanoTime();
                 try {
@@ -2121,7 +2121,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param result 查询结果
      * @param sql    SQL
      */
-    private void enrichExecuteResult(SQLiteExecuteResult result, String sql) {
+    private void enrichExecuteResult(ShellSQLiteExecuteResult result, String sql) {
         result.setFullColumn(new DBBaseSqlParser(sql, this.dialect()).isFullColumn(sql));
         String tableName = result.tableName();
         if (StringUtil.isBlank(tableName)) {
@@ -2146,8 +2146,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param sql SQL
      * @return 分析结果
      */
-    public DBQueryResults<SQLiteExecuteResult> explainSql(String sql) {
-        DBQueryResults<SQLiteExecuteResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellSQLiteExecuteResult> explainSql(String sql) {
+        DBQueryResults<ShellSQLiteExecuteResult> results = new DBQueryResults<>();
         List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
         for (String statement : sqlList) {
             if (StringUtil.isBlank(statement)) {
@@ -2155,9 +2155,9 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             }
             String explain = statement.trim().toUpperCase(Locale.ROOT).startsWith("EXPLAIN QUERY PLAN")
                     ? statement : "EXPLAIN QUERY PLAN " + statement;
-            DBQueryResults<SQLiteExecuteResult> one = this.executeSql(explain);
+            DBQueryResults<ShellSQLiteExecuteResult> one = this.executeSql(explain);
             if (one.getResults() != null) {
-                for (SQLiteExecuteResult result : one.getResults()) {
+                for (ShellSQLiteExecuteResult result : one.getResults()) {
                     result.setContent(statement);
                     results.addResult(result);
                 }

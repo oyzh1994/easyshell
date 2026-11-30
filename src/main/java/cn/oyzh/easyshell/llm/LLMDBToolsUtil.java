@@ -2,13 +2,13 @@ package cn.oyzh.easyshell.llm;
 
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.HexUtil;
-import cn.oyzh.easyshell.query.dameng.DamengQueryResult;
+import cn.oyzh.easyshell.query.dameng.ShellDamengQueryResult;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryResult;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryResult;
 import cn.oyzh.easyshell.query.mongo.ShellMongoQueryResult;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryResult;
-import cn.oyzh.easyshell.sqlite.query.SQLiteExecuteResult;
+import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBRecord;
 import cn.oyzh.fx.db.DBRawQueryResults;
@@ -356,7 +356,7 @@ public final class LLMDBToolsUtil {
                 && !mariadbResult.getRecords().isEmpty()) {
             return formatRows(mariadbResult.columnList(), mariadbResult.getRecords(), result);
         }
-        if (result instanceof DamengQueryResult damengResult
+        if (result instanceof ShellDamengQueryResult damengResult
                 && damengResult.getRecords() != null
                 && !damengResult.getRecords().isEmpty()) {
             return formatRows(damengResult.columnList(), damengResult.getRecords(), result);
@@ -376,7 +376,7 @@ public final class LLMDBToolsUtil {
                 && !mongoResult.getRecords().isEmpty()) {
             return formatRows(mongoResult.columnList(), mongoResult.getRecords(), result);
         }
-        if (result instanceof SQLiteExecuteResult sqliteResult
+        if (result instanceof ShellSQLiteExecuteResult sqliteResult
                 && !sqliteResult.getRecords().isEmpty()) {
             return formatRows(sqliteResult.columnList(), sqliteResult.getRecords(), result);
         }
