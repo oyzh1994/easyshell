@@ -24,6 +24,21 @@ only through direct JDBC. Treat a skipped live test as unverified.
 - Every defect fix must update this skill. Add the reusable failure mode, invariant,
   or verification step to the relevant reference before reporting the fix complete.
 
+## Diagnosis before implementation
+
+- When asked whether behavior is a bug, reproduce it against a live database and
+  distinguish a product defect from a database/server constraint before changing code.
+- Fix confirmed product defects such as invalid DDL, wrong metadata mapping, corrupt
+  state, crashes, or behavior the product already promises. If the adapter cannot
+  expose something because the database does not provide it, report the limitation
+  and the relevant SQLCODE/SQLSTATE instead of forcing the requested behavior.
+- Do not add shadow state, cached display values, synthetic metadata, duplicated
+  validation, or special-case branches merely to make an unsupported operation appear
+  to work. These workarounds are difficult to maintain and can silently diverge from
+  the database.
+- Retain a workaround only when it fixes a demonstrated product bug and its state can
+  be derived consistently from the database or the product's documented model.
+
 ## Workflow
 
 1. Read the provider integration checklist and compare the target database with the

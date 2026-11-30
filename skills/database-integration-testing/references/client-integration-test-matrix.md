@@ -49,6 +49,9 @@ Do not mark the adapter complete if only scalar integers and strings were tested
 - Load metadata through `viewColumns`.
 - Query through `viewRecords` and through `executeSql`.
 - Assert all supported complex values.
+- For a single-table view, assert that base generated columns and primary-key columns
+  are reflected in `viewColumns`; do not leave them writable or keyless merely
+  because the DB2 view catalog does not copy those flags.
 - If the view cannot update, assert the database's actual read-only metadata instead
   of forcing editability.
 
@@ -61,6 +64,14 @@ Do not mark the adapter complete if only scalar integers and strings were tested
 - Update every writable field with changed values and assert the round trip.
 - Delete through the client and assert the row is gone.
 - Cover identity return and null binding.
+- Keep decimal editor values in their original compact text while editing. A scale
+  limit is a maximum number of fraction digits, not a request to pad every value
+  (`33` must remain `33`, not become `33.0000`, otherwise the next decimal point is
+  rejected as a duplicate). Verify with both text replacement and JavaFX key events.
+- Count decimal precision by numeric digits only. Sign and decimal point do not
+  consume `DECIMAL(p)` / `DECFLOAT(p)` precision, so values such as
+  `12345678901234.5678` and `1234567890.123456` must be accepted through both
+  typing and paste/replace paths.
 
 ### Import/export
 
@@ -154,7 +165,11 @@ Do not silently collapse NULL into `''`.
   do not make ordinary primary keys writable merely to work around incomplete
   generated-key metadata. Cover the intended identity flag in the live fixture.
 - Empty string becomes NULL: preserve it in delimited/XML/Excel paths explicitly.
-- Decimal overflow: do not use Oracle's precision convention for another catalog.
+- Decimal overflow fails with DB2/JCC `SQLCODE=-4220` / `SQLSTATE=22003` and an
+  opaque BigDecimal conversion message. Before binding `DECIMAL(p,s)`, round to the
+  declared scale and reject values whose integer digits exceed `p-s`. Keep the
+  legal boundary (`DECIMAL(18,4)` accepts `-99999999999999.9999`, rejects
+  `-1.0E14`). Do not apply this fixed-scale rule to `DECFLOAT`.
 - DDL clause rejected: validate table-space/index/long clause syntax live.
 - Duplicate `CREATE VIEW`: normalize catalog text whether it contains the full DDL or
   only the query body.

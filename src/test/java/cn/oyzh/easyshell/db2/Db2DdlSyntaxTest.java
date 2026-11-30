@@ -1,16 +1,22 @@
 package cn.oyzh.easyshell.db2;
 
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
+import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
+import cn.oyzh.easyshell.db2.generator.view.Db2ViewAlertSqlGenerator;
+import cn.oyzh.easyshell.db2.generator.view.Db2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.sequence.Db2SequenceCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.index.Db2Index;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
 import cn.oyzh.easyshell.db2.table.Db2AlertTableParam;
 import cn.oyzh.easyshell.db2.table.Db2CreateTableParam;
 import cn.oyzh.easyshell.db2.table.Db2Table;
+import cn.oyzh.easyshell.db2.view.Db2AlertViewParam;
+import cn.oyzh.easyshell.db2.view.Db2CreateViewParam;
+import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.easyshell.db2.sequence.Db2CreateSequenceParam;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import org.junit.Test;
@@ -217,6 +223,33 @@ public class Db2DdlSyntaxTest {
     }
 
     /**
+     * DB2 无法重建引用生成列的检查约束，克隆筛选只能跳过这类历史约束。
+     */
+    @Test
+    public void testCloneSkipsChecksReferencingGeneratedColumns() {
+        Db2Column base = new Db2Column("VARCHAR_VALUE");
+        base.setType("VARCHAR");
+        Db2Column generated = new Db2Column("VIRTUAL_TEXT");
+        generated.setType("VARCHAR");
+        generated.setGenerated(true);
+        Db2Columns columns = new Db2Columns(List.of(base, generated));
+
+        Db2Check generatedCheck = new Db2Check("CK_GENERATED");
+        generatedCheck.setClause(
+                "\"VIRTUAL_TEXT\" = (VARCHAR_VALUE || '-virtual')");
+        Db2Check baseCheck = new Db2Check("CK_BASE");
+        baseCheck.setClause("LENGTH(\"VARCHAR_VALUE\") > 0");
+
+        List<Db2Check> result = ShellDb2Client
+                .filterCloneChecksReferencingGeneratedColumns(
+                        "DEMO", "COMPLEX_TYPES",
+                        List.of(generatedCheck, baseCheck), columns);
+
+        assertEquals(1, result.size());
+        assertEquals("CK_BASE", result.getFirst().getName());
+    }
+
+    /**
      * 生成列不得追加 NULL，表达式中的字段标识符需要按表定义引用。
      */
     @Test
@@ -255,6 +288,34 @@ public class Db2DdlSyntaxTest {
         assertTrue(sql, sql.contains("GENERATED ALWAYS AS (concat(\"a\",\"b\"))"));
         assertFalse(sql, sql.contains("concat(\"a\",\"b\")) NULL"));
         assertFalse(sql, sql.contains("concat(\"a\",\"b\")) NOT NULL"));
+    }
+
+    /**
+     * DB2 视图只读由查询定义推导，不能生成 Oracle 专有的只读或安全性子句。
+     */
+    @Test
+    public void testViewDdlOmitsUnsupportedProperties() {
+        Db2View view = new Db2View();
+        view.setSchema("DEMO");
+        view.setName("V1");
+        view.setSecurityType("DEFINER");
+        view.setDefinition("SELECT * FROM \"DEMO\".\"T2\" WITH READ ONLY");
+
+        Db2CreateViewParam createParam = new Db2CreateViewParam();
+        createParam.setSchema("DEMO");
+        createParam.setView(view);
+        String createSql = Db2ViewCreateSqlGenerator.generateSqlSingle(createParam);
+        assertTrue(createSql, createSql.startsWith("CREATE VIEW \"DEMO\".\"V1\" AS"));
+        assertFalse(createSql, createSql.contains("BEQUEATH"));
+        assertFalse(createSql, createSql.contains("WITH READ ONLY"));
+
+        Db2AlertViewParam alertParam = new Db2AlertViewParam();
+        alertParam.setSchema("DEMO");
+        alertParam.setView(view);
+        String alertSql = Db2ViewAlertSqlGenerator.generateSqlSingle(alertParam);
+        assertTrue(alertSql, alertSql.startsWith("CREATE OR REPLACE  VIEW \"DEMO\".\"V1\" AS"));
+        assertFalse(alertSql, alertSql.contains("BEQUEATH"));
+        assertFalse(alertSql, alertSql.contains("WITH READ ONLY"));
     }
 
     /**

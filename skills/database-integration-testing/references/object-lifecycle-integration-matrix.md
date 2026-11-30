@@ -35,6 +35,13 @@ Assert:
 - cloned index and trigger names are valid, unique, and reference the target table;
 - dependent views are not copied unless the product explicitly promises that.
 
+DB2 rejects any check constraint that references a generated column with
+`SQLCODE=-548` / `SQLSTATE=42621`, even when the source catalog contains such a
+historical constraint. During table clone, filter out only those checks and log the
+skipped constraint names; do not fail or retry the whole clone. Cover a complex
+source table with a generated column and a historical generated-column check in a
+live regression.
+
 ### Data clone
 
 Run the structure-only checks and also assert:
@@ -175,13 +182,44 @@ Distinct type:
 
 - Create a view, query it, modify it, and assert the changed value.
 - Preserve/update comments through catalog reload.
+- For a view backed by exactly one table, derive generated-column and primary-key
+  metadata from same-named base-table columns. Reload the view metadata and assert
+  that generated columns are non-writable and that the base primary key is exposed
+  on the view.
+- Also inherit identity, column defaults, and current-timestamp defaults from the
+  base table. A UI-style insert through the view must omit defaulted timestamp
+  columns and let the database generate them; explicitly binding NULL to a NOT NULL
+  default column causes DB2 `SQLCODE=-407`.
+- Do not infer those properties for joins or ambiguous column mappings.
 - Clone by taking `SYSCAT.VIEWS.TEXT` or the normalized query body and calling the
   normal view-create path.
 - Handle catalogs that store either only the query body or a complete
   `CREATE [OR REPLACE] VIEW ... AS ...` statement.
+- DB2 LUW does not support `WITH READ ONLY` or `BEQUEATH` in view DDL; both return
+  `SQLCODE=0104N` / `SQLSTATE=42601`. Read-only status comes from
+  `SYSCAT.VIEWS.READONLY` and is derived from whether the query can identify rows
+  unambiguously. For consistency with other adapters the design UI may expose the
+  read-only and security options, but their selections have no DB2 persistence
+  effect and must never be emitted as unsupported DDL.
+- Cover both an updatable simple projection (`READONLY=N`) and a non-updatable
+  aggregate or distinct projection (`READONLY=Y`), then reload each view and assert
+  the derived status. When the UI keeps the cross-database options, saving a view and
+  reopening the designer is expected to show the catalog-derived value rather than
+  the last checkbox or security selection.
 - Rename by creating the new view and dropping the old one when direct rename is
   unavailable.
 - Drop and assert both catalog absence and query failure.
+
+DB2 stores only object-level dependencies in `SYSCAT.VIEWDEP`; it does not copy
+base-table generated or primary-key flags into view columns. For `SELECT *` and
+simple same-name projections, resolve the single `BTYPE='T'` dependency and map the
+base column metadata by name. Initialize the resulting column status after mapping
+so record editing starts from a clean metadata state.
+
+`SYSCAT.COLUMNS.LENGTH` for DECFLOAT is a storage byte length, not declared
+precision: `DECFLOAT(16)` reports 8 and `DECFLOAT(34)` reports 16. Normalize those
+values back to 16/34 and leave scale/digits null so the record editor does not treat
+DECFLOAT as an integer or fixed-scale decimal.
 
 ## 9. Comments and metadata
 
@@ -235,7 +273,8 @@ The maintained live matrix is `Db2ObjectLifecycleClientIntegrationTest`:
 | --- | --- |
 | `tableLifecycleCoversCloneClearTruncateRenameDrop` | structure/data clone, comments, check/index/trigger clone, clear, truncate, rename, drop |
 | `complexTableRenamePreservesDependentsAndBehavior` | table/column comments, checks, inbound/outbound FKs, trigger, two-level views, data and behavior after rename |
-| `viewLifecycleCoversCreateAlertCloneRenameDrop` | create/query/alter/comment/clone/rename/drop |
+| `viewLifecycleCoversCreateAlertCloneRenameDrop` | create/query/alter/comment/clone/rename/drop; updatable and read-only catalog status |
+| `recognizesDemoViewPrimaryKeyAndGeneratedColumn` | updatable view, base-table primary key, generated column and expression |
 | `sequenceLifecycleCoversCreateAlertCloneRenameDrop` | values, alter, clone, rename, drop |
 | `functionLifecycleCoversCreateAlertCloneRenameDrop` | invocation before/after change, clone, rename, drop |
 | `procedureLifecycleCoversCreateAlertCloneRenameDrop` | side effects, alter, clone, rename, drop |

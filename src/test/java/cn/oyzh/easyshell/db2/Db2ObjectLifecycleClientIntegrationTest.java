@@ -442,21 +442,62 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     @Test
+    public void clonesExistingComplexDemoTableWithoutGeneratedColumnCheckFailure() {
+        String clone = "COMPLEX_TYPES_CLONE_REGRESSION";
+        dropDemoTable(clone);
+        Assume.assumeTrue("DEMO.COMPLEX_TYPES fixture is not available",
+                client.existObject("DEMO", "COMPLEX_TYPES", "TABLE"));
+        try {
+            client.cloneTable("DEMO", "COMPLEX_TYPES", clone, false);
+            assertTrue(client.existObject("DEMO", clone, "TABLE"));
+            Db2Column generated = client.selectColumns(
+                    new cn.oyzh.easyshell.db2.column.Db2SelectColumnParam("DEMO", clone))
+                    .stream()
+                    .filter(item -> item.getName().equalsIgnoreCase("VIRTUAL_TEXT"))
+                    .findFirst().orElse(null);
+            assertNotNull(generated);
+            assertTrue(generated.isGenerated());
+        } finally {
+            dropDemoTable(clone);
+        }
+    }
+
+    @Test
+    public void recognizesDemoViewPrimaryKeyAndGeneratedColumn() {
+        Assume.assumeTrue("DEMO.v1 fixture is not available",
+                client.existObject("DEMO", "v1", "VIEW"));
+        Db2View view = client.selectView("DEMO", "v1");
+        assertTrue(view.isUpdatable());
+        Db2Columns columns = new Db2Columns(
+                client.viewColumns("DEMO", "v1"));
+        assertEquals(1, columns.primaryKeys().size());
+        assertTrue(columns.column("ID").isPrimaryKey());
+        assertTrue(columns.column("VIRTUAL_TEXT").isGenerated());
+        assertNotNull(columns.column("VIRTUAL_TEXT").getGeneratedExpression());
+    }
+
+    @Test
     public void viewLifecycleCoversCreateAlertCloneRenameDrop() {
         String table = "OBJ_VIEW_TABLE";
         String view = "OBJ_VIEW";
         String clone = "OBJ_VIEW_CLONE";
         String renamed = "OBJ_VIEW_RENAMED";
+        String readOnly = "OBJ_VIEW_READ_ONLY";
         dropView(view);
         dropView(clone);
         dropView(renamed);
+        dropView(readOnly);
         dropTable(table);
         try {
             createSimpleTable(table, false, null, null);
             execute("INSERT INTO " + quoted(table) + "(\"name\") VALUES ('alpha')");
             createView(view, "SELECT \"id\", \"name\" FROM " + quoted(table), "view original");
+            assertTrue(client.selectView(SCHEMA, view).isUpdatable());
             assertEquals("alpha", scalarString("SELECT \"name\" AS \"value\" FROM "
                     + quoted(view)));
+
+            createView(readOnly, "SELECT MAX(\"id\") AS \"id\" FROM " + quoted(table), null);
+            assertFalse(client.selectView(SCHEMA, readOnly).isUpdatable());
 
             Db2View changed = client.selectView(SCHEMA, view);
             changed.setDefinition("SELECT \"id\", UPPER(\"name\") AS \"name\" FROM "
@@ -481,6 +522,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             dropView(view);
             dropView(clone);
             dropView(renamed);
+            dropView(readOnly);
             dropTable(table);
         }
     }
@@ -809,6 +851,10 @@ public class Db2ObjectLifecycleClientIntegrationTest {
 
     private static void dropTable(String name) {
         try { client.dropTable(SCHEMA, name); } catch (Exception ignored) { }
+    }
+
+    private static void dropDemoTable(String name) {
+        try { client.dropTable("DEMO", name); } catch (Exception ignored) { }
     }
 
     private static void dropView(String name) {

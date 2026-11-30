@@ -23,7 +23,7 @@ public class Db2ViewCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建视图参数
      */
-    private void _generate(Db2CreateViewParam param, boolean includeSecurityType) {
+    private void _generate(Db2CreateViewParam param) {
         Db2View view = param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
@@ -31,15 +31,10 @@ public class Db2ViewCreateSqlGenerator extends DBSqlGenerator {
 
         this.sqlBuilder.append("CREATE VIEW ");
         this.sqlBuilder.append(viewFullName);
-        if (includeSecurityType && StringUtil.isNotBlank(view.getSecurityType())) {
-            this.sqlBuilder.append("\n")
-                    .append("BEQUEATH ")
-                    .append(view.getSecurityType());
-        }
         this.sqlBuilder.append(" AS \n")
                 .append(ShellDb2Helper.stripViewReadOnlyClause(view.getDefinition()));
-        // DB2 LUW 没有 WITH READ ONLY 子句：视图是否只读由定义本身（是否可唯一确定行）决定，
-        // 因此这里不再追加该子句。
+        // DB2 LUW 没有 WITH READ ONLY、BEQUEATH 视图子句。只读状态由 DB2 根据
+        // 查询定义推导，不能作为可写属性持久化。
         this.sqlBuilder.append(";");
 
         // 注释
@@ -61,19 +56,7 @@ public class Db2ViewCreateSqlGenerator extends DBSqlGenerator {
      * @return SQL列表
      */
     public List<String> generate(Db2CreateViewParam param) {
-        this._generate(param, true);
-        return this.buildSql();
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param             创建视图参数
-     * @param includeSecurityType 是否包含BEQUEATH子句
-     * @return SQL列表
-     */
-    public List<String> generate(Db2CreateViewParam param, boolean includeSecurityType) {
-        this._generate(param, includeSecurityType);
+        this._generate(param);
         return this.buildSql();
     }
 
@@ -84,7 +67,7 @@ public class Db2ViewCreateSqlGenerator extends DBSqlGenerator {
      * @return SQL语句
      */
     public String generateSingle(Db2CreateViewParam param) {
-        this._generate(param, true);
+        this._generate(param);
         return this.buildSqlSingle();
     }
 
@@ -96,17 +79,6 @@ public class Db2ViewCreateSqlGenerator extends DBSqlGenerator {
      */
     public static List<String> generateSql(Db2CreateViewParam param) {
         return new Db2ViewCreateSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成SQL列表
-     *
-     * @param param             创建视图参数
-     * @param includeSecurityType 是否包含BEQUEATH子句
-     * @return SQL列表
-     */
-    public static List<String> generateSql(Db2CreateViewParam param, boolean includeSecurityType) {
-        return new Db2ViewCreateSqlGenerator().generate(param, includeSecurityType);
     }
 
     /**

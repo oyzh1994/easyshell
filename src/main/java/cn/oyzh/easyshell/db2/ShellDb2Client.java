@@ -94,7 +94,9 @@ import javafx.beans.value.ChangeListener;
 
 import java.io.ByteArrayInputStream;
 import java.io.StringReader;
+import java.math.BigDecimal;
 import java.math.BigInteger;
+import java.math.RoundingMode;
 import java.sql.CallableStatement;
 import java.sql.Connection;
 import java.sql.DatabaseMetaData;
@@ -1428,7 +1430,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 column.setName(field);
                 column.setSize(columnSize(type, dataLength, resultSet.getInt("DATA_PRECISION"),
                         resultSet.getInt("CHAR_LENGTH"), resultSet.getString("CHAR_USED")));
-                column.setDigits(dataScale);
+                column.setDigits(columnDigits(type, dataScale));
                 column.setType(type);
                 column.setTypeOwner(resultSet.getString("TYPE_OWNER"));
                 column.setTypeCode(resultSet.getString("TYPE_CODE"));
@@ -1566,12 +1568,21 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     private static int columnSize(String type, int dataLength, int precision, int charLength, String charUsed) {
+        if (StringUtil.equalsIgnoreCase(type, "DECFLOAT") && precision > 0) {
+            // SYSCAT.COLUMNS.LENGTH 对 DECFLOAT 返回字节长度：
+            // DECFLOAT(16) 为 8，DECFLOAT(34) 为 16。
+            return precision == 8 ? 16 : precision == 16 ? 34 : precision;
+        }
         if (StringUtil.containsAnyIgnoreCase(type,
-                "DECIMAL", "NUMERIC", "DECFLOAT", "FLOAT", "REAL", "DOUBLE")
+                "DECIMAL", "NUMERIC", "FLOAT", "REAL", "DOUBLE")
                 && precision > 0) {
             return precision;
         }
         return "C".equalsIgnoreCase(charUsed) && charLength > 0 ? charLength : dataLength;
+    }
+
+    private static Integer columnDigits(String type, int scale) {
+        return StringUtil.equalsAnyIgnoreCase(type, "DECIMAL", "NUMERIC") ? scale : null;
     }
 
     private static BigInteger sequenceNumber(ResultSet resultSet, String column) throws SQLException {
@@ -1886,6 +1897,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             return index;
         }
         value = ShellDb2DataUtil.materialize(value);
+        this.validateExactNumericRange(column, value);
         if (value == null) {
             bindNullValue(statement, column, index);
         } else if (column == null) {
@@ -1939,6 +1951,42 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBUtil.setVal(statement, value, index);
         }
         return index + 1;
+    }
+
+    /**
+     * 在 JDBC 转换前校验 DECIMAL/NUMERIC 的整数位容量，避免 JCC 返回
+     * SQLCODE=-4220 以及不可读的 BigDecimal 溢出信息。
+     */
+    private void validateExactNumericRange(DBColumn column, Object value) throws SQLException {
+        if (column == null || value == null
+                || !StringUtil.equalsAnyIgnoreCase(column.getType(), "DECIMAL", "NUMERIC")) {
+            return;
+        }
+        Integer precision = column.getSize();
+        if (precision == null || precision <= 0) {
+            return;
+        }
+        int scale = column.getDigits() == null ? 0 : Math.max(0, column.getDigits());
+        int maxIntegerDigits = precision - scale;
+        BigDecimal decimal;
+        try {
+            if (value instanceof BigDecimal bigDecimal) {
+                decimal = bigDecimal;
+            } else if (value instanceof Number || value instanceof CharSequence) {
+                decimal = new BigDecimal(value.toString().trim());
+            } else {
+                return;
+            }
+            decimal = decimal.setScale(scale, RoundingMode.HALF_UP);
+        } catch (NumberFormatException | ArithmeticException ignored) {
+            return;
+        }
+        int integerDigits = Math.max(1, decimal.precision() - decimal.scale());
+        if (integerDigits > maxIntegerDigits) {
+            throw new SQLException("Column " + column.getName() + " is "
+                    + column.getType() + "(" + precision + "," + scale + "); value "
+                    + value + " exceeds " + maxIntegerDigits + " integer digits");
+        }
     }
 
     private boolean isFixedBinaryColumn(DBColumn column) {
@@ -2719,11 +2767,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             String viewName = param.getViewName();
             String definitionColumn = param.isFull() ? "V.TEXT AS DEFINITION" : "NULL AS DEFINITION";
-            String securityTypeColumn = "NULL AS SECURITY_TYPE";
             String sql = """
                     SELECT
                         V.VIEWNAME AS VIEW_NAME,
-                        %s,
                         %s,
                         C.REMARKS AS TABLE_COMMENT,
                         NULL AS "DLL"
@@ -2739,7 +2785,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         V.VIEWSCHEMA = ?
                     AND
                         V.VIEWNAME = ?
-                    """.formatted(definitionColumn, securityTypeColumn);
+                    """.formatted(definitionColumn);
             this.printSql(sql);
             Connection connection = this.getConnManager().connection(schema);
             PreparedStatement statement = connection.prepareStatement(sql);
@@ -2762,7 +2808,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 view.setSchema(schema);
                 view.setComment(tableComment);
                 view.setDefinition(definition);
-                view.setSecurityType(resultSet.getString("SECURITY_TYPE"));
                 view.setUpdatable(true);
             }
             // 关闭连接和释放资源
@@ -2776,9 +2821,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 }
                 view.setCreateDefinition(createDefinition);
                 view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
-                if (StringUtil.isBlank(view.getSecurityType())) {
-                    view.setSecurityType(parseSecurityType(createDefinition));
-                }
             }
             return view;
         } catch (Exception ex) {
@@ -2824,11 +2866,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             List<Db2View> list = new ArrayList<>();
             String definitionColumn = param.isFull() ? "V.TEXT AS DEFINITION" : "NULL AS DEFINITION";
-            String securityTypeColumn = "NULL AS SECURITY_TYPE";
             String sql = """
                     SELECT
                         V.VIEWNAME AS VIEW_NAME,
-                        %s,
                         %s,
                         C.REMARKS AS TABLE_COMMENT,
                         NULL AS "DLL"
@@ -2842,7 +2882,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         V.VIEWNAME = C.TABNAME
                     WHERE
                         V.VIEWSCHEMA = ?
-                    """.formatted(definitionColumn, securityTypeColumn);
+                    """.formatted(definitionColumn);
 
             this.printSql(sql);
             Connection connection = this.getConnManager().connection(schema);
@@ -2863,7 +2903,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 view.setName(name);
                 view.setComment(tableComment);
                 view.setDefinition(definition);
-                view.setSecurityType(resultSet.getString("SECURITY_TYPE"));
                 view.setUpdatable(true);
                 list.add(view);
             }
@@ -2880,9 +2919,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     }
                     view.setCreateDefinition(createDefinition);
                     view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
-                    if (StringUtil.isBlank(view.getSecurityType())) {
-                        view.setSecurityType(parseSecurityType(createDefinition));
-                    }
                 }
             }
             DBName.sortItems(list);
@@ -2998,7 +3034,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public void createView(Db2CreateViewParam param) {
         Connection connection = null;
         try {
-            List<String> sqlList = Db2ViewCreateSqlGenerator.generateSql(param, this.supportsBequeath());
+            List<String> sqlList = Db2ViewCreateSqlGenerator.generateSql(param);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -3037,7 +3073,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public void alertView(Db2AlertViewParam param) {
         Connection connection = null;
         try {
-            List<String> sqlList = Db2ViewAlertSqlGenerator.generateSql(param, this.supportsBequeath());
+            List<String> sqlList = Db2ViewAlertSqlGenerator.generateSql(param);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -3085,11 +3121,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 || upper.matches("(?s)^CREATE\\s+(?:OR\\s+REPLACE\\s+)?"
                 + "(?:(?:NON)?EDITIONABLE\\s+)?"
                 + "(?:FUNCTION|PROCEDURE|TRIGGER|TYPE|PACKAGE(?:\\s+BODY)?)\\b.*");
-    }
-
-    private boolean supportsBequeath() {
-        // DB2 LUW没有Oracle的BEQUEATH视图属性
-        return false;
     }
 
     private static String normalizeViewQueryDefinition(String definition) {
@@ -3831,7 +3862,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 column.setName(field);
                 column.setSize(columnSize(type, dataLength, resultSet.getInt("DATA_PRECISION"),
                         resultSet.getInt("CHAR_LENGTH"), resultSet.getString("CHAR_USED")));
-                column.setDigits(dataScale);
+                column.setDigits(columnDigits(type, dataScale));
                 column.setType(type);
                 column.setTypeOwner(resultSet.getString("TYPE_OWNER"));
                 column.setTypeCode(resultSet.getString("TYPE_CODE"));
@@ -3855,10 +3886,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                             connection, column.getTypeOwner(), column.getType()));
                 }
             }
-            this.initViewGeneratedColumns(connection, schema, viewName, columns);
             // 初始化自动递增
             this.initAutoIncrement(connection, schema, viewName, columns, true);
-            this.initViewPrimaryKeys(connection, schema, viewName, columns);
+            this.initViewDerivedMetadata(connection, schema, viewName, columns);
+            for (Db2Column column : columns) {
+                column.initStatus();
+            }
             // 返回排序后的数据
             return new ArrayList<>(columns.sortOfPosition());
         } catch (Exception ex) {
@@ -3867,16 +3900,70 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    private void initViewGeneratedColumns(Connection connection, String schema, String viewName,
-                                          Db2Columns columns) throws SQLException {
-        // DB2视图列没有Oracle ALL_DEPENDENCIES/VIRTUAL_COLUMN对应的生成列标记，
-        // SYSCAT.COLUMNS中的GENERATED仅描述视图列本身。视图列按只读处理，无需推断底层生成列。
+    /**
+     * DB2 目录不把基表的主键和生成列属性复制到视图列。
+     * 对只依赖单张表的简单视图，按同名列补全只读和主键元数据。
+     */
+    private void initViewDerivedMetadata(Connection connection, String schema,
+                                         String viewName, Db2Columns columns) throws SQLException {
+        if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(viewName)
+                || columns == null || columns.isEmpty()) {
+            return;
+        }
+        String sql = """
+                SELECT DISTINCT BSCHEMA, BNAME
+                FROM SYSCAT.VIEWDEP
+                WHERE VIEWSCHEMA = ?
+                  AND VIEWNAME = ?
+                  AND BTYPE = 'T'
+                  AND BSCHEMA IS NOT NULL
+                  AND BNAME IS NOT NULL
+                """;
+        Map<String, Db2ViewBaseTable> baseTables = new LinkedHashMap<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, schema);
+            statement.setString(2, viewName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    String baseSchema = ShellDb2Helper.trimName(resultSet.getString(1));
+                    String baseTable = ShellDb2Helper.trimName(resultSet.getString(2));
+                    if (StringUtil.isNotBlank(baseSchema) && StringUtil.isNotBlank(baseTable)) {
+                        baseTables.put(baseSchema + "." + baseTable,
+                                new Db2ViewBaseTable(baseSchema, baseTable));
+                    }
+                }
+            }
+        }
+        if (baseTables.size() != 1) {
+            return;
+        }
+        Db2ViewBaseTable base = baseTables.values().iterator().next();
+        Db2Columns baseColumns = new Db2Columns(this.selectColumns(
+                new Db2SelectColumnParam(base.schema(), base.name())));
+        for (Db2Column column : columns) {
+            Db2Column baseColumn = baseColumns.column(column.getName());
+            if (baseColumn == null) {
+                continue;
+            }
+            if (baseColumn.isGenerated()) {
+                column.setVirtual(true);
+                column.setGeneratedExpression(baseColumn.getGeneratedExpression());
+                column.setDefaultValue(null);
+            } else {
+                column.setDefaultValue(baseColumn.getDefaultValue());
+                column.setAutoIncrement(baseColumn.isAutoIncrement());
+                column.setAutoIncrementType(baseColumn.getAutoIncrementType());
+                column.setAutoIncrementTriggerName(baseColumn.getAutoIncrementTriggerName());
+                column.setAutoIncrementSequenceName(baseColumn.getAutoIncrementSequenceName());
+                column.setUpdateOnCurrentTimestamp(baseColumn.isUpdateOnCurrentTimestamp());
+            }
+            if (baseColumn.isPrimaryKey()) {
+                column.setPrimaryKey(true);
+            }
+        }
     }
 
-    private void initViewPrimaryKeys(Connection connection, String schema, String viewName,
-                                     Db2Columns columns) throws SQLException {
-        // DB2视图没有主键；记录修改通过视图可更新性判断和显式风险提示控制。
-        // 原Oracle实现依赖ALL_DEPENDENCIES反查基表主键，DB2不适用。
+    private record Db2ViewBaseTable(String schema, String name) {
     }
 
     /**
@@ -5653,6 +5740,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         Db2Table sourceTable = this.selectTableSimple(schema, tableName);
         Db2Columns sourceColumns = new Db2Columns(this.selectColumns(
                 new Db2SelectColumnParam(schema, tableName)));
+        checks = ShellDb2Client.filterCloneChecksReferencingGeneratedColumns(
+                schema, tableName, checks, sourceColumns);
         if (checks != null) {
             for (Db2Check check : checks) {
                 check.setName(cloneConstraintName(check.getName(), cloneSuffix));
@@ -5751,6 +5840,54 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
         return newTableName;
+    }
+
+    /**
+     * DB2 不允许检查约束引用生成列。删除或转换列后可能留下这种历史约束，
+     * 克隆时只跳过这些无法重建的约束，避免整张表克隆失败。
+     */
+    static List<Db2Check> filterCloneChecksReferencingGeneratedColumns(
+            String schema, String tableName, List<Db2Check> checks, Db2Columns columns) {
+        if (CollectionUtil.isEmpty(checks) || columns == null || columns.isEmpty()) {
+            return checks;
+        }
+        List<String> generatedColumns = columns.stream()
+                .filter(Db2Column::isGenerated)
+                .map(Db2Column::getName)
+                .toList();
+        if (generatedColumns.isEmpty()) {
+            return checks;
+        }
+        List<Db2Check> result = new ArrayList<>();
+        List<String> skipped = new ArrayList<>();
+        for (Db2Check check : checks) {
+            boolean referencesGenerated = generatedColumns.stream()
+                    .anyMatch(column -> ShellDb2Client.checkReferencesColumn(
+                            check.getClause(), column));
+            if (referencesGenerated) {
+                skipped.add(check.getName());
+            } else {
+                result.add(check);
+            }
+        }
+        if (!skipped.isEmpty()) {
+            JulLog.warn("DB2 clone table {}.{} skipped check constraints that reference "
+                    + "generated columns: {}", schema, tableName, skipped);
+        }
+        return result;
+    }
+
+    private static boolean checkReferencesColumn(String clause, String columnName) {
+        if (StringUtil.isBlank(clause) || StringUtil.isBlank(columnName)) {
+            return false;
+        }
+        String quoted = "\"" + columnName.replace("\"", "\"\"") + "\"";
+        if (clause.contains(quoted)) {
+            return true;
+        }
+        Pattern pattern = Pattern.compile(
+                "(?i)(?<![A-Z0-9_$#])" + Pattern.quote(columnName) + "(?![A-Z0-9_$#])");
+        return pattern.matcher(clause).find();
     }
 
     private void copyCloneComments(Connection connection, String schema, String tableName,
@@ -6520,4 +6657,5 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
+
 }

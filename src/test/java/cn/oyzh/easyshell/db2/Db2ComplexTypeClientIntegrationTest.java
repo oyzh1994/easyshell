@@ -160,6 +160,19 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertNotNull(viewColumns.column("CLOB_VALUE"));
         assertNotNull(viewColumns.column("BLOB_VALUE"));
         assertTrue(viewColumns.column("XML_VALUE").isXmlType());
+        assertEquals(1, viewColumns.primaryKeys().size());
+        assertTrue(viewColumns.column("ID").isPrimaryKey());
+        assertTrue(viewColumns.column("VIRTUAL_TEXT").isGenerated());
+        assertFalse(viewColumns.column("VIRTUAL_TEXT").isDmlWritable());
+        assertNotNull(viewColumns.column("VIRTUAL_TEXT").getGeneratedExpression());
+        assertEquals(18, viewColumns.column("DECIMAL_VALUE").getSize().intValue());
+        assertEquals(4, viewColumns.column("DECIMAL_VALUE").getDigits().intValue());
+        assertTrue(viewColumns.column("DECIMAL_VALUE").supportDigits());
+        assertFalse(viewColumns.column("DECIMAL_VALUE").supportInteger());
+        assertEquals(16, viewColumns.column("DECFLOAT_VALUE").getSize().intValue());
+        assertNull(viewColumns.column("DECFLOAT_VALUE").getDigits());
+        assertTrue(viewColumns.column("DECFLOAT_VALUE").supportDigits());
+        assertFalse(viewColumns.column("DECFLOAT_VALUE").supportInteger());
         List<Db2Record> viewRecords = sourceClient.viewRecords(
                 SOURCE_SCHEMA, VIEW, 0L, 10L, null, viewColumns);
         assertEquals(1, viewRecords.size());
@@ -253,6 +266,47 @@ public class Db2ComplexTypeClientIntegrationTest {
     }
 
     @Test
+    public void rejectsOutOfRangeDecimalThroughViewBeforeJdbcConversion() {
+        Db2Record inserted = insertSeed(sourceClient, SOURCE_SCHEMA);
+        long id = number(inserted.getValue("ID")).longValue();
+        Db2Columns viewColumns = new Db2Columns(
+                sourceClient.viewColumns(SOURCE_SCHEMA, VIEW));
+
+        Db2Record invalid = sourceClient.viewRecords(
+                SOURCE_SCHEMA, VIEW, 0L, 10L, null, viewColumns).getFirst();
+        invalid.putValue("DECIMAL_VALUE", new BigDecimal("-1.0E14"));
+        invalid.getProperty("DECIMAL_VALUE").setChanged(true);
+        Db2UpdateRecordParam invalidUpdate = new Db2UpdateRecordParam();
+        invalidUpdate.setSchema(SOURCE_SCHEMA);
+        invalidUpdate.setTableName(VIEW);
+        invalidUpdate.setUpdateRecord(invalid.getChangedRecordData());
+        invalidUpdate.setPrimaryKey(primaryKey(invalid, id));
+        try {
+            sourceClient.updateRecord(invalidUpdate);
+            throw new AssertionError("out-of-range DECIMAL should fail before JDBC binding");
+        } catch (cn.oyzh.easyshell.exception.ShellException expected) {
+            assertTrue(expected.getMessage(), expected.getMessage().contains("DECIMAL_VALUE"));
+            assertTrue(expected.getMessage(), expected.getMessage().contains("DECIMAL(18,4)"));
+            assertFalse(expected.getMessage(), expected.getMessage().contains("-4220"));
+        }
+
+        Db2Record boundary = sourceClient.viewRecords(
+                SOURCE_SCHEMA, VIEW, 0L, 10L, null, viewColumns).getFirst();
+        BigDecimal boundaryValue = new BigDecimal("-99999999999999.9999");
+        boundary.putValue("DECIMAL_VALUE", boundaryValue);
+        boundary.getProperty("DECIMAL_VALUE").setChanged(true);
+        Db2UpdateRecordParam boundaryUpdate = new Db2UpdateRecordParam();
+        boundaryUpdate.setSchema(SOURCE_SCHEMA);
+        boundaryUpdate.setTableName(VIEW);
+        boundaryUpdate.setUpdateRecord(boundary.getChangedRecordData());
+        boundaryUpdate.setPrimaryKey(primaryKey(boundary, id));
+        assertEquals(1, sourceClient.updateRecord(boundaryUpdate));
+        assertEquals(0, boundaryValue.compareTo((BigDecimal) sourceClient.viewRecords(
+                SOURCE_SCHEMA, VIEW, 0L, 10L, null, viewColumns)
+                .getFirst().getValue("DECIMAL_VALUE")));
+    }
+
+    @Test
     public void insertsUiStyleRecordUsingMaterializedColumnDefaults() {
         Db2Columns columns = new Db2Columns(sourceClient.selectColumns(
                 new Db2SelectColumnParam(SOURCE_SCHEMA, TABLE)));
@@ -292,6 +346,42 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertNull(inserted.getValue("CLOB_VALUE"));
         assertGeneratedColumn(inserted);
         assertVirtualText(inserted, "ui-default-row");
+    }
+
+    @Test
+    public void insertsUiStyleRecordThroughViewUsingInheritedDefaults() {
+        Db2Columns columns = new Db2Columns(
+                sourceClient.viewColumns(SOURCE_SCHEMA, VIEW));
+        assertEquals("CURRENT TIMESTAMP", columns.column("CREATED_AT").getDefaultValue());
+        assertTrue(columns.column("ID").isAutoIncrement());
+
+        Db2Record record = new Db2Record(columns);
+        for (Db2Column column : columns) {
+            Object value = null;
+            if (column.supportDefaultValue() && !column.isAutoIncrement()
+                    && !column.isDefaultValueSequence()) {
+                value = column.getDefaultValue();
+            }
+            record.putValue(column, value);
+        }
+        record.putValue("VARCHAR_VALUE", "view-default-row");
+
+        Db2RecordPrimaryKey primaryKey = new Db2RecordPrimaryKey();
+        primaryKey.init(columns.column("ID"), record);
+        Db2InsertRecordParam param = new Db2InsertRecordParam();
+        param.setSchema(SOURCE_SCHEMA);
+        param.setTableName(VIEW);
+        param.setRecord(record.getRecordData());
+        param.setPrimaryKey(primaryKey);
+        assertEquals(1, sourceClient.insertRecord(param));
+        assertNotNull(primaryKey.getReturnData());
+
+        Db2Record inserted = loadSingle(sourceClient, SOURCE_SCHEMA,
+                number(primaryKey.getReturnData()).longValue());
+        assertEquals("view-default-row", inserted.getValue("VARCHAR_VALUE"));
+        assertNotNull(inserted.getValue("CREATED_AT"));
+        assertGeneratedColumn(inserted);
+        assertVirtualText(inserted, "view-default-row");
     }
 
     @Test

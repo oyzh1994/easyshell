@@ -231,6 +231,45 @@ public class Db2FxmlStructureTest {
     }
 
     /**
+     * DB2 视图设计保持跨数据库一致的选项，但底层不持久化服务器不支持的属性。
+     */
+    @Test
+    public void testViewDesignKeepsCrossDatabaseOptions() throws Exception {
+        Path path = RESOURCE_ROOT.resolve("tabs/db2/view/shellDb2ViewDesignTab.fxml");
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(true);
+        Document document;
+        try (InputStream inputStream = Files.newInputStream(path)) {
+            document = factory.newDocumentBuilder().parse(inputStream);
+        }
+        Element readonly = findById(document.getDocumentElement(), "readonly");
+        assertNotNull("缺少只读状态控件", readonly);
+        assertFalse("只读选项应与其他数据库保持一致，允许编辑",
+                Boolean.parseBoolean(readonly.getAttribute("disable")));
+
+        String fxml = Files.readString(path);
+        assertTrue(fxml, fxml.contains("%base.readonly"));
+        assertTrue(fxml, fxml.contains("ShellDb2SecurityTypeComboBox"));
+        assertTrue(fxml, fxml.contains("fx:id=\"securityType\""));
+    }
+
+    private Element findById(Element element, String id) {
+        if (id.equals(element.getAttributeNS(FX_NAMESPACE, "id"))) {
+            return element;
+        }
+        NodeList children = element.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            if (children.item(i) instanceof Element child) {
+                Element result = findById(child, id);
+                if (result != null) {
+                    return result;
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
      * DB2 图标统一使用 fx-gui 的官方图标类与资源
      */
     @Test
