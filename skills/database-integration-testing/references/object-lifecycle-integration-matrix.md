@@ -1,0 +1,265 @@
+# Object Lifecycle Integration Matrix
+
+Use this matrix for schema objects that users can create, edit, rename, clone, or
+drop. Exercise operations through the concrete client and the same target interface
+used by the UI. Reload every result from database catalog views before asserting it.
+
+## 1. Lifecycle table
+
+| Object | Create/read | Modify | Rename | Clone | Delete |
+| --- | --- | --- | --- | --- | --- |
+| Table | columns, PK, identity, virtual columns, comments, checks, FKs, indexes, triggers | structure and metadata through the table-design path | preserve data and all dependencies | structure-only and structure-plus-data | verify catalog absence and dependency behavior |
+| View | query body and comment | replace query and comment | create-new then drop-old when the server has no `ALTER VIEW RENAME` | reconstruct from the query body, not by replacing catalog metadata DDL | query fails and catalog entry disappears |
+| Sequence | start, increment, cache, cycle, order | alter supported attributes | preserve definition and properties | create an independent sequence | next-value fails after drop |
+| Function | params, return type, body, invocation | replace body and behavior | clone under new name then drop old | callable clone with same behavior | invocation fails after drop |
+| Procedure | params, body, side effects | replace body and behavior | clone under new name then drop old | callable clone with same behavior | invocation fails after drop |
+| Distinct type | source type and dependencies | server-specific drop/recreate if no general alter exists | recreate with new name | recreate from catalog definition | catalog entry disappears |
+| Index | uniqueness, columns, order, clustering attributes | drop/recreate changed definition | preserve definition and verify behavior | server-specific; exact duplicate definitions may be rejected | duplicate/query behavior confirms removal |
+| Trigger | timing/event, referenced table, body | drop/recreate and fire the event | preserve behavior and subject table | clone definition and fire the event | DML no longer produces trigger effect |
+
+For every row, test both catalog existence and observable behavior. A catalog name
+alone does not prove that a view is queryable, routine callable, index enforcing, or
+trigger firing.
+
+## 2. Table clone
+
+### Structure-only clone
+
+Assert:
+
+- column order, types, sizes, precision/scale, nullability, defaults, identity, and
+  generated/virtual-column expressions;
+- primary key, checks, outbound foreign keys, indexes, and triggers;
+- table and column comments;
+- zero source rows;
+- cloned index and trigger names are valid, unique, and reference the target table;
+- dependent views are not copied unless the product explicitly promises that.
+
+### Data clone
+
+Run the structure-only checks and also assert:
+
+- row count and representative values;
+- identity/default behavior;
+- LOB, XML, binary, empty string, NULL, decimal precision, and generated columns;
+- copied data does not fire source business triggers during the copy phase;
+- constraints and triggers are installed after the copy and work on the target.
+
+### Failure cleanup
+
+Force a late clone failure and assert the partially created table and its indexes
+and triggers are removed. Validate cleanup DDL against the real dialect:
+
+- DB2 rejects Oracle's `DROP TABLE ... CASCADE CONSTRAINTS PURGE`; use a plain
+  `DROP TABLE`.
+- Commit cleanup when the connection is not in auto-commit mode.
+
+## 3. Table clear and truncate
+
+Test `clearTable` and `truncateTable` separately because they mean different things.
+
+For clear:
+
+- assert all rows are deleted;
+- verify transaction behavior and trigger behavior promised by the product;
+- verify identity/sequence state according to the documented product policy.
+
+For truncate:
+
+- assert all rows are removed and the table remains usable;
+- verify identity/sequence restart behavior;
+- verify constraints/indexes/triggers still exist;
+- use dialect-complete syntax. DB2 requires `TRUNCATE TABLE ... IMMEDIATE`.
+
+## 4. Table rename with dependencies
+
+DB2 `RENAME TABLE old TO new` works directly only for a table that is not the
+subject/reference of a trigger and is not part of a referential constraint. `ALTER
+TABLE ... RENAME TO ...` is not valid DB2 LUW syntax.
+
+Use a fallback that:
+
+1. discovers dependent triggers, views, inbound and outbound foreign keys, and check
+   constraints;
+2. drops dependent triggers before dependent views;
+3. drops views in reverse dependency order;
+4. drops inbound and outbound foreign keys and checks;
+5. renames the table;
+6. recreates checks and both foreign-key directions with the new referenced table;
+7. recreates views in dependency order with the new qualified table reference;
+8. recreates triggers last with the new subject/reference.
+
+The test fixture must include:
+
+- a table comment and column comment;
+- an identity key and existing data;
+- an outbound FK and an inbound FK;
+- a check constraint;
+- an index and a firing trigger;
+- a dependent view and a view that depends on that view.
+
+After rename, assert:
+
+- old table absent, new table present, row count unchanged;
+- table/column comments preserved;
+- checks and both FK directions still enforce;
+- trigger fires on DML against the renamed table;
+- both direct and transitive views remain queryable;
+- rollback leaves the old name and dependencies intact if restoration fails.
+
+## 5. Index lifecycle
+
+Cover normal and unique indexes, column order, ascending/descending attributes,
+clustering attributes, modify, rename, delete, and duplicate-key enforcement.
+
+DB2 specifics:
+
+- The schema-level index query must include user unique indexes
+  (`SYSCAT.INDEXES.UNIQUERULE='U'`). Excluding both `P` and `U` hides valid unique
+  indexes and blocks rename/delete.
+- Exclude system-required primary-key indexes instead, normally with
+  `SYSCAT.INDEXES.SYSTEM_REQUIRED=0`.
+- DB2 rejects a second index with a matching definition using
+  `SQL0605W` / `SQLSTATE 01550`. The object is not created. Surface the warning as a
+  user-visible exception; do not report clone success.
+- Execute index/trigger/type DDL through a commit path that is proven against JCC.
+  In the maintained DB2 adapter, this shared path uses `Statement.execute`, an
+  explicit auto-commit boundary, and restores the caller's auto-commit mode.
+- Check `SQLWarning` after DDL. JCC may return a success count even when a DB2
+  warning states that no object was created.
+
+## 6. Trigger lifecycle
+
+Create, fire, modify, clone, rename, and drop each supported trigger category.
+At minimum cover the six row-level timing/event pairs in the table-design matrix.
+
+For clone/rename:
+
+- read the full catalog definition;
+- replace only the trigger name when cloning;
+- preserve policy, subject table, transition aliases, `WHEN`, and body;
+- drop the old trigger only after the replacement succeeds when the product can
+  validate it;
+- fire the event and assert the effect, not just catalog existence.
+
+Keep the DB2 compound-body rules from `table-design-integration-matrix.md`.
+
+## 7. Sequence, routine, and type lifecycle
+
+Sequence:
+
+- create outside the expected start range and assert first/next values;
+- alter increment, restart/current value, cache, cycle, and order where supported;
+- clone and rename, then assert the cloned properties using next-value behavior;
+- drop and assert the catalog entry disappears.
+
+Function/procedure:
+
+- invoke before modify and assert the original behavior;
+- modify and assert changed behavior;
+- clone and invoke the clone;
+- rename and invoke the new name;
+- drop and assert catalog absence.
+
+Use DB2 parameter order `IN name type` / `OUT name type`, not Oracle's
+`name IN type`.
+
+Distinct type:
+
+- create and assert source type;
+- recreate with a changed source type when no general alter exists;
+- clone and rename through catalog definition recreation;
+- drop without Oracle-only options. DB2 `DROP TYPE` does not accept `FORCE`.
+
+## 8. View lifecycle
+
+- Create a view, query it, modify it, and assert the changed value.
+- Preserve/update comments through catalog reload.
+- Clone by taking `SYSCAT.VIEWS.TEXT` or the normalized query body and calling the
+  normal view-create path.
+- Handle catalogs that store either only the query body or a complete
+  `CREATE [OR REPLACE] VIEW ... AS ...` statement.
+- Rename by creating the new view and dropping the old one when direct rename is
+  unavailable.
+- Drop and assert both catalog absence and query failure.
+
+## 9. Comments and metadata
+
+Cover table comments, column comments, and applicable view/routine comments:
+
+- set on create;
+- modify;
+- clear;
+- clone;
+- rename.
+
+Generate `COMMENT ON COLUMN` from the current table context, never from optional
+per-column schema/table fields. A missing context can produce executable-looking
+`COMMENT ON COLUMN null.null."column"` DDL.
+
+## 10. Rollback and diagnostics
+
+Failure tests must assert:
+
+- the exception is surfaced through the client;
+- no partial object, comment, index, trigger, or constraint remains;
+- warning-only server responses are not reported as success;
+- fixture schemas are dropped and no rows remain after a passing run.
+
+Before dropping the fixture schema, end any pending manual transaction in
+`@AfterClass` by restoring auto-commit or issuing `COMMIT`. Otherwise a successful
+drop can be rolled back when the test connection closes, leaving orphan triggers or
+schemas behind. Use the same connection as the schema DDL; a manager may keep
+separate schema-scoped and root connections. For DB2/JCC, an explicit
+`setAutoCommit(false) -> DROP SCHEMA -> commit() -> setAutoCommit(true)` boundary
+is reliable. Closing a connection with an active unit of work can fail with
+`SQLCODE=-4471`; if that exception is swallowed by the connection manager, the
+physical application remains alive and blocks the next test class's schema DDL.
+Practical rule: make the client's `createSchema`/`dropSchema` own this transaction
+boundary so callers and tests do not have to reconstruct them. The test fixture
+must also finish transactions on every cached manager connection before dropping
+the schema; schema-scoped connections may hold uncommitted table, index, and trigger
+DDL even when the root connection is clean. As a final DB2 safeguard, enumerate and
+drop all remaining triggers in the fixture schema before `DROP SCHEMA`; uncommitted
+trigger definitions can survive after their test tables are no longer visible.
+Treat a passing test with catalog leftovers as a failed cleanup.
+
+Record database restrictions with SQLCODE/SQLSTATE and test the actual diagnostic
+the user will receive.
+
+## 11. DB2 reference implementation
+
+The maintained live matrix is `Db2ObjectLifecycleClientIntegrationTest`:
+
+| Method | Coverage |
+| --- | --- |
+| `tableLifecycleCoversCloneClearTruncateRenameDrop` | structure/data clone, comments, check/index/trigger clone, clear, truncate, rename, drop |
+| `complexTableRenamePreservesDependentsAndBehavior` | table/column comments, checks, inbound/outbound FKs, trigger, two-level views, data and behavior after rename |
+| `viewLifecycleCoversCreateAlertCloneRenameDrop` | create/query/alter/comment/clone/rename/drop |
+| `sequenceLifecycleCoversCreateAlertCloneRenameDrop` | values, alter, clone, rename, drop |
+| `functionLifecycleCoversCreateAlertCloneRenameDrop` | invocation before/after change, clone, rename, drop |
+| `procedureLifecycleCoversCreateAlertCloneRenameDrop` | side effects, alter, clone, rename, drop |
+| `typeLifecycleCoversCreateAlertCloneRenameDrop` | source type, alter, clone, rename, drop |
+| `indexLifecycleCoversCreateModifyCloneRenameDrop` | normal/unique index, matching-definition warning, modify, rename, drop |
+| `triggerLifecycleCoversCreateModifyCloneRenameDrop` | fire, modify, clone, rename, drop |
+| `cloneCleanupDropsDb2TableWithoutOracleOnlyClauses` | DB2-valid cleanup DDL |
+
+Keep this mapping current whenever lifecycle coverage changes.
+
+## 12. Commands and completion evidence
+
+Run the focused class first:
+
+```bash
+mvn -Dtest=Db2ObjectLifecycleClientIntegrationTest test
+```
+
+Then run the database-specific regression:
+
+```bash
+mvn -Dtest='Db2*Test' test
+```
+
+Report the test class, executed count, live database/container and driver version,
+objects and lifecycle transitions covered, observable behavior checks, server
+limitations with SQLCODE/SQLSTATE, and whether cleanup/rollback assertions passed.

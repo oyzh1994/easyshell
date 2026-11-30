@@ -12,8 +12,10 @@ public class ShellDb2AoutoIncrementTypeComboBox extends FXComboBox<String> {
 
     @Override
     public void initNode() {
-        this.addItem("SEQUENCE_TRIGGER");
+        // DB2 LUW 原生支持 IDENTITY，作为表设计器默认值可生成可执行 DDL。
+        // 保留 SEQUENCE_TRIGGER 以正确显示旧表中通过序列触发器实现的自增属性。
         this.addItem("IDENTITY");
+        this.addItem("SEQUENCE_TRIGGER");
         super.initNode();
     }
 }

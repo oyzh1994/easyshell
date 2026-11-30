@@ -102,6 +102,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
+import java.sql.SQLWarning;
 import java.sql.Statement;
 import java.sql.Timestamp;
 import java.sql.Types;
@@ -451,6 +452,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     result.setUsed(endTime - startTime);
                 } catch (SQLException ex) {
                     result.setMsg(ex.toString());
+                    results.setErrMsg(ex.toString());
                 }
                 results.addResult(result);
             }
@@ -1367,8 +1369,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         C.REMARKS AS "Comment",
                         C.COLNO + 1 AS "POSITION",
                         C.DEFAULT AS "Default",
+                        C.TEXT AS "GENERATED_EXPRESSION",
                         C.SCALE AS "DATA_SCALE",
-                        CASE WHEN C.TYPENAME IN ('DECIMAL', 'NUMERIC') THEN C.LENGTH - 2 ELSE C.LENGTH END AS "DATA_PRECISION",
+                        C.LENGTH AS "DATA_PRECISION",
                         C.LENGTH AS "DATA_LENGTH",
                         C.LENGTH AS "CHAR_LENGTH",
                         'B' AS "CHAR_USED",
@@ -1407,10 +1410,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             while (resultSet.next()) {
-                Object def = resultSet.getObject("Default");
-                if (def instanceof CharSequence sequence) {
-                    def = sequence.toString().strip();
-                }
+                Object def = ShellDb2DataUtil.catalogDefaultValue(
+                        resultSet.getObject("Default"));
                 String key = resultSet.getString("Key");
                 // 目录字段为定长 CHAR，驱动返回带尾部空白，需规范化后再参与判断
                 String type = ShellDb2Helper.trimName(resultSet.getString("Type"));
@@ -1419,6 +1420,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 String nullable = resultSet.getString("Null");
                 int dataScale = resultSet.getInt("DATA_SCALE");
                 String comment = resultSet.getString("Comment");
+                String generatedExpression = ShellDb2Helper.generatedExpression(
+                        resultSet.getString("GENERATED_EXPRESSION"));
                 int dataLength = resultSet.getInt("DATA_LENGTH");
                 Db2Column column = new Db2Column();
                 column.parseKey(key);
@@ -1436,8 +1439,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 column.setNullable("yes".equalsIgnoreCase(nullable));
                 column.setVirtual(StringUtil.equalsIgnoreCase("YES", resultSet.getString("VIRTUAL")));
                 if (column.isGenerated()) {
-                    column.setGeneratedExpression(def instanceof CharSequence sequence
-                            ? sequence.toString().strip() : null);
+                    column.setGeneratedExpression(generatedExpression);
                     column.setDefaultValue(null);
                 } else {
                     column.setDefaultValue(def);
@@ -1688,14 +1690,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
         try {
             Db2RecordPrimaryKey primaryKey = param.getPrimaryKey();
-            boolean returnGeneratedKey = this.shouldReturnGeneratedKey(primaryKey);
             DBRecordData recordData = param.getRecord();
             List<DBColumn> insertColumns = recordData.entries().stream()
                     .map(Map.Entry::getKey)
                     .filter(column -> !recordData.isDefaultValueSequence(column.getName()))
                     .toList();
-            boolean directLobInsert = insertColumns.stream()
-                    .anyMatch(column -> this.isLobColumn(column) || this.isComplexType(column));
             StringBuilder builder = new StringBuilder();
             builder.append("INSERT INTO ")
                     .append(DBUtil.wrap(param.getSchema(), param.getTableName(), DBDialect.DB2))
@@ -1714,47 +1713,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             builder.append(")");
             Connection connection = this.getConnManager().connection(param.getSchema());
             String insertSql = builder.toString();
-            if (directLobInsert) {
-                return this.insertRecordDirect(connection, insertSql, insertColumns, recordData, primaryKey,
-                        param.getSchema(), param.getTableName());
-            }
-            String sql = insertSql;
-            if (returnGeneratedKey) {
-                sql = "BEGIN " + sql + " RETURNING "
-                        + DBUtil.wrap(primaryKey.getColumnName(), DBDialect.DB2)
-                        + " INTO ?; END;";
-            }
-            this.printSql(sql);
-            CallableStatement statement = connection.prepareCall(sql);
-            int index = 1;
-            for (DBColumn column : insertColumns) {
-                index = this.bindInsertValue(statement, column,
-                        recordData.value(column.getName()), index);
-            }
-            if (returnGeneratedKey) {
-                statement.registerOutParameter(index, java.sql.Types.NUMERIC);
-            }
-            int count;
-            if (returnGeneratedKey) {
-                statement.execute();
-                count = 1;
-            } else {
-                count = statement.executeUpdate();
-            }
-            // 处理自动递增值
-            if (primaryKey != null) {
-                Long newId;
-                // 正常主键
-                if (returnGeneratedKey) {
-                    newId = statement.getLong(index);
-                } else {// 处理序列值
-                    newId = this.getSequenceCurrVal(statement, primaryKey.getColumn());
-                    primaryKey.setData(newId);
-                }
-                primaryKey.setReturnData(newId);
-            }
-            IOUtil.close(statement);
-            return count;
+            // 普通值与 LOB/复杂值统一走 PreparedStatement + GeneratedKeys。
+            // DB2 不支持 Oracle 风格的 BEGIN INSERT ... RETURNING ... INTO ?; END;。
+            return this.insertRecordDirect(connection, insertSql, insertColumns, recordData, primaryKey,
+                    param.getSchema(), param.getTableName());
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -1780,25 +1742,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         this.printSql(insertSql);
         int count;
         Long generatedKey = null;
+        // DB2 在触发器修改其他表时，prepareStatement(sql, generatedColumnNames)
+        // 会让触发器内层语句失败（SQLCODE=-723 -> -746）。普通执行后读取
+        // IDENTITY_VAL_LOCAL() 可返回最外层插入行的主键。
+        try (PreparedStatement statement = connection.prepareStatement(insertSql)) {
+            this.bindInsertValues(statement, insertColumns, recordData);
+            count = statement.executeUpdate();
+        }
         if (returnGeneratedKey) {
-            try (PreparedStatement statement = connection.prepareStatement(
-                    insertSql, new String[]{primaryKey.getColumnName()})) {
-                this.bindInsertValues(statement, insertColumns, recordData);
-                count = statement.executeUpdate();
-                try (ResultSet resultSet = statement.getGeneratedKeys()) {
-                    if (resultSet.next()) {
-                        generatedKey = resultSet.getLong(1);
-                    }
-                }
-            }
-        } else {
-            try (PreparedStatement statement = connection.prepareStatement(insertSql)) {
-                this.bindInsertValues(statement, insertColumns, recordData);
-                count = statement.executeUpdate();
-            }
-            if (returnGeneratedKey) {
-                generatedKey = this.getAutoIncrementCurrVal(connection, primaryKey.getColumn());
-            }
+            generatedKey = this.getInsertedKey(connection, primaryKey.getColumn());
         }
         if (generatedKey == null && primaryKey != null && primaryKey.getColumn().isDefaultValueSequence()) {
             generatedKey = this.getAutoIncrementCurrVal(connection, primaryKey.getColumn());
@@ -1810,6 +1762,18 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
         }
         return count;
+    }
+
+    private Long getInsertedKey(Connection connection, Db2Column column) throws SQLException {
+        if (column.isDefaultValueSequence()
+                && (StringUtil.isNotBlank(column.getAutoIncrementSequenceName())
+                || StringUtil.isNotBlank(column.getSequenceName()))) {
+            return this.getAutoIncrementCurrVal(connection, column);
+        }
+        try (Statement statement = connection.createStatement();
+             ResultSet resultSet = statement.executeQuery("VALUES IDENTITY_VAL_LOCAL()")) {
+            return resultSet.next() ? resultSet.getLong(1) : null;
+        }
     }
 
     /**
@@ -1921,6 +1885,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         if (this.useInlineComplexLiteral(column, value)) {
             return index;
         }
+        value = ShellDb2DataUtil.materialize(value);
         if (value == null) {
             bindNullValue(statement, column, index);
         } else if (column == null) {
@@ -1962,6 +1927,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         } else if (this.isNclobColumn(column) && value instanceof CharSequence sequence) {
             String text = sequence.toString();
             statement.setNCharacterStream(index, new StringReader(text), text.length());
+        } else if (this.isFixedBinaryColumn(column) && value instanceof byte[] bytes) {
+            statement.setBytes(index, this.normalizeFixedBinary(column, bytes));
         } else if (this.isBlobColumn(column) && value instanceof byte[] bytes) {
             statement.setBinaryStream(index, new ByteArrayInputStream(bytes), bytes.length);
         } else if (this.isIntervalYmColumn(column)) {
@@ -1972,6 +1939,36 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBUtil.setVal(statement, value, index);
         }
         return index + 1;
+    }
+
+    private boolean isFixedBinaryColumn(DBColumn column) {
+        return StringUtil.equalsAnyIgnoreCase(column.getType(), "BINARY", "VARBINARY");
+    }
+
+    /**
+     * 校验并规整定长二进制值。DB2 会自动为 BINARY 短值补零，但超长值不能在
+     * 不丢失数据的前提下保存，因此在执行 SQL 前给出明确错误。
+     *
+     * @param column 字段
+     * @param bytes  二进制值
+     * @return 可绑定值
+     * @throws SQLException 值超过字段限制
+     */
+    private byte[] normalizeFixedBinary(DBColumn column, byte[] bytes) throws SQLException {
+        Integer size = column.getSize();
+        if (size == null || size <= 0) {
+            return bytes;
+        }
+        if (bytes.length > size) {
+            throw new SQLException("Column " + column.getName() + " is "
+                    + column.getType() + "(" + size + "), but the value contains "
+                    + bytes.length + " bytes");
+        }
+        if (StringUtil.equalsIgnoreCase(column.getType(), "BINARY")
+                && bytes.length < size) {
+            return java.util.Arrays.copyOf(bytes, size);
+        }
+        return bytes;
     }
 
     /**
@@ -2002,7 +1999,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             return Db2ComplexValueUtil.toSqlLiteral((Db2Column) column, value);
         }
         if (this.isXmlTypeColumn(column) && this.hasXmlContent(value)) {
-            return "XMLTYPE(?)";
+            return "XMLPARSE(DOCUMENT CAST(? AS CLOB))";
         }
         if (value != null && StringUtil.equalsIgnoreCase(column.getType(), "JSON")) {
             return "JSON(?)";
@@ -2759,6 +2756,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 String definition = param.isFull()
                         ? ShellDb2Helper.stripViewReadOnlyClause(resultSet.getString("DEFINITION"))
                         : "";
+                definition = normalizeViewQueryDefinition(definition);
                 String tableComment = resultSet.getString("TABLE_COMMENT");
                 view.setName(name);
                 view.setSchema(schema);
@@ -3015,7 +3013,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 }
                 String executableSql = this.stripStatementTerminator(sql);
                 this.printSql(executableSql);
-                statement.executeUpdate(executableSql);
+                if (StringUtil.startWithIgnoreCase(executableSql, "CALL ")) {
+                    // SYSPROC.ADMIN_CMD returns a result set; executeUpdate is not valid.
+                    statement.execute(executableSql);
+                } else {
+                    statement.executeUpdate(executableSql);
+                }
             }
             connection.commit();
             IOUtil.close(statement);
@@ -3087,6 +3090,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     private boolean supportsBequeath() {
         // DB2 LUW没有Oracle的BEQUEATH视图属性
         return false;
+    }
+
+    private static String normalizeViewQueryDefinition(String definition) {
+        String value = StringUtil.blankToDefault(definition, "").strip();
+        if (!value.matches("(?is)^CREATE\\s+(OR\\s+REPLACE\\s+)?VIEW\\b.*")) {
+            return value;
+        }
+        java.util.regex.Matcher matcher = java.util.regex.Pattern
+                .compile("(?is)^CREATE\\s+(?:OR\\s+REPLACE\\s+)?VIEW\\b.*?\\bAS\\s+(.*)$")
+                .matcher(value);
+        return matcher.find() ? matcher.group(1).strip() : value;
     }
 
     /**
@@ -3189,7 +3203,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     WHERE
                         I.TABSCHEMA = ?
                     AND
-                        I.UNIQUERULE NOT IN ('P', 'U')
+                        I.UNIQUERULE <> 'P'
                     AND
                         I.SYSTEM_REQUIRED = 0
                     """);
@@ -3449,8 +3463,55 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param objectType 对象类型
      */
     public void dropType(String scope, String typeName, String objectType) {
-        String sql = "DROP TYPE " + DBUtil.wrap(scope, typeName, DBDialect.DB2) + " FORCE";
+        String sql = "DROP TYPE " + DBUtil.wrap(scope, typeName, DBDialect.DB2);
         this.executeTypeSql(scope, List.of(sql));
+    }
+
+    /**
+     * 创建类型。
+     */
+    public void createType(String scope, Db2TypeDefinition type) {
+        if (type == null || StringUtil.isBlank(type.getCreateDefinition())) {
+            throw new ShellException("Type definition is empty");
+        }
+        this.executeTypeSql(scope, List.of(type.getCreateDefinition()));
+    }
+
+    /**
+     * 修改类型。DB2 没有通用的 ALTER TYPE 覆盖能力，按同一事务删除后重建。
+     */
+    public void alertType(String scope, String oldName, Db2TypeDefinition type) {
+        if (type == null || StringUtil.isBlank(type.getCreateDefinition())) {
+            throw new ShellException("Type definition is empty");
+        }
+        this.executeTypeSql(scope, List.of(
+                "DROP TYPE " + DBUtil.wrap(scope, oldName, DBDialect.DB2),
+                type.getCreateDefinition()));
+    }
+
+    /**
+     * 克隆类型。
+     */
+    public void cloneType(String scope, String oldName, String newName) {
+        String definition = this.selectTypeDefinition(scope, oldName);
+        if (StringUtil.isBlank(definition)) {
+            throw new ShellException("Type definition not found: " + oldName);
+        }
+        this.executeTypeSql(scope, List.of(
+                ShellTypeHelper.renameDefinition(definition, newName)));
+    }
+
+    /**
+     * 重命名类型。
+     */
+    public void renameType(String scope, String oldName, String newName) {
+        String definition = this.selectTypeDefinition(scope, oldName);
+        if (StringUtil.isBlank(definition)) {
+            throw new ShellException("Type definition not found: " + oldName);
+        }
+        this.executeTypeSql(scope, List.of(
+                "DROP TYPE " + DBUtil.wrap(scope, oldName, DBDialect.DB2),
+                ShellTypeHelper.renameDefinition(definition, newName)));
     }
 
     /**
@@ -3475,9 +3536,13 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             return;
         }
         Connection connection = null;
+        boolean autoCommit = true;
         try {
             connection = this.getConnManager().connection(schema);
-            connection.setAutoCommit(false);
+            autoCommit = connection.getAutoCommit();
+            // DB2/JCC 对部分手动事务中的索引 DDL 执行 commit 后仍可能回滚。
+            // 索引、触发器和类型 DDL 使用明确的自动提交边界执行。
+            connection.setAutoCommit(true);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {
                 if (StringUtil.isBlank(sql)) {
@@ -3485,14 +3550,35 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 }
                 String executableSql = this.stripStatementTerminator(sql);
                 this.printSql(executableSql);
-                statement.executeUpdate(executableSql);
+                statement.clearWarnings();
+                // DB2/JCC 在手动事务中用 executeUpdate 执行 CREATE INDEX 可能返回成功
+                // 却不真正创建对象；execute 可正确执行索引、触发器、类型等 DDL。
+                statement.execute(executableSql);
+                this.throwIfDb2DdlWarning(statement);
             }
-            connection.commit();
+            if (!autoCommit) {
+                connection.setAutoCommit(false);
+            }
             IOUtil.close(statement);
         } catch (Exception ex) {
             ex.printStackTrace();
             DBUtil.rollback(connection);
+            this.restoreAutoCommitQuietly(connection, autoCommit);
             throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 将 DB2 未创建对象的 warning 转为业务异常，避免界面把未发生的 DDL 当成成功。
+     */
+    private void throwIfDb2DdlWarning(Statement statement) throws SQLException {
+        SQLWarning warning = statement.getWarnings();
+        while (warning != null) {
+            if (warning.getErrorCode() == 605
+                    || StringUtil.equalsIgnoreCase(warning.getSQLState(), "01550")) {
+                throw new ShellException(warning);
+            }
+            warning = warning.getNextWarning();
         }
     }
 
@@ -3686,8 +3772,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         C.REMARKS AS "Comment",
                         C.COLNO + 1 AS "POSITION",
                         C.DEFAULT AS "Default",
+                        C.TEXT AS "GENERATED_EXPRESSION",
                         C.SCALE AS "DATA_SCALE",
-                        CASE WHEN C.TYPENAME IN ('DECIMAL', 'NUMERIC') THEN C.LENGTH - 2 ELSE C.LENGTH END AS "DATA_PRECISION",
+                        C.LENGTH AS "DATA_PRECISION",
                         C.LENGTH AS "DATA_LENGTH",
                         C.LENGTH AS "CHAR_LENGTH",
                         'B' AS "CHAR_USED",
@@ -3730,11 +3817,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 // 目录字段为定长 CHAR，驱动返回带尾部空白，需规范化后再参与判断
                 String type = ShellDb2Helper.trimName(resultSet.getString("Type"));
                 String field = ShellDb2Helper.trimName(resultSet.getString("Field"));
-                Object def = resultSet.getObject("Default");
+                Object def = ShellDb2DataUtil.catalogDefaultValue(
+                        resultSet.getObject("Default"));
                 int position = resultSet.getInt("POSITION");
                 String nullable = resultSet.getString("Null");
                 int dataScale = resultSet.getInt("DATA_SCALE");
                 String comment = resultSet.getString("Comment");
+                String generatedExpression = ShellDb2Helper.generatedExpression(
+                        resultSet.getString("GENERATED_EXPRESSION"));
                 int dataLength = resultSet.getInt("DATA_LENGTH");
                 Db2Column column = new Db2Column();
                 column.parseKey(key);
@@ -3752,6 +3842,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 column.setTableName(viewName);
                 column.setNullable("yes".equalsIgnoreCase(nullable));
                 column.setVirtual(StringUtil.equalsIgnoreCase("YES", resultSet.getString("VIRTUAL")));
+                if (column.isGenerated()) {
+                    column.setGeneratedExpression(generatedExpression);
+                    column.setDefaultValue(null);
+                }
                 columns.add(column);
             }
             IOUtil.close(resultSet);
@@ -3971,18 +4065,288 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param newTableName 新表名称
      */
     public void renameTable(String schema, String oldTableName, String newTableName) {
+        Connection connection = null;
         try {
-            String sql = "ALTER TABLE " + DBUtil.wrap(schema, oldTableName, DBDialect.DB2)
-                    + " RENAME TO " + DBUtil.wrap(newTableName, DBDialect.DB2);
-            Connection connection = this.getConnManager().connection(schema);
+            String sql = "RENAME TABLE " + DBUtil.wrap(schema, oldTableName, DBDialect.DB2)
+                    + " TO " + DBUtil.wrap(newTableName, DBDialect.DB2);
+            connection = this.getConnManager().connection(schema);
             Statement statement = connection.createStatement();
             this.printSql(sql);
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
+            if (this.isTableRenameDependencyError(ex)) {
+                this.rollbackQuietly(connection);
+                this.renameTableWithDependencies(schema, oldTableName, newTableName);
+                return;
+            }
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * DB2 不允许直接重命名仍被触发器、视图、外键或检查约束引用的表。
+     * 依赖对象先暂存并删除，完成重命名后再按原定义恢复。
+     */
+    private void renameTableWithDependencies(String schema, String oldTableName,
+                                             String newTableName) {
+        Connection connection = null;
+        boolean autoCommit = true;
+        try {
+            connection = this.getConnManager().connection(schema);
+            autoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+
+            List<Db2View> dependentViews = this.dependentViewsForRename(schema, oldTableName);
+            List<Db2Trigger> dependentTriggers = this.dependentTriggersForRename(
+                    schema, oldTableName, dependentViews);
+            List<Db2OwnedForeignKey> outboundForeignKeys = this.ownedForeignKeys(schema, oldTableName);
+            List<Db2OwnedForeignKey> inboundForeignKeys = this.inboundForeignKeys(schema, oldTableName);
+            List<Db2Check> checks = this.selectChecks(schema, oldTableName);
+
+            try (Statement statement = connection.createStatement()) {
+                for (Db2Trigger trigger : dependentTriggers) {
+                    this.executeRenameDdl(statement, "DROP TRIGGER "
+                            + DBUtil.wrap(schema, trigger.getName(), DBDialect.DB2));
+                }
+                for (int i = dependentViews.size() - 1; i >= 0; i--) {
+                    this.executeRenameDdl(statement, "DROP VIEW "
+                            + DBUtil.wrap(schema, dependentViews.get(i).getName(), DBDialect.DB2));
+                }
+                Set<String> droppedForeignKeys = new HashSet<>();
+                for (Db2OwnedForeignKey owned : this.combineForeignKeys(
+                        outboundForeignKeys, inboundForeignKeys)) {
+                    String key = owned.tableName().toUpperCase(java.util.Locale.ROOT)
+                            + "." + owned.foreignKey().getName().toUpperCase(java.util.Locale.ROOT);
+                    if (droppedForeignKeys.add(key)) {
+                        this.executeRenameDdl(statement, "ALTER TABLE "
+                                + DBUtil.wrap(schema, owned.tableName(), DBDialect.DB2)
+                                + " DROP CONSTRAINT "
+                                + DBUtil.wrap(owned.foreignKey().getName(), DBDialect.DB2));
+                    }
+                }
+                if (checks != null) {
+                    for (Db2Check check : checks) {
+                        this.executeRenameDdl(statement, "ALTER TABLE "
+                                + DBUtil.wrap(schema, oldTableName, DBDialect.DB2)
+                                + " DROP CONSTRAINT "
+                                + DBUtil.wrap(check.getName(), DBDialect.DB2));
+                    }
+                }
+
+                this.executeRenameDdl(statement, "RENAME TABLE "
+                        + DBUtil.wrap(schema, oldTableName, DBDialect.DB2)
+                        + " TO " + DBUtil.wrap(newTableName, DBDialect.DB2));
+
+                if (checks != null) {
+                    for (Db2Check check : checks) {
+                        this.executeRenameDdl(statement, "ALTER TABLE "
+                                + DBUtil.wrap(schema, newTableName, DBDialect.DB2)
+                                + " ADD CONSTRAINT " + DBUtil.wrap(check.getName(), DBDialect.DB2)
+                                + " CHECK (" + check.getClause() + ")");
+                    }
+                }
+                for (Db2OwnedForeignKey owned : outboundForeignKeys) {
+                    this.executeRenameDdl(statement, this.buildRenameForeignKeySql(
+                            schema, newTableName, owned.foreignKey(),
+                            owned.foreignKey().getReferencedTable()));
+                }
+                for (Db2OwnedForeignKey owned : inboundForeignKeys) {
+                    this.executeRenameDdl(statement, this.buildRenameForeignKeySql(
+                            schema, owned.tableName(), owned.foreignKey(), newTableName));
+                }
+                for (Db2View view : dependentViews) {
+                    String definition = this.replaceRenameTableReference(
+                            view.getCreateDefinition(), schema, oldTableName, newTableName);
+                    this.executeRenameDdl(statement, definition);
+                    if (StringUtil.isNotBlank(view.getComment())) {
+                        this.executeRenameDdl(statement, "COMMENT ON TABLE "
+                                + DBUtil.wrap(schema, view.getName(), DBDialect.DB2)
+                                + " IS " + DBUtil.wrapData(view.getComment(), DBDialect.DB2));
+                    }
+                }
+                for (Db2Trigger trigger : dependentTriggers) {
+                    String definition = StringUtil.isNotBlank(trigger.getCreateDefinition())
+                            ? trigger.getCreateDefinition()
+                            : ShellDb2Helper.buildTriggerDdl(schema, trigger.getName(),
+                            trigger.getPolicy(), trigger.getTableName(), trigger.getDefinition());
+                    definition = this.replaceRenameTableReference(
+                            definition, schema, oldTableName, newTableName);
+                    this.executeRenameDdl(statement, definition);
+                }
+            }
+            connection.commit();
+            connection.setAutoCommit(autoCommit);
+        } catch (Exception ex) {
+            this.rollbackQuietly(connection);
+            this.restoreAutoCommitQuietly(connection, autoCommit);
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    private boolean isTableRenameDependencyError(Throwable throwable) {
+        Throwable current = throwable;
+        while (current != null) {
+            if (current instanceof SQLException sqlException && sqlException.getErrorCode() == -750) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
+    }
+
+    private List<Db2View> dependentViewsForRename(String schema, String tableName) {
+        List<Db2View> allViews = this.selectViews(schema);
+        List<Db2View> result = new ArrayList<>();
+        Set<String> dependencyNames = new HashSet<>();
+        dependencyNames.add(tableName.toUpperCase(java.util.Locale.ROOT));
+        boolean changed;
+        do {
+            changed = false;
+            for (Db2View view : allViews) {
+                if (result.contains(view) || dependencyNames.contains(
+                        view.getName().toUpperCase(java.util.Locale.ROOT))) {
+                    continue;
+                }
+                String definition = StringUtil.blankToDefault(view.getCreateDefinition(), "");
+                boolean dependent = dependencyNames.stream().anyMatch(name ->
+                        this.referencesRenameObject(definition, schema, view.getName(), name));
+                if (dependent) {
+                    result.add(view);
+                    dependencyNames.add(view.getName().toUpperCase(java.util.Locale.ROOT));
+                    changed = true;
+                }
+            }
+        } while (changed);
+        return result;
+    }
+
+    private List<Db2Trigger> dependentTriggersForRename(String schema, String tableName,
+                                                        List<Db2View> dependentViews) {
+        Set<String> names = new HashSet<>();
+        names.add(tableName.toUpperCase(java.util.Locale.ROOT));
+        dependentViews.forEach(view -> names.add(
+                view.getName().toUpperCase(java.util.Locale.ROOT)));
+        List<Db2Trigger> result = new ArrayList<>();
+        for (Db2Trigger trigger : this.selectTriggers(schema)) {
+            String definition = StringUtil.blankToDefault(trigger.getCreateDefinition(), "");
+            boolean dependent = names.contains(
+                    StringUtil.blankToDefault(trigger.getTableName(), "")
+                            .toUpperCase(java.util.Locale.ROOT))
+                    || names.stream().anyMatch(name ->
+                    this.referencesRenameObject(definition, schema, trigger.getTableName(), name));
+            if (dependent) {
+                result.add(trigger);
+            }
+        }
+        return result;
+    }
+
+    private boolean referencesRenameObject(String definition, String schema,
+                                           String ignoredName, String objectName) {
+        if (StringUtil.isBlank(definition)) {
+            return false;
+        }
+        String qualified = DBUtil.wrap(schema, objectName, DBDialect.DB2);
+        if (definition.contains(qualified)) {
+            return true;
+        }
+        if (StringUtil.equalsIgnoreCase(ignoredName, objectName)) {
+            return false;
+        }
+        Pattern pattern = Pattern.compile(
+                "(?is)(?<![A-Z0-9_$#])(?:"
+                        + Pattern.quote(schema) + "\\s*\\.\\s*)?"
+                        + Pattern.quote(objectName) + "(?![A-Z0-9_$#])");
+        return pattern.matcher(definition).find();
+    }
+
+    private String replaceRenameTableReference(String definition, String schema,
+                                               String oldTableName, String newTableName) {
+        if (StringUtil.isBlank(definition)) {
+            throw new ShellException("Dependent object definition is empty");
+        }
+        return definition.replace(
+                DBUtil.wrap(schema, oldTableName, DBDialect.DB2),
+                DBUtil.wrap(schema, newTableName, DBDialect.DB2));
+    }
+
+    private List<Db2OwnedForeignKey> ownedForeignKeys(String schema, String tableName) {
+        return this.selectForeignKeys(schema, tableName).stream()
+                .map(foreignKey -> new Db2OwnedForeignKey(tableName, foreignKey))
+                .toList();
+    }
+
+    private List<Db2OwnedForeignKey> inboundForeignKeys(String schema, String tableName) {
+        List<Db2OwnedForeignKey> result = new ArrayList<>();
+        for (String childTable : this.selectForeignKeyTables(schema)) {
+            for (Db2ForeignKey foreignKey : this.selectForeignKeys(schema, childTable)) {
+                if (StringUtil.equalsIgnoreCase(foreignKey.getReferencedDatabase(), schema)
+                        && StringUtil.equalsIgnoreCase(
+                        foreignKey.getReferencedTable(), tableName)) {
+                    result.add(new Db2OwnedForeignKey(childTable, foreignKey));
+                }
+            }
+        }
+        return result;
+    }
+
+    private List<Db2OwnedForeignKey> combineForeignKeys(List<Db2OwnedForeignKey> first,
+                                                        List<Db2OwnedForeignKey> second) {
+        Map<String, Db2OwnedForeignKey> result = new LinkedHashMap<>();
+        for (Db2OwnedForeignKey owned : first) {
+            result.put(owned.tableName().toUpperCase(java.util.Locale.ROOT)
+                    + "." + owned.foreignKey().getName().toUpperCase(java.util.Locale.ROOT), owned);
+        }
+        for (Db2OwnedForeignKey owned : second) {
+            result.putIfAbsent(owned.tableName().toUpperCase(java.util.Locale.ROOT)
+                    + "." + owned.foreignKey().getName().toUpperCase(java.util.Locale.ROOT), owned);
+        }
+        return new ArrayList<>(result.values());
+    }
+
+    private String buildRenameForeignKeySql(String schema, String ownerTable,
+                                            Db2ForeignKey foreignKey,
+                                            String referencedTable) {
+        StringBuilder builder = new StringBuilder("ALTER TABLE ")
+                .append(DBUtil.wrap(schema, ownerTable, DBDialect.DB2))
+                .append(" ADD CONSTRAINT ")
+                .append(DBUtil.wrap(foreignKey.getName(), DBDialect.DB2))
+                .append(" FOREIGN KEY (");
+        for (String column : foreignKey.getColumns()) {
+            builder.append(DBUtil.wrap(column, DBDialect.DB2)).append(",");
+        }
+        StringUtil.deleteLast(builder, ",");
+        builder.append(") REFERENCES ")
+                .append(DBUtil.wrap(schema, referencedTable, DBDialect.DB2))
+                .append(" (");
+        for (String column : foreignKey.getReferencedColumns()) {
+            builder.append(DBUtil.wrap(column, DBDialect.DB2)).append(",");
+        }
+        StringUtil.deleteLast(builder, ",");
+        builder.append(")");
+        if (StringUtil.isNotBlank(foreignKey.getDeletePolicy())
+                && !StringUtil.equalsAnyIgnoreCase(
+                foreignKey.getDeletePolicy(), "NO ACTION", "RESTRICT")) {
+            builder.append(" ON DELETE ").append(foreignKey.getDeletePolicy());
+        }
+        if (StringUtil.isNotBlank(foreignKey.getUpdatePolicy())
+                && !StringUtil.equalsAnyIgnoreCase(
+                foreignKey.getUpdatePolicy(), "NO ACTION", "RESTRICT")) {
+            builder.append(" ON UPDATE ").append(foreignKey.getUpdatePolicy());
+        }
+        return builder.toString();
+    }
+
+    private void executeRenameDdl(Statement statement, String sql) throws SQLException {
+        String executableSql = this.stripStatementTerminator(sql);
+        this.printSql(executableSql);
+        statement.executeUpdate(executableSql);
+    }
+
+    private record Db2OwnedForeignKey(String tableName, Db2ForeignKey foreignKey) {
     }
 
     /**
@@ -4091,7 +4455,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public void truncateTable(String schema, String tableName) {
         try {
             Statement statement = this.getConnManager().connection(schema).createStatement();
-            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, DBDialect.DB2);
+            String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, DBDialect.DB2)
+                    + " IMMEDIATE";
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -4225,14 +4590,23 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param schema 模式
      */
     public void createSchema(Db2Schema schema) {
+        Connection connection = null;
+        boolean autoCommit = true;
         try {
             // DB2的Schema与数据库用户解耦，密码字段不参与建Schema；认证由连接用户完成
             String sql = "CREATE SCHEMA " + DBUtil.wrap(schema.getName(), DBDialect.DB2);
             this.printSql(sql);
-            try (Statement statement = this.getConnManager().connection().createStatement()) {
+            connection = this.getConnManager().connection();
+            autoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+            try (Statement statement = connection.createStatement()) {
                 statement.execute(sql);
             }
+            connection.commit();
+            connection.setAutoCommit(autoCommit);
         } catch (Exception ex) {
+            this.rollbackQuietly(connection);
+            this.restoreAutoCommitQuietly(connection, autoCommit);
             ex.printStackTrace();
             throw new ShellException(ex);
         }
@@ -4262,15 +4636,24 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @return 删除成功返回true，否则返回false
      */
     public boolean dropSchema(String schema) {
+        Connection connection = null;
+        boolean autoCommit = true;
         try {
             // RESTRICT避免误删Schema内对象；需先清空Schema
             String sql = "DROP SCHEMA " + DBUtil.wrap(schema, DBDialect.DB2) + " RESTRICT";
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
+            connection = this.getConnManager().connection();
+            autoCommit = connection.getAutoCommit();
+            connection.setAutoCommit(false);
+            try (Statement statement = connection.createStatement()) {
+                statement.executeUpdate(sql);
+            }
+            connection.commit();
+            connection.setAutoCommit(autoCommit);
             return true;
         } catch (Exception ex) {
+            this.rollbackQuietly(connection);
+            this.restoreAutoCommitQuietly(connection, autoCommit);
             throw new ShellException(ex);
         }
     }
@@ -5122,26 +5505,27 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     .append(" = ?");
             String sql = builder.toString();
             this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setObject(1, primaryKey.data());
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            Db2Columns columns = ShellDb2Helper.parseColumns(resultSet);
-            Db2Record record = new Db2Record(columns);
-            while (resultSet.next()) {
-                for (Db2Column column : columns) {
-                    Object data = ShellDb2DataUtil.materialize(resultSet, column);
-                    if (column.isObjectType() || column.isCollectionType()) {
-                        data = Db2ComplexValueUtil.toJsonValue(connection, data);
-                    } else {
-                        data = ShellDb2DataUtil.valueStandardization(connection, data);
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                this.bindValue(connection, statement, primaryKey.getColumn(),
+                        primaryKey.data(), 1);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    DBUtil.printMetaData(resultSet);
+                    Db2Columns columns = ShellDb2Helper.parseColumns(resultSet);
+                    Db2Record record = new Db2Record(columns);
+                    while (resultSet.next()) {
+                        for (Db2Column column : columns) {
+                            Object data = ShellDb2DataUtil.materialize(resultSet, column);
+                            if (column.isObjectType() || column.isCollectionType()) {
+                                data = Db2ComplexValueUtil.toJsonValue(connection, data);
+                            } else {
+                                data = ShellDb2DataUtil.valueStandardization(connection, data);
+                            }
+                            record.putValue(column, data);
+                        }
                     }
-                    record.putValue(column, data);
+                    return record;
                 }
             }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return record;
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
@@ -5263,8 +5647,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         List<Db2Check> checks = this.selectChecks(schema, tableName);
         // 查询触发器
         List<Db2Trigger> triggers = this.selectTriggers(schema, tableName);
+        List<Db2Index> indexes = this.indexes(schema, tableName);
         // 查询外键
         List<Db2ForeignKey> foreignKeys = this.selectForeignKeys(schema, tableName);
+        Db2Table sourceTable = this.selectTableSimple(schema, tableName);
+        Db2Columns sourceColumns = new Db2Columns(this.selectColumns(
+                new Db2SelectColumnParam(schema, tableName)));
         if (checks != null) {
             for (Db2Check check : checks) {
                 check.setName(cloneConstraintName(check.getName(), cloneSuffix));
@@ -5281,14 +5669,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 trigger.setCreated(true);
             }
         }
-        //         if (indexes != null) {
-        //             for (Db2Index index : indexes) {
-        //                 index.setName(index.getName() + DBUtil.genCloneName());
-        //                 index.clearStatus();
-        //                 index.clearOriginalData();
-        //                 index.setCreated(true);
-        //             }
-        //         }
+        if (indexes != null) {
+            for (Db2Index index : indexes) {
+                index.setName(cloneConstraintName(index.getName(), cloneSuffix));
+                index.clearStatus();
+                index.clearOriginalData();
+                index.setCreated(true);
+            }
+        }
         if (foreignKeys != null) {
             for (Db2ForeignKey foreignKey : foreignKeys) {
                 foreignKey.setName(cloneConstraintName(foreignKey.getName(), cloneSuffix));
@@ -5317,6 +5705,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             stmt.execute();
             IOUtil.close(stmt);
             cloneCreated = true;
+            this.copyCloneComments(connection, schema, newTableName, sourceTable, sourceColumns);
             Db2Table table = new Db2Table();
             table.setSchema(schema);
             table.setName(newTableName);
@@ -5324,7 +5713,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // 克隆表结构的检查、外键、触发器
             Db2AlertTableParam alertTableParam = new Db2AlertTableParam();
             alertTableParam.setTable(table);
+            alertTableParam.setColumns(new Db2Columns(this.selectColumns(
+                    new Db2SelectColumnParam(schema, newTableName))));
             alertTableParam.setChecks(DBObjects.of(filterConstraintsAlreadyInTableSql(checks, sql)));
+            alertTableParam.setIndexes(DBObjects.of(indexes));
             alertTableParam.setTriggers(DBObjects.of(triggers));
             alertTableParam.setForeignKeys(DBObjects.of(filterConstraintsAlreadyInTableSql(foreignKeys, sql)));
 
@@ -5359,6 +5751,31 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
         return newTableName;
+    }
+
+    private void copyCloneComments(Connection connection, String schema, String tableName,
+                                   Db2Table sourceTable, Db2Columns sourceColumns)
+            throws SQLException {
+        try (Statement statement = connection.createStatement()) {
+            if (sourceTable != null && StringUtil.isNotBlank(sourceTable.getComment())) {
+                String tableComment = "COMMENT ON TABLE "
+                        + DBUtil.wrap(schema, tableName, DBDialect.DB2)
+                        + " IS " + DBUtil.wrapData(sourceTable.getComment(), DBDialect.DB2);
+                this.printSql(tableComment);
+                statement.executeUpdate(tableComment);
+            }
+            for (Db2Column column : sourceColumns) {
+                if (StringUtil.isBlank(column.getComment())) {
+                    continue;
+                }
+                String columnComment = "COMMENT ON COLUMN "
+                        + DBUtil.wrap(schema, tableName, DBDialect.DB2)
+                        + "." + DBUtil.wrap(column.getName(), DBDialect.DB2)
+                        + " IS " + DBUtil.wrapData(column.getComment(), DBDialect.DB2);
+                this.printSql(columnComment);
+                statement.executeUpdate(columnComment);
+            }
+        }
     }
 
     /**
@@ -5462,15 +5879,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    private void dropCloneTableQuietly(Connection connection, String schema, String tableName) {
+    void dropCloneTableQuietly(Connection connection, String schema, String tableName) {
         if (connection == null) {
             return;
         }
-        String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, DBDialect.DB2)
-                + " CASCADE CONSTRAINTS PURGE";
+        String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, DBDialect.DB2);
         try (Statement statement = connection.createStatement()) {
             this.printSql(sql);
             statement.executeUpdate(sql);
+            if (!connection.getAutoCommit()) {
+                connection.commit();
+            }
         } catch (Exception ignored) {
         }
     }
@@ -5601,15 +6020,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param newViewName 新视图名称
      */
     public void cloneView(String schema, String viewName, String newViewName) {
-        String sql = this.showCreateView(schema, viewName);
         try {
-            sql = sql.replace("VIEW " + DBUtil.wrap(viewName, DBDialect.DB2), "VIEW " + DBUtil.wrap(newViewName, DBDialect.DB2));
-            sql = sql.replace("VIEW " + DBUtil.wrap(schema, viewName, DBDialect.DB2), "VIEW " + DBUtil.wrap(schema, newViewName, DBDialect.DB2));
-            this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.execute();
-            IOUtil.close(stmt);
+            Db2View source = this.selectView(schema, viewName);
+            Db2View clone = new Db2View();
+            clone.setSchema(schema);
+            clone.setName(newViewName);
+            clone.setDefinition(source.getDefinition());
+            clone.setComment(source.getComment());
+            Db2CreateViewParam param = new Db2CreateViewParam();
+            param.setSchema(schema);
+            param.setView(clone);
+            this.createView(param);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);

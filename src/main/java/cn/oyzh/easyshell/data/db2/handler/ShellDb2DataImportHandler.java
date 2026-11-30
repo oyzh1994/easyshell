@@ -245,12 +245,19 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
     }
 
     private Object convertBindValue(Db2Column column, Object value) {
+        if ((this.isCsvType() || this.isTxtType() || this.isExcelType())
+                && value instanceof String) {
+            value = ShellDb2DataImportHelper.decodeDelimitedValue(value);
+        }
+        if (this.isXmlType() && value instanceof String) {
+            value = ShellDb2DataImportHelper.decodeXmlValue(value);
+        }
         if (value == null) {
             return null;
         }
         String text = value.toString();
         if (text.isEmpty()) {
-            return null;
+            return column.supportString() || column.supportText() ? "" : null;
         }
         String type = column.getType() == null ? "" : column.getType().toUpperCase();
         if (column.supportBinary()) {

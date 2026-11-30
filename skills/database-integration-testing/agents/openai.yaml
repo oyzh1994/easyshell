@@ -1,0 +1,4 @@
+interface:
+  display_name: "Database Integration Testing"
+  short_description: "Build and live-test database adapters through clients"
+  default_prompt: "Use $database-integration-testing to implement and verify this database adapter end to end."

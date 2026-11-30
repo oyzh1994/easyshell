@@ -11,6 +11,8 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 
 import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.BigInteger;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.Calendar;
@@ -99,6 +101,7 @@ public class ShellDb2ExcelTypeFileWriter extends ShellDb2TypeFileWriter {
             int index = this.columns.index(entry.getKey());
             Db2Column column = this.columns.column(entry.getKey());
             Object val = this.parameterized(column, entry.getValue(), this.config);
+            val = ShellDb2DataImportHelper.encodeDelimitedValue(val);
             values[index] = val;
         }
         // 获取当前页
@@ -119,6 +122,8 @@ public class ShellDb2ExcelTypeFileWriter extends ShellDb2TypeFileWriter {
                 case Calendar v -> cell.setCellValue(v);
                 case LocalDate v -> cell.setCellValue(v);
                 case LocalDateTime v -> cell.setCellValue(v);
+                case BigDecimal v -> cell.setCellValue(v.toPlainString());
+                case BigInteger v -> cell.setCellValue(v.toString());
                 case Number v -> cell.setCellValue(v.doubleValue());
                 default -> cell.setCellValue(val.toString());
             }

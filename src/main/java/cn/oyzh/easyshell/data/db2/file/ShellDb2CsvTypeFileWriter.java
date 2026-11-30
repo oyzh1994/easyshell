@@ -57,7 +57,7 @@ public class ShellDb2CsvTypeFileWriter extends ShellDb2TypeFileWriter {
             int index = this.columns.index(entry.getKey());
             Db2Column column = this.columns.column(entry.getKey());
             Object val = this.parameterized(column, entry.getValue(), this.config);
-            values[index] = val;
+            values[index] = ShellDb2DataImportHelper.encodeDelimitedValue(val);
         }
         this.writer.write(values);
     }

@@ -105,7 +105,7 @@ public class ShellDb2XmlTypeFileWriter extends ShellDb2TypeFileWriter {
             return value;
         }
         if (value == null) {
-            return null;
+            return ShellDb2DataImportHelper.XML_NULL_LITERAL;
         }
         value = ShellDb2DataUtil.valueStandardization(value);
         if (column.isObjectType() || column.isCollectionType()) {
@@ -119,7 +119,7 @@ public class ShellDb2XmlTypeFileWriter extends ShellDb2TypeFileWriter {
             return xmlEscape(json);
         }
         if (column.supportString()) {
-            return xmlEscape(value.toString());
+            return xmlEscape(ShellDb2DataImportHelper.encodeXmlValue(value).toString());
         }
         return super.parameterized(column, value, config);
     }

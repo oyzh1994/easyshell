@@ -1,0 +1,895 @@
+package cn.oyzh.easyshell.db2;
+
+import cn.oyzh.easyshell.db2.check.Db2Check;
+import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
+import cn.oyzh.easyshell.db2.function.Db2AlertFunctionParam;
+import cn.oyzh.easyshell.db2.function.Db2CreateFunctionParam;
+import cn.oyzh.easyshell.db2.function.Db2Function;
+import cn.oyzh.easyshell.db2.index.Db2Index;
+import cn.oyzh.easyshell.db2.procedure.Db2AlertProcedureParam;
+import cn.oyzh.easyshell.db2.procedure.Db2CreateProcedureParam;
+import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
+import cn.oyzh.easyshell.db2.routine.Db2RoutineParam;
+import cn.oyzh.easyshell.db2.schema.Db2Schema;
+import cn.oyzh.easyshell.db2.sequence.Db2AlertSequenceParam;
+import cn.oyzh.easyshell.db2.sequence.Db2CreateSequenceParam;
+import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
+import cn.oyzh.easyshell.db2.table.Db2CreateTableParam;
+import cn.oyzh.easyshell.db2.table.Db2Table;
+import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
+import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
+import cn.oyzh.easyshell.db2.view.Db2AlertViewParam;
+import cn.oyzh.easyshell.db2.view.Db2CreateViewParam;
+import cn.oyzh.easyshell.db2.view.Db2View;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.query.db2.Db2ExecuteResult;
+import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
+import cn.oyzh.fx.db.DBConnManager;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBObjects;
+import cn.oyzh.fx.db.driver.JdbcDriver;
+import cn.oyzh.fx.db.driver.JdbcDriverManager;
+import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
+import cn.oyzh.fx.db.query.DBQueryResults;
+import org.junit.AfterClass;
+import org.junit.Assume;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import java.math.BigInteger;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.util.List;
+import java.util.Objects;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * DB2 模式对象完整生命周期集成测试。
+ */
+public class Db2ObjectLifecycleClientIntegrationTest {
+
+    private static final String HOST = property("db2.host", "DB2_HOST", "127.0.0.1");
+    private static final int PORT = Integer.parseInt(property("db2.port", "DB2_PORT", "15000"));
+    private static final String DATABASE = property("db2.database", "DB2_DATABASE", "TESTDB");
+    private static final String USER = property("db2.user", "DB2_USER", "db2inst1");
+    private static final String PASSWORD = property("db2.password", "DB2_PASSWORD", "easyshell");
+    private static final String SCHEMA = "ESDB2OBJ";
+
+    private static ShellDb2Client client;
+
+    @BeforeClass
+    public static void setUp() throws Throwable {
+        Assume.assumeTrue("DB2 endpoint is not reachable", isReachable(HOST, PORT));
+        ShellDb2ColumnUtil.init();
+        Path driverJar = Path.of(Class.forName("com.ibm.db2.jcc.DB2Driver")
+                .getProtectionDomain().getCodeSource().getLocation().toURI());
+        Path driverRoot = Files.createTempDirectory("easyshell-db2-object-provider-");
+        JdbcDriverRegistry registry = new JdbcDriverRegistry(
+                driverRoot.resolve("drivers"), ShellJdbcDriverContext.SEED_RESOURCE);
+        JdbcDriverManager manager = new JdbcDriverManager(registry);
+        JdbcDriver driver = manager.importCustom(
+                "DB2 object driver", driverJar, "com.ibm.db2.jcc.DB2Driver", "DB2");
+        assertNotNull(driver);
+        DBConnManager.configureProvider(manager, ignored -> {
+        });
+        client = openClient();
+        if (!client.existSchema(SCHEMA)) {
+            Db2Schema schema = new Db2Schema();
+            schema.setName(SCHEMA);
+            client.createSchema(schema);
+        }
+    }
+
+    @AfterClass
+    public static void tearDown() {
+        try {
+            if (client != null) {
+                try {
+                    for (Connection connection : client.getConnManager().getConnections().values()) {
+                        if (!connection.getAutoCommit()) {
+                            connection.setAutoCommit(true);
+                        }
+                    }
+                    for (Db2Trigger trigger : client.selectTriggers(SCHEMA)) {
+                        client.dropTrigger(SCHEMA, trigger.getName(), trigger.getTableName());
+                    }
+                    client.dropSchema(SCHEMA);
+                } catch (Exception ignored) {
+                }
+                client.close();
+            }
+        } finally {
+            DBConnManager.configureProvider(ShellJdbcDriverContext.MANAGER, ignored -> {
+            });
+        }
+    }
+
+    @Test
+    public void tableLifecycleCoversCloneClearTruncateRenameDrop() {
+        String source = "OBJ_TABLE";
+        String structure = "OBJ_TABLE_STRUCTURE";
+        String data = "OBJ_TABLE_DATA";
+        String renamed = "OBJ_TABLE_STRUCTURE_RENAMED";
+        String log = "OBJ_TABLE_LOG";
+        dropTable(source);
+        dropTable(structure);
+        dropTable(data);
+        dropTable(renamed);
+        dropTable(log);
+        try {
+            createSimpleTable(log, false, null, null);
+            createSimpleTable(source, true, log, "OBJ_TABLE_INDEX");
+            execute("INSERT INTO " + quoted(source) + "(\"name\") VALUES ('one')");
+            execute("INSERT INTO " + quoted(source) + "(\"name\") VALUES ('two')");
+
+            client.cloneTable(SCHEMA, source, structure, false);
+            client.cloneTable(SCHEMA, source, data, true);
+            assertEquals(0, rowCount(structure));
+            assertEquals(2, rowCount(data));
+            assertTrue(client.indexes(SCHEMA, structure).stream()
+                    .anyMatch(item -> item.getName().toUpperCase().startsWith("OBJ_TABLE_INDEX")));
+            assertTrue(client.selectTriggers(SCHEMA, structure).stream()
+                    .anyMatch(item -> item.getName().toUpperCase().startsWith("OBJ_TRIGGER")));
+            assertEquals("cloned table", client.selectTable(SCHEMA, structure).getComment());
+            assertTrue(client.selectChecks(SCHEMA, structure).stream()
+                    .anyMatch(item -> item.getName().toUpperCase().startsWith("OBJ_CHECK")));
+
+            client.renameTable(SCHEMA, structure, renamed);
+            assertTrue(client.existObject(SCHEMA, renamed, "TABLE"));
+            assertFalse(client.existObject(SCHEMA, structure, "TABLE"));
+            execute("INSERT INTO " + quoted(renamed) + "(\"name\") VALUES ('renamed')");
+            assertEquals(1, rowCount(renamed));
+
+            client.clearTable(SCHEMA, source);
+            assertEquals(0, rowCount(source));
+            execute("INSERT INTO " + quoted(source) + "(\"name\") VALUES ('three')");
+            client.truncateTable(SCHEMA, source);
+            assertEquals(0, rowCount(source));
+
+            client.dropTable(SCHEMA, renamed);
+            client.dropTable(SCHEMA, data);
+            client.dropTable(SCHEMA, source);
+            assertFalse(client.existObject(SCHEMA, source, "TABLE"));
+        } finally {
+            dropTable(source);
+            dropTable(structure);
+            dropTable(data);
+            dropTable(renamed);
+            dropTable(log);
+        }
+    }
+
+    @Test
+    public void complexTableRenamePreservesDependentsAndBehavior() {
+        String parent = "OBJ_RENAME_PARENT";
+        String log = "OBJ_RENAME_LOG";
+        String source = "OBJ_RENAME_SOURCE";
+        String renamed = "OBJ_RENAME_SOURCE_RENAMED";
+        String child = "OBJ_RENAME_CHILD";
+        String view = "OBJ_RENAME_VIEW";
+        String derivedView = "OBJ_RENAME_VIEW_DERIVED";
+        dropView(derivedView);
+        dropView(view);
+        dropTable(child);
+        dropTable(renamed);
+        dropTable(source);
+        dropTable(log);
+        dropTable(parent);
+        try {
+            createSimpleTable(parent, false, null, null);
+            createSimpleTable(log, false, null, null);
+
+            Db2Table table = new Db2Table();
+            table.setSchema(SCHEMA);
+            table.setName(source);
+            table.setComment("rename source");
+            Db2Column id = new Db2Column("id");
+            id.setType("INTEGER");
+            id.setPrimaryKey(true);
+            id.setAutoIncrement(true);
+            id.setAutoIncrementType("IDENTITY");
+            id.setNullable(false);
+            Db2Column parentIdColumn = new Db2Column("parent_id");
+            parentIdColumn.setType("INTEGER");
+            parentIdColumn.setNullable(false);
+            Db2Column age = new Db2Column("age");
+            age.setType("INTEGER");
+            age.setNullable(false);
+            age.setComment("valid age");
+            Db2Check check = new Db2Check();
+            check.setName("OBJ_RENAME_CHECK");
+            check.setClause("\"age\" >= 0");
+            Db2ForeignKey outbound = new Db2ForeignKey();
+            outbound.setName("OBJ_RENAME_FK_OUT");
+            outbound.setColumns(List.of("parent_id"));
+            outbound.setReferencedDatabase(SCHEMA);
+            outbound.setReferencedTable(parent);
+            outbound.setReferencedColumns(List.of("id"));
+            outbound.setDeletePolicy("CASCADE");
+            Db2Trigger trigger = new Db2Trigger();
+            trigger.setName("OBJ_RENAME_TRIGGER");
+            trigger.setPolicy("AFTER INSERT");
+            trigger.setDefinition("INSERT INTO " + quoted(log)
+                    + "(\"name\") VALUES ('renamed trigger')");
+            Db2CreateTableParam sourceParam = new Db2CreateTableParam();
+            sourceParam.setTable(table);
+            sourceParam.setColumns(new Db2Columns(List.of(id, parentIdColumn, age)));
+            sourceParam.setChecks(new DBObjects<>(List.of(check)));
+            sourceParam.setForeignKeys(new DBObjects<>(List.of(outbound)));
+            sourceParam.setTriggers(new DBObjects<>(List.of(trigger)));
+            client.createTable(sourceParam);
+
+            Db2Table childTable = new Db2Table();
+            childTable.setSchema(SCHEMA);
+            childTable.setName(child);
+            Db2Column childId = new Db2Column("id");
+            childId.setType("INTEGER");
+            childId.setPrimaryKey(true);
+            childId.setAutoIncrement(true);
+            childId.setAutoIncrementType("IDENTITY");
+            childId.setNullable(false);
+            Db2Column sourceId = new Db2Column("source_id");
+            sourceId.setType("INTEGER");
+            sourceId.setNullable(false);
+            Db2ForeignKey inbound = new Db2ForeignKey();
+            inbound.setName("OBJ_RENAME_FK_IN");
+            inbound.setColumns(List.of("source_id"));
+            inbound.setReferencedDatabase(SCHEMA);
+            inbound.setReferencedTable(source);
+            inbound.setReferencedColumns(List.of("id"));
+            inbound.setDeletePolicy("CASCADE");
+            Db2CreateTableParam childParam = new Db2CreateTableParam();
+            childParam.setTable(childTable);
+            childParam.setColumns(new Db2Columns(List.of(childId, sourceId)));
+            childParam.setForeignKeys(new DBObjects<>(List.of(inbound)));
+            client.createTable(childParam);
+
+            execute("INSERT INTO " + quoted(parent) + "(\"name\") VALUES ('parent')");
+            long parentKey = scalar("SELECT \"id\" AS \"value\" FROM " + quoted(parent));
+            execute("INSERT INTO " + quoted(source)
+                    + "(\"parent_id\",\"age\") VALUES (" + parentKey + ",18)");
+            long sourceIdValue = scalar("SELECT \"id\" AS \"value\" FROM " + quoted(source));
+            execute("INSERT INTO " + quoted(child)
+                    + "(\"source_id\") VALUES (" + sourceIdValue + ")");
+            createView(view, "SELECT \"id\", \"age\" FROM " + quoted(source),
+                    "dependent view");
+            createView(derivedView, "SELECT \"id\" FROM " + quoted(view),
+                    "transitive view");
+            assertEquals(1, rowCount(view));
+            assertEquals(1, rowCount(derivedView));
+
+            client.renameTable(SCHEMA, source, renamed);
+
+            assertFalse(client.existObject(SCHEMA, source, "TABLE"));
+            assertTrue(client.existObject(SCHEMA, renamed, "TABLE"));
+            assertEquals("rename source", client.selectTable(SCHEMA, renamed).getComment());
+            assertEquals(1, rowCount(renamed));
+            assertEquals("valid age", client.selectColumns(
+                    new cn.oyzh.easyshell.db2.column.Db2SelectColumnParam(SCHEMA, renamed))
+                    .stream().filter(item -> item.getName().equalsIgnoreCase("age"))
+                    .findFirst().orElseThrow().getComment());
+            assertEquals(1, rowCount(view));
+            assertEquals(1, rowCount(derivedView));
+            assertTrue(client.selectChecks(SCHEMA, renamed).stream()
+                    .anyMatch(item -> item.getName().equals("OBJ_RENAME_CHECK")));
+            assertTrue(client.selectForeignKeys(SCHEMA, renamed).stream()
+                    .anyMatch(item -> item.getName().equals("OBJ_RENAME_FK_OUT")));
+            assertTrue(client.selectForeignKeys(SCHEMA, child).stream()
+                    .anyMatch(item -> item.getName().equals("OBJ_RENAME_FK_IN")
+                            && item.getReferencedTable().equals(renamed)));
+            assertTrue(client.selectTriggers(SCHEMA, renamed).stream()
+                    .anyMatch(item -> item.getName().equals("OBJ_RENAME_TRIGGER")));
+
+            execute("INSERT INTO " + quoted(renamed)
+                    + "(\"parent_id\",\"age\") VALUES (" + parentKey + ",19)");
+            assertEquals(2, rowCount(log));
+            assertFalse(executeResult("INSERT INTO " + quoted(renamed)
+                    + "(\"parent_id\",\"age\") VALUES (" + parentKey + ",-1)").isSuccess());
+            assertFalse(executeResult("INSERT INTO " + quoted(renamed)
+                    + "(\"parent_id\",\"age\") VALUES (999999,20)").isSuccess());
+            assertFalse(executeResult("INSERT INTO " + quoted(child)
+                    + "(\"source_id\") VALUES (999999)").isSuccess());
+        } finally {
+            dropView(derivedView);
+            dropView(view);
+            dropTable(child);
+            dropTable(renamed);
+            dropTable(source);
+            dropTable(log);
+            dropTable(parent);
+        }
+    }
+
+    @Test
+    public void indexLifecycleCoversCreateModifyCloneRenameDrop() {
+        String table = "OBJ_INDEX_TABLE";
+        String index = "OBJ_INDEX_ORIGINAL";
+        String clone = "OBJ_INDEX_CLONE";
+        String modified = "OBJ_INDEX_MODIFIED";
+        String renamed = "OBJ_INDEX_RENAMED";
+        dropIndex(index);
+        dropIndex(clone);
+        dropIndex(modified);
+        dropIndex(renamed);
+        dropTable(table);
+        try {
+            createSimpleTable(table, false, null, null);
+            execute("CREATE INDEX " + quoted(index) + " ON " + quoted(table) + "(\"name\")");
+            assertTrue(client.existIndex(SCHEMA, index));
+            String definition = client.selectIndexDefinition(SCHEMA, index);
+            assertTrue(definition.toUpperCase().contains("CREATE"));
+
+            String cloneDefinition = ShellIndexHelper.renameDefinition(definition, clone);
+            try {
+                client.executeIndexSql(SCHEMA,
+                        ShellIndexHelper.parseSqlList(cloneDefinition, DBDialect.DB2));
+                throw new AssertionError("DB2 should reject an index with a matching definition");
+            } catch (cn.oyzh.easyshell.exception.ShellException expected) {
+                assertTrue(expected.getMessage(), expected.getMessage().contains("SQL0605W")
+                        || expected.getMessage().contains("01550"));
+            }
+            assertFalse(client.existIndex(SCHEMA, clone));
+
+            execute("CREATE UNIQUE INDEX " + quoted(modified) + " ON " + quoted(table)
+                    + "(\"name\")");
+            execute("INSERT INTO " + quoted(table) + "(\"name\") VALUES ('unique')");
+            assertFalse(executeResult("INSERT INTO " + quoted(table)
+                    + "(\"name\") VALUES ('unique')").isSuccess());
+
+            String renamedDefinition = ShellIndexHelper.renameDefinition(
+                    client.selectIndexDefinition(SCHEMA, modified), renamed);
+            client.dropIndex(client.selectIndex(SCHEMA, modified));
+            client.executeIndexSql(SCHEMA,
+                    ShellIndexHelper.parseSqlList(renamedDefinition, DBDialect.DB2));
+            assertFalse(client.existIndex(SCHEMA, modified));
+            assertTrue(client.existIndex(SCHEMA, renamed));
+
+            client.dropIndex(client.selectIndex(SCHEMA, index));
+            client.dropIndex(client.selectIndex(SCHEMA, renamed));
+            assertFalse(client.existIndex(SCHEMA, index));
+            assertFalse(client.existIndex(SCHEMA, renamed));
+        } finally {
+            dropIndex(index);
+            dropIndex(clone);
+            dropIndex(modified);
+            dropIndex(renamed);
+            dropTable(table);
+        }
+    }
+
+    @Test
+    public void triggerLifecycleCoversCreateModifyCloneRenameDrop() {
+        String table = "OBJ_TRIGGER_TABLE";
+        String log = "OBJ_TRIGGER_LOG";
+        String trigger = "OBJ_TRIGGER_ORIGINAL";
+        String clone = "OBJ_TRIGGER_CLONE";
+        String renamed = "OBJ_TRIGGER_RENAMED";
+        dropTrigger(trigger);
+        dropTrigger(clone);
+        dropTrigger(renamed);
+        dropTable(table);
+        dropTable(log);
+        try {
+            createSimpleTable(table, false, null, null);
+            createSimpleTable(log, false, null, null);
+            String original = ShellDb2Helper.buildTriggerDdl(SCHEMA, trigger, "AFTER INSERT",
+                    table, "INSERT INTO " + quoted(log) + "(\"name\") VALUES ('original')");
+            client.executeTriggerSql(SCHEMA, List.of(original));
+            execute("INSERT INTO " + quoted(table) + "(\"name\") VALUES ('one')");
+            assertEquals("original", scalarString("SELECT \"name\" AS \"value\" FROM "
+                    + quoted(log)));
+
+            client.dropTrigger(SCHEMA, trigger, table);
+            String modified = ShellDb2Helper.buildTriggerDdl(SCHEMA, trigger, "AFTER INSERT",
+                    table, "INSERT INTO " + quoted(log) + "(\"name\") VALUES ('modified')");
+            client.executeTriggerSql(SCHEMA, List.of(modified));
+            execute("INSERT INTO " + quoted(table) + "(\"name\") VALUES ('two')");
+            assertEquals("modified", scalarString("SELECT \"name\" AS \"value\" FROM "
+                    + quoted(log) + " ORDER BY \"id\" DESC FETCH FIRST 1 ROW ONLY"));
+
+            String cloneDefinition = ShellTriggerHelper.renameDefinition(
+                    client.selectTriggerDefinition(SCHEMA, trigger), clone);
+            client.executeTriggerSql(SCHEMA,
+                    ShellIndexHelper.parseSqlList(cloneDefinition, DBDialect.DB2));
+            assertTrue(client.existTrigger(SCHEMA, clone));
+
+            String renamedDefinition = ShellTriggerHelper.renameDefinition(
+                    client.selectTriggerDefinition(SCHEMA, clone), renamed);
+            client.dropTrigger(SCHEMA, clone, table);
+            client.executeTriggerSql(SCHEMA,
+                    ShellIndexHelper.parseSqlList(renamedDefinition, DBDialect.DB2));
+            assertFalse(client.existTrigger(SCHEMA, clone));
+            assertTrue(client.existTrigger(SCHEMA, renamed));
+
+            client.dropTrigger(SCHEMA, trigger, table);
+            client.dropTrigger(SCHEMA, renamed, table);
+            assertFalse(client.existTrigger(SCHEMA, trigger));
+            assertFalse(client.existTrigger(SCHEMA, renamed));
+        } finally {
+            dropTrigger(trigger);
+            dropTrigger(clone);
+            dropTrigger(renamed);
+            dropTable(table);
+            dropTable(log);
+        }
+    }
+
+    @Test
+    public void cloneCleanupDropsDb2TableWithoutOracleOnlyClauses() throws Exception {
+        String table = "OBJ_CLONE_CLEANUP";
+        dropTable(table);
+        try {
+            createSimpleTable(table, false, null, null);
+            Connection connection = client.getConnManager().connection(SCHEMA);
+            client.dropCloneTableQuietly(connection, SCHEMA, table);
+            assertFalse(client.existObject(SCHEMA, table, "TABLE"));
+        } finally {
+            dropTable(table);
+        }
+    }
+
+    @Test
+    public void viewLifecycleCoversCreateAlertCloneRenameDrop() {
+        String table = "OBJ_VIEW_TABLE";
+        String view = "OBJ_VIEW";
+        String clone = "OBJ_VIEW_CLONE";
+        String renamed = "OBJ_VIEW_RENAMED";
+        dropView(view);
+        dropView(clone);
+        dropView(renamed);
+        dropTable(table);
+        try {
+            createSimpleTable(table, false, null, null);
+            execute("INSERT INTO " + quoted(table) + "(\"name\") VALUES ('alpha')");
+            createView(view, "SELECT \"id\", \"name\" FROM " + quoted(table), "view original");
+            assertEquals("alpha", scalarString("SELECT \"name\" AS \"value\" FROM "
+                    + quoted(view)));
+
+            Db2View changed = client.selectView(SCHEMA, view);
+            changed.setDefinition("SELECT \"id\", UPPER(\"name\") AS \"name\" FROM "
+                    + quoted(table));
+            changed.setComment("view updated");
+            Db2AlertViewParam alert = new Db2AlertViewParam();
+            alert.setSchema(SCHEMA);
+            alert.setView(changed);
+            client.alertView(alert);
+            assertEquals("ALPHA", scalarString("SELECT \"name\" AS \"value\" FROM "
+                    + quoted(view)));
+            assertEquals("view updated", client.selectView(SCHEMA, view).getComment());
+
+            client.cloneView(SCHEMA, view, clone);
+            assertEquals("ALPHA", scalarString("SELECT \"name\" AS \"value\" FROM "
+                    + quoted(clone)));
+            client.renameView(SCHEMA, clone, renamed);
+            assertTrue(client.existView(SCHEMA, renamed));
+            client.dropView(client.selectView(SCHEMA, renamed));
+            assertFalse(client.existView(SCHEMA, renamed));
+        } finally {
+            dropView(view);
+            dropView(clone);
+            dropView(renamed);
+            dropTable(table);
+        }
+    }
+
+    @Test
+    public void sequenceLifecycleCoversCreateAlertCloneRenameDrop() {
+        String sequence = "OBJ_SEQ";
+        String clone = "OBJ_SEQ_CLONE";
+        String renamed = "OBJ_SEQ_RENAMED";
+        dropSequence(sequence);
+        dropSequence(clone);
+        dropSequence(renamed);
+        try {
+            Db2Sequence created = sequence(sequence, 101, 2, 0, false);
+            createSequence(created);
+            assertEquals(101, nextSequence(sequence));
+            assertEquals(103, nextSequence(sequence));
+
+            Db2Sequence changed = client.selectSequence(SCHEMA, sequence);
+            changed.setIncrementBy(BigInteger.valueOf(5));
+            changed.setCurrentVal(BigInteger.valueOf(500));
+            changed.setCacheSize(BigInteger.TEN);
+            Db2AlertSequenceParam alert = new Db2AlertSequenceParam();
+            alert.setSchema(SCHEMA);
+            alert.setSequence(changed);
+            client.alertSequence(alert);
+            assertEquals(500, nextSequence(sequence));
+
+            client.cloneSequence(SCHEMA, sequence, clone);
+            assertNotNull(client.selectSequence(SCHEMA, clone));
+            client.renameSequence(SCHEMA, clone, renamed);
+            assertTrue(client.existObject(SCHEMA, renamed, "SEQUENCE"));
+            client.dropSequence(client.selectSequence(SCHEMA, renamed));
+            assertFalse(client.existObject(SCHEMA, renamed, "SEQUENCE"));
+        } finally {
+            dropSequence(sequence);
+            dropSequence(clone);
+            dropSequence(renamed);
+        }
+    }
+
+    @Test
+    public void functionLifecycleCoversCreateAlertCloneRenameDrop() {
+        String function = "OBJ_FUNCTION";
+        String clone = "OBJ_FUNCTION_CLONE";
+        String renamed = "OBJ_FUNCTION_RENAMED";
+        dropFunction(function);
+        dropFunction(clone);
+        dropFunction(renamed);
+        try {
+            createFunction(function, 1);
+            assertEquals(6, scalar("VALUES " + routineName(function) + "(5)"));
+            Db2Function loaded = client.selectFunction(SCHEMA, function);
+            assertNotNull(loaded.getCreateDefinition());
+
+            Db2Function changed = function(function, 2);
+            Db2AlertFunctionParam alert = new Db2AlertFunctionParam();
+            alert.setSchema(SCHEMA);
+            alert.setFunction(changed);
+            client.alertFunction(alert);
+            assertEquals(7, scalar("VALUES " + routineName(function) + "(5)"));
+
+            client.cloneFunction(SCHEMA, function, clone);
+            assertEquals(7, scalar("VALUES " + routineName(clone) + "(5)"));
+            client.renameFunction(SCHEMA, clone, renamed);
+            assertEquals(7, scalar("VALUES " + routineName(renamed) + "(5)"));
+            client.dropFunction(client.selectFunction(SCHEMA, renamed));
+            assertFalse(client.existObject(SCHEMA, renamed, "FUNCTION"));
+        } finally {
+            dropFunction(function);
+            dropFunction(clone);
+            dropFunction(renamed);
+        }
+    }
+
+    @Test
+    public void procedureLifecycleCoversCreateAlertCloneRenameDrop() {
+        String table = "OBJ_PROC_TABLE";
+        String procedure = "OBJ_PROCEDURE";
+        String clone = "OBJ_PROCEDURE_CLONE";
+        String renamed = "OBJ_PROCEDURE_RENAMED";
+        dropProcedure(procedure);
+        dropProcedure(clone);
+        dropProcedure(renamed);
+        dropTable(table);
+        try {
+            createSimpleTable(table, false, null, null);
+            createProcedure(procedure, table, "value + 1");
+            execute("CALL " + routineName(procedure) + "(5)");
+            assertEquals(6, scalar("SELECT \"id\" AS \"value\" FROM " + quoted(table)));
+
+            Db2Procedure changed = procedure(procedure, table, "value + 2");
+            Db2AlertProcedureParam alert = new Db2AlertProcedureParam();
+            alert.setSchema(SCHEMA);
+            alert.setProcedure(changed);
+            client.alertProcedure(alert);
+            execute("CALL " + routineName(procedure) + "(10)");
+            assertEquals(12, scalar("SELECT MAX(\"id\") AS \"value\" FROM " + quoted(table)));
+
+            client.cloneProcedure(SCHEMA, procedure, clone);
+            execute("CALL " + routineName(clone) + "(20)");
+            assertEquals(22, scalar("SELECT MAX(\"id\") AS \"value\" FROM " + quoted(table)));
+            client.renameProcedure(SCHEMA, clone, renamed);
+            execute("CALL " + routineName(renamed) + "(30)");
+            assertEquals(32, scalar("SELECT MAX(\"id\") AS \"value\" FROM " + quoted(table)));
+            client.dropProcedure(client.selectProcedure(SCHEMA, renamed));
+            assertFalse(client.existObject(SCHEMA, renamed, "PROCEDURE"));
+        } finally {
+            dropProcedure(procedure);
+            dropProcedure(clone);
+            dropProcedure(renamed);
+            dropTable(table);
+        }
+    }
+
+    @Test
+    public void typeLifecycleCoversCreateAlertCloneRenameDrop() {
+        String type = "OBJ_TYPE";
+        String clone = "OBJ_TYPE_CLONE";
+        String renamed = "OBJ_TYPE_RENAMED";
+        dropType(type);
+        dropType(clone);
+        dropType(renamed);
+        try {
+            client.createType(SCHEMA, type(type, "INTEGER"));
+            assertTrue(client.existType(SCHEMA, type));
+            assertTrue(client.selectTypeDefinition(SCHEMA, type).toUpperCase()
+                    .contains("INTEGER"));
+
+            client.alertType(SCHEMA, type, type(type, "BIGINT"));
+            assertTrue(client.selectTypeDefinition(SCHEMA, type).toUpperCase()
+                    .contains("BIGINT"));
+            client.cloneType(SCHEMA, type, clone);
+            assertTrue(client.existType(SCHEMA, clone));
+            client.renameType(SCHEMA, clone, renamed);
+            assertTrue(client.existType(SCHEMA, renamed));
+            client.dropType(SCHEMA, renamed, "T");
+            assertFalse(client.existType(SCHEMA, renamed));
+        } finally {
+            dropType(type);
+            dropType(clone);
+            dropType(renamed);
+        }
+    }
+
+    private static void createSimpleTable(String name, boolean withObjects,
+                                          String logTable, String indexName) {
+        Db2Table table = new Db2Table();
+        table.setSchema(SCHEMA);
+        table.setName(name);
+        if (withObjects) {
+            table.setComment("cloned table");
+        }
+        Db2Column id = new Db2Column("id");
+        id.setType("INTEGER");
+        id.setPrimaryKey(true);
+        id.setAutoIncrement(true);
+        id.setAutoIncrementType("IDENTITY");
+        id.setNullable(false);
+        Db2Column value = new Db2Column("name");
+        value.setType("VARCHAR");
+        value.setSize(64);
+        value.setNullable(true);
+        Db2CreateTableParam param = new Db2CreateTableParam();
+        param.setTable(table);
+        param.setColumns(new Db2Columns(List.of(id, value)));
+        if (withObjects) {
+            Db2Check check = new Db2Check();
+            check.setCreated(true);
+            check.setName("OBJ_CHECK");
+            check.setClause("LENGTH(\"name\") > 0");
+            param.setChecks(new DBObjects<>(List.of(check)));
+            Db2Index index = new Db2Index();
+            index.setCreated(true);
+            index.setName(indexName);
+            index.setColumns(List.of(new Db2Index.IndexColumn("name")));
+            param.setIndexes(new DBObjects<>(List.of(index)));
+            Db2Trigger trigger = new Db2Trigger();
+            trigger.setCreated(true);
+            trigger.setName("OBJ_TRIGGER");
+            trigger.setPolicy("AFTER INSERT");
+            trigger.setDefinition("INSERT INTO " + quoted(logTable)
+                    + "(\"name\") VALUES ('triggered')");
+            param.setTriggers(new DBObjects<>(List.of(trigger)));
+        }
+        client.createTable(param);
+    }
+
+    private static void createView(String name, String definition, String comment) {
+        Db2View view = new Db2View();
+        view.setSchema(SCHEMA);
+        view.setName(name);
+        view.setDefinition(definition);
+        view.setComment(comment);
+        Db2CreateViewParam param = new Db2CreateViewParam();
+        param.setSchema(SCHEMA);
+        param.setView(view);
+        client.createView(param);
+    }
+
+    private static Db2Sequence sequence(String name, long start, long increment,
+                                        long cache, boolean cycle) {
+        Db2Sequence sequence = new Db2Sequence(name);
+        sequence.setSchema(SCHEMA);
+        sequence.setCurrentVal(BigInteger.valueOf(start));
+        sequence.setIncrementBy(BigInteger.valueOf(increment));
+        sequence.setMinVal(BigInteger.ONE);
+        sequence.setMaxVal(BigInteger.valueOf(1_000_000));
+        sequence.setCacheSize(BigInteger.valueOf(cache));
+        sequence.setCycle(cycle);
+        sequence.setOrder(false);
+        return sequence;
+    }
+
+    private static void createSequence(Db2Sequence sequence) {
+        Db2CreateSequenceParam param = new Db2CreateSequenceParam();
+        param.setSchema(SCHEMA);
+        param.setSequence(sequence);
+        client.createSequence(param);
+    }
+
+    private static Db2Function function(String name, int delta) {
+        Db2Function function = new Db2Function();
+        function.setSchema(SCHEMA);
+        function.setName(name);
+        function.setDefinition("RETURN P_VALUE + " + delta);
+        function.setParams(List.of(routineParam("P_VALUE", "INTEGER", "IN", 1)));
+        function.setReturnParam(routineParam(null, "INTEGER", "OUT", 0));
+        return function;
+    }
+
+    private static void createFunction(String name, int delta) {
+        Db2CreateFunctionParam param = new Db2CreateFunctionParam();
+        param.setSchema(SCHEMA);
+        param.setFunction(function(name, delta));
+        client.createFunction(param);
+    }
+
+    private static Db2Procedure procedure(String name, String table, String expression) {
+        Db2Procedure procedure = new Db2Procedure();
+        procedure.setSchema(SCHEMA);
+        procedure.setName(name);
+        procedure.setDefinition("INSERT INTO " + quoted(table)
+                + "(\"id\") VALUES (" + expression + ")");
+        procedure.setParams(List.of(routineParam("VALUE", "INTEGER", "IN", 1)));
+        return procedure;
+    }
+
+    private static void createProcedure(String name, String table, String expression) {
+        Db2CreateProcedureParam param = new Db2CreateProcedureParam();
+        param.setSchema(SCHEMA);
+        param.setProcedure(procedure(name, table, expression));
+        client.createProcedure(param);
+    }
+
+    private static Db2RoutineParam routineParam(String name, String type,
+                                                String mode, int position) {
+        Db2RoutineParam param = new Db2RoutineParam();
+        param.setName(name);
+        param.setType(type);
+        param.setMode(mode);
+        param.setPosition(position);
+        return param;
+    }
+
+    private static Db2TypeDefinition type(String name, String sourceType) {
+        Db2TypeDefinition type = new Db2TypeDefinition();
+        type.setName(name);
+        type.setObjectType("T");
+        type.setCreateDefinition("CREATE TYPE " + quoted(name)
+                + " AS " + sourceType);
+        return type;
+    }
+
+    private static long nextSequence(String name) {
+        return scalar("VALUES NEXT VALUE FOR " + quoted(name));
+    }
+
+    private static long rowCount(String table) {
+        return scalar("SELECT COUNT(*) AS \"value\" FROM " + quoted(table));
+    }
+
+    private static long scalar(String sql) {
+        Object value = scalarValue(sql);
+        return number(value).longValue();
+    }
+
+    private static String scalarString(String sql) {
+        return Objects.toString(scalarValue(sql), null);
+    }
+
+    private static Object scalarValue(String sql) {
+        var record = execute(sql).getRecords().getFirst();
+        return record.getValue(record.columns().iterator().next());
+    }
+
+    private static Db2ExecuteResult execute(String sql) {
+        DBQueryResults<Db2ExecuteResult> results = client.executeSql(SCHEMA, sql);
+        assertTrue(results.getErrMsg(), results.isSuccess());
+        Db2ExecuteResult result = results.getResults().getFirst();
+        assertTrue(result.getMsg(), result.isSuccess());
+        return result;
+    }
+
+    private static Db2ExecuteResult executeResult(String sql) {
+        DBQueryResults<Db2ExecuteResult> results = client.executeSql(SCHEMA, sql);
+        return results.getResults().getFirst();
+    }
+
+    private static Number number(Object value) {
+        return Objects.requireNonNull((Number) value);
+    }
+
+    private static String quoted(String name) {
+        return "\"" + SCHEMA + "\".\"" + name + "\"";
+    }
+
+    private static String routineName(String name) {
+        return quoted(name);
+    }
+
+    private static Db2Index findIndex(List<Db2Index> indexes, String name) {
+        return indexes.stream().filter(item -> item.getName().equalsIgnoreCase(name))
+                .findFirst().orElse(null);
+    }
+
+    private static void dropTable(String name) {
+        try { client.dropTable(SCHEMA, name); } catch (Exception ignored) { }
+    }
+
+    private static void dropView(String name) {
+        try {
+            Db2View view = new Db2View();
+            view.setSchema(SCHEMA);
+            view.setName(name);
+            client.dropView(view);
+        } catch (Exception ignored) { }
+    }
+
+    private static void dropIndex(String name) {
+        try {
+            Db2Index index = client.selectIndex(SCHEMA, name);
+            if (index != null) {
+                client.dropIndex(index);
+            }
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static void dropTrigger(String name) {
+        try { client.dropTrigger(SCHEMA, name, null); } catch (Exception ignored) { }
+    }
+
+    private static void dropSequence(String name) {
+        try {
+            Db2Sequence sequence = new Db2Sequence(name);
+            sequence.setSchema(SCHEMA);
+            client.dropSequence(sequence);
+        } catch (Exception ignored) { }
+    }
+
+    private static void dropFunction(String name) {
+        try {
+            Db2Function function = new Db2Function();
+            function.setSchema(SCHEMA);
+            function.setName(name);
+            client.dropFunction(function);
+        } catch (Exception ignored) { }
+    }
+
+    private static void dropProcedure(String name) {
+        try {
+            Db2Procedure procedure = new Db2Procedure();
+            procedure.setSchema(SCHEMA);
+            procedure.setName(name);
+            client.dropProcedure(procedure);
+        } catch (Exception ignored) { }
+    }
+
+    private static void dropType(String name) {
+        try { client.dropType(SCHEMA, name, "T"); } catch (Exception ignored) { }
+    }
+
+    private static ShellDb2Client openClient() throws Throwable {
+        ShellConnect connect = new ShellConnect();
+        connect.setType(ShellPrototype.DB2);
+        connect.setHost(HOST + ":" + PORT);
+        connect.setDatabase(DATABASE);
+        connect.setUser(USER);
+        connect.setPassword(PASSWORD);
+        connect.setSSLMode(false);
+        connect.setConnectTimeOut(5);
+        ShellDb2Client db2Client = new ShellDb2Client(connect);
+        db2Client.start(10_000);
+        assertTrue(db2Client.isConnected());
+        return db2Client;
+    }
+
+    private static String property(String property, String environment, String defaultValue) {
+        return System.getProperty(property,
+                System.getenv().getOrDefault(environment, defaultValue));
+    }
+
+    private static boolean isReachable(String host, int port) {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(host, port), 1000);
+            return true;
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+}

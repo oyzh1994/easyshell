@@ -120,13 +120,9 @@ public class ShellDb2DataRunSqlFileHandler extends DBDataRunFileHandler<String> 
 
     /**
      * 按 DB2 脚本规则拆分脚本。
-     * <p>
-     * 当前依赖的 base-common 版本中 SqlDatabase 还没有 DB2 枚举，
-     * 这里使用 ANSI 方言按分号拆分语句，DB2 的复合语句由 SQL 客户端在
-     * 执行时按 @ 或分号规则二次处理。
      */
     public static List<String> splitDb2Sql(String script) {
-        return SqlUtil.split(script, SqlDatabase.ANSI);
+        return SqlUtil.split(script, SqlDatabase.DB2);
     }
 
     @Override

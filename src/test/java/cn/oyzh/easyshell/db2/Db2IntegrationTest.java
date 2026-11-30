@@ -414,6 +414,7 @@ public class Db2IntegrationTest {
             List<Db2Column> insertColumns = columns.stream()
                     .filter(column -> !column.isAutoIncrement())
                     .filter(column -> !"CREATED_AT".equalsIgnoreCase(column.getName()))
+                    .filter(column -> !"VIRTUAL_TEXT".equalsIgnoreCase(column.getName()))
                     .toList();
             for (Db2Column column : insertColumns) {
                 assertTrue(column.getName() + " 缺少 JDBC 类型",

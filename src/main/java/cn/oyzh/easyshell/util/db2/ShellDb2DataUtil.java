@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.db2;
 
-import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -69,6 +68,27 @@ public class ShellDb2DataUtil {
             return readBlob(blob);
         }
         return value;
+    }
+
+    /**
+     * 物化并规范化 DB2 目录中的默认值。
+     * <p>SYSCAT 把默认值保存为 SQL 表达式，例如 {@code ''}、{@code 'text'}；
+     * 新建记录时应使用表达式对应的实际值，而不是引号文本。</p>
+     *
+     * @param value 目录默认值
+     * @return 规范化后的默认值
+     * @throws SQLException SQL异常
+     */
+    public static Object catalogDefaultValue(Object value) throws SQLException {
+        value = materialize(value);
+        if (!(value instanceof CharSequence sequence)) {
+            return value;
+        }
+        String text = sequence.toString().strip();
+        if (text.length() >= 2 && text.startsWith("'") && text.endsWith("'")) {
+            return text.substring(1, text.length() - 1).replace("''", "'");
+        }
+        return text;
     }
 
     /**
@@ -342,7 +362,7 @@ public class ShellDb2DataUtil {
         }
     }
 
-    /** 生成Db2 SQL值，日期和二进制使用Db2原生函数，避免依赖NLS_DATE_FORMAT。 */
+    /** 生成 Db2 LUW 原生 SQL 字面量。 */
     public static Object parameterizedForSql(Db2Column column, Object value) {
         if (value == null) {
             return "NULL";
@@ -373,7 +393,7 @@ public class ShellDb2DataUtil {
         if (isXmlType(type)) {
             String xml = DriverReflectionUtil.isType(value, "db2.xdb.XMLType")
                     ? xmlValue(value) : value.toString();
-            return "XMLTYPE(" + quote(xml) + ")";
+            return "XMLPARSE(DOCUMENT CAST(" + textLiteral(xml) + " AS CLOB))";
         }
         if (isJson(type)) {
             String json = value instanceof CharSequence sequence ? sequence.toString() : JSONUtil.toJson(value);
@@ -382,21 +402,27 @@ public class ShellDb2DataUtil {
         if (isVector(type)) {
             return "TO_VECTOR(" + quote(value.toString()) + ")";
         }
+        if ("BLOB".equals(type)) {
+            byte[] bytes = value instanceof byte[] array ? array : HexUtil.decodeHexStr(value.toString());
+            return "BLOB(" + binaryLiteral(bytes) + ")";
+        }
+        if ("BINARY".equals(type)) {
+            byte[] bytes = value instanceof byte[] array ? array : HexUtil.decodeHexStr(value.toString());
+            return "CAST(" + binaryLiteral(bytes) + " AS BINARY(" + column.getSize() + "))";
+        }
+        if ("VARBINARY".equals(type)) {
+            byte[] bytes = value instanceof byte[] array ? array : HexUtil.decodeHexStr(value.toString());
+            return "CAST(" + binaryLiteral(bytes) + " AS VARBINARY(" + column.getSize() + "))";
+        }
         if (column.supportBinary()) {
             byte[] bytes = value instanceof byte[] array ? array : HexUtil.decodeHexStr(value.toString());
-            return "HEXTORAW('" + HexUtil.encodeHexStr(bytes, false) + "')";
+            return binaryLiteral(bytes);
         }
         if (column.isDateType()) {
-            if (value instanceof Date date) {
-                return "TO_DATE('" + DateUtil.format(date, "yyyy-MM-dd HH:mm:ss") + "','YYYY-MM-DD HH24:MI:SS')";
-            }
-            if (value instanceof LocalDateTime date) {
-                return "TO_DATE('" + date.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"))
-                        + "','YYYY-MM-DD HH24:MI:SS')";
-            }
-            if (value instanceof CharSequence) {
-                return "TO_DATE('" + value + "','YYYY-MM-DD HH24:MI:SS')";
-            }
+            return dateLiteral(value);
+        }
+        if (column.isTimeType()) {
+            return timeLiteral(value);
         }
         if (column.supportTimestamp()) {
             if (DriverReflectionUtil.isType(value, "db2.sql.TIMESTAMPTZ")) {
@@ -428,7 +454,10 @@ public class ShellDb2DataUtil {
             }
         }
         if (value instanceof CharSequence sequence) {
-            return quote(sequence.toString());
+            if ("CLOB".equals(type) || "DBCLOB".equals(type) || "NCLOB".equals(type)) {
+                return "CAST(" + textLiteral(sequence.toString()) + " AS " + type + ")";
+            }
+            return textLiteral(sequence.toString());
         }
         return DBUtil.wrapData(value, DBDialect.DB2);
     }
@@ -450,7 +479,7 @@ public class ShellDb2DataUtil {
     }
 
     private static boolean isXmlType(String type) {
-        return StringUtil.contains(type, "XMLTYPE");
+        return StringUtil.equalsAnyIgnoreCase(type, "XML", "XMLTYPE");
     }
 
     private static boolean isJson(String type) {
@@ -486,27 +515,86 @@ public class ShellDb2DataUtil {
         return DBUtil.wrapString(value, DBDialect.DB2);
     }
 
+    private static String textLiteral(String value) {
+        if (value.length() <= 1000) {
+            return quote(value);
+        }
+        List<String> chunks = new ArrayList<>();
+        int start = 0;
+        while (start < value.length()) {
+            int end = Math.min(value.length(), start + 1000);
+            if (end < value.length() && Character.isHighSurrogate(value.charAt(end - 1))) {
+                end--;
+            }
+            chunks.add(quote(value.substring(start, end)));
+            start = end;
+        }
+        return String.join(" || ", chunks);
+    }
+
+    private static String binaryLiteral(byte[] value) {
+        if (value.length <= 500) {
+            return "X'" + HexUtil.encodeHexStr(value, false) + "'";
+        }
+        List<String> chunks = new ArrayList<>();
+        for (int start = 0; start < value.length; start += 500) {
+            int end = Math.min(value.length, start + 500);
+            chunks.add("X'" + HexUtil.encodeHexStr(
+                    java.util.Arrays.copyOfRange(value, start, end), false) + "'");
+        }
+        return String.join(" || ", chunks);
+    }
+
+    private static String dateLiteral(Object value) {
+        String text;
+        if (value instanceof java.sql.Date date) {
+            text = date.toLocalDate().toString();
+        } else if (value instanceof LocalDateTime date) {
+            text = date.toLocalDate().toString();
+        } else {
+            text = value.toString().replace('T', ' ').strip();
+            if (text.length() > 10) {
+                text = text.substring(0, 10);
+            }
+        }
+        return "DATE " + quote(text);
+    }
+
+    private static String timeLiteral(Object value) {
+        String text;
+        if (value instanceof java.sql.Time time) {
+            text = time.toLocalTime().toString();
+        } else if (value instanceof LocalDateTime date) {
+            text = date.toLocalTime().toString();
+        } else {
+            text = value.toString().replace('T', ' ').strip();
+            int whitespace = text.indexOf(' ');
+            if (whitespace >= 0) {
+                text = text.substring(whitespace + 1);
+            }
+        }
+        return "TIME " + quote(text);
+    }
+
     private static String timestampTzLiteral(OffsetDateTime value) {
-        return "TO_TIMESTAMP_TZ('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSXXX"))
-                + "','YYYY-MM-DD HH24:MI:SS.FF6TZH:TZM')";
+        return "TIMESTAMP " + quote(value.format(
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSXXX")));
     }
 
     private static String timestampTzLiteral(String value) {
         try {
             return timestampTzLiteral(OffsetDateTime.parse(value));
         } catch (Exception ignored) {
-            return "TO_TIMESTAMP_TZ('" + value.replaceFirst("T", " ").replace("'", "''")
-                    + "','YYYY-MM-DD HH24:MI:SS.FF6TZH:TZM')";
+            return "TIMESTAMP " + quote(value.replaceFirst("T", " "));
         }
     }
 
     private static String timestampLiteral(LocalDateTime value) {
-        return "TO_TIMESTAMP('" + value.format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS"))
-                + "','YYYY-MM-DD HH24:MI:SS.FF6')";
+        return "TIMESTAMP " + quote(value.format(
+                DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSS")));
     }
 
     private static String timestampLiteral(String value) {
-        return "TO_TIMESTAMP('" + value.replaceFirst("T", " ").replace("'", "''")
-                + "','YYYY-MM-DD HH24:MI:SS.FF6')";
+        return "TIMESTAMP " + quote(value.replaceFirst("T", " "));
     }
 }

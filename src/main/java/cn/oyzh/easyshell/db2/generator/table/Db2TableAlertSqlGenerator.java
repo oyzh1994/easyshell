@@ -43,6 +43,9 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     private void _generate(Db2AlertTableParam param) {
         Db2Table table = param.getTable();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
+        // DB2 不允许直接修改被索引引用的列。先临时删除受影响索引，
+        // 完成所有列变更后再重建未删除、未改定义的索引。
+        Set<String> preDroppedIndexes = this.dropIndexesForColumnChanges(param);
         // 修改字段
         if (param.columnChanged()) {
             this.columnHandle(param);
@@ -53,7 +56,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         }
         // 修改索引
         if (param.hasIndex()) {
-            this.indexHandle(param);
+            this.indexHandle(param, preDroppedIndexes);
         }
         // 修改外键
         if (param.hasForeignKey()) {
@@ -194,7 +197,8 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         // 注释
         for (Db2Column column : param.getColumns()) {
             if (Db2Columns.isChanged(column) || Db2Columns.isCreated(column)) {
-                if (column.hasComment() && column.isCommentChanged()) {
+                if (column.hasComment()
+                        && (Db2Columns.isCreated(column) || column.isCommentChanged())) {
                     String commentSql = "COMMENT ON COLUMN "
                             + DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2)
                             + "." + DBUtil.wrap(column.getName(), DBDialect.DB2) + " IS "
@@ -203,6 +207,28 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
                 }
             }
         }
+        if (this.requiresReorg(param)) {
+            this.sqlList.add("CALL SYSPROC.ADMIN_CMD("
+                    + DBUtil.wrapData("REORG TABLE " + fullName, DBDialect.DB2) + ");");
+        }
+    }
+
+    /**
+     * 列类型、长度、精度或生成属性变更后，DB2 可能将表置为 REORG PENDING。
+     * 在重建索引前必须先整理表。
+     */
+    private boolean requiresReorg(Db2AlertTableParam param) {
+        for (Db2Column column : param.getColumns()) {
+            if (Db2Columns.isChanged(column)
+                    && (column.isTypeChanged()
+                    || column.isSizeChanged()
+                    || column.isDigitsChanged()
+                    || column.isGeneratedChanged()
+                    || column.isGeneratedExpressionChanged())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -563,9 +589,10 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * 索引处理
      *
-     * @param param 表修改参数
+     * @param param              表修改参数
+     * @param preDroppedIndexes  已为列变更提前删除的索引
      */
-    protected void indexHandle(Db2AlertTableParam param) {
+    protected void indexHandle(Db2AlertTableParam param, Set<String> preDroppedIndexes) {
         DBObjects<Db2Index> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
 
@@ -573,33 +600,111 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         for (Db2Index index : indexes) {
             // 索引删除用独立DROP INDEX语句（DB2不支持 ALTER TABLE DROP INDEX）
             // DB2 的索引名属于模式对象，需要带上模式限定
-            if (DBObjectList.isDeleted(index) || DBObjectList.isChanged(index)) {
-                StringBuilder builder = new StringBuilder("DROP INDEX ");
-                builder.append(DBUtil.wrap(param.getSchema(), index.originalName(), DBDialect.DB2))
-                        .append(";");
-                this.sqlList.add(builder.toString());
+            if ((DBObjectList.isDeleted(index) || DBObjectList.isChanged(index))
+                    && !preDroppedIndexes.contains(this.indexKey(index.originalName()))) {
+                this.addDropIndexSql(param, index.originalName());
             }
         }
 
-        // 新增、编辑索引
+        // 新增、编辑索引，以及为列变更临时删除后需要恢复的原索引
         for (Db2Index index : indexes) {
-            // 索引新增用独立CREATE INDEX语句
-            if (DBObjectList.isCreated(index) || DBObjectList.isChanged(index)) {
-                StringBuilder builder = new StringBuilder("CREATE ");
-                builder.append(Db2TableCreateSqlGenerator.indexTypePrefix(index));
-                builder.append("INDEX ")
-                        .append(DBUtil.wrap(param.getSchema(), index.getName(), DBDialect.DB2))
-                        .append(" ON ").append(tableFullName)
-                        .append(" (");
-                for (Db2Index.IndexColumn column : index.getColumns()) {
-                    builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.DB2));
-                    builder.append(",");
-                }
-                StringUtil.deleteLast(builder, ",");
-                builder.append(");");
-                this.sqlList.add(builder.toString());
+            boolean restore = preDroppedIndexes.contains(this.indexKey(index.originalName()))
+                    && !DBObjectList.isDeleted(index);
+            if (DBObjectList.isCreated(index) || DBObjectList.isChanged(index) || restore) {
+                this.addCreateIndexSql(param, index, tableFullName);
             }
         }
+    }
+
+    /**
+     * 删除依赖待修改列的索引，返回已删除索引名称。
+     */
+    private Set<String> dropIndexesForColumnChanges(Db2AlertTableParam param) {
+        Set<String> dropped = new HashSet<>();
+        if (!param.hasColumns() || !param.hasIndex()) {
+            return dropped;
+        }
+        Set<String> affectedColumns = new HashSet<>();
+        for (Db2Column column : param.getColumns()) {
+            boolean structuralChange = Db2Columns.isDeleted(column)
+                    || (Db2Columns.isChanged(column)
+                    && (column.isNameChanged()
+                    || column.isTypeChanged()
+                    || column.isSizeChanged()
+                    || column.isDigitsChanged()
+                    || column.isGeneratedChanged()
+                    || column.isGeneratedExpressionChanged()));
+            if (structuralChange) {
+                if (StringUtil.isNotBlank(column.originalName())) {
+                    affectedColumns.add(column.originalName());
+                }
+                if (StringUtil.isNotBlank(column.getName())) {
+                    affectedColumns.add(column.getName());
+                }
+            }
+        }
+        // 基础列变更时相关虚拟列会被临时删除并重建，其索引也必须一并处理。
+        for (Db2Column column : this.dependentVirtualColumns(param)) {
+            affectedColumns.add(column.getName());
+        }
+        if (affectedColumns.isEmpty()) {
+            return dropped;
+        }
+        for (Db2Index index : param.getIndexes()) {
+            if (index.getColumns() == null) {
+                continue;
+            }
+            boolean depends = index.getColumns().stream()
+                    .anyMatch(column -> affectedColumns.stream()
+                            .anyMatch(name -> StringUtil.equalsIgnoreCase(
+                                    name, column.getColumnName())));
+            if (depends) {
+                this.addDropIndexSql(param, index.originalName());
+                dropped.add(this.indexKey(index.originalName()));
+            }
+        }
+        return dropped;
+    }
+
+    private void addDropIndexSql(Db2AlertTableParam param, String indexName) {
+        if (StringUtil.isBlank(indexName)) {
+            return;
+        }
+        this.sqlList.add("DROP INDEX "
+                + DBUtil.wrap(param.getSchema(), indexName, DBDialect.DB2) + ";");
+    }
+
+    private void addCreateIndexSql(Db2AlertTableParam param, Db2Index index,
+                                   String tableFullName) {
+        StringBuilder builder = new StringBuilder("CREATE ");
+        builder.append(Db2TableCreateSqlGenerator.indexTypePrefix(index));
+        builder.append("INDEX ")
+                .append(DBUtil.wrap(param.getSchema(), index.getName(), DBDialect.DB2))
+                .append(" ON ").append(tableFullName)
+                .append(" (");
+        for (Db2Index.IndexColumn column : index.getColumns()) {
+            builder.append(DBUtil.wrap(this.currentColumnName(param, column.getColumnName()),
+                    DBDialect.DB2));
+            builder.append(",");
+        }
+        StringUtil.deleteLast(builder, ",");
+        builder.append(");");
+        this.sqlList.add(builder.toString());
+    }
+
+    private String currentColumnName(Db2AlertTableParam param, String indexedColumnName) {
+        for (Db2Column column : param.getColumns()) {
+            if (StringUtil.equalsIgnoreCase(column.originalName(), indexedColumnName)
+                    || StringUtil.equalsIgnoreCase(column.getName(), indexedColumnName)) {
+                return column.getName();
+            }
+        }
+        return indexedColumnName;
+    }
+
+    private String indexKey(String indexName) {
+        String name = StringUtil.blankToDefault(indexName, "").strip();
+        return name.toUpperCase(java.util.Locale.ROOT);
     }
 
     /**
@@ -723,10 +828,6 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
             // DB2 LUW 使用 GENERATED BY DEFAULT AS IDENTITY，没有 ON NULL 子句
             builder.append(" GENERATED BY DEFAULT AS IDENTITY");
         }
-        if (!column.isGenerated() && !column.isAutoIncrement()
-                && column.getDefaultValueFix() != null) {
-            builder.append(" DEFAULT ").append(column.getDefaultValueFix());
-        }
         if (isIdentity) {
             // IDENTITY 列由 DB2 强制为 NOT NULL。
         } else if (column.isNullable()) {
@@ -738,6 +839,10 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
             if (created) {
                 builder.append(" NOT NULL");
             }
+        }
+        if (!column.isGenerated() && !column.isAutoIncrement()
+                && column.getDefaultValueFix() != null) {
+            builder.append(" DEFAULT ").append(column.getDefaultValueFix());
         }
     }
 
@@ -878,7 +983,9 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     }
 
     private boolean isIdentity(Db2Column column) {
-        return this.identitySupported && column.isAutoIncrement() && column.isIdentityAutoIncrementType();
+        // 表设计器可能仍带有旧版默认值 SEQUENCE_TRIGGER。DB2 LUW 支持原生
+        // IDENTITY，因此自增属性统一生成可执行的 IDENTITY 变更语句。
+        return this.identitySupported && column.isAutoIncrement();
     }
 
 }

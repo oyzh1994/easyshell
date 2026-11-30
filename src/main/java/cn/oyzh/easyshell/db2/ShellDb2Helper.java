@@ -69,6 +69,26 @@ public class ShellDb2Helper {
     }
 
     /**
+     * 从 SYSCAT.COLUMNS.TEXT 提取生成列表达式。
+     *
+     * @param value 目录值，例如 {@code AS (CONCAT("A","B"))}
+     * @return 表达式，例如 {@code CONCAT("A","B")}
+     */
+    public static String generatedExpression(String value) {
+        String expression = trimName(value);
+        if (StringUtil.isBlank(expression)) {
+            return null;
+        }
+        if (StringUtil.startWithIgnoreCase(expression, "AS")) {
+            expression = expression.substring(2).strip();
+        }
+        if (expression.startsWith("(") && expression.endsWith(")")) {
+            expression = expression.substring(1, expression.length() - 1).strip();
+        }
+        return expression;
+    }
+
+    /**
      * 是否创建索引语句
      *
      * @param sql SQL语句
@@ -611,19 +631,42 @@ public class ShellDb2Helper {
         } else {
             body = "BEGIN ATOMIC " + body + " END";
         }
-        // DB2 的复合语句以 END 结尾，END 之后不能带分号（由调用方统一追加的终止符除外）
-        body = body.replaceAll("(?is);\\s*END\\s*;?\\s*$", " END");
+        // DB2 的复合语句以 END 结尾，END 之后不带分号；但 END 前的最后一条
+        // 内部语句必须保留分号，否则会报 SQLSTATE 42601。
+        body = terminateDb2AtomicBody(body);
         // 过渡变量别名：:NEW. -> N.，:OLD. -> O.
         body = body.replaceAll("(?i):NEW\\s*\\.", "N.");
         body = body.replaceAll("(?i):OLD\\s*\\.", "O.");
         // 未带冒号的 NEW./OLD. 引用（完整DDL场景）同样替换，但避开标识符中间位置
         body = body.replaceAll("(?i)(?<![A-Z0-9_$#:])NEW\\s*\\.", "N.");
         body = body.replaceAll("(?i)(?<![A-Z0-9_$#:])OLD\\s*\\.", "O.");
-        // 裸语句之间用分号分隔，DB2 要求复合语句内部语句以分号结束
-        if (!body.matches("(?is).*\\bEND$")) {
-            body = body + " END";
-        }
         return body;
+    }
+
+    /**
+     * 确保 BEGIN ATOMIC 复合语句的最后一条内部语句以分号结束。
+     *
+     * @param body 复合语句
+     * @return 规范后的复合语句
+     */
+    private static String terminateDb2AtomicBody(String body) {
+        String result = body.strip();
+        Matcher endMatcher = Pattern.compile(
+                "(?is)^(.*)(?<!\\w)(END)\\s*;?\\s*$").matcher(result);
+        if (endMatcher.matches()) {
+            String beforeEnd = endMatcher.group(1).stripTrailing();
+            if (beforeEnd.matches("(?is).*\\bBEGIN\\s+ATOMIC$")) {
+                return "BEGIN ATOMIC END";
+            }
+            if (!beforeEnd.endsWith(";")) {
+                beforeEnd += ";";
+            }
+            return beforeEnd + " END";
+        }
+        if (!result.endsWith(";")) {
+            result += ";";
+        }
+        return result + " END";
     }
 
     /**
@@ -641,6 +684,11 @@ public class ShellDb2Helper {
                                         String tableName, String definition) {
         String policyText = StringUtil.blankToDefault(policy, "BEFORE INSERT").strip().toUpperCase(Locale.ROOT);
         String body = normalizeDb2TriggerBody(definition);
+        if (policyText.startsWith("BEFORE ")) {
+            // DB2 的 BEFORE 触发器若要修改其他表，必须使用 compiled compound
+            // (BEGIN ... END)；BEGIN ATOMIC 会被拒绝并返回 SQLCODE=-797。
+            body = body.replaceFirst("(?is)^BEGIN\\s+ATOMIC\\b", "BEGIN");
+        }
         boolean hasNew = policyText.contains("INSERT") || policyText.contains("UPDATE");
         boolean hasOld = policyText.contains("UPDATE") || policyText.contains("DELETE");
         StringBuilder builder = new StringBuilder();
@@ -1012,7 +1060,12 @@ public class ShellDb2Helper {
                     return "";
                 }
                 String name = DBUtil.wrap(schema, viewName, DBDialect.DB2);
-                return "CREATE OR REPLACE VIEW " + name + " AS\n" + resultSet.getString(1);
+                String text = stripDefinitionTerminator(resultSet.getString(1)).strip();
+                if (StringUtil.startWithIgnoreCase(text, "CREATE VIEW")
+                        || StringUtil.startWithIgnoreCase(text, "CREATE OR REPLACE VIEW")) {
+                    return text;
+                }
+                return "CREATE VIEW " + name + " AS\n" + text;
             }
         }
     }
@@ -1120,20 +1173,18 @@ public class ShellDb2Helper {
             body = body.substring(0, body.length() - 1).stripTrailing();
         }
         if (body.matches("(?is)^BEGIN\\s+ATOMIC\\b.*")) {
-            return body;
-        }
-        if (body.matches("(?is)^BEGIN\\b.*")) {
+            // 已包含复合语句关键字，稍后统一补内部语句终止符。
+        } else if (body.matches("(?is)^BEGIN\\b.*")) {
             body = "BEGIN ATOMIC" + body.substring("BEGIN".length());
-            return body.replaceAll("(?is);\\s*END\\s*;?\\s*$", " END");
-        }
-        if (body.matches("(?is)^DECLARE\\b.*")) {
+        } else if (body.matches("(?is)^DECLARE\\b.*")) {
             body = "BEGIN ATOMIC " + body;
             if (!body.matches("(?is).*\\bEND\\s*$")) {
                 body += " END";
             }
-            return body;
+        } else {
+            body = "BEGIN ATOMIC " + body + " END";
         }
-        return "BEGIN ATOMIC " + body + " END";
+        return terminateDb2AtomicBody(body);
     }
 
     /**
@@ -1400,7 +1451,8 @@ public class ShellDb2Helper {
         // 自增的起始值与步长存放在 SYSCAT.COLIDENTATTRIBUTES 中
         String columnSql = """
                 SELECT C.COLNAME, C.TYPENAME, C.LENGTH, C.SCALE, C.NULLS, C.DEFAULT, C.GENERATED, C.IDENTITY,
-                       IA.START, IA.INCREMENT
+                       IA.START AS "IDENTITY_START", IA.INCREMENT AS "IDENTITY_INCREMENT",
+                       C.TEXT AS "GENERATED_EXPRESSION"
                 FROM SYSCAT.COLUMNS C
                 LEFT JOIN SYSCAT.COLIDENTATTRIBUTES IA
                   ON IA.TABSCHEMA = C.TABSCHEMA
@@ -1426,19 +1478,22 @@ public class ShellDb2Helper {
                     String defaultValue = resultSet.getString(6);
                     boolean generated = StringUtil.equalsIgnoreCase("A", resultSet.getString(7));
                     boolean identity = StringUtil.equalsIgnoreCase("Y", resultSet.getString(8));
+                    String generatedExpression = generatedExpression(
+                            resultSet.getString("GENERATED_EXPRESSION"));
                     StringBuilder definition = new StringBuilder(name).append(' ')
                             .append(db2ColumnType(dataType, dataLength, scale));
                     if (identity) {
                         // DB2自增列；BY DEFAULT便于数据导入，GENERATED ALWAYS需OVERRIDING SYSTEM VALUE
                         definition.append(" GENERATED BY DEFAULT AS IDENTITY");
-                        long start = resultSet.getLong(9);
-                        long increment = resultSet.getLong(10);
+                        long start = resultSet.getLong("IDENTITY_START");
+                        long increment = resultSet.getLong("IDENTITY_INCREMENT");
                         if (start != 1 || increment != 1) {
                             definition.append(" (START WITH ").append(start)
                                     .append(" INCREMENT BY ").append(increment).append(')');
                         }
-                    } else if (generated && StringUtil.isNotBlank(defaultValue)) {
-                        definition.append(" GENERATED ALWAYS AS (").append(defaultValue.strip()).append(')');
+                    } else if (generated && StringUtil.isNotBlank(generatedExpression)) {
+                        definition.append(" GENERATED ALWAYS AS (")
+                                .append(generatedExpression).append(')');
                     } else if (StringUtil.isNotBlank(defaultValue)) {
                         definition.append(" DEFAULT ").append(defaultValue.strip());
                     }
@@ -1456,7 +1511,7 @@ public class ShellDb2Helper {
         String tableSpace = readTableSpace(connection, schema, tableName);
         return StringUtil.isBlank(tableSpace)
                 ? definition
-                : definition + "\nTABLESPACE " + DBUtil.wrap(tableSpace, DBDialect.DB2);
+                : definition + "\nIN " + DBUtil.wrap(tableSpace, DBDialect.DB2);
     }
 
     private static String readTableSpace(Connection connection, String schema, String tableName) throws SQLException {
@@ -1603,7 +1658,7 @@ public class ShellDb2Helper {
         return switch (type) {
             case "CHARACTER", "VARCHAR", "CHAR", "GRAPHIC", "VARGRAPHIC", "BINARY", "VARBINARY",
                  "CLOB", "BLOB", "DBCLOB" -> dataType + "(" + dataLength + ")";
-            case "DECIMAL", "NUMERIC" -> dataType + "(" + Math.max(1, dataLength - 2) + "," + scale + ")";
+            case "DECIMAL", "NUMERIC" -> dataType + "(" + Math.max(1, dataLength) + "," + scale + ")";
             default -> dataType;
         };
     }

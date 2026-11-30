@@ -34,6 +34,97 @@ import java.util.List;
 public class ShellDb2DataImportHelper {
 
     /**
+     * 定界文本中的 NULL 标记，避免与 DB2 的空字符串混淆。
+     */
+    public static final String NULL_LITERAL = "\\N";
+
+    /**
+     * 字面量 {@link #NULL_LITERAL} 的转义形式。
+     */
+    public static final String ESCAPED_NULL_LITERAL = "\\\\N";
+
+    /**
+     * XML 中的 NULL 标记。
+     */
+    public static final String XML_NULL_LITERAL = "__EASYSHELL_NULL__";
+
+    /**
+     * XML 中的空字符串标记。
+     */
+    public static final String XML_EMPTY_LITERAL = "__EASYSHELL_EMPTY__";
+
+    /**
+     * XML 字面量转义前缀。
+     */
+    public static final String XML_LITERAL_PREFIX = "__EASYSHELL_LITERAL__";
+
+    /**
+     * 编码定界文本值，区分 NULL 与空字符串。
+     *
+     * @param value 原始值
+     * @return 写入值
+     */
+    public static Object encodeDelimitedValue(Object value) {
+        if (value == null) {
+            return NULL_LITERAL;
+        }
+        return NULL_LITERAL.equals(value) ? ESCAPED_NULL_LITERAL : value;
+    }
+
+    /**
+     * 解码定界文本值。
+     *
+     * @param value 读取值
+     * @return 原始值
+     */
+    public static Object decodeDelimitedValue(Object value) {
+        if (NULL_LITERAL.equals(value)) {
+            return null;
+        }
+        return ESCAPED_NULL_LITERAL.equals(value) ? NULL_LITERAL : value;
+    }
+
+    /**
+     * 编码 XML 字段值，保留 NULL 与空字符串语义。
+     *
+     * @param value 原始值
+     * @return 写入值
+     */
+    public static Object encodeXmlValue(Object value) {
+        if (value == null) {
+            return XML_NULL_LITERAL;
+        }
+        String text = value.toString();
+        if (text.isEmpty()) {
+            return XML_EMPTY_LITERAL;
+        }
+        if (XML_NULL_LITERAL.equals(text) || XML_EMPTY_LITERAL.equals(text)
+                || text.startsWith(XML_LITERAL_PREFIX)) {
+            return XML_LITERAL_PREFIX + text;
+        }
+        return text;
+    }
+
+    /**
+     * 解码 XML 字段值。
+     *
+     * @param value 读取值
+     * @return 原始值
+     */
+    public static Object decodeXmlValue(Object value) {
+        if (XML_NULL_LITERAL.equals(value)) {
+            return null;
+        }
+        if (XML_EMPTY_LITERAL.equals(value)) {
+            return "";
+        }
+        if (value instanceof String text && text.startsWith(XML_LITERAL_PREFIX)) {
+            return text.substring(XML_LITERAL_PREFIX.length());
+        }
+        return value;
+    }
+
+    /**
      * 参数化
      *
      * @param column 字段
@@ -46,7 +137,7 @@ public class ShellDb2DataImportHelper {
         if (value == null) {
             return null;
         }
-        if (value.toString().isEmpty()) {
+        if (value.toString().isEmpty() && !column.supportString() && !column.supportText()) {
             return null;
         }
         if (column.isObjectType() || column.isCollectionType()) {
@@ -82,7 +173,8 @@ public class ShellDb2DataImportHelper {
         if (isXmlType(type)) {
             String xml = value instanceof CharSequence sequence
                     ? TextUtil.unescape(sequence.toString()) : value.toString();
-            return "XMLTYPE(" + DBUtil.wrapString(xml, DBDialect.DB2) + ")";
+            return "XMLPARSE(DOCUMENT CAST("
+                    + DBUtil.wrapString(xml, DBDialect.DB2) + " AS CLOB))";
         }
         if (isVector(type)) {
             return "TO_VECTOR(" + DBUtil.wrapString(value.toString(), DBDialect.DB2) + ")";
@@ -168,7 +260,7 @@ public class ShellDb2DataImportHelper {
     }
 
     private static boolean isXmlType(String type) {
-        return type.contains("XMLTYPE");
+        return "XML".equals(type) || type.contains("XMLTYPE");
     }
 
     private static boolean isVector(String type) {

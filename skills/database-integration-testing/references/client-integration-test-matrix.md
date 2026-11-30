@@ -1,0 +1,177 @@
+# Client Integration Test Matrix
+
+Build one live integration class per database adapter. Use unique schemas and reset
+fixtures between tests, but never bypass the client for business operations.
+
+## Entry-point rule
+
+Allowed for business assertions:
+
+- `client.executeSql(...)` and `client.executeSqlSimple(...)`
+- `client.selectColumns(...)`, `client.selectRecords(...)`
+- `client.viewColumns(...)`, `client.viewRecords(...)`
+- `client.insertRecord(...)`, `client.updateRecord(...)`, `client.deleteRecord(...)`
+- import/export/transport handlers backed by that client
+
+Direct JDBC is reserved for proving a server limitation, constructing an external
+failure, or inspecting behavior the client intentionally does not expose.
+
+## Complex-type fixture
+
+Include the types the database actually supports:
+
+| Family | Suggested coverage |
+| --- | --- |
+| Integer | SMALLINT, INTEGER, BIGINT, maximum safe value |
+| Exact decimal | large DECIMAL precision and nonzero scale |
+| Approximate number | REAL, DOUBLE, DECFLOAT if supported |
+| Character | fixed CHAR padding, VARCHAR, Unicode, quote, empty string |
+| LOB/text | CLOB longer than one literal chunk |
+| Binary | fixed BINARY, VARBINARY, BLOB longer than one chunk |
+| Date/time | DATE, TIME, TIMESTAMP precision |
+| Structured | native XML, JSON, object/array where supported |
+| Generated | identity and default timestamp/current value |
+| Nullability | NULL distinct from empty string |
+
+Do not mark the adapter complete if only scalar integers and strings were tested.
+
+## Mandatory scenarios
+
+### Query
+
+- Query the table through `executeSql`.
+- Assert result metadata, row count, updatability, and every complex value.
+- Assert materialized values no longer depend on an open `ResultSet`.
+
+### View
+
+- Create a view over the complex table.
+- Load metadata through `viewColumns`.
+- Query through `viewRecords` and through `executeSql`.
+- Assert all supported complex values.
+- If the view cannot update, assert the database's actual read-only metadata instead
+  of forcing editability.
+
+### Record editing
+
+- Insert with the client using all supported complex types.
+- Recreate the UI add-row flow: initialize every column from metadata defaults,
+  then insert. Assert no default value remains a JDBC `Clob`, `Blob`, or `SQLXML`.
+- Reload with `selectRecords` and assert values.
+- Update every writable field with changed values and assert the round trip.
+- Delete through the client and assert the row is gone.
+- Cover identity return and null binding.
+
+### Import/export
+
+Export and read back each supported format. A practical baseline is:
+
+- CSV
+- JSON
+- XML
+- delimited TXT
+- XLSX
+- SQL
+- HTML report
+
+For each importable format, recreate the target table, import, reload through the
+client, and assert every complex value. Validate SQL files through the run-SQL-file
+handler. Check that large CLOB/BLOB and precision-heavy decimals survive.
+
+When a tabular format cannot distinguish NULL from empty string, use a database-
+specific sentinel and decode it in the import handler. Test literal sentinel text too.
+Do not silently collapse NULL into `''`.
+
+### Transport
+
+- Transport a complex table between two schemas.
+- Transport its view as well.
+- Verify target table metadata can recreate the source DDL.
+- Query transported table and view through the client.
+- Assert values, identity, defaults, LOBs, binary, XML, and exact numeric precision.
+
+## Failure patterns worth checking
+
+- `Lob is closed`: materialize CLOB/BLOB/XML while the result set is open.
+- Closed Lob inside a column default: catalog `DEFAULT` values may themselves be
+  CLOB/XML objects; materialize metadata defaults before storing them on the column.
+- `JDBC type 0`: do not pass `Types.NULL`; use the real type or `setObject(null)`.
+- Integer PK refresh fails with `BigInteger -> Integer`: route record rehydration,
+  update, and delete predicates through the client's typed bind helper instead of
+  direct `setObject`.
+- Fixed `BINARY(n)` exceeds `SQLSTATE 22001`: pad short values deterministically,
+  reject oversized values before executing SQL, and include the column/limit in the
+  validation message.
+- Generated columns fail with `SQLSTATE 42601` after the expression: do not append
+  `NULL`/`NOT NULL` to DB2 `GENERATED ALWAYS AS (...)`. Quote unquoted expression
+  identifiers that match quoted table columns, for example `concat(a,b)` must become
+  `concat("a","b")` when `a` and `b` were created with quoted lowercase names.
+- Trigger creation fails with `SQLSTATE 42601` pointing at `END`: DB2
+  `BEGIN ATOMIC ... END` requires the final internal statement to end with `;`,
+  while the outer `END` must not. Normalize raw trigger/routine bodies and execute a
+  live create-trigger/insert test, not only a string-format assertion.
+- `BEFORE` trigger creation fails with `SQLCODE=-797`: DB2 permits cross-table DML
+  in a `BEFORE` trigger only inside a compiled compound (`BEGIN ... END`).
+  `BEGIN ATOMIC` is valid for `AFTER` triggers but unsupported for this `BEFORE`
+  case; select the compound form from trigger timing and prove it by firing the
+  trigger live.
+- Trigger creation fails with `SQLCODE=-204` on the trigger name: do not emit
+  `DROP TRIGGER` in the create-table path. New tables cannot own an existing trigger;
+  reserve drop-and-recreate ordering for the alter-table path.
+- Adding a column with a default fails with `SQLCODE=-104` around `DEFAULT` and
+  `NULL`: DB2 requires nullability before the default clause. Generate
+  `... NULL DEFAULT ...` or `... NOT NULL DEFAULT ...`.
+- A comment on a newly added column is missing after save: created columns must emit
+  their comment even when the comment setter had no prior value to report as changed.
+- `executeSql` reports overall success despite a statement failure: aggregate the
+  per-statement SQL exception into `DBQueryResults.errMsg`, and make integration
+  tests assert both aggregate success and individual result success.
+- Altering a column fails with `SQLCODE=-478` / `SQLSTATE 42893` naming an index:
+  DB2 will not change an indexed column while the index exists. Drop every index
+  referencing the structurally changed column first, alter columns, then recreate
+  unchanged indexes and changed indexes; verify all index names and the new type live.
+- Recreating an index after a DB2 type change fails with `SQLCODE=-668` and
+  `SQLSTATE 57007`, reason 7: the table is `REORG PENDING`. Generate
+  `CALL SYSPROC.ADMIN_CMD('REORG TABLE ...')` after column changes and before
+  rebuilding indexes. Execute this `CALL` with `Statement.execute`, since
+  `executeUpdate` cannot consume its result set.
+- Insert fails with `SQLCODE=-723`, inner `SQLCODE=-746` / `SQLSTATE 57053` when
+  triggers write another table: do not prepare the insert with named generated-key
+  columns. Execute a normal prepared insert, then read `IDENTITY_VAL_LOCAL()` for the
+  outer identity and `PREVIOUS VALUE FOR` for sequence-backed keys. Cover both
+  `BEFORE` and `AFTER` triggers that write the same side table in a live test.
+- Normal inserts fail with a compound `BEGIN INSERT ... RETURNING ... INTO`: DB2 does
+  not accept Oracle's insert-returning block. Use JDBC prepared statements with a
+  named generated-key column for every insert path, not only LOB/complex inserts.
+- Table design preview is empty after enabling auto-increment in DB2: verify the UI
+  default is native `IDENTITY`, not the legacy `SEQUENCE_TRIGGER` label. The
+  generator must still map stale legacy metadata to executable IDENTITY DDL for
+  create and alter, and a live test must prove `SYSCAT.COLUMNS.IDENTITY='Y'` and a
+  generated-key insert.
+- Insert fails with `SQLSTATE 23502` on a primary key and the catalog shows
+  `IDENTITY=N`: first verify that the intended primary key was configured as
+  identity or given a sequence default. The add-row path omits primary-key columns;
+  do not make ordinary primary keys writable merely to work around incomplete
+  generated-key metadata. Cover the intended identity flag in the live fixture.
+- Empty string becomes NULL: preserve it in delimited/XML/Excel paths explicitly.
+- Decimal overflow: do not use Oracle's precision convention for another catalog.
+- DDL clause rejected: validate table-space/index/long clause syntax live.
+- Duplicate `CREATE VIEW`: normalize catalog text whether it contains the full DDL or
+  only the query body.
+- Format silently imports zero rows: map `xlsx` to the handler's `excel` type.
+- Provider test accidentally uses classpath: verify through a temporary isolated
+  provider registry and restore the application provider afterward.
+
+## Commands
+
+Use targeted tests during development:
+
+```bash
+mvn -Dtest=<Database>ComplexTypeClientIntegrationTest test
+mvn -Dtest=<Database>TableDesignClientIntegrationTest test
+mvn -q -Dtest=<Database>IntegrationTest test
+```
+
+For shared library changes, first run the relevant library tests and install the
+artifact before running the application test. Keep test output visible enough to
+confirm the real database endpoint was reached.

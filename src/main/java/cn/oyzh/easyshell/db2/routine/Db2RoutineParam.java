@@ -344,19 +344,19 @@ public class Db2RoutineParam extends DBObject implements DBRoutineParam {
      */
     public String getDefinition() {
         String definition = "";
-        if (StringUtil.isNotBlank(this.getName())) {
-            definition += DBUtil.wrap(this.getName(), DBDialect.DB2);
-        }
         if (StringUtil.isNotBlank(this.getMode())) {
             if (StringUtil.containsIgnoreCase(this.getMode(), "IN") && StringUtil.containsIgnoreCase(this.getMode(), "OUT")) {
-                definition += " IN OUT ";
+                definition += "IN OUT ";
             } else if (StringUtil.containsIgnoreCase(this.getMode(), "IN")) {
-                definition += " IN ";
+                definition += "IN ";
             } else if (StringUtil.containsIgnoreCase(this.getMode(), "OUT")) {
-                definition += " OUT ";
+                definition += "OUT ";
             }
         }
-        definition += " " + this.getType();
+        if (StringUtil.isNotBlank(this.getName())) {
+            definition += DBUtil.wrap(this.getName(), DBDialect.DB2) + " ";
+        }
+        definition += this.getType();
         return definition;
     }
 

@@ -229,7 +229,7 @@ public class Db2Index extends DBObject implements DBName, DBIndex, ObjectCopier<
      * @return 结果
      */
     public boolean isInvalid() {
-        return StringUtil.isBlank(this.name) || StringUtil.isBlank(this.type) || CollectionUtil.isEmpty(this.columns);
+        return StringUtil.isBlank(this.name) || CollectionUtil.isEmpty(this.columns);
     }
 
 

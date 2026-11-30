@@ -144,7 +144,8 @@ public class Db2ExecuteResult extends Db2QueryResult {
                     C.TYPESCHEMA AS DATA_TYPE_OWNER,
                     C.GENERATED,
                     C.IDENTITY,
-                    C.DEFAULT AS DATA_DEFAULT
+                    C.DEFAULT AS DATA_DEFAULT,
+                    C.TEXT AS GENERATED_EXPRESSION
                 FROM SYSCAT.COLUMNS C
                 WHERE C.TABSCHEMA = ?
                   AND C.TABNAME = ?
@@ -169,12 +170,14 @@ public class Db2ExecuteResult extends Db2QueryResult {
                         column.setTypeOwner(typeOwner);
                     }
                     String defaultValue = resultSet.getString("DATA_DEFAULT");
+                    String generatedExpression = ShellDb2Helper.generatedExpression(
+                            resultSet.getString("GENERATED_EXPRESSION"));
                     // GENERATED = 'A' 且非自增列即为生成列
                     boolean virtual = StringUtil.equalsIgnoreCase("A", resultSet.getString("GENERATED"))
                             && !StringUtil.equalsIgnoreCase("Y", resultSet.getString("IDENTITY"));
                     column.setVirtual(virtual);
                     if (column.isGenerated()) {
-                        column.setGeneratedExpression(defaultValue);
+                        column.setGeneratedExpression(generatedExpression);
                         column.setDefaultValue(null);
                     } else {
                         column.setDefaultValue(defaultValue);
