@@ -324,21 +324,11 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
      */
     private boolean timing = true;
 
-    /**
-     * 执行输入的终端命令
-     *
-     * @param input 输入内容
-     * @return 执行结果
-     */
+    @Override
     public TerminalExecuteResult eval(String input) {
         // psql风格元命令
         if (input != null && input.stripLeading().startsWith("\\")) {
             return this.evalMetaCommand(input.trim());
-        }
-        if (this.getSchema() == null) {
-            TerminalExecuteResult terminalResult = new TerminalExecuteResult();
-            terminalResult.setResult("No schema selected. Use '\\c <schema>' or 'use <schema>' to select one.");
-            return terminalResult;
         }
         return super.eval(input);
     }

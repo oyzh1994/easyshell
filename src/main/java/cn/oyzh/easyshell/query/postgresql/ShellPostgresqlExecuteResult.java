@@ -2,12 +2,12 @@ package cn.oyzh.easyshell.query.postgresql;
 
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 
 import java.sql.Connection;
 import java.sql.ResultSet;
 import java.util.ArrayList;
+import java.util.List;
 
 /**
  * PostgreSQL执行结果
@@ -28,7 +28,7 @@ public class ShellPostgresqlExecuteResult extends ShellPostgresqlQueryResult {
         this.records = new ArrayList<>();
         this.columns = ShellPostgresqlHelper.parseColumns(resultSet);
         while (resultSet.next()) {
-            PostgresqlColumns columns1 = (PostgresqlColumns) this.getColumns();
+            List<PostgresqlColumn> columns1 = this.getColumns();
             PostgresqlRecord record = new PostgresqlRecord(columns1, readonly);
             int colIndex = 1;
             for (PostgresqlColumn dbColumn : columns1) {

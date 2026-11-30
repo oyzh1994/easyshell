@@ -308,11 +308,6 @@ public class SqlServerTerminalPane extends DBTerminalPane {
         if (input != null && input.stripLeading().startsWith("\\")) {
             return this.evalMetaCommand(input.trim());
         }
-        if (this.getSchema() == null) {
-            TerminalExecuteResult terminalResult = new TerminalExecuteResult();
-            terminalResult.setResult("No schema selected. Use '\\c <schema>' or 'use <schema>' to select one.");
-            return terminalResult;
-        }
         return super.eval(input);
     }
 
