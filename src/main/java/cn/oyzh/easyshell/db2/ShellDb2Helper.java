@@ -42,6 +42,15 @@ public class ShellDb2Helper {
             "SQL(0204|0601|0206)N|DB2 SQL error: SQLCODE=-204\\b", Pattern.CASE_INSENSITIVE);
 
     /**
+     * SYSCAT.VIEWS.TEXT 中已经是完整 CREATE VIEW 语句的判定。
+     * <p>
+     * DB2 视图修改生成器输出的是 {@code CREATE OR REPLACE  VIEW}（两个空格），
+     * 不能只按固定字符串匹配，否则会再包一层 CREATE VIEW 导致 SQLCODE=-104。
+     */
+    private static final Pattern CREATE_VIEW_PATTERN = Pattern.compile(
+            "(?is)^CREATE\\s+(?:OR\\s+REPLACE\\s+)?VIEW\\b");
+
+    /**
      * 创建索引语句匹配模式
      */
     private static final Pattern CREATE_INDEX_PATTERN = Pattern.compile(
@@ -981,7 +990,7 @@ public class ShellDb2Helper {
             throws SQLException {
         // SYSCAT.DATATYPES 的来源类型列名是 SOURCENAME，没有 SOURCETYPENAME
         String sql = """
-                SELECT METATYPE, SOURCENAME, SOURCESCHEMA, LENGTH, SCALE
+                SELECT METATYPE, SOURCENAME, LENGTH, SCALE
                 FROM SYSCAT.DATATYPES
                 WHERE TYPESCHEMA = ? AND TYPENAME = ?
                 """;
@@ -997,21 +1006,36 @@ public class ShellDb2Helper {
                     // DB2结构化类型已废弃，且没有Oracle对象类型对应语法
                     return "";
                 }
-                String sourceType = trimName(resultSet.getString(2));
-                String sourceSchema = trimName(resultSet.getString(3));
-                String type = StringUtil.isBlank(sourceSchema)
-                        ? sourceType : DBUtil.wrap(sourceSchema, sourceType, DBDialect.DB2);
-                int length = resultSet.getInt(4);
-                int scale = resultSet.getInt(5);
-                String upper = StringUtil.blankToDefault(sourceType, "").toUpperCase(Locale.ROOT);
-                if (upper.contains("CHAR") || upper.contains("BINARY")) {
-                    type += "(" + length + ")";
-                } else if (upper.contains("DECIMAL") || upper.contains("NUMERIC")) {
-                    type += "(" + Math.max(1, length - 2) + "," + scale + ")";
-                }
-                return "CREATE TYPE " + DBUtil.wrap(schema, typeName, DBDialect.DB2) + " AS " + type;
+                return buildDistinctTypeDefinition(schema, typeName,
+                        trimName(resultSet.getString(2)), resultSet.getInt(3), resultSet.getInt(4));
             }
         }
+    }
+
+    /**
+     * 根据 SYSCAT.DATATYPES 的元数据生成 DISTINCT TYPE 定义。
+     * <p>
+     * DB2 的 DISTINCT TYPE 只能基于内置类型，CREATE TYPE 中不能给内置类型加模式前缀；
+     * 目录里的 SOURCESCHEMA 虽然是 SYSIBM，生成 {@code AS "SYSIBM"."VARCHAR"(10)}
+     * 会报 SQLCODE=-104。LENGTH 对 DECIMAL/NUMERIC 表示精度（不是字节数），不能减 2。
+     *
+     * @param schema     类型所在模式
+     * @param typeName   类型名
+     * @param sourceType 来源内置类型名
+     * @param length     长度或精度
+     * @param scale      小数位数
+     * @return 可执行的 CREATE TYPE 语句
+     */
+    static String buildDistinctTypeDefinition(String schema, String typeName, String sourceType,
+                                              int length, int scale) {
+        String type = StringUtil.blankToDefault(sourceType, "");
+        String upper = type.toUpperCase(Locale.ROOT);
+        if (length > 0 && (upper.contains("CHAR") || upper.contains("BINARY"))) {
+            type += "(" + length + ")";
+        } else if (length > 0 && (upper.contains("DECIMAL") || upper.contains("NUMERIC"))) {
+            type += "(" + length + "," + Math.max(0, scale) + ")";
+        }
+        return "CREATE TYPE " + DBUtil.wrap(schema, typeName, DBDialect.DB2) + " AS " + type;
     }
 
     private static String typeValue(String owner, String type, Object length, Object precision,
@@ -1059,15 +1083,25 @@ public class ShellDb2Helper {
                 if (!resultSet.next()) {
                     return "";
                 }
-                String name = DBUtil.wrap(schema, viewName, DBDialect.DB2);
-                String text = stripDefinitionTerminator(resultSet.getString(1)).strip();
-                if (StringUtil.startWithIgnoreCase(text, "CREATE VIEW")
-                        || StringUtil.startWithIgnoreCase(text, "CREATE OR REPLACE VIEW")) {
-                    return text;
-                }
-                return "CREATE VIEW " + name + " AS\n" + text;
+                return normalizeViewDefinition(schema, viewName, resultSet.getString(1));
             }
         }
+    }
+
+    /**
+     * 规范 SYSCAT.VIEWS.TEXT：已经是 CREATE VIEW 语句时直接返回，否则补上 CREATE VIEW 头部。
+     *
+     * @param schema   模式名
+     * @param viewName 视图名
+     * @param text     目录中的视图定义
+     * @return 可执行的创建视图语句
+     */
+    static String normalizeViewDefinition(String schema, String viewName, String text) {
+        String definition = stripDefinitionTerminator(text).strip();
+        if (CREATE_VIEW_PATTERN.matcher(definition).find()) {
+            return definition;
+        }
+        return "CREATE VIEW " + DBUtil.wrap(schema, viewName, DBDialect.DB2) + " AS\n" + definition;
     }
 
     private static String buildRoutineDefinition(Connection connection, String schema, String routineName, String routineType) throws SQLException {
@@ -1292,9 +1326,13 @@ public class ShellDb2Helper {
     public static String buildDropIfExistsSql(String objectType, String objectName, String options) {
         String dropSql = "DROP " + objectType + " " + DBUtil.wrap(objectName, DBDialect.DB2);
         if (StringUtil.isNotBlank(options)) {
-            // DB2 LUW 不支持 Oracle 的 FORCE 选项，直接忽略该选项
-            if (!StringUtil.equalsIgnoreCase(options.strip(), "FORCE")) {
-                dropSql += " " + options.strip();
+            String option = options.strip().replaceAll("\\s+", " ");
+            // DB2 LUW 不支持 Oracle 的 FORCE / CASCADE CONSTRAINTS；
+            // 实测 DB2 11.5 的 DROP TABLE 也不接受单独的 CASCADE，统一忽略这些选项。
+            if (!StringUtil.equalsIgnoreCase(option, "FORCE")
+                    && !StringUtil.equalsIgnoreCase(option, "CASCADE")
+                    && !StringUtil.equalsIgnoreCase(option, "CASCADE CONSTRAINTS")) {
+                dropSql += " " + option;
             }
         }
         // DB2 LUW 没有匿名 PL/SQL 块，也没有 DROP ... IF EXISTS，
@@ -1313,6 +1351,23 @@ public class ShellDb2Helper {
         //                END;
         //                /
         //                """.formatted(dropSql.replace("'", "''"));
+    }
+
+    /**
+     * 构造 DB2 重启 IDENTITY 计数器的语句。
+     * <p>
+     * DB2 LUW 不支持 Oracle 的 ALTER TABLE ... MODIFY (col GENERATED ... START WITH n)，
+     * 必须使用 ALTER COLUMN ... RESTART WITH。
+     *
+     * @param tableName  表名
+     * @param columnName 自增列名
+     * @param nextValue  下一个自增值
+     * @return 可执行的 DB2 语句
+     */
+    public static String buildIdentityRestartSql(String tableName, String columnName, BigDecimal nextValue) {
+        return "ALTER TABLE " + DBUtil.wrap(tableName, DBDialect.DB2)
+                + " ALTER COLUMN " + DBUtil.wrap(columnName, DBDialect.DB2)
+                + " RESTART WITH " + nextValue.toPlainString() + ";";
     }
 
     /**

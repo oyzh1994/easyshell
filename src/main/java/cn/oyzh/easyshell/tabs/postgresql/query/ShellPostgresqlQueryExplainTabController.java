@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.postgresql.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.query.postgresql.PostgresqlExplainResult;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExplainResult;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordColumn;
 import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordTableView;
@@ -13,7 +13,6 @@ import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.fx.plus.controls.text.FXText;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
 import java.util.ArrayList;
@@ -54,14 +53,14 @@ public class ShellPostgresqlQueryExplainTabController extends RichTabController 
     /**
      * 执行结果
      */
-    private PostgresqlExplainResult result;
+    private ShellPostgresqlExplainResult result;
 
     /**
      * 执行初始化
      *
      * @param result 执行结果
      */
-    public void init(PostgresqlExplainResult result ) {
+    public void init(ShellPostgresqlExplainResult result ) {
         this.result = result;
         this.initDataList();
     }

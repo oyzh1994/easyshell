@@ -26,7 +26,7 @@ import java.util.regex.Pattern;
  * @author oyzh
  * @since 2025-11-06
  */
-public class OracleExecuteResult extends OracleQueryResult {
+public class ShellOracleExecuteResult extends ShellOracleQueryResult {
 
     private static final Pattern FROM_SOURCE = Pattern.compile(
             "\\bFROM\\s+((?:\"[^\"]+\"|[A-Za-z][A-Za-z0-9_$#]*)(?:\\s*\\.\\s*(?:\"[^\"]+\"|[A-Za-z][A-Za-z0-9_$#]*))?)",

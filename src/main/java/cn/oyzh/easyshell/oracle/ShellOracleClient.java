@@ -66,8 +66,8 @@ import cn.oyzh.easyshell.oracle.view.OracleAlertViewParam;
 import cn.oyzh.easyshell.oracle.view.OracleCreateViewParam;
 import cn.oyzh.easyshell.oracle.view.OracleSelectViewParam;
 import cn.oyzh.easyshell.oracle.view.OracleView;
-import cn.oyzh.easyshell.query.oracle.OracleExecuteResult;
-import cn.oyzh.easyshell.query.oracle.OracleExplainResult;
+import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
+import cn.oyzh.easyshell.query.oracle.ShellOracleExplainResult;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.easyshell.util.oracle.OracleComplexValueUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
@@ -406,8 +406,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行结果
      */
-    public DBQueryResults<OracleExecuteResult> executeSql(String schema, String sql) {
-        DBQueryResults<OracleExecuteResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellOracleExecuteResult> executeSql(String schema, String sql) {
+        DBQueryResults<ShellOracleExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
         try {
             this.printSql(sql);
@@ -417,7 +417,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
-                OracleExecuteResult result = new OracleExecuteResult();
+                ShellOracleExecuteResult result = new ShellOracleExecuteResult();
                 result.setContent(execSql);
                 try {
                     long startTime = System.nanoTime();
@@ -456,7 +456,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param sql SQL语句
      * @return 执行结果
      */
-    public DBQueryResults<OracleExecuteResult> executeSql(String sql) {
+    public DBQueryResults<ShellOracleExecuteResult> executeSql(String sql) {
         return this.executeSql(null, sql);
     }
 
@@ -4371,8 +4371,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行计划结果
      */
-    public DBQueryResults<OracleExplainResult> explainSql(String schema, String sql) {
-        DBQueryResults<OracleExplainResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellOracleExplainResult> explainSql(String schema, String sql) {
+        DBQueryResults<ShellOracleExplainResult> results = new DBQueryResults<>();
         Connection connection = null;
         try {
             this.printSql(sql);
@@ -4382,7 +4382,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
-                OracleExplainResult result = new OracleExplainResult();
+                ShellOracleExplainResult result = new ShellOracleExplainResult();
                 try {
                     String statementId = "EASYSHELL_" + System.nanoTime();
                     String explainSql = "EXPLAIN PLAN SET STATEMENT_ID = '" + statementId + "' FOR " + execSql.stripLeading();
@@ -4420,9 +4420,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行结果
      */
-    public OracleExecuteResult executeSingleSql(String schema, String sql) {
+    public ShellOracleExecuteResult executeSingleSql(String schema, String sql) {
         Connection connection = null;
-        OracleExecuteResult result = new OracleExecuteResult();
+        ShellOracleExecuteResult result = new ShellOracleExecuteResult();
         result.setContent(sql);
         try {
             this.printSql(sql);

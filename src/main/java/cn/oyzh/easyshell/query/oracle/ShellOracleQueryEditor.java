@@ -29,28 +29,28 @@ import java.util.concurrent.atomic.AtomicLong;
  */
 public class ShellOracleQueryEditor extends DBQueryEditor {
 
-    /**
-     * 方言
-     */
-    private DBDialect dialect;
-
-    /**
-     * 获取方言
-     *
-     * @return 方言
-     */
-    public DBDialect getDialect() {
-        return dialect;
-    }
-
-    /**
-     * 设置方言
-     *
-     * @param dialect 方言
-     */
-    public void setDialect(DBDialect dialect) {
-        this.dialect = dialect;
-    }
+//    /**
+//     * 方言
+//     */
+//    private DBDialect dialect;
+//
+//    /**
+//     * 获取方言
+//     *
+//     * @return 方言
+//     */
+//    public DBDialect getDialect() {
+//        return dialect;
+//    }
+//
+//    /**
+//     * 设置方言
+//     *
+//     * @param dialect 方言
+//     */
+//    public void setDialect(DBDialect dialect) {
+//        this.dialect = dialect;
+//    }
 
     /**
      * 提示词组件
@@ -69,7 +69,8 @@ public class ShellOracleQueryEditor extends DBQueryEditor {
     public void initNode() {
         super.initNode();
         this.promptPopup().setOnItemSelected(item -> this.promptPopup().autoComplete(this, item));
-        this.setFormatType(EditorFormatType.SQL);
+//        this.setFormatType(EditorFormatType.SQL);
+        this.setDialect(DBDialect.ORACLE);
     }
 
     @Override
@@ -146,14 +147,14 @@ public class ShellOracleQueryEditor extends DBQueryEditor {
         }
     }
 
-    /**
-     * 美化sql
-     */
-    public void pretty() throws Exception {
-        String sql = this.getText();
-        String prettySql = DBSqlParser.prettySql(sql, this.dialect);
-        this.setText(prettySql);
-    }
+//    /**
+//     * 美化sql
+//     */
+//    public void pretty() throws Exception {
+//        String sql = this.getText();
+//        String prettySql = DBSqlParser.prettySql(sql, this.dialect);
+//        this.setText(prettySql);
+//    }
 
     @Override
     public List<? extends MenuItem> getMenuItems() {

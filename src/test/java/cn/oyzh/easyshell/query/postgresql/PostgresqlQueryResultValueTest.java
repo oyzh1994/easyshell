@@ -79,7 +79,7 @@ public class PostgresqlQueryResultValueTest {
         assertTrue(freed.get());
     }
 
-    private static final class TestQueryResult extends PostgresqlQueryResult {
+    private static final class TestQueryResult extends ShellPostgresqlQueryResult {
 
         private Object parse(PostgresqlColumn column, Object value) throws Exception {
             return this.parseValue(column, value);

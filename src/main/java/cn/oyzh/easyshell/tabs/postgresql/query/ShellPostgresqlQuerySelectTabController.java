@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.postgresql.query;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataExportTable;
-import cn.oyzh.easyshell.query.postgresql.PostgresqlExecuteResult;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlDeleteRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlInsertRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
@@ -87,7 +87,7 @@ public class ShellPostgresqlQuerySelectTabController extends RichTabController {
     /**
      * 执行结果
      */
-    private PostgresqlExecuteResult result;
+    private ShellPostgresqlExecuteResult result;
 
     /**
      * 新增
@@ -129,7 +129,7 @@ public class ShellPostgresqlQuerySelectTabController extends RichTabController {
      * @param result 执行结果
      * @param dbItem db树表节点
      */
-    public void init(PostgresqlExecuteResult result, ShellPostgresqlSchemaTreeItem dbItem) {
+    public void init(ShellPostgresqlExecuteResult result, ShellPostgresqlSchemaTreeItem dbItem) {
         this.result = result;
         this.dbItem = dbItem;
         if (result.isUpdatable()) {

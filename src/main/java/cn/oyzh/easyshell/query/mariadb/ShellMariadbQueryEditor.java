@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.query.mariadb;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.query.DBQueryEditor;
@@ -27,30 +28,30 @@ import java.util.concurrent.atomic.AtomicLong;
  * @author oyzh
  * @since 2026-10-09
  */
-public class ShellMariadbQueryEditor extends DBQueryEditor {
+public class ShellMariadbQueryEditor extends ShellQueryEditor {
 
-    /**
-     * 方言
-     */
-    private DBDialect dialect;
-
-    /**
-     * 获取方言
-     *
-     * @return 方言
-     */
-    public DBDialect getDialect() {
-        return dialect;
-    }
-
-    /**
-     * 设置方言
-     *
-     * @param dialect 方言
-     */
-    public void setDialect(DBDialect dialect) {
-        this.dialect = dialect;
-    }
+//    /**
+//     * 方言
+//     */
+//    private DBDialect dialect;
+//
+//    /**
+//     * 获取方言
+//     *
+//     * @return 方言
+//     */
+//    public DBDialect getDialect() {
+//        return dialect;
+//    }
+//
+//    /**
+//     * 设置方言
+//     *
+//     * @param dialect 方言
+//     */
+//    public void setDialect(DBDialect dialect) {
+//        this.dialect = dialect;
+//    }
 
     /**
      * 提示词组件
@@ -69,7 +70,8 @@ public class ShellMariadbQueryEditor extends DBQueryEditor {
     public void initNode() {
         super.initNode();
         this.promptPopup().setOnItemSelected(item -> this.promptPopup().autoComplete(this, item));
-        this.setFormatType(EditorFormatType.SQL);
+//        this.setFormatType(EditorFormatType.SQL);
+        this.setDialect(DBDialect.MARIADB);
     }
 
     @Override
@@ -146,14 +148,14 @@ public class ShellMariadbQueryEditor extends DBQueryEditor {
         }
     }
 
-    /**
-     * 美化sql
-     */
-    public void pretty() throws Exception {
-        String sql = this.getText();
-        String prettySql = DBSqlParser.prettySql(sql, this.dialect);
-        this.setText(prettySql);
-    }
+//    /**
+//     * 美化sql
+//     */
+//    public void pretty() throws Exception {
+//        String sql = this.getText();
+//        String prettySql = DBSqlParser.prettySql(sql, this.dialect);
+//        this.setText(prettySql);
+//    }
 
     @Override
     public List<? extends MenuItem> getMenuItems() {
@@ -169,33 +171,33 @@ public class ShellMariadbQueryEditor extends DBQueryEditor {
         return menuItems;
     }
 
-    /**
-     * 运行回调
-     */
-    private Runnable runCallback;
+//    /**
+//     * 运行回调
+//     */
+//    private Runnable runCallback;
+//
+//    /**
+//     * 设置运行回调
+//     *
+//     * @param runCallback 运行回调
+//     */
+//    public void setRunCallback(Runnable runCallback) {
+//        this.runCallback = runCallback;
+//    }
+//
+//    /**
+//     * 运行
+//     */
+//    protected void run() {
+//        if (this.runCallback != null) {
+//            this.runCallback.run();
+//        }
+//    }
 
-    /**
-     * 设置运行回调
-     *
-     * @param runCallback 运行回调
-     */
-    public void setRunCallback(Runnable runCallback) {
-        this.runCallback = runCallback;
-    }
-
-    /**
-     * 运行
-     */
-    protected void run() {
-        if (this.runCallback != null) {
-            this.runCallback.run();
-        }
-    }
-
-    @Override
-    public Font getEditorFont() {
-        ShellSetting setting = ShellSettingStore.SETTING;
-        return FontManager.toFont(setting.editorFontConfig());
-    }
+//    @Override
+//    public Font getEditorFont() {
+//        ShellSetting setting = ShellSettingStore.SETTING;
+//        return FontManager.toFont(setting.editorFontConfig());
+//    }
 
 }

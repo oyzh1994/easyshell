@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.query.sqlite;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.query.DBQueryEditor;
@@ -27,34 +28,34 @@ import java.util.concurrent.atomic.AtomicLong;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteQueryEditor extends DBQueryEditor {
+public class ShellSqliteQueryEditor extends ShellQueryEditor {
 
-    /**
-     * 数据库类型
-     */
-    private DBDialect dialect;
+//    /**
+//     * 数据库类型
+//     */
+//    private DBDialect dialect;
 
     private ShellSqliteQueryPromptPopup promptPopup;
 
-    private Runnable runCallback;
+//    private Runnable runCallback;
 
-    /**
-     * 获取数据库类型
-     *
-     * @return 数据库类型
-     */
-    public DBDialect getDialect() {
-        return this.dialect;
-    }
-
-    /**
-     * 设置数据库类型
-     *
-     * @param dialect 数据库类型
-     */
-    public void setDialect(DBDialect dialect) {
-        this.dialect = dialect;
-    }
+//    /**
+//     * 获取数据库类型
+//     *
+//     * @return 数据库类型
+//     */
+//    public DBDialect getDialect() {
+//        return this.dialect;
+//    }
+//
+//    /**
+//     * 设置数据库类型
+//     *
+//     * @param dialect 数据库类型
+//     */
+//    public void setDialect(DBDialect dialect) {
+//        this.dialect = dialect;
+//    }
 
     @Override
     protected ShellSqliteQueryPromptPopup promptPopup() {
@@ -68,7 +69,8 @@ public class ShellSqliteQueryEditor extends DBQueryEditor {
     public void initNode() {
         super.initNode();
         this.promptPopup().setOnItemSelected(item -> this.promptPopup().autoComplete(this, item));
-        this.setFormatType(EditorFormatType.SQL);
+//        this.setFormatType(EditorFormatType.SQL);
+        this.setDialect(DBDialect.SQLITE);
     }
 
     @Override
@@ -121,12 +123,12 @@ public class ShellSqliteQueryEditor extends DBQueryEditor {
         }
     }
 
-    /**
-     * 美化SQL。
-     */
-    public void pretty() {
-        this.setText(DBSqlParser.prettySql(this.getText(), this.dialect));
-    }
+//    /**
+//     * 美化SQL。
+//     */
+//    public void pretty() {
+//        this.setText(DBSqlParser.prettySql(this.getText(), this.dialect));
+//    }
 
     @Override
     public List<? extends MenuItem> getMenuItems() {
@@ -142,19 +144,19 @@ public class ShellSqliteQueryEditor extends DBQueryEditor {
         return menuItems;
     }
 
-    public void setRunCallback(Runnable runCallback) {
-        this.runCallback = runCallback;
-    }
+//    public void setRunCallback(Runnable runCallback) {
+//        this.runCallback = runCallback;
+//    }
+//
+//    protected void run() {
+//        if (this.runCallback != null) {
+//            this.runCallback.run();
+//        }
+//    }
 
-    protected void run() {
-        if (this.runCallback != null) {
-            this.runCallback.run();
-        }
-    }
-
-    @Override
-    public Font getEditorFont() {
-        ShellSetting setting = ShellSettingStore.SETTING;
-        return FontManager.toFont(setting.editorFontConfig());
-    }
+//    @Override
+//    public Font getEditorFont() {
+//        ShellSetting setting = ShellSettingStore.SETTING;
+//        return FontManager.toFont(setting.editorFontConfig());
+//    }
 }

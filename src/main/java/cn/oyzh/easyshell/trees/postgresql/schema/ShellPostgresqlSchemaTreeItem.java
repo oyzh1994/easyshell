@@ -43,8 +43,8 @@ import cn.oyzh.easyshell.postgresql.view.PostgresqlCreateViewParam;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
-import cn.oyzh.easyshell.query.postgresql.PostgresqlExecuteResult;
-import cn.oyzh.easyshell.query.postgresql.PostgresqlExplainResult;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExplainResult;
 import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.function.ShellPostgresqlFunctionTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.function.ShellPostgresqlFunctionsTreeItem;
@@ -674,7 +674,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellPostgresqlTreeItem<Shell
      * @param sql sql语句
      * @return 执行结果
      */
-    public DBQueryResults<PostgresqlExecuteResult> executeSql(String sql) {
+    public DBQueryResults<ShellPostgresqlExecuteResult> executeSql(String sql) {
         return this.client().executeSql(this.schema(), sql);
     }
 
@@ -684,7 +684,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellPostgresqlTreeItem<Shell
      * @param sql sql语句
      * @return 执行结果
      */
-    public PostgresqlExecuteResult executeSingleSql(String sql) {
+    public ShellPostgresqlExecuteResult executeSingleSql(String sql) {
         return this.client().executeSingleSql(this.schema(), sql);
     }
 
@@ -694,7 +694,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellPostgresqlTreeItem<Shell
      * @param sql sql语句
      * @return 解析结果
      */
-    public DBQueryResults<PostgresqlExplainResult> explainSql(String sql) {
+    public DBQueryResults<ShellPostgresqlExplainResult> explainSql(String sql) {
         return this.client().explainSql(this.schema(), sql);
     }
 

@@ -693,34 +693,47 @@ public class ShellDb2Util {
 
     /**
      * 移除 SQL 中指定模式名前缀，保留对象名。
-     * 严格大小写、不容忍空白字符。
+     * <p>
+     * DB2 目录中的例程文本来自用户原始 DDL，可能写成 {@code DEMO.T}、{@code "DEMO"."T"}，
+     * 也可能因为定长 CHAR 或手工编辑出现补白/点号两侧空格。模式名大小写也可能与目录返回值不一致。
+     * 这里兼容这些写法，避免跨模式传输后仍残留源模式前缀，导致目标库报 SQLCODE=-204。
      * 例如（schema = "a"）：
      *   CREATE TABLE "a"."t" (...)      -> CREATE TABLE "t" (...)
      *   ALTER TABLE "a"."c" ... REFERENCES "a"."p" -> ... REFERENCES "p"
      *   CREATE TABLE a.t (...)          -> CREATE TABLE t (...)   （无引号形式）
+     *   CREATE TABLE "a  "."t" (...)    -> CREATE TABLE "t" (...)
+     *   CREATE TABLE a . t (...)        -> CREATE TABLE t (...)
      * 而 "A"."t"、a1.t、x.a.t、列名 "a" 均不会被误伤。
      *
      * @param sql    原始 SQL
-     * @param schema 模式名（不带引号，大小写需与 DDL 中完全一致，例如 a）
+     * @param schema 模式名（大小写与 DDL 中一致；无引号形式按 DB2 规则忽略大小写）
      * @return 处理后的 SQL
      */
     public static String removeSchema(String sql, String schema) {
         if (sql == null || sql.isEmpty() || schema == null || schema.isEmpty()) {
             return sql;
         }
+        String normalized = schema.strip();
+        if (normalized.length() > 1 && normalized.startsWith("\"") && normalized.endsWith("\"")) {
+            normalized = normalized.substring(1, normalized.length() - 1)
+                    .replace("\"\"", "\"").strip();
+        }
+        if (normalized.isEmpty()) {
+            return sql;
+        }
 
-        String q = Pattern.quote(schema);
+        String q = Pattern.quote(normalized);
 
-        // 1) 带双引号："schema".
-        String quoted = "\"" + q + "\"\\.";
+        // 1) 带双引号："schema" [空格] .，兼容定长 CHAR 补白
+        String quoted = "\"\\s*" + q + "\\s*\"\\s*\\.\\s*";
+        String result = sql.replaceAll(quoted, "");
 
-        // 2) 不带引号：schema.
+        // 2) 不带引号：schema [空格] .
         //    - 前一个字符不能是标识符字符 / $ / 双引号 / 点（Unicode 感知，兼容中文标识符）
         //    - 后一个字符不能是标识符字符 / $（防止 a1. / ab. 误伤）
-        String unquoted = "(?<![\\p{L}\\p{N}_$.])" + q + "(?![\\p{L}\\p{N}_$])\\.";
-
-        String result = sql.replaceAll(quoted, "");
-        result = result.replaceAll(unquoted, "");
-        return result;
+        //    - DB2 未加引号的标识符按大写保存，因此这里忽略大小写
+        String unquoted = "(?<![\\p{L}\\p{N}_$.])" + q + "(?![\\p{L}\\p{N}_$])\\s*\\.\\s*";
+        return Pattern.compile(unquoted, Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE)
+                .matcher(result).replaceAll("");
     }
 }

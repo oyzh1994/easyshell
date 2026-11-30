@@ -15,7 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public abstract class OracleQueryResult extends DBQueryResult {
+public abstract class ShellOracleQueryResult extends DBQueryResult {
 
     /**
      * 字段列表

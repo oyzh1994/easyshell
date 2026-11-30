@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.tabs.postgresql.query;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.query.postgresql.PostgresqlExecuteResult;
-import cn.oyzh.easyshell.query.postgresql.PostgresqlExplainResult;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExplainResult;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryEditor;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
@@ -147,7 +147,7 @@ public class ShellPostgresqlQueryMainTabController extends RichTabController {
     @FXML
     private void pretty() {
         try {
-            this.queryArea.pretty();
+            this.queryArea.formatting();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
@@ -175,13 +175,13 @@ public class ShellPostgresqlQueryMainTabController extends RichTabController {
     private void doRun(String sql) {
         try {
             this.resultTabPane.disable();
-            DBQueryResults<PostgresqlExecuteResult> results = this.dbItem.executeSql(sql);
+            DBQueryResults<ShellPostgresqlExecuteResult> results = this.dbItem.executeSql(sql);
             this.clearTabs();
             int showType = 1;
             this.initInfoTab(results);
             if (!results.isEmpty()) {
                 int index = 1;
-                for (PostgresqlExecuteResult result : results.getResults()) {
+                for (ShellPostgresqlExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         FXTab fxTab = this.initSelectTab(result, ShellI18nHelper.numberedLabel(I18nHelper.result(), index++));
                         this.resultTabPane.addTab(fxTab);
@@ -212,13 +212,13 @@ public class ShellPostgresqlQueryMainTabController extends RichTabController {
         try {
             String sql = this.queryArea.getTextTrim();
             this.resultTabPane.disable();
-            DBQueryResults<PostgresqlExplainResult> results = this.dbItem.explainSql(sql);
+            DBQueryResults<ShellPostgresqlExplainResult> results = this.dbItem.explainSql(sql);
             this.clearTabs();
             int showType = 1;
             this.initInfoTab(results);
             if (!results.isEmpty()) {
                 int index = 1;
-                for (PostgresqlExplainResult result : results.getResults()) {
+                for (ShellPostgresqlExplainResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         FXTab fxTab = this.initExplainTab(result, ShellI18nHelper.numberedLabel(I18nHelper.explain(), index++));
                         this.resultTabPane.addTab(fxTab);
@@ -257,7 +257,7 @@ public class ShellPostgresqlQueryMainTabController extends RichTabController {
      * @param title  标题
      * @return tab组件
      */
-    private ShellPostgresqlQuerySelectTab initSelectTab(PostgresqlExecuteResult result, String title) {
+    private ShellPostgresqlQuerySelectTab initSelectTab(ShellPostgresqlExecuteResult result, String title) {
         ShellPostgresqlQuerySelectTab selectTab = new ShellPostgresqlQuerySelectTab();
         selectTab.init(title, result, this.dbItem);
         selectTab.setId("resultTab");
@@ -272,7 +272,7 @@ public class ShellPostgresqlQueryMainTabController extends RichTabController {
      * @param title  标题
      * @return tab组件
      */
-    private ShellPostgresqlQueryExplainTab initExplainTab(PostgresqlExplainResult result, String title) {
+    private ShellPostgresqlQueryExplainTab initExplainTab(ShellPostgresqlExplainResult result, String title) {
         ShellPostgresqlQueryExplainTab selectTab = new ShellPostgresqlQueryExplainTab();
         selectTab.init(title, result);
         selectTab.setId("explainTab");

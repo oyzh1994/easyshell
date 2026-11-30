@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.llm;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.easyshell.query.dameng.DamengQueryResult;
-import cn.oyzh.easyshell.query.oracle.OracleQueryResult;
-import cn.oyzh.easyshell.query.postgresql.PostgresqlQueryResult;
+import cn.oyzh.easyshell.query.oracle.ShellOracleQueryResult;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryResult;
 import cn.oyzh.easyshell.query.mongo.ShellMongoQueryResult;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryResult;
@@ -361,12 +361,12 @@ public final class LLMDBToolsUtil {
                 && !damengResult.getRecords().isEmpty()) {
             return formatRows(damengResult.columnList(), damengResult.getRecords(), result);
         }
-        if (result instanceof OracleQueryResult oracleResult
+        if (result instanceof ShellOracleQueryResult oracleResult
                 && oracleResult.getRecords() != null
                 && !oracleResult.getRecords().isEmpty()) {
             return formatRows(oracleResult.columnList(), oracleResult.getRecords(), result);
         }
-        if (result instanceof PostgresqlQueryResult postgresqlResult
+        if (result instanceof ShellPostgresqlQueryResult postgresqlResult
                 && postgresqlResult.getRecords() != null
                 && !postgresqlResult.getRecords().isEmpty()) {
             return formatRows(postgresqlResult.columnList(), postgresqlResult.getRecords(), result);

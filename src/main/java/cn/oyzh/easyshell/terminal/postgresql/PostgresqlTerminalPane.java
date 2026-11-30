@@ -5,7 +5,7 @@ import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
-import cn.oyzh.easyshell.query.postgresql.PostgresqlExecuteResult;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
@@ -24,7 +24,6 @@ import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 import cn.oyzh.fx.terminal.util.TerminalManager;
 import cn.oyzh.fx.terminal.util.TerminalUtil;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.text.Font;
 
 import java.sql.Connection;
@@ -338,14 +337,14 @@ public class PostgresqlTerminalPane extends TerminalPane {
                 terminalResult.setResult("No schema selected. Use '\\c <schema>' or 'use <schema>' to select one.");
                 return terminalResult;
             }
-            DBQueryResults<PostgresqlExecuteResult> results = this.client.executeSql(this.schema, input);
+            DBQueryResults<ShellPostgresqlExecuteResult> results = this.client.executeSql(this.schema, input);
             if (!results.isSuccess()) {
                 terminalResult.setException(new RuntimeException(results.getErrMsg()));
             } else if (results.isEmpty()) {
                 terminalResult.setResult("OK");
             } else {
                 StringBuilder sb = new StringBuilder();
-                for (PostgresqlExecuteResult result : results.getResults()) {
+                for (ShellPostgresqlExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         if (result.getUpdateCount() > 0) {
                             sb.append("Query OK, ").append(result.getUpdateCount()).append(" rows affected");
@@ -498,13 +497,13 @@ public class PostgresqlTerminalPane extends TerminalPane {
     private TerminalExecuteResult evalMetaQuery(String sql) {
         TerminalExecuteResult result = TerminalExecuteResult.ok();
         try {
-            DBQueryResults<PostgresqlExecuteResult> results = this.client.executeSql(this.schema, sql);
+            DBQueryResults<ShellPostgresqlExecuteResult> results = this.client.executeSql(this.schema, sql);
             if (!results.isSuccess()) {
                 result.setException(new RuntimeException(results.getErrMsg()));
                 return result;
             }
             StringBuilder builder = new StringBuilder();
-            for (PostgresqlExecuteResult executeResult : results.getResults()) {
+            for (ShellPostgresqlExecuteResult executeResult : results.getResults()) {
                 if (executeResult.isSuccess()) {
                     if (executeResult.getRecords() != null && !executeResult.getRecords().isEmpty()) {
                         if (!builder.isEmpty()) {
@@ -618,7 +617,7 @@ public class PostgresqlTerminalPane extends TerminalPane {
      * @param result 结果集
      * @return 结果
      */
-    private String formatResultSet(PostgresqlExecuteResult result) {
+    private String formatResultSet(ShellPostgresqlExecuteResult result) {
         // 展开显示
         if (this.expanded) {
             return this.formatExpandedResultSet(result);
@@ -681,7 +680,7 @@ public class PostgresqlTerminalPane extends TerminalPane {
      * @param result 结果集
      * @return 结果
      */
-    private String formatExpandedResultSet(PostgresqlExecuteResult result) {
+    private String formatExpandedResultSet(ShellPostgresqlExecuteResult result) {
         PostgresqlColumns columns = result.getColumns();
         List<PostgresqlRecord> records = result.getRecords();
         if (columns == null || records == null) {

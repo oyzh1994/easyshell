@@ -10,9 +10,9 @@ public class OracleQuerySourceTest {
 
     @Test
     public void resolvesAndFillsQualifiedQuerySource() {
-        OracleExecuteResult result = resultWithColumns();
+        ShellOracleExecuteResult result = resultWithColumns();
 
-        OracleExecuteResult.SourceName source = result.resolveSourceName(
+        ShellOracleExecuteResult.SourceName source = result.resolveSourceName(
                 "SELECT * FROM \"DEMO\".\"USERS\"", null);
         result.fillColumnSource(source.schema(), source.name());
 
@@ -22,9 +22,9 @@ public class OracleQuerySourceTest {
 
     @Test
     public void usesCurrentSchemaForUnqualifiedSource() {
-        OracleExecuteResult result = resultWithColumns();
+        ShellOracleExecuteResult result = resultWithColumns();
 
-        OracleExecuteResult.SourceName source = result.resolveSourceName(
+        ShellOracleExecuteResult.SourceName source = result.resolveSourceName(
                 "SELECT * FROM USERS", "DEMO");
         result.fillColumnSource(source.schema(), source.name());
 
@@ -32,12 +32,12 @@ public class OracleQuerySourceTest {
         assertEquals("USERS", result.tableName());
     }
 
-    private OracleExecuteResult resultWithColumns() {
+    private ShellOracleExecuteResult resultWithColumns() {
         OracleColumns columns = new OracleColumns();
         columns.add(new OracleColumn("ID"));
         columns.add(new OracleColumn("EMAIL"));
 
-        OracleExecuteResult result = new OracleExecuteResult();
+        ShellOracleExecuteResult result = new ShellOracleExecuteResult();
         result.setColumns(columns);
         return result;
     }

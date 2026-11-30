@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.oracle.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.query.oracle.OracleExplainResult;
+import cn.oyzh.easyshell.query.oracle.ShellOracleExplainResult;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.fx.oracle.record.ShellOracleRecordColumn;
 import cn.oyzh.easyshell.fx.oracle.record.ShellOracleRecordTableView;
@@ -13,7 +13,6 @@ import cn.oyzh.fx.plus.controls.table.FXTableColumn;
 import cn.oyzh.fx.plus.controls.text.FXText;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
 import java.util.ArrayList;
@@ -54,14 +53,14 @@ public class ShellOracleQueryExplainTabController extends RichTabController {
     /**
      * 执行结果
      */
-    private OracleExplainResult result;
+    private ShellOracleExplainResult result;
 
     /**
      * 执行初始化
      *
      * @param result 执行结果
      */
-    public void init(OracleExplainResult result ) {
+    public void init(ShellOracleExplainResult result ) {
         this.result = result;
         this.initDataList();
     }

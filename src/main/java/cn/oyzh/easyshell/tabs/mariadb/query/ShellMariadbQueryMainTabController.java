@@ -147,7 +147,7 @@ public class ShellMariadbQueryMainTabController extends RichTabController {
     @FXML
     private void pretty() {
         try {
-            this.queryArea.pretty();
+            this.queryArea.formatting();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }

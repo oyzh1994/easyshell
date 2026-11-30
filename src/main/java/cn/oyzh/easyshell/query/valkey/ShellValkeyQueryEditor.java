@@ -1,9 +1,11 @@
 package cn.oyzh.easyshell.query.valkey;
 
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.valkey.ShellValkeyClient;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.fx.db.query.DBQueryEditor;
+import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.plus.font.FontManager;
 import javafx.scene.text.Font;
 
@@ -15,7 +17,7 @@ import java.util.Set;
  * @author oyzh
  * @since 2025-09-01
  */
-public class ShellValkeyQueryEditor extends DBQueryEditor {
+public class ShellValkeyQueryEditor extends ShellQueryEditor {
 
     /**
      * db索引
@@ -89,13 +91,15 @@ public class ShellValkeyQueryEditor extends DBQueryEditor {
 
     @Override
     public void initNode() {
-        this.promptPopup().setOnItemSelected(item -> this.promptPopup().autoComplete(this, item));
         super.initNode();
+        this.promptPopup().setOnItemSelected(item -> this.promptPopup().autoComplete(this, item));
+        this.setFormatType(EditorFormatType.RAW);
+        this.setDialect(null);
     }
 
-    @Override
-    public Font getEditorFont() {
-        ShellSetting setting = ShellSettingStore.SETTING;
-        return FontManager.toFont(setting.editorFontConfig());
-    }
+//    @Override
+//    public Font getEditorFont() {
+//        ShellSetting setting = ShellSettingStore.SETTING;
+//        return FontManager.toFont(setting.editorFontConfig());
+//    }
 }

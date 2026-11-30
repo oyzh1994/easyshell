@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.tabs.oracle.query;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.query.oracle.OracleExecuteResult;
-import cn.oyzh.easyshell.query.oracle.OracleExplainResult;
+import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
+import cn.oyzh.easyshell.query.oracle.ShellOracleExplainResult;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
@@ -147,7 +147,7 @@ public class ShellOracleQueryMainTabController extends RichTabController {
     @FXML
     private void pretty() {
         try {
-            this.queryArea.pretty();
+            this.queryArea.formatting();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
@@ -175,13 +175,13 @@ public class ShellOracleQueryMainTabController extends RichTabController {
     private void doRun(String sql) {
         try {
             this.resultTabPane.disable();
-            DBQueryResults<OracleExecuteResult> results = this.dbItem.executeSql(sql);
+            DBQueryResults<ShellOracleExecuteResult> results = this.dbItem.executeSql(sql);
             this.clearTabs();
             int showType = 1;
             this.initInfoTab(results);
             if (!results.isEmpty()) {
                 int index = 1;
-                for (OracleExecuteResult result : results.getResults()) {
+                for (ShellOracleExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         FXTab fxTab = this.initSelectTab(result, ShellI18nHelper.numberedLabel(I18nHelper.result(), index++));
                         this.resultTabPane.addTab(fxTab);
@@ -212,13 +212,13 @@ public class ShellOracleQueryMainTabController extends RichTabController {
         try {
             String sql = this.queryArea.getTextTrim();
             this.resultTabPane.disable();
-            DBQueryResults<OracleExplainResult> results = this.dbItem.explainSql(sql);
+            DBQueryResults<ShellOracleExplainResult> results = this.dbItem.explainSql(sql);
             this.clearTabs();
             int showType = 1;
             this.initInfoTab(results);
             if (!results.isEmpty()) {
                 int index = 1;
-                for (OracleExplainResult result : results.getResults()) {
+                for (ShellOracleExplainResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         FXTab fxTab = this.initExplainTab(result, ShellI18nHelper.numberedLabel(I18nHelper.explain(), index++));
                         this.resultTabPane.addTab(fxTab);
@@ -257,7 +257,7 @@ public class ShellOracleQueryMainTabController extends RichTabController {
      * @param title  标题
      * @return tab组件
      */
-    private ShellOracleQuerySelectTab initSelectTab(OracleExecuteResult result, String title) {
+    private ShellOracleQuerySelectTab initSelectTab(ShellOracleExecuteResult result, String title) {
         ShellOracleQuerySelectTab selectTab = new ShellOracleQuerySelectTab();
         selectTab.init(title, result, this.dbItem);
         selectTab.setId("resultTab");
@@ -272,7 +272,7 @@ public class ShellOracleQueryMainTabController extends RichTabController {
      * @param title  标题
      * @return tab组件
      */
-    private ShellOracleQueryExplainTab initExplainTab(OracleExplainResult result, String title) {
+    private ShellOracleQueryExplainTab initExplainTab(ShellOracleExplainResult result, String title) {
         ShellOracleQueryExplainTab selectTab = new ShellOracleQueryExplainTab();
         selectTab.init(title, result);
         selectTab.setId("explainTab");

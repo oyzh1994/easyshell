@@ -3,7 +3,9 @@ package cn.oyzh.easyshell.query.mongo;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.store.ShellSettingStore;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.query.DBQueryEditor;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -26,7 +28,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMongoQueryEditor extends DBQueryEditor {
+public class ShellMongoQueryEditor extends ShellQueryEditor {
 
     /**
      * 提示词组件
@@ -43,9 +45,10 @@ public class ShellMongoQueryEditor extends DBQueryEditor {
 
     @Override
     public void initNode() {
-        this.setFormatType(EditorFormatType.SQL);
-        this.promptPopup().setOnItemSelected(item -> this.promptPopup().autoComplete(this, item));
         super.initNode();
+        this.promptPopup().setOnItemSelected(item -> this.promptPopup().autoComplete(this, item));
+        this.setFormatType(EditorFormatType.JAVASCRIPT);
+        this.setDialect(DBDialect.MONGODB);
     }
 
     @Override
@@ -148,32 +151,32 @@ public class ShellMongoQueryEditor extends DBQueryEditor {
         return super.getPrompts();
     }
 
-    /**
-     * 运行回调
-     */
-    private Runnable runCallback;
+//    /**
+//     * 运行回调
+//     */
+//    private Runnable runCallback;
+//
+//    /**
+//     * 设置运行回调
+//     *
+//     * @param runCallback 运行回调
+//     */
+//    public void setRunCallback(Runnable runCallback) {
+//        this.runCallback = runCallback;
+//    }
+//
+//    /**
+//     * 运行
+//     */
+//    protected void run() {
+//        if (this.runCallback != null) {
+//            this.runCallback.run();
+//        }
+//    }
 
-    /**
-     * 设置运行回调
-     *
-     * @param runCallback 运行回调
-     */
-    public void setRunCallback(Runnable runCallback) {
-        this.runCallback = runCallback;
-    }
-
-    /**
-     * 运行
-     */
-    protected void run() {
-        if (this.runCallback != null) {
-            this.runCallback.run();
-        }
-    }
-
-    @Override
-    public Font getEditorFont() {
-        ShellSetting setting = ShellSettingStore.SETTING;
-        return FontManager.toFont(setting.editorFontConfig());
-    }
+//    @Override
+//    public Font getEditorFont() {
+//        ShellSetting setting = ShellSettingStore.SETTING;
+//        return FontManager.toFont(setting.editorFontConfig());
+//    }
 }

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.oracle.query;
 
-import cn.oyzh.easyshell.query.oracle.OracleExplainResult;
+import cn.oyzh.easyshell.query.oracle.ShellOracleExplainResult;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 
@@ -23,7 +23,7 @@ public class ShellOracleQueryExplainTab extends RichTab {
      * @param title 标题
      * @param result 结果
      */
-    public void init(String title, OracleExplainResult result) {
+    public void init(String title, ShellOracleExplainResult result) {
         this.setTitle(title);
         this.controller().init(result);
     }
@@ -46,7 +46,7 @@ public class ShellOracleQueryExplainTab extends RichTab {
      * @param result 结果
      * @return 实例对象
      */
-    public static ShellOracleQueryExplainTab of(String title, OracleExplainResult result) {
+    public static ShellOracleQueryExplainTab of(String title, ShellOracleExplainResult result) {
         ShellOracleQueryExplainTab tab = new ShellOracleQueryExplainTab();
         tab.init(title, result);
         return tab;

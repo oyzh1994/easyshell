@@ -42,8 +42,8 @@ import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.easyshell.oracle.type.OracleTypeDefinition;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-import cn.oyzh.easyshell.query.oracle.OracleExecuteResult;
-import cn.oyzh.easyshell.query.oracle.OracleExplainResult;
+import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
+import cn.oyzh.easyshell.query.oracle.ShellOracleExplainResult;
 import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeItem;
@@ -694,7 +694,7 @@ public class ShellOracleSchemaTreeItem extends ShellOracleTreeItem<ShellOracleSc
      * @param sql sql语句
      * @return 执行结果
      */
-    public DBQueryResults<OracleExecuteResult> executeSql(String sql) {
+    public DBQueryResults<ShellOracleExecuteResult> executeSql(String sql) {
         return this.client().executeSql(this.schema(), sql);
     }
 
@@ -704,7 +704,7 @@ public class ShellOracleSchemaTreeItem extends ShellOracleTreeItem<ShellOracleSc
      * @param sql sql语句
      * @return 执行结果
      */
-    public OracleExecuteResult executeSingleSql(String sql) {
+    public ShellOracleExecuteResult executeSingleSql(String sql) {
         return this.client().executeSingleSql(this.schema(), sql);
     }
 
@@ -714,7 +714,7 @@ public class ShellOracleSchemaTreeItem extends ShellOracleTreeItem<ShellOracleSc
      * @param sql sql语句
      * @return 解析结果
      */
-    public DBQueryResults<OracleExplainResult> explainSql(String sql) {
+    public DBQueryResults<ShellOracleExplainResult> explainSql(String sql) {
         return this.client().explainSql(this.schema(), sql);
     }
 

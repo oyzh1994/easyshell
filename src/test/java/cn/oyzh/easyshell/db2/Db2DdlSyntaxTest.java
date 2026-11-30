@@ -19,8 +19,10 @@ import cn.oyzh.easyshell.db2.view.Db2CreateViewParam;
 import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.easyshell.db2.sequence.Db2CreateSequenceParam;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
+import cn.oyzh.easyshell.util.db2.ShellDb2Util;
 import org.junit.Test;
 
+import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.sql.SQLException;
 import java.util.List;
@@ -169,6 +171,36 @@ public class Db2DdlSyntaxTest {
         // FORCE 选项在 DB2 中不存在，应被忽略
         String typeSql = ShellDb2Helper.buildDropIfExistsSql("TYPE", "T_ADDR", "FORCE");
         assertFalse(typeSql, typeSql.contains("FORCE"));
+    }
+
+    /**
+     * 导出的 DROP TABLE 不能带 Oracle 的 CASCADE CONSTRAINTS（SQLCODE=-104）。
+     */
+    @Test
+    public void testDropTableOmitsOracleCascadeConstraints() {
+        String sql = ShellDb2Helper.buildDropIfExistsSql("TABLE", "t3", "CASCADE CONSTRAINTS");
+        assertEquals("DROP TABLE \"t3\";", sql);
+        assertFalse(sql, sql.contains("CASCADE"));
+
+        // 多个空格的 Oracle 写法也要规范化后忽略
+        assertEquals("DROP TABLE \"t3\";",
+                ShellDb2Helper.buildDropIfExistsSql("TABLE", "t3", "CASCADE   CONSTRAINTS"));
+
+        // 实测 DB2 11.5 的 DROP TABLE 也不接受单独的 CASCADE
+        assertEquals("DROP TABLE \"t3\";",
+                ShellDb2Helper.buildDropIfExistsSql("TABLE", "t3", "CASCADE"));
+    }
+
+    /**
+     * IDENTITY 计数器重启必须使用 DB2 的 ALTER COLUMN ... RESTART WITH。
+     */
+    @Test
+    public void testIdentityRestartUsesDb2Syntax() {
+        String sql = ShellDb2Helper.buildIdentityRestartSql("t1", "id", BigDecimal.valueOf(1000));
+
+        assertEquals("ALTER TABLE \"t1\" ALTER COLUMN \"id\" RESTART WITH 1000;", sql);
+        assertFalse(sql, sql.contains("MODIFY"));
+        assertFalse(sql, sql.contains("GENERATED"));
     }
 
     /**
@@ -407,5 +439,83 @@ public class Db2DdlSyntaxTest {
         assertTrue(sql, reorgIndex < sql.indexOf("CREATE INDEX \"DEMO\".\"index_1f6bf\""));
         assertTrue(sql, sql.contains("CREATE INDEX \"DEMO\".\"index_1f6bf\""));
         assertTrue(sql, sql.contains("CREATE UNIQUE INDEX \"DEMO\".\"index_7887e\""));
+    }
+
+    /**
+     * 跨模式传输时，DDL 中源模式前缀需完整去除，避免残留 DEMO.EXPLAIN_DIAGNOSTIC 导致 -204。
+     */
+    @Test
+    public void testRemoveSchemaHandlesCatalogVariants() {
+        String definition = "CREATE FUNCTION \"DEMO\".\"F\"() RETURNS INTEGER BEGIN ATOMIC "
+                + "RETURN SELECT COUNT(*) FROM DEMO.EXPLAIN_DIAGNOSTIC; END";
+        String expected = "CREATE FUNCTION \"F\"() RETURNS INTEGER BEGIN ATOMIC "
+                + "RETURN SELECT COUNT(*) FROM EXPLAIN_DIAGNOSTIC; END";
+        assertEquals(expected, ShellDb2Util.removeSchema(definition, "DEMO"));
+
+        // 目录 CHAR 补白与点号两侧空格
+        assertEquals("CREATE TABLE \"T\" (...)",
+                ShellDb2Util.removeSchema("CREATE TABLE \"DEMO   \".\"T\" (...)", "DEMO"));
+        assertEquals("CREATE TABLE T (...)",
+                ShellDb2Util.removeSchema("CREATE TABLE demo . T (...)", "DEMO"));
+
+        // 无引号模式名按 DB2 规则忽略大小写
+        assertEquals("CREATE TABLE T (...)",
+                ShellDb2Util.removeSchema("CREATE TABLE DEMO.T (...)", "demo"));
+    }
+
+    /**
+     * removeSchema 不应误伤相似模式名或列名。
+     */
+    @Test
+    public void testRemoveSchemaDoesNotTouchSimilarNames() {
+        assertEquals("CREATE TABLE \"A\".\"T\" (...)",
+                ShellDb2Util.removeSchema("CREATE TABLE \"A\".\"T\" (...)", "DEMO"));
+        assertEquals("CREATE TABLE a1.T (...)",
+                ShellDb2Util.removeSchema("CREATE TABLE a1.T (...)", "a"));
+        assertEquals("SELECT a FROM T",
+                ShellDb2Util.removeSchema("SELECT a FROM T", "a"));
+    }
+
+    /**
+     * 目录中的 CREATE OR REPLACE 视图定义不能再次被包一层 CREATE VIEW。
+     */
+    @Test
+    public void testNormalizeViewDefinitionDoesNotWrapCreateStatement() {
+        String catalogText = "CREATE OR REPLACE  VIEW \"v1\" AS \nSELECT * FROM COMPLEX_TYPES;";
+        String expected = "CREATE OR REPLACE  VIEW \"v1\" AS \nSELECT * FROM COMPLEX_TYPES";
+        assertEquals(expected, ShellDb2Helper.normalizeViewDefinition("DEMO", "v1", catalogText));
+
+        String lowerCaseText = "create or replace view v1 as select 1 from sysibm.sysdummy1";
+        assertEquals(lowerCaseText,
+                ShellDb2Helper.normalizeViewDefinition("DEMO", "v1", lowerCaseText));
+
+        assertEquals("CREATE VIEW \"DEMO\".\"v1\" AS\nSELECT * FROM COMPLEX_TYPES",
+                ShellDb2Helper.normalizeViewDefinition("DEMO", "v1", "SELECT * FROM COMPLEX_TYPES"));
+    }
+
+    /**
+     * DISTINCT TYPE 的来源类型不能带 SYSIBM 模式前缀（SQLCODE=-104），
+     * 克隆/重命名时读取目录生成的 DDL 必须可再次执行。
+     */
+    @Test
+    public void testDistinctTypeDefinitionUsesUnqualifiedBuiltInType() {
+        String ddl = ShellDb2Helper.buildDistinctTypeDefinition(
+                "DEMO", "aa_clone_12675", "VARCHAR", 10, 0);
+
+        assertEquals("CREATE TYPE \"DEMO\".\"aa_clone_12675\" AS VARCHAR(10)", ddl);
+        assertFalse(ddl, ddl.contains("SYSIBM"));
+    }
+
+    /**
+     * SYSCAT.DATATYPES.LENGTH 对 DECIMAL/NUMERIC 是精度，不能按字节数减 2。
+     */
+    @Test
+    public void testDistinctTypeDefinitionKeepsDecimalPrecision() {
+        assertEquals("CREATE TYPE \"DEMO\".\"amount\" AS DECIMAL(10,2)",
+                ShellDb2Helper.buildDistinctTypeDefinition("DEMO", "amount", "DECIMAL", 10, 2));
+        assertEquals("CREATE TYPE \"DEMO\".\"price\" AS NUMERIC(12,0)",
+                ShellDb2Helper.buildDistinctTypeDefinition("DEMO", "price", "NUMERIC", 12, 0));
+        assertEquals("CREATE TYPE \"DEMO\".\"counter\" AS INTEGER",
+                ShellDb2Helper.buildDistinctTypeDefinition("DEMO", "counter", "INTEGER", 0, 0));
     }
 }

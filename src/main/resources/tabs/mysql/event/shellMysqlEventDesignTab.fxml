@@ -21,6 +21,7 @@
 <?import cn.oyzh.easyshell.fx.ShellDataEditor?>
 <?import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph?>
 <?import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBEditor?>
 <FXVBox xmlns="http://javafx.com/javafx"
         xmlns:fx="http://javafx.com/fxml"
         fx:controller="cn.oyzh.easyshell.tabs.mysql.event.ShellMysqlEventDesignTabController" flexWidth="100%" flexHeight="100%">
@@ -216,8 +217,8 @@
             </FXVBox>
         </FixedTab>
         <FixedTab text="%base.preview">
-            <ShellDataEditor formatType="SQL" editable="false" fx:id="preview" flexWidth="100%"
-                             flexHeight="100%"/>
+            <ShellDBEditor dialect="MYSQL" editable="false" fx:id="preview" flexWidth="100%"
+                           flexHeight="100%"/>
         </FixedTab>
     </RichTabPane>
 </FXVBox>

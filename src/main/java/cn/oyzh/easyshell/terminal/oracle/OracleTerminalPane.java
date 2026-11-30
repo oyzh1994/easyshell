@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.terminal.oracle;
 
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
-import cn.oyzh.easyshell.query.oracle.OracleExecuteResult;
+import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
@@ -19,7 +19,6 @@ import cn.oyzh.fx.terminal.command.TerminalCommand;
 import cn.oyzh.fx.terminal.command.TerminalCommandHandler;
 import cn.oyzh.fx.terminal.execute.TerminalExecuteResult;
 import cn.oyzh.fx.terminal.util.TerminalManager;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.text.Font;
 
 import java.util.HashSet;
@@ -307,14 +306,14 @@ public class OracleTerminalPane extends TerminalPane {
                 terminalResult.setResult("No schema selected. Use 'use <schema>' to select one.");
                 return terminalResult;
             }
-            DBQueryResults<OracleExecuteResult> results = this.client.executeSql(this.schema, input);
+            DBQueryResults<ShellOracleExecuteResult> results = this.client.executeSql(this.schema, input);
             if (!results.isSuccess()) {
                 terminalResult.setException(new RuntimeException(results.getErrMsg()));
             } else if (results.isEmpty()) {
                 terminalResult.setResult("OK");
             } else {
                 StringBuilder sb = new StringBuilder();
-                for (OracleExecuteResult result : results.getResults()) {
+                for (ShellOracleExecuteResult result : results.getResults()) {
                     if (result.isSuccess()) {
                         if (result.getUpdateCount() > 0) {
                             sb.append("Query OK, ").append(result.getUpdateCount()).append(" rows affected");
@@ -346,7 +345,7 @@ public class OracleTerminalPane extends TerminalPane {
      * @param result 结果集
      * @return 结果
      */
-    private String formatResultSet(OracleExecuteResult result) {
+    private String formatResultSet(ShellOracleExecuteResult result) {
         StringBuilder sb = new StringBuilder();
         OracleColumns columns = result.getColumns();
         List<OracleRecord> records = result.getRecords();

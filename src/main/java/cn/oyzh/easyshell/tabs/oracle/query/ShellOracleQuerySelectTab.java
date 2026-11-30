@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.oracle.query;
 
-import cn.oyzh.easyshell.query.oracle.OracleExecuteResult;
+import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
@@ -25,7 +25,7 @@ public class ShellOracleQuerySelectTab extends RichTab {
      * @param result 结果
      * @param dbItem 数据库树节点
      */
-    public void init(String title, OracleExecuteResult result, ShellOracleSchemaTreeItem dbItem) {
+    public void init(String title, ShellOracleExecuteResult result, ShellOracleSchemaTreeItem dbItem) {
         this.setTitle(title);
         this.controller().init(result, dbItem);
     }
@@ -49,7 +49,7 @@ public class ShellOracleQuerySelectTab extends RichTab {
      * @param dbItem 数据库树节点
      * @return 实例对象
      */
-    public static ShellOracleQuerySelectTab of(String title, OracleExecuteResult result, ShellOracleSchemaTreeItem dbItem) {
+    public static ShellOracleQuerySelectTab of(String title, ShellOracleExecuteResult result, ShellOracleSchemaTreeItem dbItem) {
         ShellOracleQuerySelectTab tab = new ShellOracleQuerySelectTab();
         tab.init(title, result, dbItem);
         return tab;

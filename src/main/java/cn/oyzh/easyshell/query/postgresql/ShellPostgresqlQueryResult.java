@@ -19,7 +19,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public abstract class PostgresqlQueryResult extends DBQueryResult {
+public abstract class ShellPostgresqlQueryResult extends DBQueryResult {
 
     /**
      * 字段列表

@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataExportTable;
-import cn.oyzh.easyshell.query.oracle.OracleExecuteResult;
+import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
 import cn.oyzh.easyshell.oracle.record.OracleDeleteRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
@@ -88,7 +88,7 @@ public class ShellOracleQuerySelectTabController extends RichTabController {
     /**
      * 执行结果
      */
-    private OracleExecuteResult result;
+    private ShellOracleExecuteResult result;
 
     /**
      * 新增
@@ -130,7 +130,7 @@ public class ShellOracleQuerySelectTabController extends RichTabController {
      * @param result 执行结果
      * @param dbItem db树表节点
      */
-    public void init(OracleExecuteResult result, ShellOracleSchemaTreeItem dbItem) {
+    public void init(ShellOracleExecuteResult result, ShellOracleSchemaTreeItem dbItem) {
         this.result = result;
         this.dbItem = dbItem;
         if (result.isUpdatable()) {

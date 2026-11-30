@@ -18,6 +18,7 @@
 <?import cn.oyzh.fx.plus.controls.text.area.FXTextArea?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.layout.HBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBEditor?>
 <FXVBox xmlns:fx="http://javafx.com/fxml/1"
         fx:controller="cn.oyzh.easyshell.tabs.db2.table.ShellDb2TableDesignTabController" flexWidth="100%"
         flexHeight="100%">
@@ -144,7 +145,7 @@
             </FXTextArea>
         </FixedTab>
         <FixedTab text="%base.preview" fx:id="previewTab">
-            <ShellDataEditor formatType="SQL" editable="false" fx:id="preview" flexWidth="100%" flexHeight="100%"/>
+            <ShellDBEditor dialect="DB2" editable="false" fx:id="preview" flexWidth="100%" flexHeight="100%"/>
         </FixedTab>
     </RichTabPane>
 </FXVBox>

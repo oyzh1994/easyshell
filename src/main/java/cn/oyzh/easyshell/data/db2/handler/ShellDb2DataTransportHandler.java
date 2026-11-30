@@ -107,10 +107,6 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
                 for (Db2Table table : allTables) {
                     this.transportTable(table.getName());
                 }
-                //// 传输表实际业务
-                //ShellDb2Util.sortTablesByCallback(this.sourceClient, allTables, (ExceptionConsumer<Db2Table>) t -> {
-                //    this.transportTable(t.getName());
-                //});
             }
             if (CollectionUtil.isNotEmpty(this.views)) {
                 for (DBDataTransportObject view : this.views) {
@@ -346,14 +342,16 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
     private void transportFunction(String functionName) throws Exception {
         try {
             this.checkInterrupt();
-            // 删除函数
-            this.dropTargetObject("FUNCTION", functionName, "Function");
-
             // 创建函数
             String createDefinition = this.sourceClient.showCreateFunction(this.sourceDatabase, functionName);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
             createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceDatabase);
+
+            // 删除函数
+            this.dropTargetObject("FUNCTION", functionName, "Function");
+
+            // 创建函数
             this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
             this.message("Create Function " + functionName);
             this.processedIncr();
@@ -469,7 +467,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
         } else {
             this.message("Skip Drop " + objectLabel + " " + objectName);
         }
-        this.processedIncr();
+        // 删除只是创建前的准备步骤，不能计入传输成功，否则创建失败时进度仍会显示成功
     }
 
     @Override

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.postgresql;
 
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
-import cn.oyzh.easyshell.query.postgresql.PostgresqlExecuteResult;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -15,7 +15,7 @@ public class PostgresqlQuerySchemaTest {
         PostgresqlColumns columns = new PostgresqlColumns();
         columns.add(column);
 
-        PostgresqlExecuteResult result = new PostgresqlExecuteResult();
+        ShellPostgresqlExecuteResult result = new ShellPostgresqlExecuteResult();
         result.setColumns(columns);
         result.fillSchema("demo");
 
@@ -29,7 +29,7 @@ public class PostgresqlQuerySchemaTest {
         PostgresqlColumns columns = new PostgresqlColumns();
         columns.add(column);
 
-        PostgresqlExecuteResult result = new PostgresqlExecuteResult();
+        ShellPostgresqlExecuteResult result = new ShellPostgresqlExecuteResult();
         result.setColumns(columns);
         result.fillSchema("demo");
 

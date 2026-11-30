@@ -14,7 +14,7 @@ import java.util.ArrayList;
  * @author oyzh
  * @since 2025-11-06
  */
-public class PostgresqlExecuteResult extends PostgresqlQueryResult {
+public class ShellPostgresqlExecuteResult extends ShellPostgresqlQueryResult {
 
     /**
      * 是否全字段

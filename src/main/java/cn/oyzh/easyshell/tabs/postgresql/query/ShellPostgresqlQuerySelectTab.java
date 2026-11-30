@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.postgresql.query;
 
-import cn.oyzh.easyshell.query.postgresql.PostgresqlExecuteResult;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
@@ -25,7 +25,7 @@ public class ShellPostgresqlQuerySelectTab extends RichTab {
      * @param result 结果
      * @param dbItem 数据库树节点
      */
-    public void init(String title, PostgresqlExecuteResult result, ShellPostgresqlSchemaTreeItem dbItem) {
+    public void init(String title, ShellPostgresqlExecuteResult result, ShellPostgresqlSchemaTreeItem dbItem) {
         this.setTitle(title);
         this.controller().init(result, dbItem);
     }
@@ -49,7 +49,7 @@ public class ShellPostgresqlQuerySelectTab extends RichTab {
      * @param dbItem 数据库树节点
      * @return 实例对象
      */
-    public static ShellPostgresqlQuerySelectTab of(String title, PostgresqlExecuteResult result, ShellPostgresqlSchemaTreeItem dbItem) {
+    public static ShellPostgresqlQuerySelectTab of(String title, ShellPostgresqlExecuteResult result, ShellPostgresqlSchemaTreeItem dbItem) {
         ShellPostgresqlQuerySelectTab tab = new ShellPostgresqlQuerySelectTab();
         tab.init(title, result, dbItem);
         return tab;

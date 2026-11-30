@@ -102,8 +102,25 @@ public interface ShellTypeTarget {
             throw new ShellException("Type definition not found: " + oldName);
         }
         String newDefinition = ShellTypeHelper.renameDefinition(definition, newName);
+        List<String> newSqlList = ShellIndexHelper.parseSqlList(newDefinition, this.dialect());
+        if (newSqlList.isEmpty()) {
+            throw new ShellException("Invalid type definition: " + oldName);
+        }
         this.dropType(oldName, objectType);
-        this.executeTypeSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
+        try {
+            this.executeTypeSql(newSqlList);
+        } catch (Exception ex) {
+            // 删除旧类型后创建新类型失败时尝试回滚，避免重命名失败导致类型丢失
+            ShellException error = new ShellException(
+                    "Rename type failed: " + oldName + " -> " + newName + ": " + ex.getMessage());
+            error.initCause(ex);
+            try {
+                this.executeTypeSql(ShellIndexHelper.parseSqlList(definition, this.dialect()));
+            } catch (Exception restoreEx) {
+                error.addSuppressed(restoreEx);
+            }
+            throw error;
+        }
     }
 
     /**

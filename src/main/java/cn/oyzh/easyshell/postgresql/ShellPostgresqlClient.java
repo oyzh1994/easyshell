@@ -67,8 +67,8 @@ import cn.oyzh.easyshell.postgresql.view.PostgresqlAlertViewParam;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlCreateViewParam;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlSelectViewParam;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
-import cn.oyzh.easyshell.query.postgresql.PostgresqlExecuteResult;
-import cn.oyzh.easyshell.query.postgresql.PostgresqlExplainResult;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExplainResult;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
@@ -416,8 +416,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行结果
      */
-    public DBQueryResults<PostgresqlExecuteResult> executeSql(String schema, String sql) {
-        DBQueryResults<PostgresqlExecuteResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellPostgresqlExecuteResult> executeSql(String schema, String sql) {
+        DBQueryResults<ShellPostgresqlExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -432,7 +432,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             connection.setAutoCommit(true);
             statement = connection.createStatement();
             for (String execSql : list) {
-                PostgresqlExecuteResult result = new PostgresqlExecuteResult();
+                ShellPostgresqlExecuteResult result = new ShellPostgresqlExecuteResult();
                 result.setContent(execSql);
                 try {
                     long startTime = System.nanoTime();
@@ -479,7 +479,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param sql SQL语句
      * @return 执行结果
      */
-    public DBQueryResults<PostgresqlExecuteResult> executeSql(String sql) {
+    public DBQueryResults<ShellPostgresqlExecuteResult> executeSql(String sql) {
         return this.executeSql(null, sql);
     }
 
@@ -4887,8 +4887,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行计划结果
      */
-    public DBQueryResults<PostgresqlExplainResult> explainSql(String schema, String sql) {
-        DBQueryResults<PostgresqlExplainResult> results = new DBQueryResults<>();
+    public DBQueryResults<ShellPostgresqlExplainResult> explainSql(String schema, String sql) {
+        DBQueryResults<ShellPostgresqlExplainResult> results = new DBQueryResults<>();
         Connection connection = null;
         try {
             this.printSql(sql);
@@ -4897,7 +4897,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             connection = this.getConnManager().connection(schema);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
-                PostgresqlExplainResult result = new PostgresqlExplainResult();
+                ShellPostgresqlExplainResult result = new ShellPostgresqlExplainResult();
                 try {
                     execSql = "EXPLAIN (FORMAT TEXT) " + execSql.stripLeading();
                     result.setContent(execSql);
@@ -4929,11 +4929,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      * @return 执行结果
      */
-    public PostgresqlExecuteResult executeSingleSql(String schema, String sql) {
+    public ShellPostgresqlExecuteResult executeSingleSql(String schema, String sql) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
-        PostgresqlExecuteResult result = new PostgresqlExecuteResult();
+        ShellPostgresqlExecuteResult result = new ShellPostgresqlExecuteResult();
         result.setContent(sql);
         try {
             this.printSql(sql);

@@ -3540,9 +3540,23 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Type definition not found: " + oldName);
         }
-        this.executeTypeSql(scope, List.of(
-                "DROP TYPE " + DBUtil.wrap(scope, oldName, DBDialect.DB2),
-                ShellTypeHelper.renameDefinition(definition, newName)));
+        String newDefinition = ShellTypeHelper.renameDefinition(definition, newName);
+        try {
+            this.executeTypeSql(scope, List.of(
+                    "DROP TYPE " + DBUtil.wrap(scope, oldName, DBDialect.DB2),
+                    newDefinition));
+        } catch (Exception ex) {
+            // DROP 与 CREATE 不在同一事务，创建失败时尽量恢复旧类型
+            ShellException error = new ShellException(
+                    "Rename type failed: " + oldName + " -> " + newName + ": " + ex.getMessage());
+            error.initCause(ex);
+            try {
+                this.executeTypeSql(scope, List.of(definition));
+            } catch (Exception restoreEx) {
+                error.addSuppressed(restoreEx);
+            }
+            throw error;
+        }
     }
 
     /**
@@ -6657,5 +6671,4 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
-
 }

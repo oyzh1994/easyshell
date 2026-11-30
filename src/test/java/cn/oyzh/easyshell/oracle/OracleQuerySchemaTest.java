@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.oracle;
 
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
-import cn.oyzh.easyshell.query.oracle.OracleExecuteResult;
+import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -15,7 +15,7 @@ public class OracleQuerySchemaTest {
         OracleColumns columns = new OracleColumns();
         columns.add(column);
 
-        OracleExecuteResult result = new OracleExecuteResult();
+        ShellOracleExecuteResult result = new ShellOracleExecuteResult();
         result.setColumns(columns);
         result.fillSchema("DEMO");
 
@@ -29,7 +29,7 @@ public class OracleQuerySchemaTest {
         OracleColumns columns = new OracleColumns();
         columns.add(column);
 
-        OracleExecuteResult result = new OracleExecuteResult();
+        ShellOracleExecuteResult result = new ShellOracleExecuteResult();
         result.setColumns(columns);
         result.fillSchema("DEMO");
 

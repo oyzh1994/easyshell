@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.postgresql.query;
 
-import cn.oyzh.easyshell.query.postgresql.PostgresqlExplainResult;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExplainResult;
 import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.FXConst;
 
@@ -23,7 +23,7 @@ public class ShellPostgresqlQueryExplainTab extends RichTab {
      * @param title 标题
      * @param result 结果
      */
-    public void init(String title, PostgresqlExplainResult result) {
+    public void init(String title, ShellPostgresqlExplainResult result) {
         this.setTitle(title);
         this.controller().init(result);
     }
@@ -46,7 +46,7 @@ public class ShellPostgresqlQueryExplainTab extends RichTab {
      * @param result 结果
      * @return 实例对象
      */
-    public static ShellPostgresqlQueryExplainTab of(String title, PostgresqlExplainResult result) {
+    public static ShellPostgresqlQueryExplainTab of(String title, ShellPostgresqlExplainResult result) {
         ShellPostgresqlQueryExplainTab tab = new ShellPostgresqlQueryExplainTab();
         tab.init(title, result);
         return tab;

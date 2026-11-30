@@ -19,7 +19,7 @@ import java.util.ArrayList;
  * @author oyzh
  * @since 2025-11-06
  */
-public class PostgresqlExplainResult extends PostgresqlQueryResult {
+public class ShellPostgresqlExplainResult extends ShellPostgresqlQueryResult {
 
     @Override
     public void parseResult(ResultSet resultSet, Connection connection, boolean readonly) throws SQLException {

@@ -15,7 +15,7 @@ import java.util.ArrayList;
  * @author oyzh
  * @since 2025-11-06
  */
-public class OracleExplainResult extends OracleQueryResult {
+public class ShellOracleExplainResult extends ShellOracleQueryResult {
 
     @Override
     public void parseResult(ResultSet resultSet, Connection connection, boolean readonly) throws SQLException {
