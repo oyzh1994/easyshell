@@ -27,7 +27,7 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBConnManager;
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.driver.JdbcDriver;

@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.ui.DBStatusColumn;

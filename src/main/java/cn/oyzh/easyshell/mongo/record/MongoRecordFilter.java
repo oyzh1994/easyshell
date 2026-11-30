@@ -4,8 +4,8 @@ import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.mongo.condition.MongoCondition;
 import cn.oyzh.easyshell.mongo.condition.MongoConditionUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBRecordFilter;
-import cn.oyzh.fx.db.condition.ui.DBConditionComboBox;
+import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.db.ui.DBConditionComboBox;
 import cn.oyzh.fx.db.ui.DBColumnComboBox;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.flex.FlexUtil;
@@ -14,7 +14,6 @@ import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.Node;
 import javafx.scene.control.TextField;
-import org.bson.conversions.Bson;
 
 import java.util.List;
 

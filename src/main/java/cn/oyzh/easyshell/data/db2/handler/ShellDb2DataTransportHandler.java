@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
 import cn.oyzh.easyshell.util.db2.ShellDb2Util;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
 import cn.oyzh.fx.db.util.DBUtil;

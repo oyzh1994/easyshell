@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.h2.column.H2Columns;
 import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2NodeUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2RecordUtil;
-import cn.oyzh.fx.db.DBRecordProperty;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.gui.text.field.BinaryTextFiled;

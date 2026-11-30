@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;

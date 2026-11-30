@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlNodeUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlRecordUtil;
-import cn.oyzh.fx.db.DBRecordProperty;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.gui.text.field.BinaryTextFiled;

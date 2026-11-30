@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.util.mongo.ShellMongoDataUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoNodeUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoRecordUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoUtil;
-import cn.oyzh.fx.db.DBRecordProperty;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.gui.text.field.BinaryTextFiled;

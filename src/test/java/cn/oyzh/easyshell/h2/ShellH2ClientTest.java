@@ -18,7 +18,7 @@ import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import org.junit.After;
 import org.junit.Assert;

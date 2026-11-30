@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.mariadb.record;
 
 
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 
 /**
  * MariaDB更新记录参数

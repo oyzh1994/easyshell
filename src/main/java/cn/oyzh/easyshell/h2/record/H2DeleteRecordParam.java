@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.h2.record;
 
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 
 /**
  * H2删除记录参数

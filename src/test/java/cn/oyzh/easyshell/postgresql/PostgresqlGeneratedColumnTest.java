@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordProperty;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 import org.junit.Test;
 
 import java.util.List;

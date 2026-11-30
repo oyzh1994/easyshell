@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.oracle.record;
 
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 
 /**
  * Oracle新增记录参数

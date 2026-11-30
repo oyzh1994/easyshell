@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.postgresql.record;
 
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 
 /**
  * PostgreSQL新增记录参数

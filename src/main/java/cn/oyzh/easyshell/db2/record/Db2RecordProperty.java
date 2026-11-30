@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2NodeUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2RecordUtil;
-import cn.oyzh.fx.db.DBRecordProperty;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.gui.text.field.BinaryTextFiled;

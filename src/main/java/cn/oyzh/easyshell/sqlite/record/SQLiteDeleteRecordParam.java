@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite.record;
 
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 
 /**
  * SQLite删除记录参数

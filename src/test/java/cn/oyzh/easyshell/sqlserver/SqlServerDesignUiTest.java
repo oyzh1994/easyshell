@@ -44,10 +44,11 @@ import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
 import cn.oyzh.easyshell.controller.connect.sqlserver.ShellAddSqlServerConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlserver.ShellUpdateSqlServerConnectController;
 import cn.oyzh.easyshell.tabs.sqlserver.table.ShellSqlServerTableColumnExtraController;
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.gui.text.field.BinaryTextFiled;
@@ -779,7 +780,7 @@ public class SqlServerDesignUiTest {
         assertTrue(columnName + " node", node instanceof FXTextField);
         ((FXTextField) node).setValue(value);
         record.putValue(column, value);
-        ((cn.oyzh.fx.db.DBRecordProperty) record.getProperty(columnName)).setChanged(true);
+        ((DBRecordProperty) record.getProperty(columnName)).setChanged(true);
     }
 
     private static Node getNode(SqlServerRecord record, String columnName) {

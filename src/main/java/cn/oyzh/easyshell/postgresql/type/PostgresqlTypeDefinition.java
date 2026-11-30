@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.postgresql.type;
 
 import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.object.DBObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +12,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-25
  */
-public class PostgresqlTypeDefinition implements DBTypeDefinition {
+public class PostgresqlTypeDefinition extends DBObject implements DBTypeDefinition {
 
     public static final String OBJECT_TYPE_ENUM = "ENUM";
 
@@ -49,6 +50,7 @@ public class PostgresqlTypeDefinition implements DBTypeDefinition {
     @Override
     public void setName(String name) {
         this.name = name;
+        super.putOriginalData("name", name);
     }
 
     @Override
@@ -59,6 +61,7 @@ public class PostgresqlTypeDefinition implements DBTypeDefinition {
     @Override
     public void setObjectType(String objectType) {
         this.objectType = objectType;
+        super.putOriginalData("objectType", objectType);
     }
 
     @Override
@@ -69,13 +72,17 @@ public class PostgresqlTypeDefinition implements DBTypeDefinition {
     @Override
     public void setCreateDefinition(String createDefinition) {
         this.createDefinition = createDefinition;
+        super.putOriginalData("createDefinition", createDefinition);
     }
 
+    @Override
     public List<String> getDependencies() {
         return dependencies;
     }
 
+    @Override
     public void setDependencies(List<String> dependencies) {
         this.dependencies = dependencies == null ? new ArrayList<>() : dependencies;
+        super.putOriginalData("dependencies", dependencies);
     }
 }

@@ -29,7 +29,7 @@ import cn.oyzh.easyshell.util.oracle.OracleComplexValueUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleNodeUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleRecordUtil;
 import cn.oyzh.common.json.JSONUtil;
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;

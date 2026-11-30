@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.sqlserver.record;
 
 
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 
 /**
  * SqlServer删除记录参数

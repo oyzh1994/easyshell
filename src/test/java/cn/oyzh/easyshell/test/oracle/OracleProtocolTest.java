@@ -28,7 +28,7 @@ import cn.oyzh.fx.db.DBConnConfig;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import org.junit.BeforeClass;

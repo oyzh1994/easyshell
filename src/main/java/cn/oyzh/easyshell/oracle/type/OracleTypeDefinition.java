@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.oracle.type;
 
 import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.object.DBObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +12,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-20
  */
-public class OracleTypeDefinition implements DBTypeDefinition {
+public class OracleTypeDefinition extends DBObject implements DBTypeDefinition {
 
     /**
      * 类型名称
@@ -46,6 +47,7 @@ public class OracleTypeDefinition implements DBTypeDefinition {
     @Override
     public void setName(String name) {
         this.name = name;
+        super.putOriginalData("name", name);
     }
 
     @Override
@@ -56,6 +58,7 @@ public class OracleTypeDefinition implements DBTypeDefinition {
     @Override
     public void setObjectType(String objectType) {
         this.objectType = objectType;
+        super.putOriginalData("objectType", objectType);
     }
 
     @Override
@@ -66,6 +69,7 @@ public class OracleTypeDefinition implements DBTypeDefinition {
     @Override
     public void setCreateDefinition(String createDefinition) {
         this.createDefinition = createDefinition;
+        super.putOriginalData("createDefinition", createDefinition);
     }
 
     public String getBodyDefinition() {
@@ -74,13 +78,17 @@ public class OracleTypeDefinition implements DBTypeDefinition {
 
     public void setBodyDefinition(String bodyDefinition) {
         this.bodyDefinition = bodyDefinition;
+        super.putOriginalData("bodyDefinition", bodyDefinition);
     }
 
+    @Override
     public List<String> getDependencies() {
         return dependencies;
     }
 
+    @Override
     public void setDependencies(List<String> dependencies) {
         this.dependencies = dependencies == null ? new ArrayList<>() : dependencies;
+        super.putOriginalData("dependencies", dependencies);
     }
 }

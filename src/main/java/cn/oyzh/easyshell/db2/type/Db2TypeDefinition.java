@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db2.type;
 
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.object.DBObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,7 +13,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-20
  */
-public class Db2TypeDefinition implements DBTypeDefinition {
+public class Db2TypeDefinition extends DBObject implements DBTypeDefinition {
 
     /**
      * 类型名称
@@ -48,6 +49,7 @@ public class Db2TypeDefinition implements DBTypeDefinition {
     public void setName(String name) {
         name = ShellDb2Helper.trimName(name);
         this.name = name;
+        super.putOriginalData("name", name);
     }
 
     @Override
@@ -58,6 +60,7 @@ public class Db2TypeDefinition implements DBTypeDefinition {
     @Override
     public void setObjectType(String objectType) {
         this.objectType = objectType;
+        super.putOriginalData("objectType", objectType);
     }
 
     @Override
@@ -68,6 +71,7 @@ public class Db2TypeDefinition implements DBTypeDefinition {
     @Override
     public void setCreateDefinition(String createDefinition) {
         this.createDefinition = createDefinition;
+        super.putOriginalData("createDefinition", createDefinition);
     }
 
     public String getBodyDefinition() {
@@ -76,13 +80,17 @@ public class Db2TypeDefinition implements DBTypeDefinition {
 
     public void setBodyDefinition(String bodyDefinition) {
         this.bodyDefinition = bodyDefinition;
+        super.putOriginalData("bodyDefinition", bodyDefinition);
     }
 
+    @Override
     public List<String> getDependencies() {
         return dependencies;
     }
 
+    @Override
     public void setDependencies(List<String> dependencies) {
         this.dependencies = dependencies == null ? new ArrayList<>() : dependencies;
+        super.putOriginalData("dependencies", dependencies);
     }
 }

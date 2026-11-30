@@ -13,8 +13,7 @@ import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataImportFile;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataImportHelper;
-import cn.oyzh.fx.db.DBRecordData;
-import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;
@@ -24,7 +23,6 @@ import cn.oyzh.fx.db.data.file.DBDataTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
 import cn.oyzh.fx.db.data.handler.DBDataImportHandler;
 import cn.oyzh.fx.db.util.DBDataUtil;
-import cn.oyzh.fx.db.util.DBUtil;
 
 import java.io.File;
 import java.math.BigDecimal;

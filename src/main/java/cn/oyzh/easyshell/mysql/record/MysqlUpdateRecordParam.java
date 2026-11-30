@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.mysql.record;
 
 
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 
 /**
  * MySQL更新记录参数

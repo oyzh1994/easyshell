@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db2.record;
 
 
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 
 /**
  * Db2更新记录参数

@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.dameng.type;
 
 import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.object.DBBaseObject;
+import cn.oyzh.fx.db.object.DBObject;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -11,7 +13,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-25
  */
-public class DamengTypeDefinition implements DBTypeDefinition {
+public class DamengTypeDefinition extends DBObject implements DBTypeDefinition {
 
     /**
      * 类型名称
@@ -41,6 +43,7 @@ public class DamengTypeDefinition implements DBTypeDefinition {
     @Override
     public void setName(String name) {
         this.name = name;
+        super.putOriginalData("name", name);
     }
 
     @Override
@@ -51,6 +54,7 @@ public class DamengTypeDefinition implements DBTypeDefinition {
     @Override
     public void setObjectType(String objectType) {
         this.objectType = objectType;
+        super.putOriginalData("objectType", objectType);
     }
 
     @Override
@@ -61,6 +65,7 @@ public class DamengTypeDefinition implements DBTypeDefinition {
     @Override
     public void setCreateDefinition(String createDefinition) {
         this.createDefinition = createDefinition;
+        super.putOriginalData("createDefinition", createDefinition);
     }
 
     @Override
@@ -71,5 +76,6 @@ public class DamengTypeDefinition implements DBTypeDefinition {
     @Override
     public void setDependencies(List<String> dependencies) {
         this.dependencies = dependencies == null ? new ArrayList<>() : dependencies;
+        super.putOriginalData("dependencies", dependencies);
     }
 }

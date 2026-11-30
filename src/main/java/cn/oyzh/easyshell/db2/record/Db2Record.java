@@ -6,9 +6,9 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.fx.db.object.DBObject;
-import cn.oyzh.fx.db.DBRecord;
-import cn.oyzh.fx.db.DBRecordData;
-import cn.oyzh.fx.db.DBRecordProperty;
+import cn.oyzh.fx.db.record.DBRecord;
+import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 
 import java.util.HashMap;
 import java.util.List;

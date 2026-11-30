@@ -13,8 +13,7 @@ import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataImportFile;
 import cn.oyzh.easyshell.data.db2.file.ShellDb2DataImportHelper;
-import cn.oyzh.fx.db.DBRecordData;
-import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;
@@ -24,7 +23,6 @@ import cn.oyzh.fx.db.data.file.DBDataTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
 import cn.oyzh.fx.db.data.handler.DBDataImportHandler;
 import cn.oyzh.fx.db.util.DBDataUtil;
-import cn.oyzh.fx.db.util.DBUtil;
 
 import java.io.File;
 import java.math.BigDecimal;

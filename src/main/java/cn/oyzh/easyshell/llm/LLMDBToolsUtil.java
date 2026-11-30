@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryResult;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.DBRecord;
+import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;

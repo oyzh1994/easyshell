@@ -7,9 +7,9 @@ import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.fx.db.object.DBObject;
-import cn.oyzh.fx.db.DBRecord;
-import cn.oyzh.fx.db.DBRecordData;
-import cn.oyzh.fx.db.DBRecordProperty;
+import cn.oyzh.fx.db.record.DBRecord;
+import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 
 import java.util.HashMap;
 import java.util.List;

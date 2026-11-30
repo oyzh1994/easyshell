@@ -4,9 +4,9 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2Columns;
 import cn.oyzh.fx.db.object.DBObject;
-import cn.oyzh.fx.db.DBRecord;
-import cn.oyzh.fx.db.DBRecordData;
-import cn.oyzh.fx.db.DBRecordProperty;
+import cn.oyzh.fx.db.record.DBRecord;
+import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;

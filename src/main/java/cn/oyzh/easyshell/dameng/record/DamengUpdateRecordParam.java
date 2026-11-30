@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.dameng.record;
 
 
-import cn.oyzh.fx.db.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordData;
 
 /**
  * 达梦更新记录参数
