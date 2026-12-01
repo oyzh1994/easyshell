@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.driver;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
-import cn.oyzh.common.util.StringUtil;
+// import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.driver.ShellDriverVersionItem;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.fx.driver.ShellDriverInstalledActionTableColumn;
@@ -49,15 +49,15 @@ import java.util.function.Consumer;
 )
 public class ShellDriverController extends StageController {
 
-    /**
-     * 打开页面时需要提示的缺失驱动名称。
-     */
-    public static final String PROP_MISSING_DRIVER = "missingDriver";
-
-    /**
-     * 打开页面时缺失驱动的数据库类型。
-     */
-    public static final String PROP_MISSING_DRIVER_TYPE = "missingDriverType";
+//    /**
+//     * 打开页面时需要提示的缺失驱动名称。
+//     */
+//    public static final String PROP_MISSING_DRIVER = "missingDriver";
+//
+//    /**
+//     * 打开页面时缺失驱动的数据库类型。
+//     */
+//    public static final String PROP_MISSING_DRIVER_TYPE = "missingDriverType";
 
     @FXML
     private ShellDriverInstalledTableView driverTable;
@@ -75,10 +75,10 @@ public class ShellDriverController extends StageController {
 
     private List<ShellDriverVersionItem> allItems = new ArrayList<>();
 
-    /**
-     * 当前缺失驱动类型，仅用于下一次安装页预选。
-     */
-    private String missingDriverType;
+//    /**
+//     * 当前缺失驱动类型，仅用于下一次安装页预选。
+//     */
+//    private String missingDriverType;
 
     /**
      * 打开驱动导入页面。
@@ -106,11 +106,11 @@ public class ShellDriverController extends StageController {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellDriverInstallController.class, this.getWindow());
             adapter.setProp("onInstalled", (Consumer<Object>) value -> this.refresh());
-            if (StringUtil.isNotBlank(this.missingDriverType)) {
-                adapter.setProp(
-                        ShellDriverInstallController.PROP_DRIVER_TYPE,
-                        this.missingDriverType);
-            }
+//            if (StringUtil.isNotBlank(this.missingDriverType)) {
+//                adapter.setProp(
+//                        ShellDriverInstallController.PROP_DRIVER_TYPE,
+//                        this.missingDriverType);
+//            }
             adapter.display();
         } catch (Exception ex) {
             JulLog.debug("open driver install page failed", ex);
@@ -164,27 +164,27 @@ public class ShellDriverController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        this.missingDriverType = this.getProp(PROP_MISSING_DRIVER_TYPE);
+//        this.missingDriverType = this.getProp(PROP_MISSING_DRIVER_TYPE);
         ShellDriverInstalledActionTableColumn.setRemoveAction(this::removeVersion);
         ShellDriverInstalledActionTableColumn.setVerifyAction(this::verifyVersion);
         ShellDriverInstalledActionTableColumn.setOpenAction(this::openVersion);
         this.installButton.setDisable(false);
         this.refresh();
-        FXUtil.runLater(this::showPendingDriverTip);
+//        FXUtil.runLater(this::showPendingDriverTip);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();
     }
 
-    /**
-     * 消费打开页面时附带的缺失驱动属性。
-     */
-    public void showPendingDriverTip() {
-        this.missingDriverType = this.removeProp(PROP_MISSING_DRIVER_TYPE);
-        String missingDriver = this.removeProp(PROP_MISSING_DRIVER);
-        if (StringUtil.isNotBlank(missingDriver)) {
-            MessageBox.warn(ShellI18nHelper.driverNotInstalled(missingDriver), this.getWindow());
-        }
-    }
+//    /**
+//     * 消费打开页面时附带的缺失驱动属性。
+//     */
+//    public void showPendingDriverTip() {
+//        this.missingDriverType = this.removeProp(PROP_MISSING_DRIVER_TYPE);
+//        String missingDriver = this.removeProp(PROP_MISSING_DRIVER);
+//        if (StringUtil.isNotBlank(missingDriver)) {
+//            MessageBox.warn(ShellI18nHelper.driverNotInstalled(missingDriver), this.getWindow());
+//        }
+//    }
 
     @Override
     public String getViewTitle() {

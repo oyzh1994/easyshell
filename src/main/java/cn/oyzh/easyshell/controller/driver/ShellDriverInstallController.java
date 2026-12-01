@@ -121,6 +121,21 @@ public class ShellDriverInstallController extends StageController {
     }
 
     /**
+     * 页面已打开时重新应用预选驱动类型，避免缺失驱动弹窗停留在旧选择。
+     *
+     * @param driverType 期望数据库类型，可为空
+     */
+    public void applyDriverType(String driverType) {
+        if (StringUtil.isBlank(driverType) || this.driverCombo == null) {
+            return;
+        }
+        JdbcDriver selected = initialDriver(this.driverCombo.getItems(), driverType);
+        if (selected != null) {
+            this.driverCombo.value(selected);
+        }
+    }
+
+    /**
      * 选择安装页初始驱动：优先匹配缺失类型，再优先该类型的默认驱动线。
      *
      * @param drivers    可安装驱动

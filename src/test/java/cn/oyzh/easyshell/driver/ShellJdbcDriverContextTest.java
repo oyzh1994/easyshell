@@ -1,0 +1,34 @@
+package cn.oyzh.easyshell.driver;
+
+import cn.oyzh.fx.db.DBDriverNotFoundException;
+import org.junit.Test;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNull;
+
+/**
+ * 缺失驱动下载页预选属性测试。
+ */
+public class ShellJdbcDriverContextTest {
+
+    @Test
+    public void usesDriverTypeForDownloadPageSelection() {
+        DBDriverNotFoundException exception =
+                new DBDriverNotFoundException("mysql-8", "MYSQL", "jdbc:mysql://localhost/test");
+
+        assertEquals("MYSQL", ShellJdbcDriverContext.driverType(exception));
+    }
+
+    @Test
+    public void fallsBackToDriverIdWhenTypeIsBlank() {
+        DBDriverNotFoundException exception =
+                new DBDriverNotFoundException("oracle-23", "  ", "jdbc:oracle:thin:@localhost:1521:xe");
+
+        assertEquals("oracle-23", ShellJdbcDriverContext.driverType(exception));
+    }
+
+    @Test
+    public void returnsNullWithoutException() {
+        assertNull(ShellJdbcDriverContext.driverType(null));
+    }
+}

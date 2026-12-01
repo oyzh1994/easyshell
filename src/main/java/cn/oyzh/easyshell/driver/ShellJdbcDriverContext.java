@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.driver;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.ShellConst;
-import cn.oyzh.easyshell.controller.driver.ShellDriverController;
+import cn.oyzh.easyshell.controller.driver.ShellDriverInstallController;
 import cn.oyzh.fx.db.DBConnManager;
 import cn.oyzh.fx.db.DBDriverNotFoundException;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
@@ -71,19 +72,31 @@ public final class ShellJdbcDriverContext {
 
     private static void onMissingDriver(DBDriverNotFoundException exception) {
         FXUtil.runLater(() -> {
-            StageAdapter driverStage = StageManager.parseStage(ShellDriverController.class);
-            String name = exception.getDriverId() == null || exception.getDriverId().isBlank()
-                    ? exception.getType() : exception.getDriverId();
-            driverStage.setProp(ShellDriverController.PROP_MISSING_DRIVER, name);
-            driverStage.setProp(ShellDriverController.PROP_MISSING_DRIVER_TYPE, exception.getType());
-            if (driverStage.isShowing()) {
-                driverStage.front();
-                if (driverStage.controller() instanceof ShellDriverController controller) {
-                    controller.showPendingDriverTip();
+            String driverType = driverType(exception);
+            StageAdapter installStage = StageManager.parseStage(ShellDriverInstallController.class);
+            installStage.setProp(ShellDriverInstallController.PROP_DRIVER_TYPE, driverType);
+            if (installStage.isShowing()) {
+                installStage.front();
+                if (installStage.controller() instanceof ShellDriverInstallController controller) {
+                    controller.applyDriverType(driverType);
                 }
             } else {
-                driverStage.display();
+                installStage.display();
             }
         });
+    }
+
+    /**
+     * 提取缺失驱动的数据库类型，供下载页默认选中。
+     *
+     * @param exception 缺失驱动异常
+     * @return 数据库类型，可为空
+     */
+    static String driverType(DBDriverNotFoundException exception) {
+        if (exception == null) {
+            return null;
+        }
+        String type = exception.getType();
+        return StringUtil.isBlank(type) ? exception.getDriverId() : type;
     }
 }
