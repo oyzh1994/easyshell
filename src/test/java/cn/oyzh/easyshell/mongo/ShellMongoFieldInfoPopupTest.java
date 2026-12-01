@@ -66,7 +66,7 @@ public class ShellMongoFieldInfoPopupTest {
                 MongoColumn column = new MongoColumn("order_no");
                 column.setType("string");
                 column.setDbName("demo");
-                column.setCollectionName("orders");
+                column.setTableName("orders");
 
                 PopupAdapter popup = PopupManager.parsePopup(ShellMongoFieldInfoPopupController.class);
                 assertNotNull(popup);
@@ -88,7 +88,7 @@ public class ShellMongoFieldInfoPopupTest {
                 MongoColumn id = new MongoColumn("_id");
                 id.setType("objectid");
                 id.setDbName("demo");
-                id.setCollectionName("orders");
+                id.setTableName("orders");
                 controller.fillColumn(id);
                 assertTrue(tagsBox.isVisible());
                 FXHBox tagsContainer = (FXHBox) this.node(controller, "tagsContainer");

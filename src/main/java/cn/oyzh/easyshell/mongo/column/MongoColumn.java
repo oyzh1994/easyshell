@@ -24,31 +24,6 @@ import java.util.Date;
 public class MongoColumn extends DBObject implements DBColumn, ObjectCopier<MongoColumn> {
 
     /**
-     * 库名称
-     */
-    private String dbName;
-
-    /**
-     * 集合名称
-     */
-    private String collectionName;
-
-    /**
-     * 字段类型
-     */
-    private final StringProperty typeProperty = new SimpleStringProperty();
-
-    /**
-     * 字段值
-     */
-    private String value;
-
-    /**
-     * 名称
-     */
-    private String name;
-
-    /**
      * 别名，优先name显示
      */
     private String aliasName;
@@ -58,32 +33,12 @@ public class MongoColumn extends DBObject implements DBColumn, ObjectCopier<Mong
     }
 
     public MongoColumn(String name) {
-        this.name = name;
+        this.setName(name);
     }
 
     public MongoColumn(String name, String aliasName) {
-        this.name = name;
+        this.setName(name);
         this.aliasName = aliasName;
-    }
-
-    public boolean isNameChanged() {
-        return super.checkOriginalData("name", this.name);
-    }
-
-    public String originalName() {
-        return (String) super.getOriginalData("name");
-    }
-
-    @Override
-    public void setType(String type) {
-        type = StringUtil.toUpperCase(type);
-        this.typeProperty.set(type);
-        super.putOriginalData("type", type);
-    }
-
-    public void setValue(String value) {
-        this.value = value;
-        super.putOriginalData("value", value);
     }
 
     /**
@@ -104,83 +59,16 @@ public class MongoColumn extends DBObject implements DBColumn, ObjectCopier<Mong
         return StringUtil.equalsIgnoreCase(this.getType(), "code");
     }
 
-    @Override
-    public void setName(String name) {
-        this.name = name;
-        super.putOriginalData("name", name);
-    }
-
-    @Override
-    public void initStatus() {
-        if (this.value == null) {
-            this.setValue(null);
-        }
-    }
 
     @Override
     public void copy(MongoColumn column) {
         if (column != null) {
-            this.setName(column.getName());
-            this.setType(column.getType());
-            this.setValue(column.getValue());
-            this.setDbName(column.getDbName());
             this.setAliasName(column.getAliasName());
-            this.setCollectionName(column.getCollectionName());
         }
     }
 
-    @Override
-    public String getDbName() {
-        return dbName;
-    }
-
-    @Override
-    public String getTableName() {
-        return this.getCollectionName();
-    }
-
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-    }
-
-    public String getCollectionName() {
-        return collectionName;
-    }
-
-    public void setCollectionName(String collectionName) {
-        this.collectionName = collectionName;
-    }
-
-    @Override
-    public String getType() {
-        return typeProperty.get();
-    }
-
-    @Override
-    public void setSize(Integer size) {
-
-    }
-
-    @Override
-    public Integer getSize() {
-        return 0;
-    }
-
-    public StringProperty typeProperty() {
-        return typeProperty;
-    }
-
-    public String getValue() {
-        return value;
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
     public boolean is_id() {
-        return ShellMongoUtil.ID.equalsIgnoreCase(this.name);
+        return ShellMongoUtil.ID.equalsIgnoreCase(this.getName());
     }
 
     public String getAliasName() {
@@ -192,7 +80,7 @@ public class MongoColumn extends DBObject implements DBColumn, ObjectCopier<Mong
     }
 
     public String displayName() {
-        return this.aliasName == null ? this.name : this.aliasName;
+        return this.aliasName == null ? this.getName() : this.aliasName;
     }
 
     @Override

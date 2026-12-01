@@ -5,10 +5,6 @@ import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBObject;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
 
 /**
  * SQLite 字段。
@@ -27,16 +23,6 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
      * 生成列类型。
      */
     public static final String KIND_GENERATED = "GENERATED";
-
-    /**
-     * 字段类型属性。
-     */
-    private StringProperty typeProperty;
-
-    /**
-     * 主键属性。
-     */
-    private BooleanProperty primaryKeyProperty;
 
     /**
      * 是否隐藏字段。
@@ -74,16 +60,6 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
     }
 
     /**
-     * 获取字段类型。
-     *
-     * @return 字段类型
-     */
-    @Override
-    public String getType() {
-        return this.typeProperty().get();
-    }
-
-    /**
      * 判断当前字段是否支持文本。
      *
      * <p>SQLite 主键仅对文本亲和类型开放文本编辑，其他字段按非二进制类型处理。</p>
@@ -114,39 +90,6 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
     }
 
     /**
-     * 设置字段类型。
-     *
-     * @param type 字段类型
-     */
-    @Override
-    public void setType(String type) {
-        this.typeProperty().set(type);
-        super.putData("type", type);
-    }
-
-    /**
-     * 获取字段类型属性。
-     *
-     * @return 字段类型属性
-     */
-    public StringProperty typeProperty() {
-        if (this.typeProperty == null) {
-            this.typeProperty = new SimpleStringProperty();
-        }
-        return this.typeProperty;
-    }
-
-    /**
-     * 判断字段是否为主键。
-     *
-     * @return 主键返回 {@code true}
-     */
-    @Override
-    public boolean isPrimaryKey() {
-        return this.primaryKeyProperty().get();
-    }
-
-    /**
      * 判断字段是否可为空。
      *
      * <p>SQLite 新字段在未显式声明 NOT NULL 时默认可为空。</p>
@@ -157,29 +100,6 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
     public boolean isNullable() {
         Boolean nullable = this.getNullable();
         return nullable == null || nullable;
-    }
-
-    /**
-     * 设置字段是否为主键。
-     *
-     * @param primaryKey 是否为主键
-     */
-    @Override
-    public void setPrimaryKey(boolean primaryKey) {
-        this.primaryKeyProperty().set(primaryKey);
-        super.putData("primaryKey", primaryKey);
-    }
-
-    /**
-     * 获取主键属性。
-     *
-     * @return 主键属性
-     */
-    public BooleanProperty primaryKeyProperty() {
-        if (this.primaryKeyProperty == null) {
-            this.primaryKeyProperty = new SimpleBooleanProperty();
-        }
-        return this.primaryKeyProperty;
     }
 
     /**

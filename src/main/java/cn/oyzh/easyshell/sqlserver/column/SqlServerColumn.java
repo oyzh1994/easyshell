@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.sqlserver.column;
 
-import cn.oyzh.common.object.Destroyable;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.RegexUtil;
@@ -11,9 +10,6 @@ import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.util.DBUtil;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
 
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -24,7 +20,7 @@ import java.util.regex.Pattern;
  * @author oyzh
  * @since 2025-11-06
  */
-public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<SqlServerColumn>, Destroyable {
+public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<SqlServerColumn> {
 
     private static final Pattern SEQUENCE_DEFAULT_PATTERN = Pattern.compile(
             "(?is)\\bNEXT\\s+VALUE\\s+FOR\\s+"
@@ -40,21 +36,6 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
      * 生成列
      */
     public static final String KIND_GENERATED = "GENERATED";
-
-    /**
-     * 字段类型
-     */
-    private StringProperty typeProperty;
-
-    /**
-     * 字段值
-     */
-    private StringProperty valueProperty;
-
-    /**
-     * 主键属性
-     */
-    private SimpleBooleanProperty primaryKeyProperty;
 
     /**
      * 构造SqlServer数据库字段
@@ -77,8 +58,7 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
         if (type != null) {
             type = type.toUpperCase();
         }
-        this.typeProperty().set(type);
-        super.putData("type", type);
+        DBColumn.super.setType(type);
     }
 
     /**
@@ -238,29 +218,6 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
         return ShellSqlServerColumnUtil.isTimeType(this.getType());
     }
 
-    /**
-     * 获取主键属性
-     *
-     * @return 主键属性
-     */
-    public SimpleBooleanProperty primaryKeyProperty() {
-        if (this.primaryKeyProperty == null) {
-            this.primaryKeyProperty = new SimpleBooleanProperty();
-        }
-        return this.primaryKeyProperty;
-    }
-
-    @Override
-    public boolean isPrimaryKey() {
-        return this.primaryKeyProperty != null && this.primaryKeyProperty.get();
-    }
-
-    @Override
-    public void setPrimaryKey(boolean primaryKey) {
-        this.primaryKeyProperty().set(primaryKey);
-        super.putData("primaryKey", primaryKey);
-    }
-
     @Override
     public void copy(SqlServerColumn column) {
         if (column != null) {
@@ -269,46 +226,4 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
         }
     }
 
-    @Override
-    public String getType() {
-        return this.typeProperty == null ? null : this.typeProperty.get();
-    }
-
-    /**
-     * 获取字段类型属性
-     *
-     * @return 字段类型属性
-     */
-    public StringProperty typeProperty() {
-        if (this.typeProperty == null) {
-            this.typeProperty = new SimpleStringProperty();
-        }
-        return typeProperty;
-    }
-
-    /**
-     * 获取字段值属性
-     *
-     * @return 字段值属性
-     */
-    public StringProperty valueProperty() {
-        if (this.valueProperty == null) {
-            this.valueProperty = new SimpleStringProperty();
-        }
-        return valueProperty;
-    }
-
-    @Override
-    public void destroy() {
-        if (this.typeProperty != null) {
-            this.typeProperty.unbind();
-        }
-        if (this.valueProperty != null) {
-            this.valueProperty.unbind();
-        }
-        if (this.primaryKeyProperty != null) {
-            this.primaryKeyProperty.unbind();
-        }
-        super.destroy();
-    }
 }

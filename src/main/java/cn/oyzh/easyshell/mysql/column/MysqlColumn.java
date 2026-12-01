@@ -9,9 +9,6 @@ import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBObject;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
 
 /**
  * MySQL字段
@@ -24,21 +21,6 @@ public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<Mysq
     public static final String KIND_NORMAL = "NORMAL";
 
     public static final String KIND_GENERATED = "GENERATED";
-
-    /**
-     * 字段类型
-     */
-    private StringProperty typeProperty;
-
-    /**
-     * 字段值
-     */
-    private StringProperty valueProperty;
-
-    /**
-     * 主键属性
-     */
-    private SimpleBooleanProperty primaryKeyProperty;
 
     /**
      * 构造字段
@@ -165,16 +147,6 @@ public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<Mysq
                 && StringUtil.isBlank(this.getGeneratedExpression()));
     }
 
-    /**
-     * 设置值
-     *
-     * @param value 值
-     */
-    public void setValue(String value) {
-        this.valueProperty().setValue(value);
-        super.putData("value", value);
-    }
-
     @Override
     public boolean supportBoolean() {
         return DBColumnFieldManager.supportBoolean(DBDialect.MYSQL, this.getType())
@@ -194,29 +166,6 @@ public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<Mysq
      */
     public Integer suggestSize() {
         return DBColumnFieldManager.suggestSize(DBDialect.MYSQL, this.getType());
-    }
-
-    /**
-     * 获取主键属性
-     *
-     * @return 主键属性
-     */
-    public SimpleBooleanProperty primaryKeyProperty() {
-        if (this.primaryKeyProperty == null) {
-            this.primaryKeyProperty = new SimpleBooleanProperty();
-        }
-        return this.primaryKeyProperty;
-    }
-
-    @Override
-    public boolean isPrimaryKey() {
-        return this.primaryKeyProperty != null && this.primaryKeyProperty.get();
-    }
-
-    @Override
-    public void setPrimaryKey(boolean primaryKey) {
-        this.primaryKeyProperty().set(primaryKey);
-        super.putData("primaryKey", primaryKey);
     }
 
     /**
@@ -402,50 +351,6 @@ public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<Mysq
             type = this.parseType(type);
             type = type.toUpperCase();
         }
-        this.typeProperty().set(type);
-        super.putData("type", type);
-    }
-
-    @Override
-    public String getType() {
-        return this.typeProperty == null ? null : this.typeProperty.get();
-    }
-
-    /**
-     * 获取字段类型属性
-     *
-     * @return 字段类型属性
-     */
-    public StringProperty typeProperty() {
-        if (this.typeProperty == null) {
-            this.typeProperty = new SimpleStringProperty();
-        }
-        return typeProperty;
-    }
-
-    /**
-     * 获取字段值属性
-     *
-     * @return 字段值属性
-     */
-    public StringProperty valueProperty() {
-        if (this.valueProperty == null) {
-            this.valueProperty = new SimpleStringProperty();
-        }
-        return valueProperty;
-    }
-
-    @Override
-    public void destroy() {
-        if (this.typeProperty != null) {
-            this.typeProperty.unbind();
-        }
-        if (this.valueProperty != null) {
-            this.valueProperty.unbind();
-        }
-        if (this.primaryKeyProperty != null) {
-            this.primaryKeyProperty.unbind();
-        }
-        super.destroy();
+        DBColumn.super.setType(type);
     }
 }

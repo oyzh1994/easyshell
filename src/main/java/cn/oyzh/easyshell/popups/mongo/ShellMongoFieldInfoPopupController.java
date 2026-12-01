@@ -107,7 +107,7 @@ public class ShellMongoFieldInfoPopupController extends PopupController {
         this.name.setText(column.getName());
         this.type.setText(column.getType());
         this.database.setText(column.getDbName());
-        this.collection.setText(column.getCollectionName());
+        this.collection.setText(column.getTableName());
         this.fillTags(column);
     }
 

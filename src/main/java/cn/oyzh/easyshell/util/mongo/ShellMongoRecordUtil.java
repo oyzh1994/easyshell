@@ -408,7 +408,7 @@ public class ShellMongoRecordUtil {
                 MongoColumn column = new MongoColumn();
                 column.setName(col);
                 column.setDbName(dbName);
-                column.setCollectionName(collectionName);
+                column.setTableName(collectionName);
                 column.setType(ShellMongoUtil.getType(val));
                 columns.add(column);
                 record.putValue(column, val);

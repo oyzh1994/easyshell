@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.db2.column;
 
-import cn.oyzh.common.object.Destroyable;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.RegexUtil;
@@ -12,9 +11,6 @@ import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.util.DBUtil;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
 
 /**
  * Db2数据库字段信息
@@ -22,16 +18,11 @@ import javafx.beans.property.StringProperty;
  * @author oyzh
  * @since 2025-11-06
  */
-public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Column>, Destroyable {
+public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Column> {
 
     public static final String KIND_NORMAL = "NORMAL";
 
     public static final String KIND_GENERATED = "GENERATED";
-
-    /**
-     * 字段类型
-     */
-    private StringProperty typeProperty;
 
     /**
      * JDBC 类型编码
@@ -52,11 +43,6 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
      * 对象/集合类型元数据
      */
     private Db2TypeMeta typeMeta;
-
-    /**
-     * 主键属性
-     */
-    private SimpleBooleanProperty primaryKeyProperty;
 
     /**
      * 自动递增触发器名称
@@ -90,8 +76,7 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
         if (type != null) {
             type = type.toUpperCase();
         }
-        this.typeProperty().set(type);
-        super.putData("type", type);
+        DBColumn.super.setType(type);
     }
 
     @Override
@@ -218,29 +203,6 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
         super.putData("name", name);
     }
 
-    /**
-     * 获取主键属性
-     *
-     * @return 主键属性
-     */
-    public SimpleBooleanProperty primaryKeyProperty() {
-        if (this.primaryKeyProperty == null) {
-            this.primaryKeyProperty = new SimpleBooleanProperty();
-        }
-        return this.primaryKeyProperty;
-    }
-
-    @Override
-    public boolean isPrimaryKey() {
-        return this.primaryKeyProperty != null && this.primaryKeyProperty.get();
-    }
-
-    @Override
-    public void setPrimaryKey(boolean primaryKey) {
-        this.primaryKeyProperty().set(primaryKey);
-        super.putOriginalData("primaryKey", primaryKey);
-    }
-
     @Override
     public void copy(Db2Column column) {
         if (column != null) {
@@ -255,11 +217,6 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
             this.setAutoIncrementTriggerName(column.getAutoIncrementTriggerName());
             this.setAutoIncrementSequenceName(column.getAutoIncrementSequenceName());
         }
-    }
-
-    @Override
-    public String getType() {
-        return this.typeProperty == null ? null : this.typeProperty.get();
     }
 
     /**
@@ -278,18 +235,6 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
      */
     public void setJdbcType(Integer jdbcType) {
         this.jdbcType = jdbcType;
-    }
-
-    /**
-     * 获取字段类型属性
-     *
-     * @return 字段类型属性
-     */
-    public StringProperty typeProperty() {
-        if (this.typeProperty == null) {
-            this.typeProperty = new SimpleStringProperty();
-        }
-        return typeProperty;
     }
 
     @Override
@@ -480,14 +425,4 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
         this.typeMeta = typeMeta;
     }
 
-    @Override
-    public void destroy() {
-        if (this.typeProperty != null) {
-            this.typeProperty.unbind();
-        }
-        if (this.primaryKeyProperty != null) {
-            this.primaryKeyProperty.unbind();
-        }
-        super.destroy();
-    }
 }

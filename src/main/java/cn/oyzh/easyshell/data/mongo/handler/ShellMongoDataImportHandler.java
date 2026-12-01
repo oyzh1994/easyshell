@@ -179,7 +179,7 @@ public class ShellMongoDataImportHandler extends DBDataImportHandler<MongoRecord
                 MongoColumn column = new MongoColumn();
                 column.setName(s);
                 column.setType(ShellMongoUtil.getType(objectMap.get(s)));
-                column.setCollectionName(collectionName);
+                column.setTableName(collectionName);
                 columns.add(column);
             }
             MongoRecord record = new MongoRecord(columns);

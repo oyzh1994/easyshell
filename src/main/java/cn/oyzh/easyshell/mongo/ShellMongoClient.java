@@ -768,7 +768,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
      */
     public BsonValue insertCollectionRecord(MongoRecord record) {
         String dbName = record.getColumns().getFirst().getDbName();
-        String collectionName = record.getColumns().getFirst().getCollectionName();
+        String collectionName = record.getColumns().getFirst().getTableName();
         Document document = new Document();
         for (MongoColumn column : record.getColumns()) {
             var property = record.getProperty(column.getName());
@@ -837,7 +837,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             throw new IllegalArgumentException("_id");
         }
         String dbName = column.getDbName();
-        String collectionName = column.getCollectionName();
+        String collectionName = column.getTableName();
         Object _id = record._idValue();
         Bson filter = Filters.eq(ShellMongoUtil.ID, _id);
         com.mongodb.client.MongoCollection<Document> collection = this.collection(dbName, collectionName);
@@ -1117,7 +1117,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             throw new IllegalArgumentException("_id");
         }
         String dbName = column.getDbName();
-        String collectionName = column.getCollectionName();
+        String collectionName = column.getTableName();
         com.mongodb.client.MongoCollection<Document> collection1 = this.collection(dbName, collectionName);
         Object _id = record._idValue();
         Bson filter = Filters.eq(ShellMongoUtil.ID, _id);
@@ -1808,7 +1808,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             MongoColumns columns = new MongoColumns();
             MongoColumn column = new MongoColumn(I18nHelper.result());
             column.setDbName(dbName);
-            column.setCollectionName(collectionName);
+            column.setTableName(collectionName);
             columns.add(column);
             MongoRecord record = new MongoRecord(columns);
             record.putValue(column, JSONUtil.toJson(obj));

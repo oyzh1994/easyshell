@@ -433,7 +433,7 @@ public class ShellMongoDataUtil {
     public static String toInsertScript(MongoRecord record) {
         MongoColumn column = record.getColumns().getFirst();
         String script = getRecordScript(record, false);
-        return toInsertScript(column.getCollectionName(), script);
+        return toInsertScript(column.getTableName(), script);
     }
 
     /**
@@ -477,7 +477,7 @@ public class ShellMongoDataUtil {
         MongoColumn column = record._idColumn();
         Object id = record._idValue();
         String script = getRecordScript(record, true);
-        return toUpdateScript(column.getCollectionName(), id, script);
+        return toUpdateScript(column.getTableName(), id, script);
     }
 
     /**

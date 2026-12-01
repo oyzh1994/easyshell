@@ -5,10 +5,6 @@ import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBObject;
-import javafx.beans.property.BooleanProperty;
-import javafx.beans.property.SimpleBooleanProperty;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
 
 /**
  * H2 字段。
@@ -31,16 +27,6 @@ public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Colum
     static {
         ShellH2ColumnUtil.init();
     }
-
-    /**
-     * 字段类型属性。
-     */
-    private StringProperty typeProperty;
-
-    /**
-     * 主键属性。
-     */
-    private BooleanProperty primaryKeyProperty;
 
     /**
      * 是否唯一。
@@ -78,16 +64,6 @@ public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Colum
     }
 
     /**
-     * 获取字段类型。
-     *
-     * @return 字段类型
-     */
-    @Override
-    public String getType() {
-        return this.typeProperty().get();
-    }
-
-    /**
      * 设置字段类型。
      *
      * @param type 字段类型
@@ -95,30 +71,7 @@ public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Colum
     @Override
     public void setType(String type) {
         String normalized = type == null ? null : type.trim().toUpperCase(java.util.Locale.ROOT);
-        this.typeProperty().set(normalized);
-        super.putData("type", normalized);
-    }
-
-    /**
-     * 获取字段类型属性。
-     *
-     * @return 字段类型属性
-     */
-    public StringProperty typeProperty() {
-        if (this.typeProperty == null) {
-            this.typeProperty = new SimpleStringProperty();
-        }
-        return this.typeProperty;
-    }
-
-    /**
-     * 判断字段是否为主键。
-     *
-     * @return 主键返回 {@code true}
-     */
-    @Override
-    public boolean isPrimaryKey() {
-        return this.primaryKeyProperty().get();
+        DBColumn.super.setType(normalized);
     }
 
     /**
@@ -132,17 +85,6 @@ public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Colum
     public boolean isNullable() {
         Boolean nullable = this.getNullable();
         return nullable == null || nullable;
-    }
-
-    /**
-     * 设置字段是否为主键。
-     *
-     * @param primaryKey 是否为主键
-     */
-    @Override
-    public void setPrimaryKey(boolean primaryKey) {
-        this.primaryKeyProperty().set(primaryKey);
-        super.putData("primaryKey", primaryKey);
     }
 
     /**
@@ -161,18 +103,6 @@ public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Colum
      */
     public void setIdentity(boolean identity) {
         this.setAutoIncrement(identity);
-    }
-
-    /**
-     * 获取主键属性。
-     *
-     * @return 主键属性
-     */
-    public BooleanProperty primaryKeyProperty() {
-        if (this.primaryKeyProperty == null) {
-            this.primaryKeyProperty = new SimpleBooleanProperty();
-        }
-        return this.primaryKeyProperty;
     }
 
     /**
