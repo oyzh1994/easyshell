@@ -143,7 +143,7 @@ public class SQLiteDataExportTable implements DBName {
             exportColumn.setName(column.getName());
             exportColumn.setType(column.getType());
             exportColumn.setSize(column.getSize());
-            exportColumn.setNotNull(column.isNotNull());
+            exportColumn.setNullable(column.isNullable());
             exportColumn.setPrimaryKey(column.isPrimaryKey());
             exportColumn.setAutoIncrement(column.isAutoIncrement());
             exportColumn.setDefaultValue(column.getDefaultValue());

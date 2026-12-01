@@ -174,17 +174,17 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
             scripts.add("ALTER TABLE " + table + " ALTER COLUMN " + name
                     + " SET DATA TYPE " + H2TableCreateSqlGenerator.dataType(column));
         }
-        if (column.isNotNullChanged()) {
-            if (column.isNotNull()) {
+        if (column.isNullableChanged()) {
+            if (!column.isNullable()) {
                 scripts.add("ALTER TABLE " + table + " ALTER COLUMN " + name + " SET NOT NULL");
             } else if (!column.isPrimaryKey()) {
                 scripts.add("ALTER TABLE " + table + " ALTER COLUMN " + name + " SET NULL");
             }
         }
         if (column.isDefaultValueChanged()) {
-            if (StringUtil.isNotBlank(column.getDefaultValue())) {
+            if (StringUtil.isNotBlank(column.getDefaultValueString())) {
                 scripts.add("ALTER TABLE " + table + " ALTER COLUMN " + name
-                        + " SET DEFAULT " + column.getDefaultValue().trim());
+                        + " SET DEFAULT " + column.getDefaultValueString().trim());
             } else {
                 scripts.add("ALTER TABLE " + table + " ALTER COLUMN " + name + " SET DEFAULT NULL");
             }

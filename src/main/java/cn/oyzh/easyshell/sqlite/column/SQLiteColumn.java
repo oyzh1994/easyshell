@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.sqlite.column;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
-import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBObject;
 import javafx.beans.property.BooleanProperty;
 import javafx.beans.property.SimpleBooleanProperty;
@@ -18,103 +18,78 @@ import javafx.beans.property.StringProperty;
  */
 public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQLiteColumn> {
 
+    /**
+     * 普通列类型。
+     */
     public static final String KIND_NORMAL = "NORMAL";
 
+    /**
+     * 生成列类型。
+     */
     public static final String KIND_GENERATED = "GENERATED";
 
-    private String dbName;
-
-    private String tableName;
-
-    private String name;
-
+    /**
+     * 字段类型属性。
+     */
     private StringProperty typeProperty;
 
-    private Integer size;
-
-    private Integer position;
-
-    private boolean notNull;
-
+    /**
+     * 主键属性。
+     */
     private BooleanProperty primaryKeyProperty;
 
-    private boolean autoIncrement;
-
-    private String defaultValue;
-
+    /**
+     * 是否隐藏字段。
+     */
     private boolean hidden;
 
+    /**
+     * 是否唯一。
+     */
     private boolean unique;
 
+    /**
+     * 排序规则。
+     */
     private String collate;
 
+    /**
+     * 字段检查约束。
+     */
     private String check;
 
-    private boolean generated;
-
-    private String generatedExpression;
-
-    private String generatedStorage;
-
+    /**
+     * 构造 SQLite 字段。
+     */
     public SQLiteColumn() {
     }
 
+    /**
+     * 构造 SQLite 字段。
+     *
+     * @param name 字段名称
+     */
     public SQLiteColumn(String name) {
         this.setName(name);
     }
 
-    public String getDbName() {
-        return this.dbName;
-    }
-
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-        super.putOriginalData("dbName", dbName);
-    }
-
-    @Override
-    public String getTableName() {
-        return this.tableName;
-    }
-
-    public void setTableName(String tableName) {
-        this.tableName = tableName;
-        super.putOriginalData("tableName", tableName);
-    }
-
-    public Integer getPosition() {
-        return this.position;
-    }
-
-    public void setPosition(Integer position) {
-        this.position = position;
-        super.putOriginalData("position", position);
-    }
-
-    @Override
-    public String getName() {
-        return this.name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-        super.putOriginalData("name", name);
-    }
-
-    public String originalName() {
-        return (String) super.getOriginalData("name");
-    }
-
-    public boolean isNameChanged() {
-        return super.checkOriginalData("name", this.name);
-    }
-
+    /**
+     * 获取字段类型。
+     *
+     * @return 字段类型
+     */
     @Override
     public String getType() {
         return this.typeProperty().get();
     }
 
+    /**
+     * 判断当前字段是否支持文本。
+     *
+     * <p>SQLite 主键仅对文本亲和类型开放文本编辑，其他字段按非二进制类型处理。</p>
+     *
+     * @return 支持文本返回 {@code true}
+     */
     @Override
     public boolean supportText() {
         if (this.isPrimaryKey()) {
@@ -123,6 +98,13 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
         return !DBColumn.super.supportBinary();
     }
 
+    /**
+     * 判断当前字段是否支持字符串。
+     *
+     * <p>SQLite 主键仅对文本亲和类型开放字符串编辑，其他字段按非二进制类型处理。</p>
+     *
+     * @return 支持字符串返回 {@code true}
+     */
     @Override
     public boolean supportString() {
         if (this.isPrimaryKey()) {
@@ -131,16 +113,22 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
         return !DBColumn.super.supportBinary();
     }
 
+    /**
+     * 设置字段类型。
+     *
+     * @param type 字段类型
+     */
     @Override
     public void setType(String type) {
         this.typeProperty().set(type);
-        super.putOriginalData("type", type);
+        super.putData("type", type);
     }
 
-    public boolean isTypeChanged() {
-        return super.checkOriginalData("type", this.getType());
-    }
-
+    /**
+     * 获取字段类型属性。
+     *
+     * @return 字段类型属性
+     */
     public StringProperty typeProperty() {
         if (this.typeProperty == null) {
             this.typeProperty = new SimpleStringProperty();
@@ -148,37 +136,45 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
         return this.typeProperty;
     }
 
-    @Override
-    public Integer getSize() {
-        return this.size;
-    }
-
-    @Override
-    public void setSize(Integer size) {
-        this.size = size;
-        super.putOriginalData("size", size);
-    }
-
-    public boolean isNotNull() {
-        return this.notNull;
-    }
-
-    public void setNotNull(boolean notNull) {
-        this.notNull = notNull;
-        super.putOriginalData("notNull", notNull);
-    }
-
+    /**
+     * 判断字段是否为主键。
+     *
+     * @return 主键返回 {@code true}
+     */
     @Override
     public boolean isPrimaryKey() {
         return this.primaryKeyProperty().get();
     }
 
+    /**
+     * 判断字段是否可为空。
+     *
+     * <p>SQLite 新字段在未显式声明 NOT NULL 时默认可为空。</p>
+     *
+     * @return 可为空返回 {@code true}
+     */
+    @Override
+    public boolean isNullable() {
+        Boolean nullable = this.getNullable();
+        return nullable == null || nullable;
+    }
+
+    /**
+     * 设置字段是否为主键。
+     *
+     * @param primaryKey 是否为主键
+     */
     @Override
     public void setPrimaryKey(boolean primaryKey) {
         this.primaryKeyProperty().set(primaryKey);
-        super.putOriginalData("primaryKey", primaryKey);
+        super.putData("primaryKey", primaryKey);
     }
 
+    /**
+     * 获取主键属性。
+     *
+     * @return 主键属性
+     */
     public BooleanProperty primaryKeyProperty() {
         if (this.primaryKeyProperty == null) {
             this.primaryKeyProperty = new SimpleBooleanProperty();
@@ -186,90 +182,80 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
         return this.primaryKeyProperty;
     }
 
-    @Override
-    public boolean isAutoIncrement() {
-        return this.autoIncrement;
-    }
-
-    public void setAutoIncrement(boolean autoIncrement) {
-        this.autoIncrement = autoIncrement;
-        super.putOriginalData("autoIncrement", autoIncrement);
-    }
-
-    public String getDefaultValue() {
-        return this.defaultValue;
-    }
-
-    public void setDefaultValue(String defaultValue) {
-        this.defaultValue = defaultValue;
-        super.putOriginalData("defaultValue", defaultValue);
-    }
-
+    /**
+     * 判断字段是否隐藏。
+     *
+     * @return 隐藏返回 {@code true}
+     */
     public boolean isHidden() {
         return this.hidden;
     }
 
+    /**
+     * 设置字段是否隐藏。
+     *
+     * @param hidden 是否隐藏
+     */
     public void setHidden(boolean hidden) {
         this.hidden = hidden;
         super.putOriginalData("hidden", hidden);
     }
 
+    /**
+     * 判断字段是否唯一。
+     *
+     * @return 唯一返回 {@code true}
+     */
     public boolean isUnique() {
         return this.unique;
     }
 
+    /**
+     * 设置字段是否唯一。
+     *
+     * @param unique 是否唯一
+     */
     public void setUnique(boolean unique) {
         this.unique = unique;
         super.putOriginalData("unique", unique);
     }
 
+    /**
+     * 获取字段排序规则。
+     *
+     * @return 排序规则
+     */
     public String getCollate() {
         return this.collate;
     }
 
+    /**
+     * 设置字段排序规则。
+     *
+     * @param collate 排序规则
+     */
     public void setCollate(String collate) {
         this.collate = collate;
         super.putOriginalData("collate", collate);
     }
 
+    /**
+     * 获取字段检查约束。
+     *
+     * @return 检查约束
+     */
     public String getCheck() {
         return this.check;
     }
 
+    /**
+     * 设置字段检查约束。
+     *
+     * @param check 检查约束
+     */
     public void setCheck(String check) {
         this.check = check;
         super.putOriginalData("check", check);
-    }
-
-    public String getGeneratedExpression() {
-        return this.generatedExpression;
-    }
-
-    public void setGeneratedExpression(String generatedExpression) {
-        this.generatedExpression = generatedExpression;
-        if (generatedExpression != null && !generatedExpression.isBlank()) {
-            this.setGenerated(true);
-        }
-        super.putOriginalData("generatedExpression", generatedExpression);
-    }
-
-    public String getGeneratedStorage() {
-        return this.generatedStorage;
-    }
-
-    public void setGeneratedStorage(String generatedStorage) {
-        this.generatedStorage = generatedStorage;
-        super.putOriginalData("generatedStorage", generatedStorage);
-    }
-
-    public void setGenerated(boolean generated) {
-        this.generated = generated;
-        super.putOriginalData("generated", generated);
-    }
-
-    @Override
-    public boolean isGenerated() {
-        return this.generated;
     }
 
     /**
@@ -277,77 +263,67 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
      */
     public void normalizeGeneratedAttributes() {
         if (this.isGenerated()) {
-            this.setAutoIncrement(false);
             this.setDefaultValue(null);
+            this.setAutoIncrement(false);
         } else {
-            this.setGeneratedExpression(null);
             this.setGeneratedStorage(null);
+            this.setGeneratedExpression(null);
         }
     }
 
-    public boolean isNullable() {
-        return !this.notNull;
-    }
-
-    public void setNullable(boolean nullable) {
-        this.setNotNull(!nullable);
-    }
-
-    public boolean isColumnChanged() {
-        return this.isNameChanged() || this.isTypeChanged()
-                || super.checkOriginalData("size", this.size)
-                || super.checkOriginalData("notNull", this.notNull)
-                || super.checkOriginalData("primaryKey", this.isPrimaryKey())
-                || super.checkOriginalData("autoIncrement", this.autoIncrement)
-                || super.checkOriginalData("defaultValue", this.defaultValue)
-                || super.checkOriginalData("hidden", this.hidden)
-                || super.checkOriginalData("unique", this.unique)
-                || super.checkOriginalData("collate", this.collate)
-                || super.checkOriginalData("check", this.check)
-                || super.checkOriginalData("generated", this.generated)
-                || super.checkOriginalData("generatedExpression", this.generatedExpression)
-                || super.checkOriginalData("generatedStorage", this.generatedStorage);
-    }
-
+    /**
+     * 复制 SQLite 字段。
+     *
+     * @param column 源字段
+     */
     @Override
     public void copy(SQLiteColumn column) {
         if (column != null) {
-            this.setDbName(column.getDbName());
-            this.setTableName(column.getTableName());
-            this.setName(column.getName());
-            this.setType(ShellSqliteColumnUtil.normalizeType(column.getType()));
-            this.setSize(column.getSize() == null
-                    ? ShellSqliteColumnUtil.parseSize(column.getType()) : column.getSize());
-            this.setPosition(column.getPosition());
-            this.setPrimaryKey(column.isPrimaryKey());
-            this.setNotNull(column.isNotNull());
-            this.setAutoIncrement(column.isAutoIncrement());
-            this.setDefaultValue(column.getDefaultValue());
+            this.copyColumn(column);
+            this.setCheck(column.getCheck());
             this.setHidden(column.isHidden());
             this.setUnique(column.isUnique());
             this.setCollate(column.getCollate());
-            this.setCheck(column.getCheck());
-            this.setGenerated(column.isGenerated());
-            this.setGeneratedExpression(column.getGeneratedExpression());
-            this.setGeneratedStorage(column.getGeneratedStorage());
+            this.setType(ShellSqliteColumnUtil.normalizeType(column.getType()));
+            this.setSize(column.getSize() == null ? ShellSqliteColumnUtil.parseSize(column.getType()) : column.getSize());
         }
     }
 
+    /**
+     * 获取数据库方言。
+     *
+     * @return SQLite 方言
+     */
     @Override
     public DBDialect getDialect() {
         return DBDialect.SQLITE;
     }
 
+    /**
+     * 判断字段是否为日期类型。
+     *
+     * @return 日期类型返回 {@code true}
+     */
     @Override
     public boolean isDateType() {
         return ShellSqliteColumnUtil.isDateType(this.getType());
     }
 
+    /**
+     * 判断字段是否为日期时间类型。
+     *
+     * @return 日期时间类型返回 {@code true}
+     */
     @Override
     public boolean isDateTimeType() {
         return ShellSqliteColumnUtil.isDateTimeType(this.getType());
     }
 
+    /**
+     * 判断字段是否为时间类型。
+     *
+     * @return 时间类型返回 {@code true}
+     */
     @Override
     public boolean isTimeType() {
         return ShellSqliteColumnUtil.isTimeType(this.getType());

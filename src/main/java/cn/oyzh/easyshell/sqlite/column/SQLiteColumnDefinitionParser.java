@@ -109,7 +109,7 @@ public final class SQLiteColumnDefinitionParser {
         column.setSize(ShellSqliteColumnUtil.parseSize(type));
         column.setPrimaryKey(Pattern.compile("\\bPRIMARY\\s+KEY\\b", Pattern.CASE_INSENSITIVE)
                 .matcher(definition).find());
-        column.setNotNull(Pattern.compile("\\bNOT\\s+NULL\\b", Pattern.CASE_INSENSITIVE)
+        column.setNullable(!Pattern.compile("\\bNOT\\s+NULL\\b", Pattern.CASE_INSENSITIVE)
                 .matcher(definition).find());
         applyDefinition(column, definition);
         return column;

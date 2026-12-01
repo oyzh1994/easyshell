@@ -1,0 +1,83 @@
+package cn.oyzh.easyshell.db.column;
+
+import cn.oyzh.easyshell.dameng.column.DamengColumn;
+import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+import cn.oyzh.easyshell.oracle.column.OracleColumn;
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+import cn.oyzh.fx.db.column.DBColumn;
+import org.junit.Test;
+
+import java.util.List;
+import java.util.function.Supplier;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * JDBC 数据库列公共契约测试。
+ */
+public class DBColumnContractTest {
+
+    private static final List<Supplier<DBColumn>> COLUMNS = List.of(
+            DamengColumn::new,
+            Db2Column::new,
+            H2Column::new,
+            MariadbColumn::new,
+            MysqlColumn::new,
+            OracleColumn::new,
+            PostgresqlColumn::new,
+            SQLiteColumn::new,
+            SqlServerColumn::new
+    );
+
+    @Test
+    public void shouldReadBackCurrentValuesAndKeepOriginalSnapshot() {
+        for (Supplier<DBColumn> supplier : COLUMNS) {
+            DBColumn column = supplier.get();
+            String dialect = column.getDialect().name();
+
+            column.setName("amount");
+            column.setType("INTEGER");
+            column.setSize(10);
+            column.setComment("origin");
+            column.setNullable(false);
+            column.initStatus();
+
+            assertFalse(dialect, column.isChanged());
+            assertEquals(dialect, Integer.valueOf(10), column.getSize());
+            assertEquals(dialect, "origin", column.getComment());
+            assertFalse(dialect, column.isNullable());
+
+            column.setName("total_amount");
+            column.setSize(20);
+            column.setComment("updated");
+            column.setDefaultValue(0);
+            column.setAutoIncrement(true);
+            column.setNullable(true);
+
+            assertEquals(dialect, "total_amount", column.getName());
+            assertEquals(dialect, "amount", column.originalName());
+            assertEquals(dialect, Integer.valueOf(20), column.getSize());
+            assertEquals(dialect, Integer.valueOf(10), column.originalSize());
+            assertEquals(dialect, "updated", column.getComment());
+            assertEquals(dialect, "origin", column.originalComment());
+            assertEquals(dialect, Integer.valueOf(0), column.getDefaultValue());
+            assertFalse(dialect, column.originalNullable());
+            assertTrue(dialect, column.isNullable());
+            assertTrue(dialect, column.isAutoIncrement());
+            assertTrue(dialect, column.isNameChanged());
+            assertTrue(dialect, column.isSizeChanged());
+            assertTrue(dialect, column.isCommentChanged());
+            assertTrue(dialect, column.isDefaultValueChanged());
+            assertTrue(dialect, column.isAutoIncrementChanged());
+            assertTrue(dialect, column.isNullableChanged());
+            assertTrue(dialect, column.isColumnChanged());
+        }
+    }
+}

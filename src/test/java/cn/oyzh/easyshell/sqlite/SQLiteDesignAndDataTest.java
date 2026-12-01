@@ -392,7 +392,7 @@ public class SQLiteDesignAndDataTest {
                 "\"amount due\" DOUBLE PRECISION NOT NULL DEFAULT 0 CHECK (\"amount due\" >= 0)");
         assertEquals("amount due", parsed.getName());
         assertEquals("DOUBLE PRECISION", parsed.getType());
-        assertTrue(parsed.isNotNull());
+        assertFalse(parsed.isNullable());
         assertEquals("0", parsed.getDefaultValue());
         assertEquals("\"amount due\" >= 0", parsed.getCheck());
 
@@ -407,6 +407,7 @@ public class SQLiteDesignAndDataTest {
     @Test
     public void testSqlGeneratorValidatesGeneratedAndAutoIncrementColumns() {
         SQLiteColumn generated = this.column("value", "INTEGER", false, false, false);
+        generated.setGenerated(true);
         generated.setGeneratedExpression("1");
         generated.setUnique(true);
         try {
@@ -808,7 +809,7 @@ public class SQLiteDesignAndDataTest {
         column.setName(name);
         column.setType(type);
         column.setPrimaryKey(primaryKey);
-        column.setNotNull(notNull);
+        column.setNullable(!notNull);
         column.setAutoIncrement(autoIncrement);
         return column;
     }

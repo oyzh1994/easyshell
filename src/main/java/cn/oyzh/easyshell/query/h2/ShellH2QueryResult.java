@@ -55,8 +55,8 @@ public abstract class ShellH2QueryResult
             String schemaName = metaData.getSchemaName(index);
             column.setDbName(StringUtil.isBlank(schemaName) ? null : schemaName);
             column.setTableName(metaData.getTableName(index));
-            column.setNotNull(metaData.isNullable(index)
-                    == ResultSetMetaData.columnNoNulls);
+            column.setNullable(metaData.isNullable(index)
+                    != ResultSetMetaData.columnNoNulls);
             column.setIdentity(metaData.isAutoIncrement(index));
             columns.add(column);
         }

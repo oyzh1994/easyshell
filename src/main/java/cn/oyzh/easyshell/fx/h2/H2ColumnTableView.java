@@ -21,7 +21,7 @@ public class H2ColumnTableView extends FXTableView<H2Column> {
         this.getColumns().add(this.column(I18nHelper.name(), column -> column.getName()));
         this.getColumns().add(this.column(I18nHelper.type(), column -> column.getType()));
         this.getColumns().add(this.column(I18nResourceBundle.i18nString("shell.h2.notNull"),
-                column -> column.isNotNull()));
+                column -> !column.isNullable()));
         this.getColumns().add(this.column(I18nHelper.primaryKey(), column -> column.isPrimaryKey()));
         this.getColumns().add(this.column(I18nHelper.autoIncrement(), column -> column.isAutoIncrement()));
         this.getColumns().add(this.column(I18nHelper.defaultValue(), column -> column.getDefaultValue()));

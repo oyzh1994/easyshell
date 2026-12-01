@@ -33,9 +33,11 @@ public class MariadbGeneratedColumnTest {
     public void createsVirtualAndStoredColumns() {
         MariadbColumn name = column("name", "VARCHAR", 100);
         MariadbColumn virtual = column("name_virtual", "VARCHAR", 100);
+        virtual.setGenerated(true);
         virtual.setGeneratedExpression("CONCAT(`name`, '-v')");
         virtual.setGeneratedStorage("VIRTUAL");
         MariadbColumn stored = column("name_stored", "VARCHAR", 100);
+        stored.setGenerated(true);
         stored.setGeneratedExpression("CONCAT(`name`, '-s')");
         stored.setGeneratedStorage("STORED");
 
@@ -55,6 +57,7 @@ public class MariadbGeneratedColumnTest {
     public void altersGeneratedColumnsAndRejectsMissingExpression() {
         MariadbColumn generated = column("name_upper", "VARCHAR", 100);
         generated.setCreated(true);
+        generated.setGenerated(true);
         generated.setGeneratedExpression("UPPER(`name`)");
         generated.setGeneratedStorage("VIRTUAL");
 

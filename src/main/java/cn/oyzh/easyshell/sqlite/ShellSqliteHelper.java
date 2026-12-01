@@ -57,7 +57,7 @@ public final class ShellSqliteHelper {
                 column.setDbName(dbName);
                 column.setTableName(tableName);
                 column.setType(resultSet.getString("type"));
-                column.setNotNull(resultSet.getInt("notnull") == 1);
+                column.setNullable(resultSet.getInt("notnull") == 0);
                 column.setDefaultValue(resultSet.getString("dflt_value"));
                 column.setPrimaryKey(resultSet.getInt("pk") > 0);
                 column.setHidden(resultSet.getInt("hidden") > 0);

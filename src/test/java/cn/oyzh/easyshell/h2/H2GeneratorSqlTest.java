@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.h2;
 
 import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.record.H2RecordSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceSqlGenerator;
@@ -66,7 +67,7 @@ public class H2GeneratorSqlTest {
         id.setName("ID");
         id.setType("INTEGER");
         id.setPrimaryKey(true);
-        id.setNotNull(true);
+        id.setNullable(false);
         H2Column name = new H2Column();
         name.setName("NAME");
         name.setType("VARCHAR");
@@ -169,6 +170,20 @@ public class H2GeneratorSqlTest {
         assertTrue(sql, sql.contains("GENERATED ALWAYS AS"));
         assertFalse(sql, sql.contains("STORED"));
         assertFalse(sql, sql.contains("VIRTUAL"));
+    }
+
+    @Test
+    public void testNullableSemanticsAreNotInverted() {
+        H2Column required = H2ColumnDefinitionParser.parseColumn("ID INTEGER NOT NULL");
+        assertFalse(required.isNullable());
+
+        H2Column optional = H2ColumnDefinitionParser.parseColumn("NAME VARCHAR(20)");
+        assertTrue(optional.isNullable());
+
+        H2Column notNull = new H2Column("ID");
+        notNull.setType("INTEGER");
+        notNull.setNullable(false);
+        assertTrue(H2TableCreateSqlGenerator.columnDefinition(notNull).contains("NOT NULL"));
     }
 
     @Test

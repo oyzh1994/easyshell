@@ -543,7 +543,7 @@ public class ShellSqliteArchitectureTest {
                 column.setName("id");
                 column.setType("INTEGER");
                 column.setPrimaryKey(true);
-                column.setNotNull(true);
+                column.setNullable(false);
                 column.setDefaultValue("1");
                 column.clearStatus();
                 column.getNameControl();

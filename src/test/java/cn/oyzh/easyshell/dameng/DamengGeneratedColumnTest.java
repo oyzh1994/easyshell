@@ -34,6 +34,7 @@ public class DamengGeneratedColumnTest {
     public void createsGeneratedColumnDdl() {
         DamengColumn value = column("VALUE", "INT", 0);
         DamengColumn generated = column("VALUE_PLUS", "INT", 0);
+        generated.setGenerated(true);
         generated.setGeneratedExpression("\"VALUE\" + 1");
 
         DamengCreateTableParam param = new DamengCreateTableParam();
@@ -90,6 +91,7 @@ public class DamengGeneratedColumnTest {
     public void generatedColumnIsReadonlyAndExcludedFromDml() {
         DamengColumn value = column("VALUE", "INT", 0);
         DamengColumn generated = column("COMPUTED", "INT", 0);
+        generated.setGenerated(true);
         generated.setGeneratedExpression("\"VALUE\" + 1");
         DamengRecord record = new DamengRecord(new DamengColumns(List.of(value, generated)));
         record.putValue("VALUE", 2);

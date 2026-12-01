@@ -202,14 +202,14 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
                 sql.append(" AUTOINCREMENT");
             }
         }
-        if (column.isNotNull() && (!includePrimaryKey || !column.isPrimaryKey())) {
+        if (!column.isNullable() && (!includePrimaryKey || !column.isPrimaryKey())) {
             sql.append(" NOT NULL");
         }
         if (column.isUnique()) {
             sql.append(" UNIQUE");
         }
-        if (!column.isGenerated() && StringUtil.isNotBlank(column.getDefaultValue())) {
-            sql.append(" DEFAULT ").append(column.getDefaultValue().trim());
+        if (!column.isGenerated() && StringUtil.isNotBlank(column.getDefaultValueString())) {
+            sql.append(" DEFAULT ").append(column.getDefaultValueString().trim());
         }
         if (StringUtil.isNotBlank(column.getCollate())) {
             sql.append(" COLLATE ").append(column.getCollate().trim());
@@ -254,7 +254,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
             throw new IllegalArgumentException("SQLite column is null");
         }
         SQLiteGeneratorUtil.requireName(column.getName());
-        if (column.isGenerated() && StringUtil.isNotBlank(column.getDefaultValue())) {
+        if (column.isGenerated() && StringUtil.isNotBlank(column.getDefaultValueString())) {
             throw new IllegalArgumentException("Generated column cannot have a default value");
         }
         if (column.isGenerated() && (column.isPrimaryKey() || column.isUnique() || column.isAutoIncrement())) {

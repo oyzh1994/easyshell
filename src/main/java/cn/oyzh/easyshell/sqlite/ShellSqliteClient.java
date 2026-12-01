@@ -1581,7 +1581,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                     //column.setType(ShellSqliteColumnUtil.normalizeJdbcType(type));
                     column.setType(resultSet.getString("type"));
                     column.setSize(cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil.parseSize(column.getType()));
-                    column.setNotNull(resultSet.getInt("notnull") == 1);
+                    column.setNullable(resultSet.getInt("notnull") == 0);
                     column.setDefaultValue(resultSet.getString("dflt_value"));
                     column.setPrimaryKey(resultSet.getInt("pk") > 0);
                     int hidden = resultSet.getInt("hidden");

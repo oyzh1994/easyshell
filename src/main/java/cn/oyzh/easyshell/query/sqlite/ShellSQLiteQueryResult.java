@@ -50,8 +50,8 @@ public abstract class ShellSQLiteQueryResult
             column.setPosition(index);
             column.setDbName("main");
             column.setTableName(metaData.getTableName(index));
-            column.setNotNull(metaData.isNullable(index)
-                    == ResultSetMetaData.columnNoNulls);
+            column.setNullable(metaData.isNullable(index)
+                    != ResultSetMetaData.columnNoNulls);
             column.setAutoIncrement(metaData.isAutoIncrement(index));
             columns.add(column);
         }

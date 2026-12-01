@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db2.generator.table;
 
+import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
@@ -241,19 +242,19 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         if (!column.isTypeChanged() && !column.isSizeChanged() && !column.isDigitsChanged()) {
             return false;
         }
-        String originalType = StringUtil.blankToDefault(column.getTypeOriginal(), column.getType());
+        String originalType = StringUtil.blankToDefault(column.originalType(), column.getType());
         String targetType = StringUtil.blankToDefault(column.getType(), originalType);
         if (!this.isNumericType(originalType) || !this.isNumericType(targetType)) {
             return false;
         }
         int originalScale = this.effectiveScale(
-                originalType, column.getDigitsOriginal());
+                originalType, column.originalDigits());
         int targetScale = this.effectiveScale(
                 targetType, column.getDigits());
         if (targetScale < originalScale) {
             return true;
         }
-        int originalPrecision = column.getSizeOriginal() == null ? 0 : column.getSizeOriginal();
+        int originalPrecision = column.originalSize() == null ? 0 : column.originalSize();
         int targetPrecision = column.getSize() == null ? 0 : column.getSize();
         return targetPrecision > 0 && originalPrecision > 0 && targetPrecision < originalPrecision;
     }
@@ -420,7 +421,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
                     "Db2 primary key columns cannot be converted to virtual columns: "
                             + column.getName());
         }
-        if (column.isAutoIncrementOriginal()) {
+        if (BooleanUtil.isTrue(column.originalAutoIncrement())) {
             throw new IllegalArgumentException(
                     "Db2 auto-increment columns cannot be converted to virtual columns: "
                             + column.getName());

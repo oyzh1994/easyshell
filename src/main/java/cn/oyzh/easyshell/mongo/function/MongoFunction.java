@@ -44,8 +44,9 @@ public class MongoFunction implements DBRoutineSchema, ObjectCopier<MongoFunctio
         this.dbName = dbName;
     }
 
+    @Override
     public boolean isNew() {
-        return StringUtil.isBlank(this.getCode());
+        return StringUtil.isBlank(this.getName()) || StringUtil.isBlank(this.getCode());
     }
 
     @Override

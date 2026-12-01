@@ -1,0 +1,579 @@
+package cn.oyzh.easyshell.tabs.db.record;
+
+import cn.oyzh.common.dto.Paging;
+import cn.oyzh.common.object.Destroyable;
+import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.easyshell.db.record.ShellDBRecordTarget;
+import cn.oyzh.easyshell.db.record.ShellDBRecordUtil;
+import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordStatusColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
+import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
+import cn.oyzh.easyshell.store.ShellSettingStore;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.listener.DBStatusListener;
+import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.object.DBObjectList;
+import cn.oyzh.fx.db.record.DBRecord;
+import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.gui.page.PageBox;
+import cn.oyzh.fx.gui.page.PageEvent;
+import cn.oyzh.fx.gui.tabs.RichTabController;
+import cn.oyzh.fx.plus.controls.box.FXHBox;
+import cn.oyzh.fx.plus.controls.box.FXVBox;
+import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
+import cn.oyzh.fx.plus.controls.table.FXTableColumn;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.node.NodeGroupUtil;
+import cn.oyzh.fx.plus.node.NodeUtil;
+import cn.oyzh.fx.plus.window.PopupAdapter;
+import cn.oyzh.fx.plus.window.PopupManager;
+import cn.oyzh.fx.plus.window.StageManager;
+import cn.oyzh.i18n.I18nHelper;
+import javafx.beans.value.ObservableValue;
+import javafx.collections.ListChangeListener;
+import javafx.event.Event;
+import javafx.fxml.FXML;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 统一数据库记录标签页控制器。
+ * <p>
+ * 表记录和视图记录共用此控制器，可编辑性、主键、列来源及增删改查由
+ * {@link ShellDBRecordTarget} 委托。Mongo 文档页不复用本控制器。
+ *
+ * @author oyzh
+ * @since 2026-12-01
+ */
+public class ShellDBRecordTabController extends RichTabController {
+
+    /**
+     * 根节点
+     */
+    @FXML
+    private FXVBox root;
+
+    /**
+     * 新增/删除按钮容器
+     */
+    @FXML
+    private FXHBox editButtons;
+
+    /**
+     * 导入/导出按钮容器
+     */
+    @FXML
+    private FXHBox importExportBox;
+
+    /**
+     * 记录过滤按钮
+     */
+    @FXML
+    private SVGGlyph filter;
+
+    /**
+     * 缺少主键警告
+     */
+    @FXML
+    private SVGGlyph missPrimaryKey;
+
+    /**
+     * 应用按钮
+     */
+    @FXML
+    private SVGGlyph apply;
+
+    /**
+     * 抛弃按钮
+     */
+    @FXML
+    private SVGGlyph discard;
+
+    /**
+     * 数据分页组件
+     */
+    @FXML
+    private PageBox<DBRecord> pageBox;
+
+    /**
+     * 数据表格
+     */
+    @FXML
+    private ShellDBRecordTableView recordTable;
+
+    /**
+     * 记录页目标
+     */
+    private ShellDBRecordTarget target;
+
+    /**
+     * 分页数据
+     */
+    private Paging<DBRecord> pageData;
+
+    /**
+     * 过滤条件
+     */
+    private List<DBRecordFilter> filters;
+
+    /**
+     * 字段集合
+     */
+    private List<? extends DBColumn> columns;
+
+    /**
+     * 记录变更监听器
+     */
+    private DBStatusListener changeListener;
+
+    /**
+     * 设置
+     */
+    private final ShellSetting setting = ShellSettingStore.SETTING;
+
+    /**
+     * 初始化
+     *
+     * @param target 记录页目标
+     */
+    public void init(ShellDBRecordTarget target) {
+        this.target = target;
+        boolean editable = target != null && target.editable();
+        this.editButtons.setVisible(editable);
+        this.editButtons.setManaged(editable);
+        this.importExportBox.setVisible(target != null && !target.view());
+        this.importExportBox.setManaged(target != null && !target.view());
+        this.apply.setVisible(editable);
+        this.apply.setManaged(editable);
+        this.discard.setVisible(editable);
+        this.discard.setManaged(editable);
+        this.reload();
+        if (editable && this.changeListener == null) {
+            String key = target.scope() + ":" + target.objectName() + (target.view() ? ":view" : ":table");
+            this.changeListener = new DBStatusListener(key) {
+                @Override
+                public void changed(ObservableValue<?> observable, Object oldValue, Object newValue) {
+                    ShellDBRecordTabController.this.apply.enable();
+                }
+            };
+        }
+    }
+
+    /**
+     * 获取记录页目标
+     *
+     * @return 目标
+     */
+    public ShellDBRecordTarget getTarget() {
+        return this.target;
+    }
+
+    /**
+     * 刷新记录
+     */
+    @FXML
+    public void reload() {
+        StageManager.showMask(this.getWindow(), this::doReload);
+    }
+
+    /**
+     * 刷新记录，实际业务
+     */
+    private void doReload() {
+        if (this.target == null) {
+            return;
+        }
+        try {
+            this.columns = this.target.columns();
+            this.initColumns(this.columns);
+            this.initDataList(0);
+            this.missPrimaryKey.setVisible(!ShellDBRecordUtil.hasPrimaryKey(this.columns));
+            this.filter.setActive(CollectionUtil.isNotEmpty(this.enabledFilters()));
+            this.apply.disable();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    /**
+     * 初始化数据列表
+     *
+     * @param pageNo 页码
+     */
+    private void initDataList(long pageNo) {
+        this.pageData = this.target.selectPage(pageNo, this.setting.getRecordPageLimit(), this.enabledFilters());
+        this.pageBox.setPaging(this.pageData);
+        this.initRecords(this.pageData == null ? null : this.pageData.dataList());
+    }
+
+    /**
+     * 初始化数据列表，带遮罩板
+     *
+     * @param pageNo 页码
+     */
+    private void initDataListByMask(long pageNo) {
+        StageManager.showMask(this.getWindow(), () -> this.initDataList(pageNo));
+    }
+
+    /**
+     * 获取已启用的过滤条件
+     *
+     * @return 过滤条件
+     */
+    private List<DBRecordFilter> enabledFilters() {
+        if (CollectionUtil.isNotEmpty(this.filters)) {
+            return this.filters.stream().filter(DBRecordFilter::isEnabled).toList();
+        }
+        return null;
+    }
+
+    /**
+     * 初始化计数
+     *
+     * @param count 计数
+     */
+    private void initCount(long count) {
+        this.pageData = new Paging<>(this.recordTable.itemList(), this.pageData.limit(), count);
+        this.pageBox.setPaging(this.pageData);
+    }
+
+    /**
+     * 初始化列
+     *
+     * @param columns 字段集合
+     */
+    private void initColumns(List<? extends DBColumn> columns) {
+        List<FXTableColumn<DBRecord, Object>> columnList = new ArrayList<>();
+        columnList.add(new ShellDBRecordStatusColumn());
+        if (CollectionUtil.isNotEmpty(columns)) {
+            for (DBColumn column : columns) {
+                columnList.add(new ShellDBRecordColumn(column, this.target));
+            }
+        }
+        this.recordTable.setColumn(columnList);
+    }
+
+    /**
+     * 初始化记录
+     *
+     * @param records 数据
+     */
+    private void initRecords(List<? extends DBRecord> records) {
+        this.recordTable.setItem(records);
+    }
+
+    /**
+     * 添加记录
+     */
+    @FXML
+    private void addRecord() {
+        if (this.target == null || !this.target.editable()) {
+            return;
+        }
+        DBRecord record = this.target.newRecord();
+        if (record == null) {
+            return;
+        }
+        record.setCreated(true);
+        if (CollectionUtil.isNotEmpty(this.columns)) {
+            for (DBColumn column : this.columns) {
+                Object value = column.supportDefaultValue() ? column.getDefaultValue() : null;
+                record.putValue(column, value);
+            }
+        }
+        this.recordTable.addItem(record);
+        this.recordTable.clearSelection();
+        this.recordTable.selectLast();
+        this.initCount(this.pageData.count() + 1);
+    }
+
+    /**
+     * 应用变更
+     */
+    @FXML
+    private void apply() {
+        if (!this.apply.isEnable()) {
+            return;
+        }
+        try {
+            for (DBRecord record : new ArrayList<>(this.recordTable.getItems())) {
+                if (DBObjectList.isCreated(record)) {
+                    this.insertRecord(record);
+                    record.clearStatus();
+                } else if (DBObjectList.isChanged(record)) {
+                    this.updateRecord(record);
+                    record.clearStatus();
+                }
+            }
+            this.apply.disable();
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    /**
+     * 插入记录
+     *
+     * @param record 记录
+     */
+    private void insertRecord(DBRecord record) {
+        DBColumn primaryKeyColumn = this.target.primaryKey();
+        Object key = primaryKeyColumn == null ? null : this.target.createKey(primaryKeyColumn, record);
+        this.target.insert(record.getRecordData(), key);
+        if (key != null) {
+            ShellDBRecordUtil.copyValues(record, this.target.select(key));
+        }
+    }
+
+    /**
+     * 更新记录
+     *
+     * @param record 记录
+     */
+    private void updateRecord(DBRecord record) {
+        DBColumn primaryKeyColumn = this.target.primaryKey();
+        Object key = primaryKeyColumn == null ? null : this.target.createKey(primaryKeyColumn, record);
+        if (key != null) {
+            DBRecordData data = record.getChangedRecordData();
+            if (primaryKeyColumn != null && !record.isColumnChanged(primaryKeyColumn.getName())) {
+                data.remove(primaryKeyColumn.getName());
+            }
+            this.target.update(data, key);
+            ShellDBRecordUtil.copyValues(record, this.target.select(key));
+        } else {
+            this.target.updateByOriginal(record.getChangedRecordData(), record.getOriginalRecordData());
+        }
+    }
+
+    /**
+     * 丢弃变更
+     */
+    @FXML
+    private void discard() {
+        try {
+            DBRecord discardRecord = null;
+            for (DBRecord record : this.recordTable.getItems()) {
+                if (record.isCreated()) {
+                    discardRecord = record;
+                } else if (record.isChanged()) {
+                    record.discard();
+                }
+            }
+            this.recordTable.removeItem(discardRecord);
+            this.apply.disable();
+            this.initCount(this.pageData.count() - 1);
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    /**
+     * 过滤记录
+     */
+    @FXML
+    private void filter() {
+        if (this.target == null) {
+            return;
+        }
+        this.target.openFilter(this.filter, this.filters, filters -> {
+            this.setFilters(filters);
+            this.reload();
+        });
+    }
+
+    /**
+     * 下一页
+     */
+    @FXML
+    private void nextPage() {
+        this.initDataListByMask(this.pageData.nextPage());
+    }
+
+    /**
+     * 上一页
+     */
+    @FXML
+    private void prevPage() {
+        this.initDataListByMask(this.pageData.prevPage());
+    }
+
+    /**
+     * 尾页
+     */
+    @FXML
+    private void lastPage() {
+        this.initDataListByMask(this.pageData.lastPage());
+    }
+
+    /**
+     * 首页
+     */
+    @FXML
+    private void firstPage() {
+        this.initDataListByMask(0);
+    }
+
+    /**
+     * 跳页
+     *
+     * @param event 分页跳转事件
+     */
+    @FXML
+    private void pageJump(PageEvent.PageJumpEvent event) {
+        this.initDataListByMask(event.getPage());
+    }
+
+    /**
+     * 页码设置
+     */
+    @FXML
+    private void pageSetting() {
+        PopupAdapter popup = PopupManager.parsePopup(ShellDBPageSettingPopupController.class);
+        popup.showPopup(this.pageBox.getSettingBtn());
+        int limit = this.setting.getRecordPageLimit();
+        popup.setSubmitHandler(o -> {
+            if (o instanceof Integer l && l != limit) {
+                this.firstPage();
+            }
+        });
+    }
+
+    /**
+     * 删除记录
+     */
+    @FXML
+    private void deleteRecord() {
+        if (this.target == null || !this.target.editable()) {
+            return;
+        }
+        List<DBRecord> records = new ArrayList<>(this.recordTable.getSelectedItems());
+        if (!MessageBox.confirm(ShellI18nHelper.confirmDeleteRecord(), this.getWindow())) {
+            return;
+        }
+        StageManager.showMask(this.getWindow(), () -> this.deleteRecords(records));
+    }
+
+    /**
+     * 删除记录
+     *
+     * @param records 记录
+     */
+    private void deleteRecords(List<DBRecord> records) {
+        try {
+            boolean success = false;
+            for (DBRecord record : records) {
+                success = this.deleteRecord(record);
+                if (!success) {
+                    break;
+                }
+            }
+            if (success) {
+                this.recordTable.removeItem(records);
+                this.initCount(this.pageData.count() - records.size());
+            } else {
+                MessageBox.warnToast(I18nHelper.operationFail(), this.getWindow());
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    /**
+     * 删除记录
+     *
+     * @param record 记录
+     * @return 结果
+     */
+    private boolean deleteRecord(DBRecord record) {
+        if (record.isCreated()) {
+            return true;
+        }
+        DBColumn primaryKeyColumn = this.target.primaryKey();
+        Object key = primaryKeyColumn == null ? null : this.target.createKey(primaryKeyColumn, record);
+        boolean success = this.target.delete(record.getOriginalRecordData(), key) == 1;
+        if (success && record instanceof Destroyable destroyable) {
+            destroyable.destroy();
+        }
+        return success;
+    }
+
+    /**
+     * 导入数据
+     */
+    @FXML
+    private void importData() {
+        if (this.target != null) {
+            this.target.importData();
+        }
+    }
+
+    /**
+     * 导出数据
+     */
+    @FXML
+    private void exportData() {
+        if (this.target != null) {
+            this.target.exportData();
+        }
+    }
+
+    /**
+     * 设置过滤条件
+     *
+     * @param filters 过滤条件
+     */
+    public void setFilters(List<DBRecordFilter> filters) {
+        this.filters = filters;
+    }
+
+    /**
+     * 获取过滤条件
+     *
+     * @return 过滤条件
+     */
+    public List<DBRecordFilter> getFilters() {
+        return this.filters;
+    }
+
+    @Override
+    public void onTabClosed(Event event) {
+        super.onTabClosed(event);
+        DBStatusListenerManager.removeListener(this.changeListener);
+    }
+
+    @Override
+    protected void bindListeners() {
+        super.bindListeners();
+        this.missPrimaryKey.disableTheme();
+        this.discard.disableProperty().bind(this.apply.disableProperty());
+        this.apply.disabledProperty().addListener((observable, oldValue, newValue) -> {
+            if (newValue) {
+                NodeGroupUtil.enable(this.root, "action2");
+            } else {
+                NodeGroupUtil.disable(this.root, "action2");
+            }
+        });
+        this.recordTable.getItems().addListener((ListChangeListener<DBRecord>) c -> {
+            if (c.next() && c.wasAdded()) {
+                for (DBRecord row : c.getAddedSubList()) {
+                    if (DBObjectList.isCreated(row)) {
+                        this.apply.enable();
+                        break;
+                    }
+                }
+            }
+        });
+        this.recordTable.selectedItemChanged((observable, oldValue, newValue) -> {
+            if (newValue != null && this.target != null && this.target.editable()) {
+                newValue.setEditable(true);
+            }
+        });
+        this.recordTable.setCtrlSAction(this::apply);
+        NodeUtil.nodeOnCtrlS(this.root, this::apply);
+    }
+}

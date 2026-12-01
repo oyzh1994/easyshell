@@ -2370,7 +2370,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                         column.setSize(size);
                         column.setDigits(intIfInRange(resultSet.getObject("NUMERIC_SCALE")));
                         column.setPosition(resultSet.getInt("ORDINAL_POSITION"));
-                        column.setNotNull("NO".equalsIgnoreCase(resultSet.getString("IS_NULLABLE")));
+                        column.setNullable("YES".equalsIgnoreCase(resultSet.getString("IS_NULLABLE")));
                         column.setDefaultValue(resultSet.getString("COLUMN_DEFAULT"));
                         column.setPrimaryKey(primaryKeys.stream()
                                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item, column.getName())));

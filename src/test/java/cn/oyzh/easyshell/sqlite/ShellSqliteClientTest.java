@@ -101,7 +101,7 @@ public class ShellSqliteClientTest {
         List<SQLiteColumn> columns = client.selectColumns("order");
         assertEquals(2, columns.size());
         assertEquals("select", columns.get(0).getName());
-        assertTrue(columns.get(0).isNotNull());
+        assertFalse(columns.get(0).isNullable());
         assertEquals("a\"b", columns.get(1).getName());
         assertNotNull(client.showCreate("order"));
         SQLiteDatabase database = client.database();

@@ -143,7 +143,7 @@ public class ShellSqliteTableColumnExtraController extends SubTabController {
             } else {
                 boolean supportDefaultValue = this.column.supportDefaultValue();
                 if (supportDefaultValue) {
-                    this.defaultValue.init(this.column, this.column.getDefaultValue());
+                    this.defaultValue.init(this.column, this.column.getDefaultValueString());
                 } else {
                     this.column.setDefaultValue(null);
                     this.defaultValue.clear();

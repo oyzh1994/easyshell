@@ -116,7 +116,7 @@ public class ShellSqliteFieldInfoPopupController extends PopupController {
             this.valueBox.display();
         }
         if (column.supportDefaultValue()) {
-            this.defaultValue.setText(column.getDefaultValue());
+            this.defaultValue.setText(column.getDefaultValueString());
             this.defaultValueBox.display();
         }
         List<FXLabel> tags = ShellSqliteNodeUtil.generateTags(column);
