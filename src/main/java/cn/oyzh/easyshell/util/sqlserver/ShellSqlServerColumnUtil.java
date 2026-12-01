@@ -280,27 +280,6 @@ public class ShellSqlServerColumnUtil {
         return null;
     }
 
-    public static boolean isYearType(String type) {
-        // SqlServer没有YEAR类型
-        return false;
-    }
-
-    public static boolean isDateType(String type) {
-        return StringUtil.equalsIgnoreCase("DATE", type);
-    }
-
-    public static boolean isDateTimeType(String type) {
-        return StringUtil.equalsAnyIgnoreCase(type,
-                "DATETIME",
-                "DATETIME2",
-                "DATETIMEOFFSET",
-                "SMALLDATETIME");
-    }
-
-    public static boolean isTimeType(String type) {
-        return StringUtil.equalsAnyIgnoreCase(type, "TIME");
-    }
-
     /**
      * SQL Server不支持PostgreSQL的SERIAL系列伪类型。
      */

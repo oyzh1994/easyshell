@@ -37,7 +37,7 @@ public class Db2Table extends DBObject implements DBTable, ObjectCopier<Db2Table
      * @param tableSpace 表空间
      */
     public void setTableSpace(String tableSpace) {
-        tableSpace = ShellDb2Helper.trimName(tableSpace);
+        tableSpace = StringUtil.trim(tableSpace);
         this.tableSpace = tableSpace;
         super.putOriginalData("tableSpace", tableSpace);
     }
@@ -99,7 +99,7 @@ public class Db2Table extends DBObject implements DBTable, ObjectCopier<Db2Table
 
     @Override
     public void setName(String name) {
-        name = ShellDb2Helper.trimName(name);
+        name = StringUtil.trim(name);
         this.nameProperty().setValue(name);
     }
 
@@ -223,7 +223,7 @@ public class Db2Table extends DBObject implements DBTable, ObjectCopier<Db2Table
      * @param schema 模式名称
      */
     public void setSchema(String schema) {
-        schema = ShellDb2Helper.trimName(schema);
+        schema = StringUtil.trim(schema);
         this.schema = schema;
     }
 

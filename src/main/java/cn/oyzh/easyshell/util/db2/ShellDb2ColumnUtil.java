@@ -217,23 +217,4 @@ public class ShellDb2ColumnUtil {
         };
     }
 
-    public static boolean isYearType(String type) {
-        return "YEAR".equalsIgnoreCase(type);
-    }
-
-    public static boolean isDateType(String type) {
-        return "DATE".equalsIgnoreCase(type);
-    }
-
-    public static boolean isDateTimeType(String type) {
-        if (type == null) {
-            return false;
-        }
-        String normalized = type.trim().toUpperCase(Locale.ROOT);
-        return normalized.startsWith("TIMESTAMP") || "DATETIME".equals(normalized);
-    }
-
-    public static boolean isTimeType(String type) {
-        return "TIME".equalsIgnoreCase(type);
-    }
 }

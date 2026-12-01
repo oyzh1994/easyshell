@@ -4,7 +4,6 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
@@ -97,31 +96,6 @@ public class MariadbColumn extends DBObject implements DBColumn, ObjectCopier<Ma
                 || (this.isGenerated() && this.isGeneratedStorageChanged());
     }
 
-    @Override
-    public boolean isVirtual() {
-        return this.isGenerated()
-                && "VIRTUAL".equalsIgnoreCase(
-                StringUtil.blankToDefault(this.getGeneratedStorage(), "VIRTUAL"));
-    }
-
-    /**
-     * 是否ENUM类型
-     *
-     * @return 结果
-     */
-    public boolean isEnumType() {
-        return StringUtil.equalsIgnoreCase(this.getType(), "ENUM");
-    }
-
-    /**
-     * 是否SET类型
-     *
-     * @return 结果
-     */
-    public boolean isSetType() {
-        return StringUtil.equalsIgnoreCase(this.getType(), "SET");
-    }
-
     /**
      * 清理普通列与生成列互斥的属性。
      */
@@ -140,21 +114,6 @@ public class MariadbColumn extends DBObject implements DBColumn, ObjectCopier<Ma
     }
 
     @Override
-    public boolean isInvalid() {
-        return StringUtil.isBlank(this.getName())
-                || StringUtil.isBlank(this.getType())
-                || (this.isGenerated()
-                && StringUtil.isBlank(this.getGeneratedExpression()));
-    }
-
-    @Override
-    public boolean supportBoolean() {
-        return DBColumnFieldManager.supportBoolean(DBDialect.MARIADB, this.getType())
-                || (StringUtil.equalsIgnoreCase(this.getType(), "TINYINT")
-                && Integer.valueOf(1).equals(this.getSize()));
-    }
-
-    @Override
     public DBDialect getDialect() {
         return DBDialect.MARIADB;
     }
@@ -166,31 +125,6 @@ public class MariadbColumn extends DBObject implements DBColumn, ObjectCopier<Ma
      */
     public Integer suggestSize() {
         return DBColumnFieldManager.suggestSize(DBDialect.MARIADB, this.getType());
-    }
-
-   @Override
-    public boolean isYearType() {
-        return ShellMariadbColumnUtil.isYearType(this.getType());
-    }
-
-    @Override
-    public boolean isDateType() {
-        return ShellMariadbColumnUtil.isDateType(this.getType());
-    }
-
-    @Override
-    public boolean isDateTimeType() {
-        return ShellMariadbColumnUtil.isDateTimeType(this.getType());
-    }
-
-    @Override
-    public boolean isGeometryType() {
-        return ShellMariadbColumnUtil.isGeometryType(this.getType());
-    }
-
-    @Override
-    public boolean isTimeType() {
-        return ShellMariadbColumnUtil.isTimeType(this.getType());
     }
 
     /**
@@ -329,7 +263,6 @@ public class MariadbColumn extends DBObject implements DBColumn, ObjectCopier<Ma
     public void setType(String type) {
         if (type != null) {
             type = this.parseType(type);
-            type = type.toUpperCase();
         }
         DBColumn.super.setType(type);
     }

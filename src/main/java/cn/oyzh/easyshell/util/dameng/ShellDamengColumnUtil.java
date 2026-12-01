@@ -277,19 +277,4 @@ public class ShellDamengColumnUtil {
         return null;
     }
 
-    public static boolean isYearType(String type) {
-        return "YEAR".equalsIgnoreCase(type);
-    }
-
-    public static boolean isDateType(String type) {
-        return "DATE".equalsIgnoreCase(type);
-    }
-
-    public static boolean isDateTimeType(String type) {
-        return "DATETIME".equalsIgnoreCase(type);
-    }
-
-    public static boolean isTimeType(String type) {
-        return "TIME".equalsIgnoreCase(type);
-    }
 }

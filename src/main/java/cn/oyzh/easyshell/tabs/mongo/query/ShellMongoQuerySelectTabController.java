@@ -295,7 +295,7 @@ public class ShellMongoQuerySelectTabController extends RichTabController {
                 MongoRecord record = new MongoRecord(columns);
                 record.setCreated(true);
                 for (MongoColumn column : columns) {
-                    record.putValue(column, column.defaultValue());
+                    record.putValue(column, column.getDefaultValue());
                 }
                 this.recordTable.addItem(record);
                 this.recordTable.selectLast();

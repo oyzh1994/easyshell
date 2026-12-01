@@ -57,7 +57,7 @@ public abstract class ShellH2QueryResult
             column.setTableName(metaData.getTableName(index));
             column.setNullable(metaData.isNullable(index)
                     != ResultSetMetaData.columnNoNulls);
-            column.setIdentity(metaData.isAutoIncrement(index));
+            column.setAutoIncrement(metaData.isAutoIncrement(index));
             columns.add(column);
         }
         return columns;

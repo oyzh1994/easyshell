@@ -4,6 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumnField;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 
 import java.sql.Types;
 import java.util.Locale;
@@ -40,17 +41,7 @@ public final class ShellH2ColumnUtil {
     private static final Set<String> DECIMAL_TYPES = Set.of(
             "NUMERIC", "DECIMAL", "DEC", "DECFLOAT");
 
-    private static final Set<String> DATE_TYPES = Set.of("DATE");
-
-    private static final Set<String> TIME_TYPES = Set.of(
-            "TIME", "TIME WITHOUT TIME ZONE", "TIME WITH TIME ZONE");
-
-    private static final Set<String> DATETIME_TYPES = Set.of(
-            "TIMESTAMP", "DATETIME", "TIMESTAMP WITHOUT TIME ZONE", "TIMESTAMP WITH TIME ZONE");
-
     private static final Set<String> JSON_TYPES = Set.of("JSON");
-
-    private static final Set<String> GEOMETRY_TYPES = Set.of("GEOMETRY");
 
     private static final Pattern SIZE_PATTERN = Pattern.compile("\\(\\s*(\\d+)");
 
@@ -282,22 +273,6 @@ public final class ShellH2ColumnUtil {
         return JSON_TYPES.contains(normalizeType(type));
     }
 
-    public static boolean isGeometryType(String type) {
-        return GEOMETRY_TYPES.contains(normalizeType(type));
-    }
-
-    public static boolean isDateType(String type) {
-        return DATE_TYPES.contains(normalizeType(type));
-    }
-
-    public static boolean isDateTimeType(String type) {
-        return DATETIME_TYPES.contains(normalizeType(type));
-    }
-
-    public static boolean isTimeType(String type) {
-        return TIME_TYPES.contains(normalizeType(type));
-    }
-
     /**
      * 规范化类型名称，移除长度、精度参数并统一大小写。
      *
@@ -324,13 +299,13 @@ public final class ShellH2ColumnUtil {
         if (isJsonType(type)) {
             return "JSON";
         }
-        if (isDateTimeType(type)) {
+        if (DBColumnUtil.isDateTimeType(DBDialect.H2, type)) {
             return "TIMESTAMP";
         }
-        if (isDateType(type)) {
+        if (DBColumnUtil.isDateType(DBDialect.H2, type)) {
             return "DATE";
         }
-        if (isTimeType(type)) {
+        if (DBColumnUtil.isTimeType(DBDialect.H2, type)) {
             return "TIME";
         }
         if (isBooleanType(type)) {

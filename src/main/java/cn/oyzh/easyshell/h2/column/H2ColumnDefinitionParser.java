@@ -177,7 +177,7 @@ public final class H2ColumnDefinitionParser {
 
     private static void applyDefinition(H2Column column, String definition) {
         String upper = definition.toUpperCase(Locale.ROOT);
-        column.setIdentity(upper.contains("IDENTITY"));
+        column.setAutoIncrement(upper.contains("IDENTITY"));
         column.setUnique(containsWord(upper, "UNIQUE"));
         String defaultValue = defaultValue(definition);
         if (defaultValue != null) {

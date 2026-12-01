@@ -64,27 +64,13 @@ public class ShellDb2Helper {
             "(?is)^\\s*DROP\\s+INDEX\\s+");
 
     /**
-     * 规范化 DB2 目录视图返回的文本。
-     * <p>
-     * SYSCAT 中的名称、类型等列在底层是定长 CHAR，JCC 驱动按定长返回，
-     * 例如 {@code "DEMO    "}、{@code "INTEGER   "}。这些值直接参与名称展示、
-     * 标识符拼接与类型判断都会出错，因此统一去除尾部空白。
-     *
-     * @param value 原始值
-     * @return 规范化后的值
-     */
-    public static String trimName(String value) {
-        return value == null ? null : value.strip();
-    }
-
-    /**
      * 从 SYSCAT.COLUMNS.TEXT 提取生成列表达式。
      *
      * @param value 目录值，例如 {@code AS (CONCAT("A","B"))}
      * @return 表达式，例如 {@code CONCAT("A","B")}
      */
     public static String generatedExpression(String value) {
-        String expression = trimName(value);
+        String expression = StringUtil.trim(value);
         if (StringUtil.isBlank(expression)) {
             return null;
         }
@@ -1001,13 +987,13 @@ public class ShellDb2Helper {
                 if (!resultSet.next()) {
                     return "";
                 }
-                String metaType = trimName(resultSet.getString(1));
+                String metaType = StringUtil.trim(resultSet.getString(1));
                 if (!StringUtil.equalsIgnoreCase(metaType, "T")) {
                     // DB2结构化类型已废弃，且没有Oracle对象类型对应语法
                     return "";
                 }
                 return buildDistinctTypeDefinition(schema, typeName,
-                        trimName(resultSet.getString(2)), resultSet.getInt(3), resultSet.getInt(4));
+                        StringUtil.trim(resultSet.getString(2)), resultSet.getInt(3), resultSet.getInt(4));
             }
         }
     }
@@ -1488,7 +1474,7 @@ public class ShellDb2Helper {
                 BigDecimal start = resultSet.getBigDecimal(4);
                 BigDecimal cacheSize = resultSet.getBigDecimal(5);
                 boolean cycle = StringUtil.equalsIgnoreCase("Y", resultSet.getString(6));
-                String dataType = trimName(resultSet.getString(7));
+                String dataType = StringUtil.trim(resultSet.getString(7));
                 return "CREATE SEQUENCE " + DBUtil.wrap(schema, sequenceName, DBDialect.DB2)
                         + (StringUtil.isBlank(dataType) ? "" : " AS " + dataType)
                         + " START WITH " + decimal(start, BigDecimal.ONE)
@@ -1525,8 +1511,8 @@ public class ShellDb2Helper {
             statement.setString(2, tableName);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    String name = DBUtil.wrap(trimName(resultSet.getString(1)), DBDialect.DB2);
-                    String dataType = trimName(resultSet.getString(2));
+                    String name = DBUtil.wrap(StringUtil.trim(resultSet.getString(1)), DBDialect.DB2);
+                    String dataType = StringUtil.trim(resultSet.getString(2));
                     int dataLength = resultSet.getInt(3);
                     int scale = resultSet.getInt(4);
                     boolean nullable = StringUtil.equalsIgnoreCase("Y", resultSet.getString(5));
@@ -1575,7 +1561,7 @@ public class ShellDb2Helper {
             statement.setString(1, schema);
             statement.setString(2, tableName);
             try (ResultSet resultSet = statement.executeQuery()) {
-                return resultSet.next() ? trimName(resultSet.getString(1)) : null;
+                return resultSet.next() ? StringUtil.trim(resultSet.getString(1)) : null;
             }
         }
     }
@@ -1600,9 +1586,9 @@ public class ShellDb2Helper {
             statement.setString(2, tableName);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    String constraintName = trimName(resultSet.getString(1));
-                    String constraintType = trimName(resultSet.getString(2));
-                    String columnName = DBUtil.wrap(trimName(resultSet.getString(3)), DBDialect.DB2);
+                    String constraintName = StringUtil.trim(resultSet.getString(1));
+                    String constraintType = StringUtil.trim(resultSet.getString(2));
+                    String columnName = DBUtil.wrap(StringUtil.trim(resultSet.getString(3)), DBDialect.DB2);
                     types.put(constraintName, constraintType);
                     StringBuilder values = columns.computeIfAbsent(constraintName, key -> new StringBuilder());
                     if (!values.isEmpty()) {
@@ -1644,11 +1630,11 @@ public class ShellDb2Helper {
             statement.setString(2, tableName);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    String constraintName = trimName(resultSet.getString(1));
-                    String columnName = DBUtil.wrap(trimName(resultSet.getString(2)), DBDialect.DB2);
-                    String referencedTable = DBUtil.wrap(trimName(resultSet.getString(3)), trimName(resultSet.getString(4)), DBDialect.DB2);
-                    String referencedColumn = DBUtil.wrap(trimName(resultSet.getString(5)), DBDialect.DB2);
-                    String deleteRule = db2DeleteRule(trimName(resultSet.getString(6)));
+                    String constraintName = StringUtil.trim(resultSet.getString(1));
+                    String columnName = DBUtil.wrap(StringUtil.trim(resultSet.getString(2)), DBDialect.DB2);
+                    String referencedTable = DBUtil.wrap(StringUtil.trim(resultSet.getString(3)), StringUtil.trim(resultSet.getString(4)), DBDialect.DB2);
+                    String referencedColumn = DBUtil.wrap(StringUtil.trim(resultSet.getString(5)), DBDialect.DB2);
+                    String deleteRule = db2DeleteRule(StringUtil.trim(resultSet.getString(6)));
                     ForeignKeyDefinition definition = constraints.computeIfAbsent(
                             constraintName, key -> new ForeignKeyDefinition(referencedTable, deleteRule));
                     definition.columns.append(definition.columns.isEmpty() ? "" : ", ").append(columnName);

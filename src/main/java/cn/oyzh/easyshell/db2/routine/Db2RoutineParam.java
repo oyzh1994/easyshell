@@ -90,7 +90,7 @@ public class Db2RoutineParam extends DBObject implements DBRoutineParam {
      * @param type 类型
      */
     public void setType(String type) {
-        type = ShellDb2Helper.trimName(type);
+        type = StringUtil.trim(type);
         this.typeProperty.set(type);
         this.putOriginalData("type", type);
     }
@@ -415,7 +415,7 @@ public class Db2RoutineParam extends DBObject implements DBRoutineParam {
 
    @Override
     public void setName(String name) {
-        name = ShellDb2Helper.trimName(name);
+        name = StringUtil.trim(name);
         this.name = name;
         this.putOriginalData("name", name);
     }

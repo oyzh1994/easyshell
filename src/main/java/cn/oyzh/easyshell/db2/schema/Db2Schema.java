@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.db2.schema;
 
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.fx.db.DBSchema;
 
@@ -27,7 +28,7 @@ public class Db2Schema implements DBSchema {
 
     @Override
     public void setName(String name) {
-        name = ShellDb2Helper.trimName(name);
+        name = StringUtil.trim(name);
         this.name = name;
     }
 

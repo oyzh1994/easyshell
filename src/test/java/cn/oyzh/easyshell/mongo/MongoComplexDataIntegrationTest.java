@@ -233,7 +233,7 @@ public class MongoComplexDataIntegrationTest {
         MongoRecord record = new MongoRecord(columns);
         record.setCreated(true);
         for (MongoColumn column : columns) {
-            record.putValue(column, column.defaultValue());
+            record.putValue(column, column.getDefaultValue());
         }
 
         BsonValue id = client.insertCollectionRecord(record);
@@ -350,7 +350,7 @@ public class MongoComplexDataIntegrationTest {
         MongoRecord record = new MongoRecord(columns);
         record.setCreated(true);
         for (MongoColumn column : columns) {
-            record.putValue(column, column.defaultValue());
+            record.putValue(column, column.getDefaultValue());
         }
         MongoRecordProperty idProperty = (MongoRecordProperty) record.getProperty("_id");
         FXTextField idNode = (FXTextField) idProperty.getValue();

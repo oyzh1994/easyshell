@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db2.type;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.object.DBObject;
@@ -47,7 +48,7 @@ public class Db2TypeDefinition extends DBObject implements DBTypeDefinition {
 
     @Override
     public void setName(String name) {
-        name = ShellDb2Helper.trimName(name);
+        name = StringUtil.trim(name);
         this.name = name;
         super.putOriginalData("name", name);
     }

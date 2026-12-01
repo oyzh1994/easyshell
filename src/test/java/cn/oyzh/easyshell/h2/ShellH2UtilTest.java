@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import org.junit.After;
 import org.junit.Assert;
 import org.junit.Before;
@@ -204,7 +205,7 @@ public class ShellH2UtilTest {
 
         Assert.assertFalse(ShellH2ColumnUtil.isIntegerType("POINT"));
         Assert.assertFalse(ShellH2ColumnUtil.isIntegerType("INTERVAL"));
-        Assert.assertTrue(ShellH2ColumnUtil.isGeometryType("GEOMETRY"));
+        Assert.assertTrue(DBColumnUtil.isGeometryType(DBDialect.H2, "GEOMETRY"));
         Assert.assertEquals(Integer.valueOf(12), ShellH2ColumnUtil.parseSize("NUMERIC(12, 3)"));
         Assert.assertEquals(Integer.valueOf(3), ShellH2ColumnUtil.parseDigits("NUMERIC(12, 3)"));
     }

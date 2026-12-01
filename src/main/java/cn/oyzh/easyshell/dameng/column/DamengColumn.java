@@ -4,10 +4,9 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -42,18 +41,6 @@ public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<Dam
     }
 
     @Override
-    public void setType(String type) {
-        if (type != null) {
-            type = type.toUpperCase();
-        }
-        DBColumn.super.setType(type);
-    }
-
-    /**
-     * 获取按字段类型修正后的默认值
-     *
-     * @return 修正后的默认值
-     */
     public Object getDefaultValueFix() {
         Object defaultValue = this.getDefaultValue();
         if (defaultValue == null) {
@@ -102,11 +89,6 @@ public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<Dam
         return !this.isCreated() && !this.isDeleted() && this.isGeneratedChanged();
     }
 
-    @Override
-    public boolean isVirtual() {
-        return this.isGenerated();
-    }
-
     /**
      * 是否为用户自定义复杂类型。
      *
@@ -136,26 +118,6 @@ public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<Dam
         return DBDialect.DAMENG;
     }
 
-    @Override
-    public boolean isYearType() {
-        return ShellDamengColumnUtil.isYearType(this.getType());
-    }
-
-    @Override
-    public boolean isDateType() {
-        return ShellDamengColumnUtil.isDateType(this.getType());
-    }
-
-    @Override
-    public boolean isDateTimeType() {
-        return ShellDamengColumnUtil.isDateTimeType(this.getType());
-    }
-
-    @Override
-    public boolean isTimeType() {
-        return ShellDamengColumnUtil.isTimeType(this.getType());
-    }
-
     /**
      * 清理普通列和生成列互斥属性。
      */
@@ -172,13 +134,6 @@ public class DamengColumn extends DBObject implements DBColumn, ObjectCopier<Dam
                 this.setDefaultValue(null);
             }
         }
-    }
-
-    @Override
-    public boolean isInvalid() {
-        return StringUtil.isBlank(this.getName())
-                || StringUtil.isBlank(this.getType())
-                || (this.isGenerated() && StringUtil.isBlank(this.getGeneratedExpression()));
     }
 
     /**

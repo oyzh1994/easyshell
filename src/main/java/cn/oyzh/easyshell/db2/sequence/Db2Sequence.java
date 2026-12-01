@@ -85,7 +85,7 @@ public class Db2Sequence extends DBObject implements DBSequence, ObjectCopier<Db
 
     @Override
     public void setName(String name) {
-        name = ShellDb2Helper.trimName(name);
+        name = StringUtil.trim(name);
         this.name = name;
         super.putOriginalData("name", name);
     }
@@ -227,7 +227,7 @@ public class Db2Sequence extends DBObject implements DBSequence, ObjectCopier<Db
      * 设置库名称
      */
     public void setSchema(String schema) {
-        schema = ShellDb2Helper.trimName(schema);
+        schema = StringUtil.trim(schema);
         this.schema = schema;
     }
 

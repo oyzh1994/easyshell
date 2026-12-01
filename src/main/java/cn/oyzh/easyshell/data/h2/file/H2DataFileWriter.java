@@ -7,7 +7,9 @@ import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.generator.record.H2RecordSqlGenerator;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.store.file.CsvFileWriter;
 import cn.oyzh.store.file.ExcelTypeFileWriter;
 import cn.oyzh.store.file.FileColumn;
@@ -171,8 +173,8 @@ public class H2DataFileWriter implements AutoCloseable {
             }
             return builder.append("'").toString();
         }
-        if (ShellH2ColumnUtil.isDateType(column.getType())
-                || ShellH2ColumnUtil.isTimeType(column.getType())) {
+        if (DBColumnUtil.isDateType(DBDialect.H2, column.getType())
+                || DBColumnUtil.isTimeType(DBDialect.H2, column.getType())) {
             return ShellH2DataUtil.normalizeTemporalValue(column, value);
         }
         if (value instanceof Date date && config.getDateFormat() != null) {

@@ -1416,8 +1416,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         resultSet.getObject("Default"));
                 String key = resultSet.getString("Key");
                 // 目录字段为定长 CHAR，驱动返回带尾部空白，需规范化后再参与判断
-                String type = ShellDb2Helper.trimName(resultSet.getString("Type"));
-                String field = ShellDb2Helper.trimName(resultSet.getString("Field"));
+                String type = StringUtil.trim(resultSet.getString("Type"));
+                String field = StringUtil.trim(resultSet.getString("Field"));
                 int position = resultSet.getInt("POSITION");
                 String nullable = resultSet.getString("Null");
                 int dataScale = resultSet.getInt("DATA_SCALE");
@@ -2579,7 +2579,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             ResultSet resultSet = statement.executeQuery(sql);
             DBUtil.printMetaData(resultSet);
             while (resultSet.next()) {
-                engines.add(ShellDb2Helper.trimName(resultSet.getString(1)));
+                engines.add(StringUtil.trim(resultSet.getString(1)));
             }
             IOUtil.close(statement);
             return engines;
@@ -3177,17 +3177,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBUtil.printMetaData(resultSet);
             Map<String, Db2Index> indexMap = new HashMap<>();
             while (resultSet.next()) {
-                String keyName = ShellDb2Helper.trimName(resultSet.getString("Key_name"));
+                String keyName = StringUtil.trim(resultSet.getString("Key_name"));
                 // 主键类型的跳过
                 if ("Primary".equalsIgnoreCase(keyName)) {
                     continue;
                 }
                 Db2Index tableIndex = indexMap.get(keyName);
-                String columnName = ShellDb2Helper.trimName(resultSet.getString("Column_name"));
+                String columnName = StringUtil.trim(resultSet.getString("Column_name"));
                 if (tableIndex == null) {
                     int noneUnique = resultSet.getInt("Non_unique");
                     int seqInIndex = resultSet.getInt("Seq_in_index");
-                    String indexType = ShellDb2Helper.trimName(resultSet.getString("Index_type"));
+                    String indexType = StringUtil.trim(resultSet.getString("Index_type"));
                     tableIndex = new Db2Index();
                     tableIndex.setName(keyName);
                     tableIndex.setSeqIndex(seqInIndex);
@@ -3253,18 +3253,18 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBUtil.printMetaData(resultSet);
             Map<String, Db2Index> indexMap = new LinkedHashMap<>();
             while (resultSet.next()) {
-                String indexName = ShellDb2Helper.trimName(resultSet.getString("Key_name"));
+                String indexName = StringUtil.trim(resultSet.getString("Key_name"));
                 Db2Index index = indexMap.get(indexName);
                 if (index == null) {
                     index = new Db2Index();
                     index.setSchema(schema);
                     index.setName(indexName);
-                    index.setTableName(ShellDb2Helper.trimName(resultSet.getString("Table_name")));
+                    index.setTableName(StringUtil.trim(resultSet.getString("Table_name")));
                     index.setSeqIndex(resultSet.getInt("Seq_in_index"));
-                    index.type(ShellDb2Helper.trimName(resultSet.getString("Index_type")), resultSet.getInt("Non_unique"));
+                    index.type(StringUtil.trim(resultSet.getString("Index_type")), resultSet.getInt("Non_unique"));
                     indexMap.put(indexName, index);
                 }
-                String columnName = ShellDb2Helper.trimName(resultSet.getString("Column_name"));
+                String columnName = StringUtil.trim(resultSet.getString("Column_name"));
                 if (StringUtil.isNotBlank(columnName)) {
                     index.addColumn(columnName);
                 }
@@ -3767,13 +3767,13 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBUtil.printMetaData(resultSet);
             Map<String, Db2ForeignKey> foreignKeyMap = new LinkedHashMap<>();
             while (resultSet.next()) {
-                String fkName = ShellDb2Helper.trimName(resultSet.getString("FK_NAME"));
-                String fkColumnName = ShellDb2Helper.trimName(resultSet.getString("FKCOLUMN_NAME"));
-                String pkColumnName = ShellDb2Helper.trimName(resultSet.getString("PKCOLUMN_NAME"));
+                String fkName = StringUtil.trim(resultSet.getString("FK_NAME"));
+                String fkColumnName = StringUtil.trim(resultSet.getString("FKCOLUMN_NAME"));
+                String pkColumnName = StringUtil.trim(resultSet.getString("PKCOLUMN_NAME"));
                 Db2ForeignKey foreignKey = foreignKeyMap.get(fkName);
                 if (foreignKey == null) {
-                    String pkTableName = ShellDb2Helper.trimName(resultSet.getString("PKTABLE_NAME"));
-                    String pkTableCat = ShellDb2Helper.trimName(resultSet.getString("PKTABLE_CAT"));
+                    String pkTableName = StringUtil.trim(resultSet.getString("PKTABLE_NAME"));
+                    String pkTableCat = StringUtil.trim(resultSet.getString("PKTABLE_CAT"));
                     String updateRule = resultSet.getString("UPDATE_RULE");
                     String deleteRule = resultSet.getString("DELETE_RULE");
                     foreignKey = new Db2ForeignKey();
@@ -3858,8 +3858,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             while (resultSet.next()) {
                 String key = resultSet.getString("Key");
                 // 目录字段为定长 CHAR，驱动返回带尾部空白，需规范化后再参与判断
-                String type = ShellDb2Helper.trimName(resultSet.getString("Type"));
-                String field = ShellDb2Helper.trimName(resultSet.getString("Field"));
+                String type = StringUtil.trim(resultSet.getString("Type"));
+                String field = StringUtil.trim(resultSet.getString("Field"));
                 Object def = ShellDb2DataUtil.catalogDefaultValue(
                         resultSet.getObject("Default"));
                 int position = resultSet.getInt("POSITION");
@@ -3937,8 +3937,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             statement.setString(2, viewName);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
-                    String baseSchema = ShellDb2Helper.trimName(resultSet.getString(1));
-                    String baseTable = ShellDb2Helper.trimName(resultSet.getString(2));
+                    String baseSchema = StringUtil.trim(resultSet.getString(1));
+                    String baseTable = StringUtil.trim(resultSet.getString(2));
                     if (StringUtil.isNotBlank(baseSchema) && StringUtil.isNotBlank(baseTable)) {
                         baseTables.put(baseSchema + "." + baseTable,
                                 new Db2ViewBaseTable(baseSchema, baseTable));
@@ -5716,7 +5716,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBUtil.printMetaData(resultSet);
             List<String> primaryKeys = new ArrayList<>();
             while (resultSet.next()) {
-                primaryKeys.add(ShellDb2Helper.trimName(resultSet.getString("CONSTRAINT_NAME")));
+                primaryKeys.add(StringUtil.trim(resultSet.getString("CONSTRAINT_NAME")));
             }
             IOUtil.close(resultSet);
             IOUtil.close(stmt);

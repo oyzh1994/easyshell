@@ -4,7 +4,6 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -65,18 +64,6 @@ public class OracleColumn extends DBObject implements DBColumn, ObjectCopier<Ora
     }
 
     @Override
-    public void setType(String type) {
-        if (type != null) {
-            type = type.toUpperCase();
-        }
-        DBColumn.super.setType(type);
-    }
-
-    /**
-     * 获取按字段类型修正后的默认值
-     *
-     * @return 修正后的默认值
-     */
     public Object getDefaultValueFix() {
         Object defaultValue = this.getDefaultValue();
         if (defaultValue == null) {
@@ -165,32 +152,6 @@ public class OracleColumn extends DBObject implements DBColumn, ObjectCopier<Ora
     }
 
     @Override
-    public boolean isYearType() {
-        return ShellOracleColumnUtil.isYearType(this.getType());
-    }
-
-    @Override
-    public boolean isDateType() {
-        return ShellOracleColumnUtil.isDateType(this.getType());
-    }
-
-    @Override
-    public boolean isDateTimeType() {
-        return ShellOracleColumnUtil.isDateTimeType(this.getType());
-    }
-
-    @Override
-    public boolean supportTimestamp() {
-        return ShellOracleColumnUtil.isDateTimeType(this.getType())
-                || DBColumnFieldManager.supportTimestamp(DBDialect.ORACLE, this.getType());
-    }
-
-    @Override
-    public boolean isTimeType() {
-        return ShellOracleColumnUtil.isTimeType(this.getType());
-    }
-
-    @Override
     public void copy(OracleColumn column) {
         if (column != null) {
             this.copyColumn(column);
@@ -255,24 +216,6 @@ public class OracleColumn extends DBObject implements DBColumn, ObjectCopier<Ora
     }
 
     /**
-     * 是否BFILE类型
-     *
-     * @return 结果
-     */
-    public boolean isBfile() {
-        return StringUtil.equalsIgnoreCase(this.getType(), "BFILE");
-    }
-
-    /**
-     * 是否XMLTYPE类型
-     *
-     * @return 结果
-     */
-    public boolean isXmlType() {
-        return StringUtil.equalsIgnoreCase(this.getType(), "XMLTYPE");
-    }
-
-    /**
      * 是否对象类型
      *
      * @return 结果
@@ -296,8 +239,8 @@ public class OracleColumn extends DBObject implements DBColumn, ObjectCopier<Ora
      * @return 结果
      */
     public boolean isAnyDataType() {
-        return StringUtil.equalsIgnoreCase(this.typeCode, "ANYDATA")
-                || StringUtil.equalsIgnoreCase(this.getType(), "ANYDATA");
+        return DBColumn.super.isAnyDataType()
+                || StringUtil.equalsIgnoreCase(this.typeCode, "ANYDATA");
     }
 
     @Override

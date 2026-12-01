@@ -60,7 +60,7 @@ public class Db2RoutineSchema implements DBRoutineSchema, ObjectComparator<Db2Ro
 
     @Override
     public void setName(String name) {
-        name = ShellDb2Helper.trimName(name);
+        name = StringUtil.trim(name);
         this.nameProperty().setValue(name);
     }
 
@@ -181,7 +181,7 @@ public class Db2RoutineSchema implements DBRoutineSchema, ObjectComparator<Db2Ro
      * @param schema 模式名称
      */
     public void setSchema(String schema) {
-        schema = ShellDb2Helper.trimName(schema);
+        schema = StringUtil.trim(schema);
         this.schema = schema;
     }
 

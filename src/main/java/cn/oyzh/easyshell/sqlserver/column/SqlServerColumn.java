@@ -4,7 +4,6 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -54,18 +53,6 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
     }
 
     @Override
-    public void setType(String type) {
-        if (type != null) {
-            type = type.toUpperCase();
-        }
-        DBColumn.super.setType(type);
-    }
-
-    /**
-     * 获取按字段类型修正后的默认值
-     *
-     * @return 修正后的默认值
-     */
     public Object getDefaultValueFix() {
         Object defaultValue = this.getDefaultValue();
         if (defaultValue == null) {
@@ -123,15 +110,6 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
     }
 
     /**
-     * 是否为SQL Server自动维护的rowversion列。
-     *
-     * @return 结果
-     */
-    public boolean isRowVersion() {
-        return StringUtil.equalsAnyIgnoreCase(this.getType(), "ROWVERSION", "TIMESTAMP");
-    }
-
-    /**
      * 是否需要删除并重建生成列
      *
      * @return 结果
@@ -142,27 +120,6 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
                 && (this.isGeneratedChanged()
                 || (this.isGenerated() && this.isGeneratedExpressionChanged())
                 || (this.isGenerated() && this.isGeneratedStorageChanged()));
-    }
-
-    /**
-     * 是否IDENTITY自动递增类型
-     *
-     * @return 结果
-     */
-    public boolean isIdentityAutoIncrementType() {
-        return StringUtil.equalsIgnoreCase(this.getAutoIncrementType(), "IDENTITY");
-    }
-
-
-
-    /**
-     * 设置字段值
-     *
-     * @param value 字段值
-     */
-    public void setValue(String value) {
-        this.valueProperty().setValue(value);
-        super.putData("value", value);
     }
 
     @Override
@@ -199,30 +156,9 @@ public class SqlServerColumn extends DBObject implements DBColumn, ObjectCopier<
     }
 
     @Override
-    public boolean isYearType() {
-        return ShellSqlServerColumnUtil.isYearType(this.getType());
-    }
-
-    @Override
-    public boolean isDateType() {
-        return ShellSqlServerColumnUtil.isDateType(this.getType());
-    }
-
-    @Override
-    public boolean isDateTimeType() {
-        return ShellSqlServerColumnUtil.isDateTimeType(this.getType());
-    }
-
-    @Override
-    public boolean isTimeType() {
-        return ShellSqlServerColumnUtil.isTimeType(this.getType());
-    }
-
-    @Override
     public void copy(SqlServerColumn column) {
         if (column != null) {
             this.copyColumn(column);
-            this.setValue(column.getValue());
         }
     }
 

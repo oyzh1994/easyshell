@@ -2374,7 +2374,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                         column.setDefaultValue(resultSet.getString("COLUMN_DEFAULT"));
                         column.setPrimaryKey(primaryKeys.stream()
                                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item, column.getName())));
-                        column.setIdentity("YES".equalsIgnoreCase(resultSet.getString("IS_IDENTITY")));
+                        column.setAutoIncrement("YES".equalsIgnoreCase(resultSet.getString("IS_IDENTITY")));
                         boolean generated = "ALWAYS".equalsIgnoreCase(resultSet.getString("IS_GENERATED"));
                         column.setGenerated(generated);
                         if (generated) {

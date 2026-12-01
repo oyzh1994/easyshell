@@ -71,7 +71,7 @@ public class ShellMongoCollectionDocumentAddController extends StageController {
             //            this.doc.setText(JSONUtil.toPretty(object));
             MongoRecord record = new MongoRecord(columns);
             for (MongoColumn column : columns) {
-                record.putValue(column.getName(), column.defaultValue());
+                record.putValue(column.getName(), column.getDefaultValue());
             }
             this.doc.setText(ShellMongoDataUtil.getRecordScript(record, false));
         }

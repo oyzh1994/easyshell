@@ -108,7 +108,7 @@ public class Db2ForeignKey extends DBObject implements DBForeignKey, ObjectCopie
 
     @Override
     public void setName(String name) {
-        name = ShellDb2Helper.trimName(name);
+        name = StringUtil.trim(name);
         this.name = name;
         super.putOriginalData("name", name);
     }

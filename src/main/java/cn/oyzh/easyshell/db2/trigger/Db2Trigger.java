@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.db2.trigger;
 
 import cn.oyzh.common.object.ObjectCopier;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.DBTrigger;
@@ -54,7 +55,7 @@ public class Db2Trigger extends DBObject implements DBTrigger, ObjectCopier<Db2T
 
     @Override
     public void setName(String name) {
-        name = ShellDb2Helper.trimName(name);
+        name = StringUtil.trim(name);
         this.name = name;
         super.putOriginalData("name", name);
     }
@@ -138,7 +139,7 @@ public class Db2Trigger extends DBObject implements DBTrigger, ObjectCopier<Db2T
      * @param tableName 表名
      */
     public void setTableName(String tableName) {
-        tableName = ShellDb2Helper.trimName(tableName);
+        tableName = StringUtil.trim(tableName);
         this.tableName = tableName;
         super.putOriginalData("tableName", tableName);
     }
@@ -173,7 +174,7 @@ public class Db2Trigger extends DBObject implements DBTrigger, ObjectCopier<Db2T
      * @param schema 模式
      */
     public void setSchema(String schema) {
-        schema = ShellDb2Helper.trimName(schema);
+        schema = StringUtil.trim(schema);
         this.schema = schema;
     }
 

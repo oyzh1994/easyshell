@@ -309,22 +309,6 @@ public class ShellMysqlColumnUtil {
         DBColumnFieldManager.putFiled(DBDialect.MYSQL, columnField);
     }
 
-    public static boolean isYearType(String type) {
-        return "YEAR".equalsIgnoreCase(type);
-    }
-
-    public static boolean isDateType(String type) {
-        return "DATE".equalsIgnoreCase(type);
-    }
-
-    public static boolean isDateTimeType(String type) {
-        return "DATETIME".equalsIgnoreCase(type);
-    }
-
-    public static boolean isTimeType(String type) {
-        return "TIME".equalsIgnoreCase(type);
-    }
-
     public static boolean isPolygonType(String type) {
         return "POLYGON".equalsIgnoreCase(type);
     }
@@ -351,10 +335,6 @@ public class ShellMysqlColumnUtil {
 
     public static boolean isGeomCollectionType(String type) {
         return "GeomCollection".equalsIgnoreCase(type);
-    }
-
-    public static boolean isGeometryType(String type) {
-        return "Geometry".equalsIgnoreCase(type);
     }
 
     public static Object defaultValue(String type) {

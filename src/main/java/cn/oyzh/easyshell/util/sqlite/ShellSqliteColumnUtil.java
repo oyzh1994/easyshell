@@ -4,6 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumnField;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 
 import java.sql.Types;
 import java.util.regex.Matcher;
@@ -223,18 +224,6 @@ public final class ShellSqliteColumnUtil {
         return contains(type, "JSON");
     }
 
-    public static boolean isDateType(String type) {
-        return contains(type, "DATE") && !isDateTimeType(type);
-    }
-
-    public static boolean isDateTimeType(String type) {
-        return contains(type, "DATETIME") || contains(type, "TIMESTAMP");
-    }
-
-    public static boolean isTimeType(String type) {
-        return contains(type, "TIME") && !isDateTimeType(type);
-    }
-
     private static boolean contains(String type, String token) {
         return type != null && type.toUpperCase(java.util.Locale.ROOT).contains(token);
     }
@@ -256,13 +245,13 @@ public final class ShellSqliteColumnUtil {
         if (isJsonType(type)) {
             return "JSON";
         }
-        if (isDateTimeType(type)) {
+        if (DBColumnUtil.isDateTimeType(DBDialect.SQLITE, type)) {
             return "DATETIME";
         }
-        if (isDateType(type)) {
+        if (DBColumnUtil.isDateType(DBDialect.SQLITE, type)) {
             return "DATE";
         }
-        if (isTimeType(type)) {
+        if (DBColumnUtil.isTimeType(DBDialect.SQLITE, type)) {
             return "TIME";
         }
         if (isBooleanType(type)) {

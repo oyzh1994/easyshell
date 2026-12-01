@@ -80,4 +80,26 @@ public class DBColumnContractTest {
             assertTrue(dialect, column.isColumnChanged());
         }
     }
+
+    @Test
+    public void shouldUseSharedTypeJudgmentsAcrossDialects() {
+        Db2Column db2 = new Db2Column();
+        db2.setType("TIMESTAMP(6)");
+        assertTrue(db2.isDateTimeType());
+
+        MysqlColumn mysql = new MysqlColumn();
+        mysql.setType("ENUM");
+        mysql.setValue("'a','b'");
+        assertTrue(mysql.isEnumType());
+        mysql.setType("GEOMETRY");
+        assertTrue(mysql.isGeometryType());
+
+        SqlServerColumn sqlServer = new SqlServerColumn();
+        sqlServer.setType("ROWVERSION");
+        assertTrue(sqlServer.isRowVersion());
+
+        PostgresqlColumn postgresql = new PostgresqlColumn();
+        postgresql.setAutoIncrementType("BIGSERIAL");
+        assertTrue(postgresql.isIdentityAutoIncrementType());
+    }
 }

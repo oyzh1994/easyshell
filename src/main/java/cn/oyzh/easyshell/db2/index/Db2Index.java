@@ -80,7 +80,7 @@ public class Db2Index extends DBObject implements DBName, DBIndex, ObjectCopier<
      * @param name 名称
      */
     public void setName(String name) {
-        name = ShellDb2Helper.trimName(name);
+        name = StringUtil.trim(name);
         this.name = name;
         super.putOriginalData("name", name);
     }
@@ -133,7 +133,7 @@ public class Db2Index extends DBObject implements DBName, DBIndex, ObjectCopier<
      * @param type 类型
      */
     public void setType(String type) {
-        type = ShellDb2Helper.trimName(type);
+        type = StringUtil.trim(type);
         if (StringUtil.equalsIgnoreCase(type, "UNIQUE")) {
             this.unique = true;
             this.type = "NORMAL";
@@ -266,7 +266,7 @@ public class Db2Index extends DBObject implements DBName, DBIndex, ObjectCopier<
      * @param schema 模式名称
      */
     public void setSchema(String schema) {
-        schema = ShellDb2Helper.trimName(schema);
+        schema = StringUtil.trim(schema);
         this.schema = schema;
     }
 
@@ -285,7 +285,7 @@ public class Db2Index extends DBObject implements DBName, DBIndex, ObjectCopier<
      * @param tableName 表名称
      */
     public void setTableName(String tableName) {
-        tableName = ShellDb2Helper.trimName(tableName);
+        tableName = StringUtil.trim(tableName);
         this.tableName = tableName;
     }
 

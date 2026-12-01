@@ -75,7 +75,7 @@ public final class ShellH2Helper {
                     column.setDigits(number(resultSet.getObject("NUMERIC_SCALE")));
                     column.setNullable(!"NO".equalsIgnoreCase(resultSet.getString("IS_NULLABLE")));
                     column.setDefaultValue(resultSet.getString("COLUMN_DEFAULT"));
-                    column.setIdentity("YES".equalsIgnoreCase(resultSet.getString("IS_IDENTITY")));
+                    column.setAutoIncrement("YES".equalsIgnoreCase(resultSet.getString("IS_IDENTITY")));
                     boolean generated = "ALWAYS".equalsIgnoreCase(
                             resultSet.getString("IS_GENERATED"));
                     column.setGenerated(generated);

@@ -5,7 +5,6 @@ import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
-import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -68,15 +67,6 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
      */
     public Db2Column(String name) {
         this.setName(name);
-    }
-
-    @Override
-    public void setType(String type) {
-        type = ShellDb2Helper.trimName(type);
-        if (type != null) {
-            type = type.toUpperCase();
-        }
-        DBColumn.super.setType(type);
     }
 
     @Override
@@ -172,48 +162,13 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
     }
 
     @Override
-    public boolean isYearType() {
-        return ShellDb2ColumnUtil.isYearType(this.getType());
-    }
-
-    @Override
-    public boolean isDateType() {
-        return ShellDb2ColumnUtil.isDateType(this.getType());
-    }
-
-    @Override
-    public boolean isDateTimeType() {
-        return ShellDb2ColumnUtil.isDateTimeType(this.getType());
-    }
-
-    @Override
-    public boolean supportTimestamp() {
-        return ShellDb2ColumnUtil.isDateTimeType(this.getType())
-                || DBColumnFieldManager.supportTimestamp(DBDialect.DB2, this.getType());
-    }
-
-    @Override
-    public boolean isTimeType() {
-        return ShellDb2ColumnUtil.isTimeType(this.getType());
-    }
-
-    @Override
-    public void setName(String name) {
-        name = ShellDb2Helper.trimName(name);
-        super.putData("name", name);
-    }
-
-    @Override
     public void copy(Db2Column column) {
         if (column != null) {
             this.copyColumn(column);
-            this.setVirtual(column.isVirtual());
-            this.setGeneratedExpression(column.getGeneratedExpression());
             this.setJdbcType(column.getJdbcType());
-            this.setTypeOwner(column.getTypeOwner());
             this.setTypeCode(column.getTypeCode());
             this.setTypeMeta(column.getTypeMeta());
-            this.setValue(column.getValue());
+            this.setTypeOwner(column.getTypeOwner());
             this.setAutoIncrementTriggerName(column.getAutoIncrementTriggerName());
             this.setAutoIncrementSequenceName(column.getAutoIncrementSequenceName());
         }
@@ -279,26 +234,6 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
     }
 
     /**
-     * 是否BFILE类型。
-     * DB2 LUW 没有 BFILE 类型，该方法仅用于兼容公共字段能力判断。
-     *
-     * @return 结果
-     */
-    public boolean isBfile() {
-        return StringUtil.equalsIgnoreCase(this.getType(), "BFILE");
-    }
-
-    /**
-     * 是否XMLTYPE类型
-     *
-     * @return 结果
-     */
-    public boolean isXmlType() {
-        // DB2 LUW 的 XML 类型名为 XML，XMLTYPE 仅为 Oracle 兼容写法
-        return StringUtil.equalsAnyIgnoreCase(this.getType(), "XML", "XMLTYPE");
-    }
-
-    /**
      * 是否对象类型
      *
      * @return 结果
@@ -322,8 +257,8 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
      * @return 结果
      */
     public boolean isAnyDataType() {
-        return StringUtil.equalsIgnoreCase(this.typeCode, "ANYDATA")
-                || StringUtil.equalsIgnoreCase(this.getType(), "ANYDATA");
+        return DBColumn.super.isAnyDataType()
+                || StringUtil.equalsIgnoreCase(this.typeCode, "ANYDATA");
     }
 
     @Override
@@ -385,7 +320,7 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
      * @param typeOwner 模式
      */
     public void setTypeOwner(String typeOwner) {
-        typeOwner = ShellDb2Helper.trimName(typeOwner);
+        typeOwner = StringUtil.trim(typeOwner);
         this.typeOwner = typeOwner;
     }
 

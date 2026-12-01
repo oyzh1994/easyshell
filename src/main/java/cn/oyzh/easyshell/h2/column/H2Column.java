@@ -64,48 +64,6 @@ public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Colum
     }
 
     /**
-     * 设置字段类型。
-     *
-     * @param type 字段类型
-     */
-    @Override
-    public void setType(String type) {
-        String normalized = type == null ? null : type.trim().toUpperCase(java.util.Locale.ROOT);
-        DBColumn.super.setType(normalized);
-    }
-
-    /**
-     * 判断字段是否可为空。
-     *
-     * <p>H2 新字段在未显式声明 NOT NULL 时默认可为空。</p>
-     *
-     * @return 可为空返回 {@code true}
-     */
-    @Override
-    public boolean isNullable() {
-        Boolean nullable = this.getNullable();
-        return nullable == null || nullable;
-    }
-
-    /**
-     * 判断字段是否为 H2 IDENTITY 自增列。
-     *
-     * @return 自增列返回 {@code true}
-     */
-    public boolean isIdentity() {
-        return this.isAutoIncrement();
-    }
-
-    /**
-     * 设置字段是否为 H2 IDENTITY 自增列。
-     *
-     * @param identity 是否自增
-     */
-    public void setIdentity(boolean identity) {
-        this.setAutoIncrement(identity);
-    }
-
-    /**
      * 判断字段是否隐藏。
      *
      * @return 隐藏返回 {@code true}
@@ -231,33 +189,4 @@ public class H2Column extends DBObject implements DBColumn, ObjectCopier<H2Colum
         return DBDialect.H2;
     }
 
-    /**
-     * 判断字段是否为日期类型。
-     *
-     * @return 日期类型返回 {@code true}
-     */
-    @Override
-    public boolean isDateType() {
-        return ShellH2ColumnUtil.isDateType(this.getType());
-    }
-
-    /**
-     * 判断字段是否为日期时间类型。
-     *
-     * @return 日期时间类型返回 {@code true}
-     */
-    @Override
-    public boolean isDateTimeType() {
-        return ShellH2ColumnUtil.isDateTimeType(this.getType());
-    }
-
-    /**
-     * 判断字段是否为时间类型。
-     *
-     * @return 时间类型返回 {@code true}
-     */
-    @Override
-    public boolean isTimeType() {
-        return ShellH2ColumnUtil.isTimeType(this.getType());
-    }
 }

@@ -359,29 +359,6 @@ public class ShellPostgresqlColumnUtil {
         return null;
     }
 
-    public static boolean isYearType(String type) {
-        // PostgreSQL没有YEAR类型
-        return false;
-    }
-
-    public static boolean isDateType(String type) {
-        return StringUtil.equalsIgnoreCase("DATE", type);
-    }
-
-    public static boolean isDateTimeType(String type) {
-        return StringUtil.equalsAnyIgnoreCase(type,
-                "TIMESTAMP",
-                "TIMESTAMP WITHOUT TIME ZONE",
-                "TIMESTAMP WITH TIME ZONE");
-    }
-
-    public static boolean isTimeType(String type) {
-        return StringUtil.equalsAnyIgnoreCase(type,
-                "TIME",
-                "TIME WITHOUT TIME ZONE",
-                "TIME WITH TIME ZONE");
-    }
-
     /**
      * 是否为早期SERIAL系列伪类型
      *

@@ -4,7 +4,6 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
@@ -97,31 +96,6 @@ public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<Mysq
                 || (this.isGenerated() && this.isGeneratedStorageChanged());
     }
 
-    @Override
-    public boolean isVirtual() {
-        return this.isGenerated()
-                && "VIRTUAL".equalsIgnoreCase(
-                StringUtil.blankToDefault(this.getGeneratedStorage(), "VIRTUAL"));
-    }
-
-    /**
-     * 是否ENUM类型
-     *
-     * @return 结果
-     */
-    public boolean isEnumType() {
-        return StringUtil.equalsIgnoreCase(this.getType(), "ENUM");
-    }
-
-    /**
-     * 是否SET类型
-     *
-     * @return 结果
-     */
-    public boolean isSetType() {
-        return StringUtil.equalsIgnoreCase(this.getType(), "SET");
-    }
-
     /**
      * 清理普通列与生成列互斥的属性。
      */
@@ -140,21 +114,6 @@ public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<Mysq
     }
 
     @Override
-    public boolean isInvalid() {
-        return StringUtil.isBlank(this.getName())
-                || StringUtil.isBlank(this.getType())
-                || (this.isGenerated()
-                && StringUtil.isBlank(this.getGeneratedExpression()));
-    }
-
-    @Override
-    public boolean supportBoolean() {
-        return DBColumnFieldManager.supportBoolean(DBDialect.MYSQL, this.getType())
-                || (StringUtil.equalsIgnoreCase(this.getType(), "TINYINT")
-                && Integer.valueOf(1).equals(this.getSize()));
-    }
-
-    @Override
     public DBDialect getDialect() {
         return DBDialect.MYSQL;
     }
@@ -166,51 +125,6 @@ public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<Mysq
      */
     public Integer suggestSize() {
         return DBColumnFieldManager.suggestSize(DBDialect.MYSQL, this.getType());
-    }
-
-    /**
-     * 是否为year类型
-     *
-     * @return 结果
-     */
-    public boolean isYearType() {
-        return ShellMysqlColumnUtil.isYearType(this.getType());
-    }
-
-    /**
-     * 是否为date类型
-     *
-     * @return 结果
-     */
-    public boolean isDateType() {
-        return ShellMysqlColumnUtil.isDateType(this.getType());
-    }
-
-    /**
-     * 是否为datetime类型
-     *
-     * @return 结果
-     */
-    public boolean isDateTimeType() {
-        return ShellMysqlColumnUtil.isDateTimeType(this.getType());
-    }
-
-    /**
-     * 是否为geometry类型
-     *
-     * @return 结果
-     */
-    public boolean isGeometryType() {
-        return ShellMysqlColumnUtil.isGeometryType(this.getType());
-    }
-
-    /**
-     * 是否为time类型
-     *
-     * @return 结果
-     */
-    public boolean isTimeType() {
-        return ShellMysqlColumnUtil.isTimeType(this.getType());
     }
 
     /**
@@ -349,7 +263,6 @@ public class MysqlColumn extends DBObject implements DBColumn, ObjectCopier<Mysq
     public void setType(String type) {
         if (type != null) {
             type = this.parseType(type);
-            type = type.toUpperCase();
         }
         DBColumn.super.setType(type);
     }

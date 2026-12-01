@@ -37,18 +37,6 @@ public class PostgresqlColumn extends DBObject implements DBColumn, ObjectCopier
     }
 
     @Override
-    public void setType(String type) {
-        if (type != null) {
-            type = type.toUpperCase();
-        }
-        DBColumn.super.setType(type);
-    }
-
-    /**
-     * 获取按字段类型修正后的默认值
-     *
-     * @return 修正后的默认值
-     */
     public Object getDefaultValueFix() {
         Object defaultValue = this.getDefaultValue();
         if (defaultValue == null) {
@@ -177,16 +165,6 @@ public class PostgresqlColumn extends DBObject implements DBColumn, ObjectCopier
                 && StringUtil.containsIgnoreCase(StringUtil.blankToDefault(this.getAutoIncrementType(), ""), "ALWAYS");
     }
 
-    /**
-     * 是否IDENTITY自动递增类型
-     *
-     * @return 结果
-     */
-    public boolean isIdentityAutoIncrementType() {
-        return StringUtil.equalsAnyIgnoreCase(this.getAutoIncrementType(),
-                "IDENTITY", "SERIAL", "BIGSERIAL", "SMALLSERIAL", "GENERATED");
-    }
-
     @Override
     public boolean isDefaultValueSequence() {
         Object defaultValue = this.getDefaultValue();
@@ -232,26 +210,6 @@ public class PostgresqlColumn extends DBObject implements DBColumn, ObjectCopier
     @Override
     public DBDialect getDialect() {
         return DBDialect.POSTGRESQL;
-    }
-
-    @Override
-    public boolean isYearType() {
-        return ShellPostgresqlColumnUtil.isYearType(this.getType());
-    }
-
-    @Override
-    public boolean isDateType() {
-        return ShellPostgresqlColumnUtil.isDateType(this.getType());
-    }
-
-    @Override
-    public boolean isDateTimeType() {
-        return ShellPostgresqlColumnUtil.isDateTimeType(this.getType());
-    }
-
-    @Override
-    public boolean isTimeType() {
-        return ShellPostgresqlColumnUtil.isTimeType(this.getType());
     }
 
     @Override

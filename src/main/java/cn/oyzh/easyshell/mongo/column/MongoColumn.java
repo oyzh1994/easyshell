@@ -98,7 +98,8 @@ public class MongoColumn extends DBObject implements DBColumn, ObjectCopier<Mong
         return DBDialect.MONGODB;
     }
 
-    public Object defaultValue() {
+    @Override
+    public Object getDefaultValue() {
         // 对象id
         if (this.supportObjectId()) {
             return null;

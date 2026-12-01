@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.h2.generator.record.H2RecordSqlGenerator;
 import com.alibaba.fastjson2.JSON;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.math.BigDecimal;
@@ -314,8 +315,8 @@ public final class ShellH2DataUtil {
         if (value == null || value instanceof byte[]) {
             return value;
         }
-        if (ShellH2ColumnUtil.isDateType(column.getType())
-                || ShellH2ColumnUtil.isTimeType(column.getType())) {
+        if (DBColumnUtil.isDateType(DBDialect.H2, column.getType())
+                || DBColumnUtil.isTimeType(DBDialect.H2, column.getType())) {
             value = normalizeTemporalValue(column, value);
         }
         if (value instanceof CharSequence text
@@ -389,11 +390,11 @@ public final class ShellH2DataUtil {
         if (column == null || value == null) {
             return value;
         }
-        if (ShellH2ColumnUtil.isDateType(column.getType())) {
+        if (DBColumnUtil.isDateType(DBDialect.H2, column.getType())) {
             LocalDate date = toLocalDate(value);
             return date == null ? value : date.toString();
         }
-        if (ShellH2ColumnUtil.isTimeType(column.getType())) {
+        if (DBColumnUtil.isTimeType(DBDialect.H2, column.getType())) {
             String time = toTimeText(value);
             return time == null ? value : time;
         }

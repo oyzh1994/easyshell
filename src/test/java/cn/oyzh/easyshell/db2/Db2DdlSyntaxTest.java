@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db2;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
@@ -224,9 +225,9 @@ public class Db2DdlSyntaxTest {
      */
     @Test
     public void testCatalogValueNormalization() {
-        assertEquals("DEMO", ShellDb2Helper.trimName("DEMO    "));
-        assertEquals("INTEGER", ShellDb2Helper.trimName("INTEGER   "));
-        assertNull(ShellDb2Helper.trimName(null));
+        assertEquals("DEMO", StringUtil.trim("DEMO    "));
+        assertEquals("INTEGER", StringUtil.trim("INTEGER   "));
+        assertNull(StringUtil.trim(null));
 
         Db2Table table = new Db2Table();
         table.setName("EMP       ");

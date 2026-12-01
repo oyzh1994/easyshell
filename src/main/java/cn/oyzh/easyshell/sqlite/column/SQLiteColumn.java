@@ -90,19 +90,6 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
     }
 
     /**
-     * 判断字段是否可为空。
-     *
-     * <p>SQLite 新字段在未显式声明 NOT NULL 时默认可为空。</p>
-     *
-     * @return 可为空返回 {@code true}
-     */
-    @Override
-    public boolean isNullable() {
-        Boolean nullable = this.getNullable();
-        return nullable == null || nullable;
-    }
-
-    /**
      * 判断字段是否隐藏。
      *
      * @return 隐藏返回 {@code true}
@@ -219,33 +206,4 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
         return DBDialect.SQLITE;
     }
 
-    /**
-     * 判断字段是否为日期类型。
-     *
-     * @return 日期类型返回 {@code true}
-     */
-    @Override
-    public boolean isDateType() {
-        return ShellSqliteColumnUtil.isDateType(this.getType());
-    }
-
-    /**
-     * 判断字段是否为日期时间类型。
-     *
-     * @return 日期时间类型返回 {@code true}
-     */
-    @Override
-    public boolean isDateTimeType() {
-        return ShellSqliteColumnUtil.isDateTimeType(this.getType());
-    }
-
-    /**
-     * 判断字段是否为时间类型。
-     *
-     * @return 时间类型返回 {@code true}
-     */
-    @Override
-    public boolean isTimeType() {
-        return ShellSqliteColumnUtil.isTimeType(this.getType());
-    }
 }

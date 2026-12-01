@@ -52,7 +52,7 @@ public class Db2Check extends DBObject implements DBCheck, ObjectCopier<Db2Check
 
     @Override
     public void setName(String name) {
-        name = ShellDb2Helper.trimName(name);
+        name = StringUtil.trim(name);
         this.name = name;
         super.putOriginalData("name", name);
     }
@@ -124,7 +124,7 @@ public class Db2Check extends DBObject implements DBCheck, ObjectCopier<Db2Check
      * @param schema 模式名称
      */
     public void setSchema(String schema) {
-        schema = ShellDb2Helper.trimName(schema);
+        schema = StringUtil.trim(schema);
         this.schema = schema;
     }
 
@@ -143,7 +143,7 @@ public class Db2Check extends DBObject implements DBCheck, ObjectCopier<Db2Check
      * @param tableName 表名称
      */
     public void setTableName(String tableName) {
-        tableName = ShellDb2Helper.trimName(tableName);
+        tableName = StringUtil.trim(tableName);
         this.tableName = tableName;
     }
 
