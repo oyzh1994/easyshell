@@ -13,14 +13,18 @@ import cn.oyzh.easyshell.mongo.record.MongoSelectRecordParam;
 import cn.oyzh.easyshell.trees.mongo.ShellMongoTreeItem;
 import cn.oyzh.easyshell.trees.mongo.database.ShellMongoDatabaseTreeItem;
 import cn.oyzh.easyshell.util.mongo.ShellMongoViewFactory;
+import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.DesignSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.InfoSVGGlyph;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
+import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
+import cn.oyzh.i18n.I18nResourceBundle;
+import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import org.bson.BsonValue;
 
@@ -113,6 +117,12 @@ public class ShellMongoCollectionTreeItem extends ShellMongoTreeItem<ShellMongoC
         items.add(dumpTable);
         FXMenuItem exportTable = MenuItemHelper.exportData( this::export);
         items.add(exportTable);
+        Menu cloneCollection = MenuItemHelper.menu(
+                I18nResourceBundle.i18nString("shell.mongo.cloneCollection"), new CopySVGGlyph());
+        cloneCollection.getItems().addAll(
+                MenuItemHelper.menuItem(I18nHelper.dataAndStructure(), () -> this.cloneCollection(true)),
+                MenuItemHelper.menuItem(I18nHelper.structure(), () -> this.cloneCollection(false)));
+        items.add(cloneCollection);
         FXMenuItem collectionInfo = new FXMenuItem(new InfoSVGGlyph(),
                 ShellI18nHelper.mongoCollectionInfo(), this::collectionInfo);
         items.add(collectionInfo);
@@ -146,6 +156,34 @@ public class ShellMongoCollectionTreeItem extends ShellMongoTreeItem<ShellMongoC
      */
     private void export() {
         ShellMongoViewFactory.exportData(this.client(), this.dbName(), this.collectionName());
+    }
+
+    /**
+     * 克隆集合
+     *
+     * @param includeRecords 是否包含记录
+     */
+    private void cloneCollection(boolean includeRecords) {
+        StageManager.showMask(this.getWindow(), () -> this.doCloneCollection(includeRecords));
+    }
+
+    /**
+     * 执行克隆集合
+     *
+     * @param includeRecords 是否包含记录
+     */
+    private void doCloneCollection(boolean includeRecords) {
+        try {
+            String cloneName = this.collectionName() + cn.oyzh.easyshell.util.mongo.ShellMongoUtil.genCloneName();
+            this.client().cloneCollection(
+                    this.dbName(), this.collectionName(), cloneName, includeRecords);
+            MongoCollection collection = new MongoCollection();
+            collection.setDbName(this.dbName());
+            collection.setName(cloneName);
+            this.parent().addCollection(collection);
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
     }
 
     /**

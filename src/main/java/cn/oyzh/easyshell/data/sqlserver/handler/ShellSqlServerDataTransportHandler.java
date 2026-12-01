@@ -14,6 +14,7 @@ import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
+import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
@@ -52,6 +53,11 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
      * 表
      */
     protected List<DBDataTransportObject> tables;
+
+    /**
+     * 类型
+     */
+    protected List<DBDataTransportObject> types;
 
     /**
      * 触发器
@@ -145,11 +151,17 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         List<SqlServerTypeDefinition> types = this.sourceClient.selectTypes(this.sourceDatabase);
         for (int i = types.size() - 1; i >= 0; i--) {
             SqlServerTypeDefinition type = types.get(i);
+            if (!this.shouldTransportType(type.getName())) {
+                continue;
+            }
             String drop = "DROP TYPE IF EXISTS "
                     + DBUtil.wrap(this.targetDatabase, type.getName(), DBDialect.SQLSERVER) + ";";
             this.targetClient.executeSqlSimple(this.targetDatabase, drop);
         }
         for (SqlServerTypeDefinition type : types) {
+            if (!this.shouldTransportType(type.getName())) {
+                continue;
+            }
             String sql = ShellSqlServerUtil.replaceSchemaForDdl(
                     type.getCreateDefinition(), this.sourceDatabase, this.targetDatabase);
             this.targetClient.executeSqlSimple(this.targetDatabase, sql);
@@ -554,6 +566,18 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
      */
     public void setTables(List<DBDataTransportObject> tables) {
         this.tables = tables;
+    }
+
+    public List<DBDataTransportObject> getTypes() {
+        return types;
+    }
+
+    public void setTypes(List<DBDataTransportObject> types) {
+        this.types = types;
+    }
+
+    private boolean shouldTransportType(String name) {
+        return ShellDataTransportSelection.contains(this.types, name);
     }
 
     /**

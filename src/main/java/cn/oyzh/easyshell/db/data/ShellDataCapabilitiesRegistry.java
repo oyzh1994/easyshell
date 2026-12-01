@@ -36,15 +36,16 @@ public final class ShellDataCapabilitiesRegistry {
             List.of("js", "json", "xml", "csv", "html", "xls", "xlsx", "txt");
 
     /**
-     * MongoDB导入格式，旧页面已停用txt
+     * MongoDB导入格式
      */
     private static final List<String> MONGO_IMPORT_FORMATS =
-            List.of("json", "xml", "csv", "excel");
+            List.of("json", "xml", "csv", "txt", "excel");
 
     /**
-     * 带类型、序列的数据库传输对象
+     * 支持自定义类型传输的数据库对象
      */
-    private static final List<ShellDataObjectType> SEQUENCE_OBJECTS = List.of(
+    private static final List<ShellDataObjectType> TYPE_OBJECTS = List.of(
+            ShellDataObjectType.CUSTOM_TYPE,
             ShellDataObjectType.TABLE,
             ShellDataObjectType.VIEW,
             ShellDataObjectType.FUNCTION,
@@ -94,15 +95,15 @@ public final class ShellDataCapabilitiesRegistry {
         map.put(DBDialect.MARIADB, new ShellDataCapabilities(DBDialect.MARIADB,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, EVENT_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.DAMENG, new ShellDataCapabilities(DBDialect.DAMENG,
-                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, SEQUENCE_OBJECTS, "sql", "sql", false));
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.DB2, new ShellDataCapabilities(DBDialect.DB2,
-                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, SEQUENCE_OBJECTS, "sql", "sql", false));
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.ORACLE, new ShellDataCapabilities(DBDialect.ORACLE,
-                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, SEQUENCE_OBJECTS, "sql", "sql", false));
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.POSTGRESQL, new ShellDataCapabilities(DBDialect.POSTGRESQL,
-                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, SEQUENCE_OBJECTS, "sql", "sql", false));
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.SQLSERVER, new ShellDataCapabilities(DBDialect.SQLSERVER,
-                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, SEQUENCE_OBJECTS, "sql", "sql", false));
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.H2, new ShellDataCapabilities(DBDialect.H2,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.SQLITE, new ShellDataCapabilities(DBDialect.SQLITE,

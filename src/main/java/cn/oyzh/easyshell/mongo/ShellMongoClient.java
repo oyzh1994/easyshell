@@ -1063,6 +1063,49 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
     }
 
     /**
+     * 克隆集合。
+     *
+     * @param dbName         数据库名称
+     * @param sourceName     来源集合
+     * @param targetName     目标集合
+     * @param includeRecords 是否复制文档
+     */
+    public void cloneCollection(String dbName, String sourceName, String targetName,
+                                boolean includeRecords) {
+        if (this.existCollection(dbName, targetName)) {
+            throw new ShellException("Collection already exists: " + targetName);
+        }
+        MongoCollectionOptions options = this.selectCollectionOptions(dbName, sourceName);
+        options.setName(targetName);
+        this.createCollection(options);
+        try {
+            for (MongoIndex index : this.listCollectionIndexes(dbName, sourceName)) {
+                if (!"_id_".equals(index.getName())) {
+                    this.createIndex(dbName, targetName, index);
+                }
+            }
+            if (includeRecords) {
+                com.mongodb.client.MongoCollection<Document> source = this.collection(dbName, sourceName);
+                com.mongodb.client.MongoCollection<Document> target = this.collection(dbName, targetName);
+                List<Document> documents = new ArrayList<>(1000);
+                for (Document document : source.find()) {
+                    documents.add(document);
+                    if (documents.size() >= 1000) {
+                        target.insertMany(documents);
+                        documents.clear();
+                    }
+                }
+                if (!documents.isEmpty()) {
+                    target.insertMany(documents);
+                }
+            }
+        } catch (Exception ex) {
+            this.dropCollection(dbName, targetName);
+            throw ex;
+        }
+    }
+
+    /**
      * 更新集合记录
      *
      * @param record 数据

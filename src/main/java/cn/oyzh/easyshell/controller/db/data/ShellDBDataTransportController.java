@@ -213,6 +213,12 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
     private FXTabPane tableRoot;
 
     /**
+     * 类型组件
+     */
+    @FXML
+    private FXTab typePane;
+
+    /**
      * 表组件
      */
     @FXML
@@ -259,6 +265,12 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
      */
     @FXML
     private DBDataTransportNameListView tableList;
+
+    /**
+     * 类型列表
+     */
+    @FXML
+    private DBDataTransportNameListView typeList;
 
     /**
      * 视图列表
@@ -392,6 +404,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
      */
     private Map<ShellDataObjectType, List<DBDataTransportObject>> collectObjects() {
         Map<ShellDataObjectType, List<DBDataTransportObject>> objects = new EnumMap<>(ShellDataObjectType.class);
+        objects.put(ShellDataObjectType.CUSTOM_TYPE, this.typeList.getSelectedObjects());
         objects.put(ShellDataObjectType.TABLE, this.tableList.getSelectedObjects());
         objects.put(ShellDataObjectType.VIEW, this.viewList.getSelectedObjects());
         objects.put(ShellDataObjectType.FUNCTION, this.functionList.getSelectedObjects());
@@ -440,6 +453,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
             this.clearList();
         });
         this.tableRoot.selectedItemChanged((observable, oldValue, newValue) -> this.flushPaneTexts());
+        this.typeList.setSelectedChanged(() -> this.flushPaneText(this.typePane, this.typeList));
         this.viewList.setSelectedChanged(() -> this.flushPaneText(this.viewPane, this.viewList));
         this.tableList.setSelectedChanged(() -> this.flushPaneText(this.tablePane, this.tableList));
         this.functionList.setSelectedChanged(() -> this.flushPaneText(this.functionPane, this.functionList));
@@ -574,6 +588,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
             return;
         }
         this.removePane(this.tablePane, ShellDataObjectType.TABLE);
+        this.removePane(this.typePane, ShellDataObjectType.CUSTOM_TYPE);
         this.removePane(this.viewPane, ShellDataObjectType.VIEW);
         this.removePane(this.functionPane, ShellDataObjectType.FUNCTION);
         this.removePane(this.procedurePane, ShellDataObjectType.PROCEDURE);
@@ -684,6 +699,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
     private void showStep3() {
         try {
             String dbName = this.sourceDatabase.getSelectedItem();
+            this.loadObjects(this.typeList, dbName, ShellDataObjectType.CUSTOM_TYPE);
             this.loadObjects(this.tableList, dbName, ShellDataObjectType.TABLE);
             this.loadObjects(this.viewList, dbName, ShellDataObjectType.VIEW);
             this.loadObjects(this.functionList, dbName, ShellDataObjectType.FUNCTION);
@@ -730,6 +746,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
      * 清理数据列表
      */
     private void clearList() {
+        this.typeList.clearItems();
         this.tableList.clearItems();
         this.viewList.clearItems();
         this.functionList.clearItems();
@@ -743,6 +760,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
      * 刷新全部页签文字
      */
     private void flushPaneTexts() {
+        this.flushPaneText(this.typePane, this.typeList);
         this.flushPaneText(this.tablePane, this.tableList);
         this.flushPaneText(this.viewPane, this.viewList);
         this.flushPaneText(this.functionPane, this.functionList);

@@ -14,6 +14,7 @@ import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
+import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
@@ -52,6 +53,11 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
      * 表
      */
     protected List<DBDataTransportObject> tables;
+
+    /**
+     * 类型
+     */
+    protected List<DBDataTransportObject> types;
 
     /**
      * 触发器
@@ -141,6 +147,9 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
         List<PostgresqlTypeDefinition> types = this.sourceClient.selectTypes(this.sourceDatabase);
         for (int i = types.size() - 1; i >= 0; i--) {
             PostgresqlTypeDefinition type = types.get(i);
+            if (!this.shouldTransportType(type.getName())) {
+                continue;
+            }
             String keyword = PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN.equals(type.getObjectType())
                     ? "DOMAIN" : "TYPE";
             String drop = "DROP " + keyword + " IF EXISTS "
@@ -148,6 +157,9 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             this.targetClient.executeSqlSimple(this.targetDatabase, drop);
         }
         for (PostgresqlTypeDefinition type : types) {
+            if (!this.shouldTransportType(type.getName())) {
+                continue;
+            }
             String sql = ShellPostgresqlUtil.replaceSchema(
                     type.getCreateDefinition(), this.sourceDatabase, this.targetDatabase);
             this.targetClient.executeSqlSimple(this.targetDatabase, sql);
@@ -557,6 +569,18 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
      */
     public void setTables(List<DBDataTransportObject> tables) {
         this.tables = tables;
+    }
+
+    public List<DBDataTransportObject> getTypes() {
+        return types;
+    }
+
+    public void setTypes(List<DBDataTransportObject> types) {
+        this.types = types;
+    }
+
+    private boolean shouldTransportType(String name) {
+        return ShellDataTransportSelection.contains(this.types, name);
     }
 
     /**

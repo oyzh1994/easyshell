@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleSelectRecordParam;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.type.OracleTypeDefinition;
+import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
 import cn.oyzh.easyshell.util.oracle.ShellOracleUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -48,6 +49,11 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
      * 表
      */
     protected List<DBDataTransportObject> tables;
+
+    /**
+     * 类型
+     */
+    protected List<DBDataTransportObject> types;
 
     /**
      * 触发器
@@ -149,6 +155,9 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
     }
 
     private boolean needTransportTypes() throws Exception {
+        if (this.types != null) {
+            return !this.types.isEmpty();
+        }
         if (CollectionUtil.isEmpty(this.tables)) {
             return CollectionUtil.isNotEmpty(this.views)
                     || CollectionUtil.isNotEmpty(this.functions)
@@ -187,6 +196,9 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             return false;
         }
         for (OracleTypeDefinition type : types) {
+            if (!this.shouldTransportType(type.getName())) {
+                continue;
+            }
             this.checkInterrupt();
             this.dropTargetType(type.getName());
             String createDefinition = ShellOracleUtil.removeSchema(
@@ -553,6 +565,18 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
      */
     public void setTables(List<DBDataTransportObject> tables) {
         this.tables = tables;
+    }
+
+    public List<DBDataTransportObject> getTypes() {
+        return types;
+    }
+
+    public void setTypes(List<DBDataTransportObject> types) {
+        this.types = types;
+    }
+
+    private boolean shouldTransportType(String name) {
+        return ShellDataTransportSelection.contains(this.types, name);
     }
 
     /**

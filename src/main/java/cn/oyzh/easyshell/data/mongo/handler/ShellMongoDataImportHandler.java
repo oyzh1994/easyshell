@@ -15,6 +15,7 @@ import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataJsonTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTypeFileReader;
+import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
 import cn.oyzh.fx.db.data.handler.DBDataImportHandler;
 import org.bson.BsonValue;
@@ -152,6 +153,9 @@ public class ShellMongoDataImportHandler extends DBDataImportHandler<MongoRecord
         }
         if (this.isExcelType()) {
             return new DBDataExcelTypeFileReader(file, this.config);
+        }
+        if (this.isTxtType()) {
+            return new DBDataTxtTypeFileReader(file, this.config);
         }
         return null;
     }

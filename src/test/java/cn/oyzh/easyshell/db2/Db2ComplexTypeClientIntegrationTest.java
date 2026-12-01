@@ -21,6 +21,7 @@ import cn.oyzh.easyshell.db2.table.Db2AlertTableParam;
 import cn.oyzh.easyshell.db2.table.Db2CreateTableParam;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
+import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -750,6 +751,53 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertVirtualText(targetViewRecords.getFirst(), "alpha O'Reilly 中文 😀");
     }
 
+    @Test
+    public void transportsOnlyExplicitlySelectedCustomTypes() throws Exception {
+        String selectedName = "TRANSPORT_SELECTED_TYPE";
+        String omittedName = "TRANSPORT_OMITTED_TYPE";
+        dropType(sourceClient, SOURCE_SCHEMA, selectedName);
+        dropType(sourceClient, SOURCE_SCHEMA, omittedName);
+        dropType(targetClient, TARGET_SCHEMA, selectedName);
+        dropType(targetClient, TARGET_SCHEMA, omittedName);
+        try {
+            sourceClient.createType(SOURCE_SCHEMA, db2Type(selectedName, "INTEGER"));
+            sourceClient.createType(SOURCE_SCHEMA, db2Type(omittedName, "BIGINT"));
+            DBDataTransportObject selected = new DBDataTransportObject();
+            selected.setName(selectedName);
+
+            ShellDb2DataTransportHandler handler = new ShellDb2DataTransportHandler();
+            handler.setContinueWithErrors(false);
+            handler.setSourceClient(sourceClient);
+            handler.setTargetClient(targetClient);
+            handler.setSourceDatabase(SOURCE_SCHEMA);
+            handler.setTargetDatabase(TARGET_SCHEMA);
+            handler.setTypes(List.of(selected));
+            handler.doAction();
+
+            List<Db2TypeDefinition> targetTypes = targetClient.selectTypes(TARGET_SCHEMA);
+            assertTrue(targetTypes.stream().anyMatch(type -> selectedName.equals(type.getName())));
+            assertFalse(targetTypes.stream().anyMatch(type -> omittedName.equals(type.getName())));
+
+            targetClient.dropType(TARGET_SCHEMA, selectedName, "T");
+            handler = new ShellDb2DataTransportHandler();
+            handler.setContinueWithErrors(false);
+            handler.setSourceClient(sourceClient);
+            handler.setTargetClient(targetClient);
+            handler.setSourceDatabase(SOURCE_SCHEMA);
+            handler.setTargetDatabase(TARGET_SCHEMA);
+            handler.setTypes(List.of());
+            handler.doAction();
+
+            assertFalse(targetClient.existType(TARGET_SCHEMA, selectedName));
+            assertFalse(targetClient.existType(TARGET_SCHEMA, omittedName));
+        } finally {
+            dropType(sourceClient, SOURCE_SCHEMA, selectedName);
+            dropType(sourceClient, SOURCE_SCHEMA, omittedName);
+            dropType(targetClient, TARGET_SCHEMA, selectedName);
+            dropType(targetClient, TARGET_SCHEMA, omittedName);
+        }
+    }
+
     private static ShellDb2Client openClient() throws Throwable {
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.DB2);
@@ -854,6 +902,21 @@ public class Db2ComplexTypeClientIntegrationTest {
                     "DROP " + type + " \"" + schema + "\".\"" + name + "\"");
         } catch (Exception ignored) {
         }
+    }
+
+    private static void dropType(ShellDb2Client client, String schema, String name) {
+        try {
+            client.dropType(schema, name, "T");
+        } catch (Exception ignored) {
+        }
+    }
+
+    private static Db2TypeDefinition db2Type(String name, String sourceType) {
+        Db2TypeDefinition type = new Db2TypeDefinition();
+        type.setName(name);
+        type.setObjectType("T");
+        type.setCreateDefinition("CREATE TYPE \"" + name + "\" AS " + sourceType);
+        return type;
     }
 
     private static Db2Record insertSeed(ShellDb2Client client, String schema) {

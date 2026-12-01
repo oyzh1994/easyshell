@@ -7,7 +7,7 @@
 
 ```
 cn.oyzh.easyshell.db.data
-├── ShellDataObjectType                  对象类型（表/视图/函数/过程/触发器/序列/事件）
+├── ShellDataObjectType                  对象类型（表/视图/函数/过程/触发器/序列/事件/自定义类型）
 ├── ShellDataCapabilities                能力模型：对象类型、导入导出格式、文件后缀、对象名称文案
 ├── ShellDataCapabilitiesRegistry        按方言注册能力（10 种数据库）
 ├── ShellDBDataViewFactory               统一入口：dumpData / exportData / importData / runFile / transportData
@@ -52,18 +52,23 @@ resources/fxml/db/data/shellDBDataTransport.fxml   → controller.db.data.ShellD
 
 - 导出文件类型单选按钮：`ShellDataCapabilities.exportFormats()` 决定显示哪些，
   公共页面额外保留一个 `js` 单选，仅 MongoDB 显示，关系型库自动隐藏；
-- 导入文件类型单选按钮：`importFormats()` 决定显示哪些（MongoDB 不显示 `txt`）；
+- 导入文件类型单选按钮：`importFormats()` 决定显示哪些（MongoDB 与关系型库均支持 `txt`）；
 - 导入页面「目标名称」列文案：由 `objectLabelKey()` 决定，关系型为「表名」、MongoDB 为「集合名」。
 
-传输页签（表/视图/函数/过程/触发器/序列/事件）七个页签全量写在 FXML 中，
+传输页签（类型/表/视图/函数/过程/触发器/序列/事件）八个页签全量写在 FXML 中，
 由 `supportTransportObject()` 在打开时移除不支持的页签，效果等同于原来各库各自的页签集合：
 
 | 数据库 | 传输对象 |
 | --- | --- |
 | MySQL / MariaDB | 表、视图、函数、过程、触发器、事件 |
-| Dameng / DB2 / Oracle / PostgreSQL / SQLServer | 表、视图、函数、过程、触发器、序列 |
+| Dameng / DB2 / Oracle / PostgreSQL / SQLServer | 类型、表、视图、函数、过程、触发器、序列 |
 | H2 / SQLite | 表、视图 |
 | MongoDB | 集合、函数 |
+
+自定义类型只参与「转储 / 传输 / 运行文件」：转储和运行文件按 SQL 结构处理，
+传输页面提供类型勾选；「导出 / 导入」始终只处理表或集合数据，不包含类型结构。
+传输页签中的 `null` 选择表示旧入口自动补齐依赖类型，空列表表示用户明确取消全部类型，
+非空列表只传输勾选类型。
 
 ## 3. 新旧对照
 

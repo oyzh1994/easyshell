@@ -90,22 +90,27 @@ public class ShellDBDataFxmlTest {
         assertTrue(mysql.supportExportFormat("xlsx"));
         assertNull(ShellDataCapabilitiesRegistry.of(null));
 
-        // MongoDB：导出为js，导入不含txt
+        // MongoDB：导出为js，支持txt导入
         ShellDataCapabilities mongo = ShellDataCapabilitiesRegistry.of(DBDialect.MONGODB);
         assertNotNull(mongo);
         assertTrue(mongo.supportExportFormat("js"));
         assertFalse(mongo.supportExportFormat("sql"));
-        assertFalse(mongo.supportImportFormat("txt"));
+        assertTrue(mongo.supportImportFormat("txt"));
         assertEquals("js", mongo.dumpExtension());
 
         // 传输对象：MySQL带事件、H2仅表视图、Mongo表与函数
         assertTrue(mysql.supportTransportObject(ShellDataObjectType.EVENT));
         assertFalse(mysql.supportTransportObject(ShellDataObjectType.SEQUENCE));
+        assertFalse(mysql.supportTransportObject(ShellDataObjectType.CUSTOM_TYPE));
         ShellDataCapabilities h2 = ShellDataCapabilitiesRegistry.of(DBDialect.H2);
         assertTrue(h2.supportTransportObject(ShellDataObjectType.TABLE));
         assertFalse(h2.supportTransportObject(ShellDataObjectType.FUNCTION));
         assertTrue(mongo.supportTransportObject(ShellDataObjectType.FUNCTION));
         assertFalse(mongo.supportTransportObject(ShellDataObjectType.VIEW));
+        assertTrue(ShellDataCapabilitiesRegistry.of(DBDialect.POSTGRESQL)
+                .supportTransportObject(ShellDataObjectType.CUSTOM_TYPE));
+        assertTrue(ShellDataCapabilitiesRegistry.of(DBDialect.DB2)
+                .supportTransportObject(ShellDataObjectType.CUSTOM_TYPE));
 
         // 全部支持的数据库都有能力定义
         for (DBDialect dialect : DBDialect.values()) {

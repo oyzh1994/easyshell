@@ -31,6 +31,7 @@ import com.mongodb.client.MongoClient;
 import com.mongodb.client.MongoClients;
 import com.mongodb.client.MongoCollection;
 import com.mongodb.client.model.Filters;
+import com.mongodb.client.model.IndexOptions;
 import javafx.application.Platform;
 import org.bson.BsonMaxKey;
 import org.bson.BsonMinKey;
@@ -84,6 +85,7 @@ public class MongoComplexDataIntegrationTest {
     private static final String SOURCE = "complex_types";
     private static final String JSON_IMPORT = "complex_types_json_import";
     private static final String CSV_IMPORT = "complex_types_csv_import";
+    private static final String TXT_IMPORT = "complex_types_txt_import";
     private static final String TARGET = "complex_types_transport";
 
     private static final ObjectId DOC1_ID = new ObjectId("64b64c4f5d1234567890ab01");
@@ -562,6 +564,61 @@ public class MongoComplexDataIntegrationTest {
                 .find(Filters.eq("name", "复杂文档1")).first();
         assertNotNull(imported);
         assertTrue(imported.get("_id") instanceof ObjectId);
+    }
+
+    @Test
+    public void exportsAndImportsTxt() throws Exception {
+        MongoSelectRecordParam selectParam = selectParam(SOURCE);
+        List<MongoColumn> columns = new ArrayList<>(client.selectColumns(selectParam));
+        columns.removeIf(column -> !List.of("name", "int32", "double", "bool")
+                .contains(column.getName()));
+        Path file = workDirectory.resolve("complex_types.txt");
+        export(SOURCE, "txt", file, columns);
+
+        rawCollection(TXT_IMPORT).drop();
+        importFile("txt", file, TXT_IMPORT);
+        assertEquals(4, rawCollection(TXT_IMPORT).countDocuments());
+        Document imported = rawCollection(TXT_IMPORT)
+                .find(Filters.eq("name", "复杂文档1")).first();
+        assertNotNull(imported);
+        assertTrue(imported.get("_id") instanceof ObjectId);
+    }
+
+    @Test
+    public void clonesCollectionStructureOptionsIndexesAndRecords() {
+        String source = "clone_collection_source";
+        String structure = "clone_collection_structure";
+        String full = "clone_collection_full";
+        MongoCollectionOptions options = new MongoCollectionOptions();
+        options.setDbName(DB);
+        options.setName(source);
+        options.setValidator(Document.parse("{\"name\":{\"$type\":\"string\"}}"));
+        options.setValidationLevel("strict");
+        options.setValidationAction("error");
+        client.createCollection(options);
+        rawCollection(source).insertMany(List.of(
+                new Document("_id", 1).append("name", "one")
+                        .append("nested", new Document("value", 1)),
+                new Document("_id", 2).append("name", "two")
+                        .append("date", new Date(1700000000000L))));
+        rawCollection(source).createIndex(
+                new Document("name", 1), new IndexOptions().name("clone_name_idx").unique(true));
+
+        client.cloneCollection(DB, source, structure, false);
+        assertEquals(0, rawCollection(structure).countDocuments());
+        MongoCollectionOptions clonedOptions = client.selectCollectionOptions(DB, structure);
+        assertEquals(options.getValidator(), clonedOptions.getValidator());
+        assertEquals("strict", clonedOptions.getValidationLevel());
+        assertEquals("error", clonedOptions.getValidationAction());
+        assertTrue(client.listCollectionIndexes(DB, structure).stream()
+                .anyMatch(index -> "clone_name_idx".equals(index.getName())));
+
+        client.cloneCollection(DB, source, full, true);
+        assertEquals(2, rawCollection(full).countDocuments());
+        Document cloned = rawCollection(full).find(Filters.eq("_id", 2)).first();
+        assertNotNull(cloned);
+        assertEquals("two", cloned.getString("name"));
+        assertTrue(cloned.get("date") instanceof Date);
     }
 
     @Test

@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengSelectRecordParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
+import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -48,6 +49,11 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
     protected List<DBDataTransportObject> tables;
 
     /**
+     * 类型
+     */
+    protected List<DBDataTransportObject> types;
+
+    /**
      * 触发器
      */
     protected List<DBDataTransportObject> triggers;
@@ -78,7 +84,8 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
     protected void doActionInternal() throws Exception {
         this.message("Transport Starting");
         try {
-            if (CollectionUtil.isNotEmpty(this.tables)
+            if (this.types != null
+                    || CollectionUtil.isNotEmpty(this.tables)
                     || CollectionUtil.isNotEmpty(this.views)
                     || CollectionUtil.isNotEmpty(this.functions)
                     || CollectionUtil.isNotEmpty(this.procedures)
@@ -148,6 +155,9 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             return;
         }
         for (DamengTypeDefinition type : types) {
+            if (!this.shouldTransportType(type.getName())) {
+                continue;
+            }
             this.checkInterrupt();
             String createDefinition = ShellDamengUtil.removeSchema(
                     type.getCreateDefinition(), this.sourceDatabase);
@@ -492,6 +502,18 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
      */
     public void setTables(List<DBDataTransportObject> tables) {
         this.tables = tables;
+    }
+
+    public List<DBDataTransportObject> getTypes() {
+        return types;
+    }
+
+    public void setTypes(List<DBDataTransportObject> types) {
+        this.types = types;
+    }
+
+    private boolean shouldTransportType(String name) {
+        return ShellDataTransportSelection.contains(this.types, name);
     }
 
     /**

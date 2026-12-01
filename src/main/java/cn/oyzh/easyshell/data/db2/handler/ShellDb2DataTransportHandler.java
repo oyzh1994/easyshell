@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2SelectRecordParam;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
+import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
 import cn.oyzh.easyshell.util.db2.ShellDb2Util;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -48,6 +49,11 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
      * 表
      */
     protected List<DBDataTransportObject> tables;
+
+    /**
+     * 类型
+     */
+    protected List<DBDataTransportObject> types;
 
     /**
      * 触发器
@@ -145,6 +151,9 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
     }
 
     private boolean needTransportTypes() throws Exception {
+        if (this.types != null) {
+            return !this.types.isEmpty();
+        }
         if (CollectionUtil.isEmpty(this.tables)) {
             return CollectionUtil.isNotEmpty(this.views)
                     || CollectionUtil.isNotEmpty(this.functions)
@@ -183,6 +192,9 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             return false;
         }
         for (Db2TypeDefinition type : types) {
+            if (!this.shouldTransportType(type.getName())) {
+                continue;
+            }
             this.checkInterrupt();
             this.dropTargetType(type.getName());
             String createDefinition = ShellDb2Util.removeSchema(
@@ -551,6 +563,18 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
      */
     public void setTables(List<DBDataTransportObject> tables) {
         this.tables = tables;
+    }
+
+    public List<DBDataTransportObject> getTypes() {
+        return types;
+    }
+
+    public void setTypes(List<DBDataTransportObject> types) {
+        this.types = types;
+    }
+
+    private boolean shouldTransportType(String name) {
+        return ShellDataTransportSelection.contains(this.types, name);
     }
 
     /**

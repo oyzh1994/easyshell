@@ -71,6 +71,7 @@ public class DamengDataAdapter implements ShellDataAdapter {
             case PROCEDURE -> dbClient.selectProcedures(dbName);
             case TRIGGER -> dbClient.selectTriggers(dbName);
             case SEQUENCE -> dbClient.selectSequences(dbName);
+            case CUSTOM_TYPE -> dbClient.selectTypes(dbName);
             default -> List.of();
         };
     }
@@ -232,6 +233,7 @@ public class DamengDataAdapter implements ShellDataAdapter {
         transportHandler.setTargetClient((ShellDamengClient) targetClient);
         transportHandler.setSourceDatabase(sourceDatabase);
         transportHandler.setTargetDatabase(targetDatabase);
+        transportHandler.setTypes(objects.get(ShellDataObjectType.CUSTOM_TYPE));
         transportHandler.setTables(objects.get(ShellDataObjectType.TABLE));
         transportHandler.setViews(objects.get(ShellDataObjectType.VIEW));
         transportHandler.setFunctions(objects.get(ShellDataObjectType.FUNCTION));

@@ -44,4 +44,9 @@ public enum ShellDataObjectType {
      * 事件
      */
     EVENT,
+
+    /**
+     * 用户自定义类型
+     */
+    CUSTOM_TYPE,
 }

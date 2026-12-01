@@ -287,6 +287,9 @@
             <FXTab closable="false" text="%base.sequence" groupId="config" fx:id="sequencePane">
                 <DBDataTransportNameListView fx:id="sequenceList" flexHeight="100%" flexWidth="100% - 10"/>
             </FXTab>
+            <FXTab closable="false" text="%shell.db.types" groupId="config" fx:id="typePane">
+                <DBDataTransportNameListView fx:id="typeList" flexHeight="100%" flexWidth="100% - 10"/>
+            </FXTab>
             <FXTab closable="false" text="%base.event" groupId="config" fx:id="eventPane">
                 <DBDataTransportNameListView fx:id="eventList" flexHeight="100%" flexWidth="100% - 10"/>
             </FXTab>
