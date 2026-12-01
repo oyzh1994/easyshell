@@ -4,29 +4,17 @@ import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBRoutineSchema;
+import cn.oyzh.fx.db.object.DBObject;
 
 /**
+ * Mongo函数
  *
  * @author oyzh
  * @since 2026-06-29
  */
-public class MongoFunction implements DBRoutineSchema, ObjectCopier<MongoFunction>, ObjectComparator<MongoFunction> {
-
-    private String name;
+public class MongoFunction extends DBObject implements DBRoutineSchema, ObjectCopier<MongoFunction>, ObjectComparator<MongoFunction> {
 
     private String code;
-
-    private String dbName;
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
 
     public String getCode() {
         return code;
@@ -34,14 +22,6 @@ public class MongoFunction implements DBRoutineSchema, ObjectCopier<MongoFunctio
 
     public void setCode(String code) {
         this.code = code;
-    }
-
-    public String getDbName() {
-        return dbName;
-    }
-
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
     }
 
     @Override

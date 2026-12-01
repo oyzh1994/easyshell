@@ -63,7 +63,7 @@ public class H2IndexControl extends H2Index {
             this.columnList = new ArrayList<>();
         }
         ShellH2IndexFieldTextFiled field = new ShellH2IndexFieldTextFiled(
-                this.columnList, this.getColumns());
+                this.columnList, this.getColumnNames());
         field.setFlexWidth("100% - 12");
         field.addTextChangeListener((observable, oldValue, newValue) -> {
             this.setDefinition(this.buildDefinition(this.getName(),
@@ -75,7 +75,7 @@ public class H2IndexControl extends H2Index {
         return field;
     }
 
-    public List<String> getColumns() {
+    public List<String> getColumnNames() {
         List<String> columns = new ArrayList<>();
         for (String item : this.splitColumns(this.getColumnDefinition())) {
             String column = this.parseColumnName(item);

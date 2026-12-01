@@ -80,6 +80,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBRawQueryResults;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.query.DBQueryResults;
@@ -2758,7 +2759,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         builder.append(" USING ").append(index.getMethod());
                     }
                     builder.append(" (");
-                    for (PostgresqlIndex.IndexColumn column : index.getColumns()) {
+                    for (DBIndexColumn column : index.getColumns()) {
                         builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.POSTGRESQL)).append(",");
                     }
                     StringUtil.deleteLast(builder, ",");

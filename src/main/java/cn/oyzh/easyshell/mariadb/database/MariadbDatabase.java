@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.mariadb.database;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBDatabase;
+import cn.oyzh.fx.db.object.DBObject;
 import javafx.beans.property.SimpleStringProperty;
 
 /**
@@ -10,12 +11,7 @@ import javafx.beans.property.SimpleStringProperty;
  * @author oyzh
  * @since 2026-10-09
  */
-public class MariadbDatabase implements DBDatabase {
-
-    /**
-     * 库名称
-     */
-    private String name;
+public class MariadbDatabase extends DBObject implements DBDatabase {
 
     /**
      * 库字符集
@@ -102,15 +98,5 @@ public class MariadbDatabase implements DBDatabase {
                 this.setCollation(null);
             }
         }
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
     }
 }

@@ -19,6 +19,7 @@ import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -107,7 +108,7 @@ public class ShellSqlServerViewTreeItem extends ShellSqlServerTreeItem<ShellSqlS
      */
     public SqlServerColumns viewColumns() {
         this.value.setColumns(new SqlServerColumns(this.columns()));
-        return this.value.getColumns();
+        return (SqlServerColumns) this.value.getColumns();
     }
 
     @Override
@@ -245,21 +246,7 @@ public class ShellSqlServerViewTreeItem extends ShellSqlServerTreeItem<ShellSqlS
         if (this.value.getColumns() == null) {
             this.viewColumns();
         }
-        SqlServerColumn dbColumn = null;
-        if (this.value.columns() != null) {
-            for (SqlServerColumn column : this.value.columns()) {
-                if (column.isPrimaryKey()) {
-                    return column;
-                }
-            }
-            for (SqlServerColumn column : this.value.columns()) {
-                if (column.isAutoIncrement()) {
-                    dbColumn = column;
-                    break;
-                }
-            }
-        }
-        return dbColumn;
+        return (SqlServerColumn) DBColumnUtil.getPrimaryKey(this.value.columns());
     }
 
     /**

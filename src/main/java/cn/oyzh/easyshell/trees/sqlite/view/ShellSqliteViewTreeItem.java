@@ -19,6 +19,7 @@ import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -135,7 +136,7 @@ public class ShellSqliteViewTreeItem extends ShellSqliteTreeItem<ShellSqliteView
     public SQLiteColumns viewColumns() {
         this.value.setColumns(new SQLiteColumns(
                 this.client().viewColumns(this.dbName(), this.viewName())));
-        return this.value.getColumns();
+        return (SQLiteColumns) this.value.getColumns();
     }
 
     /**
@@ -154,8 +155,10 @@ public class ShellSqliteViewTreeItem extends ShellSqliteTreeItem<ShellSqliteView
      * @return 主键列
      */
     public SQLiteColumn getPrimaryKey() {
-        List<SQLiteColumn> primaryKeys = this.columns().primaryKeys();
-        return primaryKeys.isEmpty() ? null : primaryKeys.getFirst();
+        if (this.value.getColumns() == null) {
+            this.viewColumns();
+        }
+        return (SQLiteColumn) DBColumnUtil.getPrimaryKey(this.value.columns());
     }
 
     /**

@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
 import cn.oyzh.easyshell.popups.postgresql.ShellPostgresqlIndexFieldPopupController;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
@@ -43,7 +44,7 @@ public class ShellPostgresqlIndexFieldTextFiled extends ChooseTextField {
     /**
      * 已选中的索引字段列表
      */
-    private List<PostgresqlIndex.IndexColumn> columns;
+    private List<DBIndexColumn> columns;
 
     /**
      * 构造并初始化PostgreSQL索引字段选择框
@@ -52,7 +53,7 @@ public class ShellPostgresqlIndexFieldTextFiled extends ChooseTextField {
      * @param columnList 字段列表
      * @param columns    已选中的索引字段列表
      */
-    public ShellPostgresqlIndexFieldTextFiled(PostgresqlIndex dbIndex, List<PostgresqlColumn> columnList, List<PostgresqlIndex.IndexColumn> columns) {
+    public ShellPostgresqlIndexFieldTextFiled(PostgresqlIndex dbIndex, List<PostgresqlColumn> columnList, List<DBIndexColumn> columns) {
         this.dbIndex = dbIndex;
         this.columnList = columnList;
         this.setColumns(columns);
@@ -93,7 +94,7 @@ public class ShellPostgresqlIndexFieldTextFiled extends ChooseTextField {
      *
      * @param columns 已选中的索引字段列表
      */
-    public void setColumns(List<PostgresqlIndex.IndexColumn> columns) {
+    public void setColumns(List<DBIndexColumn> columns) {
         this.columns = columns;
         this.initText();
     }
@@ -105,7 +106,7 @@ public class ShellPostgresqlIndexFieldTextFiled extends ChooseTextField {
         String text;
         StringBuilder builder = new StringBuilder();
         if (CollectionUtil.isNotEmpty(this.columns)) {
-            for (PostgresqlIndex.IndexColumn column : this.columns) {
+            for (DBIndexColumn column : this.columns) {
                 builder.append(",");
                 builder.append(column.getColumnName());
             }
@@ -134,7 +135,7 @@ public class ShellPostgresqlIndexFieldTextFiled extends ChooseTextField {
      *
      * @return 已选中的索引字段列表
      */
-    public List<PostgresqlIndex.IndexColumn> getColumns() {
+    public List<DBIndexColumn> getColumns() {
         return columns;
     }
 }

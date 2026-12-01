@@ -9,91 +9,40 @@ import cn.oyzh.fx.db.object.DBObject;
 /**
  * H2 表检查约束。
  *
+ * <p>公共属性、原始快照与变更判断由 {@link DBCheck} 统一维护。</p>
+ *
  * @since 2026-11-02
  */
 public class H2Check extends DBObject implements DBCheck, ObjectCopier<H2Check> {
 
-    private String dbName;
-
-    private String tableName;
-
-    private String name;
-
-    private String clause;
-
+    /**
+     * 构造检查约束
+     */
     public H2Check() {
     }
 
+    /**
+     * 构造检查约束
+     *
+     * @param name 名称
+     */
     public H2Check(String name) {
         this.setName(name);
     }
 
-    public String getDbName() {
-        return this.dbName;
-    }
-
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-        super.putOriginalData("dbName", dbName);
-    }
-
-    public String getTableName() {
-        return this.tableName;
-    }
-
-    public void setTableName(String tableName) {
-        this.tableName = tableName;
-        super.putOriginalData("tableName", tableName);
-    }
-
-    public String getName() {
-        return this.name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-        super.putOriginalData("name", name);
-    }
-
-    public String originalName() {
-        return (String) super.getOriginalData("name");
-    }
-
-    public boolean isNameChanged() {
-        return super.checkOriginalData("name", this.name);
-    }
-
-    public String getClause() {
-        return this.clause;
-    }
-
-    public void setClause(String clause) {
-        this.clause = clause;
-        super.putOriginalData("clause", clause);
-    }
-
-    public boolean isClauseChanged() {
-        return super.checkOriginalData("clause", this.clause);
-    }
-
-    @Override
-    public boolean isInvalid() {
-        return StringUtil.isBlank(this.name) || StringUtil.isBlank(this.clause);
-    }
-
     @Override
     public void copy(H2Check check) {
-        if (check != null) {
-            this.setDbName(check.getDbName());
-            this.setTableName(check.getTableName());
-            this.setName(check.getName());
-            this.setClause(check.getClause());
-        }
+        this.copyCheck(check);
     }
 
+    /**
+     * 生成约束定义 SQL。
+     *
+     * @return 约束定义 SQL
+     */
     public String toConstraintSql() {
-        String sql = "CHECK (" + this.clause.trim() + ")";
-        return StringUtil.isBlank(this.name) ? sql
-                : "CONSTRAINT " + H2GeneratorUtil.quote(this.name) + " " + sql;
+        String sql = "CHECK (" + StringUtil.blankToDefault(this.getClause(), "").trim() + ")";
+        return StringUtil.isBlank(this.getName()) ? sql
+                : "CONSTRAINT " + H2GeneratorUtil.quote(this.getName()) + " " + sql;
     }
 }

@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.index.Db2Index;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import cn.oyzh.fx.plus.controls.list.FXListView;
@@ -44,7 +45,7 @@ public class ShellDb2IndexColumnListView extends FXListView<FXHBox> {
         this.clearItems();
         this.columnNames = columnList.parallelStream().map(Db2Column::getName).collect(Collectors.toList());
         if (CollectionUtil.isNotEmpty(dbIndex.getColumns())) {
-            for (Db2Index.IndexColumn column : dbIndex.getColumns()) {
+            for (DBIndexColumn column : dbIndex.getColumns()) {
                 this.addColumn(column);
             }
         }
@@ -55,7 +56,7 @@ public class ShellDb2IndexColumnListView extends FXListView<FXHBox> {
      *
      * @param column 索引字段
      */
-    public void addColumn(Db2Index.IndexColumn column) {
+    public void addColumn(DBIndexColumn column) {
         FXComboBox<String> comboBox = new FXComboBox<>();
         comboBox.setRealWidth(300);
         comboBox.setRealHeight(25);
@@ -75,14 +76,14 @@ public class ShellDb2IndexColumnListView extends FXListView<FXHBox> {
      *
      * @return 已选中的索引字段列表
      */
-    public List<Db2Index.IndexColumn> getColumns() {
-        List<Db2Index.IndexColumn> list = new ArrayList<>();
+    public List<DBIndexColumn> getColumns() {
+        List<DBIndexColumn> list = new ArrayList<>();
         for (Node item : this.getItems()) {
             FXComboBox<String> comboBox = (FXComboBox) item;
 //            FXComboBox<String> comboBox = (FXComboBox) item.getFirstChild();
 //            NumberTextField textField = (NumberTextField) item.getChild(1);
-//            Db2Index.IndexColumn indexColumn = new Db2Index.IndexColumn(comboBox.getValue(), textField.getIntValue());
-            Db2Index.IndexColumn indexColumn = new Db2Index.IndexColumn(comboBox.getValue());
+//            IndexColumn indexColumn = new IndexColumn(comboBox.getValue(), textField.getIntValue());
+            DBIndexColumn indexColumn = new DBIndexColumn(comboBox.getValue());
             list.add(indexColumn);
         }
         return list;

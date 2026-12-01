@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db.type;
 
-import cn.oyzh.easyshell.fx.ShellDataEditor;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.type.ShellTypeDesignTabController;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.type.ShellTypeTreeItem;
@@ -194,7 +194,7 @@ public class ShellTypeSharedTest {
                 // 只提供一个定义编辑器
                 Field field = ShellTypeDesignTabController.class.getDeclaredField("definition");
                 field.setAccessible(true);
-                assertTrue(field.get(controller) instanceof ShellDataEditor);
+                assertTrue(field.get(controller) instanceof ShellDBEditor);
             } catch (Throwable ex) {
                 error.set(ex);
             } finally {

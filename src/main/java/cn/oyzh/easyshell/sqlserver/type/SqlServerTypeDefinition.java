@@ -6,6 +6,9 @@ import cn.oyzh.fx.db.object.DBObject;
 /**
  * SqlServer用户自定义类型定义
  *
+ * <p>公共字段与状态维护逻辑已提升至 {@link DBTypeDefinition}，
+ * 此类仅保留 SqlServer 的对象类型常量。</p>
+ *
  * @author oyzh
  * @since 2026-11-25
  */
@@ -14,52 +17,4 @@ public class SqlServerTypeDefinition extends DBObject implements DBTypeDefinitio
     public static final String OBJECT_TYPE_ALIAS = "ALIAS";
 
     public static final String OBJECT_TYPE_TABLE = "TABLE";
-
-    /**
-     * 类型名称
-     */
-    private String name;
-
-    /**
-     * 对象类型，ALIAS/TABLE
-     */
-    private String objectType;
-
-    /**
-     * 创建语句
-     */
-    private String createDefinition;
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-        super.putOriginalData("name", name);
-    }
-
-    @Override
-    public String getObjectType() {
-        return objectType;
-    }
-
-    @Override
-    public void setObjectType(String objectType) {
-        this.objectType = objectType;
-        super.putOriginalData("objectType", objectType);
-    }
-
-    @Override
-    public String getCreateDefinition() {
-        return createDefinition;
-    }
-
-    @Override
-    public void setCreateDefinition(String createDefinition) {
-        this.createDefinition = createDefinition;
-        super.putOriginalData("createDefinition", createDefinition);
-    }
 }

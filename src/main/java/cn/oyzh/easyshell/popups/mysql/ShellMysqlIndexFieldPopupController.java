@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.popups.mysql;
 import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlIndexColumnListView;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.index.MysqlIndex;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.PopupController;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -63,7 +64,7 @@ public class ShellMysqlIndexFieldPopupController extends PopupController {
      */
     @FXML
     private void addRow() {
-        this.listView.addColumn(new MysqlIndex.IndexColumn());
+        this.listView.addColumn(new DBIndexColumn());
         this.listView.selectLast();
     }
 

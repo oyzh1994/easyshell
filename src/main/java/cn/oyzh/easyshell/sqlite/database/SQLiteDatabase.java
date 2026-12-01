@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.sqlite.database;
 
 import cn.oyzh.fx.db.DBDatabase;
+import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * SQLite数据库
@@ -8,12 +9,7 @@ import cn.oyzh.fx.db.DBDatabase;
  * @author oyzh
  * @since 2026-11-02
  */
-public class SQLiteDatabase implements DBDatabase {
-
-    /**
-     * 库名称
-     */
-    private String name;
+public class SQLiteDatabase extends DBObject implements DBDatabase {
 
     /**
      * 版本
@@ -64,16 +60,6 @@ public class SQLiteDatabase implements DBDatabase {
      * 是否只读
      */
     private boolean readOnly;
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
 
     public String getVersion() {
         return this.version;

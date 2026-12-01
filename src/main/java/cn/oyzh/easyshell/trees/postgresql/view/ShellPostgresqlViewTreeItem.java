@@ -19,6 +19,7 @@ import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -107,7 +108,7 @@ public class ShellPostgresqlViewTreeItem extends ShellPostgresqlTreeItem<ShellPo
      */
     public PostgresqlColumns viewColumns() {
         this.value.setColumns(new PostgresqlColumns(this.columns()));
-        return this.value.getColumns();
+        return (PostgresqlColumns) this.value.getColumns();
     }
 
     @Override
@@ -245,16 +246,7 @@ public class ShellPostgresqlViewTreeItem extends ShellPostgresqlTreeItem<ShellPo
         if (this.value.getColumns() == null) {
             this.viewColumns();
         }
-        PostgresqlColumn dbColumn = null;
-        if (this.value.columns() != null) {
-            for (PostgresqlColumn column : this.value.columns()) {
-                if (column.isAutoIncrement()) {
-                    dbColumn = column;
-                    break;
-                }
-            }
-        }
-        return dbColumn;
+        return (PostgresqlColumn) DBColumnUtil.getPrimaryKey(this.value.columns());
     }
 
     /**

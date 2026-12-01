@@ -6,57 +6,19 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.fx.db.DBForeignKey;
 import cn.oyzh.fx.db.object.DBObject;
-import javafx.beans.property.SimpleStringProperty;
 
-import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * H2外键。
  *
+ * <p>公共字段与状态维护逻辑已提升至 {@link DBForeignKey}，
+ * 此类仅保留 H2 特有的建表约束 SQL 生成能力。</p>
+ *
  * @since 2026-11-02
  */
 public class H2ForeignKey extends DBObject implements DBForeignKey, ObjectCopier<H2ForeignKey> {
-
-    /**
-     * 数据库名称
-     */
-    private String dbName;
-
-    /**
-     * 数据表名称
-     */
-    private String tableName;
-
-    /**
-     * 外键名称
-     */
-    private String name;
-
-    /**
-     * 外键字段列表
-     */
-    private List<String> columns = new ArrayList<>();
-
-    /**
-     * 引用表名称
-     */
-    private SimpleStringProperty referencedTableProperty;
-
-    /**
-     * 引用字段列表
-     */
-    private List<String> referencedColumns = new ArrayList<>();
-
-    /**
-     * 外键删除策略
-     */
-    private String deletePolicy = "NO ACTION";
-
-    /**
-     * 外键更新策略
-     */
-    private String updatePolicy = "NO ACTION";
 
     public H2ForeignKey() {
     }
@@ -66,189 +28,72 @@ public class H2ForeignKey extends DBObject implements DBForeignKey, ObjectCopier
     }
 
     /**
-     * 获取原始名称。
+     * H2 没有引用库的概念。
      *
-     * @return 原始名称
+     * @return 始终为 {@code null}
      */
-    public String originalName() {
-        return (String) super.getOriginalData("name");
-    }
-
-    /**
-     * 获取引用表名称属性。
-     *
-     * @return 引用表名称属性
-     */
-    public SimpleStringProperty referencedTableProperty() {
-        if (this.referencedTableProperty == null) {
-            this.referencedTableProperty = new SimpleStringProperty();
-        }
-        return this.referencedTableProperty;
-    }
-
-    public String getDbName() {
-        return this.dbName;
-    }
-
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-        super.putOriginalData("dbName", dbName);
-    }
-
-    public String getTableName() {
-        return this.tableName;
-    }
-
-    public void setTableName(String tableName) {
-        this.tableName = tableName;
-        super.putOriginalData("tableName", tableName);
-    }
-
-    /**
-     * 设置删除策略。
-     *
-     * @param deletePolicy 删除策略
-     */
-    public void setDeletePolicy(String deletePolicy) {
-        this.deletePolicy = deletePolicy;
-        super.putOriginalData("deletePolicy", deletePolicy);
-    }
-
-    /**
-     * 设置更新策略。
-     *
-     * @param updatePolicy 更新策略
-     */
-    public void setUpdatePolicy(String updatePolicy) {
-        this.updatePolicy = updatePolicy;
-        super.putOriginalData("updatePolicy", updatePolicy);
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-        super.putOriginalData("name", name);
-    }
-
-    @Override
-    public void setColumns(List<String> columns) {
-        this.columns = columns == null ? new ArrayList<>() : columns;
-        super.putOriginalData("columns", this.columns);
-    }
-
     @Override
     public String getReferencedDatabase() {
         return null;
     }
 
+    /**
+     * H2 没有引用库的概念，设置操作不生效。
+     *
+     * @param referencedDatabase 引用库名称
+     */
     @Override
     public void setReferencedDatabase(String referencedDatabase) {
-
+        // H2 无引用库概念
     }
 
-    @Override
-    public void setReferencedTable(String referencedTable) {
-        this.referencedTableProperty().set(referencedTable);
-        super.putOriginalData("referencedTable", referencedTable);
-    }
-
-    @Override
-    public String getReferencedTable() {
-        return this.referencedTableProperty == null ? null : this.referencedTableProperty.get();
-    }
-
-    @Override
-    public void setReferencedColumns(List<String> referencedColumns) {
-        this.referencedColumns = referencedColumns == null ? new ArrayList<>() : referencedColumns;
-        super.putOriginalData("referencedColumns", this.referencedColumns);
-    }
-
-    @Override
-    public void copy(H2ForeignKey foreignKey) {
-        if (foreignKey != null) {
-            this.setDbName(foreignKey.getDbName());
-            this.setTableName(foreignKey.getTableName());
-            this.setName(foreignKey.getName());
-            this.setDeletePolicy(foreignKey.getDeletePolicy());
-            this.setUpdatePolicy(foreignKey.getUpdatePolicy());
-            this.setColumns(new ArrayList<>(foreignKey.getColumns()));
-            this.setReferencedTable(foreignKey.getReferencedTable());
-            this.setReferencedColumns(new ArrayList<>(foreignKey.getReferencedColumns()));
-        }
-    }
-
+    /**
+     * 是否无效。
+     *
+     * <p>H2 不校验引用库。</p>
+     *
+     * @return 结果
+     */
     @Override
     public boolean isInvalid() {
-        return DBForeignKey.super.isInvalid() || CollectionUtil.isEmpty(this.columns)
-                || CollectionUtil.isEmpty(this.referencedColumns)
+        return StringUtil.isBlank(this.getName())
+                || CollectionUtil.isEmpty(this.getColumns())
+                || CollectionUtil.isEmpty(this.getReferencedColumns())
                 || StringUtil.isBlank(this.getReferencedTable());
     }
 
-    @Override
-    public String getName() {
-        return this.name;
-    }
-
-    @Override
-    public List<String> getColumns() {
-        return this.columns;
-    }
-
     /**
-     * 获取删除策略。
+     * 生成建表用的外键约束 SQL。
      *
-     * @return 删除策略
+     * @return 约束 SQL
      */
-    public String getDeletePolicy() {
-        return this.deletePolicy;
-    }
-
-    /**
-     * 获取更新策略。
-     *
-     * @return 更新策略
-     */
-    public String getUpdatePolicy() {
-        return this.updatePolicy;
-    }
-
-    @Override
-    public List<String> getReferencedColumns() {
-        return this.referencedColumns;
-    }
-
     public String toConstraintSql() {
         StringBuilder sql = new StringBuilder();
-        if (StringUtil.isNotBlank(this.name)) {
-            sql.append("CONSTRAINT ").append(H2GeneratorUtil.quote(this.name)).append(' ');
+        if (StringUtil.isNotBlank(this.getName())) {
+            sql.append("CONSTRAINT ").append(H2GeneratorUtil.quote(this.getName())).append(' ');
         }
-        sql.append("FOREIGN KEY (").append(this.columns.stream().map(H2GeneratorUtil::quote)
-                        .collect(java.util.stream.Collectors.joining(", "))).append(") REFERENCES ")
-                .append(H2GeneratorUtil.quote(this.getReferencedTable()));
-        if (!this.referencedColumns.isEmpty()) {
-            sql.append(" (").append(this.referencedColumns.stream().map(H2GeneratorUtil::quote)
-                    .collect(java.util.stream.Collectors.joining(", "))).append(')');
+        List<String> columns = this.getColumns();
+        sql.append("FOREIGN KEY (");
+        if (CollectionUtil.isNotEmpty(columns)) {
+            sql.append(columns.stream().map(H2GeneratorUtil::quote).collect(Collectors.joining(", ")));
         }
-        if (StringUtil.isNotBlank(this.deletePolicy)) {
-            sql.append(" ON DELETE ").append(this.deletePolicy);
+        sql.append(") REFERENCES ").append(H2GeneratorUtil.quote(this.getReferencedTable()));
+        List<String> referencedColumns = this.getReferencedColumns();
+        if (CollectionUtil.isNotEmpty(referencedColumns)) {
+            sql.append(" (").append(referencedColumns.stream().map(H2GeneratorUtil::quote)
+                    .collect(Collectors.joining(", "))).append(')');
         }
-        if (StringUtil.isNotBlank(this.updatePolicy)) {
-            sql.append(" ON UPDATE ").append(this.updatePolicy);
+        if (StringUtil.isNotBlank(this.getDeletePolicy())) {
+            sql.append(" ON DELETE ").append(this.getDeletePolicy());
+        }
+        if (StringUtil.isNotBlank(this.getUpdatePolicy())) {
+            sql.append(" ON UPDATE ").append(this.getUpdatePolicy());
         }
         return sql.toString();
     }
 
     @Override
-    public void destroy() {
-        if (this.referencedTableProperty != null) {
-            this.referencedTableProperty.unbind();
-        }
-        if (this.columns != null) {
-            this.columns.clear();
-        }
-        if (this.referencedColumns != null) {
-            this.referencedColumns.clear();
-        }
-        super.destroy();
+    public void copy(H2ForeignKey foreignKey) {
+        this.copyForeignKey(foreignKey);
     }
 }

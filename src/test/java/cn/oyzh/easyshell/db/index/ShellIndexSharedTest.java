@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db.index;
 
 import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
-import cn.oyzh.easyshell.fx.ShellDataEditor;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTabController;
 import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
@@ -193,7 +193,7 @@ public class ShellIndexSharedTest {
                 // 只提供一个定义编辑器
                 Field field = ShellIndexDesignTabController.class.getDeclaredField("definition");
                 field.setAccessible(true);
-                assertTrue(field.get(controller) instanceof ShellDataEditor);
+                assertTrue(field.get(controller) instanceof ShellDBEditor);
             } catch (Throwable ex) {
                 error.set(ex);
             } finally {

@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.dameng.table.DamengAlertTableParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBSqlGenerator;
@@ -350,7 +351,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
                         .append(DBUtil.wrap(index.getName(), DBDialect.DAMENG))
                         .append(" ON ").append(tableFullName)
                         .append(" (");
-                for (DamengIndex.IndexColumn column : index.getColumns()) {
+                for (DBIndexColumn column : index.getColumns()) {
                     builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.DAMENG));
                     builder.append(",");
                 }

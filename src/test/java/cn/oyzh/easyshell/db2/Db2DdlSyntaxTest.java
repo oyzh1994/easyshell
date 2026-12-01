@@ -20,6 +20,7 @@ import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.easyshell.db2.sequence.Db2CreateSequenceParam;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.easyshell.util.db2.ShellDb2Util;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjects;
 import org.junit.Test;
 
@@ -417,13 +418,13 @@ public class Db2DdlSyntaxTest {
 
         Db2Index nameIndex = new Db2Index();
         nameIndex.setName("index_1f6bf");
-        nameIndex.setColumns(List.of(new Db2Index.IndexColumn("name")));
+        nameIndex.setColumns(List.of(new DBIndexColumn("name")));
         Db2Index uniqueIndex = new Db2Index();
         uniqueIndex.setName("index_7887e");
         uniqueIndex.setUnique(true);
         uniqueIndex.setColumns(List.of(
-                new Db2Index.IndexColumn("id"),
-                new Db2Index.IndexColumn("name")));
+                new DBIndexColumn("id"),
+                new DBIndexColumn("name")));
 
         Db2AlertTableParam param = new Db2AlertTableParam();
         param.setTable(table);

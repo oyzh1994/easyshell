@@ -1,7 +1,9 @@
 package cn.oyzh.easyshell.h2.generator.table;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.h2.check.H2Check;
 import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.table.H2CreateTableParam;
@@ -14,7 +16,6 @@ import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.regex.Pattern;
 
 /**
  * H2创建表SQL生成器
@@ -33,7 +34,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
         this.sqlList = new ArrayList<>();
         this.sqlBuilder = new StringBuilder(createTable(
                 param.getTable().getDbName(), param.tableName(), param.getColumns(),
-                param.getTable().getConstraints()));
+                this.constraints(param)));
         if (param.hasIndex()) {
             for (H2Index index : param.getIndexes()) {
                 if (!index.isDeleted() && StringUtil.isNotBlank(index.getDefinition())) {
@@ -48,6 +49,34 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
                 }
             }
         }
+    }
+
+    /**
+     * 合并表级约束、检查约束和外键约束。
+     *
+     * @param param 创建表参数
+     * @return 约束定义
+     */
+    private String constraints(H2CreateTableParam param) {
+        List<String> definitions = new ArrayList<>();
+        if (StringUtil.isNotBlank(param.getTable().getConstraints())) {
+            definitions.add(param.getTable().getConstraints().trim());
+        }
+        if (param.getChecks() != null) {
+            for (H2Check check : param.getChecks()) {
+                if (check != null && !check.isDeleted() && !check.isInvalid()) {
+                    definitions.add(check.toConstraintSql());
+                }
+            }
+        }
+        if (param.getForeignKeys() != null) {
+            for (H2ForeignKey foreignKey : param.getForeignKeys()) {
+                if (foreignKey != null && !foreignKey.isDeleted() && !foreignKey.isInvalid()) {
+                    definitions.add(foreignKey.toConstraintSql());
+                }
+            }
+        }
+        return String.join(",\n", definitions);
     }
 
     /**
@@ -282,11 +311,6 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
             }
         }
         return result;
-    }
-
-    private static boolean containsTablePrimaryKey(String constraints) {
-        return constraints != null && Pattern.compile("\\bPRIMARY\\s+KEY\\b", Pattern.CASE_INSENSITIVE)
-                .matcher(constraints).find();
     }
 
     private static void validateColumn(H2Column column) {

@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.tabs.db.index;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;

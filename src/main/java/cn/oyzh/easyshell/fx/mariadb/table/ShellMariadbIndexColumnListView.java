@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
@@ -46,7 +47,7 @@ public class ShellMariadbIndexColumnListView extends FXListView<FXHBox> {
         this.clearItems();
         this.columnNames = columnList.parallelStream().map(MariadbColumn::getName).collect(Collectors.toList());
         if (CollectionUtil.isNotEmpty(dbIndex.getColumns())) {
-            for (MariadbIndex.IndexColumn column : dbIndex.getColumns()) {
+            for (DBIndexColumn column : dbIndex.getColumns()) {
                 this.addColumn(column);
             }
         }
@@ -57,7 +58,7 @@ public class ShellMariadbIndexColumnListView extends FXListView<FXHBox> {
      *
      * @param column 索引字段
      */
-    public void addColumn(MariadbIndex.IndexColumn column) {
+    public void addColumn(DBIndexColumn column) {
         FXComboBox<String> comboBox = new FXComboBox<>();
         comboBox.setRealWidth(150);
         comboBox.setRealHeight(25);
@@ -89,12 +90,12 @@ public class ShellMariadbIndexColumnListView extends FXListView<FXHBox> {
      *
      * @return 索引字段列表
      */
-    public List<MariadbIndex.IndexColumn> getColumns() {
-        List<MariadbIndex.IndexColumn> list = new ArrayList<>();
+    public List<DBIndexColumn> getColumns() {
+        List<DBIndexColumn> list = new ArrayList<>();
         for (FXHBox item : this.getItems()) {
             FXComboBox<String> comboBox = (FXComboBox) item.getChild(0);
             NumberTextField textField = (NumberTextField) item.getChild(1);
-            MariadbIndex.IndexColumn indexColumn = new MariadbIndex.IndexColumn(comboBox.getValue(), textField.getIntValue());
+            DBIndexColumn indexColumn = new DBIndexColumn(comboBox.getValue(), textField.getIntValue());
             list.add(indexColumn);
         }
         return list;

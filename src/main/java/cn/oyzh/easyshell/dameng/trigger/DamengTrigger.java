@@ -1,11 +1,13 @@
 package cn.oyzh.easyshell.dameng.trigger;
 
 import cn.oyzh.common.object.ObjectCopier;
-import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.object.DBObject;
 
 /**
- * 达梦触发器
+ * 达梦触发器。
+ *
+ * <p>公共属性、原始快照与变更判断由 {@link DBTrigger} 统一维护。</p>
  *
  * @author oyzh
  * @since 2026-09-02
@@ -13,208 +15,22 @@ import cn.oyzh.fx.db.DBTrigger;
 public class DamengTrigger extends DBObject implements DBTrigger, ObjectCopier<DamengTrigger> {
 
     /**
-     * 名称
+     * 构造触发器
      */
-    private String name;
+    public DamengTrigger() {
+    }
 
     /**
-     * 模式
-     */
-    private String schema;
-
-    /**
-     * 策略
-     */
-    private String policy;
-
-    /**
-     * 定义
-     */
-    private String definition;
-
-    /**
-     * 表名
-     */
-    private String tableName;
-
-    /**
-     * 创建定义
-     */
-    private String createDefinition;
-
-    /**
-     * 获取原始名称
+     * 构造触发器
      *
-     * @return 原始名称
+     * @param name 名称
      */
-    public String originalName() {
-        return (String) this.getOriginalData("name");
+    public DamengTrigger(String name) {
+        this.setName(name);
     }
 
     @Override
-    public void setName(String name) {
-        this.name = name;
-        super.putOriginalData("name", name);
-    }
-
-    // public ClearableTextField getNameControl() {
-    //     ClearableTextField textField = new ClearableTextField();
-    //     textField.setPromptText(I18nHelper.pleaseInputName());
-    //     textField.addTextChangeListener((observable, oldValue, newValue) -> {
-    //         this.setName(newValue);
-    //     });
-    //     if (this.name != null) {
-    //         textField.setText(this.name);
-    //     }
-    //     TableViewUtil.rowOnCtrlS(textField);
-    //     TableViewUtil.selectRowOnMouseClicked(textField);
-    //     return textField;
-    // }
-
-    /**
-     * 设置策略
-     *
-     * @param policy 策略
-     */
-    public void setPolicy(String policy) {
-        this.policy = policy;
-        super.putOriginalData("policy", policy);
-    }
-    //
-    // public DamengTriggerPolicyComboBox getPolicyControl() {
-    //     DamengTriggerPolicyComboBox comboBox = new DamengTriggerPolicyComboBox();
-    //     comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-    //         this.setPolicy(newValue);
-    //     });
-    //     comboBox.selectFirstIfNull(this.policy);
-    //     TableViewUtil.rowOnCtrlS(comboBox);
-    //     TableViewUtil.selectRowOnMouseClicked(comboBox);
-    //     return comboBox;
-    // }
-
-    /**
-     * 设置定义
-     *
-     * @param definition 定义
-     */
-    public void setDefinition(String definition) {
-        this.definition = definition;
-        super.putOriginalData("definition", definition);
-    }
-
-    // public EnlargeTextFiled getDefinitionControl() {
-    //     EnlargeTextFiled textField = new EnlargeTextFiled();
-    //     textField.setPromptText(I18nHelper.pleaseInputContent());
-    //     textField.addTextChangeListener((observable, oldValue, newValue) -> {
-    //         // if (!StrUtil.equalsIgnoreCase(newValue, this.definition)) {
-    //         //     this.definition = newValue;
-    //         //     this.setChanged(true);
-    //         // }
-    //         this.setDefinition(newValue);
-    //     });
-    //     if (this.definition != null) {
-    //         textField.setText(this.definition);
-    //     }
-    //     TableViewUtil.rowOnCtrlS(textField);
-    //     TableViewUtil.selectRowOnMouseClicked(textField);
-    //     return textField;
-    // }
-
-    /**
-     * 根据触发时机与操作设置策略
-     *
-     * @param timing       触发时机
-     * @param manipulation 触发操作
-     */
-    public void setPolicy(String timing, String manipulation) {
-        this.setPolicy(timing.toUpperCase() + " " + manipulation.toUpperCase());
-    }
-
-    /**
-     * 设置表名
-     *
-     * @param tableName 表名
-     */
-    public void setTableName(String tableName) {
-        this.tableName = tableName;
-        super.putOriginalData("tableName", tableName);
-    }
-
-    @Override
-    public void copy(DamengTrigger t1) {
-        if (t1 != null) {
-            this.name = t1.name;
-            this.policy = t1.policy;
-            this.definition = t1.definition;
-            this.createDefinition = t1.createDefinition;
-        }
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    /**
-     * 获取模式
-     *
-     * @return 模式
-     */
-    public String getSchema() {
-        return schema;
-    }
-
-    /**
-     * 设置模式
-     *
-     * @param schema 模式
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
-    }
-
-    /**
-     * 获取策略
-     *
-     * @return 策略
-     */
-    public String getPolicy() {
-        return policy;
-    }
-
-    /**
-     * 获取定义
-     *
-     * @return 定义
-     */
-    public String getDefinition() {
-        return definition;
-    }
-
-    /**
-     * 获取表名
-     *
-     * @return 表名
-     */
-    public String getTableName() {
-        return tableName;
-    }
-
-    /**
-     * 获取创建定义
-     *
-     * @return 创建定义
-     */
-    public String getCreateDefinition() {
-        return createDefinition;
-    }
-
-    /**
-     * 设置创建定义
-     *
-     * @param createDefinition 创建定义
-     */
-    public void setCreateDefinition(String createDefinition) {
-        this.createDefinition = createDefinition;
+    public void copy(DamengTrigger trigger) {
+        this.copyTrigger(trigger);
     }
 }

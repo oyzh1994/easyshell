@@ -61,6 +61,7 @@ public class SQLiteGeneratorSqlTest {
         SQLiteColumn generated = new SQLiteColumn();
         generated.setName("double_age");
         generated.setType("INTEGER");
+        generated.setGenerated(true);
         generated.setGeneratedExpression("age * 2");
         generated.setGeneratedStorage("VIRTUAL");
 

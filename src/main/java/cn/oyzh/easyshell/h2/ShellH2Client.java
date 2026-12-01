@@ -59,6 +59,7 @@ import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -70,7 +71,6 @@ import cn.oyzh.fx.db.util.DBUtil;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -879,11 +879,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                         table.setDbName(schema);
                         table.setName(tableName);
                         table.setComment(resultSet.getString("REMARKS"));
-                        // H2 2.x INFORMATION_SCHEMA.TABLES 无 SQL 定义列，DDL 由生成器按字段构建
-                        if (param.isFull()) {
-                            table.setColumns(this.selectColumns(
-                                    new H2SelectColumnParam(schema, tableName)));
-                        }
                         tables.add(table);
                     }
                 }
@@ -970,7 +965,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                             view.setDefinition(this.viewDefinition(schema, viewName));
                             this.loadViewColumns(view, schema);
                             this.applyViewUpdateMapping(view, this.resolveViewUpdateMapping(
-                                    connection, schema, viewName, view.getColumns()));
+                                    connection, schema, viewName, view.columns()));
                         }
                         views.add(view);
                     }
@@ -1039,13 +1034,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), param.getTableName()))
                 .findFirst()
                 .orElse(null);
-        if (table != null && param.isFull() && table.getColumns() != null) {
-            String schema = this.schema(dbName);
-            String definition = this.scriptTableDefinition(schema, table.getName());
-            if (StringUtil.isNotBlank(definition)) {
-                H2ColumnDefinitionParser.enrich(table.getColumns(), definition);
-            }
-        }
         return table;
     }
 
@@ -1117,7 +1105,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 更新映射，复杂视图返回 null
      */
     public H2ViewUpdateMapping viewUpdateMapping(String dbName, String viewName,
-                                                 List<H2Column> viewColumns) {
+                                                 DBColumns<?> viewColumns) {
         try {
             String schema = this.schema(dbName);
             Connection connection = this.getConnManager().connection();
@@ -1131,7 +1119,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     private void applyViewUpdateMapping(H2View view, H2ViewUpdateMapping mapping) {
         view.setUpdateMapping(mapping);
         if (mapping != null && view.getColumns() != null) {
-            for (H2Column column : view.getColumns()) {
+            for (DBColumn column : view.getColumns()) {
                 if (mapping.isVirtualColumn(column.getName())) {
                     column.setGeneratedExpression(
                             mapping.virtualExpression(column.getName()));
@@ -2536,7 +2524,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * 只有完整映射且包含基表主键的视图才允许写回。
      */
     private H2ViewUpdateMapping resolveViewUpdateMapping(Connection connection, String schema,
-                                                         String viewName, List<H2Column> viewColumns) {
+                                                         String viewName, DBColumns<?> viewColumns) {
         if (viewColumns == null || viewColumns.isEmpty()) {
             return null;
         }
@@ -2596,7 +2584,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 outputName = lastIdentifier(aliasMatcher.group(2));
             }
             String sourceColumnName = simpleColumnName(sourceExpression);
-            H2Column sourceColumn = findColumn(sourceColumns, sourceColumnName);
+            H2Column sourceColumn = findColumn(new DBColumns<>(sourceColumns), sourceColumnName);
             if (sourceColumn != null) {
                 String viewColumnName = StringUtil.blankToDefault(outputName, sourceColumn.getName());
                 H2Column viewColumn = findColumn(viewColumns, viewColumnName);
@@ -2645,11 +2633,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item, value));
     }
 
-    private static H2Column findColumn(List<H2Column> columns, String name) {
+    private static H2Column findColumn(DBColumns<?> columns, String name) {
         if (columns == null || StringUtil.isBlank(name)) {
             return null;
         }
-        return columns.stream()
+        return (H2Column) columns.stream()
                 .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), name))
                 .findFirst()
                 .orElse(null);
@@ -2781,12 +2769,12 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         objectName = this.canonicalObjectName(schema, objectName);
         H2Table table = this.selectTableSimple(schema, objectName);
         if (table != null) {
-            table.setColumns(this.selectColumns(schema, objectName));
             String scriptDefinition = this.scriptTableDefinition(schema, table.getName());
             if (StringUtil.isNotBlank(scriptDefinition)) {
                 return scriptDefinition;
             }
-            return H2TableCreateSqlGenerator.createTable(table.getName(), table.getColumns(), null);
+            return H2TableCreateSqlGenerator.createTable(
+                    table.getName(), this.selectColumns(schema, objectName), null);
         }
         H2View view = this.selectViewSimple(schema, objectName);
         if (view != null) {
@@ -2972,8 +2960,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         if (table == null) {
             return null;
         }
-        table.setColumns(this.selectColumns(tableName));
-        return H2TableCreateSqlGenerator.createTable(table.getName(), table.getColumns(), null);
+        return H2TableCreateSqlGenerator.createTable(
+                table.getName(), this.selectColumns(tableName), null);
     }
 
     /**
@@ -3067,7 +3055,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
         H2Table table = param.getTable();
         for (String commentSql : H2TableCreateSqlGenerator.commentSql(
-                table.getDbName(), table.getName(), table.getComment(), table.getColumns())) {
+                table.getDbName(), table.getName(), table.getComment(), param.getColumns())) {
             this.executeSqlSimple(commentSql);
         }
     }

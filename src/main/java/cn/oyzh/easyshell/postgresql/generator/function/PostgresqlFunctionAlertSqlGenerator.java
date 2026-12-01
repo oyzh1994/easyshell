@@ -192,8 +192,8 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @return 值
      */
     private String originalValue(PostgresqlRoutineParam param, String key, String current) {
-        if (param.hasOriginalValue(key)) {
-            Object value = param.getOriginalValue(key);
+        if (param.hasOriginalData(key)) {
+            Object value = param.getOriginalData(key);
             return value == null ? null : value.toString();
         }
         return current;

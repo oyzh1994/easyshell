@@ -8,16 +8,14 @@ import cn.oyzh.easyshell.fx.mysql.routine.ShellMysqlParamModeComboBox;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.DBRoutineParam;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.i18n.I18nHelper;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -31,90 +29,9 @@ import java.util.List;
 public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
 
     /**
-     * 名称
-     */
-    private String name;
-
-    /**
-     * 类型
-     */
-    private StringProperty typeProperty;
-
-    /**
-     * 模式
-     */
-    private String mode;
-
-    /**
-     * 长度
-     */
-    private Integer size;
-
-    /**
-     * 小数位
-     */
-    private Integer digits;
-
-    /**
-     * 值
-     */
-    private String value;
-
-    /**
-     * 字符集
-     */
-    private StringProperty charsetProperty;
-
-    /**
-     * 排序
-     */
-    private String collation;
-
-    /**
      * db客户端
      */
     private ShellMysqlClient dbClient;
-
-    /**
-     * 获取类型
-     *
-     * @return 类型
-     */
-    public String getType() {
-        return this.typeProperty == null ? null : this.typeProperty.get();
-    }
-
-    /**
-     * 设置类型
-     *
-     * @param type 类型
-     */
-    public void setType(String type) {
-        this.typeProperty().set(type);
-        this.putOriginalData("type", type);
-    }
-
-    /**
-     * 获取字符集
-     *
-     * @return 字符集
-     */
-    public String getCharset() {
-        return this.charsetProperty == null ? null : this.charsetProperty.get();
-    }
-
-    /**
-     * 设置字符集
-     *
-     * @param charset 字符集
-     */
-    public void setCharset(String charset) {
-        if (charset != null) {
-            charset = charset.toUpperCase();
-        }
-        this.charsetProperty().set(charset);
-        this.putOriginalData("charset", charset);
-    }
 
     /**
      * 获取名称组件
@@ -160,22 +77,11 @@ public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
         if (this.charsetControl != null) {
             return this.charsetControl;
         }
-        // ShellMysqlClient dbClient = CacheHelper.get("mysql:dbClient");
         ShellMysqlCharsetComboBox comboBox = new ShellMysqlCharsetComboBox();
         this.charsetControl = comboBox;
         comboBox.init(this.dbClient);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCharset(newValue));
         comboBox.select(this.getCharset());
-        // Runnable func = () -> {
-        //     if (ShellMysqlColumnUtil.supportCharset(this.getType())) {
-        //         comboBox.enable();
-        //     } else {
-        //         comboBox.disable();
-        //         comboBox.clearSelection();
-        //     }
-        // };
-        // this.typeProperty.addListener((observable, oldValue, newValue) -> func.run());
-        // func.run();
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
     }
@@ -199,16 +105,6 @@ public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
         textField.setFlexWidth("100% - 12");
         textField.addTextChangeListener((observable, oldValue, newValue) -> this.setDigits(textField.getIntValue()));
         textField.setValue(this.getDigits());
-        // Runnable func = () -> {
-        //     if (ShellMysqlColumnUtil.supportDigits(this.getType())) {
-        //         textField.enable();
-        //     } else {
-        //         textField.disable();
-        //         textField.clear();
-        //     }
-        // };
-        // this.typeProperty.addListener((observable, oldValue, newValue) -> func.run());
-        // func.run();
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
         return textField;
@@ -233,16 +129,6 @@ public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
         textField.setFlexWidth("100% - 12");
         textField.addTextChangeListener((observable, oldValue, newValue) -> this.setSize(textField.getIntValue()));
         textField.setValue(this.getSize());
-        // Runnable func = () -> {
-        //     if (ShellMysqlColumnUtil.supportSize(this.getType())) {
-        //         textField.enable();
-        //     } else {
-        //         textField.disable();
-        //         textField.clear();
-        //     }
-        // };
-        // this.typeProperty.addListener((observable, oldValue, newValue) -> func.run());
-        // func.run();
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
         return textField;
@@ -306,16 +192,11 @@ public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
         if (this.collationControl != null) {
             return collationControl;
         }
-        // ShellMysqlClient dbClient = CacheHelper.get("mysql:dbClient");
         ShellMysqlCollationComboBox comboBox = new ShellMysqlCollationComboBox();
         this.collationControl = comboBox;
         comboBox.init(this.getCharset(), this.dbClient);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCollation(newValue));
         comboBox.select(this.getCollation());
-        // this.charsetProperty.addListener((observable, oldValue, newValue) -> {
-        //     comboBox.init(newValue, dbClient);
-        //     comboBox.selectFirst();
-        // });
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
     }
@@ -339,7 +220,7 @@ public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
      * @return 结果
      */
     public boolean isReturnParam() {
-        return StringUtil.isBlank(this.name) && StringUtil.isBlank(this.mode);
+        return StringUtil.isBlank(this.getName()) && StringUtil.isBlank(this.getMode());
     }
 
     /**
@@ -408,147 +289,6 @@ public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
         this.setType(type.toUpperCase());
     }
 
-    // public boolean supportDigits() {
-    //     return ShellMysqlColumnUtil.supportDigits(this.getType());
-    // }
-    //
-    // public boolean supportEnum() {
-    //     return ShellMysqlColumnUtil.supportEnum(this.getType());
-    // }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-        this.putOriginalData("name", name);
-    }
-
-    /**
-     * 获取类型属性
-     *
-     * @return 类型属性
-     */
-    public StringProperty typeProperty() {
-        if (this.typeProperty == null) {
-            this.typeProperty = new SimpleStringProperty();
-        }
-        return typeProperty;
-    }
-
-    /**
-     * 获取模式
-     *
-     * @return 模式
-     */
-    public String getMode() {
-        return mode;
-    }
-
-    /**
-     * 设置模式
-     *
-     * @param mode 模式
-     */
-    public void setMode(String mode) {
-        this.mode = mode;
-        this.putOriginalData("mode", mode);
-    }
-
-    /**
-     * 获取长度
-     *
-     * @return 长度
-     */
-    public Integer getSize() {
-        return size;
-    }
-
-    /**
-     * 设置长度
-     *
-     * @param size 长度
-     */
-    public void setSize(Integer size) {
-        this.size = size;
-        this.putOriginalData("size", size);
-    }
-
-    /**
-     * 获取小数位
-     *
-     * @return 小数位
-     */
-    public Integer getDigits() {
-        return digits;
-    }
-
-    /**
-     * 设置小数位
-     *
-     * @param digits 小数位
-     */
-    public void setDigits(Integer digits) {
-        this.digits = digits;
-        this.putOriginalData("digits", digits);
-    }
-
-    /**
-     * 获取值
-     *
-     * @return 值
-     */
-    public String getValue() {
-        return value;
-    }
-
-    /**
-     * 设置值
-     *
-     * @param value 值
-     */
-    public void setValue(String value) {
-        this.value = value;
-        this.putOriginalData("value", value);
-    }
-
-    /**
-     * 获取字符集属性
-     *
-     * @return 字符集属性
-     */
-    public StringProperty charsetProperty() {
-        if (this.charsetProperty == null) {
-            this.charsetProperty = new SimpleStringProperty();
-        }
-        return charsetProperty;
-    }
-
-    /**
-     * 获取排序
-     *
-     * @return 排序
-     */
-    public String getCollation() {
-        return collation;
-    }
-
-    /**
-     * 设置排序
-     *
-     * @param collation 排序
-     */
-    public void setCollation(String collation) {
-        if (collation != null) {
-            collation = collation.toUpperCase();
-        }
-        this.collation = collation;
-        this.putOriginalData("collation", collation);
-    }
-
     /**
      * 设置数据库客户端
      *
@@ -559,7 +299,6 @@ public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
             return;
         }
         this.dbClient = dbClient;
-        // ShellMysqlClient dbClient = CacheHelper.get("mysql:dbClient");
         if (dbClient != null) {
             // 类型变更
             this.typeProperty().addListener((observable, oldValue, newValue) -> {
@@ -602,17 +341,9 @@ public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
 
     @Override
     public void destroy() {
-        if (this.typeProperty != null) {
-            this.typeProperty.unbind();
-            this.typeProperty = null;
-        }
         if (this.valueControl != null) {
             this.valueControl.destroy();
             this.valueControl = null;
-        }
-        if (this.charsetProperty != null) {
-            this.charsetProperty.unbind();
-            this.charsetProperty = null;
         }
         super.destroy();
     }

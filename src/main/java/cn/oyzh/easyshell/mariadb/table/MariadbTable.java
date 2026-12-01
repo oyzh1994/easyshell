@@ -3,52 +3,32 @@ package cn.oyzh.easyshell.mariadb.table;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.DBTable;
-import javafx.beans.property.SimpleStringProperty;
+import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * MariaDB表
+ *
+ * <p>公共字段与状态维护逻辑已提升至 {@link DBTable}，
+ * 此类仅保留 MariaDB 特有的引擎、字符集、排序规则、行格式与自增值。</p>
  *
  * @author oyzh
  * @since 2026-10-09
  */
 public class MariadbTable extends DBObject implements DBTable, ObjectCopier<MariadbTable>, ObjectComparator<MariadbTable> {
 
-    /**
-     * 是否有主键
-     */
-    private boolean hasPrimaryKey;
-
-    /**
-     * 行格式
-     */
-    private String rowFormat;
-
-    /**
-     * 自动递增值
-     */
-    private Long autoIncrement;
-
-    /**
-     * 表创建定义
-     */
-    private String createDefinition;
-
-    /**
+    /*
      * 引擎
      */
-    private String engine;
 
     /**
-     * 字符集
+     * 获取引擎
+     *
+     * @return 引擎
      */
-    private String charset;
-
-    /**
-     * 排序规则
-     */
-    private String collation;
+    public String getEngine() {
+        return this.getDataString("engine");
+    }
 
     /**
      * 设置引擎
@@ -56,8 +36,7 @@ public class MariadbTable extends DBObject implements DBTable, ObjectCopier<Mari
      * @param engine 引擎
      */
     public void setEngine(String engine) {
-        this.engine = engine;
-        super.putOriginalData("engine", engine);
+        this.putData("engine", engine);
     }
 
     /**
@@ -66,101 +45,7 @@ public class MariadbTable extends DBObject implements DBTable, ObjectCopier<Mari
      * @return 结果
      */
     public boolean isEngineChanged() {
-        return super.checkOriginalData("engine", this.engine);
-    }
-
-    /**
-     * 设置字符集
-     *
-     * @param charset 字符集
-     */
-    public void setCharset(String charset) {
-        this.charset = charset;
-        super.putOriginalData("charset", charset);
-    }
-
-    /**
-     * 字符集是否变更
-     *
-     * @return 结果
-     */
-    public boolean isCharsetChanged() {
-        return super.checkOriginalData("charset", this.charset);
-    }
-
-    /**
-     * 设置排序规则
-     *
-     * @param collation 排序规则
-     */
-    public void setCollation(String collation) {
-        this.collation = collation;
-        super.putOriginalData("collation", collation);
-    }
-
-    /**
-     * 排序规则是否变更
-     *
-     * @return 结果
-     */
-    public boolean isCollationChanged() {
-        return super.checkOriginalData("collation", this.collation);
-    }
-
-    /**
-     * 设置行格式
-     *
-     * @param rowFormat 行格式
-     */
-    public void setRowFormat(String rowFormat) {
-        this.rowFormat = rowFormat;
-        super.putOriginalData("rowFormat", rowFormat);
-    }
-
-    /**
-     * 行格式是否变更
-     *
-     * @return 结果
-     */
-    public boolean isRowFormatChanged() {
-        return super.checkOriginalData("rowFormat", this.rowFormat);
-    }
-
-    /**
-     * 设置自动递增值
-     *
-     * @param autoIncrement 自动递增值
-     */
-    public void setAutoIncrement(Long autoIncrement) {
-        this.autoIncrement = autoIncrement;
-        super.putOriginalData("autoIncrement", autoIncrement);
-    }
-
-    /**
-     * 自动递增值是否变更
-     *
-     * @return 结果
-     */
-    public boolean isAutoIncrementChanged() {
-        return super.checkOriginalData("autoIncrement", this.autoIncrement);
-    }
-
-    /**
-     * 是否包含字符集
-     *
-     * @return 结果
-     */
-    public boolean hasCharset() {
-        return StringUtil.isNotBlank(this.charset);
-    }
-
-    /**
-     * 是否包含排序规则
-     *
-     * @return 结果
-     */
-    public boolean hasCollation() {
-        return StringUtil.isNotBlank(this.collation);
+        return this.checkOriginalData("engine", this.getEngine());
     }
 
     /**
@@ -170,6 +55,91 @@ public class MariadbTable extends DBObject implements DBTable, ObjectCopier<Mari
      */
     public boolean hasEngine() {
         return this.getEngine() != null;
+    }
+
+    /**
+     * 是否使用InnoDB引擎
+     *
+     * @return 结果
+     */
+    public boolean isInnoDB() {
+        return "innodb".equalsIgnoreCase(this.getEngine());
+    }
+
+    /*
+     * 字符集和排序规则
+     */
+
+    /**
+     * 获取字符集
+     *
+     * @return 字符集
+     */
+    public String getCharset() {
+        return this.getDataString("charset");
+    }
+
+    /**
+     * 设置字符集
+     *
+     * @param charset 字符集
+     */
+    public void setCharset(String charset) {
+        this.putData("charset", charset);
+    }
+
+    /**
+     * 字符集是否变更
+     *
+     * @return 结果
+     */
+    public boolean isCharsetChanged() {
+        return this.checkOriginalData("charset", this.getCharset());
+    }
+
+    /**
+     * 是否包含字符集
+     *
+     * @return 结果
+     */
+    public boolean hasCharset() {
+        return StringUtil.isNotBlank(this.getCharset());
+    }
+
+    /**
+     * 获取排序规则
+     *
+     * @return 排序规则
+     */
+    public String getCollation() {
+        return this.getDataString("collation");
+    }
+
+    /**
+     * 设置排序规则
+     *
+     * @param collation 排序规则
+     */
+    public void setCollation(String collation) {
+        this.putData("collation", collation);
+    }
+
+    /**
+     * 排序规则是否变更
+     *
+     * @return 结果
+     */
+    public boolean isCollationChanged() {
+        return this.checkOriginalData("collation", this.getCollation());
+    }
+
+    /**
+     * 是否包含排序规则
+     *
+     * @return 结果
+     */
+    public boolean hasCollation() {
+        return StringUtil.isNotBlank(this.getCollation());
     }
 
     /**
@@ -185,36 +155,35 @@ public class MariadbTable extends DBObject implements DBTable, ObjectCopier<Mari
         }
     }
 
-    /**
-     * 是否包含自动递增值
-     *
-     * @return 结果
+    /*
+     * 行格式和自增值
      */
-    public boolean hasAutoIncrement() {
-        return this.getAutoIncrement() != null;
-    }
 
-    @Override
-    public void copy(MariadbTable table) {
-        if (table != null) {
-            this.setEngine(table.getEngine());
-            this.setComment(table.getComment());
-            this.setCharset(table.getCharset());
-            this.setRowFormat(table.getRowFormat());
-            this.setCollation(table.getCollation());
-            this.setHasPrimaryKey(table.isHasPrimaryKey());
-            this.setAutoIncrement(table.getAutoIncrement());
-            this.setCreateDefinition(table.getCreateDefinition());
-        }
+    /**
+     * 获取行格式
+     *
+     * @return 行格式
+     */
+    public String getRowFormat() {
+        return this.getDataString("rowFormat");
     }
 
     /**
-     * 是否使用InnoDB引擎
+     * 设置行格式
+     *
+     * @param rowFormat 行格式
+     */
+    public void setRowFormat(String rowFormat) {
+        this.putData("rowFormat", rowFormat);
+    }
+
+    /**
+     * 行格式是否变更
      *
      * @return 结果
      */
-    public boolean isInnoDB() {
-        return "innodb".equalsIgnoreCase(this.getEngine());
+    public boolean isRowFormatChanged() {
+        return this.checkOriginalData("rowFormat", this.getRowFormat());
     }
 
     /**
@@ -227,72 +196,52 @@ public class MariadbTable extends DBObject implements DBTable, ObjectCopier<Mari
     }
 
     /**
-     * 库名称
-     */
-    private String dbName;
-
-    /**
-     * 模式名称
-     */
-    private String schema;
-
-    /**
-     * 表名称
-     */
-    private SimpleStringProperty nameProperty;
-
-    /**
-     * 表注释
-     */
-    private SimpleStringProperty commentProperty;
-
-    /**
-     * 获取表名称属性
+     * 获取自动递增值
      *
-     * @return 表名称属性
+     * @return 自动递增值
      */
-    public SimpleStringProperty nameProperty() {
-        if (this.nameProperty == null) {
-            this.nameProperty = new SimpleStringProperty();
-        }
-        return this.nameProperty;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.nameProperty().setValue(name);
-    }
-
-    @Override
-    public String getName() {
-        return this.nameProperty == null ? null : this.nameProperty.get();
+    public Long getAutoIncrement() {
+        return this.getDataLong("autoIncrement");
     }
 
     /**
-     * 获取表注释属性
+     * 设置自动递增值
      *
-     * @return 表注释属性
+     * @param autoIncrement 自动递增值
      */
-    public SimpleStringProperty commentProperty() {
-        if (this.commentProperty == null) {
-            this.commentProperty = new SimpleStringProperty();
+    public void setAutoIncrement(Long autoIncrement) {
+        this.putData("autoIncrement", autoIncrement);
+    }
+
+    /**
+     * 自动递增值是否变更
+     *
+     * @return 结果
+     */
+    public boolean isAutoIncrementChanged() {
+        return this.checkOriginalData("autoIncrement", this.getAutoIncrement());
+    }
+
+    /**
+     * 是否包含自动递增值
+     *
+     * @return 结果
+     */
+    public boolean hasAutoIncrement() {
+        return this.getAutoIncrement() != null;
+    }
+
+    @Override
+    public void copy(MariadbTable table) {
+        if (table == null) {
+            return;
         }
-        return this.commentProperty;
-    }
-
-    @Override
-    public void setComment(String comment) {
-        this.commentProperty().setValue(comment);
-    }
-
-    @Override
-    public String getComment() {
-        return this.commentProperty == null ? null : this.commentProperty.get();
-    }
-
-    @Override
-    public boolean hasComment() {
-        return this.getComment() != null;
+        this.copyTable(table);
+        this.setEngine(table.getEngine());
+        this.setCharset(table.getCharset());
+        this.setRowFormat(table.getRowFormat());
+        this.setCollation(table.getCollation());
+        this.setAutoIncrement(table.getAutoIncrement());
     }
 
     @Override
@@ -308,147 +257,4 @@ public class MariadbTable extends DBObject implements DBTable, ObjectCopier<Mari
         }
         return StringUtil.equals(this.getDbName(), table.getDbName());
     }
-
-//    /**
-//     * 是否新数据
-//     *
-//     * @return 结果
-//     */
-//
-//    public boolean isNew() {
-//        return StringUtil.isBlank(this.getName());
-//    }
-
-    /**
-     * 是否有主键
-     *
-     * @return 结果
-     */
-    public boolean isHasPrimaryKey() {
-        return hasPrimaryKey;
-    }
-
-    /**
-     * 设置是否有主键
-     *
-     * @param hasPrimaryKey 是否有主键
-     */
-    public void setHasPrimaryKey(boolean hasPrimaryKey) {
-        this.hasPrimaryKey = hasPrimaryKey;
-    }
-
-    /**
-     * 获取行格式
-     *
-     * @return 行格式
-     */
-    public String getRowFormat() {
-        return rowFormat;
-    }
-
-    /**
-     * 获取自动递增值
-     *
-     * @return 自动递增值
-     */
-    public Long getAutoIncrement() {
-        return autoIncrement;
-    }
-
-    /**
-     * 获取表创建定义
-     *
-     * @return 表创建定义
-     */
-    public String getCreateDefinition() {
-        return createDefinition;
-    }
-
-    /**
-     * 设置表创建定义
-     *
-     * @param createDefinition 表创建定义
-     */
-    public void setCreateDefinition(String createDefinition) {
-        this.createDefinition = createDefinition;
-    }
-
-    /**
-     * 获取引擎
-     *
-     * @return 引擎
-     */
-    public String getEngine() {
-        return engine;
-    }
-
-    /**
-     * 获取字符集
-     *
-     * @return 字符集
-     */
-    public String getCharset() {
-        return charset;
-    }
-
-    /**
-     * 获取排序规则
-     *
-     * @return 排序规则
-     */
-    public String getCollation() {
-        return collation;
-    }
-
-    /**
-     * 获取库名称
-     *
-     * @return 库名称
-     */
-    public String getDbName() {
-        return dbName;
-    }
-
-    /**
-     * 设置库名称
-     *
-     * @param dbName 库名称
-     */
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-    }
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String getSchema() {
-        return schema;
-    }
-
-    /**
-     * 设置模式名称
-     *
-     * @param schema 模式名称
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
-    }
-
-    @Override
-    public void destroy() {
-        if (this.nameProperty != null) {
-            this.nameProperty.unbind();
-            this.nameProperty = null;
-        }
-        if (this.commentProperty != null) {
-            this.commentProperty.unbind();
-            this.commentProperty = null;
-        }
-        super.destroy();
-    }
 }
-
-
-

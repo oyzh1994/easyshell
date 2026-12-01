@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.popups.oracle;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.fx.oracle.table.ShellOracleIndexColumnListView;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.PopupController;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -63,7 +64,7 @@ public class ShellOracleIndexFieldPopupController extends PopupController {
      */
     @FXML
     private void addRow() {
-        this.listView.addColumn(new OracleIndex.IndexColumn());
+        this.listView.addColumn(new DBIndexColumn());
         this.listView.selectLast();
     }
 

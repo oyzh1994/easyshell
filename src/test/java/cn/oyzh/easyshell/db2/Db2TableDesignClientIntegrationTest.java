@@ -21,6 +21,7 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBConnManager;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
@@ -186,7 +187,7 @@ public class Db2TableDesignClientIntegrationTest {
             Db2Index loadedIndex = findIndex(client.indexes(SCHEMA, tableName), "idx_design_name");
             assertNotNull(loadedIndex);
             assertEquals(List.of("name"), loadedIndex.getColumns().stream()
-                    .map(Db2Index.IndexColumn::getColumnName).toList());
+                    .map(DBIndexColumn::getColumnName).toList());
 
             Db2Check loadedCheck = findCheck(client.selectChecks(SCHEMA, tableName), "check_design_age");
             assertNotNull(loadedCheck);
@@ -354,8 +355,8 @@ public class Db2TableDesignClientIntegrationTest {
             changed.setName("idx_design_col_name_v2");
             changed.setUnique(true);
             changed.setColumns(List.of(
-                    new Db2Index.IndexColumn("name"),
-                    new Db2Index.IndexColumn("age")));
+                    new DBIndexColumn("name"),
+                    new DBIndexColumn("age")));
             Db2Index deleted = findIndex(indexes, "idx_design_col_age");
             assertNotNull(deleted);
             deleted.setDeleted(true);
@@ -675,7 +676,7 @@ public class Db2TableDesignClientIntegrationTest {
         index.setName(name);
         index.setUnique(unique);
         index.setColumns(java.util.Arrays.stream(columns)
-                .map(Db2Index.IndexColumn::new).toList());
+                .map(DBIndexColumn::new).toList());
         return index;
     }
 

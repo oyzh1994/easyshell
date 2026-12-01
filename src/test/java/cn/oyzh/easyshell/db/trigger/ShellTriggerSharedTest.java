@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db.trigger;
 
-import cn.oyzh.easyshell.fx.ShellDataEditor;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTabController;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggerTreeItem;
@@ -180,7 +180,7 @@ public class ShellTriggerSharedTest {
                 // 只提供一个定义编辑器
                 Field field = ShellTriggerDesignTabController.class.getDeclaredField("definition");
                 field.setAccessible(true);
-                assertTrue(field.get(controller) instanceof ShellDataEditor);
+                assertTrue(field.get(controller) instanceof ShellDBEditor);
             } catch (Throwable ex) {
                 error.set(ex);
             } finally {

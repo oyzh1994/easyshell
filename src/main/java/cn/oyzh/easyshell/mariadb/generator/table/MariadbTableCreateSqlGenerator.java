@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.mariadb.table.MariadbCreateTableParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -282,7 +283,7 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
             builder.append(" INDEX ")
                     .append(DBUtil.wrap(index.getName(), DBDialect.MARIADB))
                     .append(" (");
-            for (MariadbIndex.IndexColumn column : index.getColumns()) {
+            for (DBIndexColumn column : index.getColumns()) {
                 builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.MARIADB));
                 if (column.getSubPart() != null && column.getSubPart() > 0) {
                     builder.append("(").append(column.getSubPart()).append(")");

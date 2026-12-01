@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.popups.postgresql;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
 import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlIndexColumnListView;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.PopupController;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -63,7 +64,7 @@ public class ShellPostgresqlIndexFieldPopupController extends PopupController {
      */
     @FXML
     private void addRow() {
-        this.listView.addColumn(new PostgresqlIndex.IndexColumn());
+        this.listView.addColumn(new DBIndexColumn());
         this.listView.selectLast();
     }
 

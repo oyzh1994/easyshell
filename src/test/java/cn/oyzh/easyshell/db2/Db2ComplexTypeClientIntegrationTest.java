@@ -28,6 +28,7 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBConnManager;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
@@ -631,14 +632,14 @@ public class Db2ComplexTypeClientIntegrationTest {
             Db2Index nameIndex = new Db2Index();
             nameIndex.setCreated(true);
             nameIndex.setName("index_name");
-            nameIndex.setColumns(List.of(new Db2Index.IndexColumn("name")));
+            nameIndex.setColumns(List.of(new DBIndexColumn("name")));
             Db2Index uniqueIndex = new Db2Index();
             uniqueIndex.setCreated(true);
             uniqueIndex.setName("index_id_name");
             uniqueIndex.setUnique(true);
             uniqueIndex.setColumns(List.of(
-                    new Db2Index.IndexColumn("id"),
-                    new Db2Index.IndexColumn("name")));
+                    new DBIndexColumn("id"),
+                    new DBIndexColumn("name")));
             Db2CreateTableParam createParam = new Db2CreateTableParam();
             createParam.setTable(table);
             createParam.setColumns(new Db2Columns(List.of(id, name)));

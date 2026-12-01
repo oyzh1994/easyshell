@@ -19,6 +19,7 @@ import cn.oyzh.easyshell.trees.dameng.ShellDamengTreeItem;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -107,7 +108,7 @@ public class ShellDamengViewTreeItem extends ShellDamengTreeItem<ShellDamengView
      */
     public DamengColumns viewColumns() {
         this.value.setColumns(new DamengColumns(this.columns()));
-        return this.value.getColumns();
+        return (DamengColumns) this.value.getColumns();
     }
 
     @Override
@@ -245,16 +246,7 @@ public class ShellDamengViewTreeItem extends ShellDamengTreeItem<ShellDamengView
         if (this.value.getColumns() == null) {
             this.viewColumns();
         }
-        DamengColumn dbColumn = null;
-        if (this.value.columns() != null) {
-            for (DamengColumn column : this.value.columns()) {
-                if (column.isAutoIncrement()) {
-                    dbColumn = column;
-                    break;
-                }
-            }
-        }
-        return dbColumn;
+        return (DamengColumn) DBColumnUtil.getPrimaryKey(this.value.columns());
     }
 
     /**

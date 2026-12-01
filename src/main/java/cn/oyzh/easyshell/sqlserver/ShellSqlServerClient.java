@@ -75,6 +75,7 @@ import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerUtil;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBConnConfig;
 import cn.oyzh.fx.db.DBConnManager;
@@ -2781,7 +2782,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                         builder.append(" USING ").append(index.getMethod());
                     }
                     builder.append(" (");
-                    for (SqlServerIndex.IndexColumn column : index.getColumns()) {
+                    for (DBIndexColumn column : index.getColumns()) {
                         builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.SQLSERVER)).append(",");
                     }
                     StringUtil.deleteLast(builder, ",");

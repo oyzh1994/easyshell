@@ -53,7 +53,7 @@ public class SQLiteIndexControl extends SQLiteIndex {
             this.columnList = new ArrayList<>();
         }
         ShellSqliteIndexFieldTextFiled field = new ShellSqliteIndexFieldTextFiled(
-                this.columnList, this.getColumns());
+                this.columnList, this.getColumnNames());
         field.setFlexWidth("100% - 12");
         field.addTextChangeListener((observable, oldValue, newValue) -> {
             this.setDefinition(this.buildDefinition(this.getName(),
@@ -79,7 +79,7 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return checkBox;
     }
 
-    public List<String> getColumns() {
+    public List<String> getColumnNames() {
         List<String> columns = new ArrayList<>();
         for (String item : this.splitColumns(this.getColumnDefinition())) {
             String column = this.parseColumnName(item);

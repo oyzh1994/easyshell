@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.oracle.schema;
 
 
 import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * Oracle数据库模式
@@ -9,25 +10,10 @@ import cn.oyzh.fx.db.DBSchema;
  * @author oyzh
  * @since 2026-09-02
  */
-public class OracleSchema implements DBSchema {
-
-    /**
-     * 模式名称
-     */
-    private String name;
+public class OracleSchema extends DBObject implements DBSchema {
 
     /** 新建用户密码或修改后的用户密码 */
     private String password;
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
 
     public String getPassword() {
         return password;

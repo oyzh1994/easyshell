@@ -28,20 +28,6 @@ import java.util.List;
 public class MysqlForeignKeyControl extends MysqlForeignKey {
 
     /**
-     * 库名称
-     */
-    private String dbName;
-
-    /**
-     * 设置库名称
-     *
-     * @param dbName 库名称
-     */
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-    }
-
-    /**
      * 数据库客户端
      */
     private ShellMysqlClient dbClient;
@@ -231,7 +217,7 @@ public class MysqlForeignKeyControl extends MysqlForeignKey {
 
     @Override
     public String getReferencedDatabase() {
-        return super.getReferencedDatabase() == null ? this.dbName : super.getReferencedDatabase();
+        return super.getReferencedDatabase() == null ? this.getDbName() : super.getReferencedDatabase();
     }
 
     /**

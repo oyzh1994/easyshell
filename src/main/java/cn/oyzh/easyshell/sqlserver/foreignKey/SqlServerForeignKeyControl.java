@@ -28,20 +28,6 @@ import java.util.List;
 public class SqlServerForeignKeyControl extends SqlServerForeignKey {
 
     /**
-     * 模式名称
-     */
-    private String schema;
-
-    /**
-     * 设置模式名称
-     *
-     * @param schema 模式名称
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
-    }
-
-    /**
      * 数据库客户端
      */
     private ShellSqlServerClient dbClient;
@@ -257,6 +243,6 @@ public class SqlServerForeignKeyControl extends SqlServerForeignKey {
 
     @Override
     public String getReferencedDatabase() {
-        return super.getReferencedDatabase() == null ? this.schema : super.getReferencedDatabase();
+        return super.getReferencedDatabase() == null ? this.getSchema() : super.getReferencedDatabase();
     }
 }

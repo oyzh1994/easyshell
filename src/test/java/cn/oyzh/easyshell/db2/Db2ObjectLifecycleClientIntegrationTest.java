@@ -35,6 +35,7 @@ import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBConnManager;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
@@ -730,7 +731,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             Db2Index index = new Db2Index();
             index.setCreated(true);
             index.setName(indexName);
-            index.setColumns(List.of(new Db2Index.IndexColumn("name")));
+            index.setColumns(List.of(new DBIndexColumn("name")));
             param.setIndexes(new DBObjects<>(List.of(index)));
             Db2Trigger trigger = new Db2Trigger();
             trigger.setCreated(true);

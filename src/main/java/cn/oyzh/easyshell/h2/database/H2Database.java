@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.h2.database;
 
 import cn.oyzh.fx.db.DBDatabase;
+import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * H2数据库
@@ -8,12 +9,7 @@ import cn.oyzh.fx.db.DBDatabase;
  * @author oyzh
  * @since 2026-11-28
  */
-public class H2Database implements DBDatabase {
-
-    /**
-     * 库名称
-     */
-    private String name;
+public class H2Database extends DBObject implements DBDatabase {
 
     /**
      * 版本
@@ -54,16 +50,6 @@ public class H2Database implements DBDatabase {
      * 事务隔离级别
      */
     private String isolationLevel;
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
 
     public String getVersion() {
         return this.version;

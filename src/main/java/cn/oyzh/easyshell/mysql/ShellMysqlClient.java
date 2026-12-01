@@ -73,6 +73,7 @@ import cn.oyzh.fx.db.DBConnManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.query.DBQueryResults;
@@ -2499,7 +2500,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                     .append(" ON ")
                     .append(DBUtil.wrap(dbName, index.getTableName(), DBDialect.MYSQL))
                     .append(" (");
-            for (MysqlIndex.IndexColumn column : index.getColumns()) {
+            for (DBIndexColumn column : index.getColumns()) {
                 builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.MYSQL));
                 if (column.getSubPart() != null && column.getSubPart() > 0) {
                     builder.append("(").append(column.getSubPart()).append(")");

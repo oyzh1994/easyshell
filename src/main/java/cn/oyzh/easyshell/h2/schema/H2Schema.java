@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.h2.schema;
 
 import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * H2 模式。
@@ -8,21 +9,9 @@ import cn.oyzh.fx.db.DBSchema;
  * @author oyzh
  * @since 2026-11-28
  */
-public class H2Schema implements DBSchema {
-
-    private String name;
+public class H2Schema extends DBObject implements DBSchema {
 
     private String owner;
-
-    @Override
-    public String getName() {
-        return this.name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
 
     public String getOwner() {
         return this.owner;

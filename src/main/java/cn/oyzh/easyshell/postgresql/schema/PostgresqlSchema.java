@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.postgresql.schema;
 
 
 import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.fx.db.object.DBObject;
 
 /**
  * PostgreSQL数据库模式
@@ -9,20 +10,5 @@ import cn.oyzh.fx.db.DBSchema;
  * @author oyzh
  * @since 2026-09-02
  */
-public class PostgresqlSchema implements DBSchema {
-
-    /**
-     * 模式名称
-     */
-    private String name;
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
+public class PostgresqlSchema extends DBObject implements DBSchema {
 }

@@ -2,13 +2,16 @@ package cn.oyzh.easyshell.tabs.h2.table;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
-import cn.oyzh.easyshell.fx.ShellDataEditor;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.h2.check.H2Check;
+import cn.oyzh.easyshell.h2.check.H2Checks;
 import cn.oyzh.easyshell.h2.check.H2CheckControl;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2ColumnControl;
 import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
+import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKeys;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKeyControl;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
@@ -16,10 +19,13 @@ import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.index.H2IndexControl;
 import cn.oyzh.easyshell.h2.schema.H2SchemaManager;
 import cn.oyzh.easyshell.h2.schema.H2SchemaObject;
+import cn.oyzh.easyshell.h2.table.H2AlertTableParam;
+import cn.oyzh.easyshell.h2.table.H2CreateTableParam;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.trigger.H2TriggerControl;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
@@ -31,10 +37,9 @@ import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
-import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
+import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
@@ -103,7 +108,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * sql预览
      */
     @FXML
-    private ShellDataEditor preview;
+    private ShellDBEditor preview;
 
     /**
      * 额外信息
@@ -239,14 +244,15 @@ public class ShellH2TableDesignTabController extends ParentTabController {
         this.constraints.setText(StringUtil.blankToDefault(
                 H2ColumnDefinitionParser.baseTableConstraints(createSql), ""));
 
+        List<H2Column> columns = this.client.selectColumns(table.getName());
         // 检查器
         this.checkTable.setItem(H2CheckControl.of(
                 H2ColumnDefinitionParser.checksExcludingColumns(
-                        createSql, this.table.getColumns())));
+                        createSql, columns)));
         // 索引
         this.indexTable.setItem(this.loadIndexes());
         // 字段
-        this.columnTable.setItem(H2ColumnControl.of(this.table.getColumns()));
+        this.columnTable.setItem(H2ColumnControl.of(columns));
         // 触发器
         this.triggerTable.setItem(this.loadTriggers());
         // 外键
@@ -640,14 +646,13 @@ public class ShellH2TableDesignTabController extends ParentTabController {
                 this.tableName = this.table.getName();
             }
             String targetName = this.tableName;
-            H2Table target = this.buildTable(targetName);
             H2SchemaManager manager = new H2SchemaManager(this.client);
             if (this.newData) {
-                manager.createTable(target);
+                manager.createTable(this.buildCreateParam(targetName));
             } else {
                 this.dropChangedIndexes();
                 this.dropChangedTriggers();
-                manager.updateTable(previousName, target);
+                manager.updateTable(previousName, this.buildAlertParam(targetName));
             }
             this.createChangedIndexes(previousName, targetName);
             this.createChangedTriggers(previousName, targetName);
@@ -690,27 +695,82 @@ public class ShellH2TableDesignTabController extends ParentTabController {
         result.setName(name);
         result.setDbName(this.table.getDbName());
         result.setComment(this.tableComment.getTextTrim());
+        result.setConstraints(this.buildConstraints());
+        return result;
+    }
+
+    /**
+     * 构建创建表参数。
+     *
+     * @param name 表名称
+     * @return 创建表参数
+     */
+    private H2CreateTableParam buildCreateParam(String name) {
+        H2CreateTableParam param = new H2CreateTableParam();
+        param.setTable(this.buildTable(name));
+        param.setColumns(this.buildColumns());
+        param.setChecks(this.buildChecks());
+        param.setForeignKeys(this.buildForeignKeys());
+        return param;
+    }
+
+    /**
+     * 构建修改表参数。
+     *
+     * @param name 表名称
+     * @return 修改表参数
+     */
+    private H2AlertTableParam buildAlertParam(String name) {
+        H2AlertTableParam param = new H2AlertTableParam();
+        param.setTable(this.buildTable(name));
+        param.setComment(this.tableComment.getTextTrim());
+        param.setColumns(this.buildColumns());
+        param.setChecks(this.buildChecks());
+        param.setForeignKeys(this.buildForeignKeys());
+        return param;
+    }
+
+    /**
+     * 构建字段集合。
+     *
+     * @return 字段集合
+     */
+    private cn.oyzh.easyshell.h2.column.H2Columns buildColumns() {
         List<H2Column> columns = new ArrayList<>();
         for (H2ColumnControl column : this.columnTable.getItems()) {
             if (!column.isInvalid()) {
                 columns.add(column);
             }
         }
-        result.setColumns(columns);
-        List<cn.oyzh.easyshell.h2.check.H2Check> checks = new ArrayList<>();
+        return new cn.oyzh.easyshell.h2.column.H2Columns(columns);
+    }
+
+    /**
+     * 构建检查约束集合。
+     *
+     * @return 检查约束集合
+     */
+    private H2Checks buildChecks() {
+        List<H2Check> checks = new ArrayList<>();
         checks.addAll(this.checkTable.getItems());
         if (this.checkTable.getDeleteItems() != null) {
             checks.addAll(this.checkTable.getDeleteItems());
         }
-        result.setChecks(checks);
-        List<cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey> foreignKeys = new ArrayList<>();
+        return new H2Checks(checks);
+    }
+
+    /**
+     * 构建外键集合。
+     *
+     * @return 外键集合
+     */
+    private H2ForeignKeys buildForeignKeys() {
+        List<H2ForeignKey> foreignKeys = new ArrayList<>();
         foreignKeys.addAll(this.foreignKeyTable.getItems());
         if (this.foreignKeyTable.getDeleteItems() != null) {
             foreignKeys.addAll(this.foreignKeyTable.getDeleteItems());
         }
-        result.setForeignKeys(foreignKeys);
-        result.setConstraints(this.buildConstraints());
-        return result;
+        return new H2ForeignKeys(foreignKeys);
     }
 
     private String buildConstraints() {
@@ -718,16 +778,6 @@ public class ShellH2TableDesignTabController extends ParentTabController {
         String base = this.constraints.getTextTrim();
         if (StringUtil.isNotBlank(base)) {
             definitions.add(base);
-        }
-        for (H2ForeignKeyControl foreignKey : this.foreignKeyTable.getItems()) {
-            if (!foreignKey.isDeleted() && !foreignKey.isInvalid()) {
-                definitions.add(foreignKey.toConstraintSql());
-            }
-        }
-        for (H2CheckControl check : this.checkTable.getItems()) {
-            if (!check.isDeleted() && !check.isInvalid()) {
-                definitions.add(check.toConstraintSql());
-            }
         }
         return String.join(",\n", definitions);
     }
@@ -857,11 +907,12 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     private void initPreview() {
         try {
             String name = this.designTableName();
-            H2Table target = this.buildTable(name);
-            StringBuilder sql = new StringBuilder(H2TableCreateSqlGenerator.createTable(name, target.getColumns(),
-                    target.getConstraints()));
+            H2CreateTableParam param = this.buildCreateParam(name);
+            StringBuilder sql = new StringBuilder(
+                    H2TableCreateSqlGenerator.generateSqlSingle(param));
             for (String commentSql : H2TableCreateSqlGenerator.commentSql(
-                    target.getDbName(), name, target.getComment(), target.getColumns())) {
+                    param.getTable().getDbName(), name,
+                    param.getTable().getComment(), param.getColumns())) {
                 sql.append('\n').append(commentSql).append(';');
             }
             for (H2IndexControl index : this.indexTable.getItems()) {

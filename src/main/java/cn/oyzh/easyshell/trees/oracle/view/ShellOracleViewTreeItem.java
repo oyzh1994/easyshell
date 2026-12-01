@@ -19,6 +19,7 @@ import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeItem;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -107,7 +108,7 @@ public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleView
      */
     public OracleColumns viewColumns() {
         this.value.setColumns(new OracleColumns(this.columns()));
-        return this.value.getColumns();
+        return (OracleColumns) this.value.getColumns();
     }
 
     @Override
@@ -245,18 +246,7 @@ public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleView
         if (this.value.getColumns() == null) {
             this.viewColumns();
         }
-        OracleColumn dbColumn = null;
-        if (this.value.columns() != null) {
-            for (OracleColumn column : this.value.columns().primaryKeys()) {
-                if (column.isAutoIncrement()) {
-                    return column;
-                }
-            }
-            for (OracleColumn column : this.value.columns().primaryKeys()) {
-                return column;
-            }
-        }
-        return dbColumn;
+        return (OracleColumn) DBColumnUtil.getPrimaryKey(this.value.columns());
     }
 
     /**

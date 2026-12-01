@@ -12,6 +12,7 @@ import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBSqlGenerator;
@@ -310,7 +311,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
                         .append(DBUtil.wrap(param.getSchema(), index.getName(), DBDialect.DB2))
                         .append(" ON ").append(tableFullName)
                         .append(" (");
-                for (Db2Index.IndexColumn column : index.getColumns()) {
+                for (DBIndexColumn column : index.getColumns()) {
                     builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.DB2));
                     builder.append(",");
                 }

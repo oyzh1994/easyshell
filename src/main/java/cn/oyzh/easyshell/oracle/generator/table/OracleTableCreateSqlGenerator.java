@@ -12,6 +12,7 @@ import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBSqlGenerator;
@@ -265,7 +266,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
                         .append(DBUtil.wrap(index.getName(), DBDialect.ORACLE))
                         .append(" ON ").append(tableFullName)
                         .append(" (");
-                for (OracleIndex.IndexColumn column : index.getColumns()) {
+                for (DBIndexColumn column : index.getColumns()) {
                     builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.ORACLE));
                     builder.append(",");
                 }

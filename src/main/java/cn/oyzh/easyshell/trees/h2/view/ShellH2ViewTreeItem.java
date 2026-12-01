@@ -20,6 +20,7 @@ import cn.oyzh.easyshell.trees.h2.ShellH2TreeItem;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -148,7 +149,7 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
                 }
             }
         }
-        return this.value.getColumns();
+        return (H2Columns) this.value.getColumns();
     }
 
     /**
@@ -167,8 +168,10 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
      * @return 主键列
      */
     public H2Column getPrimaryKey() {
-        List<H2Column> primaryKeys = this.columns().primaryKeys();
-        return primaryKeys.isEmpty() ? null : primaryKeys.getFirst();
+        if (this.value.getColumns() == null) {
+            this.viewColumns();
+        }
+        return (H2Column) DBColumnUtil.getPrimaryKey(this.value.columns());
     }
 
     /**

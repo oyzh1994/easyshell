@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.h2.sequence;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.fx.ShellDataEditor;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceSqlGenerator;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
@@ -45,7 +45,7 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
     private FXCheckBox cycle;
 
     @FXML
-    private ShellDataEditor preview;
+    private ShellDBEditor preview;
 
     private ShellH2SequencesTreeItem group;
 

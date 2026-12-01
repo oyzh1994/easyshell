@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.sqlserver.schema;
 
 
 import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.fx.db.object.DBObject;
 
 import java.util.Locale;
 import java.util.Set;
@@ -12,7 +13,7 @@ import java.util.Set;
  * @author oyzh
  * @since 2026-09-02
  */
-public class SqlServerSchema implements DBSchema {
+public class SqlServerSchema extends DBObject implements DBSchema {
 
     /**
      * SQL Server内置模式
@@ -34,24 +35,9 @@ public class SqlServerSchema implements DBSchema {
     );
 
     /**
-     * 模式名称
-     */
-    private String name;
-
-    /**
      * 模式id
      */
     private Integer schemaId;
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-    }
 
     public Integer getSchemaId() {
         return schemaId;
@@ -67,7 +53,8 @@ public class SqlServerSchema implements DBSchema {
      * @return 内置模式返回true
      */
     public boolean isSystemSchema() {
-        return this.name != null
-                && SYSTEM_SCHEMAS.contains(this.name.toLowerCase(Locale.ROOT));
+        String name = this.getName();
+        return name != null
+                && SYSTEM_SCHEMAS.contains(name.toLowerCase(Locale.ROOT));
     }
 }

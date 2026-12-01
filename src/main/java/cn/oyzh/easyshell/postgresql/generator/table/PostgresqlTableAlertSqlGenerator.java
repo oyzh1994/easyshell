@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBSqlGenerator;
@@ -387,7 +388,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
                     builder.append(" USING ").append(index.methodName());
                 }
                 builder.append(" (");
-                for (PostgresqlIndex.IndexColumn column : index.getColumns()) {
+                for (DBIndexColumn column : index.getColumns()) {
                     builder.append(DBUtil.wrap(column.getColumnName(), DBDialect.POSTGRESQL));
                     builder.append(",");
                 }

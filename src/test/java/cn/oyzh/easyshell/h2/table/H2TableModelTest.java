@@ -1,0 +1,63 @@
+package cn.oyzh.easyshell.h2.table;
+
+import cn.oyzh.easyshell.h2.check.H2Check;
+import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
+import org.junit.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * H2 表编辑模型测试。
+ */
+public class H2TableModelTest {
+
+    @Test
+    public void shouldKeepStructuredDataInCreateTableParam() {
+        H2Column id = new H2Column("ID");
+        id.setType("INTEGER");
+        id.setPrimaryKey(true);
+        id.setAutoIncrement(true);
+
+        H2Check check = new H2Check("CK_VALUE");
+        check.setClause("VALUE > 0");
+
+        H2ForeignKey foreignKey = new H2ForeignKey("FK_OWNER");
+        foreignKey.setColumns(new ArrayList<>(List.of("OWNER_ID")));
+        foreignKey.setReferencedTable("OWNER");
+        foreignKey.setReferencedColumns(new ArrayList<>(List.of("ID")));
+
+        H2Table table = new H2Table("ITEM");
+        table.setDbName("PUBLIC");
+
+        H2CreateTableParam param = new H2CreateTableParam();
+        param.setTable(table);
+        param.setColumns(new cn.oyzh.easyshell.h2.column.H2Columns(List.of(id)));
+        param.setChecks(new cn.oyzh.easyshell.h2.check.H2Checks(List.of(check)));
+        param.setForeignKeys(new cn.oyzh.easyshell.h2.foreignKey.H2ForeignKeys(List.of(foreignKey)));
+
+        assertEquals(1, param.getColumns().size());
+        assertEquals(1, param.getChecks().size());
+        assertEquals(1, param.getForeignKeys().size());
+        assertTrue(param.getColumns().hasPrimaryKey());
+        assertTrue(param.getColumns().hasAutoIncrement());
+    }
+
+    @Test
+    public void shouldCopyTableWithoutStructuredCollections() {
+        H2Table source = new H2Table("SOURCE");
+        source.setDbName("PUBLIC");
+        source.setComment("source");
+
+        H2Table target = new H2Table();
+        target.copy(source);
+
+        assertEquals("SOURCE", target.getName());
+        assertEquals("PUBLIC", target.getDbName());
+        assertEquals("source", target.getComment());
+    }
+}

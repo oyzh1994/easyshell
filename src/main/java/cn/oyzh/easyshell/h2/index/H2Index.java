@@ -14,6 +14,9 @@ import java.util.regex.Pattern;
 /**
  * H2 索引。
  *
+ * <p>公共字段与状态维护逻辑已提升至 {@link DBIndex}，
+ * 此类仅保留 H2 特有的唯一性 SQL 解析与定义语句归一化能力。</p>
+ *
  * @author oyzh
  * @since 2026-11-02
  */
@@ -22,18 +25,6 @@ public class H2Index extends DBObject implements DBIndex, ObjectCopier<H2Index> 
     private static final Pattern UNIQUE_INDEX = Pattern.compile(
             "(?is)^\\s*CREATE\\s+UNIQUE\\s+(?:(?:HASH|SPATIAL)\\s+)?INDEX\\b");
 
-    private String name;
-
-    private String originalName;
-
-    private String definition;
-
-    private String originalDefinition;
-
-    private String tableName;
-
-    private String createDefinition;
-
     public H2Index() {
     }
 
@@ -41,67 +32,15 @@ public class H2Index extends DBObject implements DBIndex, ObjectCopier<H2Index> 
         this.setName(name);
     }
 
-    public String getName() {
-        return this.name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-        super.putOriginalData("name", name);
-    }
-
-    public String originalName() {
-        return this.originalName == null
-                ? (String) super.getOriginalData("name") : this.originalName;
-    }
-
-    public void setOriginalName(String originalName) {
-        this.originalName = originalName;
-    }
-
-    public String getDefinition() {
-        return this.definition;
-    }
-
-    public void setDefinition(String definition) {
-        this.definition = definition;
-        super.putOriginalData("definition", definition);
-    }
-
-    public String getOriginalDefinition() {
-        return this.originalDefinition;
-    }
-
-    public void setOriginalDefinition(String originalDefinition) {
-        this.originalDefinition = originalDefinition;
-    }
-
-    public String getTableName() {
-        return this.tableName;
-    }
-
-    public void setTableName(String tableName) {
-        this.tableName = tableName;
-        super.putOriginalData("tableName", tableName);
-    }
-
-    public String getCreateDefinition() {
-        return this.createDefinition;
-    }
-
-    public void setCreateDefinition(String createDefinition) {
-        this.createDefinition = createDefinition;
-    }
-
     @Override
     public boolean isUnique() {
         return UNIQUE_INDEX.matcher(
-                StringUtil.blankToDefault(this.definition, "")).find();
+                StringUtil.blankToDefault(this.getDefinition(), "")).find();
     }
 
     @Override
     public void setUnique(boolean unique) {
-        String sql = StringUtil.blankToDefault(this.definition, "").trim();
+        String sql = StringUtil.blankToDefault(this.getDefinition(), "").trim();
         if (sql.isEmpty()) {
             return;
         }
@@ -118,18 +57,22 @@ public class H2Index extends DBObject implements DBIndex, ObjectCopier<H2Index> 
         this.setDefinition(sql);
     }
 
-    public boolean isChangedDefinition() {
-        return !StringUtil.equals(this.originalDefinition, this.definition)
-                || !StringUtil.equals(this.originalName(), this.name);
-    }
-
+    @Override
     public boolean isInvalid() {
-        return StringUtil.isBlank(this.name) || StringUtil.isBlank(this.definition);
+        return StringUtil.isBlank(this.getName()) || StringUtil.isBlank(this.getDefinition());
     }
 
+    /**
+     * 归一化索引定义语句中的对象名和所属表引用。
+     *
+     * @param previousTable 原表名称
+     * @param targetTable   目标表名称
+     * @return 归一化后的定义语句
+     */
     public String normalizedDefinition(String previousTable, String targetTable) {
-        String sql = H2SchemaManager.replaceCreateObjectName(this.definition.trim(), this.name);
-        String oldTable = StringUtil.blankToDefault(this.tableName, previousTable);
+        String sql = H2SchemaManager.replaceCreateObjectName(
+                StringUtil.blankToDefault(this.getDefinition(), "").trim(), this.getName());
+        String oldTable = StringUtil.blankToDefault(this.getTableName(), previousTable);
         if (StringUtil.isNotBlank(oldTable) && StringUtil.isNotBlank(targetTable)) {
             sql = H2SchemaManager.replaceTableReference(sql, oldTable, targetTable);
         }
@@ -138,22 +81,18 @@ public class H2Index extends DBObject implements DBIndex, ObjectCopier<H2Index> 
 
     @Override
     public void copy(H2Index index) {
-        if (index != null) {
-            this.setName(index.getName());
-            this.setOriginalName(index.originalName());
-            this.setDefinition(index.getDefinition());
-            this.setOriginalDefinition(index.getOriginalDefinition());
-            this.setTableName(index.getTableName());
-            this.setCreateDefinition(index.getCreateDefinition());
+        if (index == null) {
+            return;
         }
+        this.copyIndex(index);
+        this.setOriginalName(index.originalName());
+        this.setOriginalDefinition(index.getOriginalDefinition());
     }
 
     public static H2Index of(H2SchemaObject object) {
         H2Index index = new H2Index();
         index.setName(object.getName());
-        index.setOriginalName(object.getName());
         index.setDefinition(object.getSql());
-        index.setOriginalDefinition(object.getSql());
         index.setTableName(object.getTableName());
         return index;
     }

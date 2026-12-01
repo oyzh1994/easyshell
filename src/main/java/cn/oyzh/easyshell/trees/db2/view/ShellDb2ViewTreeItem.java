@@ -19,6 +19,7 @@ import cn.oyzh.easyshell.trees.db2.ShellDb2TreeItem;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -107,7 +108,7 @@ public class ShellDb2ViewTreeItem extends ShellDb2TreeItem<ShellDb2ViewTreeItemV
      */
     public Db2Columns viewColumns() {
         this.value.setColumns(new Db2Columns(this.columns()));
-        return this.value.getColumns();
+        return (Db2Columns) this.value.getColumns();
     }
 
     @Override
@@ -245,18 +246,7 @@ public class ShellDb2ViewTreeItem extends ShellDb2TreeItem<ShellDb2ViewTreeItemV
         if (this.value.getColumns() == null) {
             this.viewColumns();
         }
-        Db2Column dbColumn = null;
-        if (this.value.columns() != null) {
-            for (Db2Column column : this.value.columns().primaryKeys()) {
-                if (column.isAutoIncrement()) {
-                    return column;
-                }
-            }
-            for (Db2Column column : this.value.columns().primaryKeys()) {
-                return column;
-            }
-        }
-        return dbColumn;
+        return (Db2Column) DBColumnUtil.getPrimaryKey(this.value.columns());
     }
 
     /**

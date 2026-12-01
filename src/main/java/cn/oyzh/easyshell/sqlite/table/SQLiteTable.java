@@ -4,161 +4,165 @@ import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
-import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.object.DBObject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * SQLite 表。
+ *
+ * <p>公共字段与状态维护逻辑已提升至 {@link DBTable}，
+ * 此类仅保留 SQLite 特有的类型、WITHOUT ROWID、STRICT、约束与字段集合。</p>
  *
  * @author oyzh
  * @since 2026-11-02
  */
 public class SQLiteTable extends DBObject implements DBTable, ObjectCopier<SQLiteTable>, ObjectComparator<SQLiteTable> {
 
-    private String dbName = "main";
-
-    private String name;
-
-    private String comment;
-
-    private String definition;
-
-    private String type = "table";
-
-    private boolean withoutRowid;
-
-    private boolean strict;
-
-    private String constraints;
-
-    private SQLiteColumns columns;
-
     public SQLiteTable() {
+        this.setDbName("main");
+        this.setType("table");
     }
 
     public SQLiteTable(String name) {
         this.setName(name);
+        this.setDbName("main");
+        this.setType("table");
     }
 
-    public String getDbName() {
-        return this.dbName;
-    }
-
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-    }
-
-    @Override
-    public String getName() {
-        return this.name;
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-        super.putOriginalData("name", name);
-    }
-
-    public String originalName() {
-        return (String) super.getOriginalData("name");
-    }
-
-    @Override
-    public String getComment() {
-        return this.comment;
-    }
-
-    @Override
-    public void setComment(String comment) {
-        this.comment = comment;
-        super.putOriginalData("comment", comment);
-    }
-
-    public String getDefinition() {
-        return this.definition;
-    }
-
-    public void setDefinition(String definition) {
-        this.definition = definition;
-        super.putOriginalData("definition", definition);
-    }
-
-    public String getCreateDefinition() {
-        return this.definition;
-    }
-
-    public void setCreateDefinition(String createDefinition) {
-        this.setDefinition(createDefinition);
-    }
-
+    /**
+     * 获取表类型。
+     *
+     * @return 表类型
+     */
     public String getType() {
-        return this.type;
+        return this.getDataString("type");
     }
 
+    /**
+     * 设置表类型。
+     *
+     * @param type 表类型
+     */
     public void setType(String type) {
-        this.type = type;
-        super.putOriginalData("type", type);
+        this.putData("type", type);
     }
 
+    /**
+     * 是否 WITHOUT ROWID 表。
+     *
+     * @return 结果
+     */
     public boolean isWithoutRowid() {
-        return this.withoutRowid;
+        return Boolean.TRUE.equals(this.getDataBoolean("withoutRowid"));
     }
 
+    /**
+     * 设置是否 WITHOUT ROWID 表。
+     *
+     * @param withoutRowid 是否 WITHOUT ROWID
+     */
     public void setWithoutRowid(boolean withoutRowid) {
-        this.withoutRowid = withoutRowid;
-        super.putOriginalData("withoutRowid", withoutRowid);
+        this.putData("withoutRowid", withoutRowid);
     }
 
+    /**
+     * 是否 STRICT 表。
+     *
+     * @return 结果
+     */
     public boolean isStrict() {
-        return this.strict;
+        return Boolean.TRUE.equals(this.getDataBoolean("strict"));
     }
 
+    /**
+     * 设置是否 STRICT 表。
+     *
+     * @param strict 是否 STRICT
+     */
     public void setStrict(boolean strict) {
-        this.strict = strict;
-        super.putOriginalData("strict", strict);
+        this.putData("strict", strict);
     }
 
+    /**
+     * 获取约束定义。
+     *
+     * @return 约束定义
+     */
     public String getConstraints() {
-        return this.constraints;
+        return this.getDataString("constraints");
     }
 
+    /**
+     * 设置约束定义。
+     *
+     * @param constraints 约束定义
+     */
     public void setConstraints(String constraints) {
-        this.constraints = constraints;
-        super.putOriginalData("constraints", constraints);
+        this.putData("constraints", constraints);
     }
 
+    /**
+     * 获取字段列表。
+     *
+     * @return 字段列表
+     */
     public SQLiteColumns getColumns() {
-        return this.columns;
+        Object columns = this.getData("columns");
+        return columns instanceof SQLiteColumns value ? value : null;
     }
 
-    public void setColumns(List<SQLiteColumn> columns) {
-        this.columns = columns == null ? null : new SQLiteColumns(columns);
-        super.putOriginalData("columns", this.columns);
-    }
-
+    /**
+     * 设置字段列表。
+     *
+     * @param columns 字段列表
+     */
     public void setColumns(SQLiteColumns columns) {
-        this.columns = columns;
-        super.putOriginalData("columns", columns);
+        this.currentData().put("columns", columns);
+        this.originalData().put("columns", columns);
     }
 
+    /**
+     * 设置字段列表。
+     *
+     * @param columns 字段列表
+     */
+    public void setColumns(List<SQLiteColumn> columns) {
+        this.setColumns(columns == null ? null : new SQLiteColumns(columns));
+    }
+
+    /**
+     * 是否包含主键。
+     *
+     * @return 结果
+     */
     public boolean hasPrimaryKey() {
-        return this.columns != null && this.columns.hasPrimaryKey();
+        SQLiteColumns columns = this.getColumns();
+        return columns != null && columns.hasPrimaryKey();
     }
 
+    /**
+     * 是否包含自增字段。
+     *
+     * @return 结果
+     */
     public boolean hasAutoIncrement() {
-        return this.columns != null && this.columns.hasAutoIncrement();
+        SQLiteColumns columns = this.getColumns();
+        return columns != null && columns.hasAutoIncrement();
     }
 
-    public boolean hasComment() {
-        return this.comment != null;
-    }
-
+    /**
+     * 字段是否变更。
+     *
+     * @return 结果
+     */
     public boolean isColumnChanged() {
-        if (this.columns != null) {
-            for (SQLiteColumn column : this.columns) {
+        SQLiteColumns columns = this.getColumns();
+        if (columns != null) {
+            for (SQLiteColumn column : columns) {
                 if (column.isDeleted() || column.isCreated() || column.isColumnChanged()) {
                     return true;
                 }
@@ -169,26 +173,24 @@ public class SQLiteTable extends DBObject implements DBTable, ObjectCopier<SQLit
 
     @Override
     public void copy(SQLiteTable table) {
-        if (table != null) {
-            this.setName(table.getName());
-            this.setDbName(table.getDbName());
-            this.setComment(table.getComment());
-            this.setDefinition(table.getDefinition());
-            this.setType(table.getType());
-            this.setWithoutRowid(table.isWithoutRowid());
-            this.setStrict(table.isStrict());
-            this.setConstraints(table.getConstraints());
-            this.setColumns(table.getColumns() == null
-                    ? null : new SQLiteColumns(new ArrayList<>(table.getColumns())));
+        if (table == null) {
+            return;
         }
+        this.copyTable(table);
+        this.setType(table.getType());
+        this.setWithoutRowid(table.isWithoutRowid());
+        this.setStrict(table.isStrict());
+        this.setConstraints(table.getConstraints());
+        SQLiteColumns columns = table.getColumns();
+        this.setColumns(columns == null ? null : new SQLiteColumns(new ArrayList<>(columns)));
     }
 
     @Override
     public boolean compare(SQLiteTable table) {
-        return table != null && java.util.Objects.equals(table.getName(), this.name)
-                && java.util.Objects.equals(table.getDefinition(), this.definition)
-                && java.util.Objects.equals(table.getConstraints(), this.constraints)
-                && table.isWithoutRowid() == this.withoutRowid
-                && table.isStrict() == this.strict;
+        return table != null && Objects.equals(table.getName(), this.getName())
+                && Objects.equals(table.getDefinition(), this.getDefinition())
+                && Objects.equals(table.getConstraints(), this.getConstraints())
+                && table.isWithoutRowid() == this.isWithoutRowid()
+                && table.isStrict() == this.isStrict();
     }
 }

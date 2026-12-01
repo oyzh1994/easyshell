@@ -17,15 +17,16 @@ import cn.oyzh.easyshell.mariadb.record.MariadbUpdateRecordParam;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
@@ -107,7 +108,7 @@ public class ShellMariadbViewTreeItem extends ShellMariadbTreeItem<ShellMariadbV
      */
     public MariadbColumns viewColumns() {
         this.value.setColumns(new MariadbColumns(this.columns()));
-        return this.value.getColumns();
+        return (MariadbColumns) this.value.getColumns();
     }
 
     @Override
@@ -172,7 +173,7 @@ public class ShellMariadbViewTreeItem extends ShellMariadbTreeItem<ShellMariadbV
         try {
             this.dbItem().dropView(this.value);
             ShellMariadbEventUtil.dropView(this);
-//            this.parent().clearViewSize();
+            //            this.parent().clearViewSize();
             super.remove();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -245,16 +246,7 @@ public class ShellMariadbViewTreeItem extends ShellMariadbTreeItem<ShellMariadbV
         if (this.value.getColumns() == null) {
             this.viewColumns();
         }
-        MariadbColumn dbColumn = null;
-        if (this.value.columns() != null) {
-            for (MariadbColumn column : this.value.columns()) {
-                if (column.isAutoIncrement()) {
-                    dbColumn = column;
-                    break;
-                }
-            }
-        }
-        return dbColumn;
+        return (MariadbColumn) DBColumnUtil.getPrimaryKey(this.value.columns());
     }
 
     /**

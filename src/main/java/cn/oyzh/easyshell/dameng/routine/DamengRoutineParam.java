@@ -14,8 +14,6 @@ import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.i18n.I18nHelper;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -33,106 +31,6 @@ public class DamengRoutineParam extends DBObject implements DBRoutineParam {
      * 数据库客户端
      */
     private ShellDamengClient dbClient;
-
-    /**
-     * 名称
-     */
-    private String name;
-
-    /**
-     * 类型
-     */
-    private final StringProperty typeProperty = new SimpleStringProperty();
-
-    /**
-     * 模式
-     */
-    private String mode;
-
-    /**
-     * 长度
-     */
-    private Integer size;
-
-    /**
-     * 小数位
-     */
-    private Integer digits;
-
-    /**
-     * 位置
-     */
-    private Integer position;
-
-    /**
-     * 值
-     */
-    private String value;
-
-    /**
-     * 字符集
-     */
-    private final StringProperty charsetProperty = new SimpleStringProperty();
-
-    /**
-     * 获取类型
-     *
-     * @return 类型
-     */
-    public String getType() {
-        return this.typeProperty.get();
-    }
-
-    /**
-     * 设置类型
-     *
-     * @param type 类型
-     */
-    public void setType(String type) {
-        this.typeProperty.set(type);
-        this.putOriginalData("type", type);
-    }
-
-    /**
-     * 获取位置
-     *
-     * @return 位置
-     */
-    public Integer getPosition() {
-        return this.position;
-    }
-
-    /**
-     * 设置位置
-     *
-     * @param position 位置
-     */
-    public void setPosition(Integer position) {
-        this.position = position;
-        this.putOriginalData("position", position);
-    }
-
-    /**
-     * 获取字符集
-     *
-     * @return 字符集
-     */
-    public String getCharset() {
-        return this.charsetProperty.get();
-    }
-
-    /**
-     * 设置字符集
-     *
-     * @param charset 字符集
-     */
-    public void setCharset(String charset) {
-        if (charset != null) {
-            charset = charset.toUpperCase();
-        }
-        this.charsetProperty.set(charset);
-        this.putOriginalData("charset", charset);
-    }
 
     /**
      * 获取名称组件
@@ -209,7 +107,7 @@ public class DamengRoutineParam extends DBObject implements DBRoutineParam {
         //         textField.clear();
         //     }
         // };
-        // this.typeProperty.addListener((observable, oldValue, newValue) -> func.run());
+        // this.typeProperty().addListener((observable, oldValue, newValue) -> func.run());
         // func.run();
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
@@ -240,7 +138,7 @@ public class DamengRoutineParam extends DBObject implements DBRoutineParam {
         //         textField.clear();
         //     }
         // };
-        // this.typeProperty.addListener((observable, oldValue, newValue) -> func.run());
+        // this.typeProperty().addListener((observable, oldValue, newValue) -> func.run());
         // func.run();
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
@@ -305,7 +203,7 @@ public class DamengRoutineParam extends DBObject implements DBRoutineParam {
     //        comboBox.init(this.getCharset(), this.dbClient);
     //        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCollation(newValue));
     //        comboBox.select(this.getCollation());
-    //        // this.charsetProperty.addListener((observable, oldValue, newValue) -> {
+    //        // this.charsetProperty().addListener((observable, oldValue, newValue) -> {
     //        //     comboBox.init(newValue, dbClient);
     //        //     comboBox.selectFirst();
     //        // });
@@ -321,7 +219,7 @@ public class DamengRoutineParam extends DBObject implements DBRoutineParam {
     public ShellDamengParamModeComboBox getModeControl() {
         ShellDamengParamModeComboBox comboBox = new ShellDamengParamModeComboBox();
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMode(newValue));
-        comboBox.selectFirstIfNull(this.mode);
+        comboBox.selectFirstIfNull(this.getMode());
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
     }
@@ -406,111 +304,6 @@ public class DamengRoutineParam extends DBObject implements DBRoutineParam {
     //     return DamengColumnUtil.supportEnum(this.getType());
     // }
 
-    @Override
-    public String getName() {
-        return name;
-    }
-
-   @Override
-    public void setName(String name) {
-        this.name = name;
-        this.putOriginalData("name", name);
-    }
-
-    /**
-     * 获取类型属性
-     *
-     * @return 类型属性
-     */
-    public StringProperty typeProperty() {
-        return typeProperty;
-    }
-
-    /**
-     * 获取模式
-     *
-     * @return 模式
-     */
-    public String getMode() {
-        return mode;
-    }
-
-    /**
-     * 设置模式
-     *
-     * @param mode 模式
-     */
-    public void setMode(String mode) {
-        this.mode = mode;
-        this.putOriginalData("mode", mode);
-    }
-
-    /**
-     * 获取长度
-     *
-     * @return 长度
-     */
-    public Integer getSize() {
-        return size;
-    }
-
-    /**
-     * 设置长度
-     *
-     * @param size 长度
-     */
-    public void setSize(Integer size) {
-        this.size = size;
-        this.putOriginalData("size", size);
-    }
-
-    /**
-     * 获取小数位
-     *
-     * @return 小数位
-     */
-    public Integer getDigits() {
-        return digits;
-    }
-
-    /**
-     * 设置小数位
-     *
-     * @param digits 小数位
-     */
-    public void setDigits(Integer digits) {
-        this.digits = digits;
-        this.putOriginalData("digits", digits);
-    }
-
-    /**
-     * 获取值
-     *
-     * @return 值
-     */
-    public String getValue() {
-        return value;
-    }
-
-    /**
-     * 设置值
-     *
-     * @param value 值
-     */
-    public void setValue(String value) {
-        this.value = value;
-        this.putOriginalData("value", value);
-    }
-
-    /**
-     * 获取字符集属性
-     *
-     * @return 字符集属性
-     */
-    public StringProperty charsetProperty() {
-        return charsetProperty;
-    }
-
     /**
      * 设置数据库客户端
      *
@@ -524,7 +317,7 @@ public class DamengRoutineParam extends DBObject implements DBRoutineParam {
         //ShellDamengClient dbClient = CacheHelper.get("dameng:dbClient");
         if (dbClient != null) {
             // 类型变更
-            this.typeProperty.addListener((observable, oldValue, newValue) -> {
+            this.typeProperty().addListener((observable, oldValue, newValue) -> {
                 //                if (DamengColumnUtil.supportCharset(this.getType())) {
                 //                    this.getCharsetControl().enable();
                 //                    this.getCollationControl().enable();
@@ -555,7 +348,7 @@ public class DamengRoutineParam extends DBObject implements DBRoutineParam {
             });
 
             //            // 字符集变更
-            //            this.charsetProperty.addListener((observable, oldValue, newValue) -> {
+            //            this.charsetProperty().addListener((observable, oldValue, newValue) -> {
             //                this.getCollationControl().init(newValue, dbClient);
             //                this.getCollationControl().select(this.getCollation());
             //            });

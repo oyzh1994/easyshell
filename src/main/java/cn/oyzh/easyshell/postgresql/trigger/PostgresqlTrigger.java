@@ -5,7 +5,10 @@ import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.object.DBObject;
 
 /**
- * PostgreSQL触发器
+ * PostgreSQL 触发器。
+ *
+ * <p>公共属性、原始快照与变更判断由 {@link DBTrigger} 统一维护；
+ * 触发器函数创建定义是 PostgreSQL 特有属性。</p>
  *
  * @author oyzh
  * @since 2026-09-02
@@ -13,206 +16,18 @@ import cn.oyzh.fx.db.object.DBObject;
 public class PostgresqlTrigger extends DBObject implements DBTrigger, ObjectCopier<PostgresqlTrigger> {
 
     /**
-     * 名称
+     * 构造触发器
      */
-    private String name;
+    public PostgresqlTrigger() {
+    }
 
     /**
-     * 模式
-     */
-    private String schema;
-
-    /**
-     * 策略
-     */
-    private String policy;
-
-    /**
-     * 定义
-     */
-    private String definition;
-
-    /**
-     * 表名
-     */
-    private String tableName;
-
-    /**
-     * 创建定义
-     */
-    private String createDefinition;
-
-    /**
-     * 触发器函数创建定义
-     */
-    private String functionDefinition;
-
-    /**
-     * 获取原始名称
+     * 构造触发器
      *
-     * @return 原始名称
+     * @param name 名称
      */
-    public String originalName() {
-        return (String) this.getOriginalData("name");
-    }
-
-    @Override
-    public void setName(String name) {
-        this.name = name;
-        super.putOriginalData("name", name);
-    }
-
-    // public ClearableTextField getNameControl() {
-    //     ClearableTextField textField = new ClearableTextField();
-    //     textField.setPromptText(I18nHelper.pleaseInputName());
-    //     textField.addTextChangeListener((observable, oldValue, newValue) -> {
-    //         this.setName(newValue);
-    //     });
-    //     if (this.name != null) {
-    //         textField.setText(this.name);
-    //     }
-    //     TableViewUtil.rowOnCtrlS(textField);
-    //     TableViewUtil.selectRowOnMouseClicked(textField);
-    //     return textField;
-    // }
-
-    /**
-     * 设置策略
-     *
-     * @param policy 策略
-     */
-    public void setPolicy(String policy) {
-        this.policy = policy;
-        super.putOriginalData("policy", policy);
-    }
-    //
-    // public PostgresqlTriggerPolicyComboBox getPolicyControl() {
-    //     PostgresqlTriggerPolicyComboBox comboBox = new PostgresqlTriggerPolicyComboBox();
-    //     comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-    //         this.setPolicy(newValue);
-    //     });
-    //     comboBox.selectFirstIfNull(this.policy);
-    //     TableViewUtil.rowOnCtrlS(comboBox);
-    //     TableViewUtil.selectRowOnMouseClicked(comboBox);
-    //     return comboBox;
-    // }
-
-    /**
-     * 设置定义
-     *
-     * @param definition 定义
-     */
-    public void setDefinition(String definition) {
-        this.definition = definition;
-        super.putOriginalData("definition", definition);
-    }
-
-    // public EnlargeTextFiled getDefinitionControl() {
-    //     EnlargeTextFiled textField = new EnlargeTextFiled();
-    //     textField.setPromptText(I18nHelper.pleaseInputContent());
-    //     textField.addTextChangeListener((observable, oldValue, newValue) -> {
-    //         // if (!StrUtil.equalsIgnoreCase(newValue, this.definition)) {
-    //         //     this.definition = newValue;
-    //         //     this.setChanged(true);
-    //         // }
-    //         this.setDefinition(newValue);
-    //     });
-    //     if (this.definition != null) {
-    //         textField.setText(this.definition);
-    //     }
-    //     TableViewUtil.rowOnCtrlS(textField);
-    //     TableViewUtil.selectRowOnMouseClicked(textField);
-    //     return textField;
-    // }
-
-    /**
-     * 根据触发时机与操作设置策略
-     *
-     * @param timing       触发时机
-     * @param manipulation 触发操作
-     */
-    public void setPolicy(String timing, String manipulation) {
-        this.setPolicy(timing.toUpperCase() + " " + manipulation.toUpperCase());
-    }
-
-    /**
-     * 设置表名
-     *
-     * @param tableName 表名
-     */
-    public void setTableName(String tableName) {
-        this.tableName = tableName;
-        super.putOriginalData("tableName", tableName);
-    }
-
-    @Override
-    public void copy(PostgresqlTrigger t1) {
-        if (t1 != null) {
-            this.name = t1.name;
-            this.policy = t1.policy;
-            this.definition = t1.definition;
-            this.createDefinition = t1.createDefinition;
-            this.functionDefinition = t1.functionDefinition;
-        }
-    }
-
-    @Override
-    public String getName() {
-        return name;
-    }
-
-    /**
-     * 获取模式
-     *
-     * @return 模式
-     */
-    public String getSchema() {
-        return schema;
-    }
-
-    /**
-     * 设置模式
-     *
-     * @param schema 模式
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
-    }
-
-    /**
-     * 获取策略
-     *
-     * @return 策略
-     */
-    public String getPolicy() {
-        return policy;
-    }
-
-    /**
-     * 获取定义
-     *
-     * @return 定义
-     */
-    public String getDefinition() {
-        return definition;
-    }
-
-    /**
-     * 获取表名
-     *
-     * @return 表名
-     */
-    public String getTableName() {
-        return tableName;
-    }
-
-    /**
-     * 获取创建定义
-     *
-     * @return 创建定义
-     */
-    public String getCreateDefinition() {
-        return createDefinition;
+    public PostgresqlTrigger(String name) {
+        this.setName(name);
     }
 
     /**
@@ -221,7 +36,7 @@ public class PostgresqlTrigger extends DBObject implements DBTrigger, ObjectCopi
      * @return 创建定义
      */
     public String getFunctionDefinition() {
-        return functionDefinition;
+        return this.getDataString("functionDefinition");
     }
 
     /**
@@ -230,15 +45,24 @@ public class PostgresqlTrigger extends DBObject implements DBTrigger, ObjectCopi
      * @param functionDefinition 创建定义
      */
     public void setFunctionDefinition(String functionDefinition) {
-        this.functionDefinition = functionDefinition;
+        this.putData("functionDefinition", functionDefinition);
     }
 
     /**
-     * 设置创建定义
+     * 触发器函数创建定义是否变更
      *
-     * @param createDefinition 创建定义
+     * @return 变更结果
      */
-    public void setCreateDefinition(String createDefinition) {
-        this.createDefinition = createDefinition;
+    public boolean isFunctionDefinitionChanged() {
+        return this.checkOriginalData("functionDefinition", this.getFunctionDefinition());
+    }
+
+    @Override
+    public void copy(PostgresqlTrigger trigger) {
+        if (trigger == null) {
+            return;
+        }
+        this.copyTrigger(trigger);
+        this.setFunctionDefinition(trigger.getFunctionDefinition());
     }
 }

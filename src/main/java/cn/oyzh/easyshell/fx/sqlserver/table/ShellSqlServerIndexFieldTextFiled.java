@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 import cn.oyzh.easyshell.popups.sqlserver.ShellSqlServerIndexFieldPopupController;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
@@ -43,7 +44,7 @@ public class ShellSqlServerIndexFieldTextFiled extends ChooseTextField {
     /**
      * 已选中的索引字段列表
      */
-    private List<SqlServerIndex.IndexColumn> columns;
+    private List<DBIndexColumn> columns;
 
     /**
      * 构造并初始化SqlServer索引字段选择框
@@ -52,7 +53,7 @@ public class ShellSqlServerIndexFieldTextFiled extends ChooseTextField {
      * @param columnList 字段列表
      * @param columns    已选中的索引字段列表
      */
-    public ShellSqlServerIndexFieldTextFiled(SqlServerIndex dbIndex, List<SqlServerColumn> columnList, List<SqlServerIndex.IndexColumn> columns) {
+    public ShellSqlServerIndexFieldTextFiled(SqlServerIndex dbIndex, List<SqlServerColumn> columnList, List<DBIndexColumn> columns) {
         this.dbIndex = dbIndex;
         this.columnList = columnList;
         this.setColumns(columns);
@@ -93,7 +94,7 @@ public class ShellSqlServerIndexFieldTextFiled extends ChooseTextField {
      *
      * @param columns 已选中的索引字段列表
      */
-    public void setColumns(List<SqlServerIndex.IndexColumn> columns) {
+    public void setColumns(List<DBIndexColumn> columns) {
         this.columns = columns;
         this.initText();
     }
@@ -105,7 +106,7 @@ public class ShellSqlServerIndexFieldTextFiled extends ChooseTextField {
         String text;
         StringBuilder builder = new StringBuilder();
         if (CollectionUtil.isNotEmpty(this.columns)) {
-            for (SqlServerIndex.IndexColumn column : this.columns) {
+            for (DBIndexColumn column : this.columns) {
                 builder.append(",");
                 builder.append(column.getColumnName());
             }
@@ -134,7 +135,7 @@ public class ShellSqlServerIndexFieldTextFiled extends ChooseTextField {
      *
      * @return 已选中的索引字段列表
      */
-    public List<SqlServerIndex.IndexColumn> getColumns() {
+    public List<DBIndexColumn> getColumns() {
         return columns;
     }
 }

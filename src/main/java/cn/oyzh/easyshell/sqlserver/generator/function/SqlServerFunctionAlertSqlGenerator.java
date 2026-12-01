@@ -141,8 +141,8 @@ public class SqlServerFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @return 值
      */
     private String originalValue(SqlServerRoutineParam param, String key, String current) {
-        if (param.hasOriginalValue(key)) {
-            Object value = param.getOriginalValue(key);
+        if (param.hasOriginalData(key)) {
+            Object value = param.getOriginalData(key);
             return value == null ? null : value.toString();
         }
         return current;

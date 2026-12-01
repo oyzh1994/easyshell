@@ -18,6 +18,9 @@ import java.util.regex.Pattern;
 /**
  * H2 触发器。
  *
+ * <p>公共属性、原始快照与变更判断由 {@link DBTrigger} 统一维护；
+ * 本类保留创建 SQL 的解析与生成逻辑。</p>
+ *
  * @author oyzh
  * @since 2026-11-02
  */
@@ -39,116 +42,40 @@ public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Tri
     private static final Pattern JAVA_SQL = Pattern.compile(
             "(?is)statement\\.execute\\((\"(?:\\\\.|[^\"])*\")\\)");
 
-    private String name;
-
-    private String originalName;
-
-    private String policy;
-
-    private String originalPolicy;
-
-    private String definition;
-
-    private String originalDefinition;
-
-    private String tableName;
-
-    private String createDefinition;
-
+    /**
+     * 构造触发器
+     */
     public H2Trigger() {
     }
 
+    /**
+     * 构造触发器
+     *
+     * @param name 名称
+     */
     public H2Trigger(String name) {
         this.setName(name);
     }
 
-    @Override
-    public String getName() {
-        return this.name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-        super.putOriginalData("name", name);
-    }
-
-    public String originalName() {
-        return this.originalName == null
-                ? (String) super.getOriginalData("name") : this.originalName;
-    }
-
-    public void setOriginalName(String originalName) {
-        this.originalName = originalName;
-    }
-
-    public String getPolicy() {
-        return this.policy;
-    }
-
-    public void setPolicy(String policy) {
-        this.policy = policy;
-        super.putOriginalData("policy", policy);
-    }
-
-    public String originalPolicy() {
-        return this.originalPolicy;
-    }
-
-    public void setOriginalPolicy(String originalPolicy) {
-        this.originalPolicy = originalPolicy;
-    }
-
-    public void setPolicy(String timing, String manipulation) {
-        this.setPolicy(timing.toUpperCase() + " " + manipulation.toUpperCase());
-    }
-
-    public String getDefinition() {
-        return this.definition;
-    }
-
-    public void setDefinition(String definition) {
-        this.definition = definition;
-        super.putOriginalData("definition", definition);
-    }
-
-    public String getOriginalDefinition() {
-        return this.originalDefinition;
-    }
-
-    public void setOriginalDefinition(String originalDefinition) {
-        this.originalDefinition = originalDefinition;
-    }
-
-    public String getTableName() {
-        return this.tableName;
-    }
-
-    public void setTableName(String tableName) {
-        this.tableName = tableName;
-        super.putOriginalData("tableName", tableName);
-    }
-
-    public String getCreateDefinition() {
-        return this.createDefinition;
-    }
-
-    public void setCreateDefinition(String createDefinition) {
-        this.createDefinition = createDefinition;
-    }
-
-    public boolean isChangedDefinition() {
-        return !StringUtil.equals(this.originalDefinition, this.definition)
-                || !StringUtil.equals(this.originalName(), this.name)
-                || !StringUtil.equals(this.originalPolicy, this.policy);
-    }
-
+    /**
+     * H2 触发器还要求主体非空
+     *
+     * @return 结果
+     */
     @Override
     public boolean isInvalid() {
-        return StringUtil.isBlank(this.name) || StringUtil.isBlank(this.definition);
+        return StringUtil.isBlank(this.getName()) || StringUtil.isBlank(this.getDefinition());
     }
 
+    /**
+     * 根据表名生成完整创建 SQL。
+     *
+     * @param previousTable 原表名
+     * @param targetTable   目标表名
+     * @return 创建 SQL
+     */
     public String normalizedDefinition(String previousTable, String targetTable) {
-        String table = StringUtil.blankToDefault(targetTable, this.tableName);
+        String table = StringUtil.blankToDefault(targetTable, this.getTableName());
         if (StringUtil.isBlank(table)) {
             table = previousTable;
         }
@@ -171,7 +98,7 @@ public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Tri
      * @return 触发器主体SQL
      */
     public String triggerBody() {
-        String sql = StringUtil.blankToDefault(this.definition, "").trim();
+        String sql = StringUtil.blankToDefault(this.getDefinition(), "").trim();
         if (sql.regionMatches(true, 0, "CREATE", 0, "CREATE".length())) {
             String classBody = triggerClassName(sql);
             if (StringUtil.isNotBlank(classBody)) {
@@ -299,38 +226,44 @@ public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Tri
 
     @Override
     public void copy(H2Trigger trigger) {
-        if (trigger != null) {
-            this.setName(trigger.getName());
-            this.setOriginalName(trigger.originalName());
-            this.setPolicy(trigger.getPolicy());
-            this.setOriginalPolicy(trigger.originalPolicy());
-            this.setDefinition(trigger.getDefinition());
-            this.setOriginalDefinition(trigger.getOriginalDefinition());
-            this.setTableName(trigger.getTableName());
-            this.setCreateDefinition(trigger.getCreateDefinition());
+        if (trigger == null) {
+            return;
         }
+        this.copyTrigger(trigger);
+        this.setOriginalName(trigger.originalName());
+        this.setOriginalPolicy(trigger.originalPolicy());
+        this.setOriginalDefinition(trigger.getOriginalDefinition());
     }
 
+    /**
+     * 根据模式对象构造触发器。
+     *
+     * @param object 模式对象
+     * @return 触发器
+     */
     public static H2Trigger of(H2SchemaObject object) {
         H2Trigger trigger = new H2Trigger();
         trigger.setName(object.getName());
-        trigger.setOriginalName(object.getName());
         trigger.setTableName(object.getTableName());
         String createSql = StringUtil.blankToDefault(object.getSql(), "");
         trigger.setCreateDefinition(createSql);
         trigger.setDefinition(createSql);
-        String body = trigger.triggerBody();
-        trigger.setDefinition(body);
-        trigger.setOriginalDefinition(body);
+        trigger.setDefinition(trigger.triggerBody());
         Matcher matcher = POLICY.matcher(createSql);
         if (matcher.find()) {
             trigger.setPolicy(matcher.group(1).toUpperCase(Locale.ROOT).replaceAll("\\s+", " "),
                     matcher.group(2).toUpperCase(Locale.ROOT));
-            trigger.setOriginalPolicy(trigger.getPolicy());
         }
+        trigger.commitCurrentData();
         return trigger;
     }
 
+    /**
+     * 创建新触发器。
+     *
+     * @param tableName 表名
+     * @return 触发器
+     */
     public static H2Trigger newTrigger(String tableName) {
         H2Trigger trigger = new H2Trigger();
         trigger.setName(DBUtil.genTriggerName());

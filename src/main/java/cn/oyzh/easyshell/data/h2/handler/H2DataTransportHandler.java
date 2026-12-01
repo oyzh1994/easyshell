@@ -109,7 +109,6 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
             throw new IllegalArgumentException("Source H2 table does not exist: " + sourceTableName);
         }
         List<H2Column> columns = this.sourceClient.selectColumns(sourceSchema, sourceTableName);
-        source.setColumns(columns);
         this.targetClient.executeSqlSimple("DROP TABLE IF EXISTS "
                 + H2GeneratorUtil.qualified(targetSchema, targetTableName));
         String definition = this.sourceClient.showCreate(sourceSchema, sourceTableName);

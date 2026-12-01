@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.popups.sqlserver;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerIndexColumnListView;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.PopupController;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -63,7 +64,7 @@ public class ShellSqlServerIndexFieldPopupController extends PopupController {
      */
     @FXML
     private void addRow() {
-        this.listView.addColumn(new SqlServerIndex.IndexColumn());
+        this.listView.addColumn(new DBIndexColumn());
         this.listView.selectLast();
     }
 

@@ -17,15 +17,16 @@ import cn.oyzh.easyshell.mysql.record.MysqlUpdateRecordParam;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeItem;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
@@ -107,7 +108,7 @@ public class ShellMysqlViewTreeItem extends ShellMysqlTreeItem<ShellMysqlViewTre
      */
     public MysqlColumns viewColumns() {
         this.value.setColumns(new MysqlColumns(this.columns()));
-        return this.value.getColumns();
+        return (MysqlColumns) this.value.getColumns();
     }
 
     @Override
@@ -172,7 +173,7 @@ public class ShellMysqlViewTreeItem extends ShellMysqlTreeItem<ShellMysqlViewTre
         try {
             this.dbItem().dropView(this.value);
             ShellMysqlEventUtil.dropView(this);
-//            this.parent().clearViewSize();
+            //            this.parent().clearViewSize();
             super.remove();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -245,16 +246,7 @@ public class ShellMysqlViewTreeItem extends ShellMysqlTreeItem<ShellMysqlViewTre
         if (this.value.getColumns() == null) {
             this.viewColumns();
         }
-        MysqlColumn dbColumn = null;
-        if (this.value.columns() != null) {
-            for (MysqlColumn column : this.value.columns()) {
-                if (column.isAutoIncrement()) {
-                    dbColumn = column;
-                    break;
-                }
-            }
-        }
-        return dbColumn;
+       return (MysqlColumn) DBColumnUtil.getPrimaryKey(this.value.columns());
     }
 
     /**

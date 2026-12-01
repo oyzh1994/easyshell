@@ -1,21 +1,19 @@
 package cn.oyzh.easyshell.postgresql.routine;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.fx.postgresql.routine.ShellPostgresqlParamModeComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
-import cn.oyzh.fx.db.column.DBColumnFieldManager;
+import cn.oyzh.easyshell.fx.postgresql.routine.ShellPostgresqlParamModeComboBox;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.DBRoutineParam;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
+import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.i18n.I18nHelper;
-import javafx.beans.property.SimpleStringProperty;
-import javafx.beans.property.StringProperty;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -29,133 +27,20 @@ import java.util.Objects;
  */
 public class PostgresqlRoutineParam extends DBObject implements DBRoutineParam {
 
+    @Override
+    public String normalizeType(String type) {
+        return StringUtil.toUpperCase(StringUtil.trim(type));
+    }
+
+    @Override
+    public String normalizeMode(String mode) {
+        return StringUtil.replace(StringUtil.toUpperCase(StringUtil.trim(mode)), "IN OUT", "INOUT");
+    }
+
     /**
      * 数据库客户端
      */
     private ShellPostgresqlClient dbClient;
-
-    /**
-     * 名称
-     */
-    private String name;
-
-    /**
-     * 类型
-     */
-    private final StringProperty typeProperty = new SimpleStringProperty();
-
-    /**
-     * 模式
-     */
-    private String mode;
-
-    /**
-     * 长度
-     */
-    private Integer size;
-
-    /**
-     * 小数位
-     */
-    private Integer digits;
-
-    /**
-     * 位置
-     */
-    private Integer position;
-
-    /**
-     * 值
-     */
-    private String value;
-
-    /**
-     * 字符集
-     */
-    private final StringProperty charsetProperty = new SimpleStringProperty();
-
-    /**
-     * 获取类型
-     *
-     * @return 类型
-     */
-    public String getType() {
-        return this.typeProperty.get();
-    }
-
-    /**
-     * 获取字段原始值
-     *
-     * @param key 键
-     * @return 原始值
-     */
-    public Object getOriginalValue(String key) {
-        return super.getOriginalData(key);
-    }
-
-    /**
-     * 是否包含字段原始值
-     *
-     * @param key 键
-     * @return 结果
-     */
-    public boolean hasOriginalValue(String key) {
-        return super.hasOriginalData(key);
-    }
-
-    /**
-     * 设置类型
-     *
-     * @param type 类型
-     */
-    public void setType(String type) {
-        if (type != null) {
-            type = type.toUpperCase();
-        }
-        this.typeProperty.set(type);
-        this.putOriginalData("type", type);
-    }
-
-    /**
-     * 获取位置
-     *
-     * @return 位置
-     */
-    public Integer getPosition() {
-        return this.position;
-    }
-
-    /**
-     * 设置位置
-     *
-     * @param position 位置
-     */
-    public void setPosition(Integer position) {
-        this.position = position;
-        this.putOriginalData("position", position);
-    }
-
-    /**
-     * 获取字符集
-     *
-     * @return 字符集
-     */
-    public String getCharset() {
-        return this.charsetProperty.get();
-    }
-
-    /**
-     * 设置字符集
-     *
-     * @param charset 字符集
-     */
-    public void setCharset(String charset) {
-        if (charset != null) {
-            charset = charset.toUpperCase();
-        }
-        this.charsetProperty.set(charset);
-        this.putOriginalData("charset", charset);
-    }
 
     /**
      * 获取名称组件
@@ -187,26 +72,26 @@ public class PostgresqlRoutineParam extends DBObject implements DBRoutineParam {
         return comboBox;
     }
 
-//    private DBCharsetComboBox charsetControl;
-//
-//    /**
-//     * 获取字符集组件
-//     *
-//     * @return 字符集组件
-//     */
-//    public DBCharsetComboBox getCharsetControl() {
-//        if (this.charsetControl != null) {
-//            return this.charsetControl;
-//        }
-//        //ShellPostgresqlClient dbClient = CacheHelper.get("postgresql:dbClient");
-//        DBCharsetComboBox comboBox = new DBCharsetComboBox();
-//        this.charsetControl = comboBox;
-//        comboBox.init(this.dbClient);
-//        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCharset(newValue));
-//        comboBox.select(this.getCharset());
-//        TableViewUtil.selectRowOnMouseClicked(comboBox);
-//        return comboBox;
-//    }
+    //    private DBCharsetComboBox charsetControl;
+    //
+    //    /**
+    //     * 获取字符集组件
+    //     *
+    //     * @return 字符集组件
+    //     */
+    //    public DBCharsetComboBox getCharsetControl() {
+    //        if (this.charsetControl != null) {
+    //            return this.charsetControl;
+    //        }
+    //        //ShellPostgresqlClient dbClient = CacheHelper.get("postgresql:dbClient");
+    //        DBCharsetComboBox comboBox = new DBCharsetComboBox();
+    //        this.charsetControl = comboBox;
+    //        comboBox.init(this.dbClient);
+    //        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCharset(newValue));
+    //        comboBox.select(this.getCharset());
+    //        TableViewUtil.selectRowOnMouseClicked(comboBox);
+    //        return comboBox;
+    //    }
 
     private NumberTextField digitsControl;
 
@@ -232,7 +117,7 @@ public class PostgresqlRoutineParam extends DBObject implements DBRoutineParam {
         //         textField.clear();
         //     }
         // };
-        // this.typeProperty.addListener((observable, oldValue, newValue) -> func.run());
+        // this.typeProperty().addListener((observable, oldValue, newValue) -> func.run());
         // func.run();
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
@@ -263,7 +148,7 @@ public class PostgresqlRoutineParam extends DBObject implements DBRoutineParam {
         //         textField.clear();
         //     }
         // };
-        // this.typeProperty.addListener((observable, oldValue, newValue) -> func.run());
+        // this.typeProperty().addListener((observable, oldValue, newValue) -> func.run());
         // func.run();
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
@@ -311,7 +196,7 @@ public class PostgresqlRoutineParam extends DBObject implements DBRoutineParam {
         return textField;
     }
 
-//    private DBCollationComboBox collationControl;
+    //    private DBCollationComboBox collationControl;
 
     //    /**
     //     * 获取排序组件
@@ -328,7 +213,7 @@ public class PostgresqlRoutineParam extends DBObject implements DBRoutineParam {
     //        comboBox.init(this.getCharset(), this.dbClient);
     //        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCollation(newValue));
     //        comboBox.select(this.getCollation());
-    //        // this.charsetProperty.addListener((observable, oldValue, newValue) -> {
+    //        // this.charsetProperty().addListener((observable, oldValue, newValue) -> {
     //        //     comboBox.init(newValue, dbClient);
     //        //     comboBox.selectFirst();
     //        // });
@@ -344,7 +229,7 @@ public class PostgresqlRoutineParam extends DBObject implements DBRoutineParam {
     public ShellPostgresqlParamModeComboBox getModeControl() {
         ShellPostgresqlParamModeComboBox comboBox = new ShellPostgresqlParamModeComboBox();
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMode(newValue));
-        comboBox.selectFirstIfNull(this.mode);
+        comboBox.selectFirstIfNull(this.getMode());
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;
     }
@@ -418,114 +303,6 @@ public class PostgresqlRoutineParam extends DBObject implements DBRoutineParam {
     //     return PostgresqlColumnUtil.supportEnum(this.getType());
     // }
 
-    @Override
-    public String getName() {
-        return name;
-    }
-
-   @Override
-    public void setName(String name) {
-        this.name = name;
-        this.putOriginalData("name", name);
-    }
-
-    /**
-     * 获取类型属性
-     *
-     * @return 类型属性
-     */
-    public StringProperty typeProperty() {
-        return typeProperty;
-    }
-
-    /**
-     * 获取模式
-     *
-     * @return 模式
-     */
-    public String getMode() {
-        return mode;
-    }
-
-    /**
-     * 设置模式
-     *
-     * @param mode 模式
-     */
-    public void setMode(String mode) {
-        if (mode != null) {
-            mode = mode.trim().toUpperCase().replace("IN OUT", "INOUT");
-        }
-        this.mode = mode;
-        this.putOriginalData("mode", mode);
-    }
-
-    /**
-     * 获取长度
-     *
-     * @return 长度
-     */
-    public Integer getSize() {
-        return size;
-    }
-
-    /**
-     * 设置长度
-     *
-     * @param size 长度
-     */
-    public void setSize(Integer size) {
-        this.size = size;
-        this.putOriginalData("size", size);
-    }
-
-    /**
-     * 获取小数位
-     *
-     * @return 小数位
-     */
-    public Integer getDigits() {
-        return digits;
-    }
-
-    /**
-     * 设置小数位
-     *
-     * @param digits 小数位
-     */
-    public void setDigits(Integer digits) {
-        this.digits = digits;
-        this.putOriginalData("digits", digits);
-    }
-
-    /**
-     * 获取值
-     *
-     * @return 值
-     */
-    public String getValue() {
-        return value;
-    }
-
-    /**
-     * 设置值
-     *
-     * @param value 值
-     */
-    public void setValue(String value) {
-        this.value = value;
-        this.putOriginalData("value", value);
-    }
-
-    /**
-     * 获取字符集属性
-     *
-     * @return 字符集属性
-     */
-    public StringProperty charsetProperty() {
-        return charsetProperty;
-    }
-
     /**
      * 设置数据库客户端
      *
@@ -539,7 +316,7 @@ public class PostgresqlRoutineParam extends DBObject implements DBRoutineParam {
         //ShellPostgresqlClient dbClient = CacheHelper.get("postgresql:dbClient");
         if (dbClient != null) {
             // 类型变更
-            this.typeProperty.addListener((observable, oldValue, newValue) -> {
+            this.typeProperty().addListener((observable, oldValue, newValue) -> {
                 //                if (PostgresqlColumnUtil.supportCharset(this.getType())) {
                 //                    this.getCharsetControl().enable();
                 //                    this.getCollationControl().enable();
@@ -570,7 +347,7 @@ public class PostgresqlRoutineParam extends DBObject implements DBRoutineParam {
             });
 
             //            // 字符集变更
-            //            this.charsetProperty.addListener((observable, oldValue, newValue) -> {
+            //            this.charsetProperty().addListener((observable, oldValue, newValue) -> {
             //                this.getCollationControl().init(newValue, dbClient);
             //                this.getCollationControl().select(this.getCollation());
             //            });

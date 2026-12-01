@@ -10,6 +10,7 @@ import cn.oyzh.easyshell.h2.generator.table.H2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.table.H2AlertTableParam;
+import cn.oyzh.easyshell.h2.table.H2CreateTableParam;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -37,11 +38,13 @@ public class H2SchemaManager {
         this.client = client;
     }
 
-    public void createTable(H2Table table) {
-        this.client.executeSqlSimple(H2TableCreateSqlGenerator.createTable(
-                table.getDbName(), table.getName(), table.getColumns(), table.getConstraints()));
+    public void createTable(H2CreateTableParam param) {
+        for (String sql : H2TableCreateSqlGenerator.generateSql(param)) {
+            this.client.executeSqlSimple(sql);
+        }
+        H2Table table = param.getTable();
         for (String commentSql : H2TableCreateSqlGenerator.commentSql(
-                table.getDbName(), table.getName(), table.getComment(), table.getColumns())) {
+                table.getDbName(), table.getName(), table.getComment(), param.getColumns())) {
             this.client.executeSqlSimple(commentSql);
         }
     }
@@ -64,12 +67,18 @@ public class H2SchemaManager {
      * @param originalName 原表名称
      * @param table        新表定义
      */
-    public void updateTable(String originalName, H2Table table) {
+    public void updateTable(String originalName, H2AlertTableParam input) {
         if (StringUtil.isBlank(originalName)) {
-            this.createTable(table);
+            H2CreateTableParam param = new H2CreateTableParam();
+            param.setTable(input.getTable());
+            param.setColumns(input.getColumns());
+            param.setChecks(input.getChecks());
+            param.setForeignKeys(input.getForeignKeys());
+            this.createTable(param);
             return;
         }
-        String schema = StringUtil.blankToDefault(table.getDbName(), this.client.schema());
+        H2Table target = input.getTable();
+        String schema = StringUtil.blankToDefault(target.getDbName(), this.client.schema());
         H2Table source = this.client.selectTable(schema, originalName);
         if (source == null) {
             throw new IllegalArgumentException("H2 table does not exist: " + originalName);
@@ -84,31 +93,29 @@ public class H2SchemaManager {
         }
         H2AlertTableParam param = new H2AlertTableParam();
         param.setTable(source);
-        param.setComment(table.getComment());
-        param.setColumns(table.getColumns());
+        param.setTableName(target.getName());
+        param.setComment(target.getComment());
+        param.setColumns(input.getColumns());
         param.setChecks(new cn.oyzh.easyshell.h2.check.H2Checks(
-                table.getChecks() == null
-                        ? this.client.selectChecks(schema, originalName)
-                        : table.getChecks()));
+                input.getChecks() == null
+                        ? this.client.selectChecks(schema, originalName) : input.getChecks()));
         param.setForeignKeys(new cn.oyzh.easyshell.h2.foreignKey.H2ForeignKeys(
-                table.getForeignKeys() == null
-                        ? this.client.selectForeignKeys(schema, originalName)
-                        : table.getForeignKeys()));
+                input.getForeignKeys() == null
+                        ? this.client.selectForeignKeys(schema, originalName) : input.getForeignKeys()));
         param.setIndexes(new cn.oyzh.easyshell.h2.index.H2Indexes(
                 this.client.selectIndexes(schema, originalName)));
         param.setTriggers(new cn.oyzh.easyshell.h2.trigger.H2Triggers(
                 this.client.selectTriggers(schema, originalName)));
-        param.setTableName(table.getName());
         String sql = H2TableAlertSqlGenerator.generateSqlSingle(param);
         try {
             if (StringUtil.isNotBlank(sql)) {
                 this.client.executeSqlSimple(sql);
             }
         } catch (Exception ex) {
-            this.restoreViews(savedViews, savedViewNames, originalName, table.getName(), table.getColumns());
+            this.restoreViews(savedViews, savedViewNames, originalName, target.getName(), input.getColumns());
             throw ex;
         }
-        this.restoreViews(savedViews, savedViewNames, originalName, table.getName(), table.getColumns());
+        this.restoreViews(savedViews, savedViewNames, originalName, target.getName(), input.getColumns());
     }
 
     private Map<String, H2View> loadViews() {
@@ -268,29 +275,30 @@ public class H2SchemaManager {
         if (this.client.selectTable(targetName) != null || this.client.selectView(targetName) != null) {
             throw new IllegalArgumentException("H2 object already exists: " + targetName);
         }
-        source.setColumns(this.client.selectColumns(originalName));
         String createSql = this.client.showCreate(originalName);
         source.setConstraints(H2ColumnDefinitionParser.baseTableConstraints(createSql));
-        source.setForeignKeys(H2ColumnDefinitionParser.foreignKeys(createSql));
-        source.setChecks(H2ColumnDefinitionParser.checks(createSql));
+        List<cn.oyzh.easyshell.h2.column.H2Column> tableColumns = this.client.selectColumns(originalName);
+        List<cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey> foreignKeys =
+                H2ColumnDefinitionParser.foreignKeys(createSql);
+        List<cn.oyzh.easyshell.h2.check.H2Check> checks = H2ColumnDefinitionParser.checks(createSql);
         List<String> constraints = new ArrayList<>();
         if (StringUtil.isNotBlank(source.getConstraints())) {
             constraints.add(H2ColumnDefinitionParser.withoutConstraintNames(source.getConstraints()));
         }
-        if (source.getForeignKeys() != null) {
-            source.getForeignKeys().stream()
+        if (foreignKeys != null) {
+            foreignKeys.stream()
                     .filter(item -> item != null && !item.isInvalid())
                     .map(item -> H2ColumnDefinitionParser.withoutConstraintName(item.toConstraintSql()))
                     .forEach(constraints::add);
         }
-        if (source.getChecks() != null) {
-            source.getChecks().stream()
+        if (checks != null) {
+            checks.stream()
                     .filter(item -> item != null && !item.isInvalid())
                     .map(item -> H2ColumnDefinitionParser.withoutConstraintName(item.toConstraintSql()))
                     .forEach(constraints::add);
         }
         String definition = H2TableCreateSqlGenerator.createTable(targetName,
-                source.getColumns(), String.join(",\n", constraints));
+                tableColumns, String.join(",\n", constraints));
         StringBuilder script = new StringBuilder(definition).append('\n');
         if (includeRecords) {
             List<String> columns = this.client.selectColumns(originalName).stream()

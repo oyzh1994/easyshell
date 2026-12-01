@@ -4,6 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
 import cn.oyzh.easyshell.popups.mariadb.ShellMariadbIndexFieldPopupController;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
@@ -38,7 +39,7 @@ public class ShellMariadbIndexFieldTextFiled extends ChooseTextField {
     /**
      * 已选索引字段列表
      */
-    private List<MariadbIndex.IndexColumn> columns;
+    private List<DBIndexColumn> columns;
 
     /**
      * 构造索引字段文本框
@@ -47,7 +48,7 @@ public class ShellMariadbIndexFieldTextFiled extends ChooseTextField {
      * @param columnList 可选字段列表
      * @param columns    已选索引字段列表
      */
-    public ShellMariadbIndexFieldTextFiled(MariadbIndex dbIndex, List<MariadbColumn> columnList, List<MariadbIndex.IndexColumn> columns) {
+    public ShellMariadbIndexFieldTextFiled(MariadbIndex dbIndex, List<MariadbColumn> columnList, List<DBIndexColumn> columns) {
         this.dbIndex = dbIndex;
         this.columnList = columnList;
         this.setColumns(columns);
@@ -88,7 +89,7 @@ public class ShellMariadbIndexFieldTextFiled extends ChooseTextField {
      *
      * @param columns 已选索引字段列表
      */
-    public void setColumns(List<MariadbIndex.IndexColumn> columns) {
+    public void setColumns(List<DBIndexColumn> columns) {
         this.columns = columns;
         this.initText();
     }
@@ -100,7 +101,7 @@ public class ShellMariadbIndexFieldTextFiled extends ChooseTextField {
         String text;
         StringBuilder builder = new StringBuilder();
         if (CollectionUtil.isNotEmpty(this.columns)) {
-            for (MariadbIndex.IndexColumn column : this.columns) {
+            for (DBIndexColumn column : this.columns) {
                 builder.append(",");
                 builder.append(column.getColumnName());
                 if (column.getSubPart() != null && column.getSubPart() > 0) {
@@ -132,7 +133,7 @@ public class ShellMariadbIndexFieldTextFiled extends ChooseTextField {
      *
      * @return 已选索引字段列表
      */
-    public List<MariadbIndex.IndexColumn> getColumns() {
+    public List<DBIndexColumn> getColumns() {
         return columns;
     }
 
