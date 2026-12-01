@@ -1,22 +1,18 @@
 package cn.oyzh.easyshell.trees.db2.root;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.trees.db2.ShellDb2TreeItem;
+import cn.oyzh.easyshell.trees.db.DBScopeTreeItem;
+import cn.oyzh.easyshell.trees.db.DBScopeType;
+import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.ShellDb2TreeView;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
+import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.plus.window.StageAdapter;
-import javafx.collections.ObservableList;
-import javafx.fxml.FXML;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.TreeItem;
+import cn.oyzh.i18n.I18nHelper;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -25,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellDb2RootTreeItem extends ShellDb2TreeItem<ShellDb2RootTreeItemValue> {
+public class ShellDb2RootTreeItem extends DBRootTreeItem<DBRootTreeItemValue, Db2Schema, ShellDb2Client> {
 
     /**
      * 构造Db2数据库树根节点
@@ -33,26 +29,29 @@ public class ShellDb2RootTreeItem extends ShellDb2TreeItem<ShellDb2RootTreeItemV
      * @param treeView 树视图
      */
     public ShellDb2RootTreeItem(ShellDb2TreeView treeView) {
-        super(treeView);
-        this.setValue(new ShellDb2RootTreeItemValue());
+        super(treeView, DBScopeType.SCHEMA);
+        this.setValue(new DBRootTreeItemValue(I18nHelper::schema, SchemaSVGGlyph::new));
     }
 
-    /**
-     * 获取Db2数据库客户端
-     *
-     * @return Db2数据库客户端
-     */
-    public ShellDb2Client client() {
-        return this.getTreeView().getClient();
+    @Override
+    protected List<Db2Schema> loadScopes() {
+        return this.client().selectSchemas();
     }
 
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
-    public ShellConnect connect() {
-        return this.client().getShellConnect();
+    @Override
+    protected Db2Schema loadScope(String name) {
+        return this.client().schema(name);
+    }
+
+    @Override
+    protected DBScopeTreeItem<?, Db2Schema, ShellDb2Client, ?> createScopeNode(Db2Schema scope) {
+        return new ShellDb2SchemaTreeItem(scope, this.getTreeView());
+    }
+
+    @Override
+    protected String showAddScope() {
+        StageAdapter adapter = ShellDb2ViewFactory.addSchema(this);
+        return adapter == null ? null : adapter.getProp("databaseName");
     }
 
     /**
@@ -68,20 +67,20 @@ public class ShellDb2RootTreeItem extends ShellDb2TreeItem<ShellDb2RootTreeItemV
     /**
      * 创建模式
      *
-     * @param database 模式
+     * @param schema 模式
      */
-    public void createSchema(Db2Schema database) {
-        this.client().createSchema(database);
+    public void createSchema(Db2Schema schema) {
+        this.client().createSchema(schema);
     }
 
     /**
      * 修改模式
      *
-     * @param database 模式
+     * @param schema 模式
      * @return 是否成功
      */
-    public boolean alterSchema(Db2Schema database) {
-        return this.client().alterSchema(database);
+    public boolean alterSchema(Db2Schema schema) {
+        return this.client().alterSchema(schema);
     }
 
     /**
@@ -95,67 +94,11 @@ public class ShellDb2RootTreeItem extends ShellDb2TreeItem<ShellDb2RootTreeItemV
     }
 
     /**
-     * 添加模式
-     */
-    @FXML
-    private void addSchema() {
-        StageAdapter adapter = ShellDb2ViewFactory.addSchema(this);
-        if (adapter == null) {
-            return;
-        }
-        String databaseName = adapter.getProp("databaseName");
-        if (StringUtil.isNotBlank(databaseName)) {
-            this.addDatabase(databaseName);
-        }
-    }
-
-    /**
      * 添加模式节点
      *
      * @param schema 模式名称
      */
     public void addDatabase(String schema) {
-        Db2Schema dbSchema = this.client().schema(schema);
-        super.addChild(new ShellDb2SchemaTreeItem(dbSchema, this.getTreeView()));
-    }
-
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.loadChild();
-    }
-
-    @Override
-    public void loadChild() {
-        List<Db2Schema> schemas = this.client().selectSchemas();
-        List<TreeItem<?>> list = new ArrayList<>();
-        for (Db2Schema schema : schemas) {
-            list.add(new ShellDb2SchemaTreeItem(schema, this.getTreeView()));
-        }
-        this.setChild(list);
-        this.expend();
-        this.doFilter();
-        this.doSort();
-    }
-
-    @Override
-    public void clearChild() {
-        ObservableList<TreeItem<?>> children = this.unfilteredChildren();
-        for (TreeItem<?> child : children) {
-            if (child instanceof ShellDb2SchemaTreeItem item) {
-                item.closeDB();
-            }
-        }
-        super.clearChild();
-    }
-
-    @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem addSchema = MenuItemHelper.addSchema(this::addSchema);
-        FXMenuItem reloadSchema = MenuItemHelper.reloadSchema(this::reloadChild);
-        items.add(addSchema);
-        items.add(reloadSchema);
-        return items;
+        this.addScopeNode(schema);
     }
 }

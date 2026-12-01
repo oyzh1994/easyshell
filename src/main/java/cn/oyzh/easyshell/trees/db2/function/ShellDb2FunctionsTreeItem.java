@@ -1,31 +1,27 @@
 package cn.oyzh.easyshell.trees.db2.function;
 
-import cn.oyzh.common.thread.Task;
-import cn.oyzh.common.thread.TaskBuilder;
+import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.function.Db2Function;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
-import cn.oyzh.easyshell.trees.db2.ShellDb2TreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
-import javafx.collections.ObservableList;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.TreeItem;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * Db2数据库树函数类型节点
  *
  * @author oyzh
- * @since 2025-11-06
+ * @since 2026-09-02
  */
-public class ShellDb2FunctionsTreeItem extends ShellDb2TreeItem<ShellDb2FunctionsTreeItemValue> {
+public class ShellDb2FunctionsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, Db2Function, ShellDb2Client, ShellDb2SchemaTreeItem> {
 
     /**
      * 构造Db2数据库树函数类型节点
@@ -34,214 +30,55 @@ public class ShellDb2FunctionsTreeItem extends ShellDb2TreeItem<ShellDb2Function
      */
     public ShellDb2FunctionsTreeItem(RichTreeView treeView) {
         super(treeView);
-        super.setFilterable(true);
-        this.setValue(new ShellDb2FunctionsTreeItemValue(this));
+        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
-    public ShellDb2SchemaTreeItem parent() {
-        return (ShellDb2SchemaTreeItem) super.parent();
+    protected List<Db2Function> selectItems() {
+        return this.client().selectFunctionsSimple(this.dbName());
     }
 
     @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem add = MenuItemHelper.addFunction( this::add);
-        FXMenuItem reload = MenuItemHelper.refreshData( this::reloadChild);
-        items.add(add);
-        items.add(reload);
-        return items;
+    protected DBObjectTreeItem<?, Db2Function, ShellDb2Client, ?> createItemNode(Db2Function item) {
+        return new ShellDb2FunctionTreeItem(item, this.getTreeView());
+    }
+
+    @Override
+    protected void updateItemValue(DBObjectTreeItem<?, Db2Function, ShellDb2Client, ?> node, Db2Function item) {
+        if (node instanceof ShellDb2FunctionTreeItem functionItem) {
+            functionItem.value().copy(item);
+        }
+    }
+
+    @Override
+    protected MenuItem createAddMenuItem() {
+        return MenuItemHelper.addFunction(this::addFunction);
     }
 
     /**
      * 新增函数
      */
-    private void add() {
+    private void addFunction() {
         Db2Function function = new Db2Function();
-        function.setSchema(this.schema());
+        function.setSchema(this.dbName());
         ShellDb2EventUtil.designFunction(function, this.parent());
     }
 
-    @Override
-    public boolean itemVisible() {
-        return this.isVisible();
-    }
-
-    @Override
-    public void loadChild() {
-        if (!this.isLoaded() && !this.isLoading()) {
-            this.setLoaded(true);
-            this.setLoading(true);
-            Task task = TaskBuilder.newBuilder()
-                    .onStart(() -> {
-                        List<Db2Function> functions = this.client().selectFunctionsSimple(this.schema());
-                        // 无数据直接更新列表
-                        if (this.isChildEmpty()) {
-                            List<TreeItem<?>> list = new ArrayList<>();
-                            for (Db2Function function : functions) {
-                                list.add(new ShellDb2FunctionTreeItem(function, this.getTreeView()));
-                            }
-                            this.setChild(list);
-                        } else {// 有数据则执行删除、新增、更新操作
-                            ObservableList<ShellDb2FunctionTreeItem> list = (ObservableList) this.richChildren();
-                            List<ShellDb2FunctionTreeItem> delList = new ArrayList<>();
-                            List<ShellDb2FunctionTreeItem> addList = new ArrayList<>();
-                            // 删除
-                            for (ShellDb2FunctionTreeItem item : list) {
-                                if (functions.parallelStream().noneMatch(f -> f.compare(item.value()))) {
-                                    delList.add(item);
-                                }
-                            }
-                            // 新增
-                            for (Db2Function f : functions) {
-                                if (list.parallelStream().noneMatch(item -> f.compare(item.value()))) {
-                                    addList.add(new ShellDb2FunctionTreeItem(f, this.getTreeView()));
-                                }
-                            }
-                            // 更新
-                            for (ShellDb2FunctionTreeItem item : list) {
-                                if (!addList.contains(item) && !delList.contains(item)) {
-                                    functions.parallelStream().filter(f -> f.compare(item.value())).findFirst().ifPresent(f -> item.value().copy(f));
-                                }
-                            }
-                            list.removeAll(delList);
-                            list.addAll(addList);
-                        }
-                    })
-                    .onSuccess(this::expend)
-                    .onError(ex -> {
-                        this.setLoaded(false);
-                        MessageBox.exception(ex, this.getWindow());
-                    })
-                    .onFinish(() -> {
-                        this.setLoading(false);
-                        this.doFilter();
-                        this.doSort();
-                    })
-                    .build();
-            // 执行业务
-            this.startWaiting(task);
-        }
-    }
-
-    @Override
-    public void reloadChild() {
-//        this.clearFunctionSize();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.parent().schema();
-    }
-
-    /**
-     * 获取Db2数据库客户端
-     *
-     * @return Db2数据库客户端
-     */
-    public ShellDb2Client client() {
-        return this.parent().client();
-    }
-
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
-    public ShellConnect info() {
-        return this.parent().info();
-    }
-
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.parent().infoName();
-    }
-
-    @Override
-    public void onPrimaryDoubleClick() {
-        if (!this.isLoaded()) {
-            this.loadChild();
-        } else {
-            super.onPrimaryDoubleClick();
-        }
-    }
-
-    // [已停用] 旧的数量查询实现（保留备用）
-//    /**
-//     * 获取函数数量
-//     *
-//     * @return 函数数量
-//     */
-//    public int functionSize() {
-//        try {
-//            return this.client().functionSize(this.schema());
-//        } catch (Exception ex) {
-//            ex.printStackTrace();
-//        }
-//        return 0;
-//    }
-
-    // [已停用] 旧的数量缓存字段（保留备用）
-//    /**
-//     * 函数数量
-//     */
-//    private Integer functionSize;
-
     /**
      * 获取函数数量
-     * <p>
-     * 懒加载：仅在函数列表加载完成后直接使用已加载的子节点数量，避免打开模式时执行数量查询导致卡顿。
      *
-     * @return 函数数量，未加载时返回null表示暂无数量
+     * @return 函数数量
      */
     public Integer getFunctionSize() {
-        // 未加载或加载中不显示数量，数量取自已加载的子节点，不访问数据库
-        if (!this.isLoaded() || this.isLoading()) {
-            return null;
-        }
-        return this.unfilteredChildrenSize();
+        return this.getObjectSize();
     }
-
-    // [已停用] 旧的缓存数量实现（保留备用）
-//    /**
-//     * 获取函数数量
-//     *
-//     * @return 函数数量
-//     */
-//    public synchronized Integer getFunctionSize() {
-//        if (this.functionSize == null) {
-//            this.functionSize = this.functionSize();
-//        }
-//        return this.functionSize;
-//    }
 
     /**
-     * 添加函数
+     * 新增函数并刷新排序
      *
-     * @param function 函数
+     * @param function 函数对象
      */
     public void addFunction(Db2Function function) {
-        this.addChild(new ShellDb2FunctionTreeItem(function, this.getTreeView()));
-        this.sortChild(this.isSortAsc());
-//        this.clearFunctionSize();
+        this.addItem(function);
     }
-
-    // [已停用] 旧的缓存清理实现（保留备用）
-//    /**
-//     * 清空函数数量缓存
-//     */
-//    public void clearFunctionSize() {
-//        this.functionSize = null;
-//    }
 }

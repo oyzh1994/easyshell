@@ -283,20 +283,25 @@ public class ShellTriggerSharedTest {
     }
 
     @Test
-    public void allClientsUseSharedSelectTriggerParam() throws NoSuchMethodException {
-        // 各数据库统一使用公共触发器查询参数，且提供一致的列表/定义/存在/删除/执行方法
+    public void allClientsExposeSharedTriggerContracts() throws NoSuchMethodException {
+        // DBClient 提供公共触发器契约，各数据库保留参数重载用于内部精确查询
         List<Class<?>> clients = List.of(
                 cn.oyzh.easyshell.oracle.ShellOracleClient.class,
                 cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
                 cn.oyzh.easyshell.mariadb.ShellMariadbClient.class,
+                cn.oyzh.easyshell.db2.ShellDb2Client.class,
                 cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
                 cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class,
                 cn.oyzh.easyshell.dameng.ShellDamengClient.class,
+                cn.oyzh.easyshell.h2.ShellH2Client.class,
                 cn.oyzh.easyshell.sqlite.ShellSqliteClient.class
         );
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("selectSchemaTriggers", String.class));
         for (Class<?> client : clients) {
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("selectSchemaTriggers", ShellSelectTriggerParam.class));
+                    client.getDeclaredMethod("selectSchemaTriggers", String.class));
+            assertNotNull(client.getSimpleName(),
+                    client.getDeclaredMethod("selectSchemaTriggers", ShellSelectTriggerParam.class));
             assertNotNull(client.getSimpleName(),
                     client.getMethod("selectTriggerDefinition", String.class, String.class));
             assertNotNull(client.getSimpleName(),
@@ -305,12 +310,6 @@ public class ShellTriggerSharedTest {
                     client.getMethod("dropTrigger", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
                     client.getMethod("executeTriggerSql", String.class, List.class));
-            for (java.lang.reflect.Method method : client.getMethods()) {
-                if (method.getName().equals("selectSchemaTriggers")) {
-                    assertEquals(client.getSimpleName(), 1, method.getParameterCount());
-                    assertEquals(client.getSimpleName(), ShellSelectTriggerParam.class, method.getParameterTypes()[0]);
-                }
-            }
         }
     }
 

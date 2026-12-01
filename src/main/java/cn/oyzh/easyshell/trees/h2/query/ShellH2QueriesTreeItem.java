@@ -1,21 +1,17 @@
 package cn.oyzh.easyshell.trees.h2.query;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.store.ShellQueryStore;
-import cn.oyzh.easyshell.trees.h2.ShellH2TreeItem;
+import cn.oyzh.easyshell.trees.db.DBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
@@ -24,7 +20,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2QueriesTreeItem extends ShellH2TreeItem<ShellH2QueriesTreeItemValue> {
+public class ShellH2QueriesTreeItem extends DBQueryGroupTreeItem<ShellH2Client, ShellH2SchemaTreeItem> {
 
     /**
      * 构造查询类型节点
@@ -33,118 +29,52 @@ public class ShellH2QueriesTreeItem extends ShellH2TreeItem<ShellH2QueriesTreeIt
      */
     public ShellH2QueriesTreeItem(RichTreeView treeView) {
         super(treeView);
-        super.setFilterable(true);
-        this.setValue(new ShellH2QueriesTreeItemValue(this));
     }
 
     @Override
-    public ShellH2SchemaTreeItem parent() {
-        return (ShellH2SchemaTreeItem) super.parent();
-    }
-
-    /**
-     * 获取H2客户端
-     *
-     * @return H2客户端
-     */
-    public ShellH2Client client() {
-        return this.parent().client();
-    }
-
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String dbName() {
-        return this.parent().schema();
-    }
-
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
-    public ShellConnect info() {
-        return this.parent().info();
-    }
-
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.parent().infoName();
+    protected DBQueryTreeItem<?, ShellH2Client, ?> createQueryNode(ShellQuery query) {
+        return new ShellH2QueryTreeItem(query, this.getTreeView());
     }
 
     @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem addQuery = MenuItemHelper.addQuery(this::addQuery);
-        items.add(addQuery);
-        FXMenuItem reload = MenuItemHelper.refreshData(this::reloadChild);
-        items.add(reload);
-        return items;
-    }
-
-    /**
-     * 新增查询
-     */
-    private void addQuery() {
+    protected void onAddQuery() {
         ShellQuery query = new ShellQuery();
         query.setDbName(this.dbName());
         ShellH2EventUtil.queryOpen(this.client(), query);
     }
 
+    /**
+     * 加载查询列表
+     * <p>
+     * 兼容历史版本把查询存放在 main 库下的数据，首次加载时迁移到当前库并合并结果。
+     *
+     * @return 查询列表
+     */
     @Override
-    public void loadChild() {
-        if (this.isLoading() || this.isLoaded()) {
-            return;
+    protected List<ShellQuery> loadQueries() {
+        String iid = this.info().getId();
+        List<ShellQuery> queries = ShellQueryStore.INSTANCE.list(iid, this.dbName());
+        if (!StringUtil.equalsIgnoreCase(this.dbName(), this.client().schema())) {
+            return queries;
         }
-        try {
-            this.setLoading(true);
-            this.clearChild();
-            List<TreeItem<?>> items = new ArrayList<>();
-            List<ShellQuery> queries = ShellQueryStore.INSTANCE.list(
-                    this.info().getId(), this.dbName());
-            if (StringUtil.equalsIgnoreCase(this.dbName(), this.client().schema())) {
-                List<ShellQuery> legacy = ShellQueryStore.INSTANCE.list(
-                        this.info().getId(), "main");
-                if (legacy != null) {
-                    for (ShellQuery query : legacy) {
-                        query.setDbName(this.dbName());
-                        ShellQueryStore.INSTANCE.update(query);
-                    }
-                    List<ShellQuery> merged = new ArrayList<>();
-                    if (queries != null) {
-                        merged.addAll(queries);
-                    }
-                    merged.addAll(legacy);
-                    queries = merged.stream()
-                            .collect(java.util.stream.Collectors.toMap(
-                                    ShellQuery::getUid, item -> item,
-                                    (left, right) -> left, java.util.LinkedHashMap::new))
-                            .values().stream().toList();
-                }
-            }
-            if (queries != null) {
-                for (ShellQuery query : queries) {
-                    items.add(new ShellH2QueryTreeItem(query, this.getTreeView()));
-                }
-            }
-            this.setChild(items);
-            this.clearQuerySize();
-            this.doFilter();
-            this.doSort();
-            this.setLoaded(true);
-            this.expend();
-            this.refresh();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        } finally {
-            this.setLoading(false);
+        List<ShellQuery> legacy = ShellQueryStore.INSTANCE.list(iid, "main");
+        if (legacy == null || legacy.isEmpty()) {
+            return queries;
         }
+        for (ShellQuery query : legacy) {
+            query.setDbName(this.dbName());
+            ShellQueryStore.INSTANCE.update(query);
+        }
+        List<ShellQuery> merged = new ArrayList<>();
+        if (queries != null) {
+            merged.addAll(queries);
+        }
+        merged.addAll(legacy);
+        return merged.stream()
+                .collect(java.util.stream.Collectors.toMap(
+                        ShellQuery::getUid, item -> item,
+                        (left, right) -> left, LinkedHashMap::new))
+                .values().stream().toList();
     }
 
     /**
@@ -152,11 +82,12 @@ public class ShellH2QueriesTreeItem extends ShellH2TreeItem<ShellH2QueriesTreeIt
      *
      * @param query 查询对象
      */
+    @Override
     public void upsertQuery(ShellQuery query) {
         if (query == null) {
             return;
         }
-        for (TreeItem<?> child : this.unfilteredChildren()) {
+        for (var child : this.unfilteredChildren()) {
             if (child instanceof ShellH2QueryTreeItem item
                     && StringUtil.equals(item.value().getUid(), query.getUid())) {
                 // 树节点可能和已打开标签页持有不同的查询实例，需要整体同步，避免重新打开时读到旧内容
@@ -173,12 +104,8 @@ public class ShellH2QueriesTreeItem extends ShellH2TreeItem<ShellH2QueriesTreeIt
                 return;
             }
         }
-        this.addChild(new ShellH2QueryTreeItem(query, this.getTreeView()));
-        this.doFilter();
-        this.doSort();
+        this.addQuery(query);
         this.expend();
-        this.clearQuerySize();
-        this.refresh();
     }
 
     /**
@@ -186,11 +113,12 @@ public class ShellH2QueriesTreeItem extends ShellH2TreeItem<ShellH2QueriesTreeIt
      *
      * @param query 查询对象
      */
+    @Override
     public void removeQuery(ShellQuery query) {
         if (query == null) {
             return;
         }
-        for (TreeItem<?> child : new ArrayList<>(this.unfilteredChildren())) {
+        for (var child : new ArrayList<>(this.unfilteredChildren())) {
             if (child instanceof ShellH2QueryTreeItem item
                     && StringUtil.equals(item.value().getUid(), query.getUid())) {
                 this.removeChild(item);
@@ -202,21 +130,17 @@ public class ShellH2QueriesTreeItem extends ShellH2TreeItem<ShellH2QueriesTreeIt
         this.refresh();
     }
 
+    /**
+     * 新增查询并刷新排序
+     *
+     * @param query 查询对象
+     */
     @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.clearQuerySize();
-        this.loadChild();
-    }
-
-    @Override
-    public void onPrimaryDoubleClick() {
-        if (!this.isLoaded()) {
-            this.loadChild();
-        } else {
-            super.onPrimaryDoubleClick();
+    public void addQuery(ShellQuery query) {
+        if (StringUtil.isBlank(query.getDbName())) {
+            query.setDbName(this.dbName());
         }
+        super.addQuery(query);
     }
 
     /**
@@ -225,50 +149,6 @@ public class ShellH2QueriesTreeItem extends ShellH2TreeItem<ShellH2QueriesTreeIt
      * @return 查询数量
      */
     public int querySize() {
-        try {
-            List<ShellQuery> queries = ShellQueryStore.INSTANCE.list(this.info().getId(), this.dbName());
-            return queries == null ? 0 : queries.size();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-        return 0;
-    }
-
-    /**
-     * 查询数量缓存
-     */
-    private Integer querySize;
-
-    /**
-     * 获取查询数量（带缓存）
-     *
-     * @return 查询数量
-     */
-    public Integer getQuerySize() {
-        if (this.querySize == null) {
-            this.querySize = this.querySize();
-        }
-        return this.querySize;
-    }
-
-    /**
-     * 新增查询并刷新排序
-     *
-     * @param query 查询对象
-     */
-    public void addQuery(ShellQuery query) {
-        if (StringUtil.isBlank(query.getDbName())) {
-            query.setDbName(this.dbName());
-        }
-        this.addChild(new ShellH2QueryTreeItem(query, this.getTreeView()));
-        this.sortChild(this.isSortAsc());
-        this.clearQuerySize();
-    }
-
-    /**
-     * 清空查询数量缓存
-     */
-    public void clearQuerySize() {
-        this.querySize = null;
+        return this.getQuerySize();
     }
 }

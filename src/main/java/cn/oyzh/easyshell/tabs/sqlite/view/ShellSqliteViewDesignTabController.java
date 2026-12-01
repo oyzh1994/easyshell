@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.sqlite.view;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
-import cn.oyzh.easyshell.fx.ShellDataEditor;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaManager;
@@ -30,7 +30,7 @@ public class ShellSqliteViewDesignTabController extends RichTabController {
     private ShellSqliteQueryEditor definition;
 
     @FXML
-    private ShellDataEditor preview;
+    private ShellDBEditor preview;
 
     @FXML
     private RichTabPane tabPane;

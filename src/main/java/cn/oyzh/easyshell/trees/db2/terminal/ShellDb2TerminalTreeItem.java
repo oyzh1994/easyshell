@@ -1,10 +1,13 @@
 package cn.oyzh.easyshell.trees.db2.terminal;
 
-import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.trees.db.DBTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.i18n.I18nHelper;
 
 /**
  * Db2数据库树终端节点
@@ -12,7 +15,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDb2TerminalTreeItem extends RichTreeItem<ShellDb2TerminalTreeItemValue> {
+public class ShellDb2TerminalTreeItem extends DBTreeItem<DBObjectTreeItemValue, ShellDb2Client> {
 
     /**
      * 构造Db2数据库树终端节点
@@ -21,7 +24,7 @@ public class ShellDb2TerminalTreeItem extends RichTreeItem<ShellDb2TerminalTreeI
      */
     public ShellDb2TerminalTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new ShellDb2TerminalTreeItemValue());
+        this.setValue(new DBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
     }
 
     /**
@@ -33,18 +36,8 @@ public class ShellDb2TerminalTreeItem extends RichTreeItem<ShellDb2TerminalTreeI
         return (ShellDb2SchemaTreeItem) super.parent();
     }
 
-    /**
-     * 获取Db2数据库客户端
-     *
-     * @return Db2数据库客户端
-     */
-    public ShellDb2Client client() {
-        return this.parent().client();
-    }
-
     @Override
     public void onPrimaryDoubleClick() {
         ShellDb2EventUtil.terminalOpen(this.parent());
     }
-
 }

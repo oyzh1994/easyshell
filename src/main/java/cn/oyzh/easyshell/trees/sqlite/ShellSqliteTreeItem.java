@@ -1,16 +1,18 @@
 package cn.oyzh.easyshell.trees.sqlite;
 
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.trees.db.DBTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
 /**
  * SQLite树节点基类
  *
+ * @param <V> 节点值类型
  * @author oyzh
  * @since 2026-11-02
  */
-public abstract class ShellSqliteTreeItem<V extends RichTreeItemValue> extends RichTreeItem<V> {
+public abstract class ShellSqliteTreeItem<V extends RichTreeItemValue> extends DBTreeItem<V, ShellSqliteClient> {
 
     /**
      * 构造SQLite树节点

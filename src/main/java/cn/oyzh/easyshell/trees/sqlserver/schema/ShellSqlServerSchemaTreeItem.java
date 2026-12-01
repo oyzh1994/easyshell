@@ -1,8 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlserver.schema;
 
-import cn.oyzh.common.thread.Task;
-import cn.oyzh.common.thread.TaskBuilder;
-import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
+import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
@@ -13,17 +11,6 @@ import cn.oyzh.easyshell.sqlserver.function.SqlServerAlertFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerCreateFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
-import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.db.trigger.ShellSelectTriggerParam;
-import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
-import cn.oyzh.easyshell.db.type.ShellSelectTypeParam;
-import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
-import cn.oyzh.fx.db.DBTypeDefinition;
-import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerAlertProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerCreateProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
@@ -38,14 +25,16 @@ import cn.oyzh.easyshell.sqlserver.table.SqlServerAlertTableParam;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerCreateTableParam;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
+import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerAlertViewParam;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerCreateViewParam;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExplainResult;
-import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeItem;
+import cn.oyzh.easyshell.trees.db.DBTypeScopeTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBScopeTreeItemValue;
+import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
+import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.function.ShellSqlServerFunctionTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.function.ShellSqlServerFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.procedure.ShellSqlServerProcedureTreeItem;
@@ -58,19 +47,17 @@ import cn.oyzh.easyshell.trees.sqlserver.table.ShellSqlServerTablesTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.terminal.ShellSqlServerTerminalTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.view.ShellSqlServerViewTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.view.ShellSqlServerViewsTreeItem;
+import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.query.DBQueryResults;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
-import cn.oyzh.fx.plus.menu.MenuItemManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
@@ -80,41 +67,77 @@ import java.util.List;
  * SqlServer数据库树模式节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
-public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSqlServerSchemaTreeItemValue> implements ShellIndexTarget, ShellTriggerTarget, ShellTypeTarget {
-
-    /**
-     * 当前值
-     */
-    private final SqlServerSchema value;
-
-    /**
-     * 获取模式值
-     *
-     * @return 模式值
-     */
-    public SqlServerSchema value() {
-        return value;
-    }
+public class ShellSqlServerSchemaTreeItem extends DBTypeScopeTreeItem<DBScopeTreeItemValue, SqlServerSchema, ShellSqlServerClient, ShellSqlServerRootTreeItem> {
 
     /**
      * 构造SqlServer数据库树模式节点
      *
-     * @param database 模式
+     * @param schema   模式
      * @param treeView 树视图
      */
-    public ShellSqlServerSchemaTreeItem(SqlServerSchema database, RichTreeView treeView) {
-        super(treeView);
+    public ShellSqlServerSchemaTreeItem(SqlServerSchema schema, RichTreeView treeView) {
+        super(treeView, schema);
         super.setSortable(false);
         super.setFilterable(true);
-        this.value = database;
-        this.setValue(new ShellSqlServerSchemaTreeItemValue(this));
+        this.setValue(new DBScopeTreeItemValue(this, this::schema, SchemaSVGGlyph::new));
     }
 
     @Override
-    public ShellSqlServerRootTreeItem parent() {
-        return (ShellSqlServerRootTreeItem) super.parent();
+    protected List<TreeItem<?>> createGroupNodes() {
+        List<TreeItem<?>> items = new ArrayList<>();
+        items.add(new ShellSqlServerTablesTreeItem(this.getTreeView()));
+        items.add(new ShellSqlServerViewsTreeItem(this.getTreeView()));
+        items.add(new ShellIndexesTreeItem(this.getTreeView(), this));
+        items.add(new ShellTriggersTreeItem(this.getTreeView(), this));
+        items.add(new ShellTypesTreeItem(this.getTreeView(), this));
+        items.add(new ShellSqlServerFunctionsTreeItem(this.getTreeView()));
+        items.add(new ShellSqlServerProceduresTreeItem(this.getTreeView()));
+        items.add(new ShellSqlServerSequencesTreeItem(this.getTreeView()));
+        items.add(new ShellSqlServerQueriesTreeItem(this.getTreeView()));
+        items.add(new ShellSqlServerTerminalTreeItem(this.getTreeView()));
+        return items;
+    }
+
+    @Override
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteSchema(this.schema());
+    }
+
+    @Override
+    protected boolean dropScope() {
+        return this.parent().dropSchema(this.schema());
+    }
+
+    @Override
+    protected void onDropped() {
+        ShellSqlServerEventUtil.schemaDropped(this);
+    }
+
+    @Override
+    protected void onClosed() {
+        ShellSqlServerEventUtil.schemaClosed(this);
+    }
+
+    @Override
+    public void editDB() {
+        ShellSqlServerViewFactory.updateSchema(this.value(), this.parent());
+    }
+
+    @Override
+    protected void dump() {
+        ShellSqlServerViewFactory.dumpData(this.client(), this.schema(), null, 1);
+    }
+
+    @Override
+    protected void runSqlFile() {
+        ShellSqlServerViewFactory.runSqlFile(this.client(), this.schema());
+    }
+
+    @Override
+    protected void transportData() {
+        ShellSqlServerViewFactory.transportData(this.info(), this.schema());
     }
 
     /**
@@ -123,7 +146,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
      * @return 模式名称
      */
     public String schema() {
-        return this.value.getName();
+        return this.scopeName();
     }
 
     /**
@@ -135,128 +158,13 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
         return this.info().getUser();
     }
 
-    @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        if (!this.isChildEmpty()) {
-            FXMenuItem closeSchema = MenuItemHelper.closeSchema(this::closeDB);
-            items.add(closeSchema);
-        }
-        FXMenuItem editSchema = MenuItemHelper.editSchema(this::editDB);
-        items.add(editSchema);
-        FXMenuItem deleteSchema = MenuItemHelper.deleteSchema(this::delete);
-        deleteSchema.setDisable(this.value.isSystemSchema());
-        items.add(deleteSchema);
-        items.add(MenuItemManager.getSeparatorMenuItem());
-        FXMenuItem dumpData = MenuItemHelper.dumpData(this::dump);
-        items.add(dumpData);
-        FXMenuItem runSqlFile = MenuItemHelper.runSqlFile(this::runSqlFile);
-        items.add(runSqlFile);
-        FXMenuItem transportData = MenuItemHelper.transportData(this::transportData);
-        items.add(transportData);
-        return items;
-    }
-
-    /**
-     * 运行sql文件
-     */
-    private void runSqlFile() {
-        ShellSqlServerViewFactory.runSqlFile(this.client(), this.schema());
-    }
-
-    /**
-     * 传输数据
-     */
-    private void transportData() {
-        ShellSqlServerViewFactory.transportData(this.info(), this.schema());
-    }
-
-    /**
-     * 转储
-     */
-    private void dump() {
-        ShellSqlServerViewFactory.dumpData(this.client(), this.schema(), null, 1);
-    }
-
-    @Override
-    public void delete() {
-        if (this.value.isSystemSchema()) {
-            return;
-        }
-        if (!MessageBox.confirm(ShellI18nHelper.confirmDeleteSchema(this.schema()), this.getWindow())) {
-            return;
-        }
-        try {
-            this.parent().dropSchema(this.schema());
-            ShellSqlServerEventUtil.schemaDropped(this);
-            super.remove();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-    /**
-     * 编辑数据库
-     */
-    public void editDB() {
-        ShellSqlServerViewFactory.updateSchema(this.value, this.parent());
-    }
-
-    /**
-     * 关闭数据库
-     */
-    public void closeDB() {
-        this.clearChild();
-        this.collapse();
-        this.setLoaded(false);
-        ShellSqlServerEventUtil.schemaClosed(this);
-    }
-
-    @Override
-    public void loadChild() {
-        if (!this.isLoading() && !this.isLoaded()) {
-            this.setLoaded(true);
-            this.setLoading(true);
-            Task task = TaskBuilder.newBuilder()
-                    .onStart(() -> {
-                        List<TreeItem<?>> typeItems = new ArrayList<>();
-                        typeItems.add(new ShellSqlServerTablesTreeItem(this.getTreeView()));
-                        typeItems.add(new ShellSqlServerViewsTreeItem(this.getTreeView()));
-                        typeItems.add(new ShellIndexesTreeItem(this.getTreeView(), this));
-                        typeItems.add(new ShellTriggersTreeItem(this.getTreeView(), this));
-                        typeItems.add(new ShellTypesTreeItem(this.getTreeView(), this));
-                        typeItems.add(new ShellSqlServerFunctionsTreeItem(this.getTreeView()));
-                        typeItems.add(new ShellSqlServerProceduresTreeItem(this.getTreeView()));
-                        typeItems.add(new ShellSqlServerSequencesTreeItem(this.getTreeView()));
-                        typeItems.add(new ShellSqlServerQueriesTreeItem(this.getTreeView()));
-                        typeItems.add(new ShellSqlServerTerminalTreeItem(this.getTreeView()));
-                        super.setChild(typeItems);
-                    })
-                    .onSuccess(this::expend)
-                    .onError(ex -> {
-                        this.setLoaded(false);
-                        MessageBox.error(ex.getMessage(), this.getWindow());
-                    })
-                    .onFinish(() -> this.setLoading(false))
-                    .build();
-            super.startWaiting(task);
-        }
-
-    }
-
     /**
      * 获取表类型子节点
      *
      * @return 表类型子节点
      */
     public ShellSqlServerTablesTreeItem getTableTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellSqlServerTablesTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
+        return this.child(ShellSqlServerTablesTreeItem.class);
     }
 
     /**
@@ -266,95 +174,12 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
      */
     public List<ShellSqlServerTableTreeItem> getTableChild() {
         List<ShellSqlServerTableTreeItem> list = new ArrayList<>();
-        for (RichTreeItem<?> child : this.getTableTypeChild().richChildren()) {
-            if (child instanceof ShellSqlServerTableTreeItem treeItem) {
-                list.add(treeItem);
-            }
-        }
-        return list;
-    }
-
-    /**
-     * 获取索引类型子节点
-     *
-     * @return 索引类型子节点
-     */
-    public ShellIndexesTreeItem getIndexTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellIndexesTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取查询类型子节点
-     *
-     * @return 查询类型子节点
-     */
-    public ShellSqlServerQueriesTreeItem getQueryTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellSqlServerQueriesTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取函数类型子节点
-     *
-     * @return 函数类型子节点
-     */
-    public ShellSqlServerFunctionsTreeItem getFunctionTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellSqlServerFunctionsTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取函数节点列表
-     *
-     * @return 函数节点列表
-     */
-    public List<ShellSqlServerFunctionTreeItem> getFunctionChild() {
-        List<ShellSqlServerFunctionTreeItem> list = new ArrayList<>();
-        for (RichTreeItem<?> child : this.getFunctionTypeChild().richChildren()) {
-            if (child instanceof ShellSqlServerFunctionTreeItem treeItem) {
-                list.add(treeItem);
-            }
-        }
-        return list;
-    }
-
-    /**
-     * 获取过程类型子节点
-     *
-     * @return 过程类型子节点
-     */
-    public ShellSqlServerProceduresTreeItem getProcedureTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellSqlServerProceduresTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取过程节点列表
-     *
-     * @return 过程节点列表
-     */
-    public List<ShellSqlServerProcedureTreeItem> getProcedureChild() {
-        List<ShellSqlServerProcedureTreeItem> list = new ArrayList<>();
-        for (RichTreeItem<?> child : this.getProcedureTypeChild().richChildren()) {
-            if (child instanceof ShellSqlServerProcedureTreeItem treeItem) {
-                list.add(treeItem);
+        ShellSqlServerTablesTreeItem typeChild = this.getTableTypeChild();
+        if (typeChild != null) {
+            for (var child : typeChild.richChildren()) {
+                if (child instanceof ShellSqlServerTableTreeItem treeItem) {
+                    list.add(treeItem);
+                }
             }
         }
         return list;
@@ -366,12 +191,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
      * @return 视图类型子节点
      */
     public ShellSqlServerViewsTreeItem getViewTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellSqlServerViewsTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
+        return this.child(ShellSqlServerViewsTreeItem.class);
     }
 
     /**
@@ -381,87 +201,108 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
      */
     public List<ShellSqlServerViewTreeItem> getViewChild() {
         List<ShellSqlServerViewTreeItem> list = new ArrayList<>();
-        for (RichTreeItem<?> child : this.getViewTypeChild().richChildren()) {
-            if (child instanceof ShellSqlServerViewTreeItem treeItem) {
-                list.add(treeItem);
+        ShellSqlServerViewsTreeItem typeChild = this.getViewTypeChild();
+        if (typeChild != null) {
+            for (var child : typeChild.richChildren()) {
+                if (child instanceof ShellSqlServerViewTreeItem treeItem) {
+                    list.add(treeItem);
+                }
             }
         }
         return list;
     }
 
-    public ShellSqlServerSequencesTreeItem getSequenceTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellSqlServerSequencesTreeItem treeItem) {
-                return treeItem;
+    /**
+     * 获取索引节点列表
+     *
+     * @return 索引节点列表
+     */
+    public List<ShellIndexTreeItem> getIndexChild() {
+        List<ShellIndexTreeItem> list = new ArrayList<>();
+        ShellIndexesTreeItem typeChild = this.getIndexTypeChild();
+        if (typeChild != null) {
+            for (var child : typeChild.richChildren()) {
+                if (child instanceof ShellIndexTreeItem treeItem) {
+                    list.add(treeItem);
+                }
             }
         }
-        return null;
+        return list;
     }
 
     /**
-     * 获取db客户端
+     * 获取函数类型子节点
      *
-     * @return db客户端
+     * @return 函数类型子节点
      */
-    public ShellSqlServerClient client() {
-        return this.parent().client();
+    public ShellSqlServerFunctionsTreeItem getFunctionTypeChild() {
+        return this.child(ShellSqlServerFunctionsTreeItem.class);
     }
 
     /**
-     * 获取db信息
+     * 获取函数节点列表
      *
-     * @return db信息
+     * @return 函数节点列表
      */
-    public ShellConnect info() {
-        return this.parent().connect();
-    }
-
-    // [已停用] 旧的数量查询实现（保留备用）
-//    /**
-//     * 获取表数量
-//     *
-//     * @return 表数量
-//     */
-//    public int tableSize() {
-//        return this.client().tableSize(this.schema());
-//    }
-
-    // [已停用] 旧的数量查询实现（保留备用）
-//    /**
-//     * 获取视图数量
-//     *
-//     * @return 视图数量
-//     */
-//    public int viewSize() {
-//        return this.client().viewSize(this.schema());
-//    }
-
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.info().getName();
-    }
-
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String connectName() {
-        return this.info().getName();
-    }
-
-    @Override
-    public void onPrimaryDoubleClick() {
-        if (!this.isLoaded()) {
-            this.loadChild();
-        } else {
-            super.onPrimaryDoubleClick();
+    public List<ShellSqlServerFunctionTreeItem> getFunctionChild() {
+        List<ShellSqlServerFunctionTreeItem> list = new ArrayList<>();
+        ShellSqlServerFunctionsTreeItem typeChild = this.getFunctionTypeChild();
+        if (typeChild != null) {
+            for (var child : typeChild.richChildren()) {
+                if (child instanceof ShellSqlServerFunctionTreeItem treeItem) {
+                    list.add(treeItem);
+                }
+            }
         }
+        return list;
     }
+
+    /**
+     * 获取过程类型子节点
+     *
+     * @return 过程类型子节点
+     */
+    public ShellSqlServerProceduresTreeItem getProcedureTypeChild() {
+        return this.child(ShellSqlServerProceduresTreeItem.class);
+    }
+
+    /**
+     * 获取过程节点列表
+     *
+     * @return 过程节点列表
+     */
+    public List<ShellSqlServerProcedureTreeItem> getProcedureChild() {
+        List<ShellSqlServerProcedureTreeItem> list = new ArrayList<>();
+        ShellSqlServerProceduresTreeItem typeChild = this.getProcedureTypeChild();
+        if (typeChild != null) {
+            for (var child : typeChild.richChildren()) {
+                if (child instanceof ShellSqlServerProcedureTreeItem treeItem) {
+                    list.add(treeItem);
+                }
+            }
+        }
+        return list;
+    }
+
+    /**
+     * 获取序列类型子节点
+     *
+     * @return 序列类型子节点
+     */
+    public ShellSqlServerSequencesTreeItem getSequenceTypeChild() {
+        return this.child(ShellSqlServerSequencesTreeItem.class);
+    }
+
+    /**
+     * 获取查询类型子节点
+     *
+     * @return 查询类型子节点
+     */
+    public ShellSqlServerQueriesTreeItem getQueryTypeChild() {
+        return this.child(ShellSqlServerQueriesTreeItem.class);
+    }
+
+    // ===== 表操作 =====
 
     /**
      * 创建表
@@ -474,14 +315,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
      * @param checks      检查约束
      */
     public void createTable(SqlServerTable table, SqlServerColumns columns, DBObjects<SqlServerIndex> indexes, DBObjects<SqlServerForeignKey> foreignKeys, DBObjects<SqlServerTrigger> triggers, DBObjects<SqlServerCheck> checks) {
-        SqlServerCreateTableParam param = new SqlServerCreateTableParam();
-        param.setTable(table);
-        param.setChecks(checks);
-        param.setColumns(columns);
-        param.setIndexes(indexes);
-        param.setTriggers(triggers);
-        param.setForeignKeys(foreignKeys);
-        this.client().createTable(param);
+        this.client().createTable(this.createTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
     /**
@@ -526,16 +360,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
      * @param checks      检查约束
      */
     public void alterTable(SqlServerTable table, SqlServerColumns columns, DBObjects<SqlServerIndex> indexes, DBObjects<SqlServerForeignKey> foreignKeys, DBObjects<SqlServerTrigger> triggers, DBObjects<SqlServerCheck> checks) {
-        SqlServerAlertTableParam param = new SqlServerAlertTableParam();
-        param.setTable(table);
-        param.setChecks(checks);
-        param.setColumns(columns);
-        param.setIndexes(indexes);
-        param.setTriggers(triggers);
-        param.setForeignKeys(foreignKeys);
-        param.setPrimaryKeys(this.selectePrimaryKeys(table.getName()));
-        param.setExistAutoIncrement(this.existAutoIncrement(table.getName()));
-        this.client().alertTable(param);
+        this.client().alertTable(this.alterTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
     /**
@@ -610,16 +435,6 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     public void renameView(String oldViewName, String newViewName) {
         this.client().renameView(this.schema(), oldViewName, newViewName);
     }
-
-    //    /**
-    //     * 重命名事件
-    //     *
-    //     * @param oldEventName 事件名称
-    //     * @param newEventName 新事件名称
-    //     */
-    //    public void renameEvent(String oldEventName, String newEventName) {
-    //        this.client().renameEvent(this.dbName(), oldEventName, newEventName);
-    //    }
 
     /**
      * 重命名函数
@@ -701,7 +516,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     /**
      * 创建函数
      *
-     * @param function 函数
+     * @param function 函数对象
      */
     public void createFunction(SqlServerFunction function) {
         SqlServerCreateFunctionParam param = new SqlServerCreateFunctionParam();
@@ -713,7 +528,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     /**
      * 修改函数
      *
-     * @param function 函数
+     * @param function 函数对象
      */
     public void alertFunction(SqlServerFunction function) {
         SqlServerAlertFunctionParam param = new SqlServerAlertFunctionParam();
@@ -725,17 +540,27 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     /**
      * 删除函数
      *
-     * @param function 函数
+     * @param function 函数对象
      */
     public void dropFunction(SqlServerFunction function) {
         this.client().dropFunction(function);
     }
 
     /**
+     * 查询函数
+     *
+     * @param functionName 函数名称
+     * @return 函数对象
+     */
+    public SqlServerFunction selectFunction(String functionName) {
+        return this.client().selectFunction(this.schema(), functionName);
+    }
+
+    /**
      * 查询过程
      *
      * @param procedureName 过程名称
-     * @return 过程
+     * @return 过程对象
      */
     public SqlServerProcedure selectProcedure(String procedureName) {
         return this.client().selectProcedure(this.schema(), procedureName);
@@ -744,7 +569,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     /**
      * 创建过程
      *
-     * @param procedure 过程
+     * @param procedure 过程对象
      */
     public void createProcedure(SqlServerProcedure procedure) {
         SqlServerCreateProcedureParam param = new SqlServerCreateProcedureParam();
@@ -756,7 +581,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     /**
      * 修改过程
      *
-     * @param procedure 过程
+     * @param procedure 过程对象
      */
     public void alertProcedure(SqlServerProcedure procedure) {
         SqlServerAlertProcedureParam param = new SqlServerAlertProcedureParam();
@@ -768,27 +593,17 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     /**
      * 删除过程
      *
-     * @param procedure 过程
+     * @param procedure 过程对象
      */
     public void dropProcedure(SqlServerProcedure procedure) {
         this.client().dropProcedure(procedure);
     }
 
     /**
-     * 查询函数
-     *
-     * @param functionName 函数名称
-     * @return 函数
-     */
-    public SqlServerFunction selectFunction(String functionName) {
-        return this.client().selectFunction(this.schema(), functionName);
-    }
-
-    /**
      * 查询视图
      *
      * @param viewName 视图名称
-     * @return 视图
+     * @return 视图对象
      */
     public SqlServerView selectView(String viewName) {
         return this.client().selectView(this.schema(), viewName);
@@ -798,7 +613,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
      * 查询表
      *
      * @param tableName 表名称
-     * @return 表
+     * @return 表对象
      */
     public SqlServerTable selectTable(String tableName) {
         return this.client().selectTable(this.schema(), tableName);
@@ -807,7 +622,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     /**
      * 创建视图
      *
-     * @param view 视图
+     * @param view 视图对象
      */
     public void createView(SqlServerView view) {
         SqlServerCreateViewParam param = new SqlServerCreateViewParam();
@@ -819,7 +634,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     /**
      * 修改视图
      *
-     * @param view 视图
+     * @param view 视图对象
      */
     public void alertView(SqlServerView view) {
         SqlServerAlertViewParam param = new SqlServerAlertViewParam();
@@ -831,25 +646,20 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     /**
      * 删除视图
      *
-     * @param view 视图
+     * @param view 视图对象
      */
     public void dropView(SqlServerView view) {
         this.client().dropView(view);
     }
 
     /**
-     * 判断视图是否存在
+     * 视图是否存在
      *
      * @param viewName 视图名称
      * @return 是否存在
      */
     public boolean existView(String viewName) {
         return this.client().existView(this.schema(), viewName);
-    }
-
-    @Override
-    public boolean itemVisible() {
-        return this.isVisible();
     }
 
     /**
@@ -862,50 +672,40 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     }
 
     /**
-     * 获取数据库方言
-     *
-     * @return 数据库方言
-     */
-    @Override
-    public DBDialect dialect() {
-        return this.client().dialect();
-    }
-
-    /**
      * 删除记录
      *
      * @param param 删除记录参数
-     * @return 影响行数
+     * @return 受影响行数
      */
     public int deleteRecord(SqlServerDeleteRecordParam param) {
         return this.client().deleteRecord(param);
     }
 
     /**
-     * 查询检查约束
+     * 获取表检查约束列表
      *
      * @param tableName 表名称
-     * @return 检查约束列表
+     * @return 表检查约束列表
      */
     public List<SqlServerCheck> checks(String tableName) {
         return this.client().selectChecks(this.schema(), tableName);
     }
 
     /**
-     * 查询触发器
+     * 获取表触发器列表
      *
      * @param tableName 表名称
-     * @return 触发器列表
+     * @return 表触发器列表
      */
     public List<SqlServerTrigger> triggers(String tableName) {
         return this.client().selectTriggers(this.schema(), tableName);
     }
 
     /**
-     * 查询列
+     * 获取表列列表
      *
      * @param tableName 表名称
-     * @return 列列表
+     * @return 表列列表
      */
     public List<SqlServerColumn> columns(String tableName) {
         SqlServerSelectColumnParam param = new SqlServerSelectColumnParam();
@@ -915,42 +715,33 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     }
 
     /**
-     * 查询索引
+     * 获取表索引列表
      *
      * @param tableName 表名称
-     * @return 索引列表
+     * @return 表索引列表
      */
     public List<SqlServerIndex> indexes(String tableName) {
         return this.client().indexes(this.schema(), tableName);
     }
 
     /**
-     * 查询外键
+     * 获取表外键列表
      *
      * @param tableName 表名称
-     * @return 外键列表
+     * @return 表外键列表
      */
     public List<SqlServerForeignKey> foreignKeys(String tableName) {
         return this.client().selectForeignKeys(this.schema(), tableName);
     }
 
     /**
-     * 查询记录
+     * 查询单条记录
      *
      * @param param 查询记录参数
      * @return 记录
      */
     public SqlServerRecord selectRecord(SqlServerSelectRecordParam param) {
         return this.client().selectRecord(param);
-    }
-
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
-    public ShellConnect connect() {
-        return this.client().getShellConnect();
     }
 
     /**
@@ -994,22 +785,50 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
         this.client().cloneProcedure(this.schema(), procedureName, newProcedureName);
     }
 
+    /**
+     * 克隆序列
+     *
+     * @param sequenceName    序列名称
+     * @param newSequenceName 新序列名称
+     */
     public void cloneSequence(String sequenceName, String newSequenceName) {
         this.client().cloneSequence(this.schema(), sequenceName, newSequenceName);
     }
 
+    /**
+     * 查询序列
+     *
+     * @param sequenceName 序列名称
+     * @return 序列对象
+     */
     public SqlServerSequence selectSequence(String sequenceName) {
         return this.client().selectSequence(this.schema(), sequenceName);
     }
 
+    /**
+     * 删除序列
+     *
+     * @param sequence 序列对象
+     */
     public void dropSequence(SqlServerSequence sequence) {
         this.client().dropSequence(sequence);
     }
 
+    /**
+     * 重命名序列
+     *
+     * @param oldSequenceName 原序列名称
+     * @param newSequenceName 新序列名称
+     */
     public void renameSequence(String oldSequenceName, String newSequenceName) {
         this.client().renameSequence(this.schema(), oldSequenceName, newSequenceName);
     }
 
+    /**
+     * 创建序列
+     *
+     * @param sequence 序列对象
+     */
     public void createSequence(SqlServerSequence sequence) {
         SqlServerCreateSequenceParam param = new SqlServerCreateSequenceParam();
         param.setSequence(sequence);
@@ -1017,6 +836,11 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
         this.client().createSequence(param);
     }
 
+    /**
+     * 修改序列
+     *
+     * @param sequence 序列对象
+     */
     public void alertSequence(SqlServerSequence sequence) {
         SqlServerAlertSequenceParam param = new SqlServerAlertSequenceParam();
         param.setSequence(sequence);
@@ -1025,28 +849,8 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     }
 
     @Override
-    public String indexScope() {
-        return this.schema();
-    }
-
-    @Override
-    public List<? extends DBIndex> selectIndexes() {
-        return this.client().selectSchemaIndexes(new ShellSelectIndexParam(this.schema()));
-    }
-
-    @Override
-    public String selectIndexDefinition(String indexName) {
-        return this.client().selectIndexDefinition(this.schema(), indexName);
-    }
-
-    @Override
-    public void executeIndexSql(List<String> sqlList) {
-        this.client().executeIndexSql(this.schema(), sqlList);
-    }
-
-    @Override
-    public boolean existIndex(String indexName) {
-        return this.client().existIndex(this.schema(), indexName);
+    public DBIndex newIndex() {
+        return new SqlServerIndex();
     }
 
     @Override
@@ -1055,144 +859,12 @@ public class ShellSqlServerSchemaTreeItem extends ShellSqlServerTreeItem<ShellSq
     }
 
     @Override
-    public DBIndex newIndex() {
-        return new SqlServerIndex();
-    }
-
-    @Override
-    public void reloadIndexes() {
-        ShellIndexesTreeItem typeChild = this.getIndexTypeChild();
-        if (typeChild == null) {
-            return;
-        }
-        if (typeChild.isLoaded()) {
-            typeChild.reloadChild();
-        } else {
-            typeChild.refresh();
-        }
-    }
-
-    @Override
-    public String triggerScope() {
-        return this.indexScope();
-    }
-
-    @Override
-    public List<? extends DBTrigger> selectTriggers() {
-        return this.client().selectSchemaTriggers(new ShellSelectTriggerParam(this.schema()));
-    }
-
-    @Override
-    public String selectTriggerDefinition(String triggerName) {
-        return this.client().selectTriggerDefinition(this.schema(), triggerName);
-    }
-
-    @Override
-    public void executeTriggerSql(List<String> sqlList) {
-        this.client().executeTriggerSql(this.schema(), sqlList);
-    }
-
-    @Override
-    public boolean existTrigger(String triggerName) {
-        return this.client().existTrigger(this.schema(), triggerName);
-    }
-
-    @Override
-    public void dropTrigger(String triggerName, String tableName) {
-        this.client().dropTrigger(this.schema(), triggerName, tableName);
-    }
-
-    @Override
     public DBTrigger newTrigger() {
         return new SqlServerTrigger();
     }
 
     @Override
-    public void reloadTriggers() {
-        ShellTriggersTreeItem typeChild = this.getTriggerTypeChild();
-        if (typeChild == null) {
-            return;
-        }
-        if (typeChild.isLoaded()) {
-            typeChild.reloadChild();
-        } else {
-            typeChild.refresh();
-        }
-    }
-
-    /**
-     * 获取触发器类型子节点
-     *
-     * @return 触发器类型子节点
-     */
-    public ShellTriggersTreeItem getTriggerTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellTriggersTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
-    }
-
-    @Override
-    public String typeScope() {
-        return this.indexScope();
-    }
-
-    @Override
-    public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectSchemaTypes(new ShellSelectTypeParam(this.indexScope()));
-    }
-
-    @Override
-    public String selectTypeDefinition(String typeName) {
-        return this.client().selectTypeDefinition(this.indexScope(), typeName);
-    }
-
-    @Override
-    public void executeTypeSql(List<String> sqlList) {
-        this.client().executeTypeSql(this.indexScope(), sqlList);
-    }
-
-    @Override
-    public boolean existType(String typeName) {
-        return this.client().existType(this.indexScope(), typeName);
-    }
-
-    @Override
-    public void dropType(String typeName, String objectType) {
-        this.client().dropType(this.indexScope(), typeName, objectType);
-    }
-
-    @Override
     public DBTypeDefinition newType() {
         return new SqlServerTypeDefinition();
-    }
-
-    @Override
-    public void reloadTypes() {
-        ShellTypesTreeItem typeChild = this.getTypeListChild();
-        if (typeChild == null) {
-            return;
-        }
-        if (typeChild.isLoaded()) {
-            typeChild.reloadChild();
-        } else {
-            typeChild.refresh();
-        }
-    }
-
-    /**
-     * 获取类型（自定义类型）类型子节点
-     *
-     * @return 类型子节点
-     */
-    public ShellTypesTreeItem getTypeListChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellTypesTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
     }
 }

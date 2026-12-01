@@ -1,114 +1,96 @@
 package cn.oyzh.easyshell.trees.h2.function;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
-import cn.oyzh.easyshell.trees.h2.ShellH2TreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.TreeItem;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
  * H2 函数/过程分组节点。
+ * <p>
+ * H2 的函数与过程共用同一例程模型，分组类型决定查询与新增行为。
+ *
+ * @author oyzh
+ * @since 2026-11-28
  */
-public class ShellH2RoutinesTreeItem extends ShellH2TreeItem<ShellH2RoutinesTreeItemValue> {
+public class ShellH2RoutinesTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, H2Routine, ShellH2Client, ShellH2SchemaTreeItem> {
 
+    /**
+     * 例程分组类型
+     */
     private final H2RoutineKind kind;
 
+    /**
+     * 构造例程分组节点
+     *
+     * @param treeView 树视图
+     * @param kind     例程分组类型
+     */
     protected ShellH2RoutinesTreeItem(RichTreeView treeView, H2RoutineKind kind) {
         super(treeView);
-        super.setFilterable(true);
         this.kind = kind;
-        this.setValue(new ShellH2RoutinesTreeItemValue(this));
+        this.setValue(this.kind == H2RoutineKind.FUNCTION
+                ? new DBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize)
+                : new DBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
     }
 
-    @Override
-    public ShellH2SchemaTreeItem parent() {
-        return (ShellH2SchemaTreeItem) super.parent();
-    }
-
+    /**
+     * 获取例程分组类型
+     *
+     * @return 例程分组类型
+     */
     public H2RoutineKind kind() {
         return this.kind;
     }
 
+    /**
+     * 获取模式名称
+     *
+     * @return 模式名称
+     */
     public String schema() {
-        return this.parent().schema();
-    }
-
-    public ShellH2Client client() {
-        return this.parent().client();
-    }
-
-    public ShellConnect info() {
-        return this.parent().info();
-    }
-
-    public Integer getRoutineSize() {
-        return !this.isLoaded() || this.isLoading() ? null : this.unfilteredChildrenSize();
+        return this.dbName();
     }
 
     @Override
-    public void loadChild() {
-        if (this.isLoading() || this.isLoaded()) {
-            return;
-        }
-        this.setLoading(true);
-        try {
-            this.clearChild();
-            List<H2Routine> routines = this.kind == H2RoutineKind.FUNCTION
-                    ? this.client().selectFunctions(this.schema())
-                    : this.client().selectProcedures(this.schema());
-            List<TreeItem<?>> items = new ArrayList<>();
-            for (H2Routine routine : routines) {
-                items.add(new ShellH2RoutineTreeItem(routine, this.getTreeView()));
-            }
-            this.setChild(items);
-            this.setLoaded(true);
-            this.doFilter();
-            this.doSort();
-            this.expend();
-            this.refresh();
-        } finally {
-            this.setLoading(false);
+    protected List<H2Routine> selectItems() {
+        return this.kind == H2RoutineKind.FUNCTION
+                ? this.client().selectFunctions(this.schema())
+                : this.client().selectProcedures(this.schema());
+    }
+
+    @Override
+    protected DBObjectTreeItem<?, H2Routine, ShellH2Client, ?> createItemNode(H2Routine item) {
+        return new ShellH2RoutineTreeItem(item, this.getTreeView());
+    }
+
+    @Override
+    protected void updateItemValue(DBObjectTreeItem<?, H2Routine, ShellH2Client, ?> node, H2Routine item) {
+        if (node instanceof ShellH2RoutineTreeItem routineItem) {
+            routineItem.value().copy(item);
         }
     }
 
     @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
+    protected MenuItem createAddMenuItem() {
+        return this.kind == H2RoutineKind.FUNCTION
+                ? MenuItemHelper.addFunction(this::addFunction)
+                : MenuItemHelper.addProcedure(this::addProcedure);
     }
 
-    @Override
-    public void onPrimaryDoubleClick() {
-        if (!this.isLoaded()) {
-            this.loadChild();
-        } else {
-            super.onPrimaryDoubleClick();
-        }
-    }
-
-    @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        if (this.kind == H2RoutineKind.FUNCTION) {
-            items.add(MenuItemHelper.addFunction(this::addFunction));
-        } else {
-            items.add(MenuItemHelper.addProcedure(this::addProcedure));
-        }
-        FXMenuItem reload = MenuItemHelper.refreshData(this::reloadChild);
-        items.add(reload);
-        return items;
-    }
-
+    /**
+     * 新增函数
+     */
     private void addFunction() {
         H2Routine function = new H2Routine();
         function.setSchema(this.schema());
@@ -116,6 +98,9 @@ public class ShellH2RoutinesTreeItem extends ShellH2TreeItem<ShellH2RoutinesTree
         this.parent().parent().tabPane().openRoutineDesign(function, this);
     }
 
+    /**
+     * 新增过程
+     */
     private void addProcedure() {
         H2Routine procedure = new H2Routine();
         procedure.setSchema(this.schema());
@@ -124,33 +109,33 @@ public class ShellH2RoutinesTreeItem extends ShellH2TreeItem<ShellH2RoutinesTree
     }
 
     /**
-     * 添加函数节点。
+     * 获取例程数量
+     *
+     * @return 例程数量
+     */
+    public Integer getRoutineSize() {
+        return this.getObjectSize();
+    }
+
+    /**
+     * 添加函数节点
      *
      * @param function 函数
      */
     public void addFunction(H2Routine function) {
-        this.addRoutine(function, H2RoutineKind.FUNCTION);
-    }
-
-    public void addProcedure(H2Routine procedure) {
-        this.addRoutine(procedure, H2RoutineKind.PROCEDURE);
-    }
-
-    private void addRoutine(H2Routine routine, H2RoutineKind expectedKind) {
-        if (routine == null || this.kind != expectedKind
-                || StringUtil.isBlank(routine.getName())) {
-            return;
+        if (this.kind == H2RoutineKind.FUNCTION) {
+            this.addItem(function);
         }
-        boolean exists = this.richChildren().stream()
-                .filter(ShellH2RoutineTreeItem.class::isInstance)
-                .map(ShellH2RoutineTreeItem.class::cast)
-                .anyMatch(item -> StringUtil.equalsIgnoreCase(
-                        item.routineName(), routine.getName()));
-        if (!exists) {
-            this.addChild(new ShellH2RoutineTreeItem(routine, this.getTreeView()));
-            this.doFilter();
-            this.doSort();
-            this.refresh();
+    }
+
+    /**
+     * 添加过程节点
+     *
+     * @param procedure 过程
+     */
+    public void addProcedure(H2Routine procedure) {
+        if (this.kind == H2RoutineKind.PROCEDURE) {
+            this.addItem(procedure);
         }
     }
 }

@@ -1,12 +1,15 @@
 package cn.oyzh.easyshell.h2.routine;
 
+import cn.oyzh.common.object.ObjectCopier;
+import cn.oyzh.fx.db.DBName;
+
 /**
  * H2 例程（函数或过程）。
  *
  * @author oyzh
  * @since 2026-11-28
  */
-public class H2Routine {
+public class H2Routine implements DBName, ObjectCopier<H2Routine> {
 
     private String schema;
 
@@ -94,6 +97,18 @@ public class H2Routine {
 
     public void setDeterministic(boolean deterministic) {
         this.deterministic = deterministic;
+    }
+
+    @Override
+    public void copy(H2Routine routine) {
+        this.schema = routine.schema;
+        this.name = routine.name;
+        this.type = routine.type;
+        this.dataType = routine.dataType;
+        this.body = routine.body;
+        this.definition = routine.definition;
+        this.externalName = routine.externalName;
+        this.deterministic = routine.deterministic;
     }
 
     public H2Routine copy() {

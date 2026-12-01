@@ -1,22 +1,18 @@
 package cn.oyzh.easyshell.trees.mysql.root;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
-import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeItem;
+import cn.oyzh.easyshell.trees.db.DBScopeTreeItem;
+import cn.oyzh.easyshell.trees.db.DBScopeType;
+import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
+import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
 import cn.oyzh.fx.plus.window.StageAdapter;
-import javafx.collections.ObservableList;
-import javafx.fxml.FXML;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.TreeItem;
+import cn.oyzh.i18n.I18nHelper;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -25,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlRootTreeItem extends ShellMysqlTreeItem<ShellMysqlRootTreeItemValue> {
+public class ShellMysqlRootTreeItem extends DBRootTreeItem<DBRootTreeItemValue, MysqlDatabase, ShellMysqlClient> {
 
     /**
      * 构造mysql树根节点
@@ -33,26 +29,29 @@ public class ShellMysqlRootTreeItem extends ShellMysqlTreeItem<ShellMysqlRootTre
      * @param treeView 树视图
      */
     public ShellMysqlRootTreeItem(ShellMysqlTreeView treeView) {
-        super(treeView);
-        this.setValue(new ShellMysqlRootTreeItemValue());
+        super(treeView, DBScopeType.DATABASE);
+        this.setValue(new DBRootTreeItemValue(I18nHelper::database, DatabaseSVGGlyph::new));
     }
 
-    /**
-     * 获取mysql客户端
-     *
-     * @return mysql客户端
-     */
-    public ShellMysqlClient client() {
-        return this.getTreeView().getClient();
+    @Override
+    protected List<MysqlDatabase> loadScopes() {
+        return this.client().databases();
     }
 
-    /**
-     * 获取shell连接信息
-     *
-     * @return shell连接信息
-     */
-    public ShellConnect connect() {
-        return this.client().getShellConnect();
+    @Override
+    protected MysqlDatabase loadScope(String name) {
+        return this.client().database(name);
+    }
+
+    @Override
+    protected DBScopeTreeItem<?, MysqlDatabase, ShellMysqlClient, ?> createScopeNode(MysqlDatabase scope) {
+        return new ShellMysqlDatabaseTreeItem(scope, this.getTreeView());
+    }
+
+    @Override
+    protected String showAddScope() {
+        StageAdapter adapter = ShellMysqlViewFactory.addDatabase(this);
+        return adapter == null ? null : adapter.getProp("databaseName");
     }
 
     /**
@@ -105,67 +104,11 @@ public class ShellMysqlRootTreeItem extends ShellMysqlTreeItem<ShellMysqlRootTre
     }
 
     /**
-     * 新增数据库
-     */
-    @FXML
-    private void addDatabase() {
-        StageAdapter adapter = ShellMysqlViewFactory.addDatabase(this);
-        if (adapter == null) {
-            return;
-        }
-        String databaseName = adapter.getProp("databaseName");
-        if (StringUtil.isNotBlank(databaseName)) {
-            this.addDatabase(databaseName);
-        }
-    }
-
-    /**
      * 新增数据库节点
      *
      * @param databaseName 数据库名称
      */
     public void addDatabase(String databaseName) {
-        MysqlDatabase database = this.client().database(databaseName);
-        super.addChild(new ShellMysqlDatabaseTreeItem(database, this.getTreeView()));
-    }
-
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.loadChild();
-    }
-
-    @Override
-    public void loadChild() {
-        List<MysqlDatabase> databases = this.client().databases();
-        List<TreeItem<?>> list = new ArrayList<>();
-        for (MysqlDatabase database : databases) {
-            list.add(new ShellMysqlDatabaseTreeItem(database, this.getTreeView()));
-        }
-        this.setChild(list);
-        this.expend();
-        this.doFilter();
-        this.doSort();
-    }
-
-    @Override
-    public void clearChild() {
-        ObservableList<TreeItem<?>> children = this.unfilteredChildren();
-        for (TreeItem<?> child : children) {
-            if (child instanceof ShellMysqlDatabaseTreeItem item) {
-                item.closeDB();
-            }
-        }
-        super.clearChild();
-    }
-
-    @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem addDatabase = MenuItemHelper.addDatabase( this::addDatabase);
-        FXMenuItem reloadDatabase = MenuItemHelper.reloadDatabase( this::reloadChild);
-        items.add(addDatabase);
-        items.add(reloadDatabase);
-        return items;
+        this.addScopeNode(databaseName);
     }
 }

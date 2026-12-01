@@ -2,13 +2,12 @@ package cn.oyzh.easyshell.tabs.sqlite.table;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
-import cn.oyzh.easyshell.fx.ShellDataEditor;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.check.SQLiteCheckControl;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumnControl;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumnDefinitionParser;
-import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKey;
 import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKeyControl;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
@@ -110,7 +109,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
      * sql预览
      */
     @FXML
-    private ShellDataEditor preview;
+    private ShellDBEditor preview;
 
     /**
      * 额外信息

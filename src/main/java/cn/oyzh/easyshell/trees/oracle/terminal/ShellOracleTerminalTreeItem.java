@@ -1,10 +1,13 @@
 package cn.oyzh.easyshell.trees.oracle.terminal;
 
-import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.trees.db.DBTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.i18n.I18nHelper;
 
 /**
  * Oracle数据库树终端节点
@@ -12,7 +15,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellOracleTerminalTreeItem extends RichTreeItem<ShellOracleTerminalTreeItemValue> {
+public class ShellOracleTerminalTreeItem extends DBTreeItem<DBObjectTreeItemValue, ShellOracleClient> {
 
     /**
      * 构造Oracle数据库树终端节点
@@ -21,7 +24,7 @@ public class ShellOracleTerminalTreeItem extends RichTreeItem<ShellOracleTermina
      */
     public ShellOracleTerminalTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new ShellOracleTerminalTreeItemValue());
+        this.setValue(new DBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
     }
 
     /**
@@ -33,18 +36,8 @@ public class ShellOracleTerminalTreeItem extends RichTreeItem<ShellOracleTermina
         return (ShellOracleSchemaTreeItem) super.parent();
     }
 
-    /**
-     * 获取Oracle数据库客户端
-     *
-     * @return Oracle数据库客户端
-     */
-    public ShellOracleClient client() {
-        return this.parent().client();
-    }
-
     @Override
     public void onPrimaryDoubleClick() {
         ShellOracleEventUtil.terminalOpen(this.parent());
     }
-
 }

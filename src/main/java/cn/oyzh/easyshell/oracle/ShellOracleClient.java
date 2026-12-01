@@ -4,6 +4,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
@@ -3135,6 +3136,17 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 索引列表
      */
+    @Override
+    public List<OracleIndex> selectSchemaIndexes(String schema) {
+        return this.selectSchemaIndexes(new ShellSelectIndexParam(schema));
+    }
+
+    /**
+     * 查询索引列表(模式级别，不包含主键、唯一约束、LOB、域索引以及函数索引)
+     *
+     * @param param 查询参数
+     * @return 索引列表
+     */
     public List<OracleIndex> selectSchemaIndexes(ShellSelectIndexParam param) {
         try {
             String schema = param.getScope();
@@ -3283,6 +3295,17 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 触发器列表
      */
+    @Override
+    public List<OracleTrigger> selectSchemaTriggers(String scope) {
+        return this.selectSchemaTriggers(new ShellSelectTriggerParam(scope));
+    }
+
+    /**
+     * 查询触发器列表（模式/数据库级别，包含所属表名称）
+     *
+     * @param param 查询参数
+     * @return 触发器列表
+     */
     public List<OracleTrigger> selectSchemaTriggers(ShellSelectTriggerParam param) {
         OracleSelectTriggerParam selectParam = new OracleSelectTriggerParam();
         selectParam.setSchema(param.getScope());
@@ -3341,6 +3364,17 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public void executeTriggerSql(String scope, List<String> sqlList) {
         // 复用与索引一致的通用DDL执行逻辑
         this.executeIndexSql(scope, sqlList);
+    }
+
+    /**
+     * 查询类型列表（模式级别，仅名称与对象类型，不查询完整定义）
+     *
+     * @param param 查询参数
+     * @return 类型列表
+     */
+    @Override
+    public List<OracleTypeDefinition> selectSchemaTypes(String scope) {
+        return this.selectSchemaTypes(new ShellSelectTypeParam(scope));
     }
 
     /**

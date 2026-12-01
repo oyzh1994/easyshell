@@ -25,7 +25,8 @@ public class TreeObjectCountCacheTest {
      * @return 结果
      */
     private static boolean isLazyCount(String source) {
-        return source.contains("unfilteredChildrenSize()");
+        // 公共分组节点直接取已加载子节点数量，薄方言子类把数量委托给 getObjectSize()
+        return source.contains("unfilteredChildrenSize()") || source.contains("getObjectSize()");
     }
 
     @Test
@@ -60,6 +61,7 @@ public class TreeObjectCountCacheTest {
     @Test
     public void typeNodeExtraUsesUncachedCountGetter() throws Exception {
         AtomicInteger values = new AtomicInteger();
+        AtomicInteger sharedGroups = new AtomicInteger();
         try (Stream<Path> paths = Files.walk(Path.of("src/main/java/cn/oyzh/easyshell/trees"))) {
             paths.filter(path -> path.getFileName().toString().matches("Shell.*sTreeItemValue\\.java"))
                     .forEach(path -> {
@@ -81,7 +83,21 @@ public class TreeObjectCountCacheTest {
                         }
                     });
         }
-        assertTrue("Expected type node values to be covered", values.get() >= 30);
+        assertTrue("Expected legacy type node values to be covered", values.get() >= 5);
+        try (Stream<Path> paths = Files.walk(Path.of("src/main/java/cn/oyzh/easyshell/trees"))) {
+            paths.filter(path -> path.getFileName().toString().matches("Shell.*sTreeItem\\.java"))
+                    .forEach(path -> {
+                        try {
+                            if (Files.readString(path).contains("DBObjectGroupTreeItem<")) {
+                                sharedGroups.incrementAndGet();
+                            }
+                        } catch (Exception ex) {
+                            throw new RuntimeException(path.toString(), ex);
+                        }
+                    });
+        }
+        // 各数据库对象分组节点统一继承公共分组节点，数量展示由公共节点值统一处理
+        assertTrue("Expected shared group nodes to be covered", sharedGroups.get() >= 30);
     }
 
     @Test

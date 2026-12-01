@@ -1,136 +1,117 @@
 package cn.oyzh.easyshell.trees.h2.function;
 
-import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
+import cn.oyzh.easyshell.trees.db.DBObjectKind;
+import cn.oyzh.easyshell.trees.db.DBObjectCapability;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.easyshell.trees.h2.ShellH2TreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
 
 /**
  * H2 函数/过程节点。
+ *
+ * @author oyzh
+ * @since 2026-11-28
  */
-public class ShellH2RoutineTreeItem extends ShellH2TreeItem<ShellH2RoutineTreeItemValue> {
+public class ShellH2RoutineTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, H2Routine, ShellH2Client, ShellH2RoutinesTreeItem> {
 
-    private final H2Routine value;
-
+    /**
+     * 构造例程节点
+     *
+     * @param value    例程
+     * @param treeView 树视图
+     */
     public ShellH2RoutineTreeItem(H2Routine value, RichTreeView treeView) {
-        super(treeView);
+        super(treeView, value);
         super.setFilterable(true);
-        this.value = value;
-        this.setValue(new ShellH2RoutineTreeItemValue(this));
+        this.setValue(new DBObjectTreeItemValue(this, this::routineName,
+                () -> this.kind() == DBObjectKind.PROCEDURE ? new ProcedureSVGGlyph() : new FunctionSVGGlyph()));
     }
 
-    public H2Routine value() {
-        return this.value;
-    }
-
+    /**
+     * 获取例程名称
+     *
+     * @return 例程名称
+     */
     public String routineName() {
-        return this.value.getName();
+        return this.objectName();
     }
 
-    @Override
-    public ShellH2RoutinesTreeItem parent() {
-        return (ShellH2RoutinesTreeItem) super.parent();
-    }
-
+    /**
+     * 获取所属模式节点
+     *
+     * @return 模式节点
+     */
     public ShellH2SchemaTreeItem schemaItem() {
-        return this.parent().parent();
-    }
-
-    public String schema() {
-        return this.parent().schema();
+        return this.scopeItem();
     }
 
     @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        if (this.parent().kind() == H2RoutineKind.FUNCTION) {
-            items.add(MenuItemHelper.designFunction(this::design));
-            items.add(MenuItemHelper.renameFunction(this::rename));
-            items.add(MenuItemHelper.deleteFunction(this::delete));
-            items.add(MenuItemHelper.separator());
-            items.add(MenuItemHelper.cloneFunction(this::cloneFunction));
-        } else if (this.parent().kind() == H2RoutineKind.PROCEDURE) {
-            items.add(MenuItemHelper.designProcedure(this::design));
-            items.add(MenuItemHelper.renameProcedure(this::rename));
-            items.add(MenuItemHelper.deleteProcedure(this::delete));
-            items.add(MenuItemHelper.separator());
-            items.add(MenuItemHelper.cloneProcedure(this::cloneFunction));
-        }
-        return items;
-    }
-
-    private void design() {
-        this.schemaItem().parent().tabPane().openRoutineDesign(
-                this.value, this.parent());
+    protected DBObjectKind kind() {
+        ShellH2RoutinesTreeItem group = this.parent();
+        return group != null && group.kind() == H2RoutineKind.PROCEDURE
+                ? DBObjectKind.PROCEDURE
+                : DBObjectKind.FUNCTION;
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
-        if (this.parent().kind() == H2RoutineKind.FUNCTION
-                || this.parent().kind() == H2RoutineKind.PROCEDURE) {
-            this.design();
-        }
+    public boolean supports(DBObjectCapability capability) {
+        return capability != DBObjectCapability.INFO;
     }
 
     @Override
-    public void rename() {
-        String newName = MessageBox.prompt(I18nHelper.pleaseInputName(),
-                this.routineName(), this.getWindow());
-        if (newName == null || Objects.equals(newName, this.routineName())) {
-            return;
-        }
-        if (StringUtil.isBlank(newName)) {
-            MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-            return;
-        }
-        try {
-            String oldName = this.routineName();
-            H2Routine function = this.schemaItem().client().renameFunction(
-                    this.schema(), oldName, newName);
-            this.schemaItem().parent().tabPane().closeFunctionDesignTabs(
-                    this.schema(), oldName);
-            this.value().setName(function.getName());
-            this.parent().reloadChild();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
+    public void open() {
+        this.design();
     }
 
     @Override
-    public void delete() {
-        if (!MessageBox.confirm(ShellI18nHelper.confirmDeleteFunction(this.routineName()),
-                this.getWindow())) {
-            return;
-        }
-        try {
-            this.schemaItem().client().dropFunction(this.schema(), this.routineName());
-            this.schemaItem().parent().tabPane().closeFunctionDesignTabs(
-                    this.schema(), this.routineName());
-            this.remove();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
+    public void design() {
+        this.schemaItem().parent().tabPane().openRoutineDesign(this.value(), this.parent());
     }
 
-    private void cloneFunction() {
+    @Override
+    protected String confirmDeleteMessage() {
+        return this.kind() == DBObjectKind.PROCEDURE
+                ? ShellI18nHelper.confirmDeleteProcedure(this.routineName())
+                : ShellI18nHelper.confirmDeleteFunction(this.routineName());
+    }
+
+    @Override
+    protected void dropObject() {
+        this.client().dropFunction(this.dbName(), this.routineName());
+    }
+
+    @Override
+    protected void onDropped() {
+        this.schemaItem().parent().tabPane().closeFunctionDesignTabs(this.dbName(), this.routineName());
+    }
+
+    @Override
+    protected void renameObject(String oldName, String newName) {
+        H2Routine routine = this.client().renameFunction(this.dbName(), oldName, newName);
+        this.schemaItem().parent().tabPane().closeFunctionDesignTabs(this.dbName(), oldName);
+        this.value().setName(routine.getName());
+    }
+
+    @Override
+    protected void onRenamed(String oldName, String newName) {
+        this.parent().reloadChild();
+    }
+
+    @Override
+    public void cloneObject(boolean includeRecord) {
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.routineName() + DBUtil.genCloneName();
-                this.schemaItem().client().cloneFunction(
-                        this.schema(), this.routineName(), cloneName);
+                this.client().cloneFunction(this.dbName(), this.routineName(), cloneName);
                 this.parent().reloadChild();
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());

@@ -4,6 +4,7 @@ import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
+import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2Columns;
 import cn.oyzh.easyshell.h2.record.H2DeleteRecordParam;
@@ -15,25 +16,24 @@ import cn.oyzh.easyshell.h2.record.H2SelectRecordParam;
 import cn.oyzh.easyshell.h2.record.H2UpdateRecordParam;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.h2.view.H2ViewUpdateMapping;
-import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.trees.h2.ShellH2TreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectKind;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
+import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * H2视图节点
@@ -41,12 +41,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValue> {
-
-    /**
-     * 当前值
-     */
-    private final H2View value;
+public class ShellH2ViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, H2View, ShellH2Client, ShellH2ViewsTreeItem> {
 
     /**
      * 构造视图节点
@@ -55,15 +50,32 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
      * @param treeView 树视图
      */
     public ShellH2ViewTreeItem(H2View view, RichTreeView treeView) {
-        super(treeView);
+        super(treeView, view);
         super.setFilterable(true);
-        this.value = view;
-        this.setValue(new ShellH2ViewTreeItemValue(this));
+        this.setValue(new DBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
     @Override
-    public ShellH2ViewsTreeItem parent() {
-        return (ShellH2ViewsTreeItem) super.parent();
+    protected DBObjectKind kind() {
+        return DBObjectKind.VIEW;
+    }
+
+    /**
+     * 获取视图名称
+     *
+     * @return 视图名称
+     */
+    public String viewName() {
+        return this.objectName();
+    }
+
+    /**
+     * 获取所属模式节点
+     *
+     * @return 模式节点
+     */
+    public ShellH2SchemaTreeItem schemaItem() {
+        return this.scopeItem();
     }
 
     /**
@@ -72,34 +84,8 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
      * @return 数据库树节点
      */
     public ShellH2RootTreeItem dbItem() {
-        return this.parent().parent().parent();
-    }
-
-    /**
-     * 获取视图对象
-     *
-     * @return 视图对象
-     */
-    public H2View value() {
-        return this.value;
-    }
-
-    /**
-     * 获取H2客户端
-     *
-     * @return H2客户端
-     */
-    public ShellH2Client client() {
-        return this.parent().client();
-    }
-
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String dbName() {
-        return this.parent().dbName();
+        ShellH2SchemaTreeItem schemaItem = this.schemaItem();
+        return schemaItem == null ? null : schemaItem.parent();
     }
 
     /**
@@ -109,15 +95,6 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
      */
     public ShellConnect info() {
         return this.parent().info();
-    }
-
-    /**
-     * 获取视图名称
-     *
-     * @return 视图名称
-     */
-    public String viewName() {
-        return this.value.getName();
     }
 
     /**
@@ -137,19 +114,14 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
     public H2Columns viewColumns() {
         H2Columns columns = new H2Columns(
                 this.client().viewColumns(this.dbName(), this.viewName()));
-        this.value.setColumns(columns);
+        this.value().setColumns(columns);
         H2ViewUpdateMapping mapping = this.client().viewUpdateMapping(
                 this.dbName(), this.viewName(), columns);
-        this.value.setUpdateMapping(mapping);
+        this.value().setUpdateMapping(mapping);
         if (mapping != null) {
-            for (H2Column column : columns) {
-                if (mapping.isVirtualColumn(column.getName())) {
-                    column.setGeneratedExpression(
-                            mapping.virtualExpression(column.getName()));
-                }
-            }
+            mapping.applyTo(columns);
         }
-        return (H2Columns) this.value.getColumns();
+        return (H2Columns) this.value().getColumns();
     }
 
     /**
@@ -168,10 +140,10 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
      * @return 主键列
      */
     public H2Column getPrimaryKey() {
-        if (this.value.getColumns() == null) {
+        if (this.value().getColumns() == null) {
             this.viewColumns();
         }
-        return (H2Column) DBColumnUtil.getPrimaryKey(this.value.columns());
+        return (H2Column) DBColumnUtil.getPrimaryKey(this.value().columns());
     }
 
     /**
@@ -180,10 +152,10 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
      * @return 是否可更新
      */
     public boolean isUpdatable() {
-        if (this.value.getUpdateMapping() == null) {
+        if (this.value().getUpdateMapping() == null) {
             this.columns();
         }
-        return this.value.isUpdatable();
+        return this.value().isUpdatable();
     }
 
     /**
@@ -196,7 +168,7 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
      * @return 分页结果
      */
     public Paging<H2Record> recordPage(long pageNo, long limit, List<H2RecordFilter> filters,
-                                           List<H2Column> columns) {
+                                       List<H2Column> columns) {
         H2SelectRecordParam param = new H2SelectRecordParam();
         param.setLimit(limit);
         param.setReadonly(!this.isUpdatable());
@@ -281,12 +253,11 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
      * @return 视图记录
      */
     public H2Record selectRecord(H2RecordPrimaryKey primaryKey) {
+        H2ViewUpdateMapping mapping = this.requireUpdateMapping();
         H2SelectRecordParam param = new H2SelectRecordParam();
         param.setDbName(this.dbName());
-        param.setTableName(this.viewName());
-        param.setColumns(this.columns());
-        param.setPrimaryKey(primaryKey);
-        param.setReadonly(!this.isUpdatable());
+        param.setTableName(mapping.getTableName());
+        param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));
         return this.client().selectRecord(param);
     }
 
@@ -324,11 +295,16 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
         return this.client().updateRecord(param);
     }
 
+    /**
+     * 获取并校验更新映射
+     *
+     * @return 更新映射
+     */
     private H2ViewUpdateMapping requireUpdateMapping() {
-        H2ViewUpdateMapping mapping = this.value.getUpdateMapping();
+        H2ViewUpdateMapping mapping = this.value().getUpdateMapping();
         if (mapping == null) {
             this.columns();
-            mapping = this.value.getUpdateMapping();
+            mapping = this.value().getUpdateMapping();
         }
         if (mapping == null) {
             throw new IllegalStateException("H2 view is not updatable: " + this.viewName());
@@ -336,6 +312,13 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
         return mapping;
     }
 
+    /**
+     * 将视图记录数据映射为源表记录数据
+     *
+     * @param recordData 视图记录数据
+     * @param mapping    更新映射
+     * @return 源表记录数据
+     */
     private DBRecordData mapRecordData(DBRecordData recordData, H2ViewUpdateMapping mapping) {
         if (recordData == null) {
             return null;
@@ -355,6 +338,13 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
         return result;
     }
 
+    /**
+     * 将视图主键映射为源表主键
+     *
+     * @param primaryKey 视图主键
+     * @param mapping    更新映射
+     * @return 源表主键
+     */
     private H2RecordPrimaryKey mapPrimaryKey(H2RecordPrimaryKey primaryKey,
                                              H2ViewUpdateMapping mapping) {
         if (primaryKey == null) {
@@ -378,109 +368,72 @@ public class ShellH2ViewTreeItem extends ShellH2TreeItem<ShellH2ViewTreeItemValu
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void open() {
         ShellH2EventUtil.viewOpen(this.client(), this.dbName(), this.viewName());
     }
 
     @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem open = MenuItemHelper.openView(this::onPrimaryDoubleClick);
-        FXMenuItem design = MenuItemHelper.designView(this::design);
-        FXMenuItem renameView = MenuItemHelper.renameView(this::rename);
-        FXMenuItem delete = MenuItemHelper.deleteView(this::delete);
-        items.add(open);
-        items.add(design);
-        items.add(renameView);
-        items.add(delete);
-        items.add(MenuItemHelper.separator());
-        FXMenuItem cloneView = MenuItemHelper.cloneView(this::cloneView);
-        FXMenuItem info = MenuItemHelper.viewInfo(this::viewInfo);
-        FXMenuItem exportData = MenuItemHelper.exportData(this::exportData);
-        items.add(cloneView);
-        items.add(info);
-        items.add(exportData);
-        return items;
-    }
-
-    /**
-     * 设计视图
-     */
-    private void design() {
+    public void design() {
         ShellH2EventUtil.designView(this.client(), this.dbName(), this.viewName());
     }
 
-    /**
-     * 视图信息
-     */
-    private void viewInfo() {
-        ShellH2ViewFactory.viewInfo(this);
-    }
-
-    /**
-     * 导出数据
-     */
-    private void exportData() {
+    @Override
+    public void export() {
         ShellH2ViewFactory.exportData(this.client(), this.viewName());
     }
 
     @Override
-    public void rename() {
-        String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.viewName(), this.getWindow());
-        // 名称为null或者跟当前名称相同，则忽略
-        if (name == null || Objects.equals(name, this.viewName())) {
-            return;
-        }
-        // 检查名称
-        if (StringUtil.isBlank(name)) {
-            MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-            return;
-        }
-        try {
-            String oldName = this.viewName();
-            // 修改名称
-            this.client().renameView(this.dbName(), oldName, name);
-            this.value.setName(name);
-            this.value.setColumns(null);
-            this.refresh();
-            this.parent().doSort();
-//            this.parent().clearViewSize();
-            ShellH2EventUtil.viewChanged(this.client(), this.dbName(), oldName, name);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, this.getWindow());
-        }
+    public void showInfo() {
+        ShellH2ViewFactory.viewInfo(this);
     }
 
     @Override
-    public void delete() {
-        if (!MessageBox.confirm(ShellI18nHelper.confirmDeleteView(this.viewName()), this.getWindow())) {
-            return;
-        }
-        try {
-            this.client().dropView(this.dbName(), this.value);
-//            this.parent().clearViewSize();
-            ShellH2EventUtil.viewChanged(this.client(), this.dbName(), this.viewName(), null);
-            this.remove();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-    /**
-     * 克隆视图
-     */
-    private void cloneView() {
+    public void cloneObject(boolean includeRecord) {
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.viewName() + DBUtil.genCloneName();
                 this.client().cloneView(this.viewName(), cloneName);
                 ShellH2EventUtil.viewChanged(this.client(), this.dbName(), null, cloneName);
             } catch (Exception ex) {
-                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });
+    }
+
+    @Override
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteView(this.viewName());
+    }
+
+    @Override
+    protected void dropObject() {
+        this.client().dropView(this.dbName(), this.value());
+    }
+
+    @Override
+    protected void onDropped() {
+        ShellH2EventUtil.viewChanged(this.client(), this.dbName(), this.viewName(), null);
+    }
+
+    @Override
+    protected void renameObject(String oldName, String newName) {
+        this.client().renameView(this.dbName(), oldName, newName);
+    }
+
+    @Override
+    protected void onRenamed(String oldName, String newName) {
+        this.value().setColumns(null);
+        this.parent().doSort();
+        ShellH2EventUtil.viewChanged(this.client(), this.dbName(), oldName, newName);
+    }
+
+    /**
+     * 追加导出菜单
+     *
+     * @param items 菜单列表
+     */
+    @Override
+    protected void appendMenuItems(List<MenuItem> items) {
+        items.add(MenuItemHelper.exportData(this::export));
     }
 }

@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.trees.db2.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
@@ -18,27 +19,20 @@ import cn.oyzh.easyshell.db2.record.Db2SelectRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2UpdateRecordParam;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
-import cn.oyzh.easyshell.trees.db2.ShellDb2TreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectKind;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
-import cn.oyzh.easyshell.util.db.ShellDB18nHelper;
 import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
+import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuItem;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Db2数据库树表节点
@@ -46,12 +40,12 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeItemValue> {
+public class ShellDb2TableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, Db2Table, ShellDb2Client, ShellDb2TablesTreeItem> {
 
     /**
-     * 当前值
+     * 表列信息缓存
      */
-    private final Db2Table value;
+    private Db2Columns columns;
 
     /**
      * 构造Db2数据库树表节点
@@ -60,32 +54,13 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
      * @param treeView 树视图
      */
     public ShellDb2TableTreeItem(Db2Table table, RichTreeView treeView) {
-        super(treeView);
-        this.value = table;
-        this.setValue(new ShellDb2TableTreeItemValue(this));
+        super(treeView, table);
+        this.setValue(new DBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
     @Override
-    public ShellDb2TablesTreeItem parent() {
-        return (ShellDb2TablesTreeItem) super.parent();
-    }
-
-    /**
-     * 获取Db2数据库客户端
-     *
-     * @return Db2数据库客户端
-     */
-    public ShellDb2Client client() {
-        return this.parent().client();
-    }
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.parent().schema();
+    protected DBObjectKind kind() {
+        return DBObjectKind.TABLE;
     }
 
     /**
@@ -94,7 +69,16 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
      * @return 表名称
      */
     public String tableName() {
-        return this.value.getName();
+        return this.objectName();
+    }
+
+    /**
+     * 获取模式名称
+     *
+     * @return 模式名称
+     */
+    public String schema() {
+        return this.dbName();
     }
 
     /**
@@ -106,106 +90,37 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
         return this.parent().info();
     }
 
+    /**
+     * 获取连接名称
+     *
+     * @return 连接名称
+     */
+    public String infoName() {
+        return this.parent().infoName();
+    }
+
+    /**
+     * 获取所属模式节点
+     *
+     * @return 模式节点
+     */
+    public ShellDb2SchemaTreeItem dbItem() {
+        return this.parent().parent();
+    }
+
     @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem openTable = MenuItemHelper.openTable(this::onPrimaryDoubleClick);
-        items.add(openTable);
-        FXMenuItem updateTable = MenuItemHelper.designTable(this::designTable);
-        items.add(updateTable);
-        FXMenuItem renameTable = MenuItemHelper.renameTable(this::rename);
-        items.add(renameTable);
-        FXMenuItem clearTable = MenuItemHelper.clearTable(this::clearTable);
-        items.add(clearTable);
-        FXMenuItem truncateTable = MenuItemHelper.truncateTable(this::truncateTable);
-        items.add(truncateTable);
-        FXMenuItem dropTable = MenuItemHelper.deleteTable(this::delete);
-        items.add(dropTable);
-        items.add(MenuItemHelper.separator());
-        FXMenuItem dumpTable = MenuItemHelper.dumpData(this::dump);
-        items.add(dumpTable);
-        FXMenuItem exportTable = MenuItemHelper.exportData(this::export);
-        items.add(exportTable);
-
-        // 克隆表
-        Menu cloneTable = MenuItemHelper.menu(I18nHelper.cloneTable(), new CopySVGGlyph());
-        MenuItem clone1 = MenuItemHelper.menuItem(ShellDB18nHelper.tableTip3(), () -> this.cloneTable(true));
-        MenuItem clone2 = MenuItemHelper.menuItem(ShellDB18nHelper.tableTip4(), () -> this.cloneTable(false));
-        cloneTable.getItems().addAll(clone1, clone2);
-        items.add(cloneTable);
-
-        MenuItem tableInfo = MenuItemHelper.tableInfo(this::tableInfo);
-        items.add(tableInfo);
-
-        return items;
+    public void open() {
+        ShellDb2EventUtil.tableOpen(this, this.dbItem());
     }
 
-    /**
-     * 克隆表
-     *
-     * @param includeRecord 是否包含记录
-     */
-    private void cloneTable(boolean includeRecord) {
-        StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
-    }
-
-    /**
-     * 执行克隆表
-     *
-     * @param includeRecord 是否包含记录
-     */
-    private void doCloneTable(boolean includeRecord) {
-        try {
-            String cloneTable = this.client().cloneTableName(this.tableName());
-            this.dbItem().cloneTable(this.tableName(), cloneTable, includeRecord);
-            Db2Table db2Table = this.dbItem().selectTable(cloneTable);
-            this.dbItem().getTableTypeChild().addTable(db2Table);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-    /**
-     * 转储
-     */
-    private void dump() {
-        ShellDb2ViewFactory.dumpData(this.client(), this.schema(), this.tableName(), 2);
-    }
-
-    /**
-     * 导出
-     */
-    private void export() {
-        ShellDb2ViewFactory.exportData(this.client(), this.schema(), this.tableName());
-    }
-
-    /**
-     * 设计表
-     */
-    private void designTable() {
+    @Override
+    public void design() {
         this.reloadChild();
-        ShellDb2EventUtil.designTable(this.value, this.dbItem());
+        ShellDb2EventUtil.designTable(this.value(), this.dbItem());
     }
 
-    /**
-     * 截断表
-     */
-    private void truncateTable() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
-            try {
-                this.dbItem().truncateTable(this.tableName());
-                ShellDb2EventUtil.tableTruncated(this, this.dbItem());
-            } catch (Exception ex) {
-                ex.printStackTrace();
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
-
-    /**
-     * 清空表
-     */
-    private void clearTable() {
+    @Override
+    public void clear() {
         try {
             if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
                 this.dbItem().clearTable(this.tableName());
@@ -217,61 +132,88 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
     }
 
     @Override
-    public void delete() {
-        try {
-            if (MessageBox.confirm(ShellI18nHelper.confirmDeleteTable(this.tableName()), this.getWindow())) {
-                this.dbItem().dropTable(this.tableName());
-                ShellDb2EventUtil.tableDropped(this, this.dbItem());
-//                this.parent().clearTableSize();
-                this.remove();
+    public void truncate() {
+        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
+            try {
+                this.dbItem().truncateTable(this.tableName());
+                ShellDb2EventUtil.tableTruncated(this, this.dbItem());
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
             }
+        }
+    }
+
+    @Override
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteTable(this.tableName());
+    }
+
+    @Override
+    protected void dropObject() {
+        this.dbItem().dropTable(this.tableName());
+    }
+
+    @Override
+    protected void onDropped() {
+        ShellDb2EventUtil.tableDropped(this, this.dbItem());
+    }
+
+    @Override
+    protected void renameObject(String oldName, String newName) {
+        this.dbItem().renameTable(oldName, newName);
+    }
+
+    @Override
+    protected void onRenamed(String oldName, String newName) {
+        ShellDb2EventUtil.tableRenamed(oldName, newName, this.dbItem());
+    }
+
+    @Override
+    public void dump() {
+        ShellDb2ViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+    }
+
+    @Override
+    public void export() {
+        ShellDb2ViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+    }
+
+    @Override
+    public void cloneObject(boolean includeRecord) {
+        StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
+    }
+
+    /**
+     * 执行克隆表
+     *
+     * @param includeRecord 是否包含记录
+     */
+    private void doCloneTable(boolean includeRecord) {
+        try {
+            String cloneTable = this.tableName() + DBUtil.genCloneName();
+            this.dbItem().cloneTable(this.tableName(), cloneTable, includeRecord);
+            Db2Table table = this.dbItem().selectTable(cloneTable);
+            this.parent().addTable(table);
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
     }
 
-    /**
-     * 表信息
-     */
-    private void tableInfo() {
+    @Override
+    public void showInfo() {
         ShellDb2ViewFactory.tableInfo(this);
     }
 
     @Override
-    public void rename() {
+    public void loadChild() {
         try {
-            String tableName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.value.getName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (tableName == null || Objects.equals(tableName, this.value.getName())) {
-                return;
+            Db2Table table = this.client().selectTable(this.dbName(), this.tableName());
+            if (table != null) {
+                this.value().copy(table);
             }
-            // 检查名称
-            if (StringUtil.isBlank(tableName)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.value.getName();
-            // 修改名称
-            this.dbItem().renameTable(oldName, tableName);
-            this.value.setName(tableName);
-            this.refresh();
-            ShellDb2EventUtil.tableRenamed(oldName, tableName, this.dbItem());
         } catch (Exception ex) {
-            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
-    }
-
-    /**
-     * 获取所属模式节点
-     *
-     * @return 模式节点
-     */
-    public ShellDb2SchemaTreeItem dbItem() {
-        if (this.parent() == null) {
-            return null;
-        }
-        return this.parent().parent();
     }
 
     /**
@@ -288,7 +230,7 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setStart(pageNo * limit);
         param.setTableName(this.tableName());
         List<Db2Record> rows = this.client().selectRecords(param);
@@ -299,21 +241,12 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
     }
 
     /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return parent().infoName();
-    }
-
-    /**
      * 查询列
      *
      * @return 列列表
      */
     public List<Db2Column> columns() {
-        return this.client().selectColumns(new Db2SelectColumnParam(this.schema(), this.tableName()));
+        return this.client().selectColumns(new Db2SelectColumnParam(this.dbName(), this.tableName()));
     }
 
     /**
@@ -322,7 +255,7 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
      * @return 索引列表
      */
     public List<Db2Index> indexes() {
-        return this.client().indexes(this.schema(), this.tableName());
+        return this.client().indexes(this.dbName(), this.tableName());
     }
 
     /**
@@ -331,7 +264,7 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
      * @return 检查约束列表
      */
     public List<Db2Check> checks() {
-        return this.client().selectChecks(this.schema(), this.tableName());
+        return this.client().selectChecks(this.dbName(), this.tableName());
     }
 
     /**
@@ -340,7 +273,7 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
      * @return 外键列表
      */
     public List<Db2ForeignKey> foreignKeys() {
-        return this.client().selectForeignKeys(this.schema(), this.tableName());
+        return this.client().selectForeignKeys(this.dbName(), this.tableName());
     }
 
     /**
@@ -349,18 +282,8 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
      * @return 触发器列表
      */
     public List<Db2Trigger> triggers() {
-        return this.client().selectTriggers(this.schema(), this.tableName());
+        return this.client().selectTriggers(this.dbName(), this.tableName());
     }
-
-    @Override
-    public void onPrimaryDoubleClick() {
-        ShellDb2EventUtil.tableOpen(this, this.dbItem());
-    }
-
-    /**
-     * 列
-     */
-    private Db2Columns columns;
 
     /**
      * 获取主键列，优先返回自动递增列
@@ -384,25 +307,6 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
             }
         }
         return dbColumn;
-    }
-
-    @Override
-    public void loadChild() {
-        try {
-            Db2Table table = this.client().selectTable(this.schema(), this.tableName());
-            if (table != null) {
-                this.value.copy(table);
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-    }
-
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
     }
 
     /**
@@ -437,7 +341,7 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
     public int insertRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
         Db2InsertRecordParam param = new Db2InsertRecordParam();
         param.setRecord(recordData);
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setPrimaryKey(primaryKey);
         param.setTableName(this.tableName());
         return this.client().insertRecord(param);
@@ -451,7 +355,7 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
      */
     public int deleteRecord(DBRecordData recordData) {
         Db2DeleteRecordParam param = new Db2DeleteRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
         return this.client().deleteRecord(param);
@@ -465,7 +369,7 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
      */
     public int deleteRecord(Db2RecordPrimaryKey primaryKey) {
         Db2DeleteRecordParam param = new Db2DeleteRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         return this.client().deleteRecord(param);
@@ -479,7 +383,7 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
      */
     public Db2Record selectRecord(Db2RecordPrimaryKey primaryKey) {
         Db2SelectRecordParam param = new Db2SelectRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         return this.client().selectRecord(param);
@@ -494,7 +398,7 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
      */
     public int updateRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
         Db2UpdateRecordParam param = new Db2UpdateRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         param.setUpdateRecord(recordData);
@@ -510,19 +414,10 @@ public class ShellDb2TableTreeItem extends ShellDb2TreeItem<ShellDb2TableTreeIte
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
         Db2UpdateRecordParam param = new Db2UpdateRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);
         param.setRecord(originalRecordData);
         return this.client().updateRecord(param);
-    }
-
-    /**
-     * 获取表值
-     *
-     * @return 表值
-     */
-    public Db2Table value() {
-        return value;
     }
 }

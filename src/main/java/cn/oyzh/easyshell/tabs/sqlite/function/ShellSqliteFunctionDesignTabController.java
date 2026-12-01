@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.tabs.sqlite.function;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
-import cn.oyzh.easyshell.fx.ShellDataEditor;
+import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteFunctionKindComboBox;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteTableSelectTextField;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
@@ -68,7 +68,7 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
     private ShellSqliteQueryEditor definition;
 
     @FXML
-    private ShellDataEditor preview;
+    private ShellDBEditor preview;
 
     @FXML
     private RichTabPane tabPane;

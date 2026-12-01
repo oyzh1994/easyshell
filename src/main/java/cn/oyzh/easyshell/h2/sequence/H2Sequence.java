@@ -1,12 +1,15 @@
 package cn.oyzh.easyshell.h2.sequence;
 
+import cn.oyzh.common.object.ObjectCopier;
+import cn.oyzh.fx.db.DBName;
+
 /**
  * H2 序列。
  *
  * @author oyzh
  * @since 2026-11-28
  */
-public class H2Sequence {
+public class H2Sequence implements DBName, ObjectCopier<H2Sequence> {
 
     private String schema;
 
@@ -96,5 +99,18 @@ public class H2Sequence {
 
     public void setCycle(boolean cycle) {
         this.cycle = cycle;
+    }
+
+    @Override
+    public void copy(H2Sequence sequence) {
+        this.schema = sequence.schema;
+        this.name = sequence.name;
+        this.startValue = sequence.startValue;
+        this.currentValue = sequence.currentValue;
+        this.minimumValue = sequence.minimumValue;
+        this.maximumValue = sequence.maximumValue;
+        this.increment = sequence.increment;
+        this.cacheSize = sequence.cacheSize;
+        this.cycle = sequence.cycle;
     }
 }

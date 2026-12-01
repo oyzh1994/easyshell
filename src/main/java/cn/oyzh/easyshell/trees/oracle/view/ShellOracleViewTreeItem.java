@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.trees.oracle.view;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
@@ -13,26 +14,21 @@ import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.record.OracleSelectRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleUpdateRecordParam;
 import cn.oyzh.easyshell.oracle.view.OracleView;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
-import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectKind;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Oracle数据库树视图节点
@@ -40,21 +36,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleViewTreeItemValue> {
-
-    /**
-     * 当前值
-     */
-    private final OracleView value;
-
-    /**
-     * 获取视图值
-     *
-     * @return 视图值
-     */
-    public OracleView value() {
-        return value;
-    }
+public class ShellOracleViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, OracleView, ShellOracleClient, ShellOracleViewsTreeItem> {
 
     /**
      * 构造Oracle数据库树视图节点
@@ -63,24 +45,22 @@ public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleView
      * @param treeView 树视图
      */
     public ShellOracleViewTreeItem(OracleView view, RichTreeView treeView) {
-        super(treeView);
-        super.setFilterable(true);
-        this.value = view;
-        this.setValue(new ShellOracleViewTreeItemValue(this));
+        super(treeView, view);
+        this.setValue(new DBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
     @Override
-    public ShellOracleViewsTreeItem parent() {
-        return (ShellOracleViewsTreeItem) super.parent();
+    protected DBObjectKind kind() {
+        return DBObjectKind.VIEW;
     }
 
     /**
-     * 获取Oracle数据库客户端
+     * 获取视图名称
      *
-     * @return Oracle数据库客户端
+     * @return 视图名称
      */
-    public ShellOracleClient client() {
-        return this.parent().client();
+    public String viewName() {
+        return this.objectName();
     }
 
     /**
@@ -89,7 +69,7 @@ public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleView
      * @return 模式名称
      */
     public String schema() {
-        return this.parent().schema();
+        return this.dbName();
     }
 
     /**
@@ -102,38 +82,60 @@ public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleView
     }
 
     /**
-     * 获取视图列
+     * 获取连接名称
      *
-     * @return 视图列
+     * @return 连接名称
      */
-    public OracleColumns viewColumns() {
-        this.value.setColumns(new OracleColumns(this.columns()));
-        return (OracleColumns) this.value.getColumns();
-    }
-
-    @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem open = MenuItemHelper.openView(this::onPrimaryDoubleClick);
-        items.add(open);
-        FXMenuItem design = MenuItemHelper.designView(this::designView);
-        items.add(design);
-        FXMenuItem renameView = MenuItemHelper.renameView(this::rename);
-        items.add(renameView);
-        FXMenuItem delete = MenuItemHelper.deleteView(this::delete);
-        items.add(delete);
-        items.add(MenuItemHelper.separator());
-        FXMenuItem cloneView = MenuItemHelper.cloneView(this::cloneView);
-        items.add(cloneView);
-        FXMenuItem info = MenuItemHelper.viewInfo(this::viewInfo);
-        items.add(info);
-        return items;
+    public String infoName() {
+        return this.parent().infoName();
     }
 
     /**
-     * 克隆视图
+     * 获取所属模式节点
+     *
+     * @return 模式节点
      */
-    private void cloneView() {
+    public ShellOracleSchemaTreeItem dbItem() {
+        return this.parent().parent();
+    }
+
+    @Override
+    public void open() {
+        ShellOracleEventUtil.viewOpen(this, this.dbItem());
+    }
+
+    @Override
+    public void design() {
+        ShellOracleEventUtil.designView(this.value(), this.dbItem());
+    }
+
+    @Override
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteView(this.viewName());
+    }
+
+    @Override
+    protected void dropObject() {
+        this.dbItem().dropView(this.value());
+    }
+
+    @Override
+    protected void onDropped() {
+        ShellOracleEventUtil.dropView(this);
+    }
+
+    @Override
+    protected void renameObject(String oldName, String newName) {
+        this.dbItem().renameView(oldName, newName);
+    }
+
+    @Override
+    protected void onRenamed(String oldName, String newName) {
+        ShellOracleEventUtil.viewRenamed(oldName, newName, this.dbItem());
+    }
+
+    @Override
+    public void cloneObject(boolean includeRecord) {
         StageManager.showMask(this.getWindow(), this::doCloneView);
     }
 
@@ -145,48 +147,55 @@ public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleView
             String cloneView = this.viewName() + DBUtil.genCloneName();
             this.dbItem().cloneView(this.viewName(), cloneView);
             OracleView view = this.dbItem().selectView(cloneView);
-            this.dbItem().getViewTypeChild().addView(view);
+            this.parent().addView(view);
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
     }
 
-    /**
-     * 视图信息
-     */
-    private void viewInfo() {
+    @Override
+    public void showInfo() {
         ShellOracleViewFactory.viewInfo(this);
     }
 
     /**
-     * 设计视图
+     * 获取视图列
+     *
+     * @return 视图列
      */
-    private void designView() {
-        ShellOracleEventUtil.designView(this.value, this.dbItem());
-    }
-
-    @Override
-    public void delete() {
-        if (!MessageBox.confirm(ShellI18nHelper.confirmDeleteView(this.value.getName()), this.getWindow())) {
-            return;
-        }
-        try {
-            this.dbItem().dropView(this.value);
-            ShellOracleEventUtil.dropView(this);
-//            this.parent().clearViewSize();
-            super.remove();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
+    public OracleColumns viewColumns() {
+        this.value().setColumns(new OracleColumns(this.columns()));
+        return (OracleColumns) this.value().getColumns();
     }
 
     /**
-     * 获取所属模式节点
+     * 查询列
      *
-     * @return 模式节点
+     * @return 列
      */
-    public ShellOracleSchemaTreeItem dbItem() {
-        return this.parent().parent();
+    public OracleColumns columns() {
+        return new OracleColumns(this.client().viewColumns(this.dbName(), this.viewName()));
+    }
+
+    /**
+     * 获取主键列，优先返回自动递增列
+     *
+     * @return 主键列
+     */
+    public OracleColumn getPrimaryKey() {
+        if (this.value().getColumns() == null) {
+            this.viewColumns();
+        }
+        return (OracleColumn) DBColumnUtil.getPrimaryKey(this.value().columns());
+    }
+
+    /**
+     * 判断视图是否可更新
+     *
+     * @return 是否可更新
+     */
+    public boolean isUpdatable() {
+        return this.value().isUpdatable();
     }
 
     /**
@@ -204,67 +213,14 @@ public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleView
         param.setFilters(filters);
         param.setColumns(columns);
         param.setStart(pageNo * limit);
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         List<OracleRecord> records = this.client().viewRecords(
-                this.schema(), this.viewName(), pageNo * limit, limit, filters, columns);
+                this.dbName(), this.viewName(), pageNo * limit, limit, filters, columns);
         long count = this.client().selectRecordCount(param);
         Paging<OracleRecord> paging = new Paging<>(records, limit, count);
         paging.currentPage(pageNo);
         return paging;
-    }
-
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.parent().infoName();
-    }
-
-    /**
-     * 查询列
-     *
-     * @return 列
-     */
-    public OracleColumns columns() {
-        return new OracleColumns(this.client().viewColumns(this.schema(), this.viewName()));
-    }
-
-    @Override
-    public void onPrimaryDoubleClick() {
-        ShellOracleEventUtil.viewOpen(this, this.dbItem());
-    }
-
-    /**
-     * 获取主键列，优先返回自动递增列
-     *
-     * @return 主键列
-     */
-    public OracleColumn getPrimaryKey() {
-        if (this.value.getColumns() == null) {
-            this.viewColumns();
-        }
-        return (OracleColumn) DBColumnUtil.getPrimaryKey(this.value.columns());
-    }
-
-    /**
-     * 判断视图是否可更新
-     *
-     * @return 是否可更新
-     */
-    public boolean isUpdatable() {
-        return this.value.isUpdatable();
-    }
-
-    /**
-     * 获取视图名称
-     *
-     * @return 视图名称
-     */
-    public String viewName() {
-        return this.value.getName();
     }
 
     /**
@@ -287,7 +243,7 @@ public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleView
     public int insertRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
         OracleInsertRecordParam param = new OracleInsertRecordParam();
         param.setRecord(recordData);
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setPrimaryKey(primaryKey);
         param.setTableName(this.viewName());
         return this.client().insertRecord(param);
@@ -302,7 +258,7 @@ public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleView
     public int deleteRecord(DBRecordData recordData) {
         OracleDeleteRecordParam param = new OracleDeleteRecordParam();
         param.setRecord(recordData);
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         return this.client().deleteRecord(param);
     }
@@ -315,7 +271,7 @@ public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleView
      */
     public int deleteRecord(OracleRecordPrimaryKey primaryKey) {
         OracleDeleteRecordParam param = new OracleDeleteRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         return this.client().deleteRecord(param);
@@ -329,7 +285,7 @@ public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleView
      */
     public OracleRecord selectRecord(OracleRecordPrimaryKey primaryKey) {
         OracleSelectRecordParam param = new OracleSelectRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         return this.client().selectRecord(param);
@@ -344,7 +300,7 @@ public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleView
      */
     public int updateRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
         OracleUpdateRecordParam param = new OracleUpdateRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         param.setUpdateRecord(recordData);
@@ -360,35 +316,10 @@ public class ShellOracleViewTreeItem extends ShellOracleTreeItem<ShellOracleView
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
         OracleUpdateRecordParam param = new OracleUpdateRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setUpdateRecord(recordData);
         param.setRecord(originalRecordData);
         return this.client().updateRecord(param);
-    }
-
-    @Override
-    public void rename() {
-        try {
-            String newName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.viewName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (newName == null || Objects.equals(newName, this.viewName())) {
-                return;
-            }
-            // 检查名称
-            if (StringUtil.isBlank(newName)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.viewName();
-            // 修改名称
-            this.dbItem().renameView(oldName, newName);
-            this.value.setName(newName);
-            this.refresh();
-            ShellOracleEventUtil.viewRenamed(oldName, newName, this.dbItem());
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, this.getWindow());
-        }
     }
 }

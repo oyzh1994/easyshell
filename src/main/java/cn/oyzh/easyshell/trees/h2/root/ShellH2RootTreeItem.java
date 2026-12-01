@@ -1,41 +1,37 @@
 package cn.oyzh.easyshell.trees.h2.root;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.h2.trigger.H2Trigger;
-import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.db.trigger.ShellSelectTriggerParam;
-import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-import cn.oyzh.easyshell.h2.index.H2Index;
-import cn.oyzh.easyshell.h2.table.H2Table;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
-import cn.oyzh.easyshell.h2.view.H2View;
+import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.schema.H2Schema;
+import cn.oyzh.easyshell.h2.table.H2Table;
+import cn.oyzh.easyshell.h2.trigger.H2Trigger;
+import cn.oyzh.easyshell.h2.view.H2View;
+import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.tabs.h2.ShellH2TabPane;
-import cn.oyzh.easyshell.trees.h2.ShellH2TreeItem;
+import cn.oyzh.easyshell.trees.db.DBScopeTreeItem;
+import cn.oyzh.easyshell.trees.db.DBScopeType;
+import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.query.ShellH2QueriesTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TablesTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewsTreeItem;
+import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
+import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.query.DBQueryResults;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
+import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.plus.window.StageAdapter;
-import javafx.scene.control.MenuItem;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.TreeItem;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -44,7 +40,8 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValue> implements ShellIndexTarget, ShellTriggerTarget {
+public class ShellH2RootTreeItem extends DBRootTreeItem<DBRootTreeItemValue, H2Schema, ShellH2Client>
+        implements ShellIndexTarget, ShellTriggerTarget {
 
     /**
      * 构造H2树根节点
@@ -52,45 +49,9 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
      * @param treeView 树视图
      */
     public ShellH2RootTreeItem(ShellH2TreeView treeView) {
-        super(treeView);
+        super(treeView, DBScopeType.SCHEMA);
         super.setSortable(false);
-        this.setValue(new ShellH2RootTreeItemValue());
-    }
-
-    /**
-     * 获取H2客户端
-     *
-     * @return H2客户端
-     */
-    public ShellH2Client client() {
-        return this.getTreeView().getClient();
-    }
-
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
-    public ShellConnect info() {
-        return this.client().getShellConnect();
-    }
-
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.info().getName();
-    }
-
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
-    public ShellConnect connect() {
-        return this.info();
+        this.setValue(new DBRootTreeItemValue(I18nHelper::schema, SchemaSVGGlyph::new));
     }
 
     /**
@@ -98,18 +59,24 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
      *
      * @return 数据库名称
      */
+    @Override
     public String dbName() {
-        return this.client().schema();
+        ShellH2Client client = this.client();
+        return client == null ? null : client.schema();
+    }
+
+    @Override
+    public ShellH2TreeView getTreeView() {
+        return (ShellH2TreeView) super.getTreeView();
     }
 
     /**
-     * 获取数据库类型
+     * 获取数据库标签页
      *
-     * @return 数据库类型
+     * @return 数据库标签页
      */
-    @Override
-    public DBDialect dialect() {
-        return this.client().dialect();
+    public ShellH2TabPane tabPane() {
+        return this.getTreeView().getTabPane();
     }
 
     /**
@@ -122,6 +89,13 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
         return this.client().executeSql(sql);
     }
 
+    /**
+     * 执行SQL
+     *
+     * @param dbName 数据库名称
+     * @param sql    SQL
+     * @return 执行结果
+     */
     public DBQueryResults<ShellH2ExecuteResult> executeSql(String dbName, String sql) {
         return this.client().executeSql(dbName, sql);
     }
@@ -136,6 +110,13 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
         return this.client().executeSingleSql(sql);
     }
 
+    /**
+     * 执行单条SQL
+     *
+     * @param dbName 数据库名称
+     * @param sql    SQL
+     * @return 执行结果
+     */
     public ShellH2ExecuteResult executeSingleSql(String dbName, String sql) {
         return this.client().executeSingleSql(dbName, sql);
     }
@@ -150,34 +131,41 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
         return this.client().explainSql(sql);
     }
 
+    /**
+     * 解释SQL
+     *
+     * @param dbName 数据库名称
+     * @param sql    SQL
+     * @return 解释结果
+     */
     public DBQueryResults<ShellH2ExecuteResult> explainSql(String dbName, String sql) {
         return this.client().explainSql(dbName, sql);
     }
 
-    /**
-     * 获取数据库标签页
-     *
-     * @return 数据库标签页
-     */
-    public ShellH2TabPane tabPane() {
-        return this.getTreeView().getTabPane();
+    @Override
+    protected List<H2Schema> loadScopes() {
+        return this.client().selectSchemas();
     }
 
     @Override
-    public void loadChild() {
-        this.clearChild();
-        List<TreeItem<?>> items = new ArrayList<>();
-        for (H2Schema schema : this.client().selectSchemas()) {
-            items.add(new ShellH2SchemaTreeItem(schema, this.getTreeView()));
-        }
-        this.setChild(items);
-        this.doFilter();
-        this.expend();
+    protected H2Schema loadScope(String name) {
+        return this.client().findSchema(name);
     }
 
     @Override
-    public void reloadChild() {
-        this.loadChild();
+    protected DBScopeTreeItem<?, H2Schema, ShellH2Client, ?> createScopeNode(H2Schema schema) {
+        return new ShellH2SchemaTreeItem(schema, this.getTreeView());
+    }
+
+    @Override
+    protected String showAddScope() {
+        StageAdapter adapter = ShellH2ViewFactory.addSchema(this);
+        return adapter == null ? null : adapter.getProp("databaseName");
+    }
+
+    @Override
+    public void onPrimaryDoubleClick() {
+        this.tabPane().showHome();
     }
 
     /**
@@ -204,6 +192,12 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
         }
     }
 
+    /**
+     * 获取查询分组节点
+     *
+     * @param schema 模式名称
+     * @return 查询分组节点
+     */
     private ShellH2QueriesTreeItem queryGroup(String schema) {
         ShellH2SchemaTreeItem schemaItem = this.schemaGroup(
                 StringUtil.blankToDefault(schema, this.client().schema()));
@@ -213,16 +207,11 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
         if (!schemaItem.isLoaded()) {
             schemaItem.loadChild();
         }
-        for (TreeItem<?> child : schemaItem.unfilteredChildren()) {
-            if (child instanceof ShellH2QueriesTreeItem group) {
-                return group;
-            }
-        }
-        return null;
+        return schemaItem.child(ShellH2QueriesTreeItem.class);
     }
 
     /**
-     * 判断模式是否存在。
+     * 判断模式是否存在
      *
      * @param schema 模式名称
      * @return 是否存在
@@ -232,21 +221,7 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
     }
 
     /**
-     * 新增模式。
-     */
-    private void addSchema() {
-        StageAdapter adapter = ShellH2ViewFactory.addSchema(this);
-        if (adapter == null) {
-            return;
-        }
-        String schemaName = adapter.getProp("databaseName");
-        if (StringUtil.isNotBlank(schemaName)) {
-            this.addSchema(this.client().findSchema(schemaName));
-        }
-    }
-
-    /**
-     * 添加模式节点。
+     * 添加模式节点
      *
      * @param schema 模式
      */
@@ -260,7 +235,7 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
     }
 
     /**
-     * 重命名模式。
+     * 重命名模式
      *
      * @param originalName 原名称
      * @param targetName   新名称
@@ -270,7 +245,7 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
     }
 
     /**
-     * 删除模式。
+     * 删除模式
      *
      * @param schema 模式名称
      */
@@ -300,6 +275,12 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
         this.addView(this.client().schema(), viewName);
     }
 
+    /**
+     * 新增视图节点
+     *
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     */
     public void addView(String schema, String viewName) {
         this.addView(this.client().selectView(schema, viewName));
     }
@@ -326,6 +307,12 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
         this.addTable(this.client().schema(), tableName);
     }
 
+    /**
+     * 新增表节点
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     */
     public void addTable(String schema, String tableName) {
         this.addTable(this.client().selectTable(schema, tableName));
     }
@@ -337,6 +324,11 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
         this.refreshViewCount(this.client().schema());
     }
 
+    /**
+     * 刷新视图数量
+     *
+     * @param schema 模式名称
+     */
     public void refreshViewCount(String schema) {
         ShellH2ViewsTreeItem viewGroup = this.viewGroup(schema);
         if (viewGroup != null) {
@@ -351,6 +343,11 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
         this.refreshTableCount(this.client().schema());
     }
 
+    /**
+     * 刷新表数量
+     *
+     * @param schema 模式名称
+     */
     public void refreshTableCount(String schema) {
         ShellH2TablesTreeItem tableGroup = this.tableGroup(schema);
         if (tableGroup != null) {
@@ -361,35 +358,23 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
     /**
      * 获取表分组节点
      *
+     * @param schema 模式名称
      * @return 表分组节点
      */
     private ShellH2TablesTreeItem tableGroup(String schema) {
         ShellH2SchemaTreeItem schemaItem = this.schemaGroup(schema);
-        if (schemaItem != null) {
-            for (TreeItem<?> child : schemaItem.unfilteredChildren()) {
-                if (child instanceof ShellH2TablesTreeItem group) {
-                    return group;
-                }
-            }
-        }
-        return null;
+        return schemaItem == null ? null : schemaItem.child(ShellH2TablesTreeItem.class);
     }
 
     /**
      * 获取视图分组节点
      *
+     * @param schema 模式名称
      * @return 视图分组节点
      */
     private ShellH2ViewsTreeItem viewGroup(String schema) {
         ShellH2SchemaTreeItem schemaItem = this.schemaGroup(schema);
-        if (schemaItem != null) {
-            for (TreeItem<?> child : schemaItem.unfilteredChildren()) {
-                if (child instanceof ShellH2ViewsTreeItem group) {
-                    return group;
-                }
-            }
-        }
-        return null;
+        return schemaItem == null ? null : schemaItem.child(ShellH2ViewsTreeItem.class);
     }
 
     /**
@@ -408,24 +393,7 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
         return null;
     }
 
-    @Override
-    public void onPrimaryDoubleClick() {
-        this.tabPane().showHome();
-    }
-
-    @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        items.add(MenuItemHelper.addSchema(this::addSchema));
-        FXMenuItem reloadDatabase = MenuItemHelper.reloadDatabase(this::reloadChild);
-        items.add(reloadDatabase);
-        return items;
-    }
-
-    @Override
-    public String connectName() {
-        return this.infoName();
-    }
+    // ===== 连接级索引能力 =====
 
     @Override
     public String indexScope() {
@@ -434,7 +402,7 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
 
     @Override
     public List<? extends DBIndex> selectIndexes() {
-        return this.client().selectSchemaIndexes(new ShellSelectIndexParam(this.dbName()));
+        return this.client().selectSchemaIndexes(this.dbName());
     }
 
     @Override
@@ -464,7 +432,7 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
 
     @Override
     public void reloadIndexes() {
-        ShellIndexesTreeItem typeChild = this.getIndexTypeChild();
+        ShellIndexesTreeItem typeChild = this.child(ShellIndexesTreeItem.class);
         if (typeChild == null) {
             return;
         }
@@ -475,19 +443,7 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
         }
     }
 
-    /**
-     * 获取索引类型子节点
-     *
-     * @return 索引类型子节点
-     */
-    public ShellIndexesTreeItem getIndexTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellIndexesTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
-    }
+    // ===== 连接级触发器能力 =====
 
     @Override
     public String triggerScope() {
@@ -496,7 +452,7 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
 
     @Override
     public List<? extends DBTrigger> selectTriggers() {
-        return this.client().selectSchemaTriggers(new ShellSelectTriggerParam(this.dbName()));
+        return this.client().selectSchemaTriggers(this.dbName());
     }
 
     @Override
@@ -526,7 +482,7 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
 
     @Override
     public void reloadTriggers() {
-        ShellTriggersTreeItem typeChild = this.getTriggerTypeChild();
+        ShellTriggersTreeItem typeChild = this.child(ShellTriggersTreeItem.class);
         if (typeChild == null) {
             return;
         }
@@ -535,19 +491,5 @@ public class ShellH2RootTreeItem extends ShellH2TreeItem<ShellH2RootTreeItemValu
         } else {
             typeChild.refresh();
         }
-    }
-
-    /**
-     * 获取触发器类型子节点
-     *
-     * @return 触发器类型子节点
-     */
-    public ShellTriggersTreeItem getTriggerTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellTriggersTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
     }
 }

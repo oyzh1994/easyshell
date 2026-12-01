@@ -2,9 +2,12 @@ package cn.oyzh.easyshell.trees.mysql.terminal;
 
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.trees.db.DBTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.i18n.I18nHelper;
 
 /**
  * mysql终端树节点
@@ -12,7 +15,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-06-16
  */
-public class ShellMysqlTerminalTreeItem extends RichTreeItem<ShellMysqlTerminalTreeItemValue> {
+public class ShellMysqlTerminalTreeItem extends DBTreeItem<DBObjectTreeItemValue, ShellMysqlClient> {
 
     /**
      * 构造终端节点
@@ -21,7 +24,7 @@ public class ShellMysqlTerminalTreeItem extends RichTreeItem<ShellMysqlTerminalT
      */
     public ShellMysqlTerminalTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new ShellMysqlTerminalTreeItemValue());
+        this.setValue(new DBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
     }
 
     /**
@@ -33,18 +36,8 @@ public class ShellMysqlTerminalTreeItem extends RichTreeItem<ShellMysqlTerminalT
         return (ShellMysqlDatabaseTreeItem) super.parent();
     }
 
-    /**
-     * 获取mysql客户端
-     *
-     * @return mysql客户端
-     */
-    public ShellMysqlClient client() {
-        return this.parent().client();
-    }
-
     @Override
     public void onPrimaryDoubleClick() {
         ShellMysqlEventUtil.terminalOpen(this.parent());
     }
-
 }

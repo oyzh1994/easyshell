@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.mariadb.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
@@ -21,39 +20,33 @@ import cn.oyzh.easyshell.mariadb.record.MariadbUpdateRecordParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbSelectTableParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
-import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectKind;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-import cn.oyzh.easyshell.util.db.ShellDB18nHelper;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuItem;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
- * MariaDB表节点
+ * mariadb表节点
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
-public class ShellMariadbTableTreeItem extends ShellMariadbTreeItem<ShellMariadbTableTreeItemValue> {
+public class ShellMariadbTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, MariadbTable, ShellMariadbClient, ShellMariadbTablesTreeItem> {
 
     /**
-     * 当前值
+     * 表列信息缓存
      */
-    private final MariadbTable value;
+    private MariadbColumns columns;
 
     /**
      * 构造表节点
@@ -62,32 +55,13 @@ public class ShellMariadbTableTreeItem extends ShellMariadbTreeItem<ShellMariadb
      * @param treeView 树视图
      */
     public ShellMariadbTableTreeItem(MariadbTable table, RichTreeView treeView) {
-        super(treeView);
-        this.value = table;
-        this.setValue(new ShellMariadbTableTreeItemValue(this));
+        super(treeView, table);
+        this.setValue(new DBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
     @Override
-    public ShellMariadbTablesTreeItem parent() {
-        return (ShellMariadbTablesTreeItem) super.parent();
-    }
-
-    /**
-     * 获取db客户端
-     *
-     * @return db客户端
-     */
-    public ShellMariadbClient client() {
-        return this.parent().client();
-    }
-
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String dbName() {
-        return this.parent().dbName();
+    protected DBObjectKind kind() {
+        return DBObjectKind.TABLE;
     }
 
     /**
@@ -96,58 +70,99 @@ public class ShellMariadbTableTreeItem extends ShellMariadbTreeItem<ShellMariadb
      * @return 表名称
      */
     public String tableName() {
-        return this.value.getName();
+        return this.objectName();
     }
 
     /**
-     * 获取MariaDB信息
+     * 获取所属数据库节点
      *
-     * @return MariaDB信息
+     * @return 数据库节点
+     */
+    public ShellMariadbDatabaseTreeItem dbItem() {
+        return this.parent().parent();
+    }
+
+    /**
+     * 获取mariadb信息
+     *
+     * @return mariadb信息
      */
     public ShellConnect info() {
         return this.parent().info();
     }
 
     @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem openTable = MenuItemHelper.openTable(this::onPrimaryDoubleClick);
-        items.add(openTable);
-        FXMenuItem updateTable = MenuItemHelper.designTable(this::designTable);
-        items.add(updateTable);
-        FXMenuItem renameTable = MenuItemHelper.renameTable(this::rename);
-        items.add(renameTable);
-        FXMenuItem clearTable = MenuItemHelper.clearTable(this::clearTable);
-        items.add(clearTable);
-        FXMenuItem truncateTable = MenuItemHelper.truncateTable(this::truncateTable);
-        items.add(truncateTable);
-        FXMenuItem dropTable = MenuItemHelper.deleteTable(this::delete);
-        items.add(dropTable);
-        items.add(MenuItemHelper.separator());
-        FXMenuItem dumpTable = MenuItemHelper.dumpData(this::dump);
-        items.add(dumpTable);
-        FXMenuItem exportTable = MenuItemHelper.exportData(this::export);
-        items.add(exportTable);
-
-        // 克隆表
-        Menu cloneTable = MenuItemHelper.menu(I18nHelper.cloneTable(), new CopySVGGlyph());
-        MenuItem clone1 = MenuItemHelper.menuItem(ShellDB18nHelper.tableTip3(), () -> this.cloneTable(true));
-        MenuItem clone2 = MenuItemHelper.menuItem(ShellDB18nHelper.tableTip4(), () -> this.cloneTable(false));
-        cloneTable.getItems().addAll(clone1, clone2);
-        items.add(cloneTable);
-
-        MenuItem tableInfo = MenuItemHelper.tableInfo(this::tableInfo);
-        items.add(tableInfo);
-
-        return items;
+    public void open() {
+        ShellMariadbEventUtil.tableOpen(this, this.dbItem());
     }
 
-    /**
-     * 克隆表
-     *
-     * @param includeRecord 是否包含记录
-     */
-    private void cloneTable(boolean includeRecord) {
+    @Override
+    public void design() {
+        this.reloadChild();
+        ShellMariadbEventUtil.designTable(this.value(), this.dbItem());
+    }
+
+    @Override
+    public void clear() {
+        try {
+            if (MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
+                this.dbItem().clearTable(this.tableName());
+                ShellMariadbEventUtil.tableCleared(this, this.dbItem());
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    @Override
+    public void truncate() {
+        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
+            try {
+                this.dbItem().truncateTable(this.tableName());
+                ShellMariadbEventUtil.tableTruncated(this, this.dbItem());
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        }
+    }
+
+    @Override
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteTable(this.tableName());
+    }
+
+    @Override
+    protected void dropObject() {
+        this.dbItem().dropTable(this.tableName());
+    }
+
+    @Override
+    protected void onDropped() {
+        ShellMariadbEventUtil.tableDropped(this, this.dbItem());
+    }
+
+    @Override
+    protected void renameObject(String oldName, String newName) {
+        this.dbItem().renameTable(oldName, newName);
+    }
+
+    @Override
+    protected void onRenamed(String oldName, String newName) {
+        ShellMariadbEventUtil.tableRenamed(oldName, newName, this.dbItem());
+    }
+
+    @Override
+    public void dump() {
+        ShellMariadbViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+    }
+
+    @Override
+    public void export() {
+        ShellMariadbViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+    }
+
+    @Override
+    public void cloneObject(boolean includeRecord) {
         StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
     }
 
@@ -167,113 +182,25 @@ public class ShellMariadbTableTreeItem extends ShellMariadbTreeItem<ShellMariadb
         }
     }
 
-    /**
-     * 转储
-     */
-    private void dump() {
-        ShellMariadbViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
-    }
-
-    /**
-     * 导出
-     */
-    private void export() {
-        ShellMariadbViewFactory.exportData(this.client(), this.dbName(), this.tableName());
-    }
-
-    /**
-     * 设计表
-     */
-    private void designTable() {
-        this.reloadChild();
-        ShellMariadbEventUtil.designTable(this.value, this.dbItem());
-    }
-
-    /**
-     * 清空表数据并重置自增
-     */
-    private void truncateTable() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
-            try {
-                this.dbItem().truncateTable(this.tableName());
-                ShellMariadbEventUtil.tableTruncated(this, this.dbItem());
-            } catch (Exception ex) {
-                ex.printStackTrace();
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
-
-    /**
-     * 清空表
-     */
-    private void clearTable() {
-        try {
-            if (MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
-                this.dbItem().clearTable(this.tableName());
-                ShellMariadbEventUtil.tableCleared(this, this.dbItem());
-            }
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
     @Override
-    public void delete() {
-        try {
-            if (MessageBox.confirm(ShellI18nHelper.confirmDeleteTable(this.tableName()), this.getWindow())) {
-                this.dbItem().dropTable(this.tableName());
-                ShellMariadbEventUtil.tableDropped(this, this.dbItem());
-//                this.parent().clearTableSize();
-                this.remove();
-            }
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-    /**
-     * 表信息
-     */
-    private void tableInfo() {
+    public void showInfo() {
         ShellMariadbViewFactory.tableInfo(this);
     }
 
     @Override
-    public void rename() {
+    public void loadChild() {
         try {
-            String tableName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.value.getName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (tableName == null || Objects.equals(tableName, this.value.getName())) {
-                return;
+            MariadbSelectTableParam param = new MariadbSelectTableParam();
+            param.setFull(true);
+            param.setDbName(this.dbName());
+            param.setTableName(this.tableName());
+            MariadbTable table = this.client().selectTable(param);
+            if (table != null) {
+                this.value().copy(table);
             }
-            // 检查名称
-            if (StringUtil.isBlank(tableName)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.value.getName();
-            // 修改名称
-            this.dbItem().renameTable(oldName, tableName);
-            this.value.setName(tableName);
-            this.refresh();
-            ShellMariadbEventUtil.tableRenamed(oldName, tableName, this.dbItem());
         } catch (Exception ex) {
-            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
-    }
-
-    /**
-     * 获取所属数据库节点
-     *
-     * @return 数据库节点
-     */
-    public ShellMariadbDatabaseTreeItem dbItem() {
-        if (this.parent() == null) {
-            return null;
-        }
-        return this.parent().parent();
     }
 
     /**
@@ -306,7 +233,7 @@ public class ShellMariadbTableTreeItem extends ShellMariadbTreeItem<ShellMariadb
      * @return 连接名称
      */
     public String infoName() {
-        return parent().infoName();
+        return this.parent().infoName();
     }
 
     /**
@@ -354,24 +281,14 @@ public class ShellMariadbTableTreeItem extends ShellMariadbTreeItem<ShellMariadb
         return this.client().selectTriggers(this.dbName(), this.tableName());
     }
 
-    @Override
-    public void onPrimaryDoubleClick() {
-        ShellMariadbEventUtil.tableOpen(this, this.dbItem());
-    }
-
-    /**
-     * 表列信息缓存
-     */
-    private MariadbColumns columns;
-
     /**
      * 获取主键列，优先返回自动递增列
      *
      * @return 主键列
      */
     public MariadbColumn getPrimaryKey() {
-        if (columns == null) {
-            columns = new MariadbColumns(this.columns());
+        if (this.columns == null) {
+            this.columns = new MariadbColumns(this.columns());
         }
         MariadbColumn dbColumn = null;
         for (MariadbColumn column : this.columns.primaryKeys()) {
@@ -386,29 +303,6 @@ public class ShellMariadbTableTreeItem extends ShellMariadbTreeItem<ShellMariadb
             }
         }
         return dbColumn;
-    }
-
-    @Override
-    public void loadChild() {
-        try {
-            MariadbSelectTableParam param = new MariadbSelectTableParam();
-            param.setFull(true);
-            param.setDbName(this.dbName());
-            param.setTableName(this.tableName());
-            MariadbTable table = this.client().selectTable(param);
-            if (table != null) {
-                this.value.copy(table);
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-    }
-
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
     }
 
     /**
@@ -521,14 +415,5 @@ public class ShellMariadbTableTreeItem extends ShellMariadbTreeItem<ShellMariadb
         param.setUpdateRecord(recordData);
         param.setRecord(originalRecordData);
         return this.client().updateRecord(param);
-    }
-
-    /**
-     * 获取表对象
-     *
-     * @return 表对象
-     */
-    public MariadbTable value() {
-        return value;
     }
 }

@@ -52,6 +52,7 @@ import cn.oyzh.easyshell.dameng.view.DamengAlertViewParam;
 import cn.oyzh.easyshell.dameng.view.DamengCreateViewParam;
 import cn.oyzh.easyshell.dameng.view.DamengSelectViewParam;
 import cn.oyzh.easyshell.dameng.view.DamengView;
+import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
@@ -2552,6 +2553,17 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param param 查询参数，包含模式名称与索引名称
      * @return 索引列表
      */
+    @Override
+    public List<DamengIndex> selectSchemaIndexes(String schema) {
+        return this.selectSchemaIndexes(new ShellSelectIndexParam(schema));
+    }
+
+    /**
+     * 查询索引列表（模式级别，包含所属表名称）
+     *
+     * @param param 查询参数，包含模式名称与索引名称
+     * @return 索引列表
+     */
     public List<DamengIndex> selectSchemaIndexes(ShellSelectIndexParam param) {
         String schema = param.getScope();
         String indexName = param.getIndexName();
@@ -2731,6 +2743,17 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 触发器列表
      */
+    @Override
+    public List<DamengTrigger> selectSchemaTriggers(String scope) {
+        return this.selectSchemaTriggers(new ShellSelectTriggerParam(scope));
+    }
+
+    /**
+     * 查询触发器列表（模式/数据库级别，包含所属表名称）
+     *
+     * @param param 查询参数
+     * @return 触发器列表
+     */
     public List<DamengTrigger> selectSchemaTriggers(ShellSelectTriggerParam param) {
         DamengSelectTriggerParam selectParam = new DamengSelectTriggerParam();
         selectParam.setSchema(param.getScope());
@@ -2789,6 +2812,17 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public void executeTriggerSql(String scope, List<String> sqlList) {
         // 复用与索引一致的通用DDL执行逻辑
         this.executeIndexSql(scope, sqlList);
+    }
+
+    /**
+     * 查询类型列表（模式级别，仅名称与对象类型，不查询完整定义）
+     *
+     * @param param 查询参数
+     * @return 类型列表
+     */
+    @Override
+    public List<DamengTypeDefinition> selectSchemaTypes(String scope) {
+        return this.selectSchemaTypes(new ShellSelectTypeParam(scope));
     }
 
     /**

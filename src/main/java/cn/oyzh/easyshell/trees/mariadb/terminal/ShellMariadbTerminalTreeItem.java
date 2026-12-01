@@ -2,17 +2,20 @@ package cn.oyzh.easyshell.trees.mariadb.terminal;
 
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.trees.db.DBTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.i18n.I18nHelper;
 
 /**
- * MariaDB终端树节点
+ * mariadb终端树节点
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2026-06-16
  */
-public class ShellMariadbTerminalTreeItem extends RichTreeItem<ShellMariadbTerminalTreeItemValue> {
+public class ShellMariadbTerminalTreeItem extends DBTreeItem<DBObjectTreeItemValue, ShellMariadbClient> {
 
     /**
      * 构造终端节点
@@ -21,7 +24,7 @@ public class ShellMariadbTerminalTreeItem extends RichTreeItem<ShellMariadbTermi
      */
     public ShellMariadbTerminalTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new ShellMariadbTerminalTreeItemValue());
+        this.setValue(new DBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
     }
 
     /**
@@ -33,18 +36,8 @@ public class ShellMariadbTerminalTreeItem extends RichTreeItem<ShellMariadbTermi
         return (ShellMariadbDatabaseTreeItem) super.parent();
     }
 
-    /**
-     * 获取MariaDB客户端
-     *
-     * @return MariaDB客户端
-     */
-    public ShellMariadbClient client() {
-        return this.parent().client();
-    }
-
     @Override
     public void onPrimaryDoubleClick() {
         ShellMariadbEventUtil.terminalOpen(this.parent());
     }
-
 }

@@ -1,22 +1,18 @@
 package cn.oyzh.easyshell.trees.mysql.procedure;
 
-import cn.oyzh.common.thread.Task;
-import cn.oyzh.common.thread.TaskBuilder;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
-import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
-import javafx.collections.ObservableList;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.TreeItem;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -25,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlProceduresTreeItem extends ShellMysqlTreeItem<ShellMysqlProceduresTreeItemValue> {
+public class ShellMysqlProceduresTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, MysqlProcedure, ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
 
     /**
      * 构造过程类型节点
@@ -34,23 +30,29 @@ public class ShellMysqlProceduresTreeItem extends ShellMysqlTreeItem<ShellMysqlP
      */
     public ShellMysqlProceduresTreeItem(RichTreeView treeView) {
         super(treeView);
-        super.setFilterable(true);
-        this.setValue(new ShellMysqlProceduresTreeItemValue(this));
+        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
-    public ShellMysqlDatabaseTreeItem parent() {
-        return (ShellMysqlDatabaseTreeItem) super.parent();
+    protected List<MysqlProcedure> selectItems() {
+        return this.client().selectProceduresSimple(this.dbName());
     }
 
     @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem add = MenuItemHelper.addProcedure(this::add);
-        FXMenuItem reload = MenuItemHelper.refreshData(this::reloadChild);
-        items.add(add);
-        items.add(reload);
-        return items;
+    protected DBObjectTreeItem<?, MysqlProcedure, ShellMysqlClient, ?> createItemNode(MysqlProcedure item) {
+        return new ShellMysqlProcedureTreeItem(item, this.getTreeView());
+    }
+
+    @Override
+    protected void updateItemValue(DBObjectTreeItem<?, MysqlProcedure, ShellMysqlClient, ?> node, MysqlProcedure item) {
+        if (node instanceof ShellMysqlProcedureTreeItem procedureItem) {
+            procedureItem.value().copy(item);
+        }
+    }
+
+    @Override
+    protected MenuItem createAddMenuItem() {
+        return MenuItemHelper.addProcedure(this::add);
     }
 
     /**
@@ -62,187 +64,21 @@ public class ShellMysqlProceduresTreeItem extends ShellMysqlTreeItem<ShellMysqlP
         ShellMysqlEventUtil.designProcedure(procedure, this.parent());
     }
 
-    @Override
-    public boolean itemVisible() {
-        return this.isVisible();
-    }
-
-    @Override
-    public void loadChild() {
-        if (!this.isWaiting() && !this.isLoaded() && !this.isLoading()) {
-            this.setLoaded(true);
-            this.setLoading(true);
-            Task task = TaskBuilder.newBuilder()
-                    .onStart(() -> {
-                        List<MysqlProcedure> procedures = this.client().selectProceduresSimple(this.dbName());
-                        // 无数据直接更新列表
-                        if (this.isChildEmpty()) {
-                            List<TreeItem<?>> list = new ArrayList<>();
-                            for (MysqlProcedure procedure : procedures) {
-                                list.add(new ShellMysqlProcedureTreeItem(procedure, this.getTreeView()));
-                            }
-                            this.setChild(list);
-                        } else {// 有数据则执行删除、新增、更新操作
-                            ObservableList children = this.richChildren();
-                            ObservableList<ShellMysqlProcedureTreeItem> list = children;
-                            List<ShellMysqlProcedureTreeItem> delList = new ArrayList<>();
-                            List<ShellMysqlProcedureTreeItem> addList = new ArrayList<>();
-                            // 删除
-                            for (ShellMysqlProcedureTreeItem item : list) {
-                                if (procedures.parallelStream().noneMatch(f -> f.compare(item.value()))) {
-                                    delList.add(item);
-                                }
-                            }
-                            // 新增
-                            for (MysqlProcedure f : procedures) {
-                                if (list.parallelStream().noneMatch(item -> f.compare(item.value()))) {
-                                    addList.add(new ShellMysqlProcedureTreeItem(f, this.getTreeView()));
-                                }
-                            }
-                            // 更新
-                            for (ShellMysqlProcedureTreeItem item : list) {
-                                if (!addList.contains(item) && !delList.contains(item)) {
-                                    procedures.parallelStream().filter(f -> f.compare(item.value())).findFirst().ifPresent(f -> item.value().copy(f));
-                                }
-                            }
-                            list.removeAll(delList);
-                            list.addAll(addList);
-                        }
-                    })
-                    .onSuccess(this::expend)
-                    .onError(ex -> {
-                        this.setLoaded(false);
-                        MessageBox.exception(ex, this.getWindow());
-                    })
-                    .onFinish(() -> {
-                        this.setLoading(false);
-                        this.doFilter();
-                        this.doSort();
-                    })
-                    .build();
-            // 执行业务
-            this.startWaiting(task);
-        }
-    }
-
-    @Override
-    public void reloadChild() {
-//        this.clearProcedureSize();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String dbName() {
-        return this.parent().dbName();
-    }
-
-    /**
-     * 获取db客户端
-     *
-     * @return db客户端
-     */
-    public ShellMysqlClient client() {
-        return this.parent().client();
-    }
-
-    /**
-     * 获取mysql信息
-     *
-     * @return mysql信息
-     */
-    public ShellConnect info() {
-        return this.parent().info();
-    }
-
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.parent().infoName();
-    }
-
-    @Override
-    public void onPrimaryDoubleClick() {
-        if (!this.isLoaded()) {
-            this.loadChild();
-        } else {
-            super.onPrimaryDoubleClick();
-        }
-    }
-
-    // [已停用] 旧的数量查询实现（保留备用）
-//    /**
-//     * 获取过程数量
-//     *
-//     * @return 过程数量
-//     */
-//    public int procedureSize() {
-//        try {
-//            return this.client().procedureSize(this.dbName());
-//        } catch (Exception ex) {
-//            ex.printStackTrace();
-//        }
-//        return 0;
-//    }
-
-    // [已停用] 旧的数量缓存字段（保留备用）
-//    /**
-//     * 过程数量缓存
-//     */
-//    private Integer procedureSize;
-
     /**
      * 获取过程数量
-     * <p>
-     * 懒加载：仅在过程列表加载完成后直接使用已加载的子节点数量，避免打开模式时执行数量查询导致卡顿。
      *
-     * @return 过程数量，未加载时返回null表示暂无数量
+     * @return 过程数量
      */
     public Integer getProcedureSize() {
-        // 未加载或加载中不显示数量，数量取自已加载的子节点，不访问数据库
-        if (!this.isLoaded() || this.isLoading()) {
-            return null;
-        }
-        return this.unfilteredChildrenSize();
+        return this.getObjectSize();
     }
 
-    // [已停用] 旧的缓存数量实现（保留备用）
-//    /**
-//     * 获取过程数量（带缓存）
-//     *
-//     * @return 过程数量
-//     */
-//    public synchronized Integer getProcedureSize() {
-//        if (this.procedureSize == null) {
-//            this.procedureSize = this.procedureSize();
-//        }
-//        return this.procedureSize;
-//    }
-
     /**
-     * 新增过程并刷新排序
+     * 新增过程
      *
      * @param procedure 过程对象
      */
     public void addProcedure(MysqlProcedure procedure) {
-        this.addChild(new ShellMysqlProcedureTreeItem(procedure, this.getTreeView()));
-        this.sortChild(this.isSortAsc());
-//        this.clearProcedureSize();
+        this.addItem(procedure);
     }
-
-    // [已停用] 旧的缓存清理实现（保留备用）
-//    /**
-//     * 清空过程数量缓存
-//     */
-//    public void clearProcedureSize() {
-//        this.procedureSize = null;
-//    }
 }

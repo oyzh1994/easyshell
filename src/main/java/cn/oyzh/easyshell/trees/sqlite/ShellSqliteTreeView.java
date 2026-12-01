@@ -2,19 +2,14 @@ package cn.oyzh.easyshell.trees.sqlite;
 
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
+import cn.oyzh.easyshell.trees.db.DBTreeItemFilter;
+import cn.oyzh.easyshell.trees.db.DBTreeView;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTablesTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewsTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeCell;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.event.FXEventListener;
-import javafx.scene.control.SelectionMode;
-import javafx.scene.control.TreeCell;
 import javafx.scene.control.TreeItem;
-import javafx.scene.control.TreeView;
-import javafx.util.Callback;
 
 /**
  * SQLite数据库树视图
@@ -22,12 +17,7 @@ import javafx.util.Callback;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteTreeView extends RichTreeView implements FXEventListener {
-
-    /**
-     * SQLite客户端
-     */
-    private ShellSqliteClient client;
+public class ShellSqliteTreeView extends DBTreeView<ShellSqliteClient> {
 
     /**
      * 数据库标签页
@@ -39,36 +29,16 @@ public class ShellSqliteTreeView extends RichTreeView implements FXEventListener
      */
     public ShellSqliteTreeView() {
         this.dragContent = "sqlite_tree_drag";
-        this.itemFilter = new ShellSqliteTreeItemFilter();
-        this.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
-        this.setCellFactory((Callback<TreeView<?>, TreeCell<?>>) param -> new RichTreeCell<>());
-        super.setRoot(new ShellSqliteRootTreeItem(this));
     }
 
     @Override
-    public ShellSqliteTreeItemFilter getItemFilter() {
-        if (this.itemFilter == null) {
-            this.itemFilter = new ShellSqliteTreeItemFilter();
-        }
-        return (ShellSqliteTreeItemFilter) this.itemFilter;
+    protected ShellSqliteRootTreeItem createRoot() {
+        return new ShellSqliteRootTreeItem(this);
     }
 
-    /**
-     * 设置SQLite客户端
-     *
-     * @param client SQLite客户端
-     */
-    public void setClient(ShellSqliteClient client) {
-        this.client = client;
-    }
-
-    /**
-     * 获取SQLite客户端
-     *
-     * @return SQLite客户端
-     */
-    public ShellSqliteClient getClient() {
-        return this.client;
+    @Override
+    protected DBTreeItemFilter<ShellSqliteClient> createItemFilter() {
+        return new DBTreeItemFilter<>();
     }
 
     /**

@@ -1,48 +1,26 @@
 package cn.oyzh.easyshell.trees.mariadb.procedure;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
-import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectKind;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
-import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
 
 /**
- * MariaDB过程节点
+ * mariadb过程节点
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
-public class ShellMariadbProcedureTreeItem extends ShellMariadbTreeItem<ShellMariadbProcedureTreeItemValue> {
-
-    /**
-     * 当前值
-     */
-    private final MariadbProcedure value;
-
-    /**
-     * 获取过程对象
-     *
-     * @return 过程对象
-     */
-    public MariadbProcedure value() {
-        return value;
-    }
+public class ShellMariadbProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, MariadbProcedure, ShellMariadbClient, ShellMariadbProceduresTreeItem> {
 
     /**
      * 构造过程节点
@@ -51,93 +29,22 @@ public class ShellMariadbProcedureTreeItem extends ShellMariadbTreeItem<ShellMar
      * @param treeView  树视图
      */
     public ShellMariadbProcedureTreeItem(MariadbProcedure procedure, RichTreeView treeView) {
-        super(treeView);
-        super.setFilterable(true);
-        this.value = procedure;
-        this.setValue(new ShellMariadbProcedureTreeItemValue(this));
+        super(treeView, procedure);
+        this.setValue(new DBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
     }
 
     @Override
-    public ShellMariadbProceduresTreeItem parent() {
-        return (ShellMariadbProceduresTreeItem) super.parent();
+    protected DBObjectKind kind() {
+        return DBObjectKind.PROCEDURE;
     }
 
     /**
-     * 获取db客户端
+     * 获取过程名称
      *
-     * @return db客户端
+     * @return 过程名称
      */
-    public ShellMariadbClient client() {
-        return this.parent().client();
-    }
-
-    /**
-     * 获取MariaDB信息
-     *
-     * @return MariaDB信息
-     */
-    public ShellConnect info() {
-        return this.parent().info();
-    }
-
-    @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem design = MenuItemHelper.designProcedure(this::onPrimaryDoubleClick);
-        items.add(design);
-        FXMenuItem renameProcedure = MenuItemHelper.renameProcedure(this::rename);
-        items.add(renameProcedure);
-        FXMenuItem delete = MenuItemHelper.deleteProcedure(this::delete);
-        items.add(delete);
-        items.add(MenuItemHelper.separator());
-        FXMenuItem cloneProcedure = MenuItemHelper.cloneProcedure(this::cloneProcedure);
-        items.add(cloneProcedure);
-        FXMenuItem info = MenuItemHelper.procedureInfo(this::procedureInfo);
-        items.add(info);
-        return items;
-    }
-
-    /**
-     * 查看过程信息
-     */
-    private void procedureInfo() {
-        ShellMariadbViewFactory.procedureInfo(this);
-    }
-
-    /**
-     * 克隆过程
-     */
-    private void cloneProcedure() {
-        StageManager.showMask(this.getWindow(), this::doCloneProcedure);
-    }
-
-    /**
-     * 执行克隆过程
-     */
-    private void doCloneProcedure() {
-        try {
-            String cloneProcedure = this.procedureName() + DBUtil.genCloneName();
-            this.dbItem().cloneProcedure(this.procedureName(), cloneProcedure);
-            MariadbProcedure mariadbProcedure = this.dbItem().selectProcedure(cloneProcedure);
-            this.dbItem().getProcedureTypeChild().addProcedure(mariadbProcedure);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-    @Override
-    public void delete() {
-        if (!MessageBox.confirm(ShellI18nHelper.confirmDeleteProcedure(this.value.getName()), this.getWindow())) {
-            return;
-        }
-        try {
-            this.dbItem().dropProcedure(this.value);
-            ShellMariadbEventUtil.dropProcedure(this);
-//            this.parent().clearProcedureSize();
-            super.remove();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
+    public String procedureName() {
+        return this.objectName();
     }
 
     /**
@@ -149,13 +56,63 @@ public class ShellMariadbProcedureTreeItem extends ShellMariadbTreeItem<ShellMar
         return this.parent().parent();
     }
 
+    @Override
+    public void open() {
+        this.design();
+    }
+
+    @Override
+    public void design() {
+        ShellMariadbEventUtil.designProcedure(this.value(), this.dbItem());
+    }
+
+    @Override
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteProcedure(this.procedureName());
+    }
+
+    @Override
+    protected void dropObject() {
+        this.dbItem().dropProcedure(this.value());
+    }
+
+    @Override
+    protected void onDropped() {
+        ShellMariadbEventUtil.dropProcedure(this);
+    }
+
+    @Override
+    protected void renameObject(String oldName, String newName) {
+        this.dbItem().renameProcedure(oldName, newName);
+    }
+
+    @Override
+    protected void onRenamed(String oldName, String newName) {
+        ShellMariadbEventUtil.procedureRenamed(oldName, newName, this.dbItem());
+    }
+
+    @Override
+    public void cloneObject(boolean includeRecord) {
+        StageManager.showMask(this.getWindow(), this::doCloneProcedure);
+    }
+
     /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
+     * 执行克隆过程
      */
-    public String dbName() {
-        return this.parent().dbName();
+    private void doCloneProcedure() {
+        try {
+            String cloneName = this.procedureName() + DBUtil.genCloneName();
+            this.dbItem().cloneProcedure(this.procedureName(), cloneName);
+            MariadbProcedure procedure = this.dbItem().selectProcedure(cloneName);
+            this.dbItem().getProcedureTypeChild().addProcedure(procedure);
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    @Override
+    public void showInfo() {
+        cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory.procedureInfo(this);
     }
 
     /**
@@ -165,44 +122,5 @@ public class ShellMariadbProcedureTreeItem extends ShellMariadbTreeItem<ShellMar
      */
     public String infoName() {
         return this.parent().infoName();
-    }
-
-    @Override
-    public void onPrimaryDoubleClick() {
-        ShellMariadbEventUtil.designProcedure(this.value, this.dbItem());
-    }
-
-    /**
-     * 获取过程名称
-     *
-     * @return 过程名称
-     */
-    public String procedureName() {
-        return this.value.getName();
-    }
-
-    @Override
-    public void rename() {
-        try {
-            String newName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.procedureName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (newName == null || Objects.equals(newName, this.procedureName())) {
-                return;
-            }
-            // 检查名称
-            if (StringUtil.isBlank(newName)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.procedureName();
-            // 修改名称
-            this.value.setName(newName);
-            this.dbItem().renameProcedure(oldName, newName);
-            this.refresh();
-            ShellMariadbEventUtil.procedureRenamed(oldName, newName, this.dbItem());
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, this.getWindow());
-        }
     }
 }

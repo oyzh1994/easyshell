@@ -1,27 +1,30 @@
 package cn.oyzh.easyshell.trees.postgresql.terminal;
 
-import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.trees.db.DBTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.i18n.I18nHelper;
 
 /**
- * PostgreSQL数据库树终端节点
+ * Postgresql数据库树终端节点
  *
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellPostgresqlTerminalTreeItem extends RichTreeItem<ShellPostgresqlTerminalTreeItemValue> {
+public class ShellPostgresqlTerminalTreeItem extends DBTreeItem<DBObjectTreeItemValue, ShellPostgresqlClient> {
 
     /**
-     * 构造PostgreSQL数据库树终端节点
+     * 构造Postgresql数据库树终端节点
      *
      * @param treeView 树视图
      */
     public ShellPostgresqlTerminalTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new ShellPostgresqlTerminalTreeItemValue());
+        this.setValue(new DBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
     }
 
     /**
@@ -33,18 +36,8 @@ public class ShellPostgresqlTerminalTreeItem extends RichTreeItem<ShellPostgresq
         return (ShellPostgresqlSchemaTreeItem) super.parent();
     }
 
-    /**
-     * 获取PostgreSQL数据库客户端
-     *
-     * @return PostgreSQL数据库客户端
-     */
-    public ShellPostgresqlClient client() {
-        return this.parent().client();
-    }
-
     @Override
     public void onPrimaryDoubleClick() {
         ShellPostgresqlEventUtil.terminalOpen(this.parent());
     }
-
 }

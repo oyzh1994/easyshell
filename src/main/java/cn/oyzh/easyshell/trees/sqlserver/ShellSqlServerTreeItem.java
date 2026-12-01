@@ -1,17 +1,17 @@
 package cn.oyzh.easyshell.trees.sqlserver;
 
-
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.trees.db.DBTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
 /**
- * SqlServer数据库树节点基类
+ * SqlServer数据库树节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
-public abstract class ShellSqlServerTreeItem<V extends RichTreeItemValue> extends RichTreeItem<V> {
+public abstract class ShellSqlServerTreeItem<V extends RichTreeItemValue> extends DBTreeItem<V, ShellSqlServerClient> {
 
     /**
      * 构造SqlServer数据库树节点
@@ -20,10 +20,5 @@ public abstract class ShellSqlServerTreeItem<V extends RichTreeItemValue> extend
      */
     public ShellSqlServerTreeItem(RichTreeView treeView) {
         super(treeView);
-    }
-
-    @Override
-    public ShellSqlServerTreeView getTreeView() {
-        return (ShellSqlServerTreeView) super.getTreeView();
     }
 }

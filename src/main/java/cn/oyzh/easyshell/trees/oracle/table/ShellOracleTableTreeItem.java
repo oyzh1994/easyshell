@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.trees.oracle.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
@@ -18,27 +19,19 @@ import cn.oyzh.easyshell.oracle.record.OracleSelectRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleUpdateRecordParam;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
-import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectKind;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
-import cn.oyzh.easyshell.util.db.ShellDB18nHelper;
 import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuItem;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * Oracle数据库树表节点
@@ -46,12 +39,12 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTableTreeItemValue> {
+public class ShellOracleTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, OracleTable, ShellOracleClient, ShellOracleTablesTreeItem> {
 
     /**
-     * 当前值
+     * 表列信息缓存
      */
-    private final OracleTable value;
+    private OracleColumns columns;
 
     /**
      * 构造Oracle数据库树表节点
@@ -60,32 +53,13 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
      * @param treeView 树视图
      */
     public ShellOracleTableTreeItem(OracleTable table, RichTreeView treeView) {
-        super(treeView);
-        this.value = table;
-        this.setValue(new ShellOracleTableTreeItemValue(this));
+        super(treeView, table);
+        this.setValue(new DBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
     @Override
-    public ShellOracleTablesTreeItem parent() {
-        return (ShellOracleTablesTreeItem) super.parent();
-    }
-
-    /**
-     * 获取Oracle数据库客户端
-     *
-     * @return Oracle数据库客户端
-     */
-    public ShellOracleClient client() {
-        return this.parent().client();
-    }
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.parent().schema();
+    protected DBObjectKind kind() {
+        return DBObjectKind.TABLE;
     }
 
     /**
@@ -94,7 +68,16 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
      * @return 表名称
      */
     public String tableName() {
-        return this.value.getName();
+        return this.objectName();
+    }
+
+    /**
+     * 获取模式名称
+     *
+     * @return 模式名称
+     */
+    public String schema() {
+        return this.dbName();
     }
 
     /**
@@ -106,46 +89,96 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
         return this.parent().info();
     }
 
-    @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem openTable = MenuItemHelper.openTable(this::onPrimaryDoubleClick);
-        items.add(openTable);
-        FXMenuItem updateTable = MenuItemHelper.designTable(this::designTable);
-        items.add(updateTable);
-        FXMenuItem renameTable = MenuItemHelper.renameTable(this::rename);
-        items.add(renameTable);
-        FXMenuItem clearTable = MenuItemHelper.clearTable(this::clearTable);
-        items.add(clearTable);
-        FXMenuItem truncateTable = MenuItemHelper.truncateTable(this::truncateTable);
-        items.add(truncateTable);
-        FXMenuItem dropTable = MenuItemHelper.deleteTable(this::delete);
-        items.add(dropTable);
-        items.add(MenuItemHelper.separator());
-        FXMenuItem dumpTable = MenuItemHelper.dumpData(this::dump);
-        items.add(dumpTable);
-        FXMenuItem exportTable = MenuItemHelper.exportData(this::export);
-        items.add(exportTable);
-
-        // 克隆表
-        Menu cloneTable = MenuItemHelper.menu(I18nHelper.cloneTable(), new CopySVGGlyph());
-        MenuItem clone1 = MenuItemHelper.menuItem(ShellDB18nHelper.tableTip3(), () -> this.cloneTable(true));
-        MenuItem clone2 = MenuItemHelper.menuItem(ShellDB18nHelper.tableTip4(), () -> this.cloneTable(false));
-        cloneTable.getItems().addAll(clone1, clone2);
-        items.add(cloneTable);
-
-        MenuItem tableInfo = MenuItemHelper.tableInfo(this::tableInfo);
-        items.add(tableInfo);
-
-        return items;
+    /**
+     * 获取连接名称
+     *
+     * @return 连接名称
+     */
+    public String infoName() {
+        return this.parent().infoName();
     }
 
     /**
-     * 克隆表
+     * 获取所属模式节点
      *
-     * @param includeRecord 是否包含记录
+     * @return 模式节点
      */
-    private void cloneTable(boolean includeRecord) {
+    public ShellOracleSchemaTreeItem dbItem() {
+        return this.parent().parent();
+    }
+
+    @Override
+    public void open() {
+        ShellOracleEventUtil.tableOpen(this, this.dbItem());
+    }
+
+    @Override
+    public void design() {
+        this.reloadChild();
+        ShellOracleEventUtil.designTable(this.value(), this.dbItem());
+    }
+
+    @Override
+    public void clear() {
+        try {
+            if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
+                this.dbItem().clearTable(this.tableName());
+                ShellOracleEventUtil.tableCleared(this, this.dbItem());
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    @Override
+    public void truncate() {
+        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
+            try {
+                this.dbItem().truncateTable(this.tableName());
+                ShellOracleEventUtil.tableTruncated(this, this.dbItem());
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        }
+    }
+
+    @Override
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteTable(this.tableName());
+    }
+
+    @Override
+    protected void dropObject() {
+        this.dbItem().dropTable(this.tableName());
+    }
+
+    @Override
+    protected void onDropped() {
+        ShellOracleEventUtil.tableDropped(this, this.dbItem());
+    }
+
+    @Override
+    protected void renameObject(String oldName, String newName) {
+        this.dbItem().renameTable(oldName, newName);
+    }
+
+    @Override
+    protected void onRenamed(String oldName, String newName) {
+        ShellOracleEventUtil.tableRenamed(oldName, newName, this.dbItem());
+    }
+
+    @Override
+    public void dump() {
+        ShellOracleViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+    }
+
+    @Override
+    public void export() {
+        ShellOracleViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+    }
+
+    @Override
+    public void cloneObject(boolean includeRecord) {
         StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
     }
 
@@ -158,120 +191,28 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
         try {
             String cloneTable = this.client().cloneTableName(this.tableName());
             this.dbItem().cloneTable(this.tableName(), cloneTable, includeRecord);
-            OracleTable oracleTable = this.dbItem().selectTable(cloneTable);
-            this.dbItem().getTableTypeChild().addTable(oracleTable);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-    /**
-     * 转储
-     */
-    private void dump() {
-        ShellOracleViewFactory.dumpData(this.client(), this.schema(), this.tableName(), 2);
-    }
-
-    /**
-     * 导出
-     */
-    private void export() {
-        ShellOracleViewFactory.exportData(this.client(), this.schema(), this.tableName());
-    }
-
-    /**
-     * 设计表
-     */
-    private void designTable() {
-        this.reloadChild();
-        ShellOracleEventUtil.designTable(this.value, this.dbItem());
-    }
-
-    /**
-     * 截断表
-     */
-    private void truncateTable() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
-            try {
-                this.dbItem().truncateTable(this.tableName());
-                ShellOracleEventUtil.tableTruncated(this, this.dbItem());
-            } catch (Exception ex) {
-                ex.printStackTrace();
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
-
-    /**
-     * 清空表
-     */
-    private void clearTable() {
-        try {
-            if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
-                this.dbItem().clearTable(this.tableName());
-                ShellOracleEventUtil.tableCleared(this, this.dbItem());
-            }
+            OracleTable table = this.dbItem().selectTable(cloneTable);
+            this.parent().addTable(table);
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
     }
 
     @Override
-    public void delete() {
-        try {
-            if (MessageBox.confirm(ShellI18nHelper.confirmDeleteTable(this.tableName()), this.getWindow())) {
-                this.dbItem().dropTable(this.tableName());
-                ShellOracleEventUtil.tableDropped(this, this.dbItem());
-//                this.parent().clearTableSize();
-                this.remove();
-            }
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-    /**
-     * 表信息
-     */
-    private void tableInfo() {
+    public void showInfo() {
         ShellOracleViewFactory.tableInfo(this);
     }
 
     @Override
-    public void rename() {
+    public void loadChild() {
         try {
-            String tableName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.value.getName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (tableName == null || Objects.equals(tableName, this.value.getName())) {
-                return;
+            OracleTable table = this.client().selectTable(this.dbName(), this.tableName());
+            if (table != null) {
+                this.value().copy(table);
             }
-            // 检查名称
-            if (StringUtil.isBlank(tableName)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.value.getName();
-            // 修改名称
-            this.dbItem().renameTable(oldName, tableName);
-            this.value.setName(tableName);
-            this.refresh();
-            ShellOracleEventUtil.tableRenamed(oldName, tableName, this.dbItem());
         } catch (Exception ex) {
-            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
-    }
-
-    /**
-     * 获取所属模式节点
-     *
-     * @return 模式节点
-     */
-    public ShellOracleSchemaTreeItem dbItem() {
-        if (this.parent() == null) {
-            return null;
-        }
-        return this.parent().parent();
     }
 
     /**
@@ -288,7 +229,7 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setStart(pageNo * limit);
         param.setTableName(this.tableName());
         List<OracleRecord> rows = this.client().selectRecords(param);
@@ -299,21 +240,12 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
     }
 
     /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return parent().infoName();
-    }
-
-    /**
      * 查询列
      *
      * @return 列列表
      */
     public List<OracleColumn> columns() {
-        return this.client().selectColumns(new OracleSelectColumnParam(this.schema(), this.tableName()));
+        return this.client().selectColumns(new OracleSelectColumnParam(this.dbName(), this.tableName()));
     }
 
     /**
@@ -322,7 +254,7 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
      * @return 索引列表
      */
     public List<OracleIndex> indexes() {
-        return this.client().indexes(this.schema(), this.tableName());
+        return this.client().indexes(this.dbName(), this.tableName());
     }
 
     /**
@@ -331,7 +263,7 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
      * @return 检查约束列表
      */
     public List<OracleCheck> checks() {
-        return this.client().selectChecks(this.schema(), this.tableName());
+        return this.client().selectChecks(this.dbName(), this.tableName());
     }
 
     /**
@@ -340,7 +272,7 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
      * @return 外键列表
      */
     public List<OracleForeignKey> foreignKeys() {
-        return this.client().selectForeignKeys(this.schema(), this.tableName());
+        return this.client().selectForeignKeys(this.dbName(), this.tableName());
     }
 
     /**
@@ -349,18 +281,8 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
      * @return 触发器列表
      */
     public List<OracleTrigger> triggers() {
-        return this.client().selectTriggers(this.schema(), this.tableName());
+        return this.client().selectTriggers(this.dbName(), this.tableName());
     }
-
-    @Override
-    public void onPrimaryDoubleClick() {
-        ShellOracleEventUtil.tableOpen(this, this.dbItem());
-    }
-
-    /**
-     * 列
-     */
-    private OracleColumns columns;
 
     /**
      * 获取主键列，优先返回自动递增列
@@ -384,25 +306,6 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
             }
         }
         return dbColumn;
-    }
-
-    @Override
-    public void loadChild() {
-        try {
-            OracleTable table = this.client().selectTable(this.schema(), this.tableName());
-            if (table != null) {
-                this.value.copy(table);
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-    }
-
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
     }
 
     /**
@@ -437,7 +340,7 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
     public int insertRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
         OracleInsertRecordParam param = new OracleInsertRecordParam();
         param.setRecord(recordData);
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setPrimaryKey(primaryKey);
         param.setTableName(this.tableName());
         return this.client().insertRecord(param);
@@ -451,7 +354,7 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
      */
     public int deleteRecord(DBRecordData recordData) {
         OracleDeleteRecordParam param = new OracleDeleteRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
         return this.client().deleteRecord(param);
@@ -465,7 +368,7 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
      */
     public int deleteRecord(OracleRecordPrimaryKey primaryKey) {
         OracleDeleteRecordParam param = new OracleDeleteRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         return this.client().deleteRecord(param);
@@ -479,7 +382,7 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
      */
     public OracleRecord selectRecord(OracleRecordPrimaryKey primaryKey) {
         OracleSelectRecordParam param = new OracleSelectRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         return this.client().selectRecord(param);
@@ -494,7 +397,7 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
      */
     public int updateRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
         OracleUpdateRecordParam param = new OracleUpdateRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         param.setUpdateRecord(recordData);
@@ -510,19 +413,10 @@ public class ShellOracleTableTreeItem extends ShellOracleTreeItem<ShellOracleTab
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
         OracleUpdateRecordParam param = new OracleUpdateRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);
         param.setRecord(originalRecordData);
         return this.client().updateRecord(param);
-    }
-
-    /**
-     * 获取表值
-     *
-     * @return 表值
-     */
-    public OracleTable value() {
-        return value;
     }
 }

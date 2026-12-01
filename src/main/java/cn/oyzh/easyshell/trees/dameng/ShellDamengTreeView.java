@@ -1,64 +1,34 @@
 package cn.oyzh.easyshell.trees.dameng;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.trees.db.DBTreeItemFilter;
+import cn.oyzh.easyshell.trees.db.DBTreeView;
+import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
 import cn.oyzh.easyshell.trees.dameng.root.ShellDamengRootTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeCell;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.event.FXEventListener;
-import javafx.scene.control.SelectionMode;
-import javafx.scene.control.TreeCell;
-import javafx.scene.control.TreeView;
-import javafx.util.Callback;
 
 /**
- * 达梦数据库树视图
+ * Dameng数据库树视图
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
-public class ShellDamengTreeView extends RichTreeView implements FXEventListener {
+public class ShellDamengTreeView extends DBTreeView<ShellDamengClient> {
 
     /**
-     * 达梦数据库客户端
+     * 构造Dameng数据库树视图
      */
-    private ShellDamengClient client;
-
-    /**
-     * 设置达梦数据库客户端
-     *
-     * @param client 达梦数据库客户端
-     */
-    public void setClient(ShellDamengClient client) {
-        this.client = client;
-    }
-
-    /**
-     * 获取达梦数据库客户端
-     *
-     * @return 达梦数据库客户端
-     */
-    public ShellDamengClient getClient() {
-        return client;
+    public ShellDamengTreeView() {
+        this.dragContent = "dameng_tree_drag";
     }
 
     @Override
-    public ShellDamengTreeItemFilter getItemFilter() {
-        // 初始化过滤器
-        if (this.itemFilter == null) {
-            this.itemFilter = new ShellDamengTreeItemFilter();
-        }
-        return (ShellDamengTreeItemFilter) this.itemFilter;
+    protected DBRootTreeItem<?, ?, ShellDamengClient> createRoot() {
+        return new ShellDamengRootTreeItem(this);
     }
 
-    /**
-     * 构造达梦数据库树视图
-     */
-    public ShellDamengTreeView() {
-        this.dragContent = "db_tree_drag";
-        this.getSelectionModel().setSelectionMode(SelectionMode.SINGLE);
-        this.setCellFactory((Callback<TreeView<?>, TreeCell<?>>) param -> new RichTreeCell<>());
-        super.setRoot(new ShellDamengRootTreeItem(this));
-        this.root().expend();
+    @Override
+    protected DBTreeItemFilter<ShellDamengClient> createItemFilter() {
+        return new DBTreeItemFilter<>();
     }
 
     @Override

@@ -289,17 +289,21 @@ public class ShellTypeSharedTest {
     }
 
     @Test
-    public void allClientsUseSharedSelectTypeParam() throws NoSuchMethodException {
-        // 支持自定义类型的数据库统一使用公共查询参数，且提供一致的列表/定义/存在/删除/执行方法
+    public void allClientsExposeSharedTypeContracts() throws NoSuchMethodException {
+        // DBClient 提供公共类型契约，不支持的数据库使用默认空实现
         List<Class<?>> clients = List.of(
                 cn.oyzh.easyshell.oracle.ShellOracleClient.class,
+                cn.oyzh.easyshell.db2.ShellDb2Client.class,
                 cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
                 cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class,
                 cn.oyzh.easyshell.dameng.ShellDamengClient.class
         );
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("selectSchemaTypes", String.class));
         for (Class<?> client : clients) {
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("selectSchemaTypes", ShellSelectTypeParam.class));
+                    client.getDeclaredMethod("selectSchemaTypes", String.class));
+            assertNotNull(client.getSimpleName(),
+                    client.getDeclaredMethod("selectSchemaTypes", ShellSelectTypeParam.class));
             assertNotNull(client.getSimpleName(),
                     client.getMethod("selectTypeDefinition", String.class, String.class));
             assertNotNull(client.getSimpleName(),
@@ -308,12 +312,6 @@ public class ShellTypeSharedTest {
                     client.getMethod("dropType", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
                     client.getMethod("executeTypeSql", String.class, List.class));
-            for (java.lang.reflect.Method method : client.getMethods()) {
-                if (method.getName().equals("selectSchemaTypes")) {
-                    assertEquals(client.getSimpleName(), 1, method.getParameterCount());
-                    assertEquals(client.getSimpleName(), ShellSelectTypeParam.class, method.getParameterTypes()[0]);
-                }
-            }
         }
     }
 

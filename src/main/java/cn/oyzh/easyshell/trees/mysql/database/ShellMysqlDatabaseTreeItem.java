@@ -1,9 +1,5 @@
 package cn.oyzh.easyshell.trees.mysql.database;
 
-import cn.oyzh.common.thread.Task;
-import cn.oyzh.common.thread.TaskBuilder;
-import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.check.MysqlCheck;
@@ -30,16 +26,12 @@ import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
 import cn.oyzh.easyshell.mysql.view.MysqlAlertViewParam;
 import cn.oyzh.easyshell.mysql.view.MysqlCreateViewParam;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
-import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.db.trigger.ShellSelectTriggerParam;
-import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExecuteResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExplainResult;
-import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeItem;
+import cn.oyzh.easyshell.trees.db.DBScopeTreeItem;
+import cn.oyzh.easyshell.trees.db.DBScopeType;
+import cn.oyzh.easyshell.trees.db.value.DBScopeTreeItemValue;
+import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.mysql.event.ShellMysqlEventTreeItem;
 import cn.oyzh.easyshell.trees.mysql.event.ShellMysqlEventsTreeItem;
 import cn.oyzh.easyshell.trees.mysql.function.ShellMysqlFunctionTreeItem;
@@ -53,19 +45,14 @@ import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTablesTreeItem;
 import cn.oyzh.easyshell.trees.mysql.terminal.ShellMysqlTerminalTreeItem;
 import cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewTreeItem;
 import cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewsTreeItem;
+import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
 import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.query.DBQueryResults;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
-import cn.oyzh.fx.plus.menu.MenuItemManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
+import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
 import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
@@ -77,21 +64,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDatabaseTreeItemValue> implements ShellIndexTarget, ShellTriggerTarget {
-
-    /**
-     * 当前值
-     */
-    private final MysqlDatabase value;
-
-    /**
-     * 获取数据库对象
-     *
-     * @return 数据库对象
-     */
-    public MysqlDatabase value() {
-        return value;
-    }
+public class ShellMysqlDatabaseTreeItem extends DBScopeTreeItem<DBScopeTreeItemValue, MysqlDatabase, ShellMysqlClient, ShellMysqlRootTreeItem> {
 
     /**
      * 构造数据库节点
@@ -99,26 +72,71 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
      * @param database 数据库对象
      * @param treeView 树视图
      */
-    public ShellMysqlDatabaseTreeItem(MysqlDatabase database, RichTreeView treeView) {
-        super(treeView);
+    public ShellMysqlDatabaseTreeItem(MysqlDatabase database, cn.oyzh.fx.gui.tree.view.RichTreeView treeView) {
+        super(treeView, database);
         super.setSortable(false);
         super.setFilterable(true);
-        this.value = database;
-        this.setValue(new ShellMysqlDatabaseTreeItemValue(this));
+        this.setValue(new DBScopeTreeItemValue(this, this::dbName, DatabaseSVGGlyph::new));
     }
 
     @Override
-    public ShellMysqlRootTreeItem parent() {
-        return (ShellMysqlRootTreeItem) super.parent();
+    protected DBScopeType scopeType() {
+        return DBScopeType.DATABASE;
     }
 
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String dbName() {
-        return this.value.getName();
+    @Override
+    protected List<TreeItem<?>> createGroupNodes() {
+        List<TreeItem<?>> items = new ArrayList<>();
+        items.add(new ShellMysqlTablesTreeItem(this.getTreeView()));
+        items.add(new ShellMysqlViewsTreeItem(this.getTreeView()));
+        items.add(new ShellIndexesTreeItem(this.getTreeView(), this));
+        items.add(new ShellTriggersTreeItem(this.getTreeView(), this));
+        items.add(new ShellMysqlFunctionsTreeItem(this.getTreeView()));
+        items.add(new ShellMysqlProceduresTreeItem(this.getTreeView()));
+        items.add(new ShellMysqlEventsTreeItem(this.getTreeView()));
+        items.add(new ShellMysqlQueriesTreeItem(this.getTreeView()));
+        items.add(new ShellMysqlTerminalTreeItem(this.getTreeView()));
+        return items;
+    }
+
+    @Override
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteDatabase(this.dbName());
+    }
+
+    @Override
+    protected boolean dropScope() {
+        return this.parent().dropDatabase(this.dbName());
+    }
+
+    @Override
+    protected void onDropped() {
+        ShellMysqlEventUtil.databaseDropped(this);
+    }
+
+    @Override
+    protected void onClosed() {
+        ShellMysqlEventUtil.databaseClosed(this);
+    }
+
+    @Override
+    public void editDB() {
+        ShellMysqlViewFactory.databaseUpdate(this.value(), this.parent());
+    }
+
+    @Override
+    protected void dump() {
+        ShellMysqlViewFactory.dumpData(this.client(), this.dbName(), null, 1);
+    }
+
+    @Override
+    protected void runSqlFile() {
+        ShellMysqlViewFactory.runSqlFile(this.client(), this.dbName());
+    }
+
+    @Override
+    protected void transportData() {
+        ShellMysqlViewFactory.transportData(this.info(), this.dbName());
     }
 
     /**
@@ -130,126 +148,13 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
         return this.info().getUser();
     }
 
-    @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        if (!this.isChildEmpty()) {
-            FXMenuItem closeDB = MenuItemHelper.closeDatabase(this::closeDB);
-            items.add(closeDB);
-        }
-        FXMenuItem editDB = MenuItemHelper.editDatabase(this::editDB);
-        items.add(editDB);
-        FXMenuItem dropDB = MenuItemHelper.deleteDatabase(this::delete);
-        items.add(dropDB);
-        items.add(MenuItemManager.getSeparatorMenuItem());
-        FXMenuItem dumpData = MenuItemHelper.dumpData(this::dump);
-        items.add(dumpData);
-        FXMenuItem runSqlFile = MenuItemHelper.runSqlFile(this::runSqlFile);
-        items.add(runSqlFile);
-        FXMenuItem transportData = MenuItemHelper.transportData(this::transportData);
-        items.add(transportData);
-        return items;
-    }
-
-    /**
-     * 运行sql文件
-     */
-    private void runSqlFile() {
-        ShellMysqlViewFactory.runSqlFile(this.client(), this.dbName());
-    }
-
-    /**
-     * 传输数据
-     */
-    private void transportData() {
-        ShellMysqlViewFactory.transportData(this.info(), this.dbName());
-    }
-
-    /**
-     * 转储
-     */
-    private void dump() {
-        ShellMysqlViewFactory.dumpData(this.client(), this.dbName(), null, 1);
-    }
-
-    @Override
-    public void delete() {
-        Task task = TaskBuilder.newBuilder()
-                .onStart(() -> {
-                    if (MessageBox.confirm(ShellI18nHelper.confirmDeleteDatabase(this.dbName()), this.getWindow())) {
-                        if (this.parent().dropDatabase(this.dbName())) {
-                            ShellMysqlEventUtil.databaseDropped(this);
-                            super.remove();
-                        } else {
-                            MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
-                        }
-                    }
-                })
-                .onSuccess(super::refresh)
-                .build();
-        super.startWaiting(task);
-    }
-
-    /**
-     * 编辑数据库
-     */
-    public void editDB() {
-        ShellMysqlViewFactory.databaseUpdate(this.value, this.parent());
-    }
-
-    /**
-     * 关闭数据库
-     */
-    public void closeDB() {
-        this.clearChild();
-        this.collapse();
-        this.setLoaded(false);
-        ShellMysqlEventUtil.databaseClosed(this);
-    }
-
-    @Override
-    public void loadChild() {
-        if (!this.isLoading() && !this.isLoaded()) {
-            this.setLoaded(true);
-            this.setLoading(true);
-            Task task = TaskBuilder.newBuilder()
-                    .onStart(() -> {
-                        List<TreeItem<?>> typeItems = new ArrayList<>();
-                        typeItems.add(new ShellMysqlTablesTreeItem(this.getTreeView()));
-                        typeItems.add(new ShellMysqlViewsTreeItem(this.getTreeView()));
-                        typeItems.add(new ShellIndexesTreeItem(this.getTreeView(), this));
-                        typeItems.add(new ShellTriggersTreeItem(this.getTreeView(), this));
-                        typeItems.add(new ShellMysqlFunctionsTreeItem(this.getTreeView()));
-                        typeItems.add(new ShellMysqlProceduresTreeItem(this.getTreeView()));
-                        typeItems.add(new ShellMysqlEventsTreeItem(this.getTreeView()));
-                        typeItems.add(new ShellMysqlQueriesTreeItem(this.getTreeView()));
-                        typeItems.add(new ShellMysqlTerminalTreeItem(this.getTreeView()));
-                        super.setChild(typeItems);
-                    })
-                    .onSuccess(this::expend)
-                    .onError(ex -> {
-                        this.setLoaded(false);
-                        MessageBox.error(ex.getMessage(), this.getWindow());
-                    })
-                    .onFinish(() -> this.setLoading(false))
-                    .build();
-            super.startWaiting(task);
-        }
-
-    }
-
     /**
      * 获取表类型子节点
      *
      * @return 表类型子节点
      */
     public ShellMysqlTablesTreeItem getTableTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellMysqlTablesTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
+        return this.child(ShellMysqlTablesTreeItem.class);
     }
 
     /**
@@ -259,124 +164,12 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
      */
     public List<ShellMysqlTableTreeItem> getTableChild() {
         List<ShellMysqlTableTreeItem> list = new ArrayList<>();
-        for (RichTreeItem<?> child : this.getTableTypeChild().richChildren()) {
-            if (child instanceof ShellMysqlTableTreeItem treeItem) {
-                list.add(treeItem);
-            }
-        }
-        return list;
-    }
-
-    /**
-     * 获取索引类型子节点
-     *
-     * @return 索引类型子节点
-     */
-    public ShellIndexesTreeItem getIndexTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellIndexesTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取查询类型子节点
-     *
-     * @return 查询类型子节点
-     */
-    public ShellMysqlQueriesTreeItem getQueryTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellMysqlQueriesTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取函数类型子节点
-     *
-     * @return 函数类型子节点
-     */
-    public ShellMysqlFunctionsTreeItem getFunctionTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellMysqlFunctionsTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取函数节点列表
-     *
-     * @return 函数节点列表
-     */
-    public List<ShellMysqlFunctionTreeItem> getFunctionChild() {
-        List<ShellMysqlFunctionTreeItem> list = new ArrayList<>();
-        for (RichTreeItem<?> child : this.getFunctionTypeChild().richChildren()) {
-            if (child instanceof ShellMysqlFunctionTreeItem treeItem) {
-                list.add(treeItem);
-            }
-        }
-        return list;
-    }
-
-    /**
-     * 获取过程类型子节点
-     *
-     * @return 过程类型子节点
-     */
-    public ShellMysqlProceduresTreeItem getProcedureTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellMysqlProceduresTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取过程节点列表
-     *
-     * @return 过程节点列表
-     */
-    public List<ShellMysqlProcedureTreeItem> getProcedureChild() {
-        List<ShellMysqlProcedureTreeItem> list = new ArrayList<>();
-        for (RichTreeItem<?> child : this.getProcedureTypeChild().richChildren()) {
-            if (child instanceof ShellMysqlProcedureTreeItem treeItem) {
-                list.add(treeItem);
-            }
-        }
-        return list;
-    }
-
-    /**
-     * 获取事件类型子节点
-     *
-     * @return 事件类型子节点
-     */
-    public ShellMysqlEventsTreeItem getEventTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellMysqlEventsTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取事件节点列表
-     *
-     * @return 事件节点列表
-     */
-    public List<ShellMysqlEventTreeItem> getEventChild() {
-        List<ShellMysqlEventTreeItem> list = new ArrayList<>();
-        for (RichTreeItem<?> child : this.getEventTypeChild().richChildren()) {
-            if (child instanceof ShellMysqlEventTreeItem treeItem) {
-                list.add(treeItem);
+        ShellMysqlTablesTreeItem typeChild = this.getTableTypeChild();
+        if (typeChild != null) {
+            for (var child : typeChild.richChildren()) {
+                if (child instanceof ShellMysqlTableTreeItem treeItem) {
+                    list.add(treeItem);
+                }
             }
         }
         return list;
@@ -388,12 +181,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
      * @return 视图类型子节点
      */
     public ShellMysqlViewsTreeItem getViewTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellMysqlViewsTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
+        return this.child(ShellMysqlViewsTreeItem.class);
     }
 
     /**
@@ -403,77 +191,105 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
      */
     public List<ShellMysqlViewTreeItem> getViewChild() {
         List<ShellMysqlViewTreeItem> list = new ArrayList<>();
-        for (RichTreeItem<?> child : this.getViewTypeChild().richChildren()) {
-            if (child instanceof ShellMysqlViewTreeItem treeItem) {
-                list.add(treeItem);
+        ShellMysqlViewsTreeItem typeChild = this.getViewTypeChild();
+        if (typeChild != null) {
+            for (var child : typeChild.richChildren()) {
+                if (child instanceof ShellMysqlViewTreeItem treeItem) {
+                    list.add(treeItem);
+                }
             }
         }
         return list;
     }
 
     /**
-     * 获取db客户端
+     * 获取函数类型子节点
      *
-     * @return db客户端
+     * @return 函数类型子节点
      */
-    public ShellMysqlClient client() {
-        return this.parent().client();
+    public ShellMysqlFunctionsTreeItem getFunctionTypeChild() {
+        return this.child(ShellMysqlFunctionsTreeItem.class);
     }
 
     /**
-     * 获取db信息
+     * 获取函数节点列表
      *
-     * @return db信息
+     * @return 函数节点列表
      */
-    public ShellConnect info() {
-        return this.parent().connect();
-    }
-
-    // [已停用] 旧的数量查询实现（保留备用）
-//    /**
-//     * 获取表数量
-//     *
-//     * @return 表数量
-//     */
-//    public int tableSize() {
-//        return this.client().tableSize(this.dbName());
-//    }
-
-    // [已停用] 旧的数量查询实现（保留备用）
-//    /**
-//     * 获取视图数量
-//     *
-//     * @return 视图数量
-//     */
-//    public int viewSize() {
-//        return this.client().viewSize(this.dbName());
-//    }
-
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.info().getName();
-    }
-
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String connectName() {
-        return this.info().getName();
-    }
-
-    @Override
-    public void onPrimaryDoubleClick() {
-        if (!this.isLoaded()) {
-            this.loadChild();
-        } else {
-            super.onPrimaryDoubleClick();
+    public List<ShellMysqlFunctionTreeItem> getFunctionChild() {
+        List<ShellMysqlFunctionTreeItem> list = new ArrayList<>();
+        ShellMysqlFunctionsTreeItem typeChild = this.getFunctionTypeChild();
+        if (typeChild != null) {
+            for (var child : typeChild.richChildren()) {
+                if (child instanceof ShellMysqlFunctionTreeItem treeItem) {
+                    list.add(treeItem);
+                }
+            }
         }
+        return list;
+    }
+
+    /**
+     * 获取过程类型子节点
+     *
+     * @return 过程类型子节点
+     */
+    public ShellMysqlProceduresTreeItem getProcedureTypeChild() {
+        return this.child(ShellMysqlProceduresTreeItem.class);
+    }
+
+    /**
+     * 获取过程节点列表
+     *
+     * @return 过程节点列表
+     */
+    public List<ShellMysqlProcedureTreeItem> getProcedureChild() {
+        List<ShellMysqlProcedureTreeItem> list = new ArrayList<>();
+        ShellMysqlProceduresTreeItem typeChild = this.getProcedureTypeChild();
+        if (typeChild != null) {
+            for (var child : typeChild.richChildren()) {
+                if (child instanceof ShellMysqlProcedureTreeItem treeItem) {
+                    list.add(treeItem);
+                }
+            }
+        }
+        return list;
+    }
+
+    /**
+     * 获取事件类型子节点
+     *
+     * @return 事件类型子节点
+     */
+    public ShellMysqlEventsTreeItem getEventTypeChild() {
+        return this.child(ShellMysqlEventsTreeItem.class);
+    }
+
+    /**
+     * 获取事件节点列表
+     *
+     * @return 事件节点列表
+     */
+    public List<ShellMysqlEventTreeItem> getEventChild() {
+        List<ShellMysqlEventTreeItem> list = new ArrayList<>();
+        ShellMysqlEventsTreeItem typeChild = this.getEventTypeChild();
+        if (typeChild != null) {
+            for (var child : typeChild.richChildren()) {
+                if (child instanceof ShellMysqlEventTreeItem treeItem) {
+                    list.add(treeItem);
+                }
+            }
+        }
+        return list;
+    }
+
+    /**
+     * 获取查询类型子节点
+     *
+     * @return 查询类型子节点
+     */
+    public ShellMysqlQueriesTreeItem getQueryTypeChild() {
+        return this.child(ShellMysqlQueriesTreeItem.class);
     }
 
     /**
@@ -487,14 +303,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
      * @param checks      检查约束
      */
     public void createTable(MysqlTable table, MysqlColumns columns, DBObjects<MysqlIndex> indexes, DBObjects<MysqlForeignKey> foreignKeys, DBObjects<MysqlTrigger> triggers, DBObjects<MysqlCheck> checks) {
-        MysqlCreateTableParam param = new MysqlCreateTableParam();
-        param.setTable(table);
-        param.setChecks(checks);
-        param.setColumns(columns);
-        param.setIndexes(indexes);
-        param.setTriggers(triggers);
-        param.setForeignKeys(foreignKeys);
-        this.client().createTable(param);
+        this.client().createTable(this.createTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
     /**
@@ -539,15 +348,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
      * @param checks      检查约束
      */
     public void alterTable(MysqlTable table, MysqlColumns columns, DBObjects<MysqlIndex> indexes, DBObjects<MysqlForeignKey> foreignKeys, DBObjects<MysqlTrigger> triggers, DBObjects<MysqlCheck> checks) {
-        MysqlAlertTableParam param = new MysqlAlertTableParam();
-        param.setTable(table);
-        param.setChecks(checks);
-        param.setColumns(columns);
-        param.setIndexes(indexes);
-        param.setTriggers(triggers);
-        param.setForeignKeys(foreignKeys);
-        param.setExistPrimaryKey(this.existPrimaryKey(table.getName()));
-        this.client().alertTable(param);
+        this.client().alertTable(this.alterTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
     /**
@@ -733,6 +534,16 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
     }
 
     /**
+     * 查询函数
+     *
+     * @param functionName 函数名称
+     * @return 函数对象
+     */
+    public MysqlFunction selectFunction(String functionName) {
+        return this.client().selectFunction(this.dbName(), functionName);
+    }
+
+    /**
      * 查询过程
      *
      * @param procedureName 过程名称
@@ -773,16 +584,6 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
      */
     public void dropProcedure(MysqlProcedure procedure) {
         this.client().dropProcedure(this.dbName(), procedure);
-    }
-
-    /**
-     * 查询函数
-     *
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
-    public MysqlFunction selectFunction(String functionName) {
-        return this.client().selectFunction(this.dbName(), functionName);
     }
 
     /**
@@ -848,17 +649,6 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
         return this.client().existView(this.dbName(), viewName);
     }
 
-    @Override
-    public boolean itemVisible() {
-        return this.isVisible();
-    }
-
-    //@Override
-    //public synchronized void doFilter(RichTreeItemFilter itemFilter) {
-    //    super.doFilter(itemFilter);
-    //    this.refresh();
-    //}
-
     /**
      * 查询事件
      *
@@ -903,16 +693,6 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
      */
     public boolean isSupportCheckFeature() {
         return this.client().isSupportCheckFeature();
-    }
-
-    /**
-     * 获取数据库方言
-     *
-     * @return 数据库方言
-     */
-    @Override
-    public DBDialect dialect() {
-        return this.client().dialect();
     }
 
     /**
@@ -989,15 +769,6 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
     }
 
     /**
-     * 获取shell连接信息
-     *
-     * @return shell连接信息
-     */
-    public ShellConnect connect() {
-        return this.client().getShellConnect();
-    }
-
-    /**
      * 克隆表
      *
      * @param tableName     表名称
@@ -1049,81 +820,8 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
     }
 
     @Override
-    public String indexScope() {
-        return this.dbName();
-    }
-
-    @Override
-    public List<? extends DBIndex> selectIndexes() {
-        return this.client().selectSchemaIndexes(new ShellSelectIndexParam(this.dbName()));
-    }
-
-    @Override
-    public String selectIndexDefinition(String indexName) {
-        return this.client().selectIndexDefinition(this.dbName(), indexName);
-    }
-
-    @Override
-    public void executeIndexSql(List<String> sqlList) {
-        this.client().executeIndexSql(this.dbName(), sqlList);
-    }
-
-    @Override
-    public boolean existIndex(String indexName) {
-        return this.client().existIndex(this.dbName(), indexName);
-    }
-
-    @Override
-    public void dropIndex(String indexName, String tableName) {
-        this.client().dropIndex(this.dbName(), indexName, tableName);
-    }
-
-    @Override
     public DBIndex newIndex() {
         return new MysqlIndex();
-    }
-
-    @Override
-    public void reloadIndexes() {
-        ShellIndexesTreeItem typeChild = this.getIndexTypeChild();
-        if (typeChild == null) {
-            return;
-        }
-        if (typeChild.isLoaded()) {
-            typeChild.reloadChild();
-        } else {
-            typeChild.refresh();
-        }
-    }
-
-    @Override
-    public String triggerScope() {
-        return this.indexScope();
-    }
-
-    @Override
-    public List<? extends DBTrigger> selectTriggers() {
-        return this.client().selectSchemaTriggers(new ShellSelectTriggerParam(this.dbName()));
-    }
-
-    @Override
-    public String selectTriggerDefinition(String triggerName) {
-        return this.client().selectTriggerDefinition(this.dbName(), triggerName);
-    }
-
-    @Override
-    public void executeTriggerSql(List<String> sqlList) {
-        this.client().executeTriggerSql(this.dbName(), sqlList);
-    }
-
-    @Override
-    public boolean existTrigger(String triggerName) {
-        return this.client().existTrigger(this.dbName(), triggerName);
-    }
-
-    @Override
-    public void dropTrigger(String triggerName, String tableName) {
-        this.client().dropTrigger(this.dbName(), triggerName, tableName);
     }
 
     @Override
@@ -1132,29 +830,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellMysqlTreeItem<ShellMysqlDat
     }
 
     @Override
-    public void reloadTriggers() {
-        ShellTriggersTreeItem typeChild = this.getTriggerTypeChild();
-        if (typeChild == null) {
-            return;
-        }
-        if (typeChild.isLoaded()) {
-            typeChild.reloadChild();
-        } else {
-            typeChild.refresh();
-        }
-    }
-
-    /**
-     * 获取触发器类型子节点
-     *
-     * @return 触发器类型子节点
-     */
-    public ShellTriggersTreeItem getTriggerTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellTriggersTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
+    public void dropIndex(String indexName, String tableName) {
+        this.client().dropIndex(this.dbName(), indexName, tableName);
     }
 }

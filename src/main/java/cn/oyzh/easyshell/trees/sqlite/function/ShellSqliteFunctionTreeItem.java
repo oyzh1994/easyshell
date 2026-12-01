@@ -2,30 +2,30 @@ package cn.oyzh.easyshell.trees.sqlite.function;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
-import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeItem;
+import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
+import cn.oyzh.easyshell.trees.db.DBObjectKind;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
-import javafx.scene.control.MenuItem;
 
 import java.util.ArrayList;
 import java.util.List;
 
+import javafx.scene.control.MenuItem;
+
 /**
  * SQLite函数节点
+ * <p>
+ * SQLite 不支持持久化函数，节点只提供设计与信息查看，不提供重命名、删除、克隆。
  *
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteFunctionTreeItem extends ShellSqliteTreeItem<ShellSqliteFunctionTreeItemValue> {
-
-    /**
-     * 当前值
-     */
-    private final SQLiteFunction value;
+public class ShellSqliteFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, SQLiteFunction, ShellSqliteClient, ShellSqliteFunctionsTreeItem> {
 
     /**
      * 构造函数节点
@@ -34,41 +34,13 @@ public class ShellSqliteFunctionTreeItem extends ShellSqliteTreeItem<ShellSqlite
      * @param treeView 树视图
      */
     public ShellSqliteFunctionTreeItem(SQLiteFunction function, RichTreeView treeView) {
-        super(treeView);
-        this.value = function;
-        this.setValue(new ShellSqliteFunctionTreeItemValue(this));
+        super(treeView, function);
+        this.setValue(new DBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
     }
 
     @Override
-    public ShellSqliteFunctionsTreeItem parent() {
-        return (ShellSqliteFunctionsTreeItem) super.parent();
-    }
-
-    /**
-     * 获取函数对象
-     *
-     * @return 函数对象
-     */
-    public SQLiteFunction value() {
-        return this.value;
-    }
-
-    /**
-     * 获取SQLite客户端
-     *
-     * @return SQLite客户端
-     */
-    public ShellSqliteClient client() {
-        return this.parent().client();
-    }
-
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String dbName() {
-        return this.parent().dbName();
+    protected DBObjectKind kind() {
+        return DBObjectKind.FUNCTION;
     }
 
     /**
@@ -95,28 +67,49 @@ public class ShellSqliteFunctionTreeItem extends ShellSqliteTreeItem<ShellSqlite
      * @return 函数名称
      */
     public String functionName() {
-        return this.value.getName();
-    }
-
-    @Override
-    public void onPrimaryDoubleClick() {
-        ShellSqliteEventUtil.designFunction(this.client(), this.value);
+        return this.objectName();
     }
 
     @Override
     public List<MenuItem> getMenuItems() {
         List<MenuItem> items = new ArrayList<>();
-        FXMenuItem design = MenuItemHelper.designFunction(this::onPrimaryDoubleClick);
-        items.add(design);
-        FXMenuItem info = MenuItemHelper.functionInfo(this::functionInfo);
-        items.add(info);
+        items.add(MenuItemHelper.designFunction(this::design));
+        items.add(MenuItemHelper.functionInfo(this::showInfo));
         return items;
     }
 
-    /**
-     * 查看函数信息
-     */
-    private void functionInfo() {
+    @Override
+    public void open() {
+        this.design();
+    }
+
+    @Override
+    public void design() {
+        ShellSqliteEventUtil.designFunction(this.client(), this.value());
+    }
+
+    @Override
+    public void showInfo() {
         ShellSqliteViewFactory.functionInfo(this);
+    }
+
+    @Override
+    public void cloneObject(boolean includeRecord) {
+        // SQLite 不支持持久化函数，无克隆入口
+    }
+
+    @Override
+    protected String confirmDeleteMessage() {
+        return this.functionName();
+    }
+
+    @Override
+    protected void dropObject() {
+        // SQLite 不支持持久化函数，无删除入口
+    }
+
+    @Override
+    protected void renameObject(String oldName, String newName) {
+        // SQLite 不支持持久化函数，无重命名入口
     }
 }

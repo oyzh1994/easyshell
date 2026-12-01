@@ -1,26 +1,20 @@
 package cn.oyzh.easyshell.trees.oracle.procedure;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
-import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeItem;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
+import cn.oyzh.easyshell.trees.db.DBObjectKind;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
 import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
 
 /**
  * Oracle数据库树过程节点
@@ -28,21 +22,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellOracleProcedureTreeItem extends ShellOracleTreeItem<ShellOracleProcedureTreeItemValue> {
-
-    /**
-     * 当前值
-     */
-    private final OracleProcedure value;
-
-    /**
-     * 获取过程值
-     *
-     * @return 过程值
-     */
-    public OracleProcedure value() {
-        return value;
-    }
+public class ShellOracleProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, OracleProcedure, ShellOracleClient, ShellOracleProceduresTreeItem> {
 
     /**
      * 构造Oracle数据库树过程节点
@@ -51,24 +31,31 @@ public class ShellOracleProcedureTreeItem extends ShellOracleTreeItem<ShellOracl
      * @param treeView  树视图
      */
     public ShellOracleProcedureTreeItem(OracleProcedure procedure, RichTreeView treeView) {
-        super(treeView);
-        super.setFilterable(true);
-        this.value = procedure;
-        this.setValue(new ShellOracleProcedureTreeItemValue(this));
+        super(treeView, procedure);
+        this.setValue(new DBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
     }
 
     @Override
-    public ShellOracleProceduresTreeItem parent() {
-        return (ShellOracleProceduresTreeItem) super.parent();
+    protected DBObjectKind kind() {
+        return DBObjectKind.PROCEDURE;
     }
 
     /**
-     * 获取db客户端
+     * 获取过程名称
      *
-     * @return db客户端
+     * @return 过程名称
      */
-    public ShellOracleClient client() {
-        return this.parent().client();
+    public String procedureName() {
+        return this.objectName();
+    }
+
+    /**
+     * 获取模式名称
+     *
+     * @return 模式名称
+     */
+    public String schema() {
+        return this.dbName();
     }
 
     /**
@@ -80,64 +67,13 @@ public class ShellOracleProcedureTreeItem extends ShellOracleTreeItem<ShellOracl
         return this.parent().info();
     }
 
-    @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem design = MenuItemHelper.designProcedure(this::onPrimaryDoubleClick);
-        items.add(design);
-        FXMenuItem renameProcedure = MenuItemHelper.renameProcedure(this::rename);
-        items.add(renameProcedure);
-        FXMenuItem delete = MenuItemHelper.deleteProcedure(this::delete);
-        items.add(delete);
-        items.add(MenuItemHelper.separator());
-        FXMenuItem cloneProcedure = MenuItemHelper.cloneProcedure(this::cloneProcedure);
-        items.add(cloneProcedure);
-        FXMenuItem info = MenuItemHelper.procedureInfo(this::procedureInfo);
-        items.add(info);
-        return items;
-    }
-
     /**
-     * 过程信息
+     * 获取连接名称
+     *
+     * @return 连接名称
      */
-    private void procedureInfo() {
-        ShellOracleViewFactory.procedureInfo(this);
-    }
-
-    /**
-     * 克隆过程
-     */
-    private void cloneProcedure() {
-        StageManager.showMask(this.getWindow(), this::doCloneProcedure);
-    }
-
-    /**
-     * 执行克隆过程
-     */
-    private void doCloneProcedure() {
-        try {
-            String cloneProcedure = this.procedureName() + DBUtil.genCloneName();
-            this.dbItem().cloneProcedure(this.procedureName(), cloneProcedure);
-            OracleProcedure procedure = this.dbItem().selectProcedure(cloneProcedure);
-            this.dbItem().getProcedureTypeChild().addProcedure(procedure);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-    @Override
-    public void delete() {
-        if (!MessageBox.confirm(ShellI18nHelper.confirmDeleteProcedure(this.value.getName()), this.getWindow())) {
-            return;
-        }
-        try {
-            this.dbItem().dropProcedure(this.value);
-            ShellOracleEventUtil.dropProcedure(this);
-//            this.parent().clearProcedureSize();
-            super.remove();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
+    public String infoName() {
+        return this.parent().infoName();
     }
 
     /**
@@ -149,60 +85,62 @@ public class ShellOracleProcedureTreeItem extends ShellOracleTreeItem<ShellOracl
         return this.parent().parent();
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.parent().schema();
-    }
-
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.parent().infoName();
+    @Override
+    public void open() {
+        this.design();
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
-        ShellOracleEventUtil.designProcedure(this.value, this.dbItem());
-    }
-
-    /**
-     * 获取过程名称
-     *
-     * @return 过程名称
-     */
-    public String procedureName() {
-        return this.value.getName();
+    public void design() {
+        ShellOracleEventUtil.designProcedure(this.value(), this.dbItem());
     }
 
     @Override
-    public void rename() {
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteProcedure(this.procedureName());
+    }
+
+    @Override
+    protected void dropObject() {
+        this.dbItem().dropProcedure(this.value());
+    }
+
+    @Override
+    protected void onDropped() {
+        ShellOracleEventUtil.dropProcedure(this);
+    }
+
+    @Override
+    protected void renameObject(String oldName, String newName) {
+        this.dbItem().renameProcedure(oldName, newName);
+    }
+
+    @Override
+    protected void onRenamed(String oldName, String newName) {
+        ShellOracleEventUtil.procedureRenamed(oldName, newName, this.dbItem());
+    }
+
+    @Override
+    public void cloneObject(boolean includeRecord) {
+        StageManager.showMask(this.getWindow(), this::doCloneProcedure);
+    }
+
+    /**
+     * 执行克隆过程
+     */
+    private void doCloneProcedure() {
         try {
-            String newName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.procedureName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (newName == null || Objects.equals(newName, this.procedureName())) {
-                return;
-            }
-            // 检查名称
-            if (StringUtil.isBlank(newName)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.procedureName();
-            // 修改名称
-            this.value.setName(newName);
-            this.dbItem().renameProcedure(oldName, newName);
-            this.refresh();
-            ShellOracleEventUtil.procedureRenamed(oldName, newName, this.dbItem());
+            String cloneProcedure = this.procedureName() + DBUtil.genCloneName();
+            this.dbItem().cloneProcedure(this.procedureName(), cloneProcedure);
+            OracleProcedure procedure = this.dbItem().selectProcedure(cloneProcedure);
+            this.parent().addProcedure(procedure);
         } catch (Exception ex) {
-            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
+    }
+
+    @Override
+    public void showInfo() {
+        ShellOracleViewFactory.procedureInfo(this);
     }
 }

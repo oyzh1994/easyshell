@@ -4,6 +4,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
@@ -3724,6 +3725,17 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数，包含模式名称与索引名称
      * @return 索引列表
      */
+    @Override
+    public List<PostgresqlIndex> selectSchemaIndexes(String schema) {
+        return this.selectSchemaIndexes(new ShellSelectIndexParam(schema));
+    }
+
+    /**
+     * 查询索引列表（模式级别，包含所属表名称）
+     *
+     * @param param 查询参数，包含模式名称与索引名称
+     * @return 索引列表
+     */
     public List<PostgresqlIndex> selectSchemaIndexes(ShellSelectIndexParam param) {
         String schema = param.getScope();
         String indexName = param.getIndexName();
@@ -3908,6 +3920,17 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 触发器列表
      */
+    @Override
+    public List<PostgresqlTrigger> selectSchemaTriggers(String scope) {
+        return this.selectSchemaTriggers(new ShellSelectTriggerParam(scope));
+    }
+
+    /**
+     * 查询触发器列表（模式/数据库级别，包含所属表名称）
+     *
+     * @param param 查询参数
+     * @return 触发器列表
+     */
     public List<PostgresqlTrigger> selectSchemaTriggers(ShellSelectTriggerParam param) {
         PostgresqlSelectTriggerParam selectParam = new PostgresqlSelectTriggerParam();
         selectParam.setSchema(param.getScope());
@@ -3973,6 +3996,17 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public void executeTriggerSql(String scope, List<String> sqlList) {
         // 复用与索引一致的通用DDL执行逻辑
         this.executeIndexSql(scope, sqlList);
+    }
+
+    /**
+     * 查询类型列表（模式级别，仅名称与对象类型，不查询完整定义）
+     *
+     * @param param 查询参数
+     * @return 类型列表
+     */
+    @Override
+    public List<PostgresqlTypeDefinition> selectSchemaTypes(String scope) {
+        return this.selectSchemaTypes(new ShellSelectTypeParam(scope));
     }
 
     /**

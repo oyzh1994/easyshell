@@ -2,9 +2,12 @@ package cn.oyzh.easyshell.trees.sqlite.terminal;
 
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.i18n.I18nHelper;
 
 /**
  * SQLite终端树节点
@@ -12,7 +15,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteTerminalTreeItem extends RichTreeItem<ShellSqliteTerminalTreeItemValue> {
+public class ShellSqliteTerminalTreeItem extends ShellSqliteTreeItem<DBObjectTreeItemValue> {
 
     /**
      * 构造终端节点
@@ -21,7 +24,7 @@ public class ShellSqliteTerminalTreeItem extends RichTreeItem<ShellSqliteTermina
      */
     public ShellSqliteTerminalTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new ShellSqliteTerminalTreeItemValue());
+        this.setValue(new DBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
     }
 
     /**
@@ -40,7 +43,7 @@ public class ShellSqliteTerminalTreeItem extends RichTreeItem<ShellSqliteTermina
      * @return SQLite客户端
      */
     public ShellSqliteClient client() {
-        return this.parent().client();
+        return this.getTreeView().getClient();
     }
 
     @Override

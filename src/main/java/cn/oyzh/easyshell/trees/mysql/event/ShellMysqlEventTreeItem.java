@@ -1,26 +1,18 @@
 package cn.oyzh.easyshell.trees.mysql.event;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
-import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectKind;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
-import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.EventSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.MenuItem;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
 
 /**
  * mysql事件节点
@@ -28,21 +20,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlEventTreeItem extends ShellMysqlTreeItem<ShellMysqlEventTreeItemValue> {
-
-    /**
-     * 当前值
-     */
-    private final MysqlEvent value;
-
-    /**
-     * 获取事件对象
-     *
-     * @return 事件对象
-     */
-    public MysqlEvent value() {
-        return value;
-    }
+public class ShellMysqlEventTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, MysqlEvent, ShellMysqlClient, ShellMysqlEventsTreeItem> {
 
     /**
      * 构造事件节点
@@ -51,98 +29,22 @@ public class ShellMysqlEventTreeItem extends ShellMysqlTreeItem<ShellMysqlEventT
      * @param treeView 树视图
      */
     public ShellMysqlEventTreeItem(MysqlEvent event, RichTreeView treeView) {
-        super(treeView);
-        super.setFilterable(true);
-        this.value = event;
-        this.setValue(new ShellMysqlEventTreeItemValue(this));
-        // // 监听展开
-        // super.addEventHandler(branchExpandedEvent(), (EventHandler<TreeModificationEvent<TreeItem<?>>>) e -> this.flushLocal());
+        super(treeView, event);
+        this.setValue(new DBObjectTreeItemValue(this, this::eventName, EventSVGGlyph::new));
     }
 
     @Override
-    public ShellMysqlEventsTreeItem parent() {
-        return (ShellMysqlEventsTreeItem) super.parent();
+    protected DBObjectKind kind() {
+        return DBObjectKind.EVENT;
     }
 
     /**
-     * 获取db客户端
+     * 获取事件名称
      *
-     * @return db客户端
+     * @return 事件名称
      */
-    public ShellMysqlClient client() {
-        return this.parent().client();
-    }
-
-    /**
-     * 获取mysql信息
-     *
-     * @return mysql信息
-     */
-    public ShellConnect info() {
-        return this.parent().info();
-    }
-
-    @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        // FXMenuItem open = MenuItemHelper.openEvent( this::onPrimaryDoubleClick);
-        // items.add(open);
-        FXMenuItem design = MenuItemHelper.designEvent(this::onPrimaryDoubleClick);
-        items.add(design);
-        FXMenuItem renameEvent = MenuItemHelper.renameEvent(this::rename);
-        items.add(renameEvent);
-        FXMenuItem delete = MenuItemHelper.deleteEvent(this::delete);
-        items.add(delete);
-        items.add(MenuItemHelper.separator());
-        FXMenuItem cloneEvent = MenuItemHelper.cloneEvent(this::cloneEvent);
-        items.add(cloneEvent);
-        FXMenuItem info = MenuItemHelper.eventInfo(this::eventInfo);
-        items.add(info);
-        return items;
-    }
-
-    /**
-     * 查看事件信息
-     */
-    private void eventInfo() {
-        ShellMysqlViewFactory.eventInfo(this);
-    }
-
-    /**
-     * 克隆事件
-     */
-    private void cloneEvent() {
-        StageManager.showMask(this.getWindow(), this::doCloneEvent);
-    }
-
-    /**
-     * 执行克隆事件
-     */
-    private void doCloneEvent() {
-        try {
-            String cloneEvent = this.eventName() + DBUtil.genCloneName();
-            this.dbItem().cloneEvent(this.eventName(), cloneEvent);
-            MysqlEvent mysqlEvent = this.dbItem().selectEvent(cloneEvent);
-            this.dbItem().getEventTypeChild().addEvent(mysqlEvent);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-
-    @Override
-    public void delete() {
-        if (!MessageBox.confirm(ShellI18nHelper.confirmDeleteEvent(this.value.getName()), this.getWindow())) {
-            return;
-        }
-        try {
-            this.dbItem().dropEvent(this.value);
-            ShellMysqlEventUtil.dropEvent(this);
-//            this.parent().clearEventSize();
-            super.remove();
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
+    public String eventName() {
+        return this.objectName();
     }
 
     /**
@@ -154,13 +56,68 @@ public class ShellMysqlEventTreeItem extends ShellMysqlTreeItem<ShellMysqlEventT
         return this.parent().parent();
     }
 
+    @Override
+    public void open() {
+        this.design();
+    }
+
+    @Override
+    public void design() {
+        ShellMysqlEventUtil.designEvent(this.value(), this.dbItem());
+    }
+
+    @Override
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteEvent(this.eventName());
+    }
+
+    @Override
+    protected void dropObject() {
+        this.dbItem().dropEvent(this.value());
+    }
+
+    @Override
+    protected void onDropped() {
+        ShellMysqlEventUtil.dropEvent(this);
+    }
+
+    @Override
+    protected void renameObject(String oldName, String newName) {
+        this.dbItem().renameEvent(oldName, newName);
+    }
+
+    @Override
+    protected void setObjectName(String name) {
+        this.value().setName(name);
+    }
+
+    @Override
+    protected void onRenamed(String oldName, String newName) {
+        ShellMysqlEventUtil.eventRenamed(oldName, newName, this.dbItem());
+    }
+
+    @Override
+    public void cloneObject(boolean includeRecord) {
+        StageManager.showMask(this.getWindow(), this::doCloneEvent);
+    }
+
     /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
+     * 执行克隆事件
      */
-    public String dbName() {
-        return parent().dbName();
+    private void doCloneEvent() {
+        try {
+            String cloneName = this.eventName() + DBUtil.genCloneName();
+            this.dbItem().cloneEvent(this.eventName(), cloneName);
+            MysqlEvent event = this.dbItem().selectEvent(cloneName);
+            this.dbItem().getEventTypeChild().addEvent(event);
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    @Override
+    public void showInfo() {
+        cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory.eventInfo(this);
     }
 
     /**
@@ -169,45 +126,6 @@ public class ShellMysqlEventTreeItem extends ShellMysqlTreeItem<ShellMysqlEventT
      * @return 连接名称
      */
     public String infoName() {
-        return parent().infoName();
-    }
-
-    @Override
-    public void onPrimaryDoubleClick() {
-        ShellMysqlEventUtil.designEvent(this.value, this.dbItem());
-    }
-
-    /**
-     * 获取事件名称
-     *
-     * @return 事件名称
-     */
-    public String eventName() {
-        return this.value.getName();
-    }
-
-    @Override
-    public void rename() {
-        try {
-            String newName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.eventName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (newName == null || Objects.equals(newName, this.eventName())) {
-                return;
-            }
-            // 检查名称
-            if (StringUtil.isBlank(newName)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.eventName();
-            // 修改名称
-            this.dbItem().renameEvent(oldName, newName);
-            ShellMysqlEventUtil.eventRenamed(oldName, newName, this.dbItem());
-            this.value.setName(newName);
-            this.refresh();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, this.getWindow());
-        }
+        return this.parent().infoName();
     }
 }

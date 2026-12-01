@@ -1,17 +1,17 @@
 package cn.oyzh.easyshell.trees.oracle;
 
-
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.trees.db.DBTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
 /**
- * Oracle数据库树节点基类
+ * Oracle数据库树节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
-public abstract class ShellOracleTreeItem<V extends RichTreeItemValue> extends RichTreeItem<V> {
+public abstract class ShellOracleTreeItem<V extends RichTreeItemValue> extends DBTreeItem<V, ShellOracleClient> {
 
     /**
      * 构造Oracle数据库树节点
@@ -20,10 +20,5 @@ public abstract class ShellOracleTreeItem<V extends RichTreeItemValue> extends R
      */
     public ShellOracleTreeItem(RichTreeView treeView) {
         super(treeView);
-    }
-
-    @Override
-    public ShellOracleTreeView getTreeView() {
-        return (ShellOracleTreeView) super.getTreeView();
     }
 }

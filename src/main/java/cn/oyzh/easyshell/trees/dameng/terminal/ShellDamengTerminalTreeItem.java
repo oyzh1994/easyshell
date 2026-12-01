@@ -1,27 +1,30 @@
 package cn.oyzh.easyshell.trees.dameng.terminal;
 
-import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.trees.db.DBTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.i18n.I18nHelper;
 
 /**
- * 达梦数据库树终端节点
+ * Dameng数据库树终端节点
  *
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDamengTerminalTreeItem extends RichTreeItem<ShellDamengTerminalTreeItemValue> {
+public class ShellDamengTerminalTreeItem extends DBTreeItem<DBObjectTreeItemValue, ShellDamengClient> {
 
     /**
-     * 构造达梦数据库树终端节点
+     * 构造Dameng数据库树终端节点
      *
      * @param treeView 树视图
      */
     public ShellDamengTerminalTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new ShellDamengTerminalTreeItemValue());
+        this.setValue(new DBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
     }
 
     /**
@@ -33,18 +36,8 @@ public class ShellDamengTerminalTreeItem extends RichTreeItem<ShellDamengTermina
         return (ShellDamengSchemaTreeItem) super.parent();
     }
 
-    /**
-     * 获取达梦数据库客户端
-     *
-     * @return 达梦数据库客户端
-     */
-    public ShellDamengClient client() {
-        return this.parent().client();
-    }
-
     @Override
     public void onPrimaryDoubleClick() {
         ShellDamengEventUtil.terminalOpen(this.parent());
     }
-
 }

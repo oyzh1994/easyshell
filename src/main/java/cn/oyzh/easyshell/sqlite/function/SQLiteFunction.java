@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.sqlite.function;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.fx.db.DBName;
 
 /**
  * SQLite 函数定义。
@@ -11,7 +12,7 @@ import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
  *
  * @since 2026-11-02
  */
-public class SQLiteFunction {
+public class SQLiteFunction implements DBName {
 
     public static final String KIND_BUILTIN = "BUILTIN";
 

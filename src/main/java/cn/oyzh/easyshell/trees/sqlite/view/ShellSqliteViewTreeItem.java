@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.trees.sqlite.view;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
 import cn.oyzh.easyshell.sqlite.record.SQLiteDeleteRecordParam;
@@ -14,25 +14,23 @@ import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.record.SQLiteSelectRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
-import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectKind;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * SQLite视图节点
@@ -40,12 +38,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteViewTreeItem extends ShellSqliteTreeItem<ShellSqliteViewTreeItemValue> {
-
-    /**
-     * 当前值
-     */
-    private final SQLiteView value;
+public class ShellSqliteViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, SQLiteView, ShellSqliteClient, ShellSqliteViewsTreeItem> {
 
     /**
      * 构造视图节点
@@ -54,15 +47,14 @@ public class ShellSqliteViewTreeItem extends ShellSqliteTreeItem<ShellSqliteView
      * @param treeView 树视图
      */
     public ShellSqliteViewTreeItem(SQLiteView view, RichTreeView treeView) {
-        super(treeView);
+        super(treeView, view);
         super.setFilterable(true);
-        this.value = view;
-        this.setValue(new ShellSqliteViewTreeItemValue(this));
+        this.setValue(new DBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
     @Override
-    public ShellSqliteViewsTreeItem parent() {
-        return (ShellSqliteViewsTreeItem) super.parent();
+    protected DBObjectKind kind() {
+        return DBObjectKind.VIEW;
     }
 
     /**
@@ -71,34 +63,16 @@ public class ShellSqliteViewTreeItem extends ShellSqliteTreeItem<ShellSqliteView
      * @return 数据库树节点
      */
     public ShellSqliteRootTreeItem dbItem() {
-        return this.parent().parent();
+        return this.scopeItem();
     }
 
     /**
-     * 获取视图对象
+     * 获取视图名称
      *
-     * @return 视图对象
+     * @return 视图名称
      */
-    public SQLiteView value() {
-        return this.value;
-    }
-
-    /**
-     * 获取SQLite客户端
-     *
-     * @return SQLite客户端
-     */
-    public ShellSqliteClient client() {
-        return this.parent().client();
-    }
-
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String dbName() {
-        return this.parent().dbName();
+    public String viewName() {
+        return this.objectName();
     }
 
     /**
@@ -108,15 +82,6 @@ public class ShellSqliteViewTreeItem extends ShellSqliteTreeItem<ShellSqliteView
      */
     public ShellConnect info() {
         return this.parent().info();
-    }
-
-    /**
-     * 获取视图名称
-     *
-     * @return 视图名称
-     */
-    public String viewName() {
-        return this.value.getName();
     }
 
     /**
@@ -134,9 +99,9 @@ public class ShellSqliteViewTreeItem extends ShellSqliteTreeItem<ShellSqliteView
      * @return 视图列信息
      */
     public SQLiteColumns viewColumns() {
-        this.value.setColumns(new SQLiteColumns(
+        this.value().setColumns(new SQLiteColumns(
                 this.client().viewColumns(this.dbName(), this.viewName())));
-        return (SQLiteColumns) this.value.getColumns();
+        return (SQLiteColumns) this.value().getColumns();
     }
 
     /**
@@ -155,10 +120,10 @@ public class ShellSqliteViewTreeItem extends ShellSqliteTreeItem<ShellSqliteView
      * @return 主键列
      */
     public SQLiteColumn getPrimaryKey() {
-        if (this.value.getColumns() == null) {
+        if (this.value().getColumns() == null) {
             this.viewColumns();
         }
-        return (SQLiteColumn) DBColumnUtil.getPrimaryKey(this.value.columns());
+        return (SQLiteColumn) DBColumnUtil.getPrimaryKey(this.value().columns());
     }
 
     /**
@@ -167,7 +132,7 @@ public class ShellSqliteViewTreeItem extends ShellSqliteTreeItem<ShellSqliteView
      * @return 是否可更新
      */
     public boolean isUpdatable() {
-        return this.value.isUpdatable();
+        return this.value().isUpdatable();
     }
 
     /**
@@ -299,109 +264,72 @@ public class ShellSqliteViewTreeItem extends ShellSqliteTreeItem<ShellSqliteView
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void open() {
         ShellSqliteEventUtil.viewOpen(this.client(), this.viewName());
     }
 
     @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem open = MenuItemHelper.openView(this::onPrimaryDoubleClick);
-        FXMenuItem design = MenuItemHelper.designView(this::design);
-        FXMenuItem renameView = MenuItemHelper.renameView(this::rename);
-        FXMenuItem delete = MenuItemHelper.deleteView(this::delete);
-        items.add(open);
-        items.add(design);
-        items.add(renameView);
-        items.add(delete);
-        items.add(MenuItemHelper.separator());
-        FXMenuItem cloneView = MenuItemHelper.cloneView(this::cloneView);
-        FXMenuItem info = MenuItemHelper.viewInfo(this::viewInfo);
-        FXMenuItem exportData = MenuItemHelper.exportData(this::exportData);
-        items.add(cloneView);
-        items.add(info);
-        items.add(exportData);
-        return items;
-    }
-
-    /**
-     * 设计视图
-     */
-    private void design() {
+    public void design() {
         ShellSqliteEventUtil.designView(this.client(), this.viewName());
     }
 
-    /**
-     * 视图信息
-     */
-    private void viewInfo() {
-        ShellSqliteViewFactory.viewInfo(this);
-    }
-
-    /**
-     * 导出数据
-     */
-    private void exportData() {
+    @Override
+    public void export() {
         ShellSqliteViewFactory.exportData(this.client(), this.viewName());
     }
 
     @Override
-    public void rename() {
-        String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.viewName(), this.getWindow());
-        // 名称为null或者跟当前名称相同，则忽略
-        if (name == null || Objects.equals(name, this.viewName())) {
-            return;
-        }
-        // 检查名称
-        if (StringUtil.isBlank(name)) {
-            MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-            return;
-        }
-        try {
-            String oldName = this.viewName();
-            // 修改名称
-            this.client().renameView(oldName, name);
-            this.value.setName(name);
-            this.value.setColumns(null);
-            this.refresh();
-            this.parent().doSort();
-//            this.parent().clearViewSize();
-            ShellSqliteEventUtil.viewChanged(this.client(), oldName, name);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, this.getWindow());
-        }
+    public void showInfo() {
+        ShellSqliteViewFactory.viewInfo(this);
     }
 
     @Override
-    public void delete() {
-        if (!MessageBox.confirm(ShellI18nHelper.confirmDeleteView(this.viewName()), this.getWindow())) {
-            return;
-        }
-        try {
-            this.client().dropView(this.viewName());
-//            this.parent().clearViewSize();
-            ShellSqliteEventUtil.viewChanged(this.client(), this.viewName(), null);
-            this.remove();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-    /**
-     * 克隆视图
-     */
-    private void cloneView() {
+    public void cloneObject(boolean includeRecord) {
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.viewName() + DBUtil.genCloneName();
                 this.client().cloneView(this.viewName(), cloneName);
                 ShellSqliteEventUtil.viewChanged(this.client(), null, cloneName);
             } catch (Exception ex) {
-                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });
+    }
+
+    @Override
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteView(this.viewName());
+    }
+
+    @Override
+    protected void dropObject() {
+        this.client().dropView(this.viewName());
+    }
+
+    @Override
+    protected void onDropped() {
+        ShellSqliteEventUtil.viewChanged(this.client(), this.viewName(), null);
+    }
+
+    @Override
+    protected void renameObject(String oldName, String newName) {
+        this.client().renameView(oldName, newName);
+    }
+
+    @Override
+    protected void onRenamed(String oldName, String newName) {
+        this.value().setColumns(null);
+        this.parent().doSort();
+        ShellSqliteEventUtil.viewChanged(this.client(), oldName, newName);
+    }
+
+    /**
+     * 追加导出菜单
+     *
+     * @param items 菜单列表
+     */
+    @Override
+    protected void appendMenuItems(List<MenuItem> items) {
+        items.add(MenuItemHelper.exportData(this::export));
     }
 }

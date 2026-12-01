@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.trees.h2.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
+import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2Columns;
 import cn.oyzh.easyshell.h2.column.H2SelectColumnParam;
@@ -15,26 +15,22 @@ import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.record.H2SelectRecordParam;
 import cn.oyzh.easyshell.h2.record.H2UpdateRecordParam;
 import cn.oyzh.easyshell.h2.table.H2Table;
-import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.trees.h2.ShellH2TreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectKind;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
+import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuItem;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
  * H2表节点
@@ -42,12 +38,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2TableTreeItem extends ShellH2TreeItem<ShellH2TableTreeItemValue> {
-
-    /**
-     * 当前值
-     */
-    private final H2Table value;
+public class ShellH2TableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, H2Table, ShellH2Client, ShellH2TablesTreeItem> {
 
     /**
      * 最近一次加载的字段列表
@@ -61,14 +52,22 @@ public class ShellH2TableTreeItem extends ShellH2TreeItem<ShellH2TableTreeItemVa
      * @param treeView 树视图
      */
     public ShellH2TableTreeItem(H2Table table, RichTreeView treeView) {
-        super(treeView);
-        this.value = table;
-        this.setValue(new ShellH2TableTreeItemValue(this));
+        super(treeView, table);
+        this.setValue(new DBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
     @Override
-    public ShellH2TablesTreeItem parent() {
-        return (ShellH2TablesTreeItem) super.parent();
+    protected DBObjectKind kind() {
+        return DBObjectKind.TABLE;
+    }
+
+    /**
+     * 获取表名称
+     *
+     * @return 表名称
+     */
+    public String tableName() {
+        return this.objectName();
     }
 
     /**
@@ -77,34 +76,8 @@ public class ShellH2TableTreeItem extends ShellH2TreeItem<ShellH2TableTreeItemVa
      * @return 数据库树节点
      */
     public ShellH2RootTreeItem dbItem() {
-        return this.parent().parent().parent();
-    }
-
-    /**
-     * 获取表对象
-     *
-     * @return 表对象
-     */
-    public H2Table value() {
-        return this.value;
-    }
-
-    /**
-     * 获取H2客户端
-     *
-     * @return H2客户端
-     */
-    public ShellH2Client client() {
-        return this.parent().client();
-    }
-
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String dbName() {
-        return this.parent().dbName();
+        ShellH2SchemaTreeItem schemaItem = this.scopeItem();
+        return schemaItem == null ? null : schemaItem.parent();
     }
 
     /**
@@ -114,15 +87,6 @@ public class ShellH2TableTreeItem extends ShellH2TreeItem<ShellH2TableTreeItemVa
      */
     public ShellConnect info() {
         return this.parent().info();
-    }
-
-    /**
-     * 获取表名称
-     *
-     * @return 表名称
-     */
-    public String tableName() {
-        return this.value.getName();
     }
 
     /**
@@ -173,7 +137,7 @@ public class ShellH2TableTreeItem extends ShellH2TreeItem<ShellH2TableTreeItemVa
      * @return 分页结果
      */
     public Paging<H2Record> recordPage(long pageNo, long limit, List<H2RecordFilter> filters,
-                                           List<H2Column> columns) {
+                                       List<H2Column> columns) {
         H2SelectRecordParam param = new H2SelectRecordParam();
         param.setLimit(limit);
         param.setStart(pageNo * limit);
@@ -290,116 +254,17 @@ public class ShellH2TableTreeItem extends ShellH2TreeItem<ShellH2TableTreeItemVa
     }
 
     @Override
-    public void onPrimaryDoubleClick() {
+    public void open() {
         ShellH2EventUtil.tableOpen(this.client(), this.dbName(), this.tableName());
     }
 
     @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem openTable = MenuItemHelper.openTable(this::onPrimaryDoubleClick);
-        FXMenuItem designTable = MenuItemHelper.designTable(this::design);
-        FXMenuItem renameTable = MenuItemHelper.renameTable(this::rename);
-        FXMenuItem clearTable = MenuItemHelper.clearTable(this::clearTable);
-        FXMenuItem truncateTable = MenuItemHelper.truncateTable(this::truncateTable);
-        FXMenuItem deleteTable = MenuItemHelper.deleteTable(this::delete);
-        items.add(openTable);
-        items.add(designTable);
-        items.add(renameTable);
-        items.add(clearTable);
-        items.add(truncateTable);
-        items.add(deleteTable);
-        items.add(MenuItemHelper.separator());
-        FXMenuItem dumpTable = MenuItemHelper.dumpData(this::dumpData);
-        FXMenuItem exportTable = MenuItemHelper.exportData(this::exportData);
-        items.add(dumpTable);
-        items.add(exportTable);
-        // 克隆表
-        Menu cloneTable = MenuItemHelper.menu(I18nHelper.cloneTable(), new CopySVGGlyph());
-        cloneTable.getItems().add(MenuItemHelper.menuItem(I18nHelper.dataAndStructure(), () -> this.cloneTable(true)));
-        cloneTable.getItems().add(MenuItemHelper.menuItem(I18nHelper.structure(), () -> this.cloneTable(false)));
-        items.add(cloneTable);
-        FXMenuItem info = MenuItemHelper.tableInfo(this::tableInfo);
-        items.add(info);
-        return items;
-    }
-
-    /**
-     * 设计表
-     */
-    private void design() {
+    public void design() {
         ShellH2EventUtil.designTable(this.client(), this.dbName(), this.tableName());
     }
 
-    /**
-     * 表信息
-     */
-    private void tableInfo() {
-        ShellH2ViewFactory.tableInfo(this);
-    }
-
-    /**
-     * 导出数据
-     */
-    private void exportData() {
-        ShellH2ViewFactory.exportData(this.client(), this.tableName());
-    }
-
-    /**
-     * 转储数据
-     */
-    private void dumpData() {
-        ShellH2ViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2, 0);
-    }
-
     @Override
-    public void rename() {
-        String name = MessageBox.prompt(I18nHelper.pleaseInputName(), this.tableName(), this.getWindow());
-        // 名称为null或者跟当前名称相同，则忽略
-        if (name == null || Objects.equals(name, this.tableName())) {
-            return;
-        }
-        // 检查名称
-        if (StringUtil.isBlank(name)) {
-            MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-            return;
-        }
-        try {
-            String oldName = this.tableName();
-            // 修改名称
-            this.client().renameTable(this.dbName(), oldName, name);
-            this.value.setName(name);
-            this.clearColumns();
-            this.refresh();
-            this.parent().doSort();
-//            this.parent().clearTableSize();
-            ShellH2EventUtil.tableChanged(this.client(), this.dbName(), oldName, name);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-    @Override
-    public void delete() {
-        if (!MessageBox.confirm(ShellI18nHelper.confirmDeleteTable(this.tableName()), this.getWindow())) {
-            return;
-        }
-        try {
-            this.client().dropTable(this.dbName(), this.tableName());
-//            this.parent().clearTableSize();
-            ShellH2EventUtil.tableChanged(this.client(), this.dbName(), this.tableName(), null);
-            this.remove();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-    /**
-     * 清空表
-     */
-    private void clearTable() {
+    public void clear() {
         if (!MessageBox.confirm(ShellI18nHelper.confirmClearTable(this.tableName()), this.getWindow())) {
             return;
         }
@@ -408,15 +273,12 @@ public class ShellH2TableTreeItem extends ShellH2TreeItem<ShellH2TableTreeItemVa
             ShellH2EventUtil.tableChanged(this.client(), this.dbName(),
                     this.tableName(), this.tableName());
         } catch (Exception ex) {
-            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
 
-    /**
-     * 清空表并重置自增
-     */
-    private void truncateTable() {
+    @Override
+    public void truncate() {
         if (!MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
             return;
         }
@@ -425,26 +287,72 @@ public class ShellH2TableTreeItem extends ShellH2TreeItem<ShellH2TableTreeItemVa
             ShellH2EventUtil.tableChanged(this.client(), this.dbName(),
                     this.tableName(), this.tableName());
         } catch (Exception ex) {
-            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
     }
 
-    /**
-     * 克隆表
-     *
-     * @param includeRecords 是否包含记录
-     */
-    private void cloneTable(boolean includeRecords) {
+    @Override
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteTable(this.tableName());
+    }
+
+    @Override
+    protected void dropObject() {
+        this.client().dropTable(this.dbName(), this.tableName());
+    }
+
+    @Override
+    protected void onDropped() {
+        ShellH2EventUtil.tableChanged(this.client(), this.dbName(), this.tableName(), null);
+    }
+
+    @Override
+    protected void renameObject(String oldName, String newName) {
+        this.client().renameTable(this.dbName(), oldName, newName);
+    }
+
+    @Override
+    protected void onRenamed(String oldName, String newName) {
+        this.clearColumns();
+        this.parent().doSort();
+        ShellH2EventUtil.tableChanged(this.client(), this.dbName(), oldName, newName);
+    }
+
+    @Override
+    public void dump() {
+        ShellH2ViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2, 0);
+    }
+
+    @Override
+    public void export() {
+        ShellH2ViewFactory.exportData(this.client(), this.tableName());
+    }
+
+    @Override
+    public void cloneObject(boolean includeRecords) {
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.tableName() + DBUtil.genCloneName();
                 this.client().cloneTable(this.tableName(), cloneName, includeRecords);
                 ShellH2EventUtil.tableChanged(this.client(), this.dbName(), null, cloneName);
             } catch (Exception ex) {
-                ex.printStackTrace();
                 MessageBox.exception(ex, this.getWindow());
             }
         });
+    }
+
+    @Override
+    public void showInfo() {
+        ShellH2ViewFactory.tableInfo(this);
+    }
+
+    @Override
+    public String cloneWithDataText() {
+        return I18nHelper.dataAndStructure();
+    }
+
+    @Override
+    public String cloneStructureText() {
+        return I18nHelper.structure();
     }
 }

@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.trees.postgresql.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
@@ -18,75 +19,48 @@ import cn.oyzh.easyshell.postgresql.record.PostgresqlSelectRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlUpdateRecordParam;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
-import cn.oyzh.easyshell.trees.postgresql.ShellPostgresqlTreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectKind;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
-import cn.oyzh.easyshell.util.db.ShellDB18nHelper;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
+import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.i18n.I18nHelper;
-import javafx.scene.control.Menu;
-import javafx.scene.control.MenuItem;
 
-import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 
 /**
- * PostgreSQL数据库树表节点
+ * Postgresql数据库树表节点
  *
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellPostgresqlTableTreeItemValue> {
+public class ShellPostgresqlTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, PostgresqlTable, ShellPostgresqlClient, ShellPostgresqlTablesTreeItem> {
 
     /**
-     * 当前值
+     * 表列信息缓存
      */
-    private final PostgresqlTable value;
+    private PostgresqlColumns columns;
 
     /**
-     * 构造PostgreSQL数据库树表节点
+     * 构造Postgresql数据库树表节点
      *
      * @param table    表
      * @param treeView 树视图
      */
     public ShellPostgresqlTableTreeItem(PostgresqlTable table, RichTreeView treeView) {
-        super(treeView);
-        this.value = table;
-        this.setValue(new ShellPostgresqlTableTreeItemValue(this));
+        super(treeView, table);
+        this.setValue(new DBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
     @Override
-    public ShellPostgresqlTablesTreeItem parent() {
-        return (ShellPostgresqlTablesTreeItem) super.parent();
-    }
-
-    /**
-     * 获取PostgreSQL数据库客户端
-     *
-     * @return PostgreSQL数据库客户端
-     */
-    public ShellPostgresqlClient client() {
-        return this.parent().client();
-    }
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.parent().schema();
+    protected DBObjectKind kind() {
+        return DBObjectKind.TABLE;
     }
 
     /**
@@ -95,7 +69,16 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
      * @return 表名称
      */
     public String tableName() {
-        return this.value.getName();
+        return this.objectName();
+    }
+
+    /**
+     * 获取模式名称
+     *
+     * @return 模式名称
+     */
+    public String schema() {
+        return this.dbName();
     }
 
     /**
@@ -107,46 +90,96 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
         return this.parent().info();
     }
 
-    @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem openTable = MenuItemHelper.openTable(this::onPrimaryDoubleClick);
-        items.add(openTable);
-        FXMenuItem updateTable = MenuItemHelper.designTable(this::designTable);
-        items.add(updateTable);
-        FXMenuItem renameTable = MenuItemHelper.renameTable(this::rename);
-        items.add(renameTable);
-        FXMenuItem clearTable = MenuItemHelper.clearTable(this::clearTable);
-        items.add(clearTable);
-        FXMenuItem truncateTable = MenuItemHelper.truncateTable(this::truncateTable);
-        items.add(truncateTable);
-        FXMenuItem dropTable = MenuItemHelper.deleteTable(this::delete);
-        items.add(dropTable);
-        items.add(MenuItemHelper.separator());
-        FXMenuItem dumpTable = MenuItemHelper.dumpData(this::dump);
-        items.add(dumpTable);
-        FXMenuItem exportTable = MenuItemHelper.exportData(this::export);
-        items.add(exportTable);
-
-        // 克隆表
-        Menu cloneTable = MenuItemHelper.menu(I18nHelper.cloneTable(), new CopySVGGlyph());
-        MenuItem clone1 = MenuItemHelper.menuItem(ShellDB18nHelper.tableTip3(), () -> this.cloneTable(true));
-        MenuItem clone2 = MenuItemHelper.menuItem(ShellDB18nHelper.tableTip4(), () -> this.cloneTable(false));
-        cloneTable.getItems().addAll(clone1, clone2);
-        items.add(cloneTable);
-
-        MenuItem tableInfo = MenuItemHelper.tableInfo(this::tableInfo);
-        items.add(tableInfo);
-
-        return items;
+    /**
+     * 获取连接名称
+     *
+     * @return 连接名称
+     */
+    public String infoName() {
+        return this.parent().infoName();
     }
 
     /**
-     * 克隆表
+     * 获取所属模式节点
      *
-     * @param includeRecord 是否包含记录
+     * @return 模式节点
      */
-    private void cloneTable(boolean includeRecord) {
+    public ShellPostgresqlSchemaTreeItem dbItem() {
+        return this.parent().parent();
+    }
+
+    @Override
+    public void open() {
+        ShellPostgresqlEventUtil.tableOpen(this, this.dbItem());
+    }
+
+    @Override
+    public void design() {
+        this.reloadChild();
+        ShellPostgresqlEventUtil.designTable(this.value(), this.dbItem());
+    }
+
+    @Override
+    public void clear() {
+        try {
+            if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
+                this.dbItem().clearTable(this.tableName());
+                ShellPostgresqlEventUtil.tableCleared(this, this.dbItem());
+            }
+        } catch (Exception ex) {
+            MessageBox.exception(ex, this.getWindow());
+        }
+    }
+
+    @Override
+    public void truncate() {
+        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
+            try {
+                this.dbItem().truncateTable(this.tableName());
+                ShellPostgresqlEventUtil.tableTruncated(this, this.dbItem());
+            } catch (Exception ex) {
+                MessageBox.exception(ex, this.getWindow());
+            }
+        }
+    }
+
+    @Override
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteTable(this.tableName());
+    }
+
+    @Override
+    protected void dropObject() {
+        this.dbItem().dropTable(this.tableName());
+    }
+
+    @Override
+    protected void onDropped() {
+        ShellPostgresqlEventUtil.tableDropped(this, this.dbItem());
+    }
+
+    @Override
+    protected void renameObject(String oldName, String newName) {
+        this.dbItem().renameTable(oldName, newName);
+    }
+
+    @Override
+    protected void onRenamed(String oldName, String newName) {
+        ShellPostgresqlEventUtil.tableRenamed(oldName, newName, this.dbItem());
+    }
+
+    @Override
+    public void dump() {
+        ShellPostgresqlViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+    }
+
+    @Override
+    public void export() {
+        ShellPostgresqlViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+    }
+
+    @Override
+    public void cloneObject(boolean includeRecord) {
         StageManager.showMask(this.getWindow(), () -> this.doCloneTable(includeRecord));
     }
 
@@ -159,120 +192,28 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
         try {
             String cloneTable = this.tableName() + DBUtil.genCloneName();
             this.dbItem().cloneTable(this.tableName(), cloneTable, includeRecord);
-            PostgresqlTable postgresqlTable = this.dbItem().selectTable(cloneTable);
-            this.dbItem().getTableTypeChild().addTable(postgresqlTable);
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-    /**
-     * 转储
-     */
-    private void dump() {
-        ShellPostgresqlViewFactory.dumpData(this.client(), this.schema(), this.tableName(), 2);
-    }
-
-    /**
-     * 导出
-     */
-    private void export() {
-        ShellPostgresqlViewFactory.exportData(this.client(), this.schema(), this.tableName());
-    }
-
-    /**
-     * 设计表
-     */
-    private void designTable() {
-        this.reloadChild();
-        ShellPostgresqlEventUtil.designTable(this.value, this.dbItem());
-    }
-
-    /**
-     * 截断表
-     */
-    private void truncateTable() {
-        if (MessageBox.confirm(ShellI18nHelper.confirmTruncateTable(this.tableName()), this.getWindow())) {
-            try {
-                this.dbItem().truncateTable(this.tableName());
-                ShellPostgresqlEventUtil.tableTruncated(this, this.dbItem());
-            } catch (Exception ex) {
-                ex.printStackTrace();
-                MessageBox.exception(ex, this.getWindow());
-            }
-        }
-    }
-
-    /**
-     * 清空表
-     */
-    private void clearTable() {
-        try {
-            if (MessageBox.confirm(ShellI18nHelper.confirmClearTableData(this.tableName()), this.getWindow())) {
-                this.dbItem().clearTable(this.tableName());
-                ShellPostgresqlEventUtil.tableCleared(this, this.dbItem());
-            }
+            PostgresqlTable table = this.dbItem().selectTable(cloneTable);
+            this.parent().addTable(table);
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
     }
 
     @Override
-    public void delete() {
-        try {
-            if (MessageBox.confirm(ShellI18nHelper.confirmDeleteTable(this.tableName()), this.getWindow())) {
-                this.dbItem().dropTable(this.tableName());
-                ShellPostgresqlEventUtil.tableDropped(this, this.dbItem());
-//                this.parent().clearTableSize();
-                this.remove();
-            }
-        } catch (Exception ex) {
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
-
-    /**
-     * 表信息
-     */
-    private void tableInfo() {
+    public void showInfo() {
         ShellPostgresqlViewFactory.tableInfo(this);
     }
 
     @Override
-    public void rename() {
+    public void loadChild() {
         try {
-            String tableName = MessageBox.prompt(I18nHelper.pleaseInputName(), this.value.getName(), this.getWindow());
-            // 名称为null或者跟当前名称相同，则忽略
-            if (tableName == null || Objects.equals(tableName, this.value.getName())) {
-                return;
+            PostgresqlTable table = this.client().selectTable(this.dbName(), this.tableName());
+            if (table != null) {
+                this.value().copy(table);
             }
-            // 检查名称
-            if (StringUtil.isBlank(tableName)) {
-                MessageBox.warn(I18nHelper.pleaseInputContent(), this.getWindow());
-                return;
-            }
-            String oldName = this.value.getName();
-            // 修改名称
-            this.dbItem().renameTable(oldName, tableName);
-            this.value.setName(tableName);
-            this.refresh();
-            ShellPostgresqlEventUtil.tableRenamed(oldName, tableName, this.dbItem());
         } catch (Exception ex) {
-            ex.printStackTrace();
             MessageBox.exception(ex, this.getWindow());
         }
-    }
-
-    /**
-     * 获取所属模式节点
-     *
-     * @return 模式节点
-     */
-    public ShellPostgresqlSchemaTreeItem dbItem() {
-        if (this.parent() == null) {
-            return null;
-        }
-        return this.parent().parent();
     }
 
     /**
@@ -289,7 +230,7 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setStart(pageNo * limit);
         param.setTableName(this.tableName());
         List<PostgresqlRecord> rows = this.client().selectRecords(param);
@@ -300,21 +241,12 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
     }
 
     /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return parent().infoName();
-    }
-
-    /**
      * 查询列
      *
      * @return 列列表
      */
     public List<PostgresqlColumn> columns() {
-        return this.client().selectColumns(new PostgresqlSelectColumnParam(this.schema(), this.tableName()));
+        return this.client().selectColumns(new PostgresqlSelectColumnParam(this.dbName(), this.tableName()));
     }
 
     /**
@@ -323,7 +255,7 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
      * @return 索引列表
      */
     public List<PostgresqlIndex> indexes() {
-        return this.client().indexes(this.schema(), this.tableName());
+        return this.client().indexes(this.dbName(), this.tableName());
     }
 
     /**
@@ -332,7 +264,7 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
      * @return 检查约束列表
      */
     public List<PostgresqlCheck> checks() {
-        return this.client().selectChecks(this.schema(), this.tableName());
+        return this.client().selectChecks(this.dbName(), this.tableName());
     }
 
     /**
@@ -341,7 +273,7 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
      * @return 外键列表
      */
     public List<PostgresqlForeignKey> foreignKeys() {
-        return this.client().selectForeignKeys(this.schema(), this.tableName());
+        return this.client().selectForeignKeys(this.dbName(), this.tableName());
     }
 
     /**
@@ -350,18 +282,8 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
      * @return 触发器列表
      */
     public List<PostgresqlTrigger> triggers() {
-        return this.client().selectTriggers(this.schema(), this.tableName());
+        return this.client().selectTriggers(this.dbName(), this.tableName());
     }
-
-    @Override
-    public void onPrimaryDoubleClick() {
-        ShellPostgresqlEventUtil.tableOpen(this, this.dbItem());
-    }
-
-    /**
-     * 列
-     */
-    private PostgresqlColumns columns;
 
     /**
      * 获取主键列，优先返回自动递增列
@@ -385,25 +307,6 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
             }
         }
         return dbColumn;
-    }
-
-    @Override
-    public void loadChild() {
-        try {
-            PostgresqlTable table = this.client().selectTable(this.schema(), this.tableName());
-            if (table != null) {
-                this.value.copy(table);
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-    }
-
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
     }
 
     /**
@@ -438,7 +341,7 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
     public int insertRecord(DBRecordData recordData, PostgresqlRecordPrimaryKey primaryKey) {
         PostgresqlInsertRecordParam param = new PostgresqlInsertRecordParam();
         param.setRecord(recordData);
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setPrimaryKey(primaryKey);
         param.setTableName(this.tableName());
         return this.client().insertRecord(param);
@@ -452,7 +355,7 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
      */
     public int deleteRecord(DBRecordData recordData) {
         PostgresqlDeleteRecordParam param = new PostgresqlDeleteRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
         return this.client().deleteRecord(param);
@@ -466,7 +369,7 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
      */
     public int deleteRecord(PostgresqlRecordPrimaryKey primaryKey) {
         PostgresqlDeleteRecordParam param = new PostgresqlDeleteRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         return this.client().deleteRecord(param);
@@ -480,7 +383,7 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
      */
     public PostgresqlRecord selectRecord(PostgresqlRecordPrimaryKey primaryKey) {
         PostgresqlSelectRecordParam param = new PostgresqlSelectRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         return this.client().selectRecord(param);
@@ -495,7 +398,7 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
      */
     public int updateRecord(DBRecordData recordData, PostgresqlRecordPrimaryKey primaryKey) {
         PostgresqlUpdateRecordParam param = new PostgresqlUpdateRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         param.setUpdateRecord(recordData);
@@ -511,19 +414,10 @@ public class ShellPostgresqlTableTreeItem extends ShellPostgresqlTreeItem<ShellP
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
         PostgresqlUpdateRecordParam param = new PostgresqlUpdateRecordParam();
-        param.setSchema(this.schema());
+        param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);
         param.setRecord(originalRecordData);
         return this.client().updateRecord(param);
-    }
-
-    /**
-     * 获取表值
-     *
-     * @return 表值
-     */
-    public PostgresqlTable value() {
-        return value;
     }
 }

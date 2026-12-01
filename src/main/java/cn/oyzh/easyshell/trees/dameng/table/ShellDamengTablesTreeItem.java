@@ -1,75 +1,84 @@
 package cn.oyzh.easyshell.trees.dameng.table;
 
-import cn.oyzh.common.thread.Task;
-import cn.oyzh.common.thread.TaskBuilder;
+import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
-import cn.oyzh.easyshell.trees.dameng.ShellDamengTreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
-import cn.oyzh.fx.plus.information.MessageBox;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
-import javafx.collections.ObservableList;
+import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
-import javafx.scene.control.TreeItem;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * 达梦数据库树表类型节点
+ * Dameng数据库树表类型节点
  *
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDamengTablesTreeItem extends ShellDamengTreeItem<ShellDamengTablesTreeItemValue> {
+public class ShellDamengTablesTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, DamengTable, ShellDamengClient, ShellDamengSchemaTreeItem> {
 
     /**
-     * 构造达梦数据库树表类型节点
+     * 构造Dameng数据库树表类型节点
      *
      * @param treeView 树视图
      */
     public ShellDamengTablesTreeItem(RichTreeView treeView) {
         super(treeView);
-        super.setFilterable(true);
-        this.setValue(new ShellDamengTablesTreeItemValue(this));
+        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::table, TableSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
-    public ShellDamengSchemaTreeItem parent() {
-        return (ShellDamengSchemaTreeItem) super.parent();
+    protected List<DamengTable> selectItems() {
+        return this.client().selectTablesSimple(this.dbName());
     }
 
     @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem reload = MenuItemHelper.reloadData(this::reloadChild);
-        FXMenuItem add = MenuItemHelper.addTable(this::addTable);
-        FXMenuItem exportData = MenuItemHelper.exportData(this::exportData);
-        FXMenuItem importData = MenuItemHelper.importData(this::importData);
-        items.add(add);
-        items.add(reload);
-        items.add(exportData);
-        items.add(importData);
-        return items;
+    protected DBObjectTreeItem<?, DamengTable, ShellDamengClient, ?> createItemNode(DamengTable item) {
+        return new ShellDamengTableTreeItem(item, this.getTreeView());
+    }
+
+    @Override
+    protected void updateItemValue(DBObjectTreeItem<?, DamengTable, ShellDamengClient, ?> node, DamengTable item) {
+        if (node instanceof ShellDamengTableTreeItem tableItem) {
+            tableItem.value().copy(item);
+        }
+    }
+
+    @Override
+    protected MenuItem createAddMenuItem() {
+        return MenuItemHelper.addTable(this::addTable);
+    }
+
+    @Override
+    protected MenuItem createReloadMenuItem() {
+        return MenuItemHelper.reloadData(this::reloadChild);
+    }
+
+    @Override
+    protected void appendMenuItems(List<MenuItem> items) {
+        items.add(MenuItemHelper.exportData(this::exportData));
+        items.add(MenuItemHelper.importData(this::importData));
     }
 
     /**
      * 导出数据
      */
     private void exportData() {
-        ShellDamengViewFactory.exportData(this.client(), this.schema(), null);
+        ShellDamengViewFactory.exportData(this.client(), this.dbName(), null);
     }
 
     /**
      * 导入数据
      */
     private void importData() {
-        ShellDamengViewFactory.importData(this.client(), this.schema());
+        ShellDamengViewFactory.importData(this.client(), this.dbName());
     }
 
     /**
@@ -77,191 +86,25 @@ public class ShellDamengTablesTreeItem extends ShellDamengTreeItem<ShellDamengTa
      */
     private void addTable() {
         DamengTable table = new DamengTable();
-        table.setSchema(this.schema());
+        table.setSchema(this.dbName());
         ShellDamengEventUtil.designTable(table, this.parent());
     }
 
-    @Override
-    public boolean itemVisible() {
-        return this.isVisible();
-    }
-
-    @Override
-    public void loadChild() {
-        if (!this.isLoading() && !this.isLoaded()) {
-            this.setLoaded(true);
-            this.setLoading(true);
-            Task task = TaskBuilder.newBuilder()
-                    .onStart(() -> {
-                        List<DamengTable> tables = this.client().selectTablesSimple(this.schema());
-                        // 无数据直接更新列表
-                        if (this.isChildEmpty()) {
-                            List<TreeItem<?>> list = new ArrayList<>();
-                            for (DamengTable table : tables) {
-                                list.add(new ShellDamengTableTreeItem(table, this.getTreeView()));
-                            }
-                            this.setChild(list);
-                        } else {// 有数据则执行删除、新增、更新操作
-                            ObservableList children = this.richChildren();
-                            ObservableList<ShellDamengTableTreeItem> list = children;
-                            List<ShellDamengTableTreeItem> delList = new ArrayList<>();
-                            List<ShellDamengTableTreeItem> addList = new ArrayList<>();
-                            // 删除
-                            for (ShellDamengTableTreeItem item : list) {
-                                if (tables.parallelStream().noneMatch(f -> f.compare(item.value()))) {
-                                    delList.add(item);
-                                }
-                            }
-                            // 新增
-                            for (DamengTable table : tables) {
-                                if (list.parallelStream().noneMatch(item -> table.compare(item.value()))) {
-                                    addList.add(new ShellDamengTableTreeItem(table, this.getTreeView()));
-                                }
-                            }
-                            // 更新
-                            for (ShellDamengTableTreeItem item : list) {
-                                if (!addList.contains(item) && !delList.contains(item)) {
-                                    tables.parallelStream().filter(f -> f.compare(item.value())).findFirst().ifPresent(f -> item.value().copy(f));
-                                }
-                            }
-                            list.removeAll(delList);
-                            list.addAll(addList);
-                        }
-                    })
-                    .onSuccess(this::expend)
-                    .onError(ex -> {
-                        this.setLoaded(false);
-                        MessageBox.exception(ex, this.getWindow());
-                    })
-                    .onFinish(() -> {
-                        this.setLoading(false);
-                        this.doFilter();
-                        this.doSort();
-                    })
-                    .build();
-            // 执行业务
-            this.startWaiting(task);
-        }
-    }
-
-    @Override
-    public void reloadChild() {
-//        this.clearTableSize();
-        this.clearChild();
-        this.setLoaded(false);
-        this.loadChild();
-    }
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.parent().schema();
-    }
-
-    /**
-     * 获取达梦数据库客户端
-     *
-     * @return 达梦数据库客户端
-     */
-    public ShellDamengClient client() {
-        return this.parent().client();
-    }
-
-    // [已停用] 旧的数量查询实现（保留备用）
-//    /**
-//     * 获取表数量
-//     *
-//     * @return 表数量
-//     */
-//    public int tableSize() {
-//        try {
-//            return this.parent().tableSize();
-//        } catch (Exception ex) {
-//            ex.printStackTrace();
-//        }
-//        return 0;
-//    }
-
-    // [已停用] 旧的数量缓存字段（保留备用）
-//    /**
-//     * 表数量
-//     */
-//    private Integer tableSize;
-
     /**
      * 获取表数量
-     * <p>
-     * 懒加载：仅在表列表加载完成后直接使用已加载的子节点数量，避免打开模式时执行数量查询导致卡顿。
      *
-     * @return 表数量，未加载时返回null表示暂无数量
+     * @return 表数量
      */
     public Integer getTableSize() {
-        // 未加载或加载中不显示数量，数量取自已加载的子节点，不访问数据库
-        if (!this.isLoaded() || this.isLoading()) {
-            return null;
-        }
-        return this.unfilteredChildrenSize();
-    }
-
-    // [已停用] 旧的缓存数量实现（保留备用）
-//    /**
-//     * 获取表数量
-//     *
-//     * @return 表数量
-//     */
-//    public synchronized Integer getTableSize() {
-//        if (this.tableSize == null) {
-//            this.tableSize = this.tableSize();
-//        }
-//        return this.tableSize;
-//    }
-
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
-    public ShellConnect info() {
-        return this.parent().info();
+        return this.getObjectSize();
     }
 
     /**
-     * 获取连接名称
+     * 新增表并刷新排序
      *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.parent().infoName();
-    }
-
-    @Override
-    public void onPrimaryDoubleClick() {
-        if (!this.isLoaded()) {
-            this.loadChild();
-        } else {
-            super.onPrimaryDoubleClick();
-        }
-    }
-
-    /**
-     * 添加表
-     *
-     * @param table 表
+     * @param table 表对象
      */
     public void addTable(DamengTable table) {
-        this.addChild(new ShellDamengTableTreeItem(table, this.getTreeView()));
-        this.sortChild(this.isSortAsc());
-//        this.clearTableSize();
+        this.addItem(table);
     }
-
-    // [已停用] 旧的缓存清理实现（保留备用）
-//    /**
-//     * 清空表数量缓存
-//     */
-//    public void clearTableSize() {
-//        this.tableSize = null;
-//    }
 }

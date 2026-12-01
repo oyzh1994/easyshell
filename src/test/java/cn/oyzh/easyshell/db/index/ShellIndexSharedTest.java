@@ -362,26 +362,31 @@ public class ShellIndexSharedTest {
     }
 
     @Test
-    public void allClientsUseSharedSelectIndexParam() throws NoSuchMethodException {
-        // 各数据库统一使用公共索引查询参数，不再有库专属参数或两参数重载
+    public void allClientsExposeSharedIndexContracts() throws NoSuchMethodException {
+        // DBClient 提供公共索引契约，各数据库保留参数重载用于内部精确查询
         List<Class<?>> clients = List.of(
                 cn.oyzh.easyshell.oracle.ShellOracleClient.class,
                 cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
                 cn.oyzh.easyshell.mariadb.ShellMariadbClient.class,
+                cn.oyzh.easyshell.db2.ShellDb2Client.class,
                 cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
                 cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class,
                 cn.oyzh.easyshell.dameng.ShellDamengClient.class,
+                cn.oyzh.easyshell.h2.ShellH2Client.class,
                 cn.oyzh.easyshell.sqlite.ShellSqliteClient.class
         );
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("selectSchemaIndexes", String.class));
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
+                "selectIndexDefinition", String.class, String.class));
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
+                "executeIndexSql", String.class, List.class));
         for (Class<?> client : clients) {
+            assertTrue(client.getSimpleName(),
+                    cn.oyzh.fx.db.DBClient.class.isAssignableFrom(client));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("selectSchemaIndexes", ShellSelectIndexParam.class));
-            for (java.lang.reflect.Method method : client.getMethods()) {
-                if (method.getName().equals("selectSchemaIndexes")) {
-                    assertEquals(client.getSimpleName(), 1, method.getParameterCount());
-                    assertEquals(client.getSimpleName(), ShellSelectIndexParam.class, method.getParameterTypes()[0]);
-                }
-            }
+                    client.getDeclaredMethod("selectSchemaIndexes", String.class));
+            assertNotNull(client.getSimpleName(),
+                    client.getDeclaredMethod("selectSchemaIndexes", ShellSelectIndexParam.class));
         }
     }
 

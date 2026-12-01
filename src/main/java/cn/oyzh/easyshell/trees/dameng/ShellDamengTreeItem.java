@@ -1,29 +1,24 @@
 package cn.oyzh.easyshell.trees.dameng;
 
-
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.trees.db.DBTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
 /**
- * 达梦数据库树节点基类
+ * Dameng数据库树节点
  *
  * @author oyzh
- * @since 2026-09-02
+ * @since 2025-11-06
  */
-public abstract class ShellDamengTreeItem<V extends RichTreeItemValue> extends RichTreeItem<V> {
+public abstract class ShellDamengTreeItem<V extends RichTreeItemValue> extends DBTreeItem<V, ShellDamengClient> {
 
     /**
-     * 构造达梦数据库树节点
+     * 构造Dameng数据库树节点
      *
      * @param treeView 树视图
      */
     public ShellDamengTreeItem(RichTreeView treeView) {
         super(treeView);
-    }
-
-    @Override
-    public ShellDamengTreeView getTreeView() {
-        return (ShellDamengTreeView) super.getTreeView();
     }
 }

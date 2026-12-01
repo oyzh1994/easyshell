@@ -65,7 +65,7 @@ public class H2SchemaManager {
      * 更新表结构。使用 H2 标准 ALTER 序列。
      *
      * @param originalName 原表名称
-     * @param table        新表定义
+     * @param input        新表定义
      */
     public void updateTable(String originalName, H2AlertTableParam input) {
         if (StringUtil.isBlank(originalName)) {

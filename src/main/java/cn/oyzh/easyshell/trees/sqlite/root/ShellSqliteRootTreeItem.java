@@ -1,34 +1,32 @@
 package cn.oyzh.easyshell.trees.sqlite.root;
 
-import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
-import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
-import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
-import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.db.trigger.ShellSelectTriggerParam;
-import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
+import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
-import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
-import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeItem;
+import cn.oyzh.easyshell.trees.db.DBScopeType;
+import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBRootTreeItemValue;
+import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.query.ShellSqliteQueriesTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTablesTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.terminal.ShellSqliteTerminalTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewsTreeItem;
+import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
-import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
 import cn.oyzh.fx.plus.menu.FXMenuItem;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
@@ -38,11 +36,19 @@ import java.util.List;
 
 /**
  * SQLite树根节点
+ * <p>
+ * SQLite 没有独立的库/模式层级，采用 FLAT 模式直接挂载分组节点。
  *
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRootTreeItemValue> implements ShellIndexTarget, ShellTriggerTarget {
+public class ShellSqliteRootTreeItem extends DBRootTreeItem<DBRootTreeItemValue, Void, ShellSqliteClient>
+        implements ShellIndexTarget, ShellTriggerTarget {
+
+    /**
+     * SQLite 默认数据库名称
+     */
+    public static final String DEFAULT_DB_NAME = "main";
 
     /**
      * 构造SQLite树根节点
@@ -50,64 +56,28 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
      * @param treeView 树视图
      */
     public ShellSqliteRootTreeItem(ShellSqliteTreeView treeView) {
-        super(treeView);
+        super(treeView, DBScopeType.FLAT);
         super.setSortable(false);
-        this.setValue(new ShellSqliteRootTreeItemValue());
+        this.setValue(new DBRootTreeItemValue(this::dbName, DatabaseSVGGlyph::new));
     }
 
-    /**
-     * 获取SQLite客户端
-     *
-     * @return SQLite客户端
-     */
-    public ShellSqliteClient client() {
-        return this.getTreeView().getClient();
-    }
-
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
-    public ShellConnect info() {
-        return this.client().getShellConnect();
-    }
-
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.info().getName();
-    }
-
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
-    public ShellConnect connect() {
-        return this.info();
-    }
-
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String dbName() {
-        return "main";
-    }
-
-    /**
-     * 获取数据库类型
-     *
-     * @return 数据库类型
-     */
     @Override
-    public DBDialect dialect() {
-        return this.client().dialect();
+    public ShellSqliteTreeView getTreeView() {
+        return (ShellSqliteTreeView) super.getTreeView();
+    }
+
+    @Override
+    public String scopeName() {
+        return DEFAULT_DB_NAME;
+    }
+
+    /**
+     * 获取数据库标签页
+     *
+     * @return 数据库标签页
+     */
+    public ShellSqliteTabPane tabPane() {
+        return this.getTreeView().getTabPane();
     }
 
     /**
@@ -140,18 +110,8 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
         return this.client().explainSql(sql);
     }
 
-    /**
-     * 获取数据库标签页
-     *
-     * @return 数据库标签页
-     */
-    public ShellSqliteTabPane tabPane() {
-        return this.getTreeView().getTabPane();
-    }
-
     @Override
-    public void loadChild() {
-        this.clearChild();
+    protected List<TreeItem<?>> createFlatChildNodes() {
         List<TreeItem<?>> items = new ArrayList<>();
         items.add(new ShellSqliteTablesTreeItem(this.getTreeView()));
         items.add(new ShellSqliteViewsTreeItem(this.getTreeView()));
@@ -160,14 +120,7 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
         items.add(new ShellSqliteFunctionsTreeItem(this.getTreeView()));
         items.add(new ShellSqliteQueriesTreeItem(this.getTreeView()));
         items.add(new ShellSqliteTerminalTreeItem(this.getTreeView()));
-        this.setChild(items);
-        this.doFilter();
-        this.expend();
-    }
-
-    @Override
-    public void reloadChild() {
-        this.loadChild();
+        return items;
     }
 
     /**
@@ -176,11 +129,9 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
      * @param query 查询对象
      */
     public void upsertQuery(ShellQuery query) {
-        for (TreeItem<?> child : this.unfilteredChildren()) {
-            if (child instanceof ShellSqliteQueriesTreeItem queryGroup) {
-                queryGroup.upsertQuery(query);
-                return;
-            }
+        ShellSqliteQueriesTreeItem queryGroup = this.child(ShellSqliteQueriesTreeItem.class);
+        if (queryGroup != null) {
+            queryGroup.upsertQuery(query);
         }
     }
 
@@ -190,11 +141,9 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
      * @param query 查询对象
      */
     public void removeQuery(ShellQuery query) {
-        for (TreeItem<?> child : this.unfilteredChildren()) {
-            if (child instanceof ShellSqliteQueriesTreeItem queryGroup) {
-                queryGroup.removeQuery(query);
-                return;
-            }
+        ShellSqliteQueriesTreeItem queryGroup = this.child(ShellSqliteQueriesTreeItem.class);
+        if (queryGroup != null) {
+            queryGroup.removeQuery(query);
         }
     }
 
@@ -204,7 +153,7 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
      * @param view 视图对象
      */
     public void addView(SQLiteView view) {
-        ShellSqliteViewsTreeItem viewGroup = this.viewGroup();
+        ShellSqliteViewsTreeItem viewGroup = this.child(ShellSqliteViewsTreeItem.class);
         if (viewGroup != null && view != null) {
             viewGroup.addView(view);
         }
@@ -225,7 +174,7 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
      * @param table 表对象
      */
     public void addTable(SQLiteTable table) {
-        ShellSqliteTablesTreeItem tableGroup = this.tableGroup();
+        ShellSqliteTablesTreeItem tableGroup = this.child(ShellSqliteTablesTreeItem.class);
         if (tableGroup != null && table != null) {
             tableGroup.addTable(table);
         }
@@ -244,7 +193,7 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
      * 刷新视图数量
      */
     public void refreshViewCount() {
-        ShellSqliteViewsTreeItem viewGroup = this.viewGroup();
+        ShellSqliteViewsTreeItem viewGroup = this.child(ShellSqliteViewsTreeItem.class);
         if (viewGroup != null) {
             viewGroup.refreshCount();
         }
@@ -254,38 +203,10 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
      * 刷新表数量
      */
     public void refreshTableCount() {
-        ShellSqliteTablesTreeItem tableGroup = this.tableGroup();
+        ShellSqliteTablesTreeItem tableGroup = this.child(ShellSqliteTablesTreeItem.class);
         if (tableGroup != null) {
             tableGroup.refreshCount();
         }
-    }
-
-    /**
-     * 获取表分组节点
-     *
-     * @return 表分组节点
-     */
-    private ShellSqliteTablesTreeItem tableGroup() {
-        for (TreeItem<?> child : this.unfilteredChildren()) {
-            if (child instanceof ShellSqliteTablesTreeItem group) {
-                return group;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取视图分组节点
-     *
-     * @return 视图分组节点
-     */
-    private ShellSqliteViewsTreeItem viewGroup() {
-        for (TreeItem<?> child : this.unfilteredChildren()) {
-            if (child instanceof ShellSqliteViewsTreeItem group) {
-                return group;
-            }
-        }
-        return null;
     }
 
     @Override
@@ -307,14 +228,8 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
         items.add(runSqlFile);
         items.add(transportData);
         items.add(MenuItemHelper.separator());
-        FXMenuItem reloadDatabase = MenuItemHelper.reloadDatabase(this::reloadChild);
-        items.add(reloadDatabase);
+        items.add(MenuItemHelper.reloadDatabase(this::reloadChild));
         return items;
-    }
-
-    @Override
-    public String connectName() {
-        return this.infoName();
     }
 
     @Override
@@ -324,7 +239,7 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
 
     @Override
     public List<? extends DBIndex> selectIndexes() {
-        return this.client().selectSchemaIndexes(new ShellSelectIndexParam(this.dbName()));
+        return this.client().selectSchemaIndexes(this.dbName());
     }
 
     @Override
@@ -354,7 +269,7 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
 
     @Override
     public void reloadIndexes() {
-        ShellIndexesTreeItem typeChild = this.getIndexTypeChild();
+        ShellIndexesTreeItem typeChild = this.child(ShellIndexesTreeItem.class);
         if (typeChild == null) {
             return;
         }
@@ -365,20 +280,6 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
         }
     }
 
-    /**
-     * 获取索引类型子节点
-     *
-     * @return 索引类型子节点
-     */
-    public ShellIndexesTreeItem getIndexTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellIndexesTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
-    }
-
     @Override
     public String triggerScope() {
         return this.indexScope();
@@ -386,7 +287,7 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
 
     @Override
     public List<? extends DBTrigger> selectTriggers() {
-        return this.client().selectSchemaTriggers(new ShellSelectTriggerParam(this.dbName()));
+        return this.client().selectSchemaTriggers(this.dbName());
     }
 
     @Override
@@ -416,7 +317,7 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
 
     @Override
     public void reloadTriggers() {
-        ShellTriggersTreeItem typeChild = this.getTriggerTypeChild();
+        ShellTriggersTreeItem typeChild = this.child(ShellTriggersTreeItem.class);
         if (typeChild == null) {
             return;
         }
@@ -425,19 +326,5 @@ public class ShellSqliteRootTreeItem extends ShellSqliteTreeItem<ShellSqliteRoot
         } else {
             typeChild.refresh();
         }
-    }
-
-    /**
-     * 获取触发器类型子节点
-     *
-     * @return 触发器类型子节点
-     */
-    public ShellTriggersTreeItem getTriggerTypeChild() {
-        for (RichTreeItem<?> child : this.richChildren()) {
-            if (child instanceof ShellTriggersTreeItem treeItem) {
-                return treeItem;
-            }
-        }
-        return null;
     }
 }

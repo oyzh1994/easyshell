@@ -1,10 +1,13 @@
 package cn.oyzh.easyshell.trees.sqlserver.terminal;
 
-import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.trees.db.DBTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
-import cn.oyzh.fx.gui.tree.view.RichTreeItem;
+import cn.oyzh.fx.gui.svg.glyph.TerminalSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.i18n.I18nHelper;
 
 /**
  * SqlServer数据库树终端节点
@@ -12,7 +15,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellSqlServerTerminalTreeItem extends RichTreeItem<ShellSqlServerTerminalTreeItemValue> {
+public class ShellSqlServerTerminalTreeItem extends DBTreeItem<DBObjectTreeItemValue, ShellSqlServerClient> {
 
     /**
      * 构造SqlServer数据库树终端节点
@@ -21,7 +24,7 @@ public class ShellSqlServerTerminalTreeItem extends RichTreeItem<ShellSqlServerT
      */
     public ShellSqlServerTerminalTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new ShellSqlServerTerminalTreeItemValue());
+        this.setValue(new DBObjectTreeItemValue(this, I18nHelper::terminal, TerminalSVGGlyph::new));
     }
 
     /**
@@ -33,18 +36,8 @@ public class ShellSqlServerTerminalTreeItem extends RichTreeItem<ShellSqlServerT
         return (ShellSqlServerSchemaTreeItem) super.parent();
     }
 
-    /**
-     * 获取SqlServer数据库客户端
-     *
-     * @return SqlServer数据库客户端
-     */
-    public ShellSqlServerClient client() {
-        return this.parent().client();
-    }
-
     @Override
     public void onPrimaryDoubleClick() {
         ShellSqlServerEventUtil.terminalOpen(this.parent());
     }
-
 }

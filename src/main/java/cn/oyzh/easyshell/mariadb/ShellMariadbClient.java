@@ -4,6 +4,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
@@ -2407,6 +2408,17 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param param 查询参数，包含数据库名称与索引名称
      * @return 索引列表
      */
+    @Override
+    public List<MariadbIndex> selectSchemaIndexes(String dbName) {
+        return this.selectSchemaIndexes(new ShellSelectIndexParam(dbName));
+    }
+
+    /**
+     * 查询索引列表（数据库级别，包含所属表名称）
+     *
+     * @param param 查询参数，包含数据库名称与索引名称
+     * @return 索引列表
+     */
     public List<MariadbIndex> selectSchemaIndexes(ShellSelectIndexParam param) {
         String dbName = param.getScope();
         String indexName = param.getIndexName();
@@ -2562,6 +2574,17 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.MARIADB)
                 + " ON " + DBUtil.wrap(dbName, tableName, DBDialect.MARIADB);
         this.executeIndexSql(dbName, List.of(sql));
+    }
+
+    /**
+     * 查询触发器列表（模式/数据库级别，包含所属表名称）
+     *
+     * @param param 查询参数
+     * @return 触发器列表
+     */
+    @Override
+    public List<MariadbTrigger> selectSchemaTriggers(String scope) {
+        return this.selectSchemaTriggers(new ShellSelectTriggerParam(scope));
     }
 
     /**

@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.h2;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.exception.ShellException;
@@ -1118,13 +1119,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     private void applyViewUpdateMapping(H2View view, H2ViewUpdateMapping mapping) {
         view.setUpdateMapping(mapping);
-        if (mapping != null && view.getColumns() != null) {
-            for (DBColumn column : view.getColumns()) {
-                if (mapping.isVirtualColumn(column.getName())) {
-                    column.setGeneratedExpression(
-                            mapping.virtualExpression(column.getName()));
-                }
-            }
+        if (mapping != null) {
+            mapping.applyTo(view.getColumns());
         }
     }
 
@@ -1485,6 +1481,17 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 查询参数，包含数据库名称与索引名称
      * @return 索引列表
      */
+    @Override
+    public List<H2Index> selectSchemaIndexes(String dbName) {
+        return this.selectSchemaIndexes(new ShellSelectIndexParam(dbName));
+    }
+
+    /**
+     * 查询索引列表（数据库级别，包含所属表名称）
+     *
+     * @param param 查询参数，包含数据库名称与索引名称
+     * @return 索引列表
+     */
     public List<H2Index> selectSchemaIndexes(ShellSelectIndexParam param) {
         String indexName = param.getIndexName();
         return this.selectSchemaObjectsIn(param.getScope(), "index").stream()
@@ -1528,6 +1535,17 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     public void dropIndex(String dbName, String indexName, String tableName) {
         String sql = "DROP INDEX " + H2GeneratorUtil.qualified(this.schema(dbName), indexName);
         this.executeIndexSql(dbName, List.of(sql));
+    }
+
+    /**
+     * 查询触发器列表（模式/数据库级别，包含所属表名称）
+     *
+     * @param param 查询参数
+     * @return 触发器列表
+     */
+    @Override
+    public List<H2Trigger> selectSchemaTriggers(String scope) {
+        return this.selectSchemaTriggers(new ShellSelectTriggerParam(scope));
     }
 
     /**

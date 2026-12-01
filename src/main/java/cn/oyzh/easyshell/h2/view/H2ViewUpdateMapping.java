@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.h2.view;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -70,5 +72,25 @@ public final class H2ViewUpdateMapping {
             }
         }
         return null;
+    }
+
+    /**
+     * 把虚拟字段信息写入视图字段。
+     *
+     * <p>虚拟字段由基表生成列计算，视图侧不可写，因此同时标记为生成列并记录表达式，
+     * 记录编辑页据此把该列渲染为只读。</p>
+     *
+     * @param columns 视图字段
+     */
+    public void applyTo(DBColumns<?> columns) {
+        if (columns == null || columns.isEmpty()) {
+            return;
+        }
+        for (DBColumn column : columns) {
+            if (this.isVirtualColumn(column.getName())) {
+                column.setGenerated(true);
+                column.setGeneratedExpression(this.virtualExpression(column.getName()));
+            }
+        }
     }
 }

@@ -1,22 +1,18 @@
 package cn.oyzh.easyshell.trees.oracle.root;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.schema.OracleSchema;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeItem;
+import cn.oyzh.easyshell.trees.db.DBScopeTreeItem;
+import cn.oyzh.easyshell.trees.db.DBScopeType;
+import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
+import cn.oyzh.easyshell.trees.db.value.DBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.plus.menu.FXMenuItem;
+import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.plus.window.StageAdapter;
-import javafx.collections.ObservableList;
-import javafx.fxml.FXML;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.TreeItem;
+import cn.oyzh.i18n.I18nHelper;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -25,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellOracleRootTreeItem extends ShellOracleTreeItem<ShellOracleRootTreeItemValue> {
+public class ShellOracleRootTreeItem extends DBRootTreeItem<DBRootTreeItemValue, OracleSchema, ShellOracleClient> {
 
     /**
      * 构造Oracle数据库树根节点
@@ -33,26 +29,29 @@ public class ShellOracleRootTreeItem extends ShellOracleTreeItem<ShellOracleRoot
      * @param treeView 树视图
      */
     public ShellOracleRootTreeItem(ShellOracleTreeView treeView) {
-        super(treeView);
-        this.setValue(new ShellOracleRootTreeItemValue());
+        super(treeView, DBScopeType.SCHEMA);
+        this.setValue(new DBRootTreeItemValue(I18nHelper::schema, SchemaSVGGlyph::new));
     }
 
-    /**
-     * 获取Oracle数据库客户端
-     *
-     * @return Oracle数据库客户端
-     */
-    public ShellOracleClient client() {
-        return this.getTreeView().getClient();
+    @Override
+    protected List<OracleSchema> loadScopes() {
+        return this.client().selectSchemas();
     }
 
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
-    public ShellConnect connect() {
-        return this.client().getShellConnect();
+    @Override
+    protected OracleSchema loadScope(String name) {
+        return this.client().schema(name);
+    }
+
+    @Override
+    protected DBScopeTreeItem<?, OracleSchema, ShellOracleClient, ?> createScopeNode(OracleSchema scope) {
+        return new ShellOracleSchemaTreeItem(scope, this.getTreeView());
+    }
+
+    @Override
+    protected String showAddScope() {
+        StageAdapter adapter = ShellOracleViewFactory.addSchema(this);
+        return adapter == null ? null : adapter.getProp("databaseName");
     }
 
     /**
@@ -68,20 +67,20 @@ public class ShellOracleRootTreeItem extends ShellOracleTreeItem<ShellOracleRoot
     /**
      * 创建模式
      *
-     * @param database 模式
+     * @param schema 模式
      */
-    public void createSchema(OracleSchema database) {
-        this.client().createSchema(database);
+    public void createSchema(OracleSchema schema) {
+        this.client().createSchema(schema);
     }
 
     /**
      * 修改模式
      *
-     * @param database 模式
+     * @param schema 模式
      * @return 是否成功
      */
-    public boolean alterSchema(OracleSchema database) {
-        return this.client().alterSchema(database);
+    public boolean alterSchema(OracleSchema schema) {
+        return this.client().alterSchema(schema);
     }
 
     /**
@@ -95,67 +94,11 @@ public class ShellOracleRootTreeItem extends ShellOracleTreeItem<ShellOracleRoot
     }
 
     /**
-     * 添加模式
-     */
-    @FXML
-    private void addSchema() {
-        StageAdapter adapter = ShellOracleViewFactory.addSchema(this);
-        if (adapter == null) {
-            return;
-        }
-        String databaseName = adapter.getProp("databaseName");
-        if (StringUtil.isNotBlank(databaseName)) {
-            this.addDatabase(databaseName);
-        }
-    }
-
-    /**
      * 添加模式节点
      *
      * @param schema 模式名称
      */
     public void addDatabase(String schema) {
-        OracleSchema dbSchema = this.client().schema(schema);
-        super.addChild(new ShellOracleSchemaTreeItem(dbSchema, this.getTreeView()));
-    }
-
-    @Override
-    public void reloadChild() {
-        this.clearChild();
-        this.loadChild();
-    }
-
-    @Override
-    public void loadChild() {
-        List<OracleSchema> schemas = this.client().selectSchemas();
-        List<TreeItem<?>> list = new ArrayList<>();
-        for (OracleSchema schema : schemas) {
-            list.add(new ShellOracleSchemaTreeItem(schema, this.getTreeView()));
-        }
-        this.setChild(list);
-        this.expend();
-        this.doFilter();
-        this.doSort();
-    }
-
-    @Override
-    public void clearChild() {
-        ObservableList<TreeItem<?>> children = this.unfilteredChildren();
-        for (TreeItem<?> child : children) {
-            if (child instanceof ShellOracleSchemaTreeItem item) {
-                item.closeDB();
-            }
-        }
-        super.clearChild();
-    }
-
-    @Override
-    public List<MenuItem> getMenuItems() {
-        List<MenuItem> items = new ArrayList<>();
-        FXMenuItem addSchema = MenuItemHelper.addSchema(this::addSchema);
-        FXMenuItem reloadSchema = MenuItemHelper.reloadSchema(this::reloadChild);
-        items.add(addSchema);
-        items.add(reloadSchema);
-        return items;
+        this.addScopeNode(schema);
     }
 }
