@@ -1,9 +1,11 @@
 package cn.oyzh.easyshell.util.oracle;
 
 import cn.oyzh.common.json.JSONUtil;
+import cn.oyzh.common.util.ReflectUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleTypeMeta;
+import cn.oyzh.easyshell.util.driver.DriverReflectionUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -262,7 +264,47 @@ public final class OracleComplexValueUtil {
         for (int i = 0; i < list.size(); i++) {
             values[i] = convertValue(connection, element.owner, element.type, list.get(i));
         }
-        return connection.createArrayOf(typeName(owner, type), values);
+        return createOracleArray(connection, typeName(owner, type), values);
+    }
+
+    /**
+     * 创建Oracle集合值。
+     *
+     * <p>Oracle JDBC不支持标准的 {@link Connection#createArrayOf(String, Object[])}（ORA-17023），
+     * 必须调用Oracle驱动特有的 {@code createARRAY} / {@code createOracleArray}。</p>
+     *
+     * @param connection 连接
+     * @param typeName   集合类型名称
+     * @param values     元素数组
+     * @return 集合值
+     * @throws SQLException 异常
+     */
+    static Array createOracleArray(Connection connection, String typeName, Object[] values) throws SQLException {
+        Class<?> oracleConnectionType = loadOracleConnectionType(connection);
+        Object oracleConnection = oracleConnectionType.isInstance(connection)
+                ? connection : connection.unwrap(oracleConnectionType);
+        try {
+            return (Array) DriverReflectionUtil.invoke(
+                    oracleConnection, "createOracleArray", typeName, (Object) values);
+        } catch (NoSuchMethodException ignored) {
+            try {
+                return (Array) DriverReflectionUtil.invoke(
+                        oracleConnection, "createARRAY", typeName, (Object) values);
+            } catch (ReflectiveOperationException ex) {
+                throw new SQLException("Failed to create Oracle array: " + typeName, ex);
+            }
+        } catch (ReflectiveOperationException ex) {
+            throw new SQLException("Failed to create Oracle array: " + typeName, ex);
+        }
+    }
+
+    private static Class<?> loadOracleConnectionType(Connection connection) throws SQLException {
+        try {
+            return ReflectUtil.loadClass("oracle.jdbc.OracleConnection",
+                    connection.getClass().getClassLoader(), false);
+        } catch (ClassNotFoundException ex) {
+            throw new SQLException("Oracle JDBC driver is not available", ex);
+        }
     }
 
     private static Object convertValue(Connection connection, String owner, String type, Object value)

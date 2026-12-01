@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.oracle;
 
+import cn.oyzh.common.util.ReflectUtil;
+
 import java.lang.reflect.InvocationHandler;
-import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
 import java.sql.Connection;
@@ -55,16 +56,16 @@ public final class ShellOracleConnectionWrapper implements InvocationHandler {
             return type.isInstance(proxy) || this.connection.isWrapperFor(type);
         }
         try {
-            Object result = method.invoke(this.connection, args);
+            Object result = ReflectUtil.invokeChecked(this.connection, method, args);
             if (("close".equals(name) || "abort".equals(name)) && (args == null || args.length <= 1)) {
                 this.closeTunnel();
             }
             return result;
-        } catch (InvocationTargetException ex) {
+        } catch (Throwable ex) {
             if ("close".equals(name) || "abort".equals(name)) {
                 this.closeTunnel();
             }
-            throw ex.getCause();
+            throw ex;
         }
     }
 
