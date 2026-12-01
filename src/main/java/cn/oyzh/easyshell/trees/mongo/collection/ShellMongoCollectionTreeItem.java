@@ -148,7 +148,7 @@ public class ShellMongoCollectionTreeItem extends ShellMongoTreeItem<ShellMongoC
      * 转储
      */
     private void dump() {
-        ShellMongoViewFactory.dumpData(this.client(), this.dbName(), this.collectionName(), 1);
+        ShellMongoViewFactory.dumpData(this.client(), this.dbName(), this.collectionName(), 2);
     }
 
     /**

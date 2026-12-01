@@ -86,6 +86,9 @@ resources/fxml/db/data/shellDBDataTransport.fxml   → controller.db.data.ShellD
 MongoDB 的运行脚本文件并入「运行文件」流程，只是按钮文案与文件过滤器按 `runFileExtension()`
 切换为 `base.runScriptFile` 与 `*.js`，流程与关系型库的「运行 SQL 文件」完全一致。
 
+修正了 MongoDB 集合节点「转储」入口的历史问题：原来传 `dumpType=1`（库级），集合名没有生效；
+现在传 `dumpType=2`，与关系型库的表节点一致，转储处理器会按 `tableName` 只导出该集合。
+
 ## 4. 无反射
 
 - 适配器解析：`ShellDataAdapters.of(client)` 用 `instanceof` 逐个判断，`of(dialect)` 用 `switch`；
@@ -99,7 +102,7 @@ MongoDB 的运行脚本文件并入「运行文件」流程，只是按钮文案
 | --- | --- | --- |
 | 旧数据页面控制器 `controller/<provider>/data/*.java` | 50 | 文件整体注释，文件头注明由统一控制器取代 |
 | 旧数据页面控件 `data/<provider>/ui/*.java` | 75 | 文件整体注释，文件头注明不再被引用 |
-| 旧数据页面 `fxml/<provider>/data/*.fxml` | 50 | 文件头加停用注释，正文保留（XML 无根元素会失效，故不做整体注释） |
+| 旧数据页面 `fxml/<provider>/data/*.fxml` | 50 | 全文置于一个 XML 注释内，仅打断内部 `--` 分隔符，不附加说明文字 |
 | 旧入口实现 `util/<provider>/Shell*ViewFactory` 的五个入口方法 | 58 | 方法体逐行注释，保留签名并委托统一入口 |
 
 保留但仍在使用的 Provider 资产：
