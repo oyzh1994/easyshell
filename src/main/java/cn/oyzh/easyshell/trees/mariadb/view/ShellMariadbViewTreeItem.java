@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.mariadb.view;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
@@ -132,7 +132,7 @@ public class ShellMariadbViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.viewInfo(this::loadViewInfo);
+        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
     }
 
     /**
@@ -140,12 +140,12 @@ public class ShellMariadbViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      *
      * @return 视图信息
      */
-    private ShellDBDefinitionInfoData loadViewInfo() {
+    private ShellInfoDefinition loadViewInfo() {
         MariadbView view = this.dbItem().selectView(this.viewName());
         if (view == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.MARIADB, view.getName())
+        return ShellInfoDefinition.of(DBDialect.MARIADB, view.getName())
                 .comment(view.getComment())
                 .definition(view.getDefinition())
                 .createDefinition(view.getCreateDefinition());

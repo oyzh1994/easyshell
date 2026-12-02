@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.DBDialect;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellDBTableInfoData {
+public class ShellInfoTable {
 
     /**
      * 数据库方言
@@ -84,7 +84,7 @@ public class ShellDBTableInfoData {
      * @param dialect 数据库方言
      * @param name    表名称
      */
-    public ShellDBTableInfoData(DBDialect dialect, String name) {
+    public ShellInfoTable(DBDialect dialect, String name) {
         this.dialect = dialect;
         this.name = name;
     }
@@ -96,8 +96,8 @@ public class ShellDBTableInfoData {
      * @param name    表名称
      * @return 表信息数据
      */
-    public static ShellDBTableInfoData of(DBDialect dialect, String name) {
-        return new ShellDBTableInfoData(dialect, name);
+    public static ShellInfoTable of(DBDialect dialect, String name) {
+        return new ShellInfoTable(dialect, name);
     }
 
     /**
@@ -133,7 +133,7 @@ public class ShellDBTableInfoData {
      * @param comment 表注释
      * @return 当前数据
      */
-    public ShellDBTableInfoData comment(String comment) {
+    public ShellInfoTable comment(String comment) {
         this.comment = comment;
         return this;
     }
@@ -153,7 +153,7 @@ public class ShellDBTableInfoData {
      * @param createDefinition 创建定义
      * @return 当前数据
      */
-    public ShellDBTableInfoData createDefinition(String createDefinition) {
+    public ShellInfoTable createDefinition(String createDefinition) {
         this.createDefinition = createDefinition;
         return this;
     }
@@ -173,7 +173,7 @@ public class ShellDBTableInfoData {
      * @param engine 存储引擎
      * @return 当前数据
      */
-    public ShellDBTableInfoData engine(String engine) {
+    public ShellInfoTable engine(String engine) {
         this.engine = engine;
         return this;
     }
@@ -193,7 +193,7 @@ public class ShellDBTableInfoData {
      * @param charset 字符集
      * @return 当前数据
      */
-    public ShellDBTableInfoData charset(String charset) {
+    public ShellInfoTable charset(String charset) {
         this.charset = charset;
         return this;
     }
@@ -213,7 +213,7 @@ public class ShellDBTableInfoData {
      * @param collation 排序方式
      * @return 当前数据
      */
-    public ShellDBTableInfoData collation(String collation) {
+    public ShellInfoTable collation(String collation) {
         this.collation = collation;
         return this;
     }
@@ -233,7 +233,7 @@ public class ShellDBTableInfoData {
      * @param rowFormat 行格式
      * @return 当前数据
      */
-    public ShellDBTableInfoData rowFormat(String rowFormat) {
+    public ShellInfoTable rowFormat(String rowFormat) {
         this.rowFormat = rowFormat;
         return this;
     }
@@ -253,7 +253,7 @@ public class ShellDBTableInfoData {
      * @param autoIncrement 自动递增
      * @return 当前数据
      */
-    public ShellDBTableInfoData autoIncrement(String autoIncrement) {
+    public ShellInfoTable autoIncrement(String autoIncrement) {
         this.autoIncrement = autoIncrement;
         return this;
     }
@@ -273,7 +273,7 @@ public class ShellDBTableInfoData {
      * @param tableSpace 表空间
      * @return 当前数据
      */
-    public ShellDBTableInfoData tableSpace(String tableSpace) {
+    public ShellInfoTable tableSpace(String tableSpace) {
         this.tableSpace = tableSpace;
         return this;
     }
@@ -293,7 +293,7 @@ public class ShellDBTableInfoData {
      * @param type 表类型
      * @return 当前数据
      */
-    public ShellDBTableInfoData type(String type) {
+    public ShellInfoTable type(String type) {
         this.type = type;
         return this;
     }
@@ -313,7 +313,7 @@ public class ShellDBTableInfoData {
      * @param withoutRowid 是否无 rowid
      * @return 当前数据
      */
-    public ShellDBTableInfoData withoutRowid(String withoutRowid) {
+    public ShellInfoTable withoutRowid(String withoutRowid) {
         this.withoutRowid = withoutRowid;
         return this;
     }
@@ -333,7 +333,7 @@ public class ShellDBTableInfoData {
      * @param strict 是否严格表
      * @return 当前数据
      */
-    public ShellDBTableInfoData strict(String strict) {
+    public ShellInfoTable strict(String strict) {
         this.strict = strict;
         return this;
     }

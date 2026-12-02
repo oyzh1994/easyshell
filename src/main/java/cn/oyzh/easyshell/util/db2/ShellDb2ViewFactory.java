@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.controller.db2.schema.ShellDb2SchemaUpdateController;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportTable;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
-import cn.oyzh.easyshell.db.data.ShellDBDataViewFactory;
+import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.trees.db2.root.ShellDb2RootTreeItem;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -28,7 +28,7 @@ public class ShellDb2ViewFactory {
      * @param tableName 表名称
      */
     public static void exportData(ShellDb2Client client, String schema, String tableName) {
-        ShellDBDataViewFactory.exportData(client, schema, tableName);
+        ShellDataViewFactory.exportData(client, schema, tableName);
     }
 
     /**
@@ -41,7 +41,7 @@ public class ShellDb2ViewFactory {
      * @param exportTable 导出表
      */
     public static void exportData(ShellDb2Client client, String schema, String tableName, int exportMode, ShellDb2DataExportTable exportTable) {
-        ShellDBDataViewFactory.exportData(client, schema, tableName, exportMode, exportTable);
+        ShellDataViewFactory.exportData(client, schema, tableName, exportMode, exportTable);
     }
 
     /**
@@ -51,7 +51,7 @@ public class ShellDb2ViewFactory {
      * @param schema 模式
      */
     public static void importData(ShellDb2Client client, String schema) {
-        ShellDBDataViewFactory.importData(client, schema);
+        ShellDataViewFactory.importData(client, schema);
     }
 
     /**
@@ -63,7 +63,7 @@ public class ShellDb2ViewFactory {
      * @param dumpType  导出类型 1.库 2.表
      */
     public static void dumpData(ShellDb2Client client, String schema, String tableName, int dumpType) {
-        ShellDBDataViewFactory.dumpData(client, schema, tableName, dumpType);
+        ShellDataViewFactory.dumpData(client, schema, tableName, dumpType);
     }
 
     /**
@@ -73,7 +73,7 @@ public class ShellDb2ViewFactory {
      * @param schema 模式
      */
     public static void runSqlFile(ShellDb2Client client, String schema) {
-        ShellDBDataViewFactory.runFile(client, schema);
+        ShellDataViewFactory.runFile(client, schema);
     }
 
     /**
@@ -83,7 +83,7 @@ public class ShellDb2ViewFactory {
      * @param schema  模式
      */
     public static void transportData(ShellConnect connect, String schema) {
-        ShellDBDataViewFactory.transportData(connect, schema);
+        ShellDataViewFactory.transportData(connect, schema);
     }
 
     /**

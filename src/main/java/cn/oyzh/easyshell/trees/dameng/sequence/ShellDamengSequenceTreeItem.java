@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.trees.dameng.sequence;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
-import cn.oyzh.easyshell.db.info.ShellDBSequenceInfoData;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoSequence;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
@@ -146,7 +146,7 @@ public class ShellDamengSequenceTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.sequenceInfo(this::loadSequenceInfo);
+        ShellInfoViewFactory.sequenceInfo(this::loadSequenceInfo);
     }
 
     /**
@@ -154,12 +154,12 @@ public class ShellDamengSequenceTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      *
      * @return 序列信息
      */
-    private ShellDBSequenceInfoData loadSequenceInfo() {
+    private ShellInfoSequence loadSequenceInfo() {
         DamengSequence sequence = this.dbItem().selectSequence(this.sequenceName());
         if (sequence == null) {
             return null;
         }
-        ShellDBSequenceInfoData data = ShellDBSequenceInfoData.of(DBDialect.DAMENG, sequence.getName())
+        ShellInfoSequence data = ShellInfoSequence.of(DBDialect.DAMENG, sequence.getName())
                 .createDefinition(sequence.getCreateDefinition());
         if (sequence.getMinVal() != null) { data.minVal(sequence.getMinVal() + ""); }
         if (sequence.getMaxVal() != null) { data.maxVal(sequence.getMaxVal() + ""); }

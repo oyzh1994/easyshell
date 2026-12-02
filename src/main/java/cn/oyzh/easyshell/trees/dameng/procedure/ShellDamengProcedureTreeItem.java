@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.trees.dameng.procedure;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
@@ -146,7 +146,7 @@ public class ShellDamengProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeI
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.procedureInfo(this::loadProcedureInfo);
+        ShellInfoViewFactory.procedureInfo(this::loadProcedureInfo);
     }
 
     /**
@@ -154,12 +154,12 @@ public class ShellDamengProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeI
      *
      * @return 过程信息
      */
-    private ShellDBDefinitionInfoData loadProcedureInfo() {
+    private ShellInfoDefinition loadProcedureInfo() {
         DamengProcedure procedure = this.dbItem().selectProcedure(this.procedureName());
         if (procedure == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.DAMENG, procedure.getName())
+        return ShellInfoDefinition.of(DBDialect.DAMENG, procedure.getName())
                 .definition(procedure.getDefinition())
                 .createDefinition(procedure.getCreateDefinition());
     }

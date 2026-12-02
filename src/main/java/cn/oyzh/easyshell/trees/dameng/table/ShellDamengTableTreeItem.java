@@ -17,8 +17,8 @@ import cn.oyzh.easyshell.dameng.record.DamengSelectRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengUpdateRecordParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
-import cn.oyzh.easyshell.db.info.ShellDBTableInfoData;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
@@ -207,7 +207,7 @@ public class ShellDamengTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.tableInfo(this::loadTableInfo);
+        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
     }
 
     /**
@@ -215,12 +215,12 @@ public class ShellDamengTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      *
      * @return 表信息
      */
-    private ShellDBTableInfoData loadTableInfo() {
+    private ShellInfoTable loadTableInfo() {
         DamengTable table = this.dbItem().selectTable(this.tableName());
         if (table == null) {
             return null;
         }
-        return ShellDBTableInfoData.of(DBDialect.DAMENG, table.getName())
+        return ShellInfoTable.of(DBDialect.DAMENG, table.getName())
                 .comment(table.getComment())
                 .tableSpace(table.getTableSpace())
                 .createDefinition(table.getCreateDefinition());

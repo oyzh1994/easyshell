@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.controller.mongo.function.ShellMongoFunctionInfoControl
 import cn.oyzh.easyshell.controller.mongo.user.ShellMongoUserCreateController;
 import cn.oyzh.easyshell.controller.mongo.view.ShellMongoViewInfoController;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataExportCollection;
-import cn.oyzh.easyshell.db.data.ShellDBDataViewFactory;
+import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.bucket.MongoBucketFile;
@@ -102,7 +102,7 @@ public class ShellMongoViewFactory {
     public static void exportData(ShellMongoClient client, String dbName, String collectionName) {
         // exportData(client, dbName, collectionName, 0, null);
         // 已停用原实现，统一委托到通用页面
-        ShellDBDataViewFactory.exportData(client, dbName, collectionName);
+        ShellDataViewFactory.exportData(client, dbName, collectionName);
     }
 
     /**
@@ -132,7 +132,7 @@ public class ShellMongoViewFactory {
         //     MessageBox.exception(ex, StageManager.getFrontWindow());
         // }
         // 已停用原实现，统一委托到通用页面
-        ShellDBDataViewFactory.exportData(client, dbName, collectionName, exportMode, exportCollection);
+        ShellDataViewFactory.exportData(client, dbName, collectionName, exportMode, exportCollection);
     }
 
     /**
@@ -156,7 +156,7 @@ public class ShellMongoViewFactory {
         //     MessageBox.exception(ex, StageManager.getFrontWindow());
         // }
         // 已停用原实现，统一委托到通用页面
-        ShellDBDataViewFactory.importData(client, dbName);
+        ShellDataViewFactory.importData(client, dbName);
     }
 
     /**
@@ -184,7 +184,7 @@ public class ShellMongoViewFactory {
         //     MessageBox.exception(ex, StageManager.getFrontWindow());
         // }
         // 已停用原实现，统一委托到通用页面
-        ShellDBDataViewFactory.dumpData(client, dbName, tableName, dumpType);
+        ShellDataViewFactory.dumpData(client, dbName, tableName, dumpType);
     }
 
     /**
@@ -208,7 +208,7 @@ public class ShellMongoViewFactory {
         //     MessageBox.exception(ex, StageManager.getFrontWindow());
         // }
         // 已停用原实现，统一委托到通用页面
-        ShellDBDataViewFactory.runFile(client, dbName);
+        ShellDataViewFactory.runFile(client, dbName);
     }
 
 //    /**
@@ -253,7 +253,7 @@ public class ShellMongoViewFactory {
         //     MessageBox.exception(ex, StageManager.getFrontWindow());
         // }
         // 已停用原实现，统一委托到通用页面
-        ShellDBDataViewFactory.transportData(connect, dbName);
+        ShellDataViewFactory.transportData(connect, dbName);
     }
 
     /**

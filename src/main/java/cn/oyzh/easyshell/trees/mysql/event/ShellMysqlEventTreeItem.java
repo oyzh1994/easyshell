@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.mysql.event;
 
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
@@ -123,7 +123,7 @@ public class ShellMysqlEventTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.eventInfo(this::loadEventInfo);
+        ShellInfoViewFactory.eventInfo(this::loadEventInfo);
     }
 
     /**
@@ -131,12 +131,12 @@ public class ShellMysqlEventTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
      *
      * @return 事件信息
      */
-    private ShellDBDefinitionInfoData loadEventInfo() {
+    private ShellInfoDefinition loadEventInfo() {
         MysqlEvent event = this.dbItem().selectEvent(this.eventName());
         if (event == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.MYSQL, event.getName())
+        return ShellInfoDefinition.of(DBDialect.MYSQL, event.getName())
                 .comment(event.getComment())
                 .definition(event.getDefinition())
                 .createDefinition(event.getCreateDefinition());

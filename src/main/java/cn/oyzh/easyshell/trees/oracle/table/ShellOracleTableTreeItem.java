@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.oracle.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
-import cn.oyzh.easyshell.db.info.ShellDBTableInfoData;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -206,7 +206,7 @@ public class ShellOracleTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.tableInfo(this::loadTableInfo);
+        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
     }
 
     /**
@@ -214,12 +214,12 @@ public class ShellOracleTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      *
      * @return 表信息
      */
-    private ShellDBTableInfoData loadTableInfo() {
+    private ShellInfoTable loadTableInfo() {
         OracleTable table = this.dbItem().selectTable(this.tableName());
         if (table == null) {
             return null;
         }
-        return ShellDBTableInfoData.of(DBDialect.ORACLE, table.getName())
+        return ShellInfoTable.of(DBDialect.ORACLE, table.getName())
                 .comment(table.getComment())
                 .tableSpace(table.getTableSpace())
                 .createDefinition(table.getCreateDefinition());

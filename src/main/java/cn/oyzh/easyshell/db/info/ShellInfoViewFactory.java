@@ -19,14 +19,14 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2026-12-02
  */
-public final class ShellDBInfoViewFactory {
+public final class ShellInfoViewFactory {
 
     /**
      * 表信息
      *
      * @param provider 表信息数据提供者
      */
-    public static void tableInfo(ShellDBInfoProvider<ShellDBTableInfoData> provider) {
+    public static void tableInfo(ShellInfoProvider<ShellInfoTable> provider) {
         showInfo(ShellDBTableInfoController.class, provider);
     }
 
@@ -35,7 +35,7 @@ public final class ShellDBInfoViewFactory {
      *
      * @param provider 视图信息数据提供者
      */
-    public static void viewInfo(ShellDBInfoProvider<ShellDBDefinitionInfoData> provider) {
+    public static void viewInfo(ShellInfoProvider<ShellInfoDefinition> provider) {
         showInfo(ShellDBViewInfoController.class, provider);
     }
 
@@ -44,7 +44,7 @@ public final class ShellDBInfoViewFactory {
      *
      * @param provider 函数信息数据提供者
      */
-    public static void functionInfo(ShellDBInfoProvider<ShellDBDefinitionInfoData> provider) {
+    public static void functionInfo(ShellInfoProvider<ShellInfoDefinition> provider) {
         showInfo(ShellDBFunctionInfoController.class, provider);
     }
 
@@ -53,7 +53,7 @@ public final class ShellDBInfoViewFactory {
      *
      * @param provider 过程信息数据提供者
      */
-    public static void procedureInfo(ShellDBInfoProvider<ShellDBDefinitionInfoData> provider) {
+    public static void procedureInfo(ShellInfoProvider<ShellInfoDefinition> provider) {
         showInfo(ShellDBProcedureInfoController.class, provider);
     }
 
@@ -62,7 +62,7 @@ public final class ShellDBInfoViewFactory {
      *
      * @param provider 事件信息数据提供者
      */
-    public static void eventInfo(ShellDBInfoProvider<ShellDBDefinitionInfoData> provider) {
+    public static void eventInfo(ShellInfoProvider<ShellInfoDefinition> provider) {
         showInfo(ShellDBEventInfoController.class, provider);
     }
 
@@ -71,7 +71,7 @@ public final class ShellDBInfoViewFactory {
      *
      * @param provider 序列信息数据提供者
      */
-    public static void sequenceInfo(ShellDBInfoProvider<ShellDBSequenceInfoData> provider) {
+    public static void sequenceInfo(ShellInfoProvider<ShellInfoSequence> provider) {
         showInfo(ShellDBSequenceInfoController.class, provider);
     }
 
@@ -95,6 +95,6 @@ public final class ShellDBInfoViewFactory {
     /**
      * 私有构造
      */
-    private ShellDBInfoViewFactory() {
+    private ShellInfoViewFactory() {
     }
 }

@@ -21,7 +21,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2026-12-01
  */
-public class ShellDBDataViewFactory {
+public class ShellDataViewFactory {
 
     /**
      * 转储数据

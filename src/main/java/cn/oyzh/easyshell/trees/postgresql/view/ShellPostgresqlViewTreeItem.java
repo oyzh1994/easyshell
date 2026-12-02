@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.postgresql.view;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -160,7 +160,7 @@ public class ShellPostgresqlViewTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.viewInfo(this::loadViewInfo);
+        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
     }
 
     /**
@@ -168,12 +168,12 @@ public class ShellPostgresqlViewTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      *
      * @return 视图信息
      */
-    private ShellDBDefinitionInfoData loadViewInfo() {
+    private ShellInfoDefinition loadViewInfo() {
         PostgresqlView view = this.dbItem().selectView(this.viewName());
         if (view == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.POSTGRESQL, view.getName())
+        return ShellInfoDefinition.of(DBDialect.POSTGRESQL, view.getName())
                 .comment(view.getComment())
                 .definition(view.getDefinition())
                 .createDefinition(view.getCreateDefinition());

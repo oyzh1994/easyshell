@@ -180,28 +180,28 @@ public class ShellDBInfoArchitectureTest {
     }
 
     /**
-     * 信息入口统一收敛到 ShellDBInfoViewFactory
+     * 信息入口统一收敛到 ShellInfoViewFactory
      */
     @Test
     public void infoEntriesAreRoutedByCommonFactory() throws Exception {
         Map<String, Class<?>> methods = Map.of(
-                "tableInfo", ShellDBTableInfoData.class,
-                "viewInfo", ShellDBDefinitionInfoData.class,
-                "functionInfo", ShellDBDefinitionInfoData.class,
-                "procedureInfo", ShellDBDefinitionInfoData.class,
-                "eventInfo", ShellDBDefinitionInfoData.class,
-                "sequenceInfo", ShellDBSequenceInfoData.class);
+                "tableInfo", ShellInfoTable.class,
+                "viewInfo", ShellInfoDefinition.class,
+                "functionInfo", ShellInfoDefinition.class,
+                "procedureInfo", ShellInfoDefinition.class,
+                "eventInfo", ShellInfoDefinition.class,
+                "sequenceInfo", ShellInfoSequence.class);
         for (Map.Entry<String, Class<?>> entry : methods.entrySet()) {
-            Method method = ShellDBInfoViewFactory.class.getDeclaredMethod(
-                    entry.getKey(), ShellDBInfoProvider.class);
+            Method method = ShellInfoViewFactory.class.getDeclaredMethod(
+                    entry.getKey(), ShellInfoProvider.class);
             assertTrue(entry.getKey(), Modifier.isStatic(method.getModifiers()));
             assertEquals(entry.getKey(), void.class, method.getReturnType());
-            assertEquals(entry.getKey(), ShellDBInfoProvider.class, method.getParameterTypes()[0]);
+            assertEquals(entry.getKey(), ShellInfoProvider.class, method.getParameterTypes()[0]);
             assertNotNull(entry.getKey(), entry.getValue());
         }
         // SQLite 函数与其它函数共用入口，不再保留专用入口
         try {
-            ShellDBInfoViewFactory.class.getDeclaredMethod("sqliteFunctionInfo", ShellDBInfoProvider.class);
+            ShellInfoViewFactory.class.getDeclaredMethod("sqliteFunctionInfo", ShellInfoProvider.class);
             throw new AssertionError("SQLite 函数不应保留专用信息入口");
         } catch (NoSuchMethodException ignored) {
             // 符合预期
@@ -255,7 +255,7 @@ public class ShellDBInfoArchitectureTest {
                         continue;
                     }
                     assertFalse(node.toString(), content.contains("loadInfoData"));
-                    assertTrue(node.toString(), content.contains("ShellDBInfoViewFactory."));
+                    assertTrue(node.toString(), content.contains("ShellInfoViewFactory."));
                     assertFalse(node.toString(), content.contains("sqliteFunctionInfo"));
                     count++;
                 }
@@ -269,7 +269,7 @@ public class ShellDBInfoArchitectureTest {
      */
     @Test
     public void infoDataShapesAreComplete() {
-        ShellDBTableInfoData table = ShellDBTableInfoData.of(DBDialect.MYSQL, "t")
+        ShellInfoTable table = ShellInfoTable.of(DBDialect.MYSQL, "t")
                 .comment("c")
                 .engine("InnoDB")
                 .charset("utf8mb4")
@@ -290,7 +290,7 @@ public class ShellDBInfoArchitectureTest {
         assertFalse(table.hasWithoutRowid());
         assertFalse(table.hasStrict());
 
-        ShellDBTableInfoData sqliteTable = ShellDBTableInfoData.of(DBDialect.SQLITE, "t")
+        ShellInfoTable sqliteTable = ShellInfoTable.of(DBDialect.SQLITE, "t")
                 .type("table")
                 .withoutRowid("true")
                 .strict("false");
@@ -298,7 +298,7 @@ public class ShellDBInfoArchitectureTest {
         assertTrue(sqliteTable.hasWithoutRowid());
         assertTrue(sqliteTable.hasStrict());
 
-        ShellDBDefinitionInfoData routine = ShellDBDefinitionInfoData.of(DBDialect.ORACLE, "f")
+        ShellInfoDefinition routine = ShellInfoDefinition.of(DBDialect.ORACLE, "f")
                 .definition("BEGIN END;")
                 .createDefinition("CREATE FUNCTION f");
         assertEquals("f", routine.getName());
@@ -306,7 +306,7 @@ public class ShellDBInfoArchitectureTest {
         assertFalse(routine.hasComment());
         assertTrue(routine.hasCreateDefinition());
 
-        ShellDBSequenceInfoData sequence = ShellDBSequenceInfoData.of(DBDialect.DB2, "s")
+        ShellInfoSequence sequence = ShellInfoSequence.of(DBDialect.DB2, "s")
                 .minVal("1")
                 .order("N")
                 .cycle("N");
@@ -321,19 +321,19 @@ public class ShellDBInfoArchitectureTest {
      */
     @Test
     public void absentSectionsAreHidden() {
-        ShellDBTableInfoData table = ShellDBTableInfoData.of(DBDialect.H2, "t");
+        ShellInfoTable table = ShellInfoTable.of(DBDialect.H2, "t");
         assertFalse(table.hasComment());
         assertFalse(table.hasCreateDefinition());
         assertFalse(table.hasEngine());
         assertFalse(table.hasTableSpace());
         assertFalse(table.hasType());
 
-        ShellDBDefinitionInfoData view = ShellDBDefinitionInfoData.of(DBDialect.H2, "v");
+        ShellInfoDefinition view = ShellInfoDefinition.of(DBDialect.H2, "v");
         assertFalse(view.hasDefinition());
         assertFalse(view.hasComment());
         assertFalse(view.hasCreateDefinition());
 
-        ShellDBSequenceInfoData sequence = ShellDBSequenceInfoData.of(DBDialect.ORACLE, "s");
+        ShellInfoSequence sequence = ShellInfoSequence.of(DBDialect.ORACLE, "s");
         assertFalse(sequence.hasMinVal());
         assertFalse(sequence.hasMaxVal());
         assertFalse(sequence.hasCurrentVal());

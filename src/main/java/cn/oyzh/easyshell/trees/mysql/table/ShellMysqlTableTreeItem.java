@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.mysql.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
-import cn.oyzh.easyshell.db.info.ShellDBTableInfoData;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
@@ -190,7 +190,7 @@ public class ShellMysqlTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.tableInfo(this::loadTableInfo);
+        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
     }
 
     /**
@@ -198,12 +198,12 @@ public class ShellMysqlTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
      *
      * @return 表信息
      */
-    private ShellDBTableInfoData loadTableInfo() {
+    private ShellInfoTable loadTableInfo() {
         MysqlTable table = this.dbItem().selectTable(this.tableName());
         if (table == null) {
             return null;
         }
-        ShellDBTableInfoData data = ShellDBTableInfoData.of(DBDialect.MYSQL, table.getName())
+        ShellInfoTable data = ShellInfoTable.of(DBDialect.MYSQL, table.getName())
                 .comment(table.getComment())
                 .engine(table.getEngine())
                 .charset(table.getCharset())

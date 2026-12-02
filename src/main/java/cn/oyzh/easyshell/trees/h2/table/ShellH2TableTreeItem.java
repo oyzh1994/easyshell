@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.h2.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
-import cn.oyzh.easyshell.db.info.ShellDBTableInfoData;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -349,7 +349,7 @@ public class ShellH2TableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.tableInfo(this::loadTableInfo);
+        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
     }
 
     /**
@@ -357,12 +357,12 @@ public class ShellH2TableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue
      *
      * @return 表信息
      */
-    private ShellDBTableInfoData loadTableInfo() {
+    private ShellInfoTable loadTableInfo() {
         H2Table table = this.client().selectTable(this.tableName());
         if (table == null) {
             return null;
         }
-        return ShellDBTableInfoData.of(DBDialect.H2, table.getName())
+        return ShellInfoTable.of(DBDialect.H2, table.getName())
                 .comment(table.getComment())
                 .type(table.getType())
                 .createDefinition(this.client().showCreate(table.getName()));

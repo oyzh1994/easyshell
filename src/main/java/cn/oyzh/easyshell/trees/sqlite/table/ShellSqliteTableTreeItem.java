@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.sqlite.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
-import cn.oyzh.easyshell.db.info.ShellDBTableInfoData;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -345,7 +345,7 @@ public class ShellSqliteTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.tableInfo(this::loadTableInfo);
+        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
     }
 
     /**
@@ -353,12 +353,12 @@ public class ShellSqliteTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      *
      * @return 表信息
      */
-    private ShellDBTableInfoData loadTableInfo() {
+    private ShellInfoTable loadTableInfo() {
         SQLiteTable table = this.client().selectTable(this.tableName());
         if (table == null) {
             return null;
         }
-        return ShellDBTableInfoData.of(DBDialect.SQLITE, table.getName())
+        return ShellInfoTable.of(DBDialect.SQLITE, table.getName())
                 .type(table.getType())
                 .withoutRowid(String.valueOf(table.isWithoutRowid()))
                 .strict(String.valueOf(table.isStrict()))

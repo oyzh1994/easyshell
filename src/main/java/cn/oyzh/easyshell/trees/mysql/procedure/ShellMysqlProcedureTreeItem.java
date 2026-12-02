@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.mysql.procedure;
 
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
@@ -118,7 +118,7 @@ public class ShellMysqlProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.procedureInfo(this::loadProcedureInfo);
+        ShellInfoViewFactory.procedureInfo(this::loadProcedureInfo);
     }
 
     /**
@@ -126,12 +126,12 @@ public class ShellMysqlProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      *
      * @return 过程信息
      */
-    private ShellDBDefinitionInfoData loadProcedureInfo() {
+    private ShellInfoDefinition loadProcedureInfo() {
         MysqlProcedure procedure = this.dbItem().selectProcedure(this.procedureName());
         if (procedure == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.MYSQL, procedure.getName())
+        return ShellInfoDefinition.of(DBDialect.MYSQL, procedure.getName())
                 .comment(procedure.getComment())
                 .definition(procedure.getDefinition())
                 .createDefinition(procedure.getCreateDefinition());

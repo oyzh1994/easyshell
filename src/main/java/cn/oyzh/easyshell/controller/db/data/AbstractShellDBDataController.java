@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.controller.db.data;
 
+import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapters;
 import cn.oyzh.fx.plus.controller.StageController;
@@ -7,7 +8,7 @@ import cn.oyzh.fx.plus.controller.StageController;
 /**
  * 数据工作流公共控制器基类
  * <p>
- * 统一入口为 {@link cn.oyzh.easyshell.db.data.ShellDBDataViewFactory}，
+ * 统一入口为 {@link ShellDataViewFactory}，
  * 数据库差异由 {@link ShellDataAdapter} 承载。
  *
  * @author oyzh

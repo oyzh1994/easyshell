@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.sqlite.view;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -286,7 +286,7 @@ public class ShellSqliteViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.viewInfo(this::loadViewInfo);
+        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
     }
 
     /**
@@ -294,12 +294,12 @@ public class ShellSqliteViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
      *
      * @return 视图信息
      */
-    private ShellDBDefinitionInfoData loadViewInfo() {
+    private ShellInfoDefinition loadViewInfo() {
         SQLiteView view = this.client().selectView(this.viewName());
         if (view == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.SQLITE, view.getName())
+        return ShellInfoDefinition.of(DBDialect.SQLITE, view.getName())
                 .comment(view.getComment())
                 .definition(view.getDefinition())
                 .createDefinition(this.client().showCreate(view.getName()));

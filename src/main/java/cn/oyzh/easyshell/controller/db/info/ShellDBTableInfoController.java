@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.controller.db.info;
 
-import cn.oyzh.easyshell.db.info.ShellDBInfoProvider;
-import cn.oyzh.easyshell.db.info.ShellDBTableInfoData;
+import cn.oyzh.easyshell.db.info.ShellInfoProvider;
+import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.fx.db.sql.DBSqlEditor;
 import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
 import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
@@ -178,8 +178,8 @@ public class ShellDBTableInfoController extends StageController {
      *
      * @param provider 表信息数据提供者
      */
-    private void initInfo(ShellDBInfoProvider<ShellDBTableInfoData> provider) {
-        ShellDBTableInfoData data = provider.loadInfoData();
+    private void initInfo(ShellInfoProvider<ShellInfoTable> provider) {
+        ShellInfoTable data = provider.loadInfoData();
         if (data == null) {
             MessageBox.warn(I18nResourceBundle.i18nString(I18nHelper.NOT_FOUND), this.getWindow());
             this.stage.close();
@@ -237,7 +237,7 @@ public class ShellDBTableInfoController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        ShellDBInfoProvider<ShellDBTableInfoData> provider = this.getProp("provider");
+        ShellInfoProvider<ShellInfoTable> provider = this.getProp("provider");
         if (provider != null) {
             StageManager.showMask(this.getWindow(), () -> this.initInfo(provider));
         }

@@ -21,7 +21,7 @@ import java.util.function.Consumer;
  * @author oyzh
  * @since 2026-12-01
  */
-public interface ShellDBRecordTarget {
+public interface ShellRecordTarget {
 
     /**
      * 获取目标来源对象（表或视图树节点），用于标签页去重。

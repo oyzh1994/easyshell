@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaAddController;
 import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaUpdateController;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
-import cn.oyzh.easyshell.db.data.ShellDBDataViewFactory;
+import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.schema.H2Schema;
@@ -38,11 +38,11 @@ public final class ShellH2ViewFactory {
 
     public static void exportData(ShellH2Client client, String dbName, String tableName,
                                   int exportMode, H2DataExportTable exportTable) {
-        ShellDBDataViewFactory.exportData(client, client.schema(dbName), tableName, exportMode, exportTable);
+        ShellDataViewFactory.exportData(client, client.schema(dbName), tableName, exportMode, exportTable);
     }
 
     public static void importData(ShellH2Client client) {
-        ShellDBDataViewFactory.importData(client, null);
+        ShellDataViewFactory.importData(client, null);
     }
 
     public static void dumpData(ShellH2Client client, String tableName) {
@@ -60,7 +60,7 @@ public final class ShellH2ViewFactory {
 
     public static void dumpData(ShellH2Client client, String schema, String tableName,
                                 int dumpType, int dataType) {
-        ShellDBDataViewFactory.dumpData(client, schema, tableName, dumpType, dataType);
+        ShellDataViewFactory.dumpData(client, schema, tableName, dumpType, dataType);
     }
 
     public static void runSqlFile(ShellH2Client client) {
@@ -68,7 +68,7 @@ public final class ShellH2ViewFactory {
     }
 
     public static void runSqlFile(ShellH2Client client, String schema) {
-        ShellDBDataViewFactory.runFile(client, schema);
+        ShellDataViewFactory.runFile(client, schema);
     }
 
     public static void transportData(ShellConnect connect) {
@@ -76,7 +76,7 @@ public final class ShellH2ViewFactory {
     }
 
     public static void transportData(ShellConnect connect, String schema) {
-        ShellDBDataViewFactory.transportData(connect, schema);
+        ShellDataViewFactory.transportData(connect, schema);
     }
 
     /**

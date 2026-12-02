@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.sqlserver.sequence;
 
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
-import cn.oyzh.easyshell.db.info.ShellDBSequenceInfoData;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoSequence;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
@@ -146,7 +146,7 @@ public class ShellSqlServerSequenceTreeItem extends DBObjectTreeItem<DBObjectTre
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.sequenceInfo(this::loadSequenceInfo);
+        ShellInfoViewFactory.sequenceInfo(this::loadSequenceInfo);
     }
 
     /**
@@ -154,12 +154,12 @@ public class ShellSqlServerSequenceTreeItem extends DBObjectTreeItem<DBObjectTre
      *
      * @return 序列信息
      */
-    private ShellDBSequenceInfoData loadSequenceInfo() {
+    private ShellInfoSequence loadSequenceInfo() {
         SqlServerSequence sequence = this.dbItem().selectSequence(this.sequenceName());
         if (sequence == null) {
             return null;
         }
-        ShellDBSequenceInfoData data = ShellDBSequenceInfoData.of(DBDialect.SQLSERVER, sequence.getName())
+        ShellInfoSequence data = ShellInfoSequence.of(DBDialect.SQLSERVER, sequence.getName())
                 .createDefinition(sequence.getCreateDefinition());
         if (sequence.getMinVal() != null) { data.minVal(sequence.getMinVal() + ""); }
         if (sequence.getMaxVal() != null) { data.maxVal(sequence.getMaxVal() + ""); }

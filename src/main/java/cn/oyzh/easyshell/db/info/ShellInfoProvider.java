@@ -11,7 +11,7 @@ package cn.oyzh.easyshell.db.info;
  * @since 2026-12-02
  */
 @FunctionalInterface
-public interface ShellDBInfoProvider<T> {
+public interface ShellInfoProvider<T> {
 
     /**
      * 加载信息数据

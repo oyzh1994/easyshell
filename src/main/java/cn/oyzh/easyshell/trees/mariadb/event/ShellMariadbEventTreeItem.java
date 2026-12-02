@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.mariadb.event;
 
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
@@ -123,7 +123,7 @@ public class ShellMariadbEventTreeItem extends DBObjectTreeItem<DBObjectTreeItem
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.eventInfo(this::loadEventInfo);
+        ShellInfoViewFactory.eventInfo(this::loadEventInfo);
     }
 
     /**
@@ -131,12 +131,12 @@ public class ShellMariadbEventTreeItem extends DBObjectTreeItem<DBObjectTreeItem
      *
      * @return 事件信息
      */
-    private ShellDBDefinitionInfoData loadEventInfo() {
+    private ShellInfoDefinition loadEventInfo() {
         MariadbEvent event = this.dbItem().selectEvent(this.eventName());
         if (event == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.MARIADB, event.getName())
+        return ShellInfoDefinition.of(DBDialect.MARIADB, event.getName())
                 .comment(event.getComment())
                 .definition(event.getDefinition())
                 .createDefinition(event.getCreateDefinition());

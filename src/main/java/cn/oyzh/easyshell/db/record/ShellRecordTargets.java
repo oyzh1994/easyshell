@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db.record;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.data.ShellDBDataViewFactory;
+import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
@@ -86,15 +86,15 @@ import java.util.function.Supplier;
  * 统一记录页目标适配。
  * <p>
  * 使用显式 instanceof 分支将 9 种 JDBC 数据库的表/视图树节点转换为
- * {@link ShellDBRecordTarget}，不删除、不修改旧树节点与旧记录页。
+ * {@link ShellRecordTarget}，不删除、不修改旧树节点与旧记录页。
  * Mongo 树节点不在这里处理。
  *
  * @author oyzh
  * @since 2026-12-01
  */
-public final class ShellDBRecordTargets {
+public final class ShellRecordTargets {
 
-    private ShellDBRecordTargets() {
+    private ShellRecordTargets() {
     }
 
     /**
@@ -103,7 +103,7 @@ public final class ShellDBRecordTargets {
      * @param source 树节点
      * @return 目标对象，不支持时返回 null
      */
-    public static ShellDBRecordTarget of(Object source) {
+    public static ShellRecordTarget of(Object source) {
         if (source instanceof ShellMysqlTableTreeItem item) {
             return builder(item, DBDialect.MYSQL, item.infoName(), item.dbName(), item.tableName(), false, true, item.client())
                     .columns(item::columns)
@@ -575,7 +575,7 @@ public final class ShellDBRecordTargets {
     /**
      * 目标构建器，默认行为由方言、树节点和字段类型推导。
      */
-    private static final class TargetBuilder implements ShellDBRecordTarget {
+    private static final class TargetBuilder implements ShellRecordTarget {
 
         private final Object source;
         private final DBDialect dialect;
@@ -706,7 +706,7 @@ public final class ShellDBRecordTargets {
 
         @Override
         public Object createKey(DBColumn column, DBRecord record) {
-            return ShellDBRecordTargets.createKey(column, record);
+            return ShellRecordTargets.createKey(column, record);
         }
 
         @Override
@@ -814,12 +814,12 @@ public final class ShellDBRecordTargets {
 
         @Override
         public void importData() {
-            ShellDBDataViewFactory.importData(this.client, this.scope);
+            ShellDataViewFactory.importData(this.client, this.scope);
         }
 
         @Override
         public void exportData() {
-            ShellDBDataViewFactory.exportData(this.client, this.scope, this.objectName);
+            ShellDataViewFactory.exportData(this.client, this.scope, this.objectName);
         }
     }
 }

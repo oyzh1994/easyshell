@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.mariadb.procedure;
 
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
@@ -118,7 +118,7 @@ public class ShellMariadbProcedureTreeItem extends DBObjectTreeItem<DBObjectTree
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.procedureInfo(this::loadProcedureInfo);
+        ShellInfoViewFactory.procedureInfo(this::loadProcedureInfo);
     }
 
     /**
@@ -126,12 +126,12 @@ public class ShellMariadbProcedureTreeItem extends DBObjectTreeItem<DBObjectTree
      *
      * @return 过程信息
      */
-    private ShellDBDefinitionInfoData loadProcedureInfo() {
+    private ShellInfoDefinition loadProcedureInfo() {
         MariadbProcedure procedure = this.dbItem().selectProcedure(this.procedureName());
         if (procedure == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.MARIADB, procedure.getName())
+        return ShellInfoDefinition.of(DBDialect.MARIADB, procedure.getName())
                 .comment(procedure.getComment())
                 .definition(procedure.getDefinition())
                 .createDefinition(procedure.getCreateDefinition());

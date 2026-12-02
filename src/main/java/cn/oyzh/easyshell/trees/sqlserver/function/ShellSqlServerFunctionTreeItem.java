@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.sqlserver.function;
 
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
@@ -146,7 +146,7 @@ public class ShellSqlServerFunctionTreeItem extends DBObjectTreeItem<DBObjectTre
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.functionInfo(this::loadFunctionInfo);
+        ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);
     }
 
     /**
@@ -154,12 +154,12 @@ public class ShellSqlServerFunctionTreeItem extends DBObjectTreeItem<DBObjectTre
      *
      * @return 函数信息
      */
-    private ShellDBDefinitionInfoData loadFunctionInfo() {
+    private ShellInfoDefinition loadFunctionInfo() {
         SqlServerFunction function = this.dbItem().selectFunction(this.functionName());
         if (function == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.SQLSERVER, function.getName())
+        return ShellInfoDefinition.of(DBDialect.SQLSERVER, function.getName())
                 .definition(function.getDefinition())
                 .createDefinition(function.getCreateDefinition());
     }

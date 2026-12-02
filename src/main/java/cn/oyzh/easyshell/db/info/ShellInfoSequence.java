@@ -11,7 +11,7 @@ import cn.oyzh.fx.db.DBDialect;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellDBSequenceInfoData {
+public class ShellInfoSequence {
 
     /**
      * 数据库方言
@@ -64,7 +64,7 @@ public class ShellDBSequenceInfoData {
      * @param dialect 数据库方言
      * @param name    序列名称
      */
-    public ShellDBSequenceInfoData(DBDialect dialect, String name) {
+    public ShellInfoSequence(DBDialect dialect, String name) {
         this.dialect = dialect;
         this.name = name;
     }
@@ -76,8 +76,8 @@ public class ShellDBSequenceInfoData {
      * @param name    序列名称
      * @return 序列信息数据
      */
-    public static ShellDBSequenceInfoData of(DBDialect dialect, String name) {
-        return new ShellDBSequenceInfoData(dialect, name);
+    public static ShellInfoSequence of(DBDialect dialect, String name) {
+        return new ShellInfoSequence(dialect, name);
     }
 
     /**
@@ -113,7 +113,7 @@ public class ShellDBSequenceInfoData {
      * @param createDefinition 创建定义
      * @return 当前数据
      */
-    public ShellDBSequenceInfoData createDefinition(String createDefinition) {
+    public ShellInfoSequence createDefinition(String createDefinition) {
         this.createDefinition = createDefinition;
         return this;
     }
@@ -133,7 +133,7 @@ public class ShellDBSequenceInfoData {
      * @param minVal 最小值
      * @return 当前数据
      */
-    public ShellDBSequenceInfoData minVal(String minVal) {
+    public ShellInfoSequence minVal(String minVal) {
         this.minVal = minVal;
         return this;
     }
@@ -153,7 +153,7 @@ public class ShellDBSequenceInfoData {
      * @param maxVal 最大值
      * @return 当前数据
      */
-    public ShellDBSequenceInfoData maxVal(String maxVal) {
+    public ShellInfoSequence maxVal(String maxVal) {
         this.maxVal = maxVal;
         return this;
     }
@@ -173,7 +173,7 @@ public class ShellDBSequenceInfoData {
      * @param currentVal 当前值
      * @return 当前数据
      */
-    public ShellDBSequenceInfoData currentVal(String currentVal) {
+    public ShellInfoSequence currentVal(String currentVal) {
         this.currentVal = currentVal;
         return this;
     }
@@ -193,7 +193,7 @@ public class ShellDBSequenceInfoData {
      * @param incrementBy 递增值
      * @return 当前数据
      */
-    public ShellDBSequenceInfoData incrementBy(String incrementBy) {
+    public ShellInfoSequence incrementBy(String incrementBy) {
         this.incrementBy = incrementBy;
         return this;
     }
@@ -213,7 +213,7 @@ public class ShellDBSequenceInfoData {
      * @param order 是否有序
      * @return 当前数据
      */
-    public ShellDBSequenceInfoData order(String order) {
+    public ShellInfoSequence order(String order) {
         this.order = order;
         return this;
     }
@@ -233,7 +233,7 @@ public class ShellDBSequenceInfoData {
      * @param cycle 是否循环
      * @return 当前数据
      */
-    public ShellDBSequenceInfoData cycle(String cycle) {
+    public ShellInfoSequence cycle(String cycle) {
         this.cycle = cycle;
         return this;
     }

@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.mysql.view;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
@@ -132,7 +132,7 @@ public class ShellMysqlViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemVal
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.viewInfo(this::loadViewInfo);
+        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
     }
 
     /**
@@ -140,12 +140,12 @@ public class ShellMysqlViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemVal
      *
      * @return 视图信息
      */
-    private ShellDBDefinitionInfoData loadViewInfo() {
+    private ShellInfoDefinition loadViewInfo() {
         MysqlView view = this.dbItem().selectView(this.viewName());
         if (view == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.MYSQL, view.getName())
+        return ShellInfoDefinition.of(DBDialect.MYSQL, view.getName())
                 .comment(view.getComment())
                 .definition(view.getDefinition())
                 .createDefinition(view.getCreateDefinition());

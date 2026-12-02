@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.fx.db.record;
 
-import cn.oyzh.easyshell.db.record.ShellDBRecordTarget;
-import cn.oyzh.easyshell.db.record.ShellDBRecordTargets;
+import cn.oyzh.easyshell.db.record.ShellRecordTarget;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecord;
@@ -23,7 +23,7 @@ public class ShellDBRecordColumn extends ShellRecordColumn<DBRecord> {
     /**
      * 记录页目标
      */
-    private final ShellDBRecordTarget target;
+    private final ShellRecordTarget target;
 
     /**
      * 构造记录表格列
@@ -31,10 +31,10 @@ public class ShellDBRecordColumn extends ShellRecordColumn<DBRecord> {
      * @param column 字段信息
      * @param target 记录页目标
      */
-    public ShellDBRecordColumn(DBColumn column, ShellDBRecordTarget target) {
+    public ShellDBRecordColumn(DBColumn column, ShellRecordTarget target) {
         super(column.getName(),
                 typeText(column.getType(), column.getSize(), column.supportSize()),
-                ShellDBRecordTargets.columnComment(column),
+                ShellRecordTargets.columnComment(column),
                 column.isPrimaryKey());
         this.column = column;
         this.target = target;

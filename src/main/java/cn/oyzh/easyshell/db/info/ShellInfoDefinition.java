@@ -12,7 +12,7 @@ import cn.oyzh.fx.db.DBDialect;
  * @author oyzh
  * @since 2026-12-02
  */
-public class ShellDBDefinitionInfoData {
+public class ShellInfoDefinition {
 
     /**
      * 数据库方言
@@ -45,7 +45,7 @@ public class ShellDBDefinitionInfoData {
      * @param dialect 数据库方言
      * @param name    对象名称
      */
-    public ShellDBDefinitionInfoData(DBDialect dialect, String name) {
+    public ShellInfoDefinition(DBDialect dialect, String name) {
         this.dialect = dialect;
         this.name = name;
     }
@@ -57,8 +57,8 @@ public class ShellDBDefinitionInfoData {
      * @param name    对象名称
      * @return 信息数据
      */
-    public static ShellDBDefinitionInfoData of(DBDialect dialect, String name) {
-        return new ShellDBDefinitionInfoData(dialect, name);
+    public static ShellInfoDefinition of(DBDialect dialect, String name) {
+        return new ShellInfoDefinition(dialect, name);
     }
 
     /**
@@ -94,7 +94,7 @@ public class ShellDBDefinitionInfoData {
      * @param definition 定义文本
      * @return 当前数据
      */
-    public ShellDBDefinitionInfoData definition(String definition) {
+    public ShellInfoDefinition definition(String definition) {
         this.definition = definition;
         return this;
     }
@@ -114,7 +114,7 @@ public class ShellDBDefinitionInfoData {
      * @param comment 注释
      * @return 当前数据
      */
-    public ShellDBDefinitionInfoData comment(String comment) {
+    public ShellInfoDefinition comment(String comment) {
         this.comment = comment;
         return this;
     }
@@ -134,7 +134,7 @@ public class ShellDBDefinitionInfoData {
      * @param createDefinition 创建定义
      * @return 当前数据
      */
-    public ShellDBDefinitionInfoData createDefinition(String createDefinition) {
+    public ShellInfoDefinition createDefinition(String createDefinition) {
         this.createDefinition = createDefinition;
         return this;
     }

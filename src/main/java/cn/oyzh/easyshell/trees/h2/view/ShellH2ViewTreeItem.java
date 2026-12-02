@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.trees.h2.view;
 
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -390,7 +390,7 @@ public class ShellH2ViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue,
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.viewInfo(this::loadViewInfo);
+        ShellInfoViewFactory.viewInfo(this::loadViewInfo);
     }
 
     /**
@@ -398,12 +398,12 @@ public class ShellH2ViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue,
      *
      * @return 视图信息
      */
-    private ShellDBDefinitionInfoData loadViewInfo() {
+    private ShellInfoDefinition loadViewInfo() {
         H2View view = this.client().selectView(this.viewName());
         if (view == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.H2, view.getName())
+        return ShellInfoDefinition.of(DBDialect.H2, view.getName())
                 .comment(view.getComment())
                 .definition(view.getDefinition())
                 .createDefinition(this.client().showCreate(view.getName()));

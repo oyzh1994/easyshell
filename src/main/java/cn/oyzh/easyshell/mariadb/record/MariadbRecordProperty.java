@@ -141,7 +141,7 @@ public class MariadbRecordProperty extends DBRecordProperty {
     //         } else {
     //             textField.clear();
     //         }
-    //         textField.setPromptText(ShellDBRecordUtil.nullPromptText());
+    //         textField.setPromptText(ShellRecordUtil.nullPromptText());
     //         NodeUtil.unFocus(this.node);
     //     }
     //     this.setToNullFlag = true;

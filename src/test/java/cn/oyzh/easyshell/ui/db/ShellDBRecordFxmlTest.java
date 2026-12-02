@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.ui.db;
 
-import cn.oyzh.easyshell.db.record.ShellDBRecordTargets;
-import cn.oyzh.easyshell.db.record.ShellDBRecordUtil;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
+import cn.oyzh.easyshell.db.record.ShellRecordUtil;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTabController;
 import cn.oyzh.fx.plus.ext.FXMLResult;
@@ -59,16 +59,16 @@ public class ShellDBRecordFxmlTest {
 
     @Test
     public void unsupportedSourceIsRejected() {
-        assertNull(ShellDBRecordTargets.of(null));
-        assertNull(ShellDBRecordTargets.of(new Object()));
+        assertNull(ShellRecordTargets.of(null));
+        assertNull(ShellRecordTargets.of(new Object()));
     }
 
     @Test
     public void primaryKeyDetectionHandlesSequence() {
         MysqlColumn id = new MysqlColumn("id");
         id.setPrimaryKey(true);
-        assertTrue(ShellDBRecordUtil.hasPrimaryKey(List.of(id)));
-        assertFalse(ShellDBRecordUtil.hasPrimaryKey(List.of(new MysqlColumn("name"))));
-        assertFalse(ShellDBRecordUtil.hasPrimaryKey(null));
+        assertTrue(ShellRecordUtil.hasPrimaryKey(List.of(id)));
+        assertFalse(ShellRecordUtil.hasPrimaryKey(List.of(new MysqlColumn("name"))));
+        assertFalse(ShellRecordUtil.hasPrimaryKey(null));
     }
 }

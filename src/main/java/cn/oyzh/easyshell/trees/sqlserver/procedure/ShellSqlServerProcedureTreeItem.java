@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.sqlserver.procedure;
 
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
@@ -146,7 +146,7 @@ public class ShellSqlServerProcedureTreeItem extends DBObjectTreeItem<DBObjectTr
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.procedureInfo(this::loadProcedureInfo);
+        ShellInfoViewFactory.procedureInfo(this::loadProcedureInfo);
     }
 
     /**
@@ -154,12 +154,12 @@ public class ShellSqlServerProcedureTreeItem extends DBObjectTreeItem<DBObjectTr
      *
      * @return 过程信息
      */
-    private ShellDBDefinitionInfoData loadProcedureInfo() {
+    private ShellInfoDefinition loadProcedureInfo() {
         SqlServerProcedure procedure = this.dbItem().selectProcedure(this.procedureName());
         if (procedure == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.SQLSERVER, procedure.getName())
+        return ShellInfoDefinition.of(DBDialect.SQLSERVER, procedure.getName())
                 .definition(procedure.getDefinition())
                 .createDefinition(procedure.getCreateDefinition());
     }

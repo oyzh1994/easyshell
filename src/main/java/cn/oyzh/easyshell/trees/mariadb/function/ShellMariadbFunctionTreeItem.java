@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.mariadb.function;
 
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
@@ -118,7 +118,7 @@ public class ShellMariadbFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeI
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.functionInfo(this::loadFunctionInfo);
+        ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);
     }
 
     /**
@@ -126,12 +126,12 @@ public class ShellMariadbFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeI
      *
      * @return 函数信息
      */
-    private ShellDBDefinitionInfoData loadFunctionInfo() {
+    private ShellInfoDefinition loadFunctionInfo() {
         MariadbFunction function = this.dbItem().selectFunction(this.functionName());
         if (function == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.MARIADB, function.getName())
+        return ShellInfoDefinition.of(DBDialect.MARIADB, function.getName())
                 .comment(function.getComment())
                 .definition(function.getDefinition())
                 .createDefinition(function.getCreateDefinition());

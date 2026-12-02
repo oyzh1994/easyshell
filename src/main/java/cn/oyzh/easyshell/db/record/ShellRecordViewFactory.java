@@ -10,15 +10,15 @@ import javafx.scene.control.Tab;
  * 统一数据库记录页入口。
  * <p>
  * 旧数据库记录页本次保持原样，调用方可通过本工厂显式打开新页面：
- * {@code ShellDBRecordViewFactory.open(tabPane, tableOrViewTreeItem)}。
+ * {@code ShellRecordViewFactory.open(tabPane, tableOrViewTreeItem)}。
  * Mongo 树节点会被拒绝。
  *
  * @author oyzh
  * @since 2026-12-01
  */
-public final class ShellDBRecordViewFactory {
+public final class ShellRecordViewFactory {
 
-    private ShellDBRecordViewFactory() {
+    private ShellRecordViewFactory() {
     }
 
     /**
@@ -32,7 +32,7 @@ public final class ShellDBRecordViewFactory {
         if (tabPane == null || treeItem == null) {
             return null;
         }
-        ShellDBRecordTarget target = ShellDBRecordTargets.of(treeItem);
+        ShellRecordTarget target = ShellRecordTargets.of(treeItem);
         if (target == null) {
             MessageBox.warn("当前对象不支持统一记录页", StageManager.getFrontWindow());
             return null;
@@ -54,7 +54,7 @@ public final class ShellDBRecordViewFactory {
      * @param target  记录页目标
      * @return 记录页
      */
-    private static ShellDBRecordTab findTab(ShellTabPane tabPane, ShellDBRecordTarget target) {
+    private static ShellDBRecordTab findTab(ShellTabPane tabPane, ShellRecordTarget target) {
         for (Tab tab : tabPane.getTabs()) {
             if (tab instanceof ShellDBRecordTab recordTab
                     && recordTab.source() == target.source()

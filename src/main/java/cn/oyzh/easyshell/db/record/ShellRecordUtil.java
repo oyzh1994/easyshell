@@ -11,9 +11,9 @@ import java.util.List;
  * @author oyzh
  * @since 2026-12-01
  */
-public final class ShellDBRecordUtil {
+public final class ShellRecordUtil {
 
-    private ShellDBRecordUtil() {
+    private ShellRecordUtil() {
     }
 
     /**

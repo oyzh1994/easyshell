@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.db2.sequence;
 
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
-import cn.oyzh.easyshell.db.info.ShellDBSequenceInfoData;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoSequence;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -146,7 +146,7 @@ public class ShellDb2SequenceTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.sequenceInfo(this::loadSequenceInfo);
+        ShellInfoViewFactory.sequenceInfo(this::loadSequenceInfo);
     }
 
     /**
@@ -154,12 +154,12 @@ public class ShellDb2SequenceTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      *
      * @return 序列信息
      */
-    private ShellDBSequenceInfoData loadSequenceInfo() {
+    private ShellInfoSequence loadSequenceInfo() {
         Db2Sequence sequence = this.dbItem().selectSequence(this.sequenceName());
         if (sequence == null) {
             return null;
         }
-        ShellDBSequenceInfoData data = ShellDBSequenceInfoData.of(DBDialect.DB2, sequence.getName())
+        ShellInfoSequence data = ShellInfoSequence.of(DBDialect.DB2, sequence.getName())
                 .createDefinition(sequence.getCreateDefinition());
         if (sequence.getMinVal() != null) { data.minVal(sequence.getMinVal() + ""); }
         if (sequence.getMaxVal() != null) { data.maxVal(sequence.getMaxVal() + ""); }

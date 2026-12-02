@@ -213,7 +213,7 @@ public class ShellMongoNodeUtil {
     // public static void setToNullString(Node node) {
     //     if (node instanceof TextField textField) {
     //         textField.clear();
-    //         textField.setPromptText(ShellDBRecordUtil.nullPromptText());
+    //         textField.setPromptText(ShellRecordUtil.nullPromptText());
     //         NodeUtil.unFocus(node);
     //     }
     // }

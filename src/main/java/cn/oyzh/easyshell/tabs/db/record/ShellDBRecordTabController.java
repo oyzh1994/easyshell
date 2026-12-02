@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.tabs.db.record;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.object.Destroyable;
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.easyshell.db.record.ShellDBRecordTarget;
-import cn.oyzh.easyshell.db.record.ShellDBRecordUtil;
+import cn.oyzh.easyshell.db.record.ShellRecordTarget;
+import cn.oyzh.easyshell.db.record.ShellRecordUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 import cn.oyzh.easyshell.fx.db.record.ShellDBRecordStatusColumn;
@@ -45,7 +45,7 @@ import java.util.List;
  * 统一数据库记录标签页控制器。
  * <p>
  * 表记录和视图记录共用此控制器，可编辑性、主键、列来源及增删改查由
- * {@link ShellDBRecordTarget} 委托。Mongo 文档页不复用本控制器。
+ * {@link ShellRecordTarget} 委托。Mongo 文档页不复用本控制器。
  *
  * @author oyzh
  * @since 2026-12-01
@@ -109,7 +109,7 @@ public class ShellDBRecordTabController extends RichTabController {
     /**
      * 记录页目标
      */
-    private ShellDBRecordTarget target;
+    private ShellRecordTarget target;
 
     /**
      * 分页数据
@@ -141,7 +141,7 @@ public class ShellDBRecordTabController extends RichTabController {
      *
      * @param target 记录页目标
      */
-    public void init(ShellDBRecordTarget target) {
+    public void init(ShellRecordTarget target) {
         this.target = target;
         boolean editable = target != null && target.editable();
         this.editButtons.setVisible(editable);
@@ -169,7 +169,7 @@ public class ShellDBRecordTabController extends RichTabController {
      *
      * @return 目标
      */
-    public ShellDBRecordTarget getTarget() {
+    public ShellRecordTarget getTarget() {
         return this.target;
     }
 
@@ -192,7 +192,7 @@ public class ShellDBRecordTabController extends RichTabController {
             this.columns = this.target.columns();
             this.initColumns(this.columns);
             this.initDataList(0);
-            this.missPrimaryKey.setVisible(!ShellDBRecordUtil.hasPrimaryKey(this.columns));
+            this.missPrimaryKey.setVisible(!ShellRecordUtil.hasPrimaryKey(this.columns));
             this.filter.setActive(CollectionUtil.isNotEmpty(this.enabledFilters()));
             this.apply.disable();
         } catch (Exception ex) {
@@ -326,7 +326,7 @@ public class ShellDBRecordTabController extends RichTabController {
         Object key = primaryKeyColumn == null ? null : this.target.createKey(primaryKeyColumn, record);
         this.target.insert(record.getRecordData(), key);
         if (key != null) {
-            ShellDBRecordUtil.copyValues(record, this.target.select(key));
+            ShellRecordUtil.copyValues(record, this.target.select(key));
         }
     }
 
@@ -344,7 +344,7 @@ public class ShellDBRecordTabController extends RichTabController {
                 data.remove(primaryKeyColumn.getName());
             }
             this.target.update(data, key);
-            ShellDBRecordUtil.copyValues(record, this.target.select(key));
+            ShellRecordUtil.copyValues(record, this.target.select(key));
         } else {
             this.target.updateByOriginal(record.getChangedRecordData(), record.getOriginalRecordData());
         }

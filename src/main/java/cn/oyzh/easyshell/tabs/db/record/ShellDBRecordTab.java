@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.tabs.db.record;
 
-import cn.oyzh.easyshell.db.record.ShellDBRecordTarget;
+import cn.oyzh.easyshell.db.record.ShellRecordTarget;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.gui.tabs.RichTab;
@@ -36,7 +36,7 @@ public class ShellDBRecordTab extends RichTab {
 
     @Override
     public void flushTitle() {
-        ShellDBRecordTarget target = this.target();
+        ShellRecordTarget target = this.target();
         if (target == null) {
             return;
         }
@@ -48,7 +48,7 @@ public class ShellDBRecordTab extends RichTab {
      *
      * @param target 记录页目标
      */
-    public void init(ShellDBRecordTarget target) {
+    public void init(ShellRecordTarget target) {
         this.controller().init(target);
         this.flush();
     }
@@ -63,7 +63,7 @@ public class ShellDBRecordTab extends RichTab {
      *
      * @return 目标
      */
-    public ShellDBRecordTarget target() {
+    public ShellRecordTarget target() {
         return this.controller() == null ? null : this.controller().getTarget();
     }
 
@@ -73,7 +73,7 @@ public class ShellDBRecordTab extends RichTab {
      * @return 来源对象
      */
     public Object source() {
-        ShellDBRecordTarget target = this.target();
+        ShellRecordTarget target = this.target();
         return target == null ? null : target.source();
     }
 
@@ -83,7 +83,7 @@ public class ShellDBRecordTab extends RichTab {
      * @return 对象名称
      */
     public String objectName() {
-        ShellDBRecordTarget target = this.target();
+        ShellRecordTarget target = this.target();
         return target == null ? null : target.objectName();
     }
 
@@ -93,7 +93,7 @@ public class ShellDBRecordTab extends RichTab {
      * @return 是视图返回 true
      */
     public boolean view() {
-        ShellDBRecordTarget target = this.target();
+        ShellRecordTarget target = this.target();
         return target != null && target.view();
     }
 

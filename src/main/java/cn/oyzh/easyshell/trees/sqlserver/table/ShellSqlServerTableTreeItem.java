@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.sqlserver.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
-import cn.oyzh.easyshell.db.info.ShellDBTableInfoData;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
@@ -207,7 +207,7 @@ public class ShellSqlServerTableTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.tableInfo(this::loadTableInfo);
+        ShellInfoViewFactory.tableInfo(this::loadTableInfo);
     }
 
     /**
@@ -215,12 +215,12 @@ public class ShellSqlServerTableTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      *
      * @return 表信息
      */
-    private ShellDBTableInfoData loadTableInfo() {
+    private ShellInfoTable loadTableInfo() {
         SqlServerTable table = this.dbItem().selectTable(this.tableName());
         if (table == null) {
             return null;
         }
-        return ShellDBTableInfoData.of(DBDialect.SQLSERVER, table.getName())
+        return ShellInfoTable.of(DBDialect.SQLSERVER, table.getName())
                 .comment(table.getComment())
                 .tableSpace(table.getTableSpace())
                 .createDefinition(table.getCreateDefinition());

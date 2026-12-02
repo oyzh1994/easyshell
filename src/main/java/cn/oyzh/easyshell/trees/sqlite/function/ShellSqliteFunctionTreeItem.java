@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.sqlite.function;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -97,7 +97,7 @@ public class ShellSqliteFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.functionInfo(this::loadFunctionInfo);
+        ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);
     }
 
     /**
@@ -107,12 +107,12 @@ public class ShellSqliteFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      *
      * @return 函数信息
      */
-    private ShellDBDefinitionInfoData loadFunctionInfo() {
+    private ShellInfoDefinition loadFunctionInfo() {
         SQLiteFunction function = this.client().selectFunction(this.functionName());
         if (function == null) {
             return null;
         }
-        ShellDBDefinitionInfoData data = ShellDBDefinitionInfoData.of(DBDialect.SQLITE, function.getName())
+        ShellInfoDefinition data = ShellInfoDefinition.of(DBDialect.SQLITE, function.getName())
                 .definition(StringUtil.blankToDefault(function.getExpression(), function.getDefinition()));
         if (!SQLiteFunction.KIND_BUILTIN.equals(function.getKind())) {
             data.createDefinition(SQLiteFunctionCreateSqlGenerator.createFunction(function));

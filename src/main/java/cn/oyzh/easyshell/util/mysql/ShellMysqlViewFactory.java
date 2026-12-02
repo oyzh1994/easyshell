@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.util.mysql;
 import cn.oyzh.easyshell.controller.mysql.database.ShellMysqlDatabaseAddController;
 import cn.oyzh.easyshell.controller.mysql.database.ShellMysqlDatabaseUpdateController;
 import cn.oyzh.easyshell.data.mysql.dto.ShellMysqlDataExportTable;
-import cn.oyzh.easyshell.db.data.ShellDBDataViewFactory;
+import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
@@ -28,7 +28,7 @@ public class ShellMysqlViewFactory {
      * @param tableName 表名称
      */
     public static void exportData(ShellMysqlClient client, String dbName, String tableName) {
-        ShellDBDataViewFactory.exportData(client, dbName, tableName);
+        ShellDataViewFactory.exportData(client, dbName, tableName);
     }
 
     /**
@@ -41,7 +41,7 @@ public class ShellMysqlViewFactory {
      * @param exportTable 导出表
      */
     public static void exportData(ShellMysqlClient client, String dbName, String tableName, int exportMode, ShellMysqlDataExportTable exportTable) {
-        ShellDBDataViewFactory.exportData(client, dbName, tableName, exportMode, exportTable);
+        ShellDataViewFactory.exportData(client, dbName, tableName, exportMode, exportTable);
     }
 
     /**
@@ -51,7 +51,7 @@ public class ShellMysqlViewFactory {
      * @param dbName 数据库名称
      */
     public static void importData(ShellMysqlClient client, String dbName) {
-        ShellDBDataViewFactory.importData(client, dbName);
+        ShellDataViewFactory.importData(client, dbName);
     }
 
     /**
@@ -63,7 +63,7 @@ public class ShellMysqlViewFactory {
      * @param dumpType 导出类型 1.库 2.表
      */
     public static void dumpData(ShellMysqlClient client, String dbName, String tableName, int dumpType) {
-        ShellDBDataViewFactory.dumpData(client, dbName, tableName, dumpType);
+        ShellDataViewFactory.dumpData(client, dbName, tableName, dumpType);
     }
 
     /**
@@ -73,7 +73,7 @@ public class ShellMysqlViewFactory {
      * @param dbName 数据库名称
      */
     public static void runSqlFile(ShellMysqlClient client, String dbName) {
-        ShellDBDataViewFactory.runFile(client, dbName);
+        ShellDataViewFactory.runFile(client, dbName);
     }
 
     /**
@@ -101,7 +101,7 @@ public class ShellMysqlViewFactory {
      * @param dbName  数据库
      */
     public static void transportData(ShellConnect connect, String dbName) {
-        ShellDBDataViewFactory.transportData(connect, dbName);
+        ShellDataViewFactory.transportData(connect, dbName);
     }
 
     /**

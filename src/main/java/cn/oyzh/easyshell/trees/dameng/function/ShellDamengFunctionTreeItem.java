@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.trees.dameng.function;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.function.DamengFunction;
-import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
-import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
@@ -146,7 +146,7 @@ public class ShellDamengFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      */
     @Override
     public void showInfo() {
-        ShellDBInfoViewFactory.functionInfo(this::loadFunctionInfo);
+        ShellInfoViewFactory.functionInfo(this::loadFunctionInfo);
     }
 
     /**
@@ -154,12 +154,12 @@ public class ShellDamengFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      *
      * @return 函数信息
      */
-    private ShellDBDefinitionInfoData loadFunctionInfo() {
+    private ShellInfoDefinition loadFunctionInfo() {
         DamengFunction function = this.dbItem().selectFunction(this.functionName());
         if (function == null) {
             return null;
         }
-        return ShellDBDefinitionInfoData.of(DBDialect.DAMENG, function.getName())
+        return ShellInfoDefinition.of(DBDialect.DAMENG, function.getName())
                 .definition(function.getDefinition())
                 .createDefinition(function.getCreateDefinition());
     }
