@@ -1,7 +1,9 @@
 package cn.oyzh.easyshell.fx.h2.table;
 
-import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.index.H2Index;
+import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
 import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
@@ -9,66 +11,69 @@ import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
 import cn.oyzh.i18n.I18nHelper;
 
-import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 
 /**
- * H2索引字段选择框。
- * <p>
- * H2 索引字段仅为名称、无前缀长度等扩展属性，复用统一索引字段弹窗的名称模式。
+ * H2索引字段文本框
  *
  * @author oyzh
  * @since 2026-11-28
  */
 public class ShellH2IndexFieldTextFiled extends ChooseTextField {
 
-    private List<? extends H2Column> columnList;
-
-    private List<String> columns;
-
-    private PopupAdapter popup;
-
+    /**
+     * 构造H2索引字段文本框
+     */
     public ShellH2IndexFieldTextFiled() {
     }
 
     /**
-     * 构造索引字段选择框。
-     *
-     * @param columnList 可选字段列表
-     * @param columns    已选字段列表
+     * 索引信息
      */
-    public ShellH2IndexFieldTextFiled(List<? extends H2Column> columnList, Collection<String> columns) {
+    private H2Index dbIndex;
+
+    /**
+     * 可选字段列表
+     */
+    private List<? extends H2Column> columnList;
+
+    /**
+     * 已选索引字段列表
+     */
+    private List<DBIndexColumn> columns;
+
+    /**
+     * 构造H2索引字段文本框
+     *
+     * @param dbIndex    索引信息
+     * @param columnList 可选字段列表
+     * @param columns    已选索引字段列表
+     */
+    public ShellH2IndexFieldTextFiled(H2Index dbIndex, List<? extends H2Column> columnList, List<DBIndexColumn> columns) {
+        this.dbIndex = dbIndex;
         this.columnList = columnList;
-        this.setColumns(new ArrayList<>(columns));
+        this.setColumns(columns);
     }
 
     /**
-     * 设置可选字段列表。
-     *
-     * @param columnList 可选字段列表
+     * 字段选择弹窗
      */
-    public void setColumnList(List<? extends H2Column> columnList) {
-        this.columnList = columnList;
-    }
+    private PopupAdapter popup;
 
+    /**
+     * 初始化字段选择弹窗
+     */
     protected void initPopup() {
         this.disable();
         this.popup = PopupManager.parsePopup(ShellDBIndexFieldPopupController.class);
-        this.popup.setProp("columns", this.columns);
+        this.popup.setProp("dbIndex", this.dbIndex);
         this.popup.setProp("columnList", this.columnList);
         this.popup.setProp("onSubmit", (Runnable) () -> {
             this.enable();
             this.skin().resetButtonColor();
             ShellDBIndexColumnListView listView = this.listView();
             if (listView != null) {
-                List<String> list = new ArrayList<>();
-                for (DBIndexColumn column : listView.getColumns()) {
-                    if (column.getColumnName() != null) {
-                        list.add(column.getColumnName());
-                    }
-                }
-                this.columns = list;
+                this.columns = listView.getColumns();
             }
             this.initText();
         });
@@ -80,21 +85,39 @@ public class ShellH2IndexFieldTextFiled extends ChooseTextField {
     }
 
     /**
-     * 设置已选字段列表。
+     * 设置已选索引字段列表
      *
-     * @param columns 字段列表
+     * @param columns 已选索引字段列表
      */
-    public void setColumns(List<String> columns) {
-        this.columns = columns == null ? new ArrayList<>() : columns;
+    public void setColumns(List<DBIndexColumn> columns) {
+        this.columns = columns;
         this.initText();
     }
 
+    /**
+     * 初始化文本内容
+     */
     protected void initText() {
-        String text = String.join(", ", this.columns);
+        String text;
+        StringBuilder builder = new StringBuilder();
+        if (CollectionUtil.isNotEmpty(this.columns)) {
+            for (DBIndexColumn column : this.columns) {
+                builder.append(",");
+                builder.append(column.getColumnName());
+            }
+            text = builder.substring(1);
+        } else {
+            text = "";
+        }
         this.setText(text);
         this.setTipText(text);
     }
 
+    /**
+     * 获取索引字段选择列表
+     *
+     * @return 索引字段选择列表
+     */
     protected ShellDBIndexColumnListView listView() {
         if (this.popup != null && this.popup.content() != null) {
             return (ShellDBIndexColumnListView) this.popup.content().lookup("#listView");
@@ -102,8 +125,13 @@ public class ShellH2IndexFieldTextFiled extends ChooseTextField {
         return null;
     }
 
-    public List<String> getColumns() {
-        return this.columns;
+    /**
+     * 获取已选索引字段列表
+     *
+     * @return 已选索引字段列表
+     */
+    public List<DBIndexColumn> getColumns() {
+        return columns;
     }
 
     @Override

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.h2.foreignKey;
 
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
-import cn.oyzh.easyshell.fx.h2.table.ShellH2IndexFieldTextFiled;
+import cn.oyzh.easyshell.fx.h2.table.ShellH2FieldTextFiled;
 import cn.oyzh.easyshell.fx.h2.table.ShellH2TableComboBox;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
@@ -27,16 +27,16 @@ public class H2ForeignKeyControl extends H2ForeignKey {
 
     private ShellH2Client dbClient;
 
-    private ShellH2IndexFieldTextFiled columnControl;
+    private ShellH2FieldTextFiled columnControl;
 
     private ShellH2TableComboBox referencedTableControl;
 
-    private ShellH2IndexFieldTextFiled referencedColumnControl;
+    private ShellH2FieldTextFiled referencedColumnControl;
 
     public void setColumnList(List<? extends H2Column> columnList) {
         this.columnList = columnList;
         if (this.columnControl != null) {
-            this.columnControl.setColumnList(columnList);
+            this.columnControl.setColumns(columnList);
         }
     }
 
@@ -57,16 +57,16 @@ public class H2ForeignKeyControl extends H2ForeignKey {
         return ShellDBForeignKeyControlHelper.nameControl(this, true);
     }
 
-    public ShellH2IndexFieldTextFiled getColumnControl() {
+    public ShellH2FieldTextFiled getColumnControl() {
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
         }
-        ShellH2IndexFieldTextFiled field = new ShellH2IndexFieldTextFiled(
+        ShellH2FieldTextFiled field = new ShellH2FieldTextFiled(
                 this.columnList, this.getColumns());
         this.columnControl = field;
         field.setFlexWidth("100% - 12");
         field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setColumns(field.getColumns());
+            this.setColumns(field.getSelectedColumns());
             this.setChanged(true);
         });
         TableViewUtil.rowOnCtrlS(field);
@@ -89,14 +89,14 @@ public class H2ForeignKeyControl extends H2ForeignKey {
         return comboBox;
     }
 
-    public ShellH2IndexFieldTextFiled getReferencedColumnControl() {
+    public ShellH2FieldTextFiled getReferencedColumnControl() {
         this.referencedColumnList = this.loadReferencedColumns();
-        ShellH2IndexFieldTextFiled field = new ShellH2IndexFieldTextFiled(
+        ShellH2FieldTextFiled field = new ShellH2FieldTextFiled(
                 this.referencedColumnList, this.getReferencedColumns());
         this.referencedColumnControl = field;
         field.setFlexWidth("100% - 12");
         field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setReferencedColumns(field.getColumns());
+            this.setReferencedColumns(field.getSelectedColumns());
             this.setChanged(true);
         });
         TableViewUtil.rowOnCtrlS(field);
@@ -114,8 +114,8 @@ public class H2ForeignKeyControl extends H2ForeignKey {
     private void refreshReferencedColumns() {
         this.referencedColumnList = this.loadReferencedColumns();
         if (this.referencedColumnControl != null) {
-            this.referencedColumnControl.setColumnList(this.referencedColumnList);
-            this.referencedColumnControl.setColumns(this.getReferencedColumns());
+            this.referencedColumnControl.setColumns(this.referencedColumnList);
+            this.referencedColumnControl.setSelectedColumns(this.getReferencedColumns());
         }
     }
 

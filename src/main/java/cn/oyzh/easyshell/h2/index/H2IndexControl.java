@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.h2.index;
 
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 import cn.oyzh.easyshell.fx.h2.table.ShellH2IndexFieldTextFiled;
 import cn.oyzh.easyshell.fx.h2.table.ShellH2IndexTypeComboBox;
@@ -62,17 +64,51 @@ public class H2IndexControl extends H2Index {
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
         }
+        // 同步解析出的索引字段到索引数据，供弹窗初始化
+        this.setColumns(this.getIndexColumns());
         ShellH2IndexFieldTextFiled field = new ShellH2IndexFieldTextFiled(
-                this.columnList, this.getColumnNames());
+                this, this.columnList, this.getIndexColumns());
         field.setFlexWidth("100% - 12");
         field.addTextChangeListener((observable, oldValue, newValue) -> {
+            this.setColumns(field.getColumns());
             this.setDefinition(this.buildDefinition(this.getName(),
-                    this.buildColumnDefinition(field.getColumns()), this.getIndexType(), this.isUnique()));
+                    this.buildColumnDefinition(this.getColumnNames(field.getColumns())), this.getIndexType(), this.isUnique()));
             this.setChanged(true);
         });
         TableViewUtil.rowOnCtrlS(field);
         TableViewUtil.selectRowOnMouseClicked(field);
         return field;
+    }
+
+    /**
+     * 从索引定义解析已选索引字段
+     *
+     * @return 已选索引字段列表
+     */
+    public List<DBIndexColumn> getIndexColumns() {
+        List<DBIndexColumn> columns = new ArrayList<>();
+        for (String name : this.getColumnNames()) {
+            columns.add(new DBIndexColumn(name, null));
+        }
+        return columns;
+    }
+
+    /**
+     * 提取索引字段名称列表
+     *
+     * @param columns 已选索引字段列表
+     * @return 字段名称列表
+     */
+    private List<String> getColumnNames(List<DBIndexColumn> columns) {
+        List<String> names = new ArrayList<>();
+        if (CollectionUtil.isNotEmpty(columns)) {
+            for (DBIndexColumn column : columns) {
+                if (StringUtil.isNotBlank(column.getColumnName())) {
+                    names.add(column.getColumnName());
+                }
+            }
+        }
+        return names;
     }
 
     public List<String> getColumnNames() {

@@ -20,7 +20,7 @@ public class SQLiteForeignKeyControlTest {
     public void testForeignKeyControlsLoadDatabaseMetadata() throws Exception {
         String control = Files.readString(Path.of(
                 "src/main/java/cn/oyzh/easyshell/sqlite/foreignKey/SQLiteForeignKeyControl.java"));
-        assertTrue(control.contains("new ShellSqliteIndexFieldTextFiled("));
+        assertTrue(control.contains("new ShellSqliteFieldTextFiled("));
         assertTrue(control.contains("new ShellSqliteTableComboBox("));
         assertTrue(control.contains("this.dbClient.selectColumns(this.getReferencedTable())"));
         assertTrue(control.contains("this.referencedTableProperty().addListener"));

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.sqlite.foreignKey;
 
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
-import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexFieldTextFiled;
+import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteFieldTextFiled;
 import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteTableComboBox;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
@@ -27,16 +27,16 @@ public class SQLiteForeignKeyControl extends SQLiteForeignKey {
 
     private ShellSqliteClient dbClient;
 
-    private ShellSqliteIndexFieldTextFiled columnControl;
+    private ShellSqliteFieldTextFiled columnControl;
 
     private ShellSqliteTableComboBox referencedTableControl;
 
-    private ShellSqliteIndexFieldTextFiled referencedColumnControl;
+    private ShellSqliteFieldTextFiled referencedColumnControl;
 
     public void setColumnList(List<? extends SQLiteColumn> columnList) {
         this.columnList = columnList;
         if (this.columnControl != null) {
-            this.columnControl.setColumnList(columnList);
+            this.columnControl.setColumns(columnList);
         }
     }
 
@@ -57,16 +57,16 @@ public class SQLiteForeignKeyControl extends SQLiteForeignKey {
         return ShellDBForeignKeyControlHelper.nameControl(this, true);
     }
 
-    public ShellSqliteIndexFieldTextFiled getColumnControl() {
+    public ShellSqliteFieldTextFiled getColumnControl() {
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
         }
-        ShellSqliteIndexFieldTextFiled field = new ShellSqliteIndexFieldTextFiled(
+        ShellSqliteFieldTextFiled field = new ShellSqliteFieldTextFiled(
                 this.columnList, this.getColumns());
         this.columnControl = field;
         field.setFlexWidth("100% - 12");
         field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setColumns(field.getColumns());
+            this.setColumns(field.getSelectedColumns());
             this.setChanged(true);
         });
         TableViewUtil.rowOnCtrlS(field);
@@ -89,14 +89,14 @@ public class SQLiteForeignKeyControl extends SQLiteForeignKey {
         return comboBox;
     }
 
-    public ShellSqliteIndexFieldTextFiled getReferencedColumnControl() {
+    public ShellSqliteFieldTextFiled getReferencedColumnControl() {
         this.referencedColumnList = this.loadReferencedColumns();
-        ShellSqliteIndexFieldTextFiled field = new ShellSqliteIndexFieldTextFiled(
+        ShellSqliteFieldTextFiled field = new ShellSqliteFieldTextFiled(
                 this.referencedColumnList, this.getReferencedColumns());
         this.referencedColumnControl = field;
         field.setFlexWidth("100% - 12");
         field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setReferencedColumns(field.getColumns());
+            this.setReferencedColumns(field.getSelectedColumns());
             this.setChanged(true);
         });
         TableViewUtil.rowOnCtrlS(field);
@@ -114,8 +114,8 @@ public class SQLiteForeignKeyControl extends SQLiteForeignKey {
     private void refreshReferencedColumns() {
         this.referencedColumnList = this.loadReferencedColumns();
         if (this.referencedColumnControl != null) {
-            this.referencedColumnControl.setColumnList(this.referencedColumnList);
-            this.referencedColumnControl.setColumns(this.getReferencedColumns());
+            this.referencedColumnControl.setColumns(this.referencedColumnList);
+            this.referencedColumnControl.setSelectedColumns(this.getReferencedColumns());
         }
     }
 

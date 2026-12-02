@@ -15,7 +15,6 @@ import cn.oyzh.fx.plus.window.PopupAttribute;
 import javafx.fxml.FXML;
 import javafx.stage.WindowEvent;
 
-import java.util.Collection;
 import java.util.List;
 
 /**
@@ -114,14 +113,7 @@ public class ShellDBIndexFieldPopupController extends PopupController {
         this.onSubmit = this.getProp("onSubmit");
         DBIndex dbIndex = this.getProp("dbIndex");
         List<? extends DBColumn> columnList = this.getProp("columnList");
-        if (dbIndex != null) {
-            // 常规模式：索引对象携带字段及前缀长度等扩展属性
-            this.listView.init(dbIndex, columnList);
-        } else {
-            // 名称模式：H2/SQLite 等索引字段仅为名称，无前缀长度等扩展属性
-            Collection<String> columns = this.getProp("columns");
-            this.listView.init(columns, columnList);
-        }
+        this.listView.init(dbIndex, columnList);
         // 不支持前缀长度时隐藏对应表头，名称表头占满整行
         if (!this.listView.supportSubPart()) {
             this.subPartLabel.setVisible(false);
