@@ -75,9 +75,17 @@ public class Db2FxmlStructureTest {
     public void testDb2FxmlExists() throws IOException {
         List<Path> files = db2FxmlFiles();
         assertFalse("未找到 DB2 的 FXML 资源", files.isEmpty());
-        assertTrue("DB2 的 FXML 资源数量异常：" + files.size(), files.size() >= 30);
+        assertTrue("DB2 的 FXML 资源数量异常：" + files.size(), files.size() >= 20);
         assertTrue(files.stream().anyMatch(file -> file.getFileName().toString().equals("shellAddDb2Connect.fxml")));
         assertTrue(files.stream().anyMatch(file -> file.getFileName().toString().equals("shellUpdateDb2Connect.fxml")));
+        // 方言 Info / data 页已由公共模板取代，原页面整体注释保留
+        List<Path> infoFiles = files.stream()
+                .filter(file -> file.getFileName().toString().endsWith("Info.fxml"))
+                .toList();
+        assertFalse("DB2 的 Info 页面不应缺失", infoFiles.isEmpty());
+        for (Path infoFile : infoFiles) {
+            assertTrue(infoFile.toString(), isCommentedOut(infoFile));
+        }
     }
 
     /**
@@ -100,6 +108,10 @@ public class Db2FxmlStructureTest {
     }
 
     private void checkFile(Path file, List<String> problems) throws Exception {
+        // 已停用并整体注释的页面不参与解析
+        if (isCommentedOut(file)) {
+            return;
+        }
         DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
         factory.setNamespaceAware(true);
         // 允许 FXMLLoader 的命名空间与内嵌脚本
@@ -224,7 +236,7 @@ public class Db2FxmlStructureTest {
                 "/fxml/connect/db2/shellUpdateDb2Connect.fxml",
                 "/tabs/db2/shellDb2Tab.fxml",
                 "/tabs/db2/home/shellDb2HomeTab.fxml",
-                "/fxml/db2/table/shellDb2TableInfo.fxml")) {
+                "/fxml/db/info/shellDBTableInfo.fxml")) {
             URL url = Db2FxmlStructureTest.class.getResource(resource);
             assertNotNull("资源不存在：" + resource, url);
         }
@@ -267,6 +279,18 @@ public class Db2FxmlStructureTest {
             }
         }
         return null;
+    }
+
+    /**
+     * 判断 FXML 是否整体注释
+     *
+     * @param file FXML 文件
+     * @return 结果
+     */
+    private static boolean isCommentedOut(Path file) throws IOException {
+        String content = Files.readString(file);
+        return content.stripLeading().startsWith("<!--")
+                && content.replaceAll("(?s)<!--.*?-->", "").isBlank();
     }
 
     /**

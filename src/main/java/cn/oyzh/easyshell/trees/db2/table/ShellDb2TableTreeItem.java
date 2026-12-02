@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.db2.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellDBTableInfoData;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
@@ -19,12 +19,15 @@ import cn.oyzh.easyshell.db2.record.Db2SelectRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2UpdateRecordParam;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.trees.db.DBObjectKind;
 import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
@@ -199,9 +202,28 @@ public class ShellDb2TableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValu
         }
     }
 
+    /**
+     * 查看表信息
+     */
     @Override
     public void showInfo() {
-        ShellDb2ViewFactory.tableInfo(this);
+        ShellDBInfoViewFactory.tableInfo(this::loadTableInfo);
+    }
+
+    /**
+     * 加载表信息
+     *
+     * @return 表信息
+     */
+    private ShellDBTableInfoData loadTableInfo() {
+        Db2Table table = this.dbItem().selectTable(this.tableName());
+        if (table == null) {
+            return null;
+        }
+        return ShellDBTableInfoData.of(DBDialect.DB2, table.getName())
+                .comment(table.getComment())
+                .tableSpace(table.getTableSpace())
+                .createDefinition(table.getCreateDefinition());
     }
 
     @Override

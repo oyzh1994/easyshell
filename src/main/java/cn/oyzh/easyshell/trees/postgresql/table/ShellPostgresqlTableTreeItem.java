@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.trees.postgresql.table;
 
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellDBTableInfoData;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -25,6 +27,7 @@ import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
@@ -199,9 +202,28 @@ public class ShellPostgresqlTableTreeItem extends DBObjectTreeItem<DBObjectTreeI
         }
     }
 
+    /**
+     * 查看表信息
+     */
     @Override
     public void showInfo() {
-        ShellPostgresqlViewFactory.tableInfo(this);
+        ShellDBInfoViewFactory.tableInfo(this::loadTableInfo);
+    }
+
+    /**
+     * 加载表信息
+     *
+     * @return 表信息
+     */
+    private ShellDBTableInfoData loadTableInfo() {
+        PostgresqlTable table = this.dbItem().selectTable(this.tableName());
+        if (table == null) {
+            return null;
+        }
+        return ShellDBTableInfoData.of(DBDialect.POSTGRESQL, table.getName())
+                .comment(table.getComment())
+                .tableSpace(table.getTableSpace())
+                .createDefinition(table.getCreateDefinition());
     }
 
     @Override

@@ -1,15 +1,17 @@
 package cn.oyzh.easyshell.trees.dameng.procedure;
 
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
+import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
+import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.DBObjectKind;
 import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
-import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -139,8 +141,26 @@ public class ShellDamengProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeI
         }
     }
 
+    /**
+     * 查看过程信息
+     */
     @Override
     public void showInfo() {
-        ShellDamengViewFactory.procedureInfo(this);
+        ShellDBInfoViewFactory.procedureInfo(this::loadProcedureInfo);
+    }
+
+    /**
+     * 加载过程信息
+     *
+     * @return 过程信息
+     */
+    private ShellDBDefinitionInfoData loadProcedureInfo() {
+        DamengProcedure procedure = this.dbItem().selectProcedure(this.procedureName());
+        if (procedure == null) {
+            return null;
+        }
+        return ShellDBDefinitionInfoData.of(DBDialect.DAMENG, procedure.getName())
+                .definition(procedure.getDefinition())
+                .createDefinition(procedure.getCreateDefinition());
     }
 }

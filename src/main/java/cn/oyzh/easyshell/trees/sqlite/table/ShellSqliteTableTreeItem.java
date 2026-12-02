@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.trees.sqlite.table;
 
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellDBTableInfoData;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -21,6 +23,7 @@ import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
@@ -337,9 +340,30 @@ public class ShellSqliteTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
         });
     }
 
+    /**
+     * 查看表信息
+     */
     @Override
     public void showInfo() {
-        ShellSqliteViewFactory.tableInfo(this);
+        ShellDBInfoViewFactory.tableInfo(this::loadTableInfo);
+    }
+
+    /**
+     * 加载表信息
+     *
+     * @return 表信息
+     */
+    private ShellDBTableInfoData loadTableInfo() {
+        SQLiteTable table = this.client().selectTable(this.tableName());
+        if (table == null) {
+            return null;
+        }
+        return ShellDBTableInfoData.of(DBDialect.SQLITE, table.getName())
+                .type(table.getType())
+                .withoutRowid(String.valueOf(table.isWithoutRowid()))
+                .strict(String.valueOf(table.isStrict()))
+                .comment(table.getComment())
+                .createDefinition(this.client().showCreate(table.getName()));
     }
 
     @Override

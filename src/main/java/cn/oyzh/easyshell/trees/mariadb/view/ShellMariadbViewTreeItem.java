@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.trees.mariadb.view;
 
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
@@ -18,14 +20,14 @@ import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.fx.db.util.DBColumnUtil;
 
 import java.util.List;
 
@@ -125,9 +127,28 @@ public class ShellMariadbViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
         }
     }
 
+    /**
+     * 查看视图信息
+     */
     @Override
     public void showInfo() {
-        ShellMariadbViewFactory.viewInfo(this);
+        ShellDBInfoViewFactory.viewInfo(this::loadViewInfo);
+    }
+
+    /**
+     * 加载视图信息
+     *
+     * @return 视图信息
+     */
+    private ShellDBDefinitionInfoData loadViewInfo() {
+        MariadbView view = this.dbItem().selectView(this.viewName());
+        if (view == null) {
+            return null;
+        }
+        return ShellDBDefinitionInfoData.of(DBDialect.MARIADB, view.getName())
+                .comment(view.getComment())
+                .definition(view.getDefinition())
+                .createDefinition(view.getCreateDefinition());
     }
 
     /**

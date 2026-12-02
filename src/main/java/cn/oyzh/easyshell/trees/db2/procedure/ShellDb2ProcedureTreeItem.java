@@ -1,15 +1,17 @@
 package cn.oyzh.easyshell.trees.db2.procedure;
 
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
+import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.trees.db.DBObjectKind;
 import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -139,8 +141,26 @@ public class ShellDb2ProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeItem
         }
     }
 
+    /**
+     * 查看过程信息
+     */
     @Override
     public void showInfo() {
-        ShellDb2ViewFactory.procedureInfo(this);
+        ShellDBInfoViewFactory.procedureInfo(this::loadProcedureInfo);
+    }
+
+    /**
+     * 加载过程信息
+     *
+     * @return 过程信息
+     */
+    private ShellDBDefinitionInfoData loadProcedureInfo() {
+        Db2Procedure procedure = this.dbItem().selectProcedure(this.procedureName());
+        if (procedure == null) {
+            return null;
+        }
+        return ShellDBDefinitionInfoData.of(DBDialect.DB2, procedure.getName())
+                .definition(procedure.getDefinition())
+                .createDefinition(procedure.getCreateDefinition());
     }
 }

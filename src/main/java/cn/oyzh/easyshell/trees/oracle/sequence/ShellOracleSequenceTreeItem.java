@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.trees.oracle.sequence;
 
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellDBSequenceInfoData;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -9,7 +11,7 @@ import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -139,8 +141,32 @@ public class ShellOracleSequenceTreeItem extends DBObjectTreeItem<DBObjectTreeIt
         }
     }
 
+    /**
+     * 查看序列信息
+     */
     @Override
     public void showInfo() {
-        ShellOracleViewFactory.sequenceInfo(this);
+        ShellDBInfoViewFactory.sequenceInfo(this::loadSequenceInfo);
+    }
+
+    /**
+     * 加载序列信息
+     *
+     * @return 序列信息
+     */
+    private ShellDBSequenceInfoData loadSequenceInfo() {
+        OracleSequence sequence = this.dbItem().selectSequence(this.sequenceName());
+        if (sequence == null) {
+            return null;
+        }
+        ShellDBSequenceInfoData data = ShellDBSequenceInfoData.of(DBDialect.ORACLE, sequence.getName())
+                .createDefinition(sequence.getCreateDefinition());
+        if (sequence.getMinVal() != null) { data.minVal(sequence.getMinVal() + ""); }
+        if (sequence.getMaxVal() != null) { data.maxVal(sequence.getMaxVal() + ""); }
+        if (sequence.getCurrentVal() != null) { data.currentVal(sequence.getCurrentVal() + ""); }
+        if (sequence.getIncrementBy() != null) { data.incrementBy(sequence.getIncrementBy() + ""); }
+        data.order(sequence.isOrder() ? "Y" : "N")
+                .cycle(sequence.isCycle() ? "Y" : "N");
+        return data;
     }
 }

@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.trees.mysql.procedure;
 
+import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
@@ -8,6 +10,7 @@ import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -110,9 +113,28 @@ public class ShellMysqlProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeIt
         }
     }
 
+    /**
+     * 查看过程信息
+     */
     @Override
     public void showInfo() {
-        cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory.procedureInfo(this);
+        ShellDBInfoViewFactory.procedureInfo(this::loadProcedureInfo);
+    }
+
+    /**
+     * 加载过程信息
+     *
+     * @return 过程信息
+     */
+    private ShellDBDefinitionInfoData loadProcedureInfo() {
+        MysqlProcedure procedure = this.dbItem().selectProcedure(this.procedureName());
+        if (procedure == null) {
+            return null;
+        }
+        return ShellDBDefinitionInfoData.of(DBDialect.MYSQL, procedure.getName())
+                .comment(procedure.getComment())
+                .definition(procedure.getDefinition())
+                .createDefinition(procedure.getCreateDefinition());
     }
 
     /**

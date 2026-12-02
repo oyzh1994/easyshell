@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.trees.mariadb.procedure;
 
+import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
@@ -8,6 +10,7 @@ import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -110,9 +113,28 @@ public class ShellMariadbProcedureTreeItem extends DBObjectTreeItem<DBObjectTree
         }
     }
 
+    /**
+     * 查看过程信息
+     */
     @Override
     public void showInfo() {
-        cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory.procedureInfo(this);
+        ShellDBInfoViewFactory.procedureInfo(this::loadProcedureInfo);
+    }
+
+    /**
+     * 加载过程信息
+     *
+     * @return 过程信息
+     */
+    private ShellDBDefinitionInfoData loadProcedureInfo() {
+        MariadbProcedure procedure = this.dbItem().selectProcedure(this.procedureName());
+        if (procedure == null) {
+            return null;
+        }
+        return ShellDBDefinitionInfoData.of(DBDialect.MARIADB, procedure.getName())
+                .comment(procedure.getComment())
+                .definition(procedure.getDefinition())
+                .createDefinition(procedure.getCreateDefinition());
     }
 
     /**

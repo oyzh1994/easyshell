@@ -1,0 +1,100 @@
+package cn.oyzh.easyshell.db.info;
+
+import cn.oyzh.easyshell.controller.db.info.ShellDBEventInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBFunctionInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBProcedureInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBSequenceInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBViewInfoController;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.window.StageAdapter;
+import cn.oyzh.fx.plus.window.StageManager;
+
+/**
+ * 数据库对象信息页工厂
+ * <p>
+ * 表、视图、函数、过程、事件、序列各自使用独立的信息页，
+ * 方言差异由树节点查询后生成的信息数据表达。
+ *
+ * @author oyzh
+ * @since 2026-12-02
+ */
+public final class ShellDBInfoViewFactory {
+
+    /**
+     * 表信息
+     *
+     * @param provider 表信息数据提供者
+     */
+    public static void tableInfo(ShellDBInfoProvider<ShellDBTableInfoData> provider) {
+        showInfo(ShellDBTableInfoController.class, provider);
+    }
+
+    /**
+     * 视图信息
+     *
+     * @param provider 视图信息数据提供者
+     */
+    public static void viewInfo(ShellDBInfoProvider<ShellDBDefinitionInfoData> provider) {
+        showInfo(ShellDBViewInfoController.class, provider);
+    }
+
+    /**
+     * 函数信息
+     *
+     * @param provider 函数信息数据提供者
+     */
+    public static void functionInfo(ShellDBInfoProvider<ShellDBDefinitionInfoData> provider) {
+        showInfo(ShellDBFunctionInfoController.class, provider);
+    }
+
+    /**
+     * 过程信息
+     *
+     * @param provider 过程信息数据提供者
+     */
+    public static void procedureInfo(ShellDBInfoProvider<ShellDBDefinitionInfoData> provider) {
+        showInfo(ShellDBProcedureInfoController.class, provider);
+    }
+
+    /**
+     * 事件信息
+     *
+     * @param provider 事件信息数据提供者
+     */
+    public static void eventInfo(ShellDBInfoProvider<ShellDBDefinitionInfoData> provider) {
+        showInfo(ShellDBEventInfoController.class, provider);
+    }
+
+    /**
+     * 序列信息
+     *
+     * @param provider 序列信息数据提供者
+     */
+    public static void sequenceInfo(ShellDBInfoProvider<ShellDBSequenceInfoData> provider) {
+        showInfo(ShellDBSequenceInfoController.class, provider);
+    }
+
+    /**
+     * 显示信息窗口
+     *
+     * @param clazz    信息页控制器
+     * @param provider 信息数据提供者
+     */
+    private static void showInfo(Class<?> clazz, Object provider) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(clazz, StageManager.getPrimaryStage());
+            adapter.setProp("provider", provider);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 私有构造
+     */
+    private ShellDBInfoViewFactory() {
+    }
+}

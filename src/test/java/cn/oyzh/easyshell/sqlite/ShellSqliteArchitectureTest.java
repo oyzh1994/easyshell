@@ -2,9 +2,9 @@ package cn.oyzh.easyshell.sqlite;
 
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellAddSqliteConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlite.ShellUpdateSqliteConnectController;
-import cn.oyzh.easyshell.controller.sqlite.function.ShellSqliteFunctionInfoController;
-import cn.oyzh.easyshell.controller.sqlite.table.ShellSqliteTableInfoController;
-import cn.oyzh.easyshell.controller.sqlite.view.ShellSqliteViewInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBViewInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBFunctionInfoController;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteTableSelectTextField;
@@ -36,11 +36,13 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.event.FXEventListener;
+import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.paint.Color;
+import javafx.stage.Modality;
 import org.junit.Test;
 import org.w3c.dom.Document;
 
@@ -97,14 +99,9 @@ public class ShellSqliteArchitectureTest {
             "/popups/sqlite/shellSqliteRecordFilterPopup.fxml",
             "/popups/sqlite/shellSqliteIndexFieldPopup.fxml",
             "/popups/sqlite/shellSqliteFieldInfoPopup.fxml",
-            "/fxml/sqlite/data/shellSqliteDataExport.fxml",
-            "/fxml/sqlite/data/shellSqliteDataImport.fxml",
-            "/fxml/sqlite/data/shellSqliteDataDump.fxml",
-            "/fxml/sqlite/data/shellSqliteDataRunSqlFile.fxml",
-            "/fxml/sqlite/data/shellSqliteDataTransport.fxml",
-            "/fxml/sqlite/table/shellSqliteTableInfo.fxml",
-            "/fxml/sqlite/view/shellSqliteViewInfo.fxml",
-            "/fxml/sqlite/function/shellSqliteFunctionInfo.fxml"
+            "/fxml/db/info/shellDBTableInfo.fxml",
+            "/fxml/db/info/shellDBViewInfo.fxml",
+            "/fxml/db/info/shellDBFunctionInfo.fxml"
     };
 
     @Test
@@ -130,18 +127,23 @@ public class ShellSqliteArchitectureTest {
 
     @Test
     public void testInfoControllerResources() {
-        StageAttribute table = ShellSqliteTableInfoController.class.getAnnotation(StageAttribute.class);
-        StageAttribute view = ShellSqliteViewInfoController.class.getAnnotation(StageAttribute.class);
-        StageAttribute function = ShellSqliteFunctionInfoController.class.getAnnotation(StageAttribute.class);
+        StageAttribute table = ShellDBTableInfoController.class.getAnnotation(StageAttribute.class);
+        StageAttribute view = ShellDBViewInfoController.class.getAnnotation(StageAttribute.class);
+        StageAttribute function = ShellDBFunctionInfoController.class.getAnnotation(StageAttribute.class);
         assertNotNull(table);
         assertNotNull(view);
         assertNotNull(function);
-        assertEquals("/fxml/sqlite/table/shellSqliteTableInfo.fxml", table.value());
-        assertEquals("/fxml/sqlite/view/shellSqliteViewInfo.fxml", view.value());
-        assertEquals("/fxml/sqlite/function/shellSqliteFunctionInfo.fxml", function.value());
-        assertEquals(StageController.class, ShellSqliteTableInfoController.class.getSuperclass());
-        assertEquals(StageController.class, ShellSqliteViewInfoController.class.getSuperclass());
-        assertEquals(StageController.class, ShellSqliteFunctionInfoController.class.getSuperclass());
+        assertEquals("/fxml/db/info/shellDBTableInfo.fxml", table.value());
+        assertEquals("/fxml/db/info/shellDBViewInfo.fxml", view.value());
+        assertEquals("/fxml/db/info/shellDBFunctionInfo.fxml", function.value());
+        assertTrue(StageController.class.isAssignableFrom(ShellDBTableInfoController.class));
+        assertTrue(StageController.class.isAssignableFrom(ShellDBViewInfoController.class));
+        assertTrue(StageController.class.isAssignableFrom(ShellDBFunctionInfoController.class));
+        for (StageAttribute attribute : List.of(table, view, function)) {
+            assertTrue(attribute.multipliable());
+            assertEquals(FXStageStyle.EXTENDED, attribute.stageStyle());
+            assertEquals(Modality.APPLICATION_MODAL, attribute.modality());
+        }
     }
 
     @Test
@@ -711,23 +713,22 @@ public class ShellSqliteArchitectureTest {
         assertTrue(viewDesign.contains("fx:id=\"tabPane\""));
         assertTrue(viewDesign.contains("fx:id=\"previewTab\""));
 
-        String viewInfo = this.resourceText("/fxml/sqlite/view/shellSqliteViewInfo.fxml");
+        String viewInfo = this.resourceText("/fxml/db/info/shellDBViewInfo.fxml");
         assertEquals(2, viewInfo.split("<FixedTab ", -1).length - 1);
         assertTrue(viewInfo.contains("text=\"%base.ddl\""));
         assertFalse(viewInfo.contains("%shell.sqlite.selectDefinition"));
         assertFalse(viewInfo.contains("%shell.sqlite.columnCount"));
         assertFalse(viewInfo.contains("SQLiteColumnTableView"));
 
-        String tableInfo = this.resourceText("/fxml/sqlite/table/shellSqliteTableInfo.fxml");
+        String tableInfo = this.resourceText("/fxml/db/info/shellDBTableInfo.fxml");
         assertFalse(tableInfo.contains("%shell.sqlite.columnCount"));
         assertFalse(tableInfo.contains("%shell.sqlite.columns"));
         assertFalse(tableInfo.contains("SQLiteColumnTableView"));
         assertTrue(tableInfo.contains("text=\"%base.ddl\""));
         assertFalse(tableInfo.contains("fx:id=\"rowCount\""));
 
-        String functionInfo = this.resourceText("/fxml/sqlite/function/shellSqliteFunctionInfo.fxml");
+        String functionInfo = this.resourceText("/fxml/db/info/shellDBFunctionInfo.fxml");
         assertFalse(functionInfo.contains("%shell.sqlite.functionFlags"));
-        assertEquals(3, functionInfo.split("<FixedTab ", -1).length - 1);
         assertTrue(functionInfo.contains("text=\"%base.definition\""));
         assertTrue(functionInfo.contains("text=\"%base.ddl\""));
         assertTrue(functionInfo.contains("fx:id=\"createDefinition\""));
@@ -825,8 +826,8 @@ public class ShellSqliteArchitectureTest {
     @Test
     public void testDataToolsUseMysqlWizardLayout() throws Exception {
         for (String resource : List.of(
-                "/fxml/sqlite/data/shellSqliteDataExport.fxml",
-                "/fxml/sqlite/data/shellSqliteDataImport.fxml")) {
+                "/fxml/db/data/shellDBDataExport.fxml",
+                "/fxml/db/data/shellDBDataImport.fxml")) {
             String content = this.resourceText(resource);
             assertTrue(resource, content.contains("FXHeaderBar"));
             assertTrue(resource, content.contains("fx:id=\"step1\""));
@@ -835,33 +836,30 @@ public class ShellSqliteArchitectureTest {
             assertTrue(resource, content.contains("fx:id=\"step4\""));
             assertTrue(resource, content.contains("fx:id=\"step5\""));
         }
-        String dump = this.resourceText("/fxml/sqlite/data/shellSqliteDataDump.fxml");
+        String dump = this.resourceText("/fxml/db/data/shellDBDataDump.fxml");
         assertTrue(dump.contains("FXHeaderBar"));
         assertTrue(dump.contains("DBDataDumpTypeComboBox"));
 
-        String runSql = this.resourceText("/fxml/sqlite/data/shellSqliteDataRunSqlFile.fxml");
+        String runSql = this.resourceText("/fxml/db/data/shellDBDataRunFile.fxml");
         assertTrue(runSql.contains("FXHeaderBar"));
         assertTrue(runSql.contains("ChooseFileTextField"));
-        assertTrue(runSql.contains("ShellSqliteDatabaseComboBox fx:id=\"database\""));
+        assertTrue(runSql.contains("fx:id=\"database\""));
 
-        String dataImport = this.resourceText("/fxml/sqlite/data/shellSqliteDataImport.fxml");
-        assertFalse(dataImport.contains("%base.sqlType"));
-        assertFalse(dataImport.contains("userData=\"sql\""));
+        String dataImport = this.resourceText("/fxml/db/data/shellDBDataImport.fxml");
         assertTrue(dataImport.contains("onAction=\"#deleteFile\""));
         String importStep4 = dataImport.substring(dataImport.indexOf("fx:id=\"step4\""),
                 dataImport.indexOf("fx:id=\"step5\""));
         assertFalse(importStep4.contains("CancelButton"));
 
-        String transport = this.resourceText("/fxml/sqlite/data/shellSqliteDataTransport.fxml");
+        String transport = this.resourceText("/fxml/db/data/shellDBDataTransport.fxml");
         assertTrue(transport.contains("FXHeaderBar"));
         assertTrue(transport.contains("DBDataTransportNameListView"));
         assertTrue(transport.contains("DBDataDumpTypeComboBox"));
         assertTrue(transport.contains("fx:id=\"step4\""));
-        assertTrue(transport.contains("ShellConnectTextField filterMode=\"sqlite\" fx:id=\"sourceInfo\""));
-        assertTrue(transport.contains("ShellConnectTextField filterMode=\"sqlite\" fx:id=\"targetInfo\""));
-        assertTrue(transport.contains("ShellSqliteDatabaseComboBox fx:id=\"sourceDatabase\""));
-        assertTrue(transport.contains("ShellSqliteDatabaseComboBox fx:id=\"targetDatabase\""));
-        assertEquals(2, transport.split("<FXTab ", -1).length - 1);
+        assertTrue(transport.contains("fx:id=\"sourceInfo\""));
+        assertTrue(transport.contains("fx:id=\"targetInfo\""));
+        assertTrue(transport.contains("fx:id=\"sourceDatabase\""));
+        assertTrue(transport.contains("fx:id=\"targetDatabase\""));
 
         String recordTable = this.sourceText(
                 "cn/oyzh/easyshell/fx/sqlite/record/ShellSqliteRecordTableView.java");

@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.trees.postgresql.function;
 
+import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -9,7 +11,7 @@ import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -139,9 +141,27 @@ public class ShellPostgresqlFunctionTreeItem extends DBObjectTreeItem<DBObjectTr
         }
     }
 
+    /**
+     * 查看函数信息
+     */
     @Override
     public void showInfo() {
-        ShellPostgresqlViewFactory.functionInfo(this);
+        ShellDBInfoViewFactory.functionInfo(this::loadFunctionInfo);
+    }
+
+    /**
+     * 加载函数信息
+     *
+     * @return 函数信息
+     */
+    private ShellDBDefinitionInfoData loadFunctionInfo() {
+        PostgresqlFunction function = this.dbItem().selectFunction(this.functionName());
+        if (function == null) {
+            return null;
+        }
+        return ShellDBDefinitionInfoData.of(DBDialect.POSTGRESQL, function.getName())
+                .definition(function.getDefinition())
+                .createDefinition(function.getCreateDefinition());
     }
 
     @Override

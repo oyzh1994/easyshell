@@ -1,8 +1,6 @@
 package cn.oyzh.easyshell.trees.dameng.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
@@ -19,12 +17,17 @@ import cn.oyzh.easyshell.dameng.record.DamengSelectRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengUpdateRecordParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellDBTableInfoData;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
+import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.DBObjectKind;
 import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
-import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
@@ -199,9 +202,28 @@ public class ShellDamengTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
         }
     }
 
+    /**
+     * 查看表信息
+     */
     @Override
     public void showInfo() {
-        ShellDamengViewFactory.tableInfo(this);
+        ShellDBInfoViewFactory.tableInfo(this::loadTableInfo);
+    }
+
+    /**
+     * 加载表信息
+     *
+     * @return 表信息
+     */
+    private ShellDBTableInfoData loadTableInfo() {
+        DamengTable table = this.dbItem().selectTable(this.tableName());
+        if (table == null) {
+            return null;
+        }
+        return ShellDBTableInfoData.of(DBDialect.DAMENG, table.getName())
+                .comment(table.getComment())
+                .tableSpace(table.getTableSpace())
+                .createDefinition(table.getCreateDefinition());
     }
 
     @Override

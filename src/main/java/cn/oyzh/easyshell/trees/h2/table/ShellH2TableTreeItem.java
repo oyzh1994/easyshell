@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.trees.h2.table;
 
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellDBTableInfoData;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -22,6 +24,7 @@ import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.TableSVGGlyph;
@@ -341,9 +344,28 @@ public class ShellH2TableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue
         });
     }
 
+    /**
+     * 查看表信息
+     */
     @Override
     public void showInfo() {
-        ShellH2ViewFactory.tableInfo(this);
+        ShellDBInfoViewFactory.tableInfo(this::loadTableInfo);
+    }
+
+    /**
+     * 加载表信息
+     *
+     * @return 表信息
+     */
+    private ShellDBTableInfoData loadTableInfo() {
+        H2Table table = this.client().selectTable(this.tableName());
+        if (table == null) {
+            return null;
+        }
+        return ShellDBTableInfoData.of(DBDialect.H2, table.getName())
+                .comment(table.getComment())
+                .type(table.getType())
+                .createDefinition(this.client().showCreate(table.getName()));
     }
 
     @Override

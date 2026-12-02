@@ -1,13 +1,17 @@
 package cn.oyzh.easyshell.trees.sqlite.function;
 
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
+import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.trees.db.DBObjectKind;
 import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -88,9 +92,32 @@ public class ShellSqliteFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeIt
         ShellSqliteEventUtil.designFunction(this.client(), this.value());
     }
 
+    /**
+     * 查看函数信息
+     */
     @Override
     public void showInfo() {
-        ShellSqliteViewFactory.functionInfo(this);
+        ShellDBInfoViewFactory.functionInfo(this::loadFunctionInfo);
+    }
+
+    /**
+     * 加载函数信息
+     * <p>
+     * SQLite 函数与其它方言函数共用信息页，无法兼容的函数属性不再展示。
+     *
+     * @return 函数信息
+     */
+    private ShellDBDefinitionInfoData loadFunctionInfo() {
+        SQLiteFunction function = this.client().selectFunction(this.functionName());
+        if (function == null) {
+            return null;
+        }
+        ShellDBDefinitionInfoData data = ShellDBDefinitionInfoData.of(DBDialect.SQLITE, function.getName())
+                .definition(StringUtil.blankToDefault(function.getExpression(), function.getDefinition()));
+        if (!SQLiteFunction.KIND_BUILTIN.equals(function.getKind())) {
+            data.createDefinition(SQLiteFunctionCreateSqlGenerator.createFunction(function));
+        }
+        return data;
     }
 
     @Override

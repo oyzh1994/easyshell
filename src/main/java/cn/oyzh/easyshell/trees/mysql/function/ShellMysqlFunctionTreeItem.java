@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.trees.mysql.function;
 
+import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.function.MysqlFunction;
@@ -8,7 +10,7 @@ import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -111,9 +113,28 @@ public class ShellMysqlFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeIte
         }
     }
 
+    /**
+     * 查看函数信息
+     */
     @Override
     public void showInfo() {
-        ShellMysqlViewFactory.functionInfo(this);
+        ShellDBInfoViewFactory.functionInfo(this::loadFunctionInfo);
+    }
+
+    /**
+     * 加载函数信息
+     *
+     * @return 函数信息
+     */
+    private ShellDBDefinitionInfoData loadFunctionInfo() {
+        MysqlFunction function = this.dbItem().selectFunction(this.functionName());
+        if (function == null) {
+            return null;
+        }
+        return ShellDBDefinitionInfoData.of(DBDialect.MYSQL, function.getName())
+                .comment(function.getComment())
+                .definition(function.getDefinition())
+                .createDefinition(function.getCreateDefinition());
     }
 
     @Override

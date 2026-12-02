@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.trees.oracle.procedure;
 
+import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -9,7 +11,7 @@ import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -139,8 +141,26 @@ public class ShellOracleProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeI
         }
     }
 
+    /**
+     * 查看过程信息
+     */
     @Override
     public void showInfo() {
-        ShellOracleViewFactory.procedureInfo(this);
+        ShellDBInfoViewFactory.procedureInfo(this::loadProcedureInfo);
+    }
+
+    /**
+     * 加载过程信息
+     *
+     * @return 过程信息
+     */
+    private ShellDBDefinitionInfoData loadProcedureInfo() {
+        OracleProcedure procedure = this.dbItem().selectProcedure(this.procedureName());
+        if (procedure == null) {
+            return null;
+        }
+        return ShellDBDefinitionInfoData.of(DBDialect.ORACLE, procedure.getName())
+                .definition(procedure.getDefinition())
+                .createDefinition(procedure.getCreateDefinition());
     }
 }

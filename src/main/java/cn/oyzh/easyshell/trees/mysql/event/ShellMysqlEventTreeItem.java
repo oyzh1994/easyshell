@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.trees.mysql.event;
 
+import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
@@ -8,6 +10,7 @@ import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.EventSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -115,9 +118,28 @@ public class ShellMysqlEventTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
         }
     }
 
+    /**
+     * 查看事件信息
+     */
     @Override
     public void showInfo() {
-        cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory.eventInfo(this);
+        ShellDBInfoViewFactory.eventInfo(this::loadEventInfo);
+    }
+
+    /**
+     * 加载事件信息
+     *
+     * @return 事件信息
+     */
+    private ShellDBDefinitionInfoData loadEventInfo() {
+        MysqlEvent event = this.dbItem().selectEvent(this.eventName());
+        if (event == null) {
+            return null;
+        }
+        return ShellDBDefinitionInfoData.of(DBDialect.MYSQL, event.getName())
+                .comment(event.getComment())
+                .definition(event.getDefinition())
+                .createDefinition(event.getCreateDefinition());
     }
 
     /**

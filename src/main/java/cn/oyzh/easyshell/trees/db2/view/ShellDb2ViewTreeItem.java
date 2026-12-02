@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.db2.view;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
+import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
@@ -14,12 +14,14 @@ import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.record.Db2SelectRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2UpdateRecordParam;
 import cn.oyzh.easyshell.db2.view.Db2View;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.trees.db.DBObjectKind;
 import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -153,9 +155,28 @@ public class ShellDb2ViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue
         }
     }
 
+    /**
+     * 查看视图信息
+     */
     @Override
     public void showInfo() {
-        ShellDb2ViewFactory.viewInfo(this);
+        ShellDBInfoViewFactory.viewInfo(this::loadViewInfo);
+    }
+
+    /**
+     * 加载视图信息
+     *
+     * @return 视图信息
+     */
+    private ShellDBDefinitionInfoData loadViewInfo() {
+        Db2View view = this.dbItem().selectView(this.viewName());
+        if (view == null) {
+            return null;
+        }
+        return ShellDBDefinitionInfoData.of(DBDialect.DB2, view.getName())
+                .comment(view.getComment())
+                .definition(view.getDefinition())
+                .createDefinition(view.getCreateDefinition());
     }
 
     /**

@@ -2,10 +2,10 @@ package cn.oyzh.easyshell.h2;
 
 import cn.oyzh.easyshell.controller.connect.h2.ShellAddH2ConnectController;
 import cn.oyzh.easyshell.controller.connect.h2.ShellUpdateH2ConnectController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
+import cn.oyzh.easyshell.controller.db.info.ShellDBViewInfoController;
 import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaAddController;
 import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaUpdateController;
-import cn.oyzh.easyshell.controller.h2.table.ShellH2TableInfoController;
-import cn.oyzh.easyshell.controller.h2.view.ShellH2ViewInfoController;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.view.H2View;
@@ -39,12 +39,14 @@ import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewsTreeItem;
 import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.event.FXEventListener;
+import cn.oyzh.fx.plus.window.FXStageStyle;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.fx.plus.window.PopupAttribute;
 import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.application.Platform;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.paint.Color;
+import javafx.stage.Modality;
 import org.junit.Test;
 import org.w3c.dom.Document;
 
@@ -114,13 +116,8 @@ public class ShellH2ArchitectureTest {
             "/popups/h2/shellH2RecordFilterPopup.fxml",
             "/popups/h2/shellH2IndexFieldPopup.fxml",
             "/popups/h2/shellH2FieldInfoPopup.fxml",
-            "/fxml/h2/data/shellH2DataExport.fxml",
-            "/fxml/h2/data/shellH2DataImport.fxml",
-            "/fxml/h2/data/shellH2DataDump.fxml",
-            "/fxml/h2/data/shellH2DataRunSqlFile.fxml",
-            "/fxml/h2/data/shellH2DataTransport.fxml",
-            "/fxml/h2/table/shellH2TableInfo.fxml",
-            "/fxml/h2/view/shellH2ViewInfo.fxml"
+            "/fxml/db/info/shellDBTableInfo.fxml",
+            "/fxml/db/info/shellDBViewInfo.fxml"
     };
 
     @Test
@@ -146,18 +143,19 @@ public class ShellH2ArchitectureTest {
 
     @Test
     public void testInfoControllerResources() {
-        StageAttribute table = ShellH2TableInfoController.class.getAnnotation(StageAttribute.class);
-        StageAttribute view = ShellH2ViewInfoController.class.getAnnotation(StageAttribute.class);
+        StageAttribute table = ShellDBTableInfoController.class.getAnnotation(StageAttribute.class);
+        StageAttribute view = ShellDBViewInfoController.class.getAnnotation(StageAttribute.class);
         assertNotNull(table);
         assertNotNull(view);
-        assertEquals("/fxml/h2/table/shellH2TableInfo.fxml", table.value());
-        assertEquals("/fxml/h2/view/shellH2ViewInfo.fxml", view.value());
-        assertEquals(StageController.class, ShellH2TableInfoController.class.getSuperclass());
-        assertEquals(StageController.class, ShellH2ViewInfoController.class.getSuperclass());
-        // H2 不支持 SQL 函数设计器，不提供函数信息控制器
-        assertEquals(0, (long) Arrays.stream(ShellH2ArchitectureTest.class.getClasses())
-                .filter(clazz -> clazz.getSimpleName().contains("FunctionInfoController"))
-                .count());
+        assertEquals("/fxml/db/info/shellDBTableInfo.fxml", table.value());
+        assertEquals("/fxml/db/info/shellDBViewInfo.fxml", view.value());
+        assertTrue(StageController.class.isAssignableFrom(ShellDBTableInfoController.class));
+        assertTrue(StageController.class.isAssignableFrom(ShellDBViewInfoController.class));
+        for (StageAttribute attribute : List.of(table, view)) {
+            assertTrue(attribute.multipliable());
+            assertEquals(FXStageStyle.EXTENDED, attribute.stageStyle());
+            assertEquals(Modality.APPLICATION_MODAL, attribute.modality());
+        }
     }
 
     @Test
@@ -506,7 +504,7 @@ public class ShellH2ArchitectureTest {
 
     @Test
     public void testH2QueryExportUsesSchemaInsteadOfSqliteMain() throws Exception {
-        String content = this.resourceText("/fxml/h2/data/shellH2DataExport.fxml");
+        String content = this.resourceText("/fxml/db/data/shellDBDataExport.fxml");
         assertTrue(content.contains("fx:id=\"database\""));
         assertFalse(content.contains("text=\"main\""));
         assertNotNull(ShellH2RootTreeItem.class.getMethod(
@@ -856,26 +854,26 @@ public class ShellH2ArchitectureTest {
     @Test
     public void testDataToolsUseWizardLayout() throws Exception {
         for (String resource : List.of(
-                "/fxml/h2/data/shellH2DataExport.fxml",
-                "/fxml/h2/data/shellH2DataImport.fxml")) {
+                "/fxml/db/data/shellDBDataExport.fxml",
+                "/fxml/db/data/shellDBDataImport.fxml")) {
             String content = this.resourceText(resource);
             assertTrue(resource, content.contains("FXHeaderBar"));
             assertTrue(resource, content.contains("fx:id=\"step1\""));
             assertTrue(resource, content.contains("fx:id=\"step5\""));
         }
-        String dump = this.resourceText("/fxml/h2/data/shellH2DataDump.fxml");
+        String dump = this.resourceText("/fxml/db/data/shellDBDataDump.fxml");
         assertTrue(dump.contains("FXHeaderBar"));
         assertTrue(dump.contains("DBDataDumpTypeComboBox"));
 
-        String runSql = this.resourceText("/fxml/h2/data/shellH2DataRunSqlFile.fxml");
+        String runSql = this.resourceText("/fxml/db/data/shellDBDataRunFile.fxml");
         assertTrue(runSql.contains("FXHeaderBar"));
         assertTrue(runSql.contains("ChooseFileTextField"));
 
-        String transport = this.resourceText("/fxml/h2/data/shellH2DataTransport.fxml");
+        String transport = this.resourceText("/fxml/db/data/shellDBDataTransport.fxml");
         assertTrue(transport.contains("FXHeaderBar"));
         assertTrue(transport.contains("DBDataTransportNameListView"));
-        assertTrue(transport.contains("ShellConnectTextField filterMode=\"h2\" fx:id=\"sourceInfo\""));
-        assertTrue(transport.contains("ShellConnectTextField filterMode=\"h2\" fx:id=\"targetInfo\""));
+        assertTrue(transport.contains("fx:id=\"sourceInfo\""));
+        assertTrue(transport.contains("fx:id=\"targetInfo\""));
     }
 
     /**

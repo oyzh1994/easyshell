@@ -1,8 +1,6 @@
 package cn.oyzh.easyshell.trees.dameng.view;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
@@ -14,12 +12,16 @@ import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.record.DamengSelectRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengUpdateRecordParam;
 import cn.oyzh.easyshell.dameng.view.DamengView;
+import cn.oyzh.easyshell.db.info.ShellDBDefinitionInfoData;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
+import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.DBObjectKind;
 import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
-import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -153,9 +155,28 @@ public class ShellDamengViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
         }
     }
 
+    /**
+     * 查看视图信息
+     */
     @Override
     public void showInfo() {
-        ShellDamengViewFactory.viewInfo(this);
+        ShellDBInfoViewFactory.viewInfo(this::loadViewInfo);
+    }
+
+    /**
+     * 加载视图信息
+     *
+     * @return 视图信息
+     */
+    private ShellDBDefinitionInfoData loadViewInfo() {
+        DamengView view = this.dbItem().selectView(this.viewName());
+        if (view == null) {
+            return null;
+        }
+        return ShellDBDefinitionInfoData.of(DBDialect.DAMENG, view.getName())
+                .comment(view.getComment())
+                .definition(view.getDefinition())
+                .createDefinition(view.getCreateDefinition());
     }
 
     /**

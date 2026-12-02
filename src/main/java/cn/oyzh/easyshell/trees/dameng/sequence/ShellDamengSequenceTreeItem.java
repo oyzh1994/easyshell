@@ -1,15 +1,17 @@
 package cn.oyzh.easyshell.trees.dameng.sequence;
 
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
+import cn.oyzh.easyshell.db.info.ShellDBInfoViewFactory;
+import cn.oyzh.easyshell.db.info.ShellDBSequenceInfoData;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
+import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.DBObjectKind;
 import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
 import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
-import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
-import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -139,8 +141,32 @@ public class ShellDamengSequenceTreeItem extends DBObjectTreeItem<DBObjectTreeIt
         }
     }
 
+    /**
+     * 查看序列信息
+     */
     @Override
     public void showInfo() {
-        ShellDamengViewFactory.sequenceInfo(this);
+        ShellDBInfoViewFactory.sequenceInfo(this::loadSequenceInfo);
+    }
+
+    /**
+     * 加载序列信息
+     *
+     * @return 序列信息
+     */
+    private ShellDBSequenceInfoData loadSequenceInfo() {
+        DamengSequence sequence = this.dbItem().selectSequence(this.sequenceName());
+        if (sequence == null) {
+            return null;
+        }
+        ShellDBSequenceInfoData data = ShellDBSequenceInfoData.of(DBDialect.DAMENG, sequence.getName())
+                .createDefinition(sequence.getCreateDefinition());
+        if (sequence.getMinVal() != null) { data.minVal(sequence.getMinVal() + ""); }
+        if (sequence.getMaxVal() != null) { data.maxVal(sequence.getMaxVal() + ""); }
+        if (sequence.getCurrentVal() != null) { data.currentVal(sequence.getCurrentVal() + ""); }
+        if (sequence.getIncrementBy() != null) { data.incrementBy(sequence.getIncrementBy() + ""); }
+        data.order(sequence.isOrder() ? "Y" : "N")
+                .cycle(sequence.isCycle() ? "Y" : "N");
+        return data;
     }
 }

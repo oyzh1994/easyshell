@@ -1,3 +1,5 @@
+<!-- 已停用：已由公共信息页 /fxml/db/info/shellDBFunctionInfo.fxml 取代，原实现整体保留为注释，仅作历史参考 -->
+<!--
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import cn.oyzh.easyshell.fx.ShellDataEditor?>
@@ -74,3 +76,4 @@
         </CloseButton>
     </FXHBox>
 </FXVBox>
+-->
