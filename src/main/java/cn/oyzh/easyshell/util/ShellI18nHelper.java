@@ -971,8 +971,28 @@ public class ShellI18nHelper {
         return text("shell.zk.nodeAlreadyExists", path);
     }
 
+    public static String redisOpenSubscribe() {
+        return text("shell.redis.openSubscribe");
+    }
+
+    public static String zkOpenAuth() {
+        return text("shell.zk.openAuth");
+    }
+
+    public static String dbHidden() {
+        return text("shell.db.hidden");
+    }
+
     public static String zkHistoryRestored(String connect, String path) {
         return text("shell.zk.historyRestored", connect, path);
+    }
+
+    public static String dbGeneratedColumn() {
+        return text("shell.db.generatedColumn");
+    }
+
+    public static String dbVirtualColumn() {
+        return text("shell.db.virtualColumn");
     }
 
     public static String fieldAlreadyExists(String field) {
@@ -1668,7 +1688,11 @@ public class ShellI18nHelper {
     }
 
     public static String driverStatus(String status) {
-        return text("shell.driver.status." + status);
+        return switch (status) {
+            case "installed" -> text("shell.driver.status.installed");
+            case "missing" -> text("shell.driver.status.missing");
+            default -> status;
+        };
     }
 
     public static String driverRemark() {
@@ -1684,7 +1708,11 @@ public class ShellI18nHelper {
     }
 
     public static String driverSource(String source) {
-        return text("shell.driver.source." + source);
+        return switch (source) {
+            case "remote" -> text("shell.driver.source.remote");
+            case "local" -> text("shell.driver.source.local");
+            default -> source;
+        };
     }
 
     public static String driverAvailableVersions() {

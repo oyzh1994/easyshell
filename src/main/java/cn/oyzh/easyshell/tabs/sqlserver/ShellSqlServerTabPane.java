@@ -48,17 +48,21 @@ import cn.oyzh.easyshell.event.sqlserver.view.ShellSqlServerViewDroppedEvent;
 import cn.oyzh.easyshell.event.sqlserver.view.ShellSqlServerViewOpenEvent;
 import cn.oyzh.easyshell.event.sqlserver.view.ShellSqlServerViewRenamedEvent;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
+import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.sqlserver.function.ShellSqlServerFunctionDesignTab;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTab;
 import cn.oyzh.easyshell.tabs.sqlserver.home.ShellSqlServerHomeTab;
 import cn.oyzh.easyshell.tabs.sqlserver.procedure.ShellSqlServerProcedureDesignTab;
-import cn.oyzh.easyshell.tabs.sqlserver.query.ShellSqlServerQueryMainTab;
+import cn.oyzh.easyshell.db.query.ShellQueryTargets;
+import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.sqlserver.sequence.ShellSqlServerSequenceDesignTab;
 import cn.oyzh.easyshell.tabs.sqlserver.table.ShellSqlServerTableDesignTab;
-import cn.oyzh.easyshell.tabs.sqlserver.table.ShellSqlServerTableRecordTab;
-import cn.oyzh.easyshell.tabs.sqlserver.terminal.ShellSqlServerTerminalTab;
+
+import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
+import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.sqlserver.view.ShellSqlServerViewDesignTab;
-import cn.oyzh.easyshell.tabs.sqlserver.view.ShellSqlServerViewRecordTab;
+
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.DBDialect;
@@ -224,9 +228,10 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
      * @param tableName 表名称
      * @return 结果
      */
-    private ShellSqlServerTableRecordTab getTableRecordTab(ShellSqlServerSchemaTreeItem dbItem, String tableName) {
+    private ShellDBRecordTab getRecordTab(Object dbItem, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellSqlServerTableRecordTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(tableName, tab1.tableName())) {
+            if (tab instanceof ShellDBRecordTab tab1 && tab1.target() != null
+                    && tab1.target().source() == dbItem && StringUtil.equals(tableName, tab1.target().objectName())) {
                 return tab1;
             }
         }
@@ -243,22 +248,6 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     private ShellSqlServerTableDesignTab getTableDesignTab(ShellSqlServerSchemaTreeItem dbItem, String tableName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellSqlServerTableDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
-                return tab1;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取视图记录tab
-     *
-     * @param dbItem   db节点
-     * @param viewName 视图名称
-     * @return 结果
-     */
-    private ShellSqlServerViewRecordTab getViewRecordTab(ShellSqlServerSchemaTreeItem dbItem, String viewName) {
-        for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellSqlServerViewRecordTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(viewName, tab1.viewName())) {
                 return tab1;
             }
         }
@@ -303,9 +292,9 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
      * @param queryId 数据id
      * @return 结果
      */
-    private ShellSqlServerQueryMainTab getSqlServerQueryMainTab(String queryId) {
+    private ShellDBQueryMainTab getQueryMainTab(String queryId) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellSqlServerQueryMainTab tab1 && StringUtil.equals(tab1.queryId(), queryId)) {
+            if (tab instanceof ShellDBQueryMainTab tab1 && StringUtil.equals(tab1.queryId(), queryId)) {
                 return tab1;
             }
         }
@@ -320,13 +309,13 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onTableOpen(ShellSqlServerTableOpenEvent event) {
         try {
-            ShellSqlServerTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab == null) {
-                tab = new ShellSqlServerTableRecordTab();
+                tab = new ShellDBRecordTab();
                 this.addTab(tab);
             }
             this.select(tab);
-            tab.init(event.data());
+            tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -340,7 +329,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onTableRenamed(ShellSqlServerTableRenamedEvent event) {
         try {
-            ShellSqlServerTableRecordTab tab1 = this.getTableRecordTab(event.getDbItem(), event.getNewTableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewTableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -362,7 +351,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onTableCleared(ShellSqlServerTableClearedEvent event) {
         try {
-            ShellSqlServerTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -379,7 +368,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onTableTruncated(ShellSqlServerTableTruncatedEvent event) {
         try {
-            ShellSqlServerTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -396,7 +385,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onTableDropped(ShellSqlServerTableDroppedEvent event) {
         try {
-            ShellSqlServerTableRecordTab tab1 = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -418,7 +407,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onTableAlerted(ShellSqlServerTableAlertedEvent event) {
         try {
-            ShellSqlServerTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -437,13 +426,13 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onViewOpen(ShellSqlServerViewOpenEvent event) {
         try {
-            ShellSqlServerViewRecordTab tab = this.getViewRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.viewName());
             if (tab == null) {
-                tab = new ShellSqlServerViewRecordTab();
+                tab = new ShellDBRecordTab();
                 this.addTab(tab);
             }
             this.select(tab);
-            tab.init(event.data());
+            tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
@@ -457,11 +446,11 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onQueryAdd(ShellSqlServerQueryAddEvent event) {
         try {
-            ShellSqlServerQueryMainTab tab = new ShellSqlServerQueryMainTab();
+            ShellDBQueryMainTab tab = new ShellDBQueryMainTab();
             this.addTab(tab);
             this.select(tab);
             ShellQuery query = new ShellQuery();
-            tab.init(query, event.data());
+            tab.init(query, ShellQueryTargets.of(event.data()));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -475,7 +464,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onQueryDeleted(ShellSqlServerQueryDeletedEvent event) {
         try {
-            ShellSqlServerQueryMainTab tab = this.getSqlServerQueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
                 this.removeTab(tab);
             }
@@ -492,11 +481,11 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onQueryOpen(ShellSqlServerQueryOpenEvent event) {
         try {
-            ShellSqlServerQueryMainTab tab = this.getSqlServerQueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab == null) {
-                tab = new ShellSqlServerQueryMainTab();
+                tab = new ShellDBQueryMainTab();
                 this.addTab(tab);
-                tab.init(event.data(), event.getDbItem());
+                tab.init(event.data(), ShellQueryTargets.of(event.getDbItem()));
             }
             this.select(tab);
         } catch (Exception ex) {
@@ -512,7 +501,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onQueryRenamed(ShellSqlServerQueryRenamedEvent event) {
         try {
-            ShellSqlServerQueryMainTab tab = this.getSqlServerQueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -968,7 +957,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void viewAlerted(ShellSqlServerViewAlertedEvent event) {
         try {
-            ShellSqlServerViewRecordTab tab = this.getViewRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -987,7 +976,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onViewRenamed(ShellSqlServerViewRenamedEvent event) {
         try {
-            ShellSqlServerViewRecordTab tab1 = this.getViewRecordTab(event.getDbItem(), event.getNewViewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewViewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1009,7 +998,7 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onViewDropped(ShellSqlServerViewDroppedEvent event) {
         try {
-            ShellSqlServerViewRecordTab tab1 = this.getViewRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.viewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1067,11 +1056,11 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
     @EventSubscribe
     private void onTerminalOpen(ShellSqlServerTerminalOpenEvent event) {
         try {
-            ShellSqlServerTerminalTab tab = this.getTerminalTab(event.data());
+            ShellDBTerminalTab tab = this.getTerminalTab(event.data());
             if (tab == null) {
-                tab = new ShellSqlServerTerminalTab();
+                tab = new ShellDBTerminalTab();
                 this.addTab(tab);
-                tab.init(event.data());
+                tab.init(ShellTerminalTargets.of(event.data()));
             }
             this.select(tab);
         } catch (Exception ex) {
@@ -1085,9 +1074,9 @@ public class ShellSqlServerTabPane extends RichTabPane implements FXEventListene
      * @param dbItem 数据库树节点
      * @return 终端标签
      */
-    private ShellSqlServerTerminalTab getTerminalTab(ShellSqlServerSchemaTreeItem dbItem) {
+    private ShellDBTerminalTab getTerminalTab(ShellSqlServerSchemaTreeItem dbItem) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellSqlServerTerminalTab tab1 && tab1.dbItem() == dbItem){
+            if (tab instanceof ShellDBTerminalTab tab1 && tab1.target() != null && tab1.target().source() == dbItem){
                 return tab1;
             }
         }

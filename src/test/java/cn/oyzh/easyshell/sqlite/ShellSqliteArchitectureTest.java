@@ -90,10 +90,10 @@ public class ShellSqliteArchitectureTest {
             "/fxml/connect/sqlite/shellUpdateSqliteConnect.fxml",
             "/tabs/sqlite/shellSqliteTab.fxml",
             "/tabs/sqlite/home/shellSqliteHomeTab.fxml",
-            "/tabs/sqlite/query/shellSqliteQueryMainTab.fxml",
-            "/tabs/sqlite/query/shellSqliteQueryInfoTab.fxml",
-            "/tabs/sqlite/query/shellSqliteQuerySelectTab.fxml",
-            "/tabs/sqlite/query/shellSqliteQueryExplainTab.fxml",
+            "/tabs/db/query/shellDBQueryMainTab.fxml",
+            "/tabs/db/query/shellDBQueryInfoTab.fxml",
+            "/tabs/db/query/shellDBQuerySelectTab.fxml",
+            "/tabs/db/query/shellDBQueryExplainTab.fxml",
             "/tabs/sqlite/terminal/shellSqliteTerminalTab.fxml",
             "/tabs/sqlite/table/shellSqliteTableDesignTab.fxml",
             "/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml",
@@ -691,19 +691,17 @@ public class ShellSqliteArchitectureTest {
         assertTrue(extra.indexOf("fx:id=\"generatedStorageBox\"")
                 < extra.indexOf("fx:id=\"generatedStorage\""));
 
-        String records = this.resourceText("/tabs/sqlite/table/shellSqliteTableRecordTab.fxml");
+        String records = this.resourceText("/tabs/db/record/shellDBRecordTab.fxml");
         assertTrue(records.contains("PageBox"));
         assertTrue(records.contains("ShellDBRecordTableView"));
         assertTrue(records.contains("fx:id=\"apply\""));
         assertTrue(records.contains("fx:id=\"discard\""));
         assertTrue(records.contains("FilterSVGGlyph"));
 
-        String viewRecords = this.resourceText("/tabs/sqlite/view/shellSqliteViewRecordTab.fxml");
-        assertTrue(viewRecords.contains("PageBox"));
-        assertTrue(viewRecords.contains("ShellDBRecordTableView"));
-        assertTrue(viewRecords.contains("fx:id=\"apply\""));
-        assertTrue(viewRecords.contains("fx:id=\"discard\""));
-        assertTrue(viewRecords.contains("FilterSVGGlyph"));
+        // 表/视图记录页已合并为 tabs/db/record 统一页，导入仅表、导出表和视图均支持
+        assertTrue(records.contains("fx:id=\"importBtn\""));
+        assertTrue(records.contains("#importData"));
+        assertTrue(records.contains("#exportData"));
 
         String viewDesign = this.resourceText("/tabs/sqlite/view/shellSqliteViewDesignTab.fxml");
         assertTrue(viewDesign.contains("ShellSqliteQueryEditor"));
@@ -773,14 +771,15 @@ public class ShellSqliteArchitectureTest {
                 "cn/oyzh/easyshell/tabs/sqlite/function/ShellSqliteFunctionDesignTabController.java");
         assertTrue(functionController.contains("result.setExpression(this.generatedExpression.getText())"));
 
-        String query = this.resourceText("/tabs/sqlite/query/shellSqliteQueryMainTab.fxml");
-        assertTrue(query.contains("ShellSqliteQueryInfoTab"));
+        // 旧方言查询页已统一到 tabs/db/query
+        String query = this.resourceText("/tabs/db/query/shellDBQueryMainTab.fxml");
+        assertTrue(query.contains("ShellDBQueryInfoTab"));
         assertTrue(query.contains("ExplainSVGGlyph"));
         assertTrue(query.contains("fx:id=\"infoTab\""));
         assertFalse(query.contains("ExportSVGGlyph"));
-        String queryInfo = this.resourceText("/tabs/sqlite/query/shellSqliteQueryInfoTab.fxml");
+        String queryInfo = this.resourceText("/tabs/db/query/shellDBQueryInfoTab.fxml");
         assertTrue(queryInfo.contains("fx:id=\"infoArea\""));
-        String querySelect = this.resourceText("/tabs/sqlite/query/shellSqliteQuerySelectTab.fxml");
+        String querySelect = this.resourceText("/tabs/db/query/shellDBQuerySelectTab.fxml");
         assertTrue(querySelect.contains("ExportSVGGlyph"));
         assertTrue(querySelect.contains("ShellDBRecordTableView"));
         assertTrue(querySelect.contains("fx:id=\"add\""));
@@ -788,10 +787,10 @@ public class ShellSqliteArchitectureTest {
         assertTrue(querySelect.contains("fx:id=\"apply\""));
         assertTrue(querySelect.contains("fx:id=\"discard\""));
         assertTrue(querySelect.contains("#reload"));
-        String queryExplain = this.resourceText("/tabs/sqlite/query/shellSqliteQueryExplainTab.fxml");
-        assertTrue(queryExplain.contains("SQLiteResultTableView"));
+        String queryExplain = this.resourceText("/tabs/db/query/shellDBQueryExplainTab.fxml");
+        assertTrue(queryExplain.contains("ShellDBRecordTableView"));
         String queryController = this.sourceText(
-                "cn/oyzh/easyshell/tabs/sqlite/query/ShellSqliteQueryMainTabController.java");
+                "cn/oyzh/easyshell/tabs/db/query/ShellDBQueryMainTabController.java");
         assertTrue(queryController.contains("private void clearTabs()"));
         assertTrue(queryController.contains("initSelectTab"));
         assertTrue(queryController.contains("initExplainTab"));
@@ -805,18 +804,18 @@ public class ShellSqliteArchitectureTest {
     @Test
     public void testSqliteQueryResultEditingMatchesMysqlAndDameng() throws Exception {
         String controller = this.sourceText(
-                "cn/oyzh/easyshell/tabs/sqlite/query/ShellSqliteQuerySelectTabController.java");
+                "cn/oyzh/easyshell/tabs/db/query/ShellDBQuerySelectTabController.java");
         assertTrue(controller.contains("if (result.isUpdatable())"));
         assertTrue(controller.contains("if (result.isFullColumn())"));
-        assertTrue(controller.contains("private void insertRecord(SQLiteRecord record)"));
-        assertTrue(controller.contains("private void updateRecord(SQLiteRecord record)"));
+        assertTrue(controller.contains("private void insertRecord(DBRecord record)"));
+        assertTrue(controller.contains("private void updateRecord(DBRecord record)"));
         assertTrue(controller.contains("private void deleteRecord()"));
         assertTrue(controller.contains("DBStatusListenerManager.removeListener(this.changeListener)"));
         assertTrue(controller.contains("this.recordTable.setCtrlSAction(this::apply)"));
         // 是否可编辑的判断已提升到公共查询结果基类，SQLite 结果类继承该能力
         assertTrue(cn.oyzh.fx.db.query.DBQueryResult.class
                 .isAssignableFrom(cn.oyzh.easyshell.query.sqlite.ShellSQLiteQueryResult.class));
-        String fxml = this.resourceText("/tabs/sqlite/query/shellSqliteQuerySelectTab.fxml");
+        String fxml = this.resourceText("/tabs/db/query/shellDBQuerySelectTab.fxml");
         assertTrue(fxml.contains("ShellDBRecordTableView"));
         assertTrue(fxml.contains("onMousePrimaryClicked=\"#addRecord\""));
         assertTrue(fxml.contains("onMousePrimaryClicked=\"#deleteRecord\""));

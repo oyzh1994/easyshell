@@ -59,7 +59,7 @@
             </HBox.margin>
         </FilterSVGGlyph>
         <FXHBox fx:id="importExportBox">
-            <ImportSVGGlyph groupId="action2" onMousePrimaryClicked="#importData">
+            <ImportSVGGlyph groupId="action2" fx:id="importBtn" onMousePrimaryClicked="#importData">
                 <HBox.margin>
                     <Insets left="5" top="10"/>
                 </HBox.margin>

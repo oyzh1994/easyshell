@@ -1,7 +1,9 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalPane?>
-<PostgresqlTerminalPane xmlns="http://javafx.com/javafx"
-                    xmlns:fx="http://javafx.com/fxml"
-                    fx:controller="cn.oyzh.easyshell.tabs.postgresql.terminal.ShellPostgresqlTerminalTabController"
-                    fx:id="terminal" editable="false" flexWidth="100%" flexHeight="100%">
-</PostgresqlTerminalPane>
+<!--<?xml version="1.0" encoding="UTF-8"?>-->
+<!-- 已停用：统一到 tabs/db/terminal/shellDBTerminalTab.fxml -->
+<!--<?import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalPane?>-->
+<!--<PostgresqlTerminalPane xmlns="http://javafx.com/javafx"-->
+<!--                    xmlns:fx="http://javafx.com/fxml"-->
+<!--                    fx:controller="cn.oyzh.easyshell.tabs.postgresql.terminal.ShellPostgresqlTerminalTabController"-->
+<!--                    fx:id="terminal" editable="false" flexWidth="100%" flexHeight="100%">-->
+<!--</PostgresqlTerminalPane>-->
+<!--

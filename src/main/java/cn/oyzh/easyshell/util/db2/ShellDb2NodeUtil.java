@@ -148,40 +148,40 @@ public class ShellDb2NodeUtil {
         return node;
     }
 
-    public static List<FXLabel> generateTags(Db2Column column) {
-        List<FXLabel> labels = new ArrayList<>();
-        if (column.isNullable()) {
-            FXLabel label = new FXLabel(I18nHelper.nullable());
-            label.addClass("tag_nullable");
-            labels.add(label);
-        }
-        if (column.isAutoIncrement()) {
-            FXLabel label = new FXLabel(I18nHelper.autoIncrement());
-            label.addClass("tag_autoIncrement");
-            labels.add(label);
-        }
-        if (column.isUpdateOnCurrentTimestamp()) {
-            FXLabel label = new FXLabel(I18nHelper.updateByCurrentTimestamp());
-            label.addClass("tag_updateOnCurrentTimestamp");
-            labels.add(label);
-        }
-        if (column.isPrimaryKey()) {
-            FXLabel label = new FXLabel(I18nHelper.primaryKey());
-            label.addClass("tag_primaryKey");
-            labels.add(label);
-        }
-        if (column.isUnsigned()) {
-            FXLabel label = new FXLabel(I18nHelper.unsigned());
-            label.addClass("tag_unsigned");
-            labels.add(label);
-        }
-        if (column.isZeroFill()) {
-            FXLabel label = new FXLabel(I18nHelper.zeroFill());
-            label.addClass("tag_zeroFill");
-            labels.add(label);
-        }
-        return labels;
-    }
+//    public static List<FXLabel> generateTags(Db2Column column) {
+//        List<FXLabel> labels = new ArrayList<>();
+//        if (column.isNullable()) {
+//            FXLabel label = new FXLabel(I18nHelper.nullable());
+//            label.addClass("tag_nullable");
+//            labels.add(label);
+//        }
+//        if (column.isAutoIncrement()) {
+//            FXLabel label = new FXLabel(I18nHelper.autoIncrement());
+//            label.addClass("tag_autoIncrement");
+//            labels.add(label);
+//        }
+//        if (column.isUpdateOnCurrentTimestamp()) {
+//            FXLabel label = new FXLabel(I18nHelper.updateByCurrentTimestamp());
+//            label.addClass("tag_updateOnCurrentTimestamp");
+//            labels.add(label);
+//        }
+//        if (column.isPrimaryKey()) {
+//            FXLabel label = new FXLabel(I18nHelper.primaryKey());
+//            label.addClass("tag_primaryKey");
+//            labels.add(label);
+//        }
+//        if (column.isUnsigned()) {
+//            FXLabel label = new FXLabel(I18nHelper.unsigned());
+//            label.addClass("tag_unsigned");
+//            labels.add(label);
+//        }
+//        if (column.isZeroFill()) {
+//            FXLabel label = new FXLabel(I18nHelper.zeroFill());
+//            label.addClass("tag_zeroFill");
+//            labels.add(label);
+//        }
+//        return labels;
+//    }
 
     /**
      * 处理小数位

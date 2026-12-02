@@ -31,15 +31,21 @@ import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryUtil;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
+import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
+import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.sqlite.function.ShellSqliteFunctionDesignTab;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTab;
 import cn.oyzh.easyshell.tabs.sqlite.home.ShellSqliteHomeTab;
-import cn.oyzh.easyshell.tabs.sqlite.query.ShellSqliteQueryMainTab;
+import cn.oyzh.easyshell.db.query.ShellQueryTargets;
+import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.sqlite.table.ShellSqliteTableDesignTab;
-import cn.oyzh.easyshell.tabs.sqlite.table.ShellSqliteTableRecordTab;
-import cn.oyzh.easyshell.tabs.sqlite.terminal.ShellSqliteTerminalTab;
+
+import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
+import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.sqlite.view.ShellSqliteViewDesignTab;
-import cn.oyzh.easyshell.tabs.sqlite.view.ShellSqliteViewRecordTab;
+
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewTreeItem;
@@ -248,19 +254,19 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
     public void openQuery(ShellQuery query) {
         if (query != null && StringUtil.isNotBlank(query.getUid())) {
             for (Tab item : this.getTabs()) {
-                if (item instanceof ShellSqliteQueryMainTab tab
+                if (item instanceof ShellDBQueryMainTab tab
                         && StringUtil.equals(tab.query().getUid(), query.getUid())) {
                     this.select(tab);
                     return;
                 }
             }
         }
-        ShellSqliteQueryMainTab tab = new ShellSqliteQueryMainTab();
+        ShellDBQueryMainTab tab = new ShellDBQueryMainTab();
         this.addTab(tab);
         if (query == null) {
             query = new ShellQuery();
         }
-        tab.init(query, this.treeView.root());
+        tab.init(query, ShellQueryTargets.of(this.treeView.root()));
         this.select(tab);
     }
 
@@ -284,15 +290,15 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param tableName 表名称
      */
     public void openTableRecord(String tableName) {
-        ShellSqliteTableRecordTab tab = this.getTableRecordTab(tableName);
+        ShellDBRecordTab tab = this.getRecordTab(tableName);
         if (tab == null) {
             ShellSqliteTableTreeItem item = this.treeView == null ? null : this.treeView.findTableItem(tableName);
             if (item == null) {
                 return;
             }
-            tab = new ShellSqliteTableRecordTab();
+            tab = new ShellDBRecordTab();
             this.addTab(tab);
-            tab.init(item);
+            tab.init(ShellRecordTargets.of(item));
         }
         this.select(tab);
     }
@@ -303,7 +309,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * @param viewName 视图名称
      */
     public void openViewRecord(String viewName) {
-        ShellSqliteViewRecordTab tab = this.getViewRecordTab(viewName);
+        ShellDBRecordTab tab = this.getRecordTab(viewName);
         if (tab == null) {
             ShellSqliteViewTreeItem item = this.treeView == null ? null : this.treeView.findViewItem(viewName);
             if (item == null) {
@@ -315,9 +321,9 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
                 this.openViewDesign(viewName);
                 return;
             }
-            tab = new ShellSqliteViewRecordTab();
+            tab = new ShellDBRecordTab();
             this.addTab(tab);
-            tab.init(item);
+            tab.init(ShellRecordTargets.of(item));
         }
         this.select(tab);
     }
@@ -326,9 +332,9 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
      * 打开终端标签页
      */
     public void openTerminal() {
-        ShellSqliteTerminalTab tab = new ShellSqliteTerminalTab();
+        ShellDBTerminalTab tab = new ShellDBTerminalTab();
         this.addTab(tab);
-        tab.init(this.treeView.root());
+        tab.init(ShellTerminalTargets.of(this.treeView.root()));
         this.select(tab);
     }
 
@@ -418,7 +424,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
         boolean created = StringUtil.isBlank(event.originalName()) && StringUtil.isNotBlank(event.tableName());
         boolean deleted = StringUtil.isNotBlank(event.originalName()) && StringUtil.isBlank(event.tableName());
-        ShellSqliteTableRecordTab tab = this.getTableRecordTab(event.originalName());
+        ShellDBRecordTab tab = this.getRecordTab(event.originalName());
         if (tab != null) {
             if (StringUtil.isBlank(event.tableName())) {
                 tab.closeTab();
@@ -462,7 +468,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
         boolean created = StringUtil.isBlank(event.originalName()) && StringUtil.isNotBlank(event.viewName());
         boolean deleted = StringUtil.isNotBlank(event.originalName()) && StringUtil.isBlank(event.viewName());
-        ShellSqliteViewRecordTab tab = this.getViewRecordTab(event.originalName());
+        ShellDBRecordTab tab = this.getRecordTab(event.originalName());
         if (tab != null) {
             if (StringUtil.isBlank(event.viewName())) {
                 tab.closeTab();
@@ -718,7 +724,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
             return;
         }
         for (Tab item : this.getTabs()) {
-            if (item instanceof ShellSqliteQueryMainTab tab
+            if (item instanceof ShellDBQueryMainTab tab
                     && StringUtil.equals(tab.query().getUid(), event.data().getUid())) {
                 tab.flush();
                 break;
@@ -732,7 +738,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryDeleted(ShellSqliteQueryDeletedEvent event) {
         if (event.client() == this.getClient() && event.data() != null) {
-            ShellSqliteQueryMainTab tab = this.getQueryTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryTab(event.queryId());
             if (tab != null) {
                 this.removeTab(tab);
             }
@@ -745,7 +751,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryRenamed(ShellSqliteQueryRenamedEvent event) {
         if (event.client() == this.getClient() && event.data() != null) {
-            ShellSqliteQueryMainTab tab = this.getQueryTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryTab(event.queryId());
             if (tab != null) {
                 tab.query().setName(event.queryName());
                 tab.flush();
@@ -763,29 +769,20 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
     }
 
-    private ShellSqliteTableRecordTab getTableRecordTab(String tableName) {
+    private ShellDBRecordTab getRecordTab(String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellSqliteTableRecordTab recordTab
-                    && StringUtil.equals(recordTab.tableName(), tableName)) {
+            if (tab instanceof ShellDBRecordTab recordTab
+                    && recordTab.target() != null
+                    && StringUtil.equals(recordTab.target().objectName(), tableName)) {
                 return recordTab;
             }
         }
         return null;
     }
 
-    private ShellSqliteViewRecordTab getViewRecordTab(String viewName) {
+    private ShellDBQueryMainTab getQueryTab(String queryId) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellSqliteViewRecordTab recordTab
-                    && StringUtil.equals(recordTab.viewName(), viewName)) {
-                return recordTab;
-            }
-        }
-        return null;
-    }
-
-    private ShellSqliteQueryMainTab getQueryTab(String queryId) {
-        for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellSqliteQueryMainTab queryTab
+            if (tab instanceof ShellDBQueryMainTab queryTab
                     && StringUtil.equals(queryTab.query().getUid(), queryId)) {
                 return queryTab;
             }

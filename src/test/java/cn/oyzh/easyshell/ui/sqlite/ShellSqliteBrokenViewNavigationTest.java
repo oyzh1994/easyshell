@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.ui.sqlite;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
-import cn.oyzh.easyshell.tabs.sqlite.view.ShellSqliteViewRecordTab;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import javafx.application.Platform;
 import org.junit.BeforeClass;
@@ -14,6 +14,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.assertEquals;
@@ -22,10 +23,17 @@ import static org.junit.Assert.assertTrue;
 
 /**
  * SQLite 坏视图导航回归测试。
+ * <p>
+ * 视图分组节点为异步加载，需等待视图节点就绪后再触发导航。
  *
  * @since 2026-11-04
  */
 public class ShellSqliteBrokenViewNavigationTest {
+
+    static {
+        // 测试进程不会走应用启动流程，需要手动注册 JDBC Provider
+        cn.oyzh.easyshell.driver.ShellJdbcDriverContext.initialize();
+    }
 
     @BeforeClass
     public static void startJavaFx() throws Exception {
@@ -47,8 +55,9 @@ public class ShellSqliteBrokenViewNavigationTest {
         try {
             client.executeSqlSimple("CREATE VIEW broken_view AS SELECT * FROM missing_view_source");
 
-            AtomicReference<Throwable> error = new AtomicReference<>();
-            CountDownLatch done = new CountDownLatch(1);
+            AtomicReference<ShellSqliteTreeView> treeRef = new AtomicReference<>();
+            AtomicReference<RecordingTabPane> paneRef = new AtomicReference<>();
+            CountDownLatch built = new CountDownLatch(1);
             Platform.runLater(() -> {
                 try {
                     ShellSqliteTreeView treeView = new ShellSqliteTreeView();
@@ -58,12 +67,43 @@ public class ShellSqliteBrokenViewNavigationTest {
                     tabPane.setTreeView(treeView);
                     treeView.setTabPane(tabPane);
                     treeView.root().loadChild();
+                    treeRef.set(treeView);
+                    paneRef.set(tabPane);
+                } finally {
+                    built.countDown();
+                }
+            });
+            assertTrue("Broken view tree build timed out", built.await(20, TimeUnit.SECONDS));
 
+            // 视图分组为异步加载，轮询等待视图节点就绪
+            AtomicBoolean ready = new AtomicBoolean(false);
+            long deadline = System.currentTimeMillis() + 10_000;
+            while (!ready.get() && System.currentTimeMillis() < deadline) {
+                CountDownLatch step = new CountDownLatch(1);
+                Platform.runLater(() -> {
+                    try {
+                        ready.set(treeRef.get().findViewItem("broken_view") != null);
+                    } finally {
+                        step.countDown();
+                    }
+                });
+                step.await(5, TimeUnit.SECONDS);
+                if (!ready.get()) {
+                    Thread.sleep(100);
+                }
+            }
+            assertTrue("Broken view item not ready in time", ready.get());
+
+            AtomicReference<Throwable> error = new AtomicReference<>();
+            CountDownLatch done = new CountDownLatch(1);
+            Platform.runLater(() -> {
+                try {
+                    RecordingTabPane tabPane = paneRef.get();
                     tabPane.openViewRecord("broken_view");
 
                     assertEquals("broken_view", tabPane.designViewName);
                     assertFalse(tabPane.getTabs().stream()
-                            .anyMatch(tab -> tab instanceof ShellSqliteViewRecordTab));
+                            .anyMatch(tab -> tab instanceof ShellDBRecordTab));
                 } catch (Throwable ex) {
                     error.set(ex);
                 } finally {

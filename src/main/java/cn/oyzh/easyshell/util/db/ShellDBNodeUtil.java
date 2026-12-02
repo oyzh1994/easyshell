@@ -1,9 +1,12 @@
 package cn.oyzh.easyshell.util.db;
 
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
+import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.i18n.I18nHelper;
+import cn.oyzh.i18n.I18nResourceBundle;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -15,6 +18,15 @@ import java.util.List;
  */
 public class ShellDBNodeUtil {
 
+    /**
+     * 按字段类型生成展示标签。
+     * <p>
+     * 通用标签基于 {@link DBColumn} 基类判断，方言差异（唯一键、隐藏列、生成列）
+     * 通过字段子实现类区分。
+     *
+     * @param column 字段
+     * @return 标签列表
+     */
     public static List<FXLabel> generateTags(DBColumn column) {
         List<FXLabel> labels = new ArrayList<>();
         if (column.isNullable()) {
@@ -45,6 +57,34 @@ public class ShellDBNodeUtil {
         if (column.isZeroFill()) {
             FXLabel label = new FXLabel(I18nHelper.zeroFill());
             label.addClass("tag_zeroFill");
+            labels.add(label);
+        }
+        if (column.isGenerated()) {
+            FXLabel label = new FXLabel(ShellI18nHelper.dbGeneratedColumn());
+            label.addClass("tag_generated");
+            labels.add(label);
+        }
+        if (column.isVirtual()) {
+            FXLabel label = new FXLabel(ShellI18nHelper.dbVirtualColumn());
+            label.addClass("tag_virtual");
+            labels.add(label);
+        }
+        // 方言差异：唯一键，isUnique 为 H2、SQLite 子类自有方法
+        boolean unique = false;
+        if (column instanceof H2Column c) {
+            unique = c.isUnique();
+        } else if (column instanceof SQLiteColumn c) {
+            unique = c.isUnique();
+        }
+        if (unique) {
+            FXLabel label = new FXLabel(I18nResourceBundle.i18nString("shell.sqlite.unique"));
+            label.addClass("tag_primaryKey");
+            labels.add(label);
+        }
+        // 方言差异：隐藏列
+        if (column instanceof SQLiteColumn c && c.isHidden()) {
+            FXLabel label = new FXLabel(ShellI18nHelper.dbHidden());
+            label.addClass("tag_unsigned");
             labels.add(label);
         }
         return labels;

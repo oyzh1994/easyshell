@@ -41,39 +41,39 @@ public final class ShellH2NodeUtil {
         return node;
     }
 
-    /**
-     * 生成字段标签
-     *
-     * @param column 字段
-     * @return 标签列表
-     */
-    public static List<FXLabel> generateTags(H2Column column) {
-        List<FXLabel> labels = new ArrayList<>();
-        if (column.isNullable()) {
-            FXLabel label = new FXLabel(I18nHelper.nullable());
-            label.addClass("tag_nullable");
-            labels.add(label);
-        }
-        if (column.isAutoIncrement()) {
-            FXLabel label = new FXLabel(I18nHelper.autoIncrement());
-            label.addClass("tag_autoIncrement");
-            labels.add(label);
-        }
-        if (column.isPrimaryKey()) {
-            FXLabel label = new FXLabel(I18nHelper.primaryKey());
-            label.addClass("tag_primaryKey");
-            labels.add(label);
-        }
-        if (column.isUnique()) {
-            FXLabel label = new FXLabel(I18nResourceBundle.i18nString("shell.h2.unique"));
-            label.addClass("tag_primaryKey");
-            labels.add(label);
-        }
-        if (column.isGenerated()) {
-            FXLabel label = new FXLabel(I18nResourceBundle.i18nString("shell.h2.generatedColumn"));
-            label.addClass("tag_generated");
-            labels.add(label);
-        }
-        return labels;
-    }
+//    /**
+//     * 生成字段标签
+//     *
+//     * @param column 字段
+//     * @return 标签列表
+//     */
+//    public static List<FXLabel> generateTags(H2Column column) {
+//        List<FXLabel> labels = new ArrayList<>();
+//        if (column.isNullable()) {
+//            FXLabel label = new FXLabel(I18nHelper.nullable());
+//            label.addClass("tag_nullable");
+//            labels.add(label);
+//        }
+//        if (column.isAutoIncrement()) {
+//            FXLabel label = new FXLabel(I18nHelper.autoIncrement());
+//            label.addClass("tag_autoIncrement");
+//            labels.add(label);
+//        }
+//        if (column.isPrimaryKey()) {
+//            FXLabel label = new FXLabel(I18nHelper.primaryKey());
+//            label.addClass("tag_primaryKey");
+//            labels.add(label);
+//        }
+//        if (column.isUnique()) {
+//            FXLabel label = new FXLabel(I18nResourceBundle.i18nString("shell.h2.unique"));
+//            label.addClass("tag_primaryKey");
+//            labels.add(label);
+//        }
+//        if (column.isGenerated()) {
+//            FXLabel label = new FXLabel(I18nResourceBundle.i18nString("shell.h2.generatedColumn"));
+//            label.addClass("tag_generated");
+//            labels.add(label);
+//        }
+//        return labels;
+//    }
 }

@@ -5,6 +5,7 @@
 .tag_primaryKey,
 .tag_autoIncrement,
 .tag_generated,
+.tag_virtual,
 .tag_unsigned,
 .tag_zeroFill,
 .tag_updateOnCurrentTimestamp {
@@ -27,6 +28,10 @@
 
 .tag_generated {
     -fx-background-color: #ffffcc;
+}
+
+.tag_virtual {
+    -fx-background-color: #f2e8ff;
 }
 
 .tag_unsigned {

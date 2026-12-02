@@ -31,15 +31,21 @@ import cn.oyzh.easyshell.h2.routine.H2Routine;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTab;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
+import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
+import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.h2.home.ShellH2HomeTab;
 import cn.oyzh.easyshell.tabs.h2.function.ShellH2FunctionDesignTab;
 import cn.oyzh.easyshell.tabs.h2.sequence.ShellH2SequenceDesignTab;
-import cn.oyzh.easyshell.tabs.h2.query.ShellH2QueryMainTab;
+import cn.oyzh.easyshell.db.query.ShellQueryTargets;
+import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.h2.table.ShellH2TableDesignTab;
-import cn.oyzh.easyshell.tabs.h2.table.ShellH2TableRecordTab;
-import cn.oyzh.easyshell.tabs.h2.terminal.ShellH2TerminalTab;
+
+import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
+import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.h2.view.ShellH2ViewDesignTab;
-import cn.oyzh.easyshell.tabs.h2.view.ShellH2ViewRecordTab;
+
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
 import cn.oyzh.easyshell.trees.h2.function.H2RoutineKind;
@@ -258,14 +264,16 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
     }
 
     private boolean isSchemaTab(Tab tab, String schema) {
-        if (tab instanceof ShellH2TableRecordTab recordTab) {
-            return StringUtil.equalsIgnoreCase(recordTab.item().dbName(), schema);
+        if (tab instanceof ShellDBRecordTab recordTab
+                && recordTab.target() != null) {
+            return StringUtil.equalsIgnoreCase(recordTab.target().scope(), schema);
         }
         if (tab instanceof ShellH2TableDesignTab designTab) {
             return StringUtil.equalsIgnoreCase(designTab.schema(), schema);
         }
-        if (tab instanceof ShellH2ViewRecordTab recordTab) {
-            return StringUtil.equalsIgnoreCase(recordTab.item().dbName(), schema);
+        if (tab instanceof ShellDBRecordTab recordTab
+                && recordTab.target() != null) {
+            return StringUtil.equalsIgnoreCase(recordTab.target().scope(), schema);
         }
         if (tab instanceof ShellH2ViewDesignTab designTab) {
             return StringUtil.equalsIgnoreCase(designTab.schema(), schema);
@@ -276,11 +284,11 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         if (tab instanceof ShellH2SequenceDesignTab designTab) {
             return StringUtil.equalsIgnoreCase(designTab.schema(), schema);
         }
-        if (tab instanceof ShellH2QueryMainTab queryTab) {
+        if (tab instanceof ShellDBQueryMainTab queryTab) {
             return StringUtil.equalsIgnoreCase(queryTab.query().getDbName(), schema);
         }
-        if (tab instanceof ShellH2TerminalTab terminalTab) {
-            return StringUtil.equalsIgnoreCase(terminalTab.dbName(), schema);
+        if (tab instanceof ShellDBTerminalTab terminalTab && terminalTab.target() != null) {
+            return StringUtil.equalsIgnoreCase(terminalTab.scope(), schema);
         }
         if (tab instanceof ShellIndexDesignTab indexTab
                 && indexTab.target() instanceof ShellIndexTarget target) {
@@ -308,19 +316,19 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
     public void openQuery(ShellQuery query) {
         if (query != null && StringUtil.isNotBlank(query.getUid())) {
             for (Tab item : this.getTabs()) {
-                if (item instanceof ShellH2QueryMainTab tab
+                if (item instanceof ShellDBQueryMainTab tab
                         && StringUtil.equals(tab.query().getUid(), query.getUid())) {
                     this.select(tab);
                     return;
                 }
             }
         }
-        ShellH2QueryMainTab tab = new ShellH2QueryMainTab();
+        ShellDBQueryMainTab tab = new ShellDBQueryMainTab();
         this.addTab(tab);
         if (query == null) {
             query = new ShellQuery();
         }
-        tab.init(query, this.treeView.root());
+        tab.init(query, ShellQueryTargets.of(this.treeView.root()));
         this.select(tab);
     }
 
@@ -352,16 +360,16 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
     }
 
     public void openTableRecord(String schema, String tableName) {
-        ShellH2TableRecordTab tab = this.getTableRecordTab(schema, tableName);
+        ShellDBRecordTab tab = this.getRecordTab(schema, tableName);
         if (tab == null) {
             ShellH2TableTreeItem item = this.treeView == null
                     ? null : this.treeView.findTableItem(schema, tableName);
             if (item == null) {
                 return;
             }
-            tab = new ShellH2TableRecordTab();
+            tab = new ShellDBRecordTab();
             this.addTab(tab);
-            tab.init(item);
+            tab.init(ShellRecordTargets.of(item));
         }
         this.select(tab);
     }
@@ -376,7 +384,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
     }
 
     public void openViewRecord(String schema, String viewName) {
-        ShellH2ViewRecordTab tab = this.getViewRecordTab(schema, viewName);
+        ShellDBRecordTab tab = this.getRecordTab(schema, viewName);
         if (tab == null) {
             ShellH2ViewTreeItem item = this.treeView == null
                     ? null : this.treeView.findViewItem(schema, viewName);
@@ -389,9 +397,9 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
                 this.openViewDesign(schema, viewName);
                 return;
             }
-            tab = new ShellH2ViewRecordTab();
+            tab = new ShellDBRecordTab();
             this.addTab(tab);
-            tab.init(item);
+            tab.init(ShellRecordTargets.of(item));
         }
         this.select(tab);
     }
@@ -409,9 +417,9 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
      * @param schema 模式名称
      */
     public void openTerminal(String schema) {
-        ShellH2TerminalTab tab = new ShellH2TerminalTab();
+        ShellDBTerminalTab tab = new ShellDBTerminalTab();
         this.addTab(tab);
-        tab.init(this.treeView.root(), schema);
+        tab.init(ShellTerminalTargets.of(this.treeView.root(), schema));
         this.select(tab);
     }
 
@@ -556,7 +564,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
                 this.openTableRecord(event.getSchema(), event.tableName());
             }
         } else if (!created) {
-            ShellH2TableRecordTab tab = this.getTableRecordTab(
+            ShellDBRecordTab tab = this.getRecordTab(
                     event.getSchema(), event.originalName());
             if (tab != null) {
                 tab.reload();
@@ -609,7 +617,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
                 this.openViewRecord(event.getSchema(), event.viewName());
             }
         } else if (!created) {
-            ShellH2ViewRecordTab tab = this.getViewRecordTab(
+            ShellDBRecordTab tab = this.getRecordTab(
                     event.getSchema(), event.originalName());
             if (tab != null) {
                 tab.reload();
@@ -830,7 +838,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
             return;
         }
         for (Tab item : this.getTabs()) {
-            if (item instanceof ShellH2QueryMainTab tab
+            if (item instanceof ShellDBQueryMainTab tab
                     && StringUtil.equals(tab.query().getUid(), event.data().getUid())) {
                 tab.flush();
                 break;
@@ -844,7 +852,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryDeleted(ShellH2QueryDeletedEvent event) {
         if (event.client() == this.getClient() && event.data() != null) {
-            ShellH2QueryMainTab tab = this.getQueryTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryTab(event.queryId());
             if (tab != null) {
                 this.removeTab(tab);
             }
@@ -857,7 +865,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryRenamed(ShellH2QueryRenamedEvent event) {
         if (event.client() == this.getClient() && event.data() != null) {
-            ShellH2QueryMainTab tab = this.getQueryTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryTab(event.queryId());
             if (tab != null) {
                 tab.query().setName(event.queryName());
                 tab.flush();
@@ -875,11 +883,12 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
     }
 
-    private ShellH2TableRecordTab getTableRecordTab(String schema, String tableName) {
+    private ShellDBRecordTab getRecordTab(String schema, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellH2TableRecordTab recordTab
-                    && StringUtil.equalsIgnoreCase(recordTab.item().dbName(), schema)
-                    && StringUtil.equalsIgnoreCase(recordTab.tableName(), tableName)) {
+            if (tab instanceof ShellDBRecordTab recordTab
+                    && recordTab.target() != null
+                    && StringUtil.equalsIgnoreCase(recordTab.target().scope(), schema)
+                    && StringUtil.equalsIgnoreCase(recordTab.target().objectName(), tableName)) {
                 return recordTab;
             }
         }
@@ -900,7 +909,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
     private boolean closeTableRecordTabs(String schema, String... tableNames) {
         boolean closed = false;
         for (String tableName : tableNames) {
-            ShellH2TableRecordTab tab = this.getTableRecordTab(schema, tableName);
+            ShellDBRecordTab tab = this.getRecordTab(schema, tableName);
             if (tab != null) {
                 tab.closeTab();
                 closed = true;
@@ -916,17 +925,6 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
                 tab.closeTab();
             }
         }
-    }
-
-    private ShellH2ViewRecordTab getViewRecordTab(String schema, String viewName) {
-        for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellH2ViewRecordTab recordTab
-                    && StringUtil.equalsIgnoreCase(recordTab.item().dbName(), schema)
-                    && StringUtil.equalsIgnoreCase(recordTab.viewName(), viewName)) {
-                return recordTab;
-            }
-        }
-        return null;
     }
 
     private ShellH2ViewDesignTab getViewDesignTab(String schema, String viewName) {
@@ -997,7 +995,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
     private boolean closeViewRecordTabs(String schema, String... viewNames) {
         boolean closed = false;
         for (String viewName : viewNames) {
-            ShellH2ViewRecordTab tab = this.getViewRecordTab(schema, viewName);
+            ShellDBRecordTab tab = this.getRecordTab(schema, viewName);
             if (tab != null) {
                 tab.closeTab();
                 closed = true;
@@ -1020,9 +1018,9 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         this.closeViewDesignTabs(schema, viewName);
     }
 
-    private ShellH2QueryMainTab getQueryTab(String queryId) {
+    private ShellDBQueryMainTab getQueryTab(String queryId) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellH2QueryMainTab queryTab
+            if (tab instanceof ShellDBQueryMainTab queryTab
                     && StringUtil.equals(queryTab.query().getUid(), queryId)) {
                 return queryTab;
             }

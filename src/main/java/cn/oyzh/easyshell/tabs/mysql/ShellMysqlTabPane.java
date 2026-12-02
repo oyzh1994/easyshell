@@ -43,17 +43,21 @@ import cn.oyzh.easyshell.event.mysql.view.ShellMysqlViewOpenEvent;
 import cn.oyzh.easyshell.event.mysql.view.ShellMysqlViewRenamedEvent;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
+import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.mysql.event.ShellMysqlEventDesignTab;
 import cn.oyzh.easyshell.tabs.mysql.function.ShellMysqlFunctionDesignTab;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTab;
 import cn.oyzh.easyshell.tabs.mysql.home.ShellMysqlHomeTab;
 import cn.oyzh.easyshell.tabs.mysql.procedure.ShellMysqlProcedureDesignTab;
-import cn.oyzh.easyshell.tabs.mysql.query.ShellMysqlQueryMainTab;
+import cn.oyzh.easyshell.db.query.ShellQueryTargets;
+import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.mysql.table.ShellMysqlTableDesignTab;
-import cn.oyzh.easyshell.tabs.mysql.table.ShellMysqlTableRecordTab;
-import cn.oyzh.easyshell.tabs.mysql.terminal.ShellMysqlTerminalTab;
+
+import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
+import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.mysql.view.ShellMysqlViewDesignTab;
-import cn.oyzh.easyshell.tabs.mysql.view.ShellMysqlViewRecordTab;
+
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.DBDialect;
@@ -218,9 +222,10 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param tableName 表名称
      * @return 结果
      */
-    private ShellMysqlTableRecordTab getTableRecordTab(ShellMysqlDatabaseTreeItem dbItem, String tableName) {
+    private ShellDBRecordTab getRecordTab(Object dbItem, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMysqlTableRecordTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(tableName, tab1.tableName())) {
+            if (tab instanceof ShellDBRecordTab tab1 && tab1.target() != null
+                    && tab1.target().source() == dbItem && StringUtil.equals(tableName, tab1.target().objectName())) {
                 return tab1;
             }
         }
@@ -237,22 +242,6 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     private ShellMysqlTableDesignTab getTableDesignTab(ShellMysqlDatabaseTreeItem dbItem, String tableName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellMysqlTableDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
-                return tab1;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取视图记录tab
-     *
-     * @param dbItem   db节点
-     * @param viewName 视图名称
-     * @return 结果
-     */
-    private ShellMysqlViewRecordTab getViewRecordTab(ShellMysqlDatabaseTreeItem dbItem, String viewName) {
-        for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMysqlViewRecordTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(viewName, tab1.viewName())) {
                 return tab1;
             }
         }
@@ -297,9 +286,9 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param queryId 数据id
      * @return 结果
      */
-    private ShellMysqlQueryMainTab getMysqlQueryMainTab(String queryId) {
+    private ShellDBQueryMainTab getQueryMainTab(String queryId) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMysqlQueryMainTab tab1 && StringUtil.equals(tab1.queryId(), queryId)) {
+            if (tab instanceof ShellDBQueryMainTab tab1 && StringUtil.equals(tab1.queryId(), queryId)) {
                 return tab1;
             }
         }
@@ -314,13 +303,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableOpen(ShellMysqlTableOpenEvent event) {
         try {
-            ShellMysqlTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab == null) {
-                tab = new ShellMysqlTableRecordTab();
+                tab = new ShellDBRecordTab();
                 this.addTab(tab);
             }
             this.select(tab);
-            tab.init(event.data());
+            tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -334,7 +323,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableRenamed(ShellMysqlTableRenamedEvent event) {
         try {
-            ShellMysqlTableRecordTab tab1 = this.getTableRecordTab(event.getDbItem(), event.getNewTableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewTableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -356,7 +345,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableCleared(ShellMysqlTableClearedEvent event) {
         try {
-            ShellMysqlTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -373,7 +362,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableTruncated(ShellMysqlTableTruncatedEvent event) {
         try {
-            ShellMysqlTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -390,7 +379,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableDropped(ShellMysqlTableDroppedEvent event) {
         try {
-            ShellMysqlTableRecordTab tab1 = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -412,7 +401,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableAlerted(ShellMysqlTableAlertedEvent event) {
         try {
-            ShellMysqlTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -431,13 +420,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onViewOpen(ShellMysqlViewOpenEvent event) {
         try {
-            ShellMysqlViewRecordTab tab = this.getViewRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.viewName());
             if (tab == null) {
-                tab = new ShellMysqlViewRecordTab();
+                tab = new ShellDBRecordTab();
                 this.addTab(tab);
             }
             this.select(tab);
-            tab.init(event.data());
+            tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
@@ -451,11 +440,11 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryAdd(ShellMysqlQueryAddEvent event) {
         try {
-            ShellMysqlQueryMainTab tab = new ShellMysqlQueryMainTab();
+            ShellDBQueryMainTab tab = new ShellDBQueryMainTab();
             this.addTab(tab);
             this.select(tab);
             ShellQuery query = new ShellQuery();
-            tab.init(query, event.data());
+            tab.init(query, ShellQueryTargets.of(event.data()));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -469,7 +458,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryDeleted(ShellMysqlQueryDeletedEvent event) {
         try {
-            ShellMysqlQueryMainTab tab = this.getMysqlQueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
                 this.removeTab(tab);
             }
@@ -486,10 +475,10 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryOpen(ShellMysqlQueryOpenEvent event) {
         try {
-            ShellMysqlQueryMainTab tab = this.getMysqlQueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab == null) {
-                tab = new ShellMysqlQueryMainTab();
-                tab.init(event.data(), event.getDbItem());
+                tab = new ShellDBQueryMainTab();
+                tab.init(event.data(), ShellQueryTargets.of(event.getDbItem()));
                 this.addTab(tab);
             }
             this.select(tab);
@@ -506,7 +495,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryRenamed(ShellMysqlQueryRenamedEvent event) {
         try {
-            ShellMysqlQueryMainTab tab = this.getMysqlQueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -900,7 +889,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void viewAlerted(ShellMysqlViewAlertedEvent event) {
         try {
-            ShellMysqlViewRecordTab tab = this.getViewRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -919,7 +908,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onViewRenamed(ShellMysqlViewRenamedEvent event) {
         try {
-            ShellMysqlViewRecordTab tab1 = this.getViewRecordTab(event.getDbItem(), event.getNewViewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewViewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -941,7 +930,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onViewDropped(ShellMysqlViewDroppedEvent event) {
         try {
-            ShellMysqlViewRecordTab tab1 = this.getViewRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.viewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1017,11 +1006,11 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTerminalOpen(ShellMysqlTerminalOpenEvent event) {
         try {
-            ShellMysqlTerminalTab tab = this.getTerminalTab(event.data());
+            ShellDBTerminalTab tab = this.getTerminalTab(event.data());
             if (tab == null) {
-                tab = new ShellMysqlTerminalTab();
+                tab = new ShellDBTerminalTab();
                 this.addTab(tab);
-                tab.init(event.data());
+                tab.init(ShellTerminalTargets.of(event.data()));
             }
             this.select(tab);
         } catch (Exception ex) {
@@ -1035,9 +1024,9 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param dbItem 数据库树节点
      * @return 终端标签
      */
-    private ShellMysqlTerminalTab getTerminalTab(ShellMysqlDatabaseTreeItem dbItem) {
+    private ShellDBTerminalTab getTerminalTab(ShellMysqlDatabaseTreeItem dbItem) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellMysqlTerminalTab tab1 && tab1.dbItem() == dbItem) {
+            if (tab instanceof ShellDBTerminalTab tab1 && tab1.target() != null && tab1.target().source() == dbItem) {
                 return tab1;
             }
         }

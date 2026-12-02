@@ -49,16 +49,20 @@ import cn.oyzh.easyshell.event.oracle.view.ShellOracleViewOpenEvent;
 import cn.oyzh.easyshell.event.oracle.view.ShellOracleViewRenamedEvent;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTab;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
+import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.oracle.function.ShellOracleFunctionDesignTab;
 import cn.oyzh.easyshell.tabs.oracle.home.ShellOracleHomeTab;
 import cn.oyzh.easyshell.tabs.oracle.procedure.ShellOracleProcedureDesignTab;
-import cn.oyzh.easyshell.tabs.oracle.query.ShellOracleQueryMainTab;
+import cn.oyzh.easyshell.db.query.ShellQueryTargets;
+import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.oracle.sequence.ShellOracleSequenceDesignTab;
 import cn.oyzh.easyshell.tabs.oracle.table.ShellOracleTableDesignTab;
-import cn.oyzh.easyshell.tabs.oracle.table.ShellOracleTableRecordTab;
-import cn.oyzh.easyshell.tabs.oracle.terminal.ShellOracleTerminalTab;
+
+import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
+import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.oracle.view.ShellOracleViewDesignTab;
-import cn.oyzh.easyshell.tabs.oracle.view.ShellOracleViewRecordTab;
+
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.DBDialect;
@@ -242,9 +246,10 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
      * @param tableName 表名称
      * @return 结果
      */
-    private ShellOracleTableRecordTab getTableRecordTab(ShellOracleSchemaTreeItem dbItem, String tableName) {
+    private ShellDBRecordTab getRecordTab(Object dbItem, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellOracleTableRecordTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(tableName, tab1.tableName())) {
+            if (tab instanceof ShellDBRecordTab tab1 && tab1.target() != null
+                    && tab1.target().source() == dbItem && StringUtil.equals(tableName, tab1.target().objectName())) {
                 return tab1;
             }
         }
@@ -261,22 +266,6 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     private ShellOracleTableDesignTab getTableDesignTab(ShellOracleSchemaTreeItem dbItem, String tableName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellOracleTableDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
-                return tab1;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取视图记录tab
-     *
-     * @param dbItem   db节点
-     * @param viewName 视图名称
-     * @return 结果
-     */
-    private ShellOracleViewRecordTab getViewRecordTab(ShellOracleSchemaTreeItem dbItem, String viewName) {
-        for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellOracleViewRecordTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(viewName, tab1.viewName())) {
                 return tab1;
             }
         }
@@ -337,9 +326,9 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
      * @param queryId 数据id
      * @return 结果
      */
-    private ShellOracleQueryMainTab getOracleQueryMainTab(String queryId) {
+    private ShellDBQueryMainTab getQueryMainTab(String queryId) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellOracleQueryMainTab tab1 && StringUtil.equals(tab1.queryId(), queryId)) {
+            if (tab instanceof ShellDBQueryMainTab tab1 && StringUtil.equals(tab1.queryId(), queryId)) {
                 return tab1;
             }
         }
@@ -354,13 +343,13 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableOpen(ShellOracleTableOpenEvent event) {
         try {
-            ShellOracleTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab == null) {
-                tab = new ShellOracleTableRecordTab();
+                tab = new ShellDBRecordTab();
                 this.addTab(tab);
             }
             this.select(tab);
-            tab.init(event.data());
+            tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -374,7 +363,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableRenamed(ShellOracleTableRenamedEvent event) {
         try {
-            ShellOracleTableRecordTab tab1 = this.getTableRecordTab(event.getDbItem(), event.getNewTableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewTableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -396,7 +385,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableCleared(ShellOracleTableClearedEvent event) {
         try {
-            ShellOracleTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -413,7 +402,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableTruncated(ShellOracleTableTruncatedEvent event) {
         try {
-            ShellOracleTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -430,7 +419,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableDropped(ShellOracleTableDroppedEvent event) {
         try {
-            ShellOracleTableRecordTab tab1 = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -452,7 +441,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableAlerted(ShellOracleTableAlertedEvent event) {
         try {
-            ShellOracleTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -471,13 +460,13 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onViewOpen(ShellOracleViewOpenEvent event) {
         try {
-            ShellOracleViewRecordTab tab = this.getViewRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.viewName());
             if (tab == null) {
-                tab = new ShellOracleViewRecordTab();
+                tab = new ShellDBRecordTab();
                 this.addTab(tab);
             }
             this.select(tab);
-            tab.init(event.data());
+            tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
@@ -491,11 +480,11 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryAdd(ShellOracleQueryAddEvent event) {
         try {
-            ShellOracleQueryMainTab tab = new ShellOracleQueryMainTab();
+            ShellDBQueryMainTab tab = new ShellDBQueryMainTab();
             this.addTab(tab);
             this.select(tab);
             ShellQuery query = new ShellQuery();
-            tab.init(query, event.data());
+            tab.init(query, ShellQueryTargets.of(event.data()));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -509,7 +498,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryDeleted(ShellOracleQueryDeletedEvent event) {
         try {
-            ShellOracleQueryMainTab tab = this.getOracleQueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
                 this.removeTab(tab);
             }
@@ -526,11 +515,11 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryOpen(ShellOracleQueryOpenEvent event) {
         try {
-            ShellOracleQueryMainTab tab = this.getOracleQueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab == null) {
-                tab = new ShellOracleQueryMainTab();
+                tab = new ShellDBQueryMainTab();
                 this.addTab(tab);
-                tab.init(event.data(), event.getDbItem());
+                tab.init(event.data(), ShellQueryTargets.of(event.getDbItem()));
             }
             this.select(tab);
         } catch (Exception ex) {
@@ -546,7 +535,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryRenamed(ShellOracleQueryRenamedEvent event) {
         try {
-            ShellOracleQueryMainTab tab = this.getOracleQueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -706,7 +695,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void viewAlerted(ShellOracleViewAlertedEvent event) {
         try {
-            ShellOracleViewRecordTab tab = this.getViewRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -725,7 +714,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onViewRenamed(ShellOracleViewRenamedEvent event) {
         try {
-            ShellOracleViewRecordTab tab1 = this.getViewRecordTab(event.getDbItem(), event.getNewViewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewViewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1009,7 +998,7 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onViewDropped(ShellOracleViewDroppedEvent event) {
         try {
-            ShellOracleViewRecordTab tab1 = this.getViewRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.viewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1067,11 +1056,11 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTerminalOpen(ShellOracleTerminalOpenEvent event) {
         try {
-            ShellOracleTerminalTab tab = this.getTerminalTab(event.data());
+            ShellDBTerminalTab tab = this.getTerminalTab(event.data());
             if (tab == null) {
-                tab = new ShellOracleTerminalTab();
+                tab = new ShellDBTerminalTab();
                 this.addTab(tab);
-                tab.init(event.data());
+                tab.init(ShellTerminalTargets.of(event.data()));
             }
             this.select(tab);
         } catch (Exception ex) {
@@ -1085,9 +1074,9 @@ public class ShellOracleTabPane extends RichTabPane implements FXEventListener {
      * @param dbItem 数据库树节点
      * @return 终端标签
      */
-    private ShellOracleTerminalTab getTerminalTab(ShellOracleSchemaTreeItem dbItem) {
+    private ShellDBTerminalTab getTerminalTab(ShellOracleSchemaTreeItem dbItem) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellOracleTerminalTab tab1 && tab1.dbItem() == dbItem){
+            if (tab instanceof ShellDBTerminalTab tab1 && tab1.target() != null && tab1.target().source() == dbItem){
                 return tab1;
             }
         }

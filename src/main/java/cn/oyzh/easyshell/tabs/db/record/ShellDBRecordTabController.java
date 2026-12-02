@@ -71,6 +71,12 @@ public class ShellDBRecordTabController extends RichTabController {
     private FXHBox importExportBox;
 
     /**
+     * 导入按钮，仅表记录可用
+     */
+    @FXML
+    private SVGGlyph importBtn;
+
+    /**
      * 记录过滤按钮
      */
     @FXML
@@ -146,8 +152,12 @@ public class ShellDBRecordTabController extends RichTabController {
         boolean editable = target != null && target.editable();
         this.editButtons.setVisible(editable);
         this.editButtons.setManaged(editable);
-        this.importExportBox.setVisible(target != null && !target.view());
-        this.importExportBox.setManaged(target != null && !target.view());
+        boolean view = target != null && target.view();
+        this.importExportBox.setVisible(target != null);
+        this.importExportBox.setManaged(target != null);
+        // 导入仅表支持，视图仅导出
+        this.importBtn.setVisible(!view);
+        this.importBtn.setManaged(!view);
         this.apply.setVisible(editable);
         this.apply.setManaged(editable);
         this.discard.setVisible(editable);

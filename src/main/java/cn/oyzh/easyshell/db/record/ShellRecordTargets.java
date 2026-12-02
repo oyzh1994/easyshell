@@ -28,15 +28,7 @@ import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
 import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
-import cn.oyzh.easyshell.util.dameng.ShellDamengNodeUtil;
-import cn.oyzh.easyshell.util.db2.ShellDb2NodeUtil;
-import cn.oyzh.easyshell.util.h2.ShellH2NodeUtil;
-import cn.oyzh.easyshell.util.mariadb.ShellMariadbNodeUtil;
-import cn.oyzh.easyshell.util.mysql.ShellMysqlNodeUtil;
-import cn.oyzh.easyshell.util.oracle.ShellOracleNodeUtil;
-import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlNodeUtil;
-import cn.oyzh.easyshell.util.sqlite.ShellSqliteNodeUtil;
-import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerNodeUtil;
+import cn.oyzh.easyshell.util.db.ShellDBNodeUtil;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
@@ -439,7 +431,7 @@ public final class ShellRecordTargets {
     /**
      * 按方言创建空记录。
      */
-    private static DBRecord createRecord(DBDialect dialect, List<? extends DBColumn> columns) {
+    public static DBRecord createRecord(DBDialect dialect, List<? extends DBColumn> columns) {
         if (columns == null) {
             return null;
         }
@@ -477,45 +469,50 @@ public final class ShellRecordTargets {
 
     /**
      * 按字段类型生成展示标签。
+     * <p>
+     * 已统一到 {@link ShellDBNodeUtil#generateTags(DBColumn)}，各方言差异由该方法内部处理。
      *
      * @param column 字段
      * @return 标签列表
      */
     private static List<FXLabel> columnTags(DBColumn column) {
-        if (column instanceof MysqlColumn c) {
-            return ShellMysqlNodeUtil.generateTags(c);
-        }
-        if (column instanceof MariadbColumn c) {
-            return ShellMariadbNodeUtil.generateTags(c);
-        }
-        if (column instanceof DamengColumn c) {
-            return ShellDamengNodeUtil.generateTags(c);
-        }
-        if (column instanceof Db2Column c) {
-            return ShellDb2NodeUtil.generateTags(c);
-        }
-        if (column instanceof OracleColumn c) {
-            return ShellOracleNodeUtil.generateTags(c);
-        }
-        if (column instanceof PostgresqlColumn c) {
-            return ShellPostgresqlNodeUtil.generateTags(c);
-        }
-        if (column instanceof SqlServerColumn c) {
-            return ShellSqlServerNodeUtil.generateTags(c);
-        }
-        if (column instanceof H2Column c) {
-            return ShellH2NodeUtil.generateTags(c);
-        }
-        if (column instanceof SQLiteColumn c) {
-            return ShellSqliteNodeUtil.generateTags(c);
-        }
-        return null;
+        return ShellDBNodeUtil.generateTags(column);
     }
+//    private static List<FXLabel> columnTags(DBColumn column) {
+//        if (column instanceof MysqlColumn c) {
+//            return ShellMysqlNodeUtil.generateTags(c);
+//        }
+//        if (column instanceof MariadbColumn c) {
+//            return ShellMariadbNodeUtil.generateTags(c);
+//        }
+//        if (column instanceof DamengColumn c) {
+//            return ShellDamengNodeUtil.generateTags(c);
+//        }
+//        if (column instanceof Db2Column c) {
+//            return ShellDb2NodeUtil.generateTags(c);
+//        }
+//        if (column instanceof OracleColumn c) {
+//            return ShellOracleNodeUtil.generateTags(c);
+//        }
+//        if (column instanceof PostgresqlColumn c) {
+//            return ShellPostgresqlNodeUtil.generateTags(c);
+//        }
+//        if (column instanceof SqlServerColumn c) {
+//            return ShellSqlServerNodeUtil.generateTags(c);
+//        }
+//        if (column instanceof H2Column c) {
+//            return ShellH2NodeUtil.generateTags(c);
+//        }
+//        if (column instanceof SQLiteColumn c) {
+//            return ShellSqliteNodeUtil.generateTags(c);
+//        }
+//        return null;
+//    }
 
     /**
      * 按记录类型创建主键对象。
      */
-    private static Object createKey(DBColumn column, DBRecord record) {
+    public static Object createKey(DBColumn column, DBRecord record) {
         if (column == null || record == null) {
             return null;
         }

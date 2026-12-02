@@ -3,9 +3,9 @@ package cn.oyzh.easyshell.query.oracle;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.query.DBQueryEditor;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -27,7 +27,7 @@ import java.util.concurrent.atomic.AtomicLong;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellOracleQueryEditor extends DBQueryEditor {
+public class ShellOracleQueryEditor extends ShellQueryEditor {
 
 //    /**
 //     * 方言
@@ -168,29 +168,6 @@ public class ShellOracleQueryEditor extends DBQueryEditor {
         }
         menuItems.addAll(super.getMenuItems());
         return menuItems;
-    }
-
-    /**
-     * 运行回调
-     */
-    private Runnable runCallback;
-
-    /**
-     * 设置运行回调
-     *
-     * @param runCallback 运行回调
-     */
-    public void setRunCallback(Runnable runCallback) {
-        this.runCallback = runCallback;
-    }
-
-    /**
-     * 运行
-     */
-    protected void run() {
-        if (this.runCallback != null) {
-            this.runCallback.run();
-        }
     }
 
     @Override

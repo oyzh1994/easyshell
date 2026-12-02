@@ -49,16 +49,20 @@ import cn.oyzh.easyshell.event.db2.view.ShellDb2ViewOpenEvent;
 import cn.oyzh.easyshell.event.db2.view.ShellDb2ViewRenamedEvent;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTab;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
+import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.db2.function.ShellDb2FunctionDesignTab;
 import cn.oyzh.easyshell.tabs.db2.home.ShellDb2HomeTab;
 import cn.oyzh.easyshell.tabs.db2.procedure.ShellDb2ProcedureDesignTab;
-import cn.oyzh.easyshell.tabs.db2.query.ShellDb2QueryMainTab;
+import cn.oyzh.easyshell.db.query.ShellQueryTargets;
+import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.db2.sequence.ShellDb2SequenceDesignTab;
 import cn.oyzh.easyshell.tabs.db2.table.ShellDb2TableDesignTab;
-import cn.oyzh.easyshell.tabs.db2.table.ShellDb2TableRecordTab;
-import cn.oyzh.easyshell.tabs.db2.terminal.ShellDb2TerminalTab;
+
+import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
+import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.db2.view.ShellDb2ViewDesignTab;
-import cn.oyzh.easyshell.tabs.db2.view.ShellDb2ViewRecordTab;
+
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.DBDialect;
@@ -242,9 +246,10 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
      * @param tableName 表名称
      * @return 结果
      */
-    private ShellDb2TableRecordTab getTableRecordTab(ShellDb2SchemaTreeItem dbItem, String tableName) {
+    private ShellDBRecordTab getRecordTab(Object dbItem, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDb2TableRecordTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(tableName, tab1.tableName())) {
+            if (tab instanceof ShellDBRecordTab tab1 && tab1.target() != null
+                    && tab1.target().source() == dbItem && StringUtil.equals(tableName, tab1.target().objectName())) {
                 return tab1;
             }
         }
@@ -261,22 +266,6 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     private ShellDb2TableDesignTab getTableDesignTab(ShellDb2SchemaTreeItem dbItem, String tableName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellDb2TableDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
-                return tab1;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取视图记录tab
-     *
-     * @param dbItem   db节点
-     * @param viewName 视图名称
-     * @return 结果
-     */
-    private ShellDb2ViewRecordTab getViewRecordTab(ShellDb2SchemaTreeItem dbItem, String viewName) {
-        for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDb2ViewRecordTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(viewName, tab1.viewName())) {
                 return tab1;
             }
         }
@@ -337,9 +326,9 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
      * @param queryId 数据id
      * @return 结果
      */
-    private ShellDb2QueryMainTab getDb2QueryMainTab(String queryId) {
+    private ShellDBQueryMainTab getQueryMainTab(String queryId) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDb2QueryMainTab tab1 && StringUtil.equals(tab1.queryId(), queryId)) {
+            if (tab instanceof ShellDBQueryMainTab tab1 && StringUtil.equals(tab1.queryId(), queryId)) {
                 return tab1;
             }
         }
@@ -354,13 +343,13 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableOpen(ShellDb2TableOpenEvent event) {
         try {
-            ShellDb2TableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab == null) {
-                tab = new ShellDb2TableRecordTab();
+                tab = new ShellDBRecordTab();
                 this.addTab(tab);
             }
             this.select(tab);
-            tab.init(event.data());
+            tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -374,7 +363,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableRenamed(ShellDb2TableRenamedEvent event) {
         try {
-            ShellDb2TableRecordTab tab1 = this.getTableRecordTab(event.getDbItem(), event.getNewTableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewTableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -396,7 +385,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableCleared(ShellDb2TableClearedEvent event) {
         try {
-            ShellDb2TableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -413,7 +402,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableTruncated(ShellDb2TableTruncatedEvent event) {
         try {
-            ShellDb2TableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -430,7 +419,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableDropped(ShellDb2TableDroppedEvent event) {
         try {
-            ShellDb2TableRecordTab tab1 = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -452,7 +441,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableAlerted(ShellDb2TableAlertedEvent event) {
         try {
-            ShellDb2TableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -471,13 +460,13 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onViewOpen(ShellDb2ViewOpenEvent event) {
         try {
-            ShellDb2ViewRecordTab tab = this.getViewRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.viewName());
             if (tab == null) {
-                tab = new ShellDb2ViewRecordTab();
+                tab = new ShellDBRecordTab();
                 this.addTab(tab);
             }
             this.select(tab);
-            tab.init(event.data());
+            tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
@@ -491,11 +480,11 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryAdd(ShellDb2QueryAddEvent event) {
         try {
-            ShellDb2QueryMainTab tab = new ShellDb2QueryMainTab();
+            ShellDBQueryMainTab tab = new ShellDBQueryMainTab();
             this.addTab(tab);
             this.select(tab);
             ShellQuery query = new ShellQuery();
-            tab.init(query, event.data());
+            tab.init(query, ShellQueryTargets.of(event.data()));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -509,7 +498,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryDeleted(ShellDb2QueryDeletedEvent event) {
         try {
-            ShellDb2QueryMainTab tab = this.getDb2QueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
                 this.removeTab(tab);
             }
@@ -526,11 +515,11 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryOpen(ShellDb2QueryOpenEvent event) {
         try {
-            ShellDb2QueryMainTab tab = this.getDb2QueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab == null) {
-                tab = new ShellDb2QueryMainTab();
+                tab = new ShellDBQueryMainTab();
                 this.addTab(tab);
-                tab.init(event.data(), event.getDbItem());
+                tab.init(event.data(), ShellQueryTargets.of(event.getDbItem()));
             }
             this.select(tab);
         } catch (Exception ex) {
@@ -546,7 +535,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryRenamed(ShellDb2QueryRenamedEvent event) {
         try {
-            ShellDb2QueryMainTab tab = this.getDb2QueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -706,7 +695,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void viewAlerted(ShellDb2ViewAlertedEvent event) {
         try {
-            ShellDb2ViewRecordTab tab = this.getViewRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -725,7 +714,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onViewRenamed(ShellDb2ViewRenamedEvent event) {
         try {
-            ShellDb2ViewRecordTab tab1 = this.getViewRecordTab(event.getDbItem(), event.getNewViewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewViewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1009,7 +998,7 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onViewDropped(ShellDb2ViewDroppedEvent event) {
         try {
-            ShellDb2ViewRecordTab tab1 = this.getViewRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.viewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1067,11 +1056,11 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTerminalOpen(ShellDb2TerminalOpenEvent event) {
         try {
-            ShellDb2TerminalTab tab = this.getTerminalTab(event.data());
+            ShellDBTerminalTab tab = this.getTerminalTab(event.data());
             if (tab == null) {
-                tab = new ShellDb2TerminalTab();
+                tab = new ShellDBTerminalTab();
                 this.addTab(tab);
-                tab.init(event.data());
+                tab.init(ShellTerminalTargets.of(event.data()));
             }
             this.select(tab);
         } catch (Exception ex) {
@@ -1085,9 +1074,9 @@ public class ShellDb2TabPane extends RichTabPane implements FXEventListener {
      * @param dbItem 数据库树节点
      * @return 终端标签
      */
-    private ShellDb2TerminalTab getTerminalTab(ShellDb2SchemaTreeItem dbItem) {
+    private ShellDBTerminalTab getTerminalTab(ShellDb2SchemaTreeItem dbItem) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDb2TerminalTab tab1 && tab1.dbItem() == dbItem){
+            if (tab instanceof ShellDBTerminalTab tab1 && tab1.target() != null && tab1.target().source() == dbItem){
                 return tab1;
             }
         }

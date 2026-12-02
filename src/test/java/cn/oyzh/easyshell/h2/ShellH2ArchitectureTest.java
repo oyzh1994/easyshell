@@ -101,10 +101,10 @@ public class ShellH2ArchitectureTest {
             "/fxml/connect/h2/shellUpdateH2Connect.fxml",
             "/tabs/h2/shellH2Tab.fxml",
             "/tabs/h2/home/shellH2HomeTab.fxml",
-            "/tabs/h2/query/shellH2QueryMainTab.fxml",
-            "/tabs/h2/query/shellH2QueryInfoTab.fxml",
-            "/tabs/h2/query/shellH2QuerySelectTab.fxml",
-            "/tabs/h2/query/shellH2QueryExplainTab.fxml",
+            "/tabs/db/query/shellDBQueryMainTab.fxml",
+            "/tabs/db/query/shellDBQueryInfoTab.fxml",
+            "/tabs/db/query/shellDBQuerySelectTab.fxml",
+            "/tabs/db/query/shellDBQueryExplainTab.fxml",
             "/tabs/h2/terminal/shellH2TerminalTab.fxml",
             "/fxml/h2/schema/shellH2SchemaAdd.fxml",
             "/fxml/h2/schema/shellH2SchemaUpdate.fxml",
@@ -819,7 +819,7 @@ public class ShellH2ArchitectureTest {
         assertTrue(design.contains("valueName=\"uniqueControl\" text=\"%shell.h2.unique\""));
         assertTrue(design.contains("valueName=\"digitsControl\""));
 
-        String records = this.resourceText("/tabs/h2/table/shellH2TableRecordTab.fxml");
+        String records = this.resourceText("/tabs/db/record/shellDBRecordTab.fxml");
         assertTrue(records.contains("PageBox"));
         assertTrue(records.contains("ShellDBRecordTableView"));
         assertTrue(records.contains("fx:id=\"apply\""));
@@ -830,10 +830,11 @@ public class ShellH2ArchitectureTest {
         assertTrue(viewDesign.contains("#refresh"));
         assertTrue(viewDesign.contains("fx:id=\"definitionTab\""));
 
-        String query = this.resourceText("/tabs/h2/query/shellH2QueryMainTab.fxml");
-        assertTrue(query.contains("ShellH2QueryInfoTab"));
+        // 旧方言查询页已统一到 tabs/db/query
+        String query = this.resourceText("/tabs/db/query/shellDBQueryMainTab.fxml");
+        assertTrue(query.contains("ShellDBQueryInfoTab"));
         assertTrue(query.contains("fx:id=\"infoTab\""));
-        String querySelect = this.resourceText("/tabs/h2/query/shellH2QuerySelectTab.fxml");
+        String querySelect = this.resourceText("/tabs/db/query/shellDBQuerySelectTab.fxml");
         assertTrue(querySelect.contains("ShellDBRecordTableView"));
         assertTrue(querySelect.contains("fx:id=\"apply\""));
         // H2 支持 EXPLAIN PLAN FOR，保留 explain 页签

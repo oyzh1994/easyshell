@@ -22,12 +22,11 @@ import static org.junit.Assert.assertTrue;
 public class Db2RecordTableSelectionTest {
 
     /**
-     * 涉及记录表格的三个 DB2 控制器
+     * 涉及记录表格的三个统一控制器
      */
     private static final List<String> CONTROLLERS = List.of(
-            "src/main/java/cn/oyzh/easyshell/tabs/db2/query/ShellDb2QuerySelectTabController.java",
-            "src/main/java/cn/oyzh/easyshell/tabs/db2/table/ShellDb2TableRecordTabController.java",
-            "src/main/java/cn/oyzh/easyshell/tabs/db2/view/ShellDb2ViewRecordTabController.java"
+            "src/main/java/cn/oyzh/easyshell/tabs/db/query/ShellDBQuerySelectTabController.java",
+            "src/main/java/cn/oyzh/easyshell/tabs/db/record/ShellDBRecordTabController.java"
     );
 
     /**

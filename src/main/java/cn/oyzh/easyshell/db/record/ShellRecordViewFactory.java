@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db.record;
 
 import cn.oyzh.easyshell.tabs.ShellTabPane;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
+import cn.oyzh.fx.gui.tabs.RichTab;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageManager;
 import javafx.scene.control.Tab;
@@ -9,9 +10,8 @@ import javafx.scene.control.Tab;
 /**
  * 统一数据库记录页入口。
  * <p>
- * 旧数据库记录页本次保持原样，调用方可通过本工厂显式打开新页面：
- * {@code ShellRecordViewFactory.open(tabPane, tableOrViewTreeItem)}。
- * Mongo 树节点会被拒绝。
+ * 表记录与视图记录共用 {@link ShellDBRecordTab}，差异全部由
+ * {@link ShellRecordTarget} 承载。Mongo 文档模型不支持本入口。
  *
  * @author oyzh
  * @since 2026-12-01
@@ -24,11 +24,11 @@ public final class ShellRecordViewFactory {
     /**
      * 打开统一记录页。
      *
-     * @param tabPane     标签页面板
-     * @param treeItem    表或视图树节点
+     * @param tabPane  标签页面板
+     * @param treeItem 表或视图树节点
      * @return 已打开的记录页，失败返回 null
      */
-    public static ShellDBRecordTab open(ShellTabPane tabPane, Object treeItem) {
+    public static RichTab open(ShellTabPane tabPane, Object treeItem) {
         if (tabPane == null || treeItem == null) {
             return null;
         }
@@ -37,14 +37,14 @@ public final class ShellRecordViewFactory {
             MessageBox.warn("当前对象不支持统一记录页", StageManager.getFrontWindow());
             return null;
         }
-        ShellDBRecordTab tab = findTab(tabPane, target);
-        if (tab == null) {
-            tab = new ShellDBRecordTab();
-            tabPane.addTab(tab);
+        ShellDBRecordTab recordTab = findTab(tabPane, target);
+        if (recordTab == null) {
+            recordTab = new ShellDBRecordTab();
+            tabPane.addTab(recordTab);
         }
-        tabPane.select(tab);
-        tab.init(target);
-        return tab;
+        tabPane.select(recordTab);
+        recordTab.init(target);
+        return recordTab;
     }
 
     /**
@@ -57,9 +57,9 @@ public final class ShellRecordViewFactory {
     private static ShellDBRecordTab findTab(ShellTabPane tabPane, ShellRecordTarget target) {
         for (Tab tab : tabPane.getTabs()) {
             if (tab instanceof ShellDBRecordTab recordTab
-                    && recordTab.source() == target.source()
-                    && recordTab.view() == target.view()
-                    && java.util.Objects.equals(recordTab.objectName(), target.objectName())) {
+                    && recordTab.target() != null
+                    && recordTab.target().source() == target.source()
+                    && java.util.Objects.equals(recordTab.target().objectName(), target.objectName())) {
                 return recordTab;
             }
         }

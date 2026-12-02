@@ -48,17 +48,21 @@ import cn.oyzh.easyshell.event.dameng.view.ShellDamengViewDroppedEvent;
 import cn.oyzh.easyshell.event.dameng.view.ShellDamengViewOpenEvent;
 import cn.oyzh.easyshell.event.dameng.view.ShellDamengViewRenamedEvent;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
+import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.dameng.function.ShellDamengFunctionDesignTab;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTab;
 import cn.oyzh.easyshell.tabs.dameng.home.ShellDamengHomeTab;
 import cn.oyzh.easyshell.tabs.dameng.procedure.ShellDamengProcedureDesignTab;
-import cn.oyzh.easyshell.tabs.dameng.query.ShellDamengQueryMainTab;
+import cn.oyzh.easyshell.db.query.ShellQueryTargets;
+import cn.oyzh.easyshell.tabs.db.query.ShellDBQueryMainTab;
 import cn.oyzh.easyshell.tabs.dameng.sequence.ShellDamengSequenceDesignTab;
 import cn.oyzh.easyshell.tabs.dameng.table.ShellDamengTableDesignTab;
-import cn.oyzh.easyshell.tabs.dameng.table.ShellDamengTableRecordTab;
-import cn.oyzh.easyshell.tabs.dameng.terminal.ShellDamengTerminalTab;
+
+import cn.oyzh.easyshell.db.terminal.ShellTerminalTargets;
+import cn.oyzh.easyshell.tabs.db.terminal.ShellDBTerminalTab;
 import cn.oyzh.easyshell.tabs.dameng.view.ShellDamengViewDesignTab;
-import cn.oyzh.easyshell.tabs.dameng.view.ShellDamengViewRecordTab;
+
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.db.DBDialect;
@@ -224,9 +228,10 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param tableName 表名称
      * @return 结果
      */
-    private ShellDamengTableRecordTab getTableRecordTab(ShellDamengSchemaTreeItem dbItem, String tableName) {
+    private ShellDBRecordTab getRecordTab(Object dbItem, String tableName) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDamengTableRecordTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(tableName, tab1.tableName())) {
+            if (tab instanceof ShellDBRecordTab tab1 && tab1.target() != null
+                    && tab1.target().source() == dbItem && StringUtil.equals(tableName, tab1.target().objectName())) {
                 return tab1;
             }
         }
@@ -243,22 +248,6 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     private ShellDamengTableDesignTab getTableDesignTab(ShellDamengSchemaTreeItem dbItem, String tableName) {
         for (Tab tab : this.getTabs()) {
             if (tab instanceof ShellDamengTableDesignTab tab1 && tab1.dbItem() == dbItem && StringUtil.equalsIgnoreCase(tableName, tab1.tableName())) {
-                return tab1;
-            }
-        }
-        return null;
-    }
-
-    /**
-     * 获取视图记录tab
-     *
-     * @param dbItem   db节点
-     * @param viewName 视图名称
-     * @return 结果
-     */
-    private ShellDamengViewRecordTab getViewRecordTab(ShellDamengSchemaTreeItem dbItem, String viewName) {
-        for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDamengViewRecordTab tab1 && tab1.dbItem() == dbItem && StringUtil.equals(viewName, tab1.viewName())) {
                 return tab1;
             }
         }
@@ -303,9 +292,9 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param queryId 数据id
      * @return 结果
      */
-    private ShellDamengQueryMainTab getDamengQueryMainTab(String queryId) {
+    private ShellDBQueryMainTab getQueryMainTab(String queryId) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDamengQueryMainTab tab1 && StringUtil.equals(tab1.queryId(), queryId)) {
+            if (tab instanceof ShellDBQueryMainTab tab1 && StringUtil.equals(tab1.queryId(), queryId)) {
                 return tab1;
             }
         }
@@ -320,13 +309,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableOpen(ShellDamengTableOpenEvent event) {
         try {
-            ShellDamengTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab == null) {
-                tab = new ShellDamengTableRecordTab();
+                tab = new ShellDBRecordTab();
                 this.addTab(tab);
             }
             this.select(tab);
-            tab.init(event.data());
+            tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -340,7 +329,7 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableRenamed(ShellDamengTableRenamedEvent event) {
         try {
-            ShellDamengTableRecordTab tab1 = this.getTableRecordTab(event.getDbItem(), event.getNewTableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewTableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -362,7 +351,7 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableCleared(ShellDamengTableClearedEvent event) {
         try {
-            ShellDamengTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -379,7 +368,7 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableTruncated(ShellDamengTableTruncatedEvent event) {
         try {
-            ShellDamengTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -396,7 +385,7 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableDropped(ShellDamengTableDroppedEvent event) {
         try {
-            ShellDamengTableRecordTab tab1 = this.getTableRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.tableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -418,7 +407,7 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTableAlerted(ShellDamengTableAlertedEvent event) {
         try {
-            ShellDamengTableRecordTab tab = this.getTableRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -437,13 +426,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onViewOpen(ShellDamengViewOpenEvent event) {
         try {
-            ShellDamengViewRecordTab tab = this.getViewRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.viewName());
             if (tab == null) {
-                tab = new ShellDamengViewRecordTab();
+                tab = new ShellDBRecordTab();
                 this.addTab(tab);
             }
             this.select(tab);
-            tab.init(event.data());
+            tab.init(ShellRecordTargets.of(event.data()));
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
         }
@@ -457,11 +446,11 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryAdd(ShellDamengQueryAddEvent event) {
         try {
-            ShellDamengQueryMainTab tab = new ShellDamengQueryMainTab();
+            ShellDBQueryMainTab tab = new ShellDBQueryMainTab();
             this.addTab(tab);
             this.select(tab);
             ShellQuery query = new ShellQuery();
-            tab.init(query, event.data());
+            tab.init(query, ShellQueryTargets.of(event.data()));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -475,7 +464,7 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryDeleted(ShellDamengQueryDeletedEvent event) {
         try {
-            ShellDamengQueryMainTab tab = this.getDamengQueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
                 this.removeTab(tab);
             }
@@ -492,11 +481,11 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryOpen(ShellDamengQueryOpenEvent event) {
         try {
-            ShellDamengQueryMainTab tab = this.getDamengQueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab == null) {
-                tab = new ShellDamengQueryMainTab();
+                tab = new ShellDBQueryMainTab();
                 this.addTab(tab);
-                tab.init(event.data(), event.getDbItem());
+                tab.init(event.data(), ShellQueryTargets.of(event.getDbItem()));
             }
             this.select(tab);
         } catch (Exception ex) {
@@ -512,7 +501,7 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onQueryRenamed(ShellDamengQueryRenamedEvent event) {
         try {
-            ShellDamengQueryMainTab tab = this.getDamengQueryMainTab(event.queryId());
+            ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -968,7 +957,7 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void viewAlerted(ShellDamengViewAlertedEvent event) {
         try {
-            ShellDamengViewRecordTab tab = this.getViewRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -987,7 +976,7 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onViewRenamed(ShellDamengViewRenamedEvent event) {
         try {
-            ShellDamengViewRecordTab tab1 = this.getViewRecordTab(event.getDbItem(), event.getNewViewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewViewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1009,7 +998,7 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onViewDropped(ShellDamengViewDroppedEvent event) {
         try {
-            ShellDamengViewRecordTab tab1 = this.getViewRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.viewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1067,11 +1056,11 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     @EventSubscribe
     private void onTerminalOpen(ShellDamengTerminalOpenEvent event) {
         try {
-            ShellDamengTerminalTab tab = this.getTerminalTab(event.data());
+            ShellDBTerminalTab tab = this.getTerminalTab(event.data());
             if (tab == null) {
-                tab = new ShellDamengTerminalTab();
+                tab = new ShellDBTerminalTab();
                 this.addTab(tab);
-                tab.init(event.data());
+                tab.init(ShellTerminalTargets.of(event.data()));
             }
             this.select(tab);
         } catch (Exception ex) {
@@ -1085,9 +1074,9 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param dbItem 数据库树节点
      * @return 终端标签
      */
-    private ShellDamengTerminalTab getTerminalTab(ShellDamengSchemaTreeItem dbItem) {
+    private ShellDBTerminalTab getTerminalTab(ShellDamengSchemaTreeItem dbItem) {
         for (Tab tab : this.getTabs()) {
-            if (tab instanceof ShellDamengTerminalTab tab1 && tab1.dbItem() == dbItem){
+            if (tab instanceof ShellDBTerminalTab tab1 && tab1.target() != null && tab1.target().source() == dbItem){
                 return tab1;
             }
         }

@@ -1,0 +1,178 @@
+package cn.oyzh.easyshell.db.terminal;
+
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.terminal.db2.Db2TerminalPane;
+import cn.oyzh.easyshell.terminal.dameng.DamengTerminalPane;
+import cn.oyzh.easyshell.terminal.h2.ShellH2TerminalPane;
+import cn.oyzh.easyshell.terminal.mariadb.MariadbTerminalPane;
+import cn.oyzh.easyshell.terminal.mysql.MysqlTerminalPane;
+import cn.oyzh.easyshell.terminal.oracle.OracleTerminalPane;
+import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalPane;
+import cn.oyzh.easyshell.terminal.sqlite.ShellSqliteTerminalPane;
+import cn.oyzh.easyshell.terminal.sqlserver.SqlServerTerminalPane;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.terminal.DBTerminalPane;
+import cn.oyzh.fx.plus.flex.FlexUtil;
+
+/**
+ * 数据库终端目标适配工厂。
+ * <p>
+ * 将数据库、模式等树节点适配为 {@link ShellTerminalTarget}，
+ * 方言终端面板的创建差异收敛在本工厂内。
+ *
+ * @author oyzh
+ * @since 2026-12-03
+ */
+public final class ShellTerminalTargets {
+
+    private ShellTerminalTargets() {
+    }
+
+    /**
+     * 将树节点适配为终端目标。
+     *
+     * @param treeItem 树节点
+     * @return 终端目标，不支持时返回 null
+     */
+    public static ShellTerminalTarget of(Object treeItem) {
+        if (treeItem instanceof ShellDBTreeItem<?, ?> item) {
+            return of(item);
+        }
+        return null;
+    }
+
+    /**
+     * 将统一树节点适配为终端目标。
+     *
+     * @param item 统一树节点
+     * @return 终端目标
+     */
+    public static ShellTerminalTarget of(ShellDBTreeItem<?, ?> item) {
+        return of(item, null);
+    }
+
+    /**
+     * 将统一树节点适配为终端目标，并指定作用域名称。
+     *
+     * @param item   统一树节点
+     * @param scope  作用域名称，为空时使用节点默认作用域
+     * @return 终端目标
+     */
+    public static ShellTerminalTarget of(ShellDBTreeItem<?, ?> item, String scope) {
+        return new ShellTerminalTarget() {
+
+            @Override
+            public Object source() {
+                return item;
+            }
+
+            @Override
+            public DBDialect dialect() {
+                return item.dialect();
+            }
+
+            @Override
+            public ShellBaseClient client() {
+                return item.client();
+            }
+
+            @Override
+            public ShellConnect connect() {
+                return item.connect();
+            }
+
+            @Override
+            public String scope() {
+                return scope != null ? scope : item.dbName();
+            }
+
+            @Override
+            public String connectName() {
+                return item.connectName();
+            }
+
+            @SuppressWarnings("unchecked")
+            @Override
+            public DBTerminalPane newTerminalPane() {
+                Object client = item.client();
+                String scope = this.scope();
+                // 达梦：模式终端
+                if (item.dialect() == DBDialect.DAMENG) {
+                    DamengTerminalPane pane = new DamengTerminalPane();
+                    pane.init((ShellDamengClient) client, scope);
+                    return finish(pane);
+                }
+                // DB2：模式终端
+                if (item.dialect() == DBDialect.DB2) {
+                    Db2TerminalPane pane = new Db2TerminalPane();
+                    pane.init((ShellDb2Client) client, scope);
+                    return finish(pane);
+                }
+                // MariaDB：数据库终端
+                if (item.dialect() == DBDialect.MARIADB) {
+                    MariadbTerminalPane pane = new MariadbTerminalPane();
+                    pane.init((ShellMariadbClient) client, scope);
+                    return finish(pane);
+                }
+                // MySQL：数据库终端
+                if (item.dialect() == DBDialect.MYSQL) {
+                    MysqlTerminalPane pane = new MysqlTerminalPane();
+                    pane.init((ShellMysqlClient) client, scope);
+                    return finish(pane);
+                }
+                // Oracle：模式终端
+                if (item.dialect() == DBDialect.ORACLE) {
+                    OracleTerminalPane pane = new OracleTerminalPane();
+                    pane.init((ShellOracleClient) client, scope);
+                    return finish(pane);
+                }
+                // PostgreSQL：模式终端
+                if (item.dialect() == DBDialect.POSTGRESQL) {
+                    PostgresqlTerminalPane pane = new PostgresqlTerminalPane();
+                    pane.init((ShellPostgresqlClient) client, scope);
+                    return finish(pane);
+                }
+                // SQLServer：模式终端
+                if (item.dialect() == DBDialect.SQLSERVER) {
+                    SqlServerTerminalPane pane = new SqlServerTerminalPane();
+                    pane.init((ShellSqlServerClient) client, scope);
+                    return finish(pane);
+                }
+                // H2：数据库终端
+                if (item.dialect() == DBDialect.H2) {
+                    ShellH2TerminalPane pane = new ShellH2TerminalPane();
+                    pane.init((ShellH2Client) client, scope);
+                    return finish(pane);
+                }
+                // SQLite：数据库终端
+                ShellSqliteTerminalPane pane = new ShellSqliteTerminalPane();
+                pane.init((ShellSqliteClient) client, scope);
+                return finish(pane);
+            }
+        };
+    }
+
+    /**
+     * 初始化终端面板通用属性。
+     *
+     * @param pane 终端面板
+     * @return 终端面板
+     */
+    private static DBTerminalPane finish(DBTerminalPane pane) {
+        pane.setEditable(false);
+        FlexUtil.flexWidth(pane, "100%");
+        FlexUtil.flexHeight(pane, "100%");
+        return pane;
+    }
+}
