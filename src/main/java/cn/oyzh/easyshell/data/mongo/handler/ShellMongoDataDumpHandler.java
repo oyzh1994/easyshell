@@ -4,11 +4,12 @@ import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.collection.MongoCollection;
+import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.mongo.function.MongoFunction;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
-import cn.oyzh.easyshell.mongo.record.MongoSelectRecordParam;
 import cn.oyzh.easyshell.util.mongo.ShellMongoDataUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
@@ -147,7 +148,7 @@ public class ShellMongoDataDumpHandler extends DBDataDumpHandler {
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                MongoSelectRecordParam param = new MongoSelectRecordParam();
+                ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>();
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setDbName(this.dbName);

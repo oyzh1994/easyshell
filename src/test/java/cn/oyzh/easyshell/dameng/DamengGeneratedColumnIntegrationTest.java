@@ -3,14 +3,15 @@ package cn.oyzh.easyshell.dameng;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
-import cn.oyzh.easyshell.dameng.column.DamengSelectColumnParam;
 import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
-import cn.oyzh.easyshell.dameng.record.DamengSelectRecordParam;
+import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.dameng.table.DamengAlertTableParam;
 import cn.oyzh.easyshell.dameng.table.DamengCreateTableParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
@@ -139,7 +140,7 @@ public class DamengGeneratedColumnIntegrationTest {
     }
 
     private static List<DamengRecord> selectRecords(String tableName) {
-        DamengSelectRecordParam param = new DamengSelectRecordParam();
+        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(SCHEMA);
         param.setTableName(tableName);
         param.setStart(0L);
@@ -165,7 +166,7 @@ public class DamengGeneratedColumnIntegrationTest {
     }
 
     private static List<DamengColumn> selectColumns(String tableName) {
-        return client.selectColumns(new DamengSelectColumnParam(SCHEMA, tableName));
+        return client.selectColumns(new ShellColumnSelectParam(SCHEMA, tableName));
     }
 
     private static DamengTable table(String tableName) {

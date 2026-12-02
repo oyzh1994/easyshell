@@ -1,45 +1,29 @@
 package cn.oyzh.easyshell.h2.view;
 
+import cn.oyzh.easyshell.db.param.ShellViewCreateParam;
+
 /**
  * H2 创建视图参数。
  *
  * @author oyzh
  * @since 2026-11-02
  */
-public class H2CreateViewParam {
+public class H2CreateViewParam extends ShellViewCreateParam<H2View> {
 
-    private String dbName = "main";
-
-    private H2View view;
-
-    public String getDbName() {
-        return dbName;
-    }
-
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-    }
-
+    /**
+     * 构造创建参数
+     */
     public H2CreateViewParam() {
+        this.setDbName("main");
     }
 
+    /**
+     * 构造创建参数
+     *
+     * @param view 视图
+     */
     public H2CreateViewParam(H2View view) {
-        this.view = view;
-    }
-
-    public H2View getView() {
-        return this.view;
-    }
-
-    public void setView(H2View view) {
-        this.view = view;
-    }
-
-    public String getViewName() {
-        return this.view.getName();
-    }
-
-    public void setViewName(String viewName) {
-        this.view.setName(viewName);
+        super(view);
+        this.setDbName("main");
     }
 }

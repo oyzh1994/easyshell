@@ -4,21 +4,21 @@ import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataExportCollection;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataImportFile;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataExportHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataImportHandler;
-import cn.oyzh.easyshell.data.mongo.handler.ShellMongoRunScriptFileHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataTransportHandler;
+import cn.oyzh.easyshell.data.mongo.handler.ShellMongoRunScriptFileHandler;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.fx.mongo.ShellMongoCodeTextFiled;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mongo.collection.MongoCollectionOptions;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.mongo.column.MongoColumns;
 import cn.oyzh.easyshell.mongo.index.MongoIndex;
-import cn.oyzh.easyshell.mongo.view.MongoView;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
 import cn.oyzh.easyshell.mongo.record.MongoRecordProperty;
-import cn.oyzh.easyshell.mongo.record.MongoSelectRecordParam;
-import cn.oyzh.easyshell.fx.mongo.ShellMongoCodeTextFiled;
-import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
+import cn.oyzh.easyshell.mongo.view.MongoView;
 import cn.oyzh.easyshell.util.mongo.ShellMongoCollectionDesignUtil;
+import cn.oyzh.easyshell.util.mongo.ShellMongoColumnUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoRecordUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoViewDesignUtil;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
@@ -550,7 +550,7 @@ public class MongoComplexDataIntegrationTest {
 
     @Test
     public void exportsAndImportsCsvWithoutId() throws Exception {
-        MongoSelectRecordParam selectParam = selectParam(SOURCE);
+        ShellRecordSelectParam<MongoColumn, Object> selectParam = selectParam(SOURCE);
         List<MongoColumn> columns = new ArrayList<>(client.selectColumns(selectParam));
         columns.removeIf(column -> !List.of("name", "int32", "double", "bool")
                 .contains(column.getName()));
@@ -568,7 +568,7 @@ public class MongoComplexDataIntegrationTest {
 
     @Test
     public void exportsAndImportsTxt() throws Exception {
-        MongoSelectRecordParam selectParam = selectParam(SOURCE);
+        ShellRecordSelectParam<MongoColumn, Object> selectParam = selectParam(SOURCE);
         List<MongoColumn> columns = new ArrayList<>(client.selectColumns(selectParam));
         columns.removeIf(column -> !List.of("name", "int32", "double", "bool")
                 .contains(column.getName()));
@@ -879,8 +879,8 @@ public class MongoComplexDataIntegrationTest {
         handler.doAction();
     }
 
-    private static MongoSelectRecordParam selectParam(String collectionName) {
-        MongoSelectRecordParam param = new MongoSelectRecordParam();
+    private static ShellRecordSelectParam<MongoColumn, Object> selectParam(String collectionName) {
+        ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>();
         param.setDbName(DB);
         param.setCollectionName(collectionName);
         param.setStart(0L);

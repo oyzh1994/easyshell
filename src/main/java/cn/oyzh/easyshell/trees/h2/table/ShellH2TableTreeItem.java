@@ -1,20 +1,20 @@
 package cn.oyzh.easyshell.trees.h2.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2Columns;
-import cn.oyzh.easyshell.h2.column.H2SelectColumnParam;
 import cn.oyzh.easyshell.h2.record.H2DeleteRecordParam;
 import cn.oyzh.easyshell.h2.record.H2InsertRecordParam;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.record.H2RecordFilter;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
-import cn.oyzh.easyshell.h2.record.H2SelectRecordParam;
 import cn.oyzh.easyshell.h2.record.H2UpdateRecordParam;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
@@ -104,7 +104,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
     public H2Columns columns() {
         // 表结构可能被设计器、终端或 SQL 修改，字段列表必须实时读取，避免记录页继续显示旧字段
         this.columns = new H2Columns(this.client().selectColumns(
-                new H2SelectColumnParam(this.dbName(), this.tableName())));
+                new ShellColumnSelectParam(this.dbName(), this.tableName())));
         return this.columns;
     }
 
@@ -136,7 +136,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
      */
     public Paging<H2Record> recordPage(long pageNo, long limit, List<H2RecordFilter> filters,
                                        List<H2Column> columns) {
-        H2SelectRecordParam param = new H2SelectRecordParam();
+        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setLimit(limit);
         param.setStart(pageNo * limit);
         param.setFilters(filters);
@@ -211,7 +211,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
      * @return 表记录
      */
     public H2Record selectRecord(H2RecordPrimaryKey primaryKey) {
-        H2SelectRecordParam param = new H2SelectRecordParam();
+        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setColumns(this.columns());

@@ -3,13 +3,15 @@ package cn.oyzh.easyshell.data.dameng.handler;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
-import cn.oyzh.easyshell.dameng.column.DamengSelectColumnParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
-import cn.oyzh.easyshell.dameng.record.DamengSelectRecordParam;
+import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
 import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -197,7 +199,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                DamengColumns columns = new DamengColumns(this.sourceClient.selectColumns(new DamengSelectColumnParam(this.sourceDatabase, tableName)));
+                DamengColumns columns = new DamengColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, tableName)));
                 boolean hasIdentity = columns.hasAutoIncrement() && !StringUtil.containsIgnoreCase(createDefinition, " AUTO_INCREMENT ");
                 if (hasIdentity) {
                     String line0 = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " ON;";
@@ -207,7 +209,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        DamengSelectRecordParam param = new DamengSelectRecordParam();
+                        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);

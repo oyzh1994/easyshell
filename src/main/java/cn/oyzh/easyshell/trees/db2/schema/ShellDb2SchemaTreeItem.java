@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.trees.db2.schema;
 
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
-import cn.oyzh.easyshell.db2.column.Db2SelectColumnParam;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
 import cn.oyzh.easyshell.db2.function.Db2AlertFunctionParam;
 import cn.oyzh.easyshell.db2.function.Db2CreateFunctionParam;
@@ -17,7 +17,7 @@ import cn.oyzh.easyshell.db2.procedure.Db2CreateProcedureParam;
 import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
 import cn.oyzh.easyshell.db2.record.Db2DeleteRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
-import cn.oyzh.easyshell.db2.record.Db2SelectRecordParam;
+import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
 import cn.oyzh.easyshell.db2.sequence.Db2AlertSequenceParam;
 import cn.oyzh.easyshell.db2.sequence.Db2CreateSequenceParam;
@@ -30,12 +30,11 @@ import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
 import cn.oyzh.easyshell.db2.view.Db2AlertViewParam;
 import cn.oyzh.easyshell.db2.view.Db2CreateViewParam;
 import cn.oyzh.easyshell.db2.view.Db2View;
+import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExplainResult;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
-import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db2.function.ShellDb2FunctionTreeItem;
 import cn.oyzh.easyshell.trees.db2.function.ShellDb2FunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db2.procedure.ShellDb2ProcedureTreeItem;
@@ -48,6 +47,8 @@ import cn.oyzh.easyshell.trees.db2.table.ShellDb2TablesTreeItem;
 import cn.oyzh.easyshell.trees.db2.terminal.ShellDb2TerminalTreeItem;
 import cn.oyzh.easyshell.trees.db2.view.ShellDb2ViewTreeItem;
 import cn.oyzh.easyshell.trees.db2.view.ShellDb2ViewsTreeItem;
+import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
+import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -709,7 +710,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 表列列表
      */
     public List<Db2Column> columns(String tableName) {
-        Db2SelectColumnParam param = new Db2SelectColumnParam();
+        ShellColumnSelectParam param = new ShellColumnSelectParam();
         param.setSchema(this.schema());
         param.setTableName(tableName);
         return this.client().selectColumns(param);
@@ -741,7 +742,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param param 查询记录参数
      * @return 记录
      */
-    public Db2Record selectRecord(Db2SelectRecordParam param) {
+    public Db2Record selectRecord(ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param) {
         return this.client().selectRecord(param);
     }
 

@@ -2,19 +2,21 @@ package cn.oyzh.easyshell.data.postgresql.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
+import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
-import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlSelectColumnParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlSelectRecordParam;
+import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
+import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
 import cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
-import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
@@ -208,12 +210,12 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                PostgresqlColumns columns = new PostgresqlColumns(this.sourceClient.selectColumns(new PostgresqlSelectColumnParam(this.sourceDatabase, tableName)));
+                PostgresqlColumns columns = new PostgresqlColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, tableName)));
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        PostgresqlSelectRecordParam param = new PostgresqlSelectRecordParam();
+                        ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);

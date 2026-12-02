@@ -1,25 +1,25 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.easyshell.data.sqlite.SQLiteDataImportHelper;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataImportFile;
 import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataExportHandler;
 import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataImportHandler;
 import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataTransportHandler;
-import cn.oyzh.easyshell.data.sqlite.SQLiteDataImportHelper;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.record.SQLiteInsertRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlite.record.SQLiteSelectRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
 import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaManager;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
-import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
+import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;
 import org.junit.Before;
 import org.junit.BeforeClass;
@@ -228,7 +228,7 @@ public class SQLiteComplexDataIntegrationTest {
         handler.fieldSeparator(";");
         handler.doAction();
 
-        SQLiteSelectRecordParam param = new SQLiteSelectRecordParam();
+        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setTableName("legacy_csv");
         param.setColumns(this.targetClient.selectColumns("legacy_csv"));
         param.setStart(0L);
@@ -408,7 +408,7 @@ public class SQLiteComplexDataIntegrationTest {
     }
 
     private static List<SQLiteRecord> selectAll(ShellSqliteClient client) {
-        SQLiteSelectRecordParam param = new SQLiteSelectRecordParam();
+        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setTableName(TABLE);
         param.setColumns(client.selectColumns(TABLE));
         param.setStart(0L);

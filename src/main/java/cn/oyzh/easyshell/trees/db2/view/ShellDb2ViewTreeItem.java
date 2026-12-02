@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.trees.db2.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
@@ -11,7 +12,6 @@ import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordFilter;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
-import cn.oyzh.easyshell.db2.record.Db2SelectRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2UpdateRecordParam;
 import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -224,7 +224,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @return 分页数据
      */
     public Paging<Db2Record> recordPage(long pageNo, long limit, List<Db2RecordFilter> filters, List<Db2Column> columns) {
-        Db2SelectRecordParam param = new Db2SelectRecordParam();
+        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -300,7 +300,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @return 记录
      */
     public Db2Record selectRecord(Db2RecordPrimaryKey primaryKey) {
-        Db2SelectRecordParam param = new Db2SelectRecordParam();
+        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);

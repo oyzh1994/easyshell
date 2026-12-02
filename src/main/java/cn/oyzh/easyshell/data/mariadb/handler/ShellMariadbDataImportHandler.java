@@ -5,9 +5,9 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.mariadb.ShellMariadbDataImportHelper;
 import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataImportFile;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
-import cn.oyzh.easyshell.mariadb.column.MariadbSelectColumnParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
@@ -88,7 +88,7 @@ public class ShellMariadbDataImportHandler extends DBDataImportHandler<String> {
             }
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 // 获取数据库表字段
-                MariadbColumns dbColumns = new MariadbColumns(this.dbClient.selectColumns(new MariadbSelectColumnParam(this.name, tableName)));
+                MariadbColumns dbColumns = new MariadbColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.name, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();

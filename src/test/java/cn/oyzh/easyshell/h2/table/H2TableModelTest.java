@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.h2.table;
 import cn.oyzh.easyshell.h2.check.H2Check;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
+import cn.oyzh.fx.db.object.DBObjects;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -37,8 +38,8 @@ public class H2TableModelTest {
         H2CreateTableParam param = new H2CreateTableParam();
         param.setTable(table);
         param.setColumns(new cn.oyzh.easyshell.h2.column.H2Columns(List.of(id)));
-        param.setChecks(new cn.oyzh.easyshell.h2.check.H2Checks(List.of(check)));
-        param.setForeignKeys(new cn.oyzh.easyshell.h2.foreignKey.H2ForeignKeys(List.of(foreignKey)));
+        param.setChecks(DBObjects.of(List.of(check)));
+        param.setForeignKeys(DBObjects.of(List.of(foreignKey)));
 
         assertEquals(1, param.getColumns().size());
         assertEquals(1, param.getChecks().size());

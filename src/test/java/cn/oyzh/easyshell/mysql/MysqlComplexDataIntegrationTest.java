@@ -7,16 +7,16 @@ import cn.oyzh.easyshell.data.mysql.dto.ShellMysqlDataImportFile;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataExportHandler;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataImportHandler;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataTransportHandler;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumns;
-import cn.oyzh.easyshell.mysql.column.MysqlSelectColumnParam;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.record.MysqlInsertRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
-import cn.oyzh.easyshell.mysql.record.MysqlSelectRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlUpdateRecordParam;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
@@ -315,7 +315,7 @@ public class MysqlComplexDataIntegrationTest {
     }
 
     private static void export(String database, String format, Path file) throws Exception {
-        List<MysqlColumn> columns = sourceClient.selectColumns(new MysqlSelectColumnParam(database, TABLE));
+        List<MysqlColumn> columns = sourceClient.selectColumns(new ShellColumnSelectParam(database, TABLE));
         ShellMysqlDataExportTable table = new ShellMysqlDataExportTable();
         table.setName(TABLE);
         table.setFilePath(file.toString());
@@ -346,7 +346,7 @@ public class MysqlComplexDataIntegrationTest {
     }
 
     private static MysqlRecord insertSeed(ShellMysqlClient client, String database, String tableName) {
-        List<MysqlColumn> columns = client.selectColumns(new MysqlSelectColumnParam(database, tableName));
+        List<MysqlColumn> columns = client.selectColumns(new ShellColumnSelectParam(database, tableName));
         MysqlColumn virtual = columns.stream()
                 .filter(column -> "c_virtual".equals(column.getName()))
                 .findFirst()
@@ -389,8 +389,8 @@ public class MysqlComplexDataIntegrationTest {
     }
 
     private static MysqlRecord loadSingle(ShellMysqlClient client, String database, String tableName, long id) {
-        MysqlSelectRecordParam param = selectParam(database, tableName);
-        param.setColumns(client.selectColumns(new MysqlSelectColumnParam(database, tableName)));
+        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = selectParam(database, tableName);
+        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, tableName)));
         List<MysqlRecord> records = client.selectRecords(param);
         return records.stream()
                 .filter(record -> Objects.equals(((Number) record.getValue("id")).longValue(), id))
@@ -398,8 +398,8 @@ public class MysqlComplexDataIntegrationTest {
                 .orElseThrow();
     }
 
-    private static MysqlSelectRecordParam selectParam(String database, String tableName) {
-        MysqlSelectRecordParam param = new MysqlSelectRecordParam();
+    private static ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam(String database, String tableName) {
+        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setDbName(database);
         param.setTableName(tableName);
         param.setStart(0L);

@@ -1,12 +1,7 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbSelectColumnParam;
-import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
-import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbTableComboBox;
-import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataExportTable;
 import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataExportColumn;
+import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataExportTable;
 import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataImportFile;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataDumpHandler;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataExportHandler;
@@ -20,6 +15,11 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbTableComboBox;
+import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -83,7 +83,7 @@ public class MariadbDataAdapter implements ShellDataAdapter {
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
         List<ShellMariadbDataExportColumn> list = new ArrayList<>();
-        for (MariadbColumn column : ((ShellMariadbClient) client).selectColumns(new MariadbSelectColumnParam(dbName, objectName))) {
+        for (MariadbColumn column : ((ShellMariadbClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName))) {
             ShellMariadbDataExportColumn exportColumn = new ShellMariadbDataExportColumn();
             exportColumn.copy(column);
             list.add(exportColumn);

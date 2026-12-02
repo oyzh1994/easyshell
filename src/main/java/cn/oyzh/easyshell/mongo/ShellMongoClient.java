@@ -8,6 +8,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.Competitor;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
@@ -33,7 +34,6 @@ import cn.oyzh.easyshell.mongo.database.MongoDatabase;
 import cn.oyzh.easyshell.mongo.function.MongoFunction;
 import cn.oyzh.easyshell.mongo.index.MongoIndex;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
-import cn.oyzh.easyshell.mongo.record.MongoSelectRecordParam;
 import cn.oyzh.easyshell.mongo.script.MongoScriptCursor;
 import cn.oyzh.easyshell.mongo.script.MongoScriptEngine;
 import cn.oyzh.easyshell.mongo.script.MongoScriptFindCursor;
@@ -44,8 +44,8 @@ import cn.oyzh.easyshell.mongo.view.MongoView;
 import cn.oyzh.easyshell.query.mongo.ShellMongoExecuteResult;
 import cn.oyzh.easyshell.store.ShellProxyConfigStore;
 import cn.oyzh.easyshell.store.ShellSSLConfigStore;
-import cn.oyzh.easyshell.util.mongo.ShellMongoRecordUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoNodeUtil;
+import cn.oyzh.easyshell.util.mongo.ShellMongoRecordUtil;
 import cn.oyzh.easyshell.util.mongo.ShellMongoUtil;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.i18n.I18nHelper;
@@ -710,7 +710,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
      * @param param 参数
      * @return 结果
      */
-    public List<MongoRecord> selectCollectionRecords(MongoSelectRecordParam param) throws Exception {
+    public List<MongoRecord> selectCollectionRecords(ShellRecordSelectParam<MongoColumn, Object> param) throws Exception {
         String dbName = param.getDbName();
         String collectionName = param.getCollectionName();
         com.mongodb.client.MongoCollection<Document> collection = this.collection(dbName, collectionName);
@@ -752,7 +752,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
      * @param param 参数
      * @return 结果
      */
-    public long selectCollectionRecordCount(MongoSelectRecordParam param) throws Exception {
+    public long selectCollectionRecordCount(ShellRecordSelectParam<MongoColumn, Object> param) throws Exception {
         String dbName = param.getDbName();
         String collectionName = param.getCollectionName();
         com.mongodb.client.MongoCollection<Document> collection = this.collection(dbName, collectionName);
@@ -1287,7 +1287,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
     //     * @param param 参数
     //     * @return 结果
     //     */
-    //    public List<MongoRecord> selectBucketRecords(MongoSelectRecordParam param) {
+    //    public List<MongoRecord> selectBucketRecords(ShellRecordSelectParam<MongoColumn, Object> param) {
     //        String dbName = param.getDbName();
     //        String bucketName = param.getCollectionName();
     //        GridFSBucket bucket = this.bucket(dbName, bucketName);
@@ -1314,7 +1314,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
     //     * @param param 参数
     //     * @return 结果
     //     */
-    //    public List<MongoRecord> selectBucketRecords(MongoSelectRecordParam param) {
+    //    public List<MongoRecord> selectBucketRecords(ShellRecordSelectParam<MongoColumn, Object> param) {
     //        String dbName = param.getDbName();
     //        String bucketName = param.getCollectionName();
     //        GridFSBucket bucket = this.bucket(dbName, bucketName);
@@ -1341,7 +1341,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
      * @param param 参数
      * @return 结果
      */
-    public List<MongoBucketFile> selectBucketRecords(MongoSelectRecordParam param) throws Exception {
+    public List<MongoBucketFile> selectBucketRecords(ShellRecordSelectParam<MongoColumn, Object> param) throws Exception {
         String dbName = param.getDbName();
         String bucketName = param.getCollectionName();
         GridFSBucket bucket = this.bucket(dbName, bucketName);
@@ -1422,7 +1422,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
      * @param param 参数
      * @return 结果
      */
-    public long selectBucketRecordCount(MongoSelectRecordParam param) throws Exception {
+    public long selectBucketRecordCount(ShellRecordSelectParam<MongoColumn, Object> param) throws Exception {
         String dbName = param.getDbName();
         String collectionName = param.getCollectionName();
         com.mongodb.client.MongoCollection<Document> collection = this.collection(dbName, collectionName + ".files");
@@ -1661,7 +1661,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
      * @param param 参数
      * @return 字段列表
      */
-    public List<? extends MongoColumn> selectColumns(MongoSelectRecordParam param) throws Exception {
+    public List<? extends MongoColumn> selectColumns(ShellRecordSelectParam<MongoColumn, Object> param) throws Exception {
         List<MongoRecord> records = this.selectCollectionRecords(param);
         return ShellMongoRecordUtil.columns(records);
     }

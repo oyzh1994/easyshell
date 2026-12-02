@@ -2,21 +2,22 @@ package cn.oyzh.easyshell.data.oracle.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
-import cn.oyzh.easyshell.oracle.column.OracleSelectColumnParam;
 import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
-import cn.oyzh.easyshell.oracle.record.OracleSelectRecordParam;
+import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.type.OracleTypeDefinition;
-import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
 import cn.oyzh.easyshell.util.oracle.ShellOracleUtil;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
@@ -167,7 +168,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
         for (DBDataTransportObject table : this.tables) {
             try {
                 List<OracleColumn> columns = this.sourceClient.selectColumns(
-                        new OracleSelectColumnParam(this.sourceDatabase, table.getName()));
+                        new ShellColumnSelectParam(this.sourceDatabase, table.getName()));
                 for (OracleColumn column : columns) {
                     if (column.isObjectType() || column.isCollectionType()) {
                         return true;
@@ -255,14 +256,14 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                OracleColumns columns = new OracleColumns(this.sourceClient.selectColumns(new OracleSelectColumnParam(this.sourceDatabase, tableName)));
+                OracleColumns columns = new OracleColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, tableName)));
                 OracleColumns targetColumns = new OracleColumns(this.targetClient.selectColumns(
-                        new OracleSelectColumnParam(this.targetDatabase, tableName)));
+                        new ShellColumnSelectParam(this.targetDatabase, tableName)));
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        OracleSelectRecordParam param = new OracleSelectRecordParam();
+                        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);

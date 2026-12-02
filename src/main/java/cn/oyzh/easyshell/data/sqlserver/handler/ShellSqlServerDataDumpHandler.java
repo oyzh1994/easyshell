@@ -4,21 +4,22 @@ import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.db.param.ShellTableSelectParam;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerSelectColumnParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerSelectRecordParam;
+import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerSelectTableParam;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
-import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
@@ -195,7 +196,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception            异常
      */
     protected void dumpTable() throws Exception {
-        SqlServerSelectTableParam selectTableParam = new SqlServerSelectTableParam();
+        ShellTableSelectParam selectTableParam = new ShellTableSelectParam();
         selectTableParam.setFull(true);
         selectTableParam.setSchema(this.dbName);
         this.message("select tables");
@@ -281,7 +282,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3,
                 "GO", createDefinition, "GO"));
         // 查询字段
-        SqlServerColumns columns = new SqlServerColumns(this.dbClient.selectColumns(new SqlServerSelectColumnParam(this.dbName, table.getName())));
+        SqlServerColumns columns = new SqlServerColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, table.getName())));
         if (this.isDumpRecord()) {
             this.message("Dumping Records of Table " + table.getName());
             this.dumpRecord(table, columns);
@@ -310,7 +311,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                SqlServerSelectRecordParam param = new SqlServerSelectRecordParam();
+                ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);

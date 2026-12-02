@@ -2,11 +2,9 @@ package cn.oyzh.easyshell.db.data.adapter;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengSelectColumnParam;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
-import cn.oyzh.easyshell.fx.dameng.table.ShellDamengTableComboBox;
-import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
 import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportColumn;
+import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
 import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataImportFile;
 import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataDumpHandler;
 import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataExportHandler;
@@ -20,6 +18,8 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.fx.dameng.table.ShellDamengTableComboBox;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -84,7 +84,7 @@ public class DamengDataAdapter implements ShellDataAdapter {
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
         List<ShellDamengDataExportColumn> list = new ArrayList<>();
-        for (DamengColumn column : ((ShellDamengClient) client).selectColumns(new DamengSelectColumnParam(dbName, objectName))) {
+        for (DamengColumn column : ((ShellDamengClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName))) {
             ShellDamengDataExportColumn exportColumn = new ShellDamengDataExportColumn();
             exportColumn.copy(column);
             list.add(exportColumn);

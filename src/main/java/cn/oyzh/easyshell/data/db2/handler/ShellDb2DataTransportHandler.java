@@ -2,21 +2,22 @@ package cn.oyzh.easyshell.data.db2.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
-import cn.oyzh.easyshell.db2.column.Db2SelectColumnParam;
 import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
-import cn.oyzh.easyshell.db2.record.Db2SelectRecordParam;
+import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
-import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
 import cn.oyzh.easyshell.util.db2.ShellDb2Util;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
@@ -163,7 +164,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
         for (DBDataTransportObject table : this.tables) {
             try {
                 List<Db2Column> columns = this.sourceClient.selectColumns(
-                        new Db2SelectColumnParam(this.sourceDatabase, table.getName()));
+                        new ShellColumnSelectParam(this.sourceDatabase, table.getName()));
                 for (Db2Column column : columns) {
                     if (column.isObjectType() || column.isCollectionType()) {
                         return true;
@@ -251,14 +252,14 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                Db2Columns columns = new Db2Columns(this.sourceClient.selectColumns(new Db2SelectColumnParam(this.sourceDatabase, tableName)));
+                Db2Columns columns = new Db2Columns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, tableName)));
                 Db2Columns targetColumns = new Db2Columns(this.targetClient.selectColumns(
-                        new Db2SelectColumnParam(this.targetDatabase, tableName)));
+                        new ShellColumnSelectParam(this.targetDatabase, tableName)));
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        Db2SelectRecordParam param = new Db2SelectRecordParam();
+                        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);

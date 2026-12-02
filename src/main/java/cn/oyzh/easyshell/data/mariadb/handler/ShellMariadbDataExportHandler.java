@@ -12,10 +12,12 @@ import cn.oyzh.easyshell.data.mariadb.file.ShellMariadbSqlTypeFileWriter;
 import cn.oyzh.easyshell.data.mariadb.file.ShellMariadbTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.mariadb.file.ShellMariadbTypeFileWriter;
 import cn.oyzh.easyshell.data.mariadb.file.ShellMariadbXmlTypeFileWriter;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
-import cn.oyzh.easyshell.mariadb.record.MariadbSelectRecordParam;
+import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
@@ -129,7 +131,7 @@ public class ShellMariadbDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            MariadbSelectRecordParam param = new MariadbSelectRecordParam();
+                            ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

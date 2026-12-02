@@ -1,11 +1,12 @@
 package cn.oyzh.easyshell.trees.mysql.database;
 
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.check.MysqlCheck;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumns;
-import cn.oyzh.easyshell.mysql.column.MysqlSelectColumnParam;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
@@ -18,7 +19,7 @@ import cn.oyzh.easyshell.mysql.procedure.MysqlCreateProcedureParam;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.record.MysqlDeleteRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
-import cn.oyzh.easyshell.mysql.record.MysqlSelectRecordParam;
+import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.table.MysqlAlertTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlCreateTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
@@ -727,7 +728,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @return 表列列表
      */
     public List<MysqlColumn> columns(String tableName) {
-        MysqlSelectColumnParam param = new MysqlSelectColumnParam();
+        ShellColumnSelectParam param = new ShellColumnSelectParam();
         param.setDbName(this.dbName());
         param.setTableName(tableName);
         return this.client().selectColumns(param);
@@ -759,7 +760,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param param 查询记录参数
      * @return 记录
      */
-    public MysqlRecord selectRecord(MysqlSelectRecordParam param) {
+    public MysqlRecord selectRecord(ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param) {
         return this.client().selectRecord(param);
     }
 

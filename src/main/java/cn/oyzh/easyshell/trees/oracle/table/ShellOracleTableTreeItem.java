@@ -1,15 +1,16 @@
 package cn.oyzh.easyshell.trees.oracle.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
-import cn.oyzh.easyshell.oracle.column.OracleSelectColumnParam;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.record.OracleDeleteRecordParam;
@@ -17,7 +18,6 @@ import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
-import cn.oyzh.easyshell.oracle.record.OracleSelectRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleUpdateRecordParam;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
@@ -242,7 +242,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 分页数据
      */
     public Paging<OracleRecord> recordPage(long pageNo, long limit, List<OracleRecordFilter> filters, List<OracleColumn> columns) {
-        OracleSelectRecordParam param = new OracleSelectRecordParam();
+        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -262,7 +262,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 列列表
      */
     public List<OracleColumn> columns() {
-        return this.client().selectColumns(new OracleSelectColumnParam(this.dbName(), this.tableName()));
+        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.tableName()));
     }
 
     /**
@@ -398,7 +398,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 记录
      */
     public OracleRecord selectRecord(OracleRecordPrimaryKey primaryKey) {
-        OracleSelectRecordParam param = new OracleSelectRecordParam();
+        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);

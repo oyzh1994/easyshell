@@ -1,15 +1,15 @@
 package cn.oyzh.easyshell.mariadb;
 
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
-import cn.oyzh.easyshell.mariadb.column.MariadbSelectColumnParam;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-import cn.oyzh.easyshell.mariadb.record.MariadbSelectRecordParam;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -118,13 +118,13 @@ public class MariadbComplexDataFixtureTest {
             client.executeSqlSimple(TARGET_DB, "CREATE TABLE `" + TABLE
                     + "` LIKE `" + SOURCE_DB + "`.`" + TABLE + "`");
 
-            List<MariadbColumn> columns = client.selectColumns(new MariadbSelectColumnParam(SOURCE_DB, TABLE));
+            List<MariadbColumn> columns = client.selectColumns(new ShellColumnSelectParam(SOURCE_DB, TABLE));
             MariadbColumns mariadbColumns = new MariadbColumns(columns);
             for (int i = 1; i <= 10; i++) {
                 insertRow(client, mariadbColumns, i);
             }
 
-            MariadbSelectRecordParam selectParam = new MariadbSelectRecordParam();
+            ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
             selectParam.setDbName(SOURCE_DB);
             selectParam.setTableName(TABLE);
             selectParam.setColumns(columns);
@@ -146,10 +146,10 @@ public class MariadbComplexDataFixtureTest {
 
     private static List<MariadbRecord> selectRecords(ShellMariadbClient client,
                                                    String database, String table) {
-        MariadbSelectRecordParam param = new MariadbSelectRecordParam();
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setDbName(database);
         param.setTableName(table);
-        param.setColumns(client.selectColumns(new MariadbSelectColumnParam(database, table)));
+        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, table)));
         return client.selectRecords(param);
     }
 

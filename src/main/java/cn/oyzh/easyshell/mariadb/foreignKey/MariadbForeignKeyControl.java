@@ -1,13 +1,13 @@
 package cn.oyzh.easyshell.mariadb.foreignKey;
 
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.fx.mariadb.ShellMariadbDatabaseComboBox;
 import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbFieldTextFiled;
 import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbForeignKeyPolicyComboBox;
 import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbTableComboBox;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbSelectColumnParam;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 
@@ -152,7 +152,7 @@ public class MariadbForeignKeyControl extends MariadbForeignKey {
                 String dbName = this.getReferencedDatabase();
                 String tableName = this.getReferencedTable();
                 //ShellMariadbClient client = CacheHelper.get("mariadb:dbClient");
-                textField.setColumns(this.dbClient.selectColumns(new MariadbSelectColumnParam(dbName, tableName)));
+                textField.setColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(dbName, tableName)));
                 textField.setSelectedColumns(this.getReferencedColumns());
             };
             this.referencedTableProperty().addListener((observable, oldValue, newValue) -> func.run());

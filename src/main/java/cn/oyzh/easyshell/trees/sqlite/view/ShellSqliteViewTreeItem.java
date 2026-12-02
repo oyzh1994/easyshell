@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.trees.sqlite.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -13,7 +14,6 @@ import cn.oyzh.easyshell.sqlite.record.SQLiteInsertRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlite.record.SQLiteSelectRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
@@ -144,7 +144,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      */
     public Paging<SQLiteRecord> recordPage(long pageNo, long limit, List<SQLiteRecordFilter> filters,
                                            List<SQLiteColumn> columns) {
-        SQLiteSelectRecordParam param = new SQLiteSelectRecordParam();
+        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setLimit(limit);
         param.setReadonly(true);
         param.setFilters(filters);
@@ -220,7 +220,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 视图记录
      */
     public SQLiteRecord selectRecord(SQLiteRecordPrimaryKey primaryKey) {
-        SQLiteSelectRecordParam param = new SQLiteSelectRecordParam();
+        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setColumns(this.columns());

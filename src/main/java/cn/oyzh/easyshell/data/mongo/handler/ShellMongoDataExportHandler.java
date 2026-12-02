@@ -12,10 +12,11 @@ import cn.oyzh.easyshell.data.mongo.file.ShellMongoJsonTypeFileWriter;
 import cn.oyzh.easyshell.data.mongo.file.ShellMongoTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.mongo.file.ShellMongoTypeFileWriter;
 import cn.oyzh.easyshell.data.mongo.file.ShellMongoXmlTypeFileWriter;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
+import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.mongo.column.MongoColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
-import cn.oyzh.easyshell.mongo.record.MongoSelectRecordParam;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
 
@@ -128,7 +129,7 @@ public class ShellMongoDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            MongoSelectRecordParam param = new MongoSelectRecordParam();
+                            ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>();
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

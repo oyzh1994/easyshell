@@ -1,11 +1,12 @@
 package cn.oyzh.easyshell.trees.mariadb.database;
 
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
-import cn.oyzh.easyshell.mariadb.column.MariadbSelectColumnParam;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
@@ -18,7 +19,7 @@ import cn.oyzh.easyshell.mariadb.procedure.MariadbCreateProcedureParam;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.record.MariadbDeleteRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
-import cn.oyzh.easyshell.mariadb.record.MariadbSelectRecordParam;
+import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.table.MariadbAlertTableParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbCreateTableParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
@@ -727,7 +728,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 表列列表
      */
     public List<MariadbColumn> columns(String tableName) {
-        MariadbSelectColumnParam param = new MariadbSelectColumnParam();
+        ShellColumnSelectParam param = new ShellColumnSelectParam();
         param.setDbName(this.dbName());
         param.setTableName(tableName);
         return this.client().selectColumns(param);
@@ -759,7 +760,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param param 查询记录参数
      * @return 记录
      */
-    public MariadbRecord selectRecord(MariadbSelectRecordParam param) {
+    public MariadbRecord selectRecord(ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param) {
         return this.client().selectRecord(param);
     }
 

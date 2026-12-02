@@ -3,12 +3,12 @@ package cn.oyzh.easyshell.data.postgresql.handler;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlSelectColumnParam;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataImportFile;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;
@@ -91,7 +91,7 @@ public class ShellPostgresqlDataImportHandler extends DBDataImportHandler<String
                     return;
                 }
                 // 获取数据库表字段
-                PostgresqlColumns dbColumns = new PostgresqlColumns(this.dbClient.selectColumns(new PostgresqlSelectColumnParam(this.name, tableName)));
+                PostgresqlColumns dbColumns = new PostgresqlColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.name, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();

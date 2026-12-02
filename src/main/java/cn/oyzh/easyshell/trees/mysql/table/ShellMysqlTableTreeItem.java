@@ -1,15 +1,17 @@
 package cn.oyzh.easyshell.trees.mysql.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.db.param.ShellTableSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.check.MysqlCheck;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumns;
-import cn.oyzh.easyshell.mysql.column.MysqlSelectColumnParam;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
 import cn.oyzh.easyshell.mysql.index.MysqlIndex;
 import cn.oyzh.easyshell.mysql.record.MysqlDeleteRecordParam;
@@ -17,9 +19,7 @@ import cn.oyzh.easyshell.mysql.record.MysqlInsertRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordFilter;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
-import cn.oyzh.easyshell.mysql.record.MysqlSelectRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlUpdateRecordParam;
-import cn.oyzh.easyshell.mysql.table.MysqlSelectTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
@@ -216,7 +216,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
     @Override
     public void loadChild() {
         try {
-            MysqlSelectTableParam param = new MysqlSelectTableParam();
+            ShellTableSelectParam param = new ShellTableSelectParam();
             param.setFull(true);
             param.setDbName(this.dbName());
             param.setTableName(this.tableName());
@@ -239,7 +239,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      * @return 分页结果
      */
     public Paging<MysqlRecord> recordPage(long pageNo, long limit, List<MysqlRecordFilter> filters, List<MysqlColumn> columns) {
-        MysqlSelectRecordParam param = new MysqlSelectRecordParam();
+        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -268,7 +268,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      * @return 表列列表
      */
     public List<MysqlColumn> columns() {
-        return this.client().selectColumns(new MysqlSelectColumnParam(this.dbName(), this.tableName()));
+        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.tableName()));
     }
 
     /**
@@ -404,7 +404,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      * @return 表记录
      */
     public MysqlRecord selectRecord(MysqlRecordPrimaryKey primaryKey) {
-        MysqlSelectRecordParam param = new MysqlSelectRecordParam();
+        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);

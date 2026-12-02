@@ -4,13 +4,19 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
-import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
-import cn.oyzh.easyshell.db.trigger.ShellSelectTriggerParam;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellEventSelectParam;
+import cn.oyzh.easyshell.db.param.ShellFunctionSelectParam;
+import cn.oyzh.easyshell.db.param.ShellIndexSelectParam;
+import cn.oyzh.easyshell.db.param.ShellProcedureSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.db.param.ShellTableSelectParam;
+import cn.oyzh.easyshell.db.param.ShellTriggerSelectParam;
+import cn.oyzh.easyshell.db.param.ShellViewSelectParam;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
+import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.event.ShellEventUtil;
@@ -21,15 +27,12 @@ import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.mysql.check.MysqlCheck;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumns;
-import cn.oyzh.easyshell.mysql.column.MysqlSelectColumnParam;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
-import cn.oyzh.easyshell.mysql.event.MysqlSelectEventParam;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
 import cn.oyzh.easyshell.mysql.function.MysqlAlertFunctionParam;
 import cn.oyzh.easyshell.mysql.function.MysqlCreateFunctionParam;
 import cn.oyzh.easyshell.mysql.function.MysqlFunction;
-import cn.oyzh.easyshell.mysql.function.MysqlSelectFunctionParam;
 import cn.oyzh.easyshell.mysql.generator.event.MysqlEventAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.event.MysqlEventCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionAlertSqlGenerator;
@@ -44,40 +47,35 @@ import cn.oyzh.easyshell.mysql.index.MysqlIndex;
 import cn.oyzh.easyshell.mysql.procedure.MysqlAlertProcedureParam;
 import cn.oyzh.easyshell.mysql.procedure.MysqlCreateProcedureParam;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
-import cn.oyzh.easyshell.mysql.procedure.MysqlSelectProcedureParam;
 import cn.oyzh.easyshell.mysql.record.MysqlDeleteRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlInsertRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordFilter;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
-import cn.oyzh.easyshell.mysql.record.MysqlSelectRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlUpdateRecordParam;
 import cn.oyzh.easyshell.mysql.routine.MysqlRoutineParam;
 import cn.oyzh.easyshell.mysql.table.MysqlAlertTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlCreateTableParam;
-import cn.oyzh.easyshell.mysql.table.MysqlSelectTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
-import cn.oyzh.easyshell.mysql.trigger.MysqlSelectTriggerParam;
 import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
 import cn.oyzh.easyshell.mysql.view.MysqlAlertViewParam;
 import cn.oyzh.easyshell.mysql.view.MysqlCreateViewParam;
-import cn.oyzh.easyshell.mysql.view.MysqlSelectViewParam;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExecuteResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExplainResult;
+import cn.oyzh.easyshell.util.ShellDatabaseProxyTunnel;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlUtil;
-import cn.oyzh.easyshell.util.ShellDatabaseProxyTunnel;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBConnConfig;
 import cn.oyzh.fx.db.DBConnManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
-import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBIndexColumn;
+import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.ssh.domain.SSHConnect;
@@ -623,7 +621,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public DBObjects<MysqlTrigger> selectTriggers(String dbName) {
-        MysqlSelectTriggerParam param = new MysqlSelectTriggerParam();
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectTriggers(param);
@@ -637,7 +635,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public DBObjects<MysqlTrigger> selectTriggers(String dbName, String tableName) {
-        MysqlSelectTriggerParam param = new MysqlSelectTriggerParam();
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         param.setTableName(tableName);
@@ -696,7 +694,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
-    public DBObjects<MysqlTrigger> selectTriggers(MysqlSelectTriggerParam param) {
+    public DBObjects<MysqlTrigger> selectTriggers(ShellTriggerSelectParam param) {
         try {
             String dbName = param.getDbName();
             PreparedStatement statement;
@@ -908,7 +906,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public MysqlEvent selectEvent(String dbName, String eventName) {
-        MysqlSelectEventParam param = new MysqlSelectEventParam();
+        ShellEventSelectParam param = new ShellEventSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         param.setEventName(eventName);
@@ -923,7 +921,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public MysqlEvent selectEventSimple(String dbName, String eventName) {
-        MysqlSelectEventParam param = new MysqlSelectEventParam();
+        ShellEventSelectParam param = new ShellEventSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         param.setEventName(eventName);
@@ -936,7 +934,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
-    public MysqlEvent selectEvent(MysqlSelectEventParam param) {
+    public MysqlEvent selectEvent(ShellEventSelectParam param) {
         try {
             String dbName = param.getDbName();
             String eventName = param.getEventName();
@@ -1001,7 +999,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public List<MysqlEvent> selectEvents(String dbName) {
-        MysqlSelectEventParam param = new MysqlSelectEventParam();
+        ShellEventSelectParam param = new ShellEventSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectEvents(param);
@@ -1014,7 +1012,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public List<MysqlEvent> selectEventsSimple(String dbName) {
-        MysqlSelectEventParam param = new MysqlSelectEventParam();
+        ShellEventSelectParam param = new ShellEventSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectEvents(param);
@@ -1026,7 +1024,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
-    public List<MysqlEvent> selectEvents(MysqlSelectEventParam param) {
+    public List<MysqlEvent> selectEvents(ShellEventSelectParam param) {
         List<MysqlEvent> list = new ArrayList<>();
         try {
             String dbName = param.getDbName();
@@ -1166,7 +1164,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 表列表
      */
     public List<MysqlTable> selectTables(String dbName) {
-        MysqlSelectTableParam param = new MysqlSelectTableParam();
+        ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectTables(param);
@@ -1179,7 +1177,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 表列表
      */
     public List<MysqlTable> selectTablesSimple(String dbName) {
-        MysqlSelectTableParam param = new MysqlSelectTableParam();
+        ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectTables(param);
@@ -1191,7 +1189,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 表列表
      */
-    public List<MysqlTable> selectTables(MysqlSelectTableParam param) {
+    public List<MysqlTable> selectTables(ShellTableSelectParam param) {
         try {
             String dbName = param.getDbName();
             List<MysqlTable> tables = new ArrayList<>();
@@ -1265,7 +1263,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
-    public List<MysqlColumn> selectColumns(MysqlSelectColumnParam param) {
+    public List<MysqlColumn> selectColumns(ShellColumnSelectParam param) {
         try {
             String dbName = param.getDbName();
             String tableName = param.getTableName();
@@ -1342,7 +1340,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 记录列表
      */
-    public List<MysqlRecord> selectRecords(MysqlSelectRecordParam param) {
+    public List<MysqlRecord> selectRecords(ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param) {
         try {
             Connection connection = this.getConnManager().connection(param.getDbName());
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
@@ -1396,7 +1394,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 记录数量
      */
-    public long selectRecordCount(MysqlSelectRecordParam param) {
+    public long selectRecordCount(ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param) {
         long count = 0;
         try {
             Connection connection = this.getConnManager().connection(param.getDbName());
@@ -1908,7 +1906,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 表
      */
     public MysqlTable selectTable(String dbName, String tableName) {
-        MysqlSelectTableParam param = new MysqlSelectTableParam();
+        ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         param.setTableName(tableName);
@@ -1923,7 +1921,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 表
      */
     public MysqlTable selectTableSimple(String dbName, String tableName) {
-        MysqlSelectTableParam param = new MysqlSelectTableParam();
+        ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         param.setTableName(tableName);
@@ -1936,7 +1934,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 表
      */
-    public MysqlTable selectTable(MysqlSelectTableParam param) {
+    public MysqlTable selectTable(ShellTableSelectParam param) {
         try {
             String dbName = param.getDbName();
             String tableName = param.getTableName();
@@ -1999,7 +1997,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    // public MysqlTable selectFullTable(MysqlSelectTableParam param) {
+    // public MysqlTable selectFullTable(ShellTableSelectParam param) {
     //     try {
     //         String dbName = param.getDbName();
     //         String tableName = param.getTableName();
@@ -2056,7 +2054,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public MysqlView selectView(String dbName, String viewName) {
-        MysqlSelectViewParam param = new MysqlSelectViewParam();
+        ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         param.setViewName(viewName);
@@ -2071,7 +2069,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public MysqlView selectViewSimple(String dbName, String viewName) {
-        MysqlSelectViewParam param = new MysqlSelectViewParam();
+        ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         param.setViewName(viewName);
@@ -2084,7 +2082,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
-    public MysqlView selectView(MysqlSelectViewParam param) {
+    public MysqlView selectView(ShellViewSelectParam param) {
         try {
             String dbName = param.getDbName();
             String viewName = param.getViewName();
@@ -2173,7 +2171,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public List<MysqlView> selectViews(String dbName) {
-        MysqlSelectViewParam param = new MysqlSelectViewParam();
+        ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectViews(param);
@@ -2186,7 +2184,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public List<MysqlView> selectViewsSimple(String dbName) {
-        MysqlSelectViewParam param = new MysqlSelectViewParam();
+        ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectViews(param);
@@ -2198,7 +2196,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
-    public List<MysqlView> selectViews(MysqlSelectViewParam param) {
+    public List<MysqlView> selectViews(ShellViewSelectParam param) {
         try {
             String dbName = param.getDbName();
             List<MysqlView> list = new ArrayList<>();
@@ -2410,7 +2408,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     @Override
     public List<MysqlIndex> selectSchemaIndexes(String dbName) {
-        return this.selectSchemaIndexes(new ShellSelectIndexParam(dbName));
+        return this.selectSchemaIndexes(new ShellIndexSelectParam(dbName));
     }
 
     /**
@@ -2419,7 +2417,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数，包含数据库名称与索引名称
      * @return 索引列表
      */
-    public List<MysqlIndex> selectSchemaIndexes(ShellSelectIndexParam param) {
+    public List<MysqlIndex> selectSchemaIndexes(ShellIndexSelectParam param) {
         String dbName = param.getScope();
         String indexName = param.getIndexName();
         try {
@@ -2489,7 +2487,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     public String selectIndexDefinition(String dbName, String indexName) {
         try {
-            List<MysqlIndex> indexes = this.selectSchemaIndexes(new ShellSelectIndexParam(dbName, indexName));
+            List<MysqlIndex> indexes = this.selectSchemaIndexes(new ShellIndexSelectParam(dbName, indexName));
             if (CollectionUtil.isEmpty(indexes)) {
                 return null;
             }
@@ -2584,7 +2582,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     @Override
     public List<MysqlTrigger> selectSchemaTriggers(String scope) {
-        return this.selectSchemaTriggers(new ShellSelectTriggerParam(scope));
+        return this.selectSchemaTriggers(new ShellTriggerSelectParam(scope));
     }
 
     /**
@@ -2593,8 +2591,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 触发器列表
      */
-    public List<MysqlTrigger> selectSchemaTriggers(ShellSelectTriggerParam param) {
-        MysqlSelectTriggerParam selectParam = new MysqlSelectTriggerParam();
+    public List<MysqlTrigger> selectSchemaTriggers(ShellTriggerSelectParam param) {
+        ShellTriggerSelectParam selectParam = new ShellTriggerSelectParam();
         selectParam.setDbName(param.getScope());
         selectParam.setTriggerName(param.getTriggerName());
         // 树节点仅需要名称与所属表，不查询完整定义
@@ -2627,7 +2625,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existTrigger(String scope, String triggerName) {
-        return !this.selectSchemaTriggers(new ShellSelectTriggerParam(scope, triggerName)).isEmpty();
+        return !this.selectSchemaTriggers(new ShellTriggerSelectParam(scope, triggerName)).isEmpty();
     }
 
     /**
@@ -2916,7 +2914,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         //            ex.printStackTrace();
         //            throw new ShellException(ex);
         //        }
-        MysqlSelectColumnParam param = new MysqlSelectColumnParam();
+        ShellColumnSelectParam param = new ShellColumnSelectParam();
         param.setDbName(dbName);
         param.setTableName(viewName);
         List<MysqlColumn> columns = this.selectColumns(param);
@@ -3731,7 +3729,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public MysqlFunction selectFunction(String dbName, String functionName) {
-        MysqlSelectFunctionParam param = new MysqlSelectFunctionParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         param.setFunctionName(functionName);
@@ -3746,7 +3744,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public MysqlFunction selectFunctionSimple(String dbName, String functionName) {
-        MysqlSelectFunctionParam param = new MysqlSelectFunctionParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         param.setFunctionName(functionName);
@@ -3759,7 +3757,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
-    public MysqlFunction selectFunction(MysqlSelectFunctionParam param) {
+    public MysqlFunction selectFunction(ShellFunctionSelectParam param) {
         try {
             String dbName = param.getDbName();
             String functionName = param.getFunctionName();
@@ -3820,7 +3818,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public List<MysqlFunction> selectFunctions(String dbName) {
-        MysqlSelectFunctionParam param = new MysqlSelectFunctionParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectFunctions(param);
@@ -3833,7 +3831,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public List<MysqlFunction> selectFunctionsSimple(String dbName) {
-        MysqlSelectFunctionParam param = new MysqlSelectFunctionParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectFunctions(param);
@@ -3845,7 +3843,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
-    public List<MysqlFunction> selectFunctions(MysqlSelectFunctionParam param) {
+    public List<MysqlFunction> selectFunctions(ShellFunctionSelectParam param) {
         try {
             String dbName = param.getDbName();
             List<MysqlFunction> list = new ArrayList<>();
@@ -3907,7 +3905,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public MysqlProcedure selectProcedure(String dbName, String produceName) {
-        MysqlSelectProcedureParam param = new MysqlSelectProcedureParam();
+        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         param.setProcedureName(produceName);
@@ -3922,7 +3920,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public MysqlProcedure selectProcedureSimple(String dbName, String produceName) {
-        MysqlSelectProcedureParam param = new MysqlSelectProcedureParam();
+        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         param.setProcedureName(produceName);
@@ -3935,7 +3933,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
-    public MysqlProcedure selectProcedure(MysqlSelectProcedureParam param) {
+    public MysqlProcedure selectProcedure(ShellProcedureSelectParam param) {
         try {
             String dbName = param.getDbName();
             String procedureName = param.getProcedureName();
@@ -3997,7 +3995,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public List<MysqlProcedure> selectProcedures(String dbName) {
-        MysqlSelectProcedureParam param = new MysqlSelectProcedureParam();
+        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectProcedures(param);
@@ -4010,7 +4008,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public List<MysqlProcedure> selectProceduresSimple(String dbName) {
-        MysqlSelectProcedureParam param = new MysqlSelectProcedureParam();
+        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectProcedures(param);
@@ -4022,7 +4020,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
-    public List<MysqlProcedure> selectProcedures(MysqlSelectProcedureParam param) {
+    public List<MysqlProcedure> selectProcedures(ShellProcedureSelectParam param) {
         try {
             String dbName = param.getDbName();
             List<MysqlProcedure> list = new ArrayList<>();
@@ -4232,7 +4230,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 记录
      */
-    public MysqlRecord selectRecord(MysqlSelectRecordParam param) {
+    public MysqlRecord selectRecord(ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param) {
         try {
 
             String dbName = param.getDbName();
@@ -4337,7 +4335,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     public void cloneTable(String dbName, String tableName, String newTableName, boolean includeRecord) {
         // // 查询表
-        // MysqlSelectTableParam selectTableParam = new MysqlSelectTableParam();
+        // ShellTableSelectParam selectTableParam = new ShellTableSelectParam();
         // selectTableParam.setFull(true);
         // selectTableParam.setDbName(dbName);
         // selectTableParam.setTableName(tableName);
@@ -4351,7 +4349,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         // 查询外键
         List<MysqlForeignKey> foreignKeys = this.selectForeignKeys(dbName, tableName);
         // // 查询字段
-        // MysqlSelectColumnParam selectColumnParam = new MysqlSelectColumnParam();
+        // ShellColumnSelectParam selectColumnParam = new ShellColumnSelectParam();
         // selectColumnParam.setDbName(dbName);
         // selectColumnParam.setTableName(tableName);
         // MysqlColumns columns = this.selectColumns(selectColumnParam);

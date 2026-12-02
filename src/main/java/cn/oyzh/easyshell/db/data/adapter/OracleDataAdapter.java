@@ -1,12 +1,7 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleSelectColumnParam;
-import cn.oyzh.easyshell.oracle.schema.OracleSchema;
-import cn.oyzh.easyshell.fx.oracle.table.ShellOracleTableComboBox;
-import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataExportTable;
 import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataExportColumn;
+import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataExportTable;
 import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataImportFile;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataDumpHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataExportHandler;
@@ -20,6 +15,11 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.fx.oracle.table.ShellOracleTableComboBox;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.oracle.column.OracleColumn;
+import cn.oyzh.easyshell.oracle.schema.OracleSchema;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -84,7 +84,7 @@ public class OracleDataAdapter implements ShellDataAdapter {
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
         List<ShellOracleDataExportColumn> list = new ArrayList<>();
-        for (OracleColumn column : ((ShellOracleClient) client).selectColumns(new OracleSelectColumnParam(dbName, objectName))) {
+        for (OracleColumn column : ((ShellOracleClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName))) {
             ShellOracleDataExportColumn exportColumn = new ShellOracleDataExportColumn();
             exportColumn.copy(column);
             list.add(exportColumn);

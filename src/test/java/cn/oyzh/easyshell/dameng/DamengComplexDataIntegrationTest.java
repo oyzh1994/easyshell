@@ -1,23 +1,23 @@
 package cn.oyzh.easyshell.dameng;
 
-import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
-import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataImportFile;
-import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataExportHandler;
-import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataImportHandler;
-import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataDumpHandler;
-import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataRunSqlFileHandler;
-import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataTransportHandler;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
-import cn.oyzh.easyshell.dameng.column.DamengSelectColumnParam;
 import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
-import cn.oyzh.easyshell.dameng.record.DamengSelectRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengUpdateRecordParam;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
+import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
+import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataImportFile;
+import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataDumpHandler;
+import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataExportHandler;
+import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataImportHandler;
+import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataRunSqlFileHandler;
+import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataTransportHandler;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
@@ -219,7 +219,7 @@ public class DamengComplexDataIntegrationTest {
     public void exportsAndImportsUserDefinedTypes() throws Exception {
         prepareUdtSource();
         List<DamengColumn> columns = client.selectColumns(
-                new DamengSelectColumnParam(SCHEMA, UDT_TABLE));
+                new ShellColumnSelectParam(SCHEMA, UDT_TABLE));
         DamengRecord record = new DamengRecord(columns);
         record.putValue("ADDRESS_VALUE", "ADDRESS_T('Imported St',24680)");
         record.putValue("NUMBER_VALUES", "INT_ARRAY(7,8,9)");
@@ -258,7 +258,7 @@ public class DamengComplexDataIntegrationTest {
     public void transportsUserDefinedTypes() throws Exception {
         prepareUdtSource();
         List<DamengColumn> columns = client.selectColumns(
-                new DamengSelectColumnParam(SCHEMA, UDT_TABLE));
+                new ShellColumnSelectParam(SCHEMA, UDT_TABLE));
         DamengRecord record = new DamengRecord(columns);
         record.putValue("ADDRESS_VALUE", "ADDRESS_T('Transport St',13579)");
         record.putValue("NUMBER_VALUES", "INT_ARRAY(11,12,13)");
@@ -344,7 +344,7 @@ public class DamengComplexDataIntegrationTest {
         List<DamengTypeDefinition> targetTypes = targetClient.selectTypes(TARGET_SCHEMA);
         assertEquals(2, targetTypes.size());
         List<DamengColumn> targetColumns = targetClient.selectColumns(
-                new DamengSelectColumnParam(TARGET_SCHEMA, UDT_TABLE));
+                new ShellColumnSelectParam(TARGET_SCHEMA, UDT_TABLE));
         assertTrue(targetColumns.stream().anyMatch(column ->
                 "ADDRESS_T".equals(column.getType())));
         assertTrue(targetColumns.stream().anyMatch(column ->
@@ -400,7 +400,7 @@ public class DamengComplexDataIntegrationTest {
                 """);
 
         List<DamengColumn> columns = client.selectColumns(
-                new DamengSelectColumnParam(SCHEMA, "UDT_TYPES"));
+                new ShellColumnSelectParam(SCHEMA, "UDT_TYPES"));
         assertTrue(columns.stream().anyMatch(column ->
                 "ADDRESS_T".equals(column.getType())));
         assertTrue(columns.stream().anyMatch(column ->
@@ -418,7 +418,7 @@ public class DamengComplexDataIntegrationTest {
         param.setPrimaryKey(primaryKey);
         assertEquals(1, client.insertRecord(param));
 
-        DamengSelectRecordParam selectParam = new DamengSelectRecordParam();
+        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
         selectParam.setSchema(SCHEMA);
         selectParam.setTableName("UDT_TYPES");
         selectParam.setColumns(columns);
@@ -453,7 +453,7 @@ public class DamengComplexDataIntegrationTest {
 
     private static void export(String tableName, String format, Path file) throws Exception {
         List<DamengColumn> columns = client.selectColumns(
-                new DamengSelectColumnParam(SCHEMA, tableName));
+                new ShellColumnSelectParam(SCHEMA, tableName));
         ShellDamengDataExportTable table = new ShellDamengDataExportTable();
         table.setName(tableName);
         table.setFilePath(file.toString());
@@ -537,11 +537,11 @@ public class DamengComplexDataIntegrationTest {
     }
 
     private static List<DamengRecord> selectTargetRecords(String tableName) {
-        DamengSelectRecordParam param = new DamengSelectRecordParam();
+        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(TARGET_SCHEMA);
         param.setTableName(tableName);
         param.setColumns(targetClient.selectColumns(
-                new DamengSelectColumnParam(TARGET_SCHEMA, tableName)));
+                new ShellColumnSelectParam(TARGET_SCHEMA, tableName)));
         param.setStart(0L);
         param.setLimit(10L);
         return targetClient.selectRecords(param);
@@ -572,7 +572,7 @@ public class DamengComplexDataIntegrationTest {
     }
 
     private static DamengRecord loadSingle(long id) {
-        DamengSelectRecordParam param = new DamengSelectRecordParam();
+        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(SCHEMA);
         param.setTableName(TABLE);
         param.setColumns(selectColumns());
@@ -586,7 +586,7 @@ public class DamengComplexDataIntegrationTest {
     }
 
     private static List<DamengColumn> selectColumns() {
-        return client.selectColumns(new DamengSelectColumnParam(SCHEMA, TABLE));
+        return client.selectColumns(new ShellColumnSelectParam(SCHEMA, TABLE));
     }
 
     private static Map<String, Object> seedValues() {

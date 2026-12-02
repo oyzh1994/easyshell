@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.db2;
 
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
-import cn.oyzh.easyshell.db2.column.Db2SelectColumnParam;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
@@ -14,18 +14,18 @@ import cn.oyzh.easyshell.db2.table.Db2AlertTableParam;
 import cn.oyzh.easyshell.db2.table.Db2CreateTableParam;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
-import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBConnManager;
 import cn.oyzh.fx.db.DBIndexColumn;
-import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import org.junit.AfterClass;
 import org.junit.Assume;
@@ -242,7 +242,7 @@ public class Db2TableDesignClientIntegrationTest {
             Db2Table alteredTable = client.selectTable(SCHEMA, tableName);
             alteredTable.setComment("columns updated");
             List<Db2Column> allColumns = new ArrayList<>(client.selectColumns(
-                    new Db2SelectColumnParam(SCHEMA, tableName)));
+                    new ShellColumnSelectParam(SCHEMA, tableName)));
             Db2Column loadedName = findColumn(allColumns, "name");
             loadedName.setSize(40);
             loadedName.setComment("name updated");
@@ -307,7 +307,7 @@ public class Db2TableDesignClientIntegrationTest {
             client.createTable(createParam(table, List.of(id, code, payload)));
 
             List<Db2Column> allColumns = new ArrayList<>(client.selectColumns(
-                    new Db2SelectColumnParam(SCHEMA, tableName)));
+                    new ShellColumnSelectParam(SCHEMA, tableName)));
             Db2Column loadedId = findColumn(allColumns, "id");
             Db2Column loadedCode = findColumn(allColumns, "code");
             loadedId.setPrimaryKey(false);
@@ -618,7 +618,7 @@ public class Db2TableDesignClientIntegrationTest {
             Db2Table alteredTable = client.selectTable(SCHEMA, tableName);
             alteredTable.setComment("must roll back");
             List<Db2Column> allColumns = new ArrayList<>(client.selectColumns(
-                    new Db2SelectColumnParam(SCHEMA, tableName)));
+                    new ShellColumnSelectParam(SCHEMA, tableName)));
             Db2Column note = column("note", "VARCHAR", 100, true, null);
             note.setCreated(true);
             allColumns.add(note);
@@ -753,7 +753,7 @@ public class Db2TableDesignClientIntegrationTest {
 
     private static Db2Columns columns(String tableName) {
         return new Db2Columns(client.selectColumns(
-                new Db2SelectColumnParam(SCHEMA, tableName)));
+                new ShellColumnSelectParam(SCHEMA, tableName)));
     }
 
     private static Db2Column findColumn(List<Db2Column> columns, String name) {

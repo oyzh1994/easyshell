@@ -3,10 +3,6 @@ package cn.oyzh.easyshell.data.postgresql.handler;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlSelectRecordParam;
 import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataExportTable;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlCsvTypeFileWriter;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlExcelTypeFileWriter;
@@ -16,6 +12,12 @@ import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlSqlTypeFileWriter;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlTypeFileWriter;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlXmlTypeFileWriter;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
+import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
@@ -129,7 +131,7 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            PostgresqlSelectRecordParam param = new PostgresqlSelectRecordParam();
+                            ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

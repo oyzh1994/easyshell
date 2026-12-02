@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.tabs.mariadb.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataExportTable;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.fx.mariadb.record.ShellMariadbRecordColumn;
 import cn.oyzh.easyshell.fx.mariadb.record.ShellMariadbRecordTableView;
@@ -10,15 +11,15 @@ import cn.oyzh.easyshell.mariadb.record.MariadbDeleteRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-import cn.oyzh.easyshell.mariadb.record.MariadbSelectRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbUpdateRecordParam;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
-import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.object.DBObjectList;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.ui.DBStatusColumn;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -31,7 +32,6 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
@@ -244,7 +244,7 @@ public class ShellMariadbQuerySelectTabController extends RichTabController {
         param.setTableName(this.result.tableName());
         this.dbItem.client().insertRecord(param);
         if (primaryKey != null) {
-            MariadbSelectRecordParam selectRecordParam = new MariadbSelectRecordParam();
+            ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
             selectRecordParam.setPrimaryKey(primaryKey);
             selectRecordParam.setDbName(this.result.dbName());
             selectRecordParam.setTableName(this.result.tableName());
@@ -279,7 +279,7 @@ public class ShellMariadbQuerySelectTabController extends RichTabController {
             param.setPrimaryKey(primaryKey);
             // 更新行
             this.dbItem.client().updateRecord(param);
-            MariadbSelectRecordParam selectRecordParam = new MariadbSelectRecordParam();
+            ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
             selectRecordParam.setPrimaryKey(primaryKey);
             selectRecordParam.setDbName(this.result.dbName());
             selectRecordParam.setTableName(this.result.tableName());

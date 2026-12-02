@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.dameng;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengSelectColumnParam;
 import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
@@ -109,7 +109,7 @@ public class DamengComplexDataFixtureTest {
             createUdtObjects(client, TARGET_SCHEMA, UDT_TABLE, null);
 
             List<DamengColumn> columns = client.selectColumns(
-                    new DamengSelectColumnParam(SOURCE_SCHEMA, TABLE));
+                    new ShellColumnSelectParam(SOURCE_SCHEMA, TABLE));
             for (int i = 1; i <= 10; i++) {
                 DamengRecord record = new DamengRecord(columns);
                 values(i).forEach(record::putValue);
@@ -148,7 +148,7 @@ public class DamengComplexDataFixtureTest {
 
     private static void insertUdtRows(ShellDamengClient client) {
         List<DamengColumn> columns = client.selectColumns(
-                new DamengSelectColumnParam(SOURCE_SCHEMA, UDT_TABLE));
+                new ShellColumnSelectParam(SOURCE_SCHEMA, UDT_TABLE));
         for (int i = 1; i <= 10; i++) {
             DamengRecord record = new DamengRecord(columns);
             record.putValue("ADDRESS_VALUE", "ADDRESS_T('Street " + i + "'," + (10000 + i) + ")");

@@ -1,16 +1,16 @@
 package cn.oyzh.easyshell.mysql;
 
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumns;
-import cn.oyzh.easyshell.mysql.column.MysqlSelectColumnParam;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.record.MysqlInsertRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
-import cn.oyzh.easyshell.mysql.record.MysqlSelectRecordParam;
 import cn.oyzh.easyshell.mysql.table.MysqlAlertTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlCreateTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
@@ -208,7 +208,7 @@ public class MysqlGeneratedColumnIntegrationTest {
     }
 
     private static void assertGeneratedValues(String tableName) {
-        MysqlSelectRecordParam param = new MysqlSelectRecordParam();
+        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setDbName(DATABASE);
         param.setTableName(tableName);
         param.setStart(0L);
@@ -240,7 +240,7 @@ public class MysqlGeneratedColumnIntegrationTest {
     }
 
     private static List<MysqlColumn> selectColumns(String tableName) {
-        return client.selectColumns(new MysqlSelectColumnParam(DATABASE, tableName));
+        return client.selectColumns(new ShellColumnSelectParam(DATABASE, tableName));
     }
 
     private static MysqlTable table(String tableName) {

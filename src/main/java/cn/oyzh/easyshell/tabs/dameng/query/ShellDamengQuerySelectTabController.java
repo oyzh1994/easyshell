@@ -2,23 +2,24 @@ package cn.oyzh.easyshell.tabs.dameng.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
-import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
 import cn.oyzh.easyshell.dameng.record.DamengDeleteRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
-import cn.oyzh.easyshell.dameng.record.DamengSelectRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengUpdateRecordParam;
+import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.fx.dameng.record.ShellDamengRecordColumn;
 import cn.oyzh.easyshell.fx.dameng.record.ShellDamengRecordTableView;
+import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
-import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.object.DBObjectList;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.ui.DBStatusColumn;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -31,7 +32,6 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
@@ -244,7 +244,7 @@ public class ShellDamengQuerySelectTabController extends RichTabController {
         param.setTableName(this.result.tableName());
         this.dbItem.client().insertRecord(param);
         if (primaryKey != null) {
-            DamengSelectRecordParam selectRecordParam = new DamengSelectRecordParam();
+            ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
             selectRecordParam.setPrimaryKey(primaryKey);
             selectRecordParam.setSchema(this.result.schema());
             selectRecordParam.setTableName(this.result.tableName());
@@ -279,7 +279,7 @@ public class ShellDamengQuerySelectTabController extends RichTabController {
             param.setPrimaryKey(primaryKey);
             // 更新行
             this.dbItem.client().updateRecord(param);
-            DamengSelectRecordParam selectRecordParam = new DamengSelectRecordParam();
+            ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
             selectRecordParam.setPrimaryKey(primaryKey);
             selectRecordParam.setSchema(this.result.schema());
             selectRecordParam.setTableName(this.result.tableName());

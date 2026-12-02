@@ -15,10 +15,10 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlTableComboBox;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlSelectColumnParam;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
@@ -84,7 +84,7 @@ public class MysqlDataAdapter implements ShellDataAdapter {
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
         List<ShellMysqlDataExportColumn> list = new ArrayList<>();
-        for (MysqlColumn column : ((ShellMysqlClient) client).selectColumns(new MysqlSelectColumnParam(dbName, objectName))) {
+        for (MysqlColumn column : ((ShellMysqlClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName))) {
             ShellMysqlDataExportColumn exportColumn = new ShellMysqlDataExportColumn();
             exportColumn.copy(column);
             list.add(exportColumn);

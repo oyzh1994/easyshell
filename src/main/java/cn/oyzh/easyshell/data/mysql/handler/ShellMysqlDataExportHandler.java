@@ -12,10 +12,12 @@ import cn.oyzh.easyshell.data.mysql.file.ShellMysqlSqlTypeFileWriter;
 import cn.oyzh.easyshell.data.mysql.file.ShellMysqlTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.mysql.file.ShellMysqlTypeFileWriter;
 import cn.oyzh.easyshell.data.mysql.file.ShellMysqlXmlTypeFileWriter;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
-import cn.oyzh.easyshell.mysql.record.MysqlSelectRecordParam;
+import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
@@ -129,7 +131,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            MysqlSelectRecordParam param = new MysqlSelectRecordParam();
+                            ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

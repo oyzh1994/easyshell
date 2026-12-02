@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.trigger;
 
+import cn.oyzh.easyshell.db.param.ShellTriggerSelectParam;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTabController;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
@@ -301,7 +302,7 @@ public class ShellTriggerSharedTest {
             assertNotNull(client.getSimpleName(),
                     client.getDeclaredMethod("selectSchemaTriggers", String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getDeclaredMethod("selectSchemaTriggers", ShellSelectTriggerParam.class));
+                    client.getDeclaredMethod("selectSchemaTriggers", ShellTriggerSelectParam.class));
             assertNotNull(client.getSimpleName(),
                     client.getMethod("selectTriggerDefinition", String.class, String.class));
             assertNotNull(client.getSimpleName(),
@@ -352,13 +353,13 @@ public class ShellTriggerSharedTest {
 
     @Test
     public void selectTriggerParamBean() {
-        ShellSelectTriggerParam param = new ShellSelectTriggerParam("SCOPE", "TRG_NAME");
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam("SCOPE", "TRG_NAME");
         assertEquals("SCOPE", param.getScope());
         assertEquals("TRG_NAME", param.getTriggerName());
-        ShellSelectTriggerParam all = new ShellSelectTriggerParam("SCOPE");
+        ShellTriggerSelectParam all = new ShellTriggerSelectParam("SCOPE");
         assertEquals("SCOPE", all.getScope());
         assertNull(all.getTriggerName());
-        ShellSelectTriggerParam bean = new ShellSelectTriggerParam();
+        ShellTriggerSelectParam bean = new ShellTriggerSelectParam();
         bean.setScope("DB");
         bean.setTriggerName("TRG");
         assertEquals("DB", bean.getScope());

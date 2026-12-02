@@ -1,12 +1,7 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2SelectColumnParam;
-import cn.oyzh.easyshell.db2.schema.Db2Schema;
-import cn.oyzh.easyshell.fx.db2.table.ShellDb2TableComboBox;
-import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportTable;
 import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportColumn;
+import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportTable;
 import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataImportFile;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataDumpHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataExportHandler;
@@ -20,6 +15,11 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.easyshell.db2.schema.Db2Schema;
+import cn.oyzh.easyshell.fx.db2.table.ShellDb2TableComboBox;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -84,7 +84,7 @@ public class Db2DataAdapter implements ShellDataAdapter {
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
         List<ShellDb2DataExportColumn> list = new ArrayList<>();
-        for (Db2Column column : ((ShellDb2Client) client).selectColumns(new Db2SelectColumnParam(dbName, objectName))) {
+        for (Db2Column column : ((ShellDb2Client) client).selectColumns(new ShellColumnSelectParam(dbName, objectName))) {
             ShellDb2DataExportColumn exportColumn = new ShellDb2DataExportColumn();
             exportColumn.copy(column);
             list.add(exportColumn);

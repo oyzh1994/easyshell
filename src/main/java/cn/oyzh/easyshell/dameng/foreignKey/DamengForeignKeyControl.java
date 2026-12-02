@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.dameng.foreignKey;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengSelectColumnParam;
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.fx.dameng.ShellDamengSchemaComboBox;
 import cn.oyzh.easyshell.fx.dameng.table.ShellDamengFieldTextFiled;
 import cn.oyzh.easyshell.fx.dameng.table.ShellDamengForeignKeyPolicyComboBox;
@@ -152,7 +152,7 @@ public class DamengForeignKeyControl extends DamengForeignKey {
                 String dbName = this.getReferencedDatabase();
                 String tableName = this.getReferencedTable();
                 //ShellDamengClient client = CacheHelper.get("dameng:dbClient");
-                textField.setColumns(this.dbClient.selectColumns(new DamengSelectColumnParam(dbName, tableName)));
+                textField.setColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(dbName, tableName)));
                 textField.setSelectedColumns(this.getReferencedColumns());
             };
             this.referencedTableProperty().addListener((observable, oldValue, newValue) -> func.run());

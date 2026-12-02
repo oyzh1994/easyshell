@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.tabs.sqlite.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordColumn;
 import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordTableView;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
@@ -11,14 +12,14 @@ import cn.oyzh.easyshell.sqlite.record.SQLiteDeleteRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteInsertRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlite.record.SQLiteSelectRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
-import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.object.DBObjectList;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.ui.DBStatusColumn;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -30,7 +31,6 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
@@ -245,7 +245,7 @@ public class ShellSqliteQuerySelectTabController extends RichTabController {
         param.setTableName(this.result.tableName());
         this.dbItem.client().insertRecord(param);
         if (primaryKey != null) {
-            SQLiteSelectRecordParam selectRecordParam = new SQLiteSelectRecordParam();
+            ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
             selectRecordParam.setPrimaryKey(primaryKey);
             selectRecordParam.setDbName(this.result.dbName());
             selectRecordParam.setTableName(this.result.tableName());
@@ -280,7 +280,7 @@ public class ShellSqliteQuerySelectTabController extends RichTabController {
             param.setPrimaryKey(primaryKey);
             // 更新行
             this.dbItem.client().updateRecord(param);
-            SQLiteSelectRecordParam selectRecordParam = new SQLiteSelectRecordParam();
+            ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
             selectRecordParam.setPrimaryKey(primaryKey);
             selectRecordParam.setDbName(this.result.dbName());
             selectRecordParam.setTableName(this.result.tableName());

@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.trees.postgresql.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -13,7 +14,6 @@ import cn.oyzh.easyshell.postgresql.record.PostgresqlInsertRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlSelectRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlUpdateRecordParam;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
@@ -224,7 +224,7 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      * @return 分页数据
      */
     public Paging<PostgresqlRecord> recordPage(long pageNo, long limit, List<PostgresqlRecordFilter> filters, List<PostgresqlColumn> columns) {
-        PostgresqlSelectRecordParam param = new PostgresqlSelectRecordParam();
+        ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -300,7 +300,7 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      * @return 记录
      */
     public PostgresqlRecord selectRecord(PostgresqlRecordPrimaryKey primaryKey) {
-        PostgresqlSelectRecordParam param = new PostgresqlSelectRecordParam();
+        ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);

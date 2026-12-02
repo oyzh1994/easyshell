@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.index;
 
+import cn.oyzh.easyshell.db.param.ShellIndexSelectParam;
 import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTabController;
@@ -386,19 +387,19 @@ public class ShellIndexSharedTest {
             assertNotNull(client.getSimpleName(),
                     client.getDeclaredMethod("selectSchemaIndexes", String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getDeclaredMethod("selectSchemaIndexes", ShellSelectIndexParam.class));
+                    client.getDeclaredMethod("selectSchemaIndexes", ShellIndexSelectParam.class));
         }
     }
 
     @Test
     public void selectIndexParamBean() {
-        ShellSelectIndexParam param = new ShellSelectIndexParam("SCOPE", "IDX_NAME");
+        ShellIndexSelectParam param = new ShellIndexSelectParam("SCOPE", "IDX_NAME");
         assertEquals("SCOPE", param.getScope());
         assertEquals("IDX_NAME", param.getIndexName());
-        ShellSelectIndexParam all = new ShellSelectIndexParam("SCOPE");
+        ShellIndexSelectParam all = new ShellIndexSelectParam("SCOPE");
         assertEquals("SCOPE", all.getScope());
         assertNull(all.getIndexName());
-        ShellSelectIndexParam bean = new ShellSelectIndexParam();
+        ShellIndexSelectParam bean = new ShellIndexSelectParam();
         bean.setScope("DB");
         bean.setIndexName("IDX");
         assertEquals("DB", bean.getScope());

@@ -1,12 +1,7 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlSelectColumnParam;
-import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
-import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlTableComboBox;
-import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataExportTable;
 import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataExportColumn;
+import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataExportTable;
 import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataImportFile;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataDumpHandler;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataExportHandler;
@@ -20,6 +15,11 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlTableComboBox;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -84,7 +84,7 @@ public class PostgresqlDataAdapter implements ShellDataAdapter {
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
         List<ShellPostgresqlDataExportColumn> list = new ArrayList<>();
-        for (PostgresqlColumn column : ((ShellPostgresqlClient) client).selectColumns(new PostgresqlSelectColumnParam(dbName, objectName))) {
+        for (PostgresqlColumn column : ((ShellPostgresqlClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName))) {
             ShellPostgresqlDataExportColumn exportColumn = new ShellPostgresqlDataExportColumn();
             exportColumn.copy(column);
             list.add(exportColumn);

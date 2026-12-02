@@ -1,15 +1,16 @@
 package cn.oyzh.easyshell.trees.sqlserver.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerSelectColumnParam;
 import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerDeleteRecordParam;
@@ -17,7 +18,6 @@ import cn.oyzh.easyshell.sqlserver.record.SqlServerInsertRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordFilter;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerSelectRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerUpdateRecordParam;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
@@ -243,7 +243,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 分页数据
      */
     public Paging<SqlServerRecord> recordPage(long pageNo, long limit, List<SqlServerRecordFilter> filters, List<SqlServerColumn> columns) {
-        SqlServerSelectRecordParam param = new SqlServerSelectRecordParam();
+        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -263,7 +263,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 列列表
      */
     public List<SqlServerColumn> columns() {
-        return this.client().selectColumns(new SqlServerSelectColumnParam(this.dbName(), this.tableName()));
+        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.tableName()));
     }
 
     /**
@@ -399,7 +399,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 记录
      */
     public SqlServerRecord selectRecord(SqlServerRecordPrimaryKey primaryKey) {
-        SqlServerSelectRecordParam param = new SqlServerSelectRecordParam();
+        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);

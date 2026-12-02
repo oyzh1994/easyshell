@@ -4,21 +4,22 @@ import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.db.param.ShellTableSelectParam;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlSelectColumnParam;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlSelectRecordParam;
+import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
-import cn.oyzh.easyshell.postgresql.table.PostgresqlSelectTableParam;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
 import cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
@@ -189,7 +190,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception            异常
      */
     protected void dumpTable() throws Exception {
-        PostgresqlSelectTableParam selectTableParam = new PostgresqlSelectTableParam();
+        ShellTableSelectParam selectTableParam = new ShellTableSelectParam();
         selectTableParam.setFull(true);
         selectTableParam.setSchema(this.dbName);
         this.message("select tables");
@@ -267,7 +268,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
         this.message("Dumping Table " + table.getName());
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTable, createDefinition));
         // 查询字段
-        PostgresqlColumns columns = new PostgresqlColumns(this.dbClient.selectColumns(new PostgresqlSelectColumnParam(this.dbName, table.getName())));
+        PostgresqlColumns columns = new PostgresqlColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, table.getName())));
         // 设置字段注释
         for (PostgresqlColumn column : columns) {
             String tableComment = """
@@ -323,7 +324,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                PostgresqlSelectRecordParam param = new PostgresqlSelectRecordParam();
+                ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);

@@ -1,12 +1,9 @@
 package cn.oyzh.easyshell.trees.dameng.schema;
 
-import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
-import cn.oyzh.easyshell.dameng.column.DamengSelectColumnParam;
 import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
 import cn.oyzh.easyshell.dameng.function.DamengAlertFunctionParam;
 import cn.oyzh.easyshell.dameng.function.DamengCreateFunctionParam;
@@ -17,7 +14,7 @@ import cn.oyzh.easyshell.dameng.procedure.DamengCreateProcedureParam;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
 import cn.oyzh.easyshell.dameng.record.DamengDeleteRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
-import cn.oyzh.easyshell.dameng.record.DamengSelectRecordParam;
+import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.dameng.sequence.DamengAlertSequenceParam;
 import cn.oyzh.easyshell.dameng.sequence.DamengCreateSequenceParam;
@@ -30,12 +27,12 @@ import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
 import cn.oyzh.easyshell.dameng.view.DamengAlertViewParam;
 import cn.oyzh.easyshell.dameng.view.DamengCreateViewParam;
 import cn.oyzh.easyshell.dameng.view.DamengView;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.db.type.ShellTypeTarget;
+import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
 import cn.oyzh.easyshell.query.dameng.ShellDamengExplainResult;
-import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
-import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.dameng.function.ShellDamengFunctionTreeItem;
 import cn.oyzh.easyshell.trees.dameng.function.ShellDamengFunctionsTreeItem;
 import cn.oyzh.easyshell.trees.dameng.procedure.ShellDamengProcedureTreeItem;
@@ -48,6 +45,10 @@ import cn.oyzh.easyshell.trees.dameng.table.ShellDamengTablesTreeItem;
 import cn.oyzh.easyshell.trees.dameng.terminal.ShellDamengTerminalTreeItem;
 import cn.oyzh.easyshell.trees.dameng.view.ShellDamengViewTreeItem;
 import cn.oyzh.easyshell.trees.dameng.view.ShellDamengViewsTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
+import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
+import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -709,7 +710,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表列列表
      */
     public List<DamengColumn> columns(String tableName) {
-        DamengSelectColumnParam param = new DamengSelectColumnParam();
+        ShellColumnSelectParam param = new ShellColumnSelectParam();
         param.setSchema(this.schema());
         param.setTableName(tableName);
         return this.client().selectColumns(param);
@@ -741,7 +742,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param param 查询记录参数
      * @return 记录
      */
-    public DamengRecord selectRecord(DamengSelectRecordParam param) {
+    public DamengRecord selectRecord(ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param) {
         return this.client().selectRecord(param);
     }
 

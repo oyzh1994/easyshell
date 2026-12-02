@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.tabs.h2.query;
 
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.fx.h2.record.ShellH2RecordColumn;
 import cn.oyzh.easyshell.fx.h2.record.ShellH2RecordTableView;
 import cn.oyzh.easyshell.h2.column.H2Column;
@@ -10,7 +11,6 @@ import cn.oyzh.easyshell.h2.record.H2DeleteRecordParam;
 import cn.oyzh.easyshell.h2.record.H2InsertRecordParam;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
-import cn.oyzh.easyshell.h2.record.H2SelectRecordParam;
 import cn.oyzh.easyshell.h2.record.H2UpdateRecordParam;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
@@ -251,7 +251,7 @@ public class ShellH2QuerySelectTabController extends RichTabController {
         param.setTableName(this.result.tableName());
         this.dbItem.client().insertRecord(param);
         if (primaryKey != null) {
-            H2SelectRecordParam selectRecordParam = new H2SelectRecordParam();
+            ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
             selectRecordParam.setPrimaryKey(primaryKey);
             selectRecordParam.setDbName(this.result.dbName());
             selectRecordParam.setTableName(this.result.tableName());
@@ -286,7 +286,7 @@ public class ShellH2QuerySelectTabController extends RichTabController {
             param.setPrimaryKey(primaryKey);
             // 更新行
             this.dbItem.client().updateRecord(param);
-            H2SelectRecordParam selectRecordParam = new H2SelectRecordParam();
+            ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
             selectRecordParam.setPrimaryKey(primaryKey);
             selectRecordParam.setDbName(this.result.dbName());
             selectRecordParam.setTableName(this.result.tableName());

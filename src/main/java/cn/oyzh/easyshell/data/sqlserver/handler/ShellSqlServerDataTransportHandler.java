@@ -2,19 +2,21 @@ package cn.oyzh.easyshell.data.sqlserver.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
+import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
-import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerSelectColumnParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerSelectRecordParam;
+import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
+import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
-import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
-import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
@@ -205,12 +207,12 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                SqlServerColumns columns = new SqlServerColumns(this.sourceClient.selectColumns(new SqlServerSelectColumnParam(this.sourceDatabase, tableName)));
+                SqlServerColumns columns = new SqlServerColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, tableName)));
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        SqlServerSelectRecordParam param = new SqlServerSelectRecordParam();
+                        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);

@@ -6,6 +6,8 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataDumpHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataTransportHandler;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -14,17 +16,15 @@ import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
-import cn.oyzh.easyshell.oracle.column.OracleSelectColumnParam;
+import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
 import cn.oyzh.easyshell.oracle.function.OracleAlertFunctionParam;
 import cn.oyzh.easyshell.oracle.function.OracleCreateFunctionParam;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
-import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
+import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.record.OracleUpdateRecordParam;
-import cn.oyzh.easyshell.oracle.record.OracleSelectRecordParam;
-import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleAlertSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
@@ -38,8 +38,8 @@ import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.fx.db.DBConnConfig;
-import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.sql.DBOraclePagination;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -232,7 +232,7 @@ public class OracleDockerIntegrationTest {
             }
 
             client = openShellClient(schema, password);
-            OracleSelectColumnParam columnParam = new OracleSelectColumnParam();
+            ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
             columnParam.setSchema(schema);
             columnParam.setTableName(tableName);
             List<OracleColumn> columns = client.selectColumns(columnParam);
@@ -398,7 +398,7 @@ public class OracleDockerIntegrationTest {
             }
 
             client = openShellClient(schema, password);
-            OracleSelectRecordParam param = new OracleSelectRecordParam();
+            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
             param.setSchema(schema);
             param.setTableName(tableName);
             param.setReadonly(true);
@@ -475,7 +475,7 @@ public class OracleDockerIntegrationTest {
             updateParam.setPrimaryKey(primaryKey);
             assertEquals(1, client.updateRecord(updateParam));
 
-            OracleSelectRecordParam selectParam = new OracleSelectRecordParam();
+            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
             selectParam.setSchema(queryResult.schema());
             selectParam.setTableName(queryResult.tableName());
             selectParam.setPrimaryKey(primaryKey);
@@ -512,7 +512,7 @@ public class OracleDockerIntegrationTest {
             }
 
             client = openShellClient(schema, password);
-            OracleSelectColumnParam columnParam = new OracleSelectColumnParam();
+            ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
             columnParam.setSchema(schema);
             columnParam.setTableName(tableName);
             OracleColumns columns = new OracleColumns(client.selectColumns(columnParam));
@@ -592,7 +592,7 @@ public class OracleDockerIntegrationTest {
             assertEquals(1, client.insertRecord(insertParam));
             assertNotNull(primaryKey.getReturnData());
 
-            OracleSelectRecordParam selectParam = new OracleSelectRecordParam();
+            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
             selectParam.setSchema(queryResult.schema());
             selectParam.setTableName(queryResult.tableName());
             selectParam.setPrimaryKey(primaryKey);
@@ -632,7 +632,7 @@ public class OracleDockerIntegrationTest {
             }
 
             client = openShellClient(schema, password);
-            OracleSelectColumnParam columnParam = new OracleSelectColumnParam();
+            ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
             columnParam.setSchema(schema);
             columnParam.setTableName(tableName);
             List<OracleColumn> columns = client.selectColumns(columnParam);
@@ -667,7 +667,7 @@ public class OracleDockerIntegrationTest {
             insertParam.setRecord(record.getRecordData());
             assertEquals(1, client.insertRecord(insertParam));
 
-            OracleSelectRecordParam selectParam = new OracleSelectRecordParam();
+            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
             selectParam.setSchema(schema);
             selectParam.setTableName(tableName);
             selectParam.setColumns(columns);
@@ -786,7 +786,7 @@ public class OracleDockerIntegrationTest {
             assertTrue(messages.stream().noneMatch(message -> message != null && message.contains("ORA-")));
             assertTrue(targetClient.existObject(targetSchema, "T_ADDR", "TYPE"));
             assertTrue(targetClient.existObject(targetSchema, tableName, "TABLE"));
-            OracleSelectRecordParam param = new OracleSelectRecordParam();
+            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
             param.setSchema(targetSchema);
             param.setTableName(tableName);
             param.setReadonly(true);
@@ -978,7 +978,7 @@ public class OracleDockerIntegrationTest {
             assertForeignKeyPolicyRoundTrip(client);
             assertMetadataReloadStability(client);
 
-            OracleSelectColumnParam columnParam = new OracleSelectColumnParam();
+            ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
             columnParam.setSchema("DEMO");
             columnParam.setTableName("USERS");
             List<OracleColumn> columns = client.selectColumns(columnParam);
@@ -1036,7 +1036,7 @@ public class OracleDockerIntegrationTest {
                             && !view.getDefinition().isBlank()
                             && !view.getCreateDefinition().isBlank()));
 
-            OracleSelectColumnParam columnParam = new OracleSelectColumnParam();
+            ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
             columnParam.setSchema("DEMO");
             columnParam.setTableName("USERS");
             assertFalse(client.selectColumns(columnParam).isEmpty());
@@ -1073,7 +1073,7 @@ public class OracleDockerIntegrationTest {
             dropGeneratedAutoIncrementObjects(client, tableName);
             client.createTable(createParam);
 
-            OracleSelectColumnParam columnParam = new OracleSelectColumnParam();
+            ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
             columnParam.setSchema("DEMO");
             columnParam.setTableName(tableName);
             List<OracleColumn> createdColumns = client.selectColumns(columnParam);
@@ -1275,7 +1275,7 @@ public class OracleDockerIntegrationTest {
 
     private static void alertForeignKeyPolicy(ShellOracleClient client, OracleTable table,
                                               OracleForeignKey foreignKey) throws Exception {
-        OracleSelectColumnParam columnParam = new OracleSelectColumnParam();
+        ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
         columnParam.setSchema(table.getSchema());
         columnParam.setTableName(table.getName());
 
@@ -1550,7 +1550,7 @@ public class OracleDockerIntegrationTest {
 
             assertTrue(messages.stream().noneMatch(message -> message != null && message.contains("ORA-")));
             assertTrue(client.existObject(schema, tableName, "TABLE"));
-            OracleSelectRecordParam param = new OracleSelectRecordParam();
+            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
             param.setSchema(schema);
             param.setTableName(tableName);
             param.setReadonly(true);

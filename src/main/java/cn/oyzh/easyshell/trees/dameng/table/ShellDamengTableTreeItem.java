@@ -5,7 +5,6 @@ import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
-import cn.oyzh.easyshell.dameng.column.DamengSelectColumnParam;
 import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
 import cn.oyzh.easyshell.dameng.index.DamengIndex;
 import cn.oyzh.easyshell.dameng.record.DamengDeleteRecordParam;
@@ -13,12 +12,13 @@ import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordFilter;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
-import cn.oyzh.easyshell.dameng.record.DamengSelectRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengUpdateRecordParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
@@ -243,7 +243,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 分页数据
      */
     public Paging<DamengRecord> recordPage(long pageNo, long limit, List<DamengRecordFilter> filters, List<DamengColumn> columns) {
-        DamengSelectRecordParam param = new DamengSelectRecordParam();
+        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -263,7 +263,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 列列表
      */
     public List<DamengColumn> columns() {
-        return this.client().selectColumns(new DamengSelectColumnParam(this.dbName(), this.tableName()));
+        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.tableName()));
     }
 
     /**
@@ -399,7 +399,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 记录
      */
     public DamengRecord selectRecord(DamengRecordPrimaryKey primaryKey) {
-        DamengSelectRecordParam param = new DamengSelectRecordParam();
+        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);

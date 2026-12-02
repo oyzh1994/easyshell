@@ -4,14 +4,16 @@ import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
+import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
-import cn.oyzh.easyshell.mariadb.column.MariadbSelectColumnParam;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
-import cn.oyzh.easyshell.mariadb.record.MariadbSelectRecordParam;
+import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
@@ -169,13 +171,13 @@ public class ShellMariadbDataDumpHandler extends DBDataDumpHandler {
         String line2 = "-- Records of " + tableName;
         String line3 = "-- ----------------------------";
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3));
-        MariadbColumns columns = new MariadbColumns(this.dbClient.selectColumns(new MariadbSelectColumnParam(this.dbName, tableName)));
+        MariadbColumns columns = new MariadbColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, tableName)));
         while (true) {
             long nextStart = start + this.queryLimit;
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                MariadbSelectRecordParam param = new MariadbSelectRecordParam();
+                ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);

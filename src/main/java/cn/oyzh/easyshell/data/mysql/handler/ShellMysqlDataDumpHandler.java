@@ -4,14 +4,16 @@ import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
+import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumns;
-import cn.oyzh.easyshell.mysql.column.MysqlSelectColumnParam;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.mysql.function.MysqlFunction;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
-import cn.oyzh.easyshell.mysql.record.MysqlSelectRecordParam;
+import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
@@ -169,13 +171,13 @@ public class ShellMysqlDataDumpHandler extends DBDataDumpHandler {
         String line2 = "-- Records of " + tableName;
         String line3 = "-- ----------------------------";
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3));
-        MysqlColumns columns = new MysqlColumns(this.dbClient.selectColumns(new MysqlSelectColumnParam(this.dbName, tableName)));
+        MysqlColumns columns = new MysqlColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, tableName)));
         while (true) {
             long nextStart = start + this.queryLimit;
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                MysqlSelectRecordParam param = new MysqlSelectRecordParam();
+                ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);

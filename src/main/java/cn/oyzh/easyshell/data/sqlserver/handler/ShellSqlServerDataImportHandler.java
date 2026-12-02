@@ -3,12 +3,12 @@ package cn.oyzh.easyshell.data.sqlserver.handler;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerSelectColumnParam;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataImportFile;
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
+import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;
@@ -91,7 +91,7 @@ public class ShellSqlServerDataImportHandler extends DBDataImportHandler<String>
                     return;
                 }
                 // 获取数据库表字段
-                SqlServerColumns dbColumns = new SqlServerColumns(this.dbClient.selectColumns(new SqlServerSelectColumnParam(this.name, tableName)));
+                SqlServerColumns dbColumns = new SqlServerColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.name, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();

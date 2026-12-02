@@ -1,13 +1,13 @@
 package cn.oyzh.easyshell.oracle.foreignKey;
 
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
-import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleSelectColumnParam;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.fx.oracle.ShellOracleSchemaComboBox;
 import cn.oyzh.easyshell.fx.oracle.table.ShellOracleFieldTextFiled;
 import cn.oyzh.easyshell.fx.oracle.table.ShellOracleForeignKeyPolicyComboBox;
 import cn.oyzh.easyshell.fx.oracle.table.ShellOracleTableComboBox;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 
@@ -149,7 +149,7 @@ public class OracleForeignKeyControl extends OracleForeignKey {
                 String dbName = this.getReferencedDatabase();
                 String tableName = this.getReferencedTable();
                 //ShellOracleClient client = CacheHelper.get("oracle:dbClient");
-                textField.setColumns(this.dbClient.selectColumns(new OracleSelectColumnParam(dbName, tableName)));
+                textField.setColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(dbName, tableName)));
                 textField.setSelectedColumns(this.getReferencedColumns());
             };
             this.referencedTableProperty().addListener((observable, oldValue, newValue) -> func.run());

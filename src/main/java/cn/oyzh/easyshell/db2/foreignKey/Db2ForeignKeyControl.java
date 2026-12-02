@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.db2.foreignKey;
 
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2SelectColumnParam;
 import cn.oyzh.easyshell.fx.db2.ShellDb2SchemaComboBox;
 import cn.oyzh.easyshell.fx.db2.table.ShellDb2FieldTextFiled;
 import cn.oyzh.easyshell.fx.db2.table.ShellDb2ForeignKeyPolicyComboBox;
@@ -149,7 +149,7 @@ public class Db2ForeignKeyControl extends Db2ForeignKey {
                 String dbName = this.getReferencedDatabase();
                 String tableName = this.getReferencedTable();
                 //ShellDb2Client client = CacheHelper.get("db2:dbClient");
-                textField.setColumns(this.dbClient.selectColumns(new Db2SelectColumnParam(dbName, tableName)));
+                textField.setColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(dbName, tableName)));
                 textField.setSelectedColumns(this.getReferencedColumns());
             };
             this.referencedTableProperty().addListener((observable, oldValue, newValue) -> func.run());

@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.trees.oracle.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -13,7 +14,6 @@ import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
-import cn.oyzh.easyshell.oracle.record.OracleSelectRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleUpdateRecordParam;
 import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
@@ -224,7 +224,7 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 分页数据
      */
     public Paging<OracleRecord> recordPage(long pageNo, long limit, List<OracleRecordFilter> filters, List<OracleColumn> columns) {
-        OracleSelectRecordParam param = new OracleSelectRecordParam();
+        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -300,7 +300,7 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 记录
      */
     public OracleRecord selectRecord(OracleRecordPrimaryKey primaryKey) {
-        OracleSelectRecordParam param = new OracleSelectRecordParam();
+        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);

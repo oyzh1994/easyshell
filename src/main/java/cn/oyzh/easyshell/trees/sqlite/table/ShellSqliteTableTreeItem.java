@@ -1,20 +1,20 @@
 package cn.oyzh.easyshell.trees.sqlite.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
-import cn.oyzh.easyshell.sqlite.column.SQLiteSelectColumnParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteDeleteRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteInsertRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlite.record.SQLiteSelectRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
@@ -102,7 +102,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     public SQLiteColumns columns() {
         // 表结构可能被设计器、终端或 SQL 修改，字段列表必须实时读取，避免记录页继续显示旧字段
         this.columns = new SQLiteColumns(this.client().selectColumns(
-                new SQLiteSelectColumnParam(this.dbName(), this.tableName())));
+                new ShellColumnSelectParam(this.dbName(), this.tableName())));
         return this.columns;
     }
 
@@ -134,7 +134,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public Paging<SQLiteRecord> recordPage(long pageNo, long limit, List<SQLiteRecordFilter> filters,
                                            List<SQLiteColumn> columns) {
-        SQLiteSelectRecordParam param = new SQLiteSelectRecordParam();
+        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setLimit(limit);
         param.setStart(pageNo * limit);
         param.setFilters(filters);
@@ -209,7 +209,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 表记录
      */
     public SQLiteRecord selectRecord(SQLiteRecordPrimaryKey primaryKey) {
-        SQLiteSelectRecordParam param = new SQLiteSelectRecordParam();
+        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setColumns(this.columns());

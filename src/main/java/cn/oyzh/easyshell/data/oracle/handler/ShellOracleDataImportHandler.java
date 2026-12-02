@@ -1,19 +1,18 @@
 package cn.oyzh.easyshell.data.oracle.handler;
 
 import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
-import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataImportFile;
+import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataImportHelper;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
-import cn.oyzh.easyshell.oracle.column.OracleSelectColumnParam;
-import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
-import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataImportFile;
-import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataImportHelper;
-import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;
@@ -22,6 +21,7 @@ import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
 import cn.oyzh.fx.db.data.handler.DBDataImportHandler;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBDataUtil;
 
 import java.io.File;
@@ -94,13 +94,13 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
             if (this.config.isCopyMode()) {
                 this.dbClient.clearTable(this.name, tableName);
             }
-            OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new OracleSelectColumnParam(file.getSchema(), tableName)));
+            OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getSchema(), tableName)));
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {
                     return;
                 }
                 // 获取数据库表字段
-                OracleColumns dbColumns = new OracleColumns(this.dbClient.selectColumns(new OracleSelectColumnParam(this.name, tableName)));
+                OracleColumns dbColumns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.name, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();

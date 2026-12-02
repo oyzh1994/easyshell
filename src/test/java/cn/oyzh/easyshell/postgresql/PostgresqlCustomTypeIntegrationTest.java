@@ -2,9 +2,11 @@ package cn.oyzh.easyshell.postgresql;
 
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataDumpHandler;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataRunSqlFileHandler;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlSelectRecordParam;
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition;
 import org.junit.AfterClass;
@@ -137,8 +139,8 @@ public class PostgresqlCustomTypeIntegrationTest {
         client.createSchema(postgresqlSchema);
     }
 
-    private static PostgresqlSelectRecordParam selectParamFor(String schema, String table) {
-        PostgresqlSelectRecordParam param = new PostgresqlSelectRecordParam();
+    private static ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> selectParamFor(String schema, String table) {
+        ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(schema);
         param.setTableName(table);
         param.setStart(0L);

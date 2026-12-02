@@ -1,24 +1,25 @@
 package cn.oyzh.easyshell.tabs.postgresql.query;
 
 import cn.oyzh.common.util.TextUtil;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataExportTable;
-import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.domain.ShellQuery;
+import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordColumn;
+import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordTableView;
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlDeleteRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlInsertRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlSelectRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlUpdateRecordParam;
-import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordColumn;
-import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordTableView;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
-import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.object.DBObjectList;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.ui.DBStatusColumn;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -31,7 +32,6 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
@@ -244,7 +244,7 @@ public class ShellPostgresqlQuerySelectTabController extends RichTabController {
         param.setTableName(this.result.tableName());
         this.dbItem.client().insertRecord(param);
         if (primaryKey != null) {
-            PostgresqlSelectRecordParam selectRecordParam = new PostgresqlSelectRecordParam();
+            ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
             selectRecordParam.setPrimaryKey(primaryKey);
             selectRecordParam.setSchema(this.result.schema());
             selectRecordParam.setTableName(this.result.tableName());
@@ -279,7 +279,7 @@ public class ShellPostgresqlQuerySelectTabController extends RichTabController {
             param.setPrimaryKey(primaryKey);
             // 更新行
             this.dbItem.client().updateRecord(param);
-            PostgresqlSelectRecordParam selectRecordParam = new PostgresqlSelectRecordParam();
+            ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
             selectRecordParam.setPrimaryKey(primaryKey);
             selectRecordParam.setSchema(this.result.schema());
             selectRecordParam.setTableName(this.result.tableName());

@@ -1,13 +1,13 @@
 package cn.oyzh.easyshell.postgresql.foreignKey;
 
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
-import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlSelectColumnParam;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.fx.postgresql.ShellPostgresqlSchemaComboBox;
 import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlFieldTextFiled;
 import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlForeignKeyPolicyComboBox;
 import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlTableComboBox;
+import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 
@@ -152,7 +152,7 @@ public class PostgresqlForeignKeyControl extends PostgresqlForeignKey {
                 String dbName = this.getReferencedDatabase();
                 String tableName = this.getReferencedTable();
                 //ShellPostgresqlClient client = CacheHelper.get("postgresql:dbClient");
-                textField.setColumns(this.dbClient.selectColumns(new PostgresqlSelectColumnParam(dbName, tableName)));
+                textField.setColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(dbName, tableName)));
                 textField.setSelectedColumns(this.getReferencedColumns());
             };
             this.referencedTableProperty().addListener((observable, oldValue, newValue) -> func.run());

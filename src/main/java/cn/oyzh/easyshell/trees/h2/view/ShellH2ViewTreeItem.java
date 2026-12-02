@@ -4,6 +4,7 @@ import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -14,7 +15,6 @@ import cn.oyzh.easyshell.h2.record.H2InsertRecordParam;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.record.H2RecordFilter;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
-import cn.oyzh.easyshell.h2.record.H2SelectRecordParam;
 import cn.oyzh.easyshell.h2.record.H2UpdateRecordParam;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.h2.view.H2ViewUpdateMapping;
@@ -167,7 +167,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public Paging<H2Record> recordPage(long pageNo, long limit, List<H2RecordFilter> filters,
                                        List<H2Column> columns) {
-        H2SelectRecordParam param = new H2SelectRecordParam();
+        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setLimit(limit);
         param.setReadonly(!this.isUpdatable());
         param.setFilters(filters);
@@ -252,7 +252,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public H2Record selectRecord(H2RecordPrimaryKey primaryKey) {
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        H2SelectRecordParam param = new H2SelectRecordParam();
+        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setDbName(this.dbName());
         param.setTableName(mapping.getTableName());
         param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));

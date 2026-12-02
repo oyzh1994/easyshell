@@ -1,13 +1,14 @@
 package cn.oyzh.easyshell.trees.db2.table;
 
 import cn.oyzh.common.dto.Paging;
-import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
+import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
-import cn.oyzh.easyshell.db2.column.Db2SelectColumnParam;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
 import cn.oyzh.easyshell.db2.index.Db2Index;
 import cn.oyzh.easyshell.db2.record.Db2DeleteRecordParam;
@@ -15,7 +16,6 @@ import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordFilter;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
-import cn.oyzh.easyshell.db2.record.Db2SelectRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2UpdateRecordParam;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
@@ -243,7 +243,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 分页数据
      */
     public Paging<Db2Record> recordPage(long pageNo, long limit, List<Db2RecordFilter> filters, List<Db2Column> columns) {
-        Db2SelectRecordParam param = new Db2SelectRecordParam();
+        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -263,7 +263,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 列列表
      */
     public List<Db2Column> columns() {
-        return this.client().selectColumns(new Db2SelectColumnParam(this.dbName(), this.tableName()));
+        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.tableName()));
     }
 
     /**
@@ -399,7 +399,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 记录
      */
     public Db2Record selectRecord(Db2RecordPrimaryKey primaryKey) {
-        Db2SelectRecordParam param = new Db2SelectRecordParam();
+        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);

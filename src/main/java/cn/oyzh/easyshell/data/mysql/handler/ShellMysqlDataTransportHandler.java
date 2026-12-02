@@ -1,12 +1,13 @@
 package cn.oyzh.easyshell.data.mysql.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumns;
-import cn.oyzh.easyshell.mysql.column.MysqlSelectColumnParam;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
-import cn.oyzh.easyshell.mysql.record.MysqlSelectRecordParam;
+import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
@@ -137,13 +138,13 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                List<MysqlColumn> columns = this.sourceClient.selectColumns(new MysqlSelectColumnParam(this.sourceDatabase, tableName));
+                List<MysqlColumn> columns = this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, tableName));
                 MysqlColumns dbColumns = new MysqlColumns(columns);
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        MysqlSelectRecordParam param = new MysqlSelectRecordParam();
+                        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);

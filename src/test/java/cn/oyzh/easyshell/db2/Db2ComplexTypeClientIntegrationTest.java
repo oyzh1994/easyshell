@@ -6,15 +6,15 @@ import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataExportHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataImportHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataTransportHandler;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
-import cn.oyzh.easyshell.db2.column.Db2SelectColumnParam;
 import cn.oyzh.easyshell.db2.index.Db2Index;
 import cn.oyzh.easyshell.db2.record.Db2DeleteRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
-import cn.oyzh.easyshell.db2.record.Db2SelectRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2UpdateRecordParam;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
 import cn.oyzh.easyshell.db2.table.Db2AlertTableParam;
@@ -22,20 +22,20 @@ import cn.oyzh.easyshell.db2.table.Db2CreateTableParam;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
-import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBConnManager;
 import cn.oyzh.fx.db.DBIndexColumn;
-import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.record.DBRecordData;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.Before;
@@ -222,7 +222,7 @@ public class Db2ComplexTypeClientIntegrationTest {
 
         Db2RecordPrimaryKey refreshPrimaryKey = primaryKey(updated, id);
         refreshPrimaryKey.setData(java.math.BigInteger.valueOf(id));
-        Db2SelectRecordParam refreshParam = new Db2SelectRecordParam();
+        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> refreshParam = new ShellRecordSelectParam<>();
         refreshParam.setSchema(SOURCE_SCHEMA);
         refreshParam.setTableName(TABLE);
         refreshParam.setPrimaryKey(refreshPrimaryKey);
@@ -310,7 +310,7 @@ public class Db2ComplexTypeClientIntegrationTest {
     @Test
     public void insertsUiStyleRecordUsingMaterializedColumnDefaults() {
         Db2Columns columns = new Db2Columns(sourceClient.selectColumns(
-                new Db2SelectColumnParam(SOURCE_SCHEMA, TABLE)));
+                new ShellColumnSelectParam(SOURCE_SCHEMA, TABLE)));
         Db2Column emptyString = columns.column("EMPTY_STRING");
         Db2Column createdAt = columns.column("CREATED_AT");
         assertFalse(emptyString.getDefaultValue() instanceof java.sql.Clob);
@@ -422,7 +422,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             sourceClient.createTable(param);
 
             Db2Columns createdColumns = new Db2Columns(sourceClient.selectColumns(
-                    new Db2SelectColumnParam(SOURCE_SCHEMA, tableName)));
+                    new ShellColumnSelectParam(SOURCE_SCHEMA, tableName)));
             assertTrue(createdColumns.column("ab").isGenerated());
             assertTrue(createdColumns.column("ab").getGeneratedExpression()
                     .toLowerCase().contains("concat"));
@@ -477,7 +477,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             sourceClient.createTable(createParam);
 
             Db2Columns columns = new Db2Columns(sourceClient.selectColumns(
-                    new Db2SelectColumnParam(SOURCE_SCHEMA, tableName)));
+                    new ShellColumnSelectParam(SOURCE_SCHEMA, tableName)));
             Db2Column existingId = columns.column("id");
             assertFalse(existingId.isAutoIncrement());
             existingId.setAutoIncrement(true);
@@ -490,7 +490,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             sourceClient.alertTable(alterParam);
 
             Db2Columns alteredColumns = new Db2Columns(sourceClient.selectColumns(
-                    new Db2SelectColumnParam(SOURCE_SCHEMA, tableName)));
+                    new ShellColumnSelectParam(SOURCE_SCHEMA, tableName)));
             assertTrue(alteredColumns.column("id").isAutoIncrement());
             assertEquals("IDENTITY", alteredColumns.column("id").getAutoIncrementType());
 
@@ -574,7 +574,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             sourceClient.createTable(sourceParam);
 
             Db2Columns sourceColumns = new Db2Columns(sourceClient.selectColumns(
-                    new Db2SelectColumnParam(SOURCE_SCHEMA, sourceTable)));
+                    new ShellColumnSelectParam(SOURCE_SCHEMA, sourceTable)));
             Db2Record draft = new Db2Record(sourceColumns);
             draft.putValue("name", "source");
             Db2RecordPrimaryKey primaryKey = new Db2RecordPrimaryKey();
@@ -647,7 +647,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             sourceClient.createTable(createParam);
 
             Db2Columns columns = new Db2Columns(sourceClient.selectColumns(
-                    new Db2SelectColumnParam(SOURCE_SCHEMA, tableName)));
+                    new ShellColumnSelectParam(SOURCE_SCHEMA, tableName)));
             Db2Column existingName = columns.column("name");
             existingName.setType("VARCHAR");
             existingName.setSize(4);
@@ -659,7 +659,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             sourceClient.alertTable(alterParam);
 
             Db2Columns alteredColumns = new Db2Columns(sourceClient.selectColumns(
-                    new Db2SelectColumnParam(SOURCE_SCHEMA, tableName)));
+                    new ShellColumnSelectParam(SOURCE_SCHEMA, tableName)));
             assertEquals("VARCHAR", alteredColumns.column("name").getType());
             assertEquals(Integer.valueOf(4), alteredColumns.column("name").getSize());
             List<String> indexNames = sourceClient.indexes(SOURCE_SCHEMA, tableName)
@@ -922,7 +922,7 @@ public class Db2ComplexTypeClientIntegrationTest {
 
     private static Db2Record insertSeed(ShellDb2Client client, String schema) {
         Db2Columns columns = new Db2Columns(client.selectColumns(
-                new Db2SelectColumnParam(schema, TABLE)));
+                new ShellColumnSelectParam(schema, TABLE)));
         Db2Record draft = new Db2Record(columns);
         seedValues().forEach(draft::putValue);
 
@@ -952,10 +952,10 @@ public class Db2ComplexTypeClientIntegrationTest {
     }
 
     private static List<Db2Record> selectRows(ShellDb2Client client, String schema) {
-        Db2SelectRecordParam param = new Db2SelectRecordParam();
+        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(schema);
         param.setTableName(TABLE);
-        param.setColumns(client.selectColumns(new Db2SelectColumnParam(schema, TABLE)));
+        param.setColumns(client.selectColumns(new ShellColumnSelectParam(schema, TABLE)));
         param.setStart(0L);
         param.setLimit(100L);
         return client.selectRecords(param);
@@ -971,7 +971,7 @@ public class Db2ComplexTypeClientIntegrationTest {
     private static void exportTable(ShellDb2Client client, String schema, String tableName,
                                     String format, Path file) throws Exception {
         List<Db2Column> columns = client.selectColumns(
-                new Db2SelectColumnParam(schema, tableName));
+                new ShellColumnSelectParam(schema, tableName));
         ShellDb2DataExportTable table = new ShellDb2DataExportTable();
         table.setName(tableName);
         table.setFilePath(file.toString());

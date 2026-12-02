@@ -7,16 +7,16 @@ import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataImportFile;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataExportHandler;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataImportHandler;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataTransportHandler;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
-import cn.oyzh.easyshell.mariadb.column.MariadbSelectColumnParam;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-import cn.oyzh.easyshell.mariadb.record.MariadbSelectRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbUpdateRecordParam;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
@@ -315,7 +315,7 @@ public class MariadbComplexDataIntegrationTest {
     }
 
     private static void export(String database, String format, Path file) throws Exception {
-        List<MariadbColumn> columns = sourceClient.selectColumns(new MariadbSelectColumnParam(database, TABLE));
+        List<MariadbColumn> columns = sourceClient.selectColumns(new ShellColumnSelectParam(database, TABLE));
         ShellMariadbDataExportTable table = new ShellMariadbDataExportTable();
         table.setName(TABLE);
         table.setFilePath(file.toString());
@@ -346,7 +346,7 @@ public class MariadbComplexDataIntegrationTest {
     }
 
     private static MariadbRecord insertSeed(ShellMariadbClient client, String database, String tableName) {
-        List<MariadbColumn> columns = client.selectColumns(new MariadbSelectColumnParam(database, tableName));
+        List<MariadbColumn> columns = client.selectColumns(new ShellColumnSelectParam(database, tableName));
         MariadbColumn virtual = columns.stream()
                 .filter(column -> "c_virtual".equals(column.getName()))
                 .findFirst()
@@ -389,8 +389,8 @@ public class MariadbComplexDataIntegrationTest {
     }
 
     private static MariadbRecord loadSingle(ShellMariadbClient client, String database, String tableName, long id) {
-        MariadbSelectRecordParam param = selectParam(database, tableName);
-        param.setColumns(client.selectColumns(new MariadbSelectColumnParam(database, tableName)));
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = selectParam(database, tableName);
+        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, tableName)));
         List<MariadbRecord> records = client.selectRecords(param);
         return records.stream()
                 .filter(record -> Objects.equals(((Number) record.getValue("id")).longValue(), id))
@@ -398,8 +398,8 @@ public class MariadbComplexDataIntegrationTest {
                 .orElseThrow();
     }
 
-    private static MariadbSelectRecordParam selectParam(String database, String tableName) {
-        MariadbSelectRecordParam param = new MariadbSelectRecordParam();
+    private static ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam(String database, String tableName) {
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setDbName(database);
         param.setTableName(tableName);
         param.setStart(0L);

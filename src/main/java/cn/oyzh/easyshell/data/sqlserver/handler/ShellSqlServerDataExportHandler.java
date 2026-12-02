@@ -3,10 +3,6 @@ package cn.oyzh.easyshell.data.sqlserver.handler;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerSelectRecordParam;
 import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataExportTable;
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerCsvTypeFileWriter;
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerExcelTypeFileWriter;
@@ -16,6 +12,12 @@ import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerSqlTypeFileWriter;
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerTypeFileWriter;
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerXmlTypeFileWriter;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
+import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
+import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
+import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
@@ -129,7 +131,7 @@ public class ShellSqlServerDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            SqlServerSelectRecordParam param = new SqlServerSelectRecordParam();
+                            ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

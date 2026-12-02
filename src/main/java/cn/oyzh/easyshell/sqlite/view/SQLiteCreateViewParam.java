@@ -1,45 +1,29 @@
 package cn.oyzh.easyshell.sqlite.view;
 
+import cn.oyzh.easyshell.db.param.ShellViewCreateParam;
+
 /**
  * SQLite 创建视图参数。
  *
  * @author oyzh
  * @since 2026-11-02
  */
-public class SQLiteCreateViewParam {
+public class SQLiteCreateViewParam extends ShellViewCreateParam<SQLiteView> {
 
-    private String dbName = "main";
-
-    private SQLiteView view;
-
-    public String getDbName() {
-        return dbName;
-    }
-
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-    }
-
+    /**
+     * 构造创建参数
+     */
     public SQLiteCreateViewParam() {
+        this.setDbName("main");
     }
 
+    /**
+     * 构造创建参数
+     *
+     * @param view 视图
+     */
     public SQLiteCreateViewParam(SQLiteView view) {
-        this.view = view;
-    }
-
-    public SQLiteView getView() {
-        return this.view;
-    }
-
-    public void setView(SQLiteView view) {
-        this.view = view;
-    }
-
-    public String getViewName() {
-        return this.view.getName();
-    }
-
-    public void setViewName(String viewName) {
-        this.view.setName(viewName);
+        super(view);
+        this.setDbName("main");
     }
 }

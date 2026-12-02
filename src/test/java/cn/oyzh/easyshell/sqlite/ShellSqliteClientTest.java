@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -9,13 +10,13 @@ import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.database.SQLiteDatabase;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
-import cn.oyzh.easyshell.sqlite.record.SQLiteSelectRecordParam;
+import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
 import cn.oyzh.fx.db.DBRawQueryResults;
-import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.record.DBRecordProperty;
 import org.junit.After;
 import org.junit.Test;
 
@@ -218,7 +219,7 @@ public class ShellSqliteClientTest {
                             + "total REAL GENERATED ALWAYS AS (price * 2) VIRTUAL);"
                             + "INSERT INTO item(price) VALUES(12.5);"));
 
-            SQLiteSelectRecordParam param = new SQLiteSelectRecordParam();
+            ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>();
             param.setDbName("main");
             param.setTableName("item");
             param.setStart(0L);

@@ -1,12 +1,13 @@
 package cn.oyzh.easyshell.trees.oracle.schema;
 
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
-import cn.oyzh.easyshell.oracle.column.OracleSelectColumnParam;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
 import cn.oyzh.easyshell.oracle.function.OracleAlertFunctionParam;
 import cn.oyzh.easyshell.oracle.function.OracleCreateFunctionParam;
@@ -17,7 +18,7 @@ import cn.oyzh.easyshell.oracle.procedure.OracleCreateProcedureParam;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.oracle.record.OracleDeleteRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
-import cn.oyzh.easyshell.oracle.record.OracleSelectRecordParam;
+import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.schema.OracleSchema;
 import cn.oyzh.easyshell.oracle.sequence.OracleAlertSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
@@ -719,7 +720,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表列列表
      */
     public List<OracleColumn> columns(String tableName) {
-        OracleSelectColumnParam param = new OracleSelectColumnParam();
+        ShellColumnSelectParam param = new ShellColumnSelectParam();
         param.setSchema(this.schema());
         param.setTableName(tableName);
         return this.client().selectColumns(param);
@@ -751,7 +752,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param param 查询记录参数
      * @return 记录
      */
-    public OracleRecord selectRecord(OracleSelectRecordParam param) {
+    public OracleRecord selectRecord(ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param) {
         return this.client().selectRecord(param);
     }
 

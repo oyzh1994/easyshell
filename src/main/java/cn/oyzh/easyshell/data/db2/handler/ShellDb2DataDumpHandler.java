@@ -4,17 +4,18 @@ import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.db.param.ShellTableSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
-import cn.oyzh.easyshell.db2.column.Db2SelectColumnParam;
 import cn.oyzh.easyshell.db2.function.Db2Function;
 import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
 import cn.oyzh.easyshell.db2.record.Db2Record;
-import cn.oyzh.easyshell.db2.record.Db2SelectRecordParam;
+import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
-import cn.oyzh.easyshell.db2.table.Db2SelectTableParam;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
@@ -197,7 +198,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception            异常
      */
     protected void dumpTable() throws Exception {
-        Db2SelectTableParam selectTableParam = new Db2SelectTableParam();
+        ShellTableSelectParam selectTableParam = new ShellTableSelectParam();
         selectTableParam.setFull(true);
         selectTableParam.setSchema(this.dbName);
         this.message("select tables");
@@ -246,7 +247,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
         this.message("Dumping Table " + table.getName());
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTable, createDefinition));
         // 查询字段
-        Db2Columns columns = new Db2Columns(this.dbClient.selectColumns(new Db2SelectColumnParam(this.dbName, table.getName())));
+        Db2Columns columns = new Db2Columns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, table.getName())));
         // 设置字段注释
         for (Db2Column column : columns) {
             String tableComment = """
@@ -304,7 +305,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                Db2SelectRecordParam param = new Db2SelectRecordParam();
+                ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);

@@ -3,18 +3,22 @@ package cn.oyzh.easyshell.h2;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellIndexSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.db.param.ShellTableSelectParam;
+import cn.oyzh.easyshell.db.param.ShellTriggerSelectParam;
+import cn.oyzh.easyshell.db.param.ShellViewSelectParam;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.h2.check.H2Check;
-import cn.oyzh.easyshell.h2.check.H2Checks;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
-import cn.oyzh.easyshell.h2.column.H2SelectColumnParam;
 import cn.oyzh.easyshell.h2.database.H2Database;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
-import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKeys;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.function.H2FunctionSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.sequence.H2SequenceSqlGenerator;
@@ -23,16 +27,11 @@ import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewAlertSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.index.H2Index;
-import cn.oyzh.easyshell.db.index.ShellIndexHelper;
-import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
-import cn.oyzh.easyshell.db.trigger.ShellSelectTriggerParam;
-import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
-import cn.oyzh.easyshell.h2.index.H2Indexes;
 import cn.oyzh.easyshell.h2.record.H2DeleteRecordParam;
 import cn.oyzh.easyshell.h2.record.H2InsertRecordParam;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.record.H2RecordFilter;
-import cn.oyzh.easyshell.h2.record.H2SelectRecordParam;
+import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.record.H2UpdateRecordParam;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
 import cn.oyzh.easyshell.h2.schema.H2Schema;
@@ -41,14 +40,10 @@ import cn.oyzh.easyshell.h2.schema.H2SchemaObject;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.h2.table.H2AlertTableParam;
 import cn.oyzh.easyshell.h2.table.H2CreateTableParam;
-import cn.oyzh.easyshell.h2.table.H2SelectTableParam;
 import cn.oyzh.easyshell.h2.table.H2Table;
-import cn.oyzh.easyshell.h2.trigger.H2SelectTriggerParam;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
-import cn.oyzh.easyshell.h2.trigger.H2Triggers;
 import cn.oyzh.easyshell.h2.view.H2AlertViewParam;
 import cn.oyzh.easyshell.h2.view.H2CreateViewParam;
-import cn.oyzh.easyshell.h2.view.H2SelectViewParam;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.h2.view.H2ViewUpdateMapping;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
@@ -60,12 +55,12 @@ import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
+import cn.oyzh.fx.db.DBRawQueryResults;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.DBRawQueryResults;
-import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.sql.DBBaseSqlParser;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -825,7 +820,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 表列表
      */
     public List<H2Table> selectTables(String dbName) {
-        H2SelectTableParam param = new H2SelectTableParam();
+        ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectTables(param);
@@ -838,7 +833,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 表列表
      */
     public List<H2Table> selectTablesSimple(String dbName) {
-        H2SelectTableParam param = new H2SelectTableParam();
+        ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectTables(param);
@@ -850,7 +845,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 表列表
      */
-    public List<H2Table> selectTables(H2SelectTableParam param) {
+    public List<H2Table> selectTables(ShellTableSelectParam param) {
         String schema = this.schema(param.getDbName());
         String sql = """
                 SELECT
@@ -906,7 +901,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 视图列表
      */
     public List<H2View> selectViews(String dbName) {
-        H2SelectViewParam param = new H2SelectViewParam();
+        ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectViews(param);
@@ -919,7 +914,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 视图列表
      */
     public List<H2View> selectViewsSimple(String dbName) {
-        H2SelectViewParam param = new H2SelectViewParam();
+        ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectViews(param);
@@ -931,7 +926,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 视图列表
      */
-    public List<H2View> selectViews(H2SelectViewParam param) {
+    public List<H2View> selectViews(ShellViewSelectParam param) {
         String schema = this.schema(param.getDbName());
         String sql = """
                 SELECT
@@ -985,7 +980,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 表定义
      */
     public H2Table selectTable(String tableName) {
-        H2SelectTableParam param = new H2SelectTableParam(tableName);
+        ShellTableSelectParam param = new ShellTableSelectParam(tableName);
         param.setFull(true);
         return this.selectTable(param);
     }
@@ -998,7 +993,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 表定义
      */
     public H2Table selectTable(String dbName, String tableName) {
-        H2SelectTableParam param = new H2SelectTableParam(tableName);
+        ShellTableSelectParam param = new ShellTableSelectParam(tableName);
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectTable(param);
@@ -1012,7 +1007,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 表定义
      */
     public H2Table selectTableSimple(String dbName, String tableName) {
-        H2SelectTableParam param = new H2SelectTableParam(tableName);
+        ShellTableSelectParam param = new ShellTableSelectParam(tableName);
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectTable(param);
@@ -1024,9 +1019,9 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 表定义
      */
-    public H2Table selectTable(H2SelectTableParam param) {
+    public H2Table selectTable(ShellTableSelectParam param) {
         String dbName = StringUtil.blankToDefault(param.getDbName(), this.defaultDatabaseName());
-        H2SelectTableParam selectParam = new H2SelectTableParam();
+        ShellTableSelectParam selectParam = new ShellTableSelectParam();
         selectParam.setDbName(dbName);
         selectParam.setTableName(param.getTableName());
         selectParam.setFull(param.isFull());
@@ -1045,7 +1040,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 视图定义
      */
     public H2View selectView(String viewName) {
-        H2SelectViewParam param = new H2SelectViewParam(viewName);
+        ShellViewSelectParam param = new ShellViewSelectParam(viewName);
         param.setFull(true);
         return this.selectView(param);
     }
@@ -1058,7 +1053,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 视图定义
      */
     public H2View selectView(String dbName, String viewName) {
-        H2SelectViewParam param = new H2SelectViewParam(viewName);
+        ShellViewSelectParam param = new ShellViewSelectParam(viewName);
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectView(param);
@@ -1072,7 +1067,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 视图定义
      */
     public H2View selectViewSimple(String dbName, String viewName) {
-        H2SelectViewParam param = new H2SelectViewParam(viewName);
+        ShellViewSelectParam param = new ShellViewSelectParam(viewName);
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectView(param);
@@ -1084,9 +1079,9 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 视图定义
      */
-    public H2View selectView(H2SelectViewParam param) {
+    public H2View selectView(ShellViewSelectParam param) {
         String dbName = StringUtil.blankToDefault(param.getDbName(), this.defaultDatabaseName());
-        H2SelectViewParam selectParam = new H2SelectViewParam();
+        ShellViewSelectParam selectParam = new ShellViewSelectParam();
         selectParam.setDbName(dbName);
         selectParam.setViewName(param.getViewName());
         selectParam.setFull(param.isFull());
@@ -1133,7 +1128,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     private void loadViewColumns(H2View view, String dbName) {
         try {
             view.setColumns(this.selectColumns(
-                    new H2SelectColumnParam(dbName, view.getName())));
+                    new ShellColumnSelectParam(dbName, view.getName())));
         } catch (Exception ex) {
             JulLog.warn("Load h2 columns for view [{}] failed: {}", view.getName(), ex.getMessage());
         }
@@ -1483,7 +1478,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public List<H2Index> selectSchemaIndexes(String dbName) {
-        return this.selectSchemaIndexes(new ShellSelectIndexParam(dbName));
+        return this.selectSchemaIndexes(new ShellIndexSelectParam(dbName));
     }
 
     /**
@@ -1492,7 +1487,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 查询参数，包含数据库名称与索引名称
      * @return 索引列表
      */
-    public List<H2Index> selectSchemaIndexes(ShellSelectIndexParam param) {
+    public List<H2Index> selectSchemaIndexes(ShellIndexSelectParam param) {
         String indexName = param.getIndexName();
         return this.selectSchemaObjectsIn(param.getScope(), "index").stream()
                 .filter(item -> StringUtil.isBlank(indexName)
@@ -1537,15 +1532,9 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         this.executeIndexSql(dbName, List.of(sql));
     }
 
-    /**
-     * 查询触发器列表（模式/数据库级别，包含所属表名称）
-     *
-     * @param param 查询参数
-     * @return 触发器列表
-     */
     @Override
     public List<H2Trigger> selectSchemaTriggers(String scope) {
-        return this.selectSchemaTriggers(new ShellSelectTriggerParam(scope));
+        return this.selectSchemaTriggers(new ShellTriggerSelectParam(scope));
     }
 
     /**
@@ -1554,8 +1543,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 触发器列表
      */
-    public List<H2Trigger> selectSchemaTriggers(ShellSelectTriggerParam param) {
-        H2SelectTriggerParam selectParam = new H2SelectTriggerParam();
+    public List<H2Trigger> selectSchemaTriggers(ShellTriggerSelectParam param) {
+        ShellTriggerSelectParam selectParam = new ShellTriggerSelectParam();
         selectParam.setDbName(param.getScope());
         selectParam.setTriggerName(param.getTriggerName());
         // 树节点仅需要名称与所属表，不查询完整定义
@@ -1588,7 +1577,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existTrigger(String scope, String triggerName) {
-        return !this.selectSchemaTriggers(new ShellSelectTriggerParam(scope, triggerName)).isEmpty();
+        return !this.selectSchemaTriggers(new ShellTriggerSelectParam(scope, triggerName)).isEmpty();
     }
 
     /**
@@ -1629,24 +1618,13 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询索引集合
-     *
-     * @param dbName    数据库名称
-     * @param tableName 表名称
-     * @return 索引集合
-     */
-    public H2Indexes selectIndexList(String dbName, String tableName) {
-        return new H2Indexes(this.selectIndexes(dbName, tableName));
-    }
-
-    /**
      * 查询触发器列表
      *
      * @param dbName 数据库名称
      * @return 触发器列表
      */
     public DBObjects<H2Trigger> selectTriggers(String dbName) {
-        H2SelectTriggerParam param = new H2SelectTriggerParam();
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectTriggers(param);
@@ -1660,7 +1638,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 触发器列表
      */
     public DBObjects<H2Trigger> selectTriggers(String dbName, String tableName) {
-        H2SelectTriggerParam param = new H2SelectTriggerParam();
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         param.setTableName(tableName);
@@ -1673,7 +1651,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 触发器列表
      */
-    public DBObjects<H2Trigger> selectTriggers(H2SelectTriggerParam param) {
+    public DBObjects<H2Trigger> selectTriggers(ShellTriggerSelectParam param) {
         DBObjects<H2Trigger> triggers = new DBObjects<>();
         for (H2SchemaObject object : this.selectSchemaObjectsIn(param.getDbName(), "trigger")) {
             if (StringUtil.isNotBlank(param.getTableName())
@@ -1693,17 +1671,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             triggers.add(trigger);
         }
         return triggers;
-    }
-
-    /**
-     * 查询触发器集合
-     *
-     * @param dbName    数据库名称
-     * @param tableName 表名称
-     * @return 触发器集合
-     */
-    public H2Triggers selectTriggerList(String dbName, String tableName) {
-        return new H2Triggers(this.selectTriggers(dbName, tableName));
     }
 
     /**
@@ -1757,17 +1724,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询检查约束集合
-     *
-     * @param dbName    数据库名称
-     * @param tableName 表名称
-     * @return 检查约束集合
-     */
-    public H2Checks selectCheckList(String dbName, String tableName) {
-        return new H2Checks(this.selectChecks(dbName, tableName));
-    }
-
-    /**
      * 查询外键列表
      *
      * @param dbName    数据库名称
@@ -1784,17 +1740,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             foreignKey.setTableName(tableName);
         }
         return foreignKeys;
-    }
-
-    /**
-     * 查询外键集合
-     *
-     * @param dbName    数据库名称
-     * @param tableName 表名称
-     * @return 外键集合
-     */
-    public H2ForeignKeys selectForeignKeyList(String dbName, String tableName) {
-        return new H2ForeignKeys(this.selectForeignKeys(dbName, tableName));
     }
 
     /**
@@ -1895,7 +1840,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 记录列表
      */
-    public List<H2Record> selectRecords(H2SelectRecordParam param) {
+    public List<H2Record> selectRecords(ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param) {
         String schema = this.schema(param.getDbName());
         param.setTableName(this.canonicalObjectName(schema, param.getTableName()));
         List<H2Column> columns = param.getColumns();
@@ -1951,7 +1896,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 记录列表
      */
     public List<H2Record> viewRecords(String dbName, String viewName, Long start, Long limit, List<H2RecordFilter> filters) {
-        H2SelectRecordParam param = new H2SelectRecordParam();
+        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setDbName(dbName);
         param.setTableName(viewName);
         param.setStart(start);
@@ -1968,7 +1913,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 记录数量
      */
-    public long selectRecordCount(H2SelectRecordParam param) {
+    public long selectRecordCount(ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param) {
         String schema = this.schema(param.getDbName());
         StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ")
                 .append(H2GeneratorUtil.qualified(schema,
@@ -1996,7 +1941,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 记录
      */
-    public H2Record selectRecord(H2SelectRecordParam param) {
+    public H2Record selectRecord(ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param) {
         String schema = this.schema(param.getDbName());
         List<H2Column> columns = param.getColumns();
         if (columns == null || columns.isEmpty()) {
@@ -2741,7 +2686,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 字段列表
      */
-    public List<H2Column> selectColumns(H2SelectColumnParam param) {
+    public List<H2Column> selectColumns(ShellColumnSelectParam param) {
         String schema = this.schema(param.getDbName());
         String tableName = param.getTableName();
         List<H2Column> columns = this.selectColumns(schema, tableName);
@@ -2760,7 +2705,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 字段列表
      */
     public List<H2Column> viewColumns(String dbName, String viewName) {
-        H2SelectColumnParam param = new H2SelectColumnParam(dbName, viewName);
+        ShellColumnSelectParam param = new ShellColumnSelectParam(dbName, viewName);
         return this.selectColumns(param);
     }
 
@@ -3416,7 +3361,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 return;
             }
             List<H2Column> tableColumns = this.selectColumns(
-                    new H2SelectColumnParam(schema, tableName));
+                    new ShellColumnSelectParam(schema, tableName));
             result.enrichColumns(tableColumns);
         } catch (Exception ex) {
             JulLog.warn("Failed to enrich H2 query result columns: {}", ex.getMessage());

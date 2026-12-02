@@ -4,9 +4,10 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
+import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
-import cn.oyzh.easyshell.dameng.record.DamengSelectRecordParam;
+import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
 import cn.oyzh.easyshell.data.dameng.file.ShellDamengCsvTypeFileWriter;
 import cn.oyzh.easyshell.data.dameng.file.ShellDamengExcelTypeFileWriter;
@@ -16,6 +17,7 @@ import cn.oyzh.easyshell.data.dameng.file.ShellDamengSqlTypeFileWriter;
 import cn.oyzh.easyshell.data.dameng.file.ShellDamengTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.dameng.file.ShellDamengTypeFileWriter;
 import cn.oyzh.easyshell.data.dameng.file.ShellDamengXmlTypeFileWriter;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
@@ -129,7 +131,7 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            DamengSelectRecordParam param = new DamengSelectRecordParam();
+                            ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

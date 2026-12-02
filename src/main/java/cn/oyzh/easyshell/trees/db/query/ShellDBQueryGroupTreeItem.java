@@ -23,7 +23,7 @@ import java.util.List;
 /**
  * 数据库查询分组节点
  * <p>
- * 查询保存在本地，与数据库对象模型无关，因此独立于 {@link DBObjectGroupTreeItem}。
+ * 查询保存在本地，与数据库对象模型无关，因此独立于 {@link ShellDBQueryGroupTreeItem}。
  * 各数据库只需提供查询节点的创建方式与新增入口。
  *
  * @param <C> 客户端类型

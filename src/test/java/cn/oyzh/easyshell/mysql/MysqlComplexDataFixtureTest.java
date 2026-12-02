@@ -1,15 +1,15 @@
 package cn.oyzh.easyshell.mysql;
 
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumns;
-import cn.oyzh.easyshell.mysql.column.MysqlSelectColumnParam;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.record.MysqlInsertRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
-import cn.oyzh.easyshell.mysql.record.MysqlSelectRecordParam;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -118,13 +118,13 @@ public class MysqlComplexDataFixtureTest {
             client.executeSqlSimple(TARGET_DB, "CREATE TABLE `" + TABLE
                     + "` LIKE `" + SOURCE_DB + "`.`" + TABLE + "`");
 
-            List<MysqlColumn> columns = client.selectColumns(new MysqlSelectColumnParam(SOURCE_DB, TABLE));
+            List<MysqlColumn> columns = client.selectColumns(new ShellColumnSelectParam(SOURCE_DB, TABLE));
             MysqlColumns mysqlColumns = new MysqlColumns(columns);
             for (int i = 1; i <= 10; i++) {
                 insertRow(client, mysqlColumns, i);
             }
 
-            MysqlSelectRecordParam selectParam = new MysqlSelectRecordParam();
+            ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
             selectParam.setDbName(SOURCE_DB);
             selectParam.setTableName(TABLE);
             selectParam.setColumns(columns);
@@ -146,10 +146,10 @@ public class MysqlComplexDataFixtureTest {
 
     private static List<MysqlRecord> selectRecords(ShellMysqlClient client,
                                                    String database, String table) {
-        MysqlSelectRecordParam param = new MysqlSelectRecordParam();
+        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setDbName(database);
         param.setTableName(table);
-        param.setColumns(client.selectColumns(new MysqlSelectColumnParam(database, table)));
+        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, table)));
         return client.selectRecords(param);
     }
 

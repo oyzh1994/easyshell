@@ -1,10 +1,11 @@
 package cn.oyzh.easyshell.test.mariadb;
 
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbSelectColumnParam;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.function.MariadbCreateFunctionParam;
@@ -16,7 +17,6 @@ import cn.oyzh.easyshell.mariadb.record.MariadbDeleteRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-import cn.oyzh.easyshell.mariadb.record.MariadbSelectRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbUpdateRecordParam;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
@@ -120,7 +120,7 @@ public class MariadbClientIntegrationTest {
         MariadbTable table = client.selectTable(DB_NAME, "items");
         assertNotNull(table);
         assertEquals("items", table.getName());
-        List<MariadbColumn> columns = client.selectColumns(new MariadbSelectColumnParam(DB_NAME, "items"));
+        List<MariadbColumn> columns = client.selectColumns(new ShellColumnSelectParam(DB_NAME, "items"));
         assertEquals(2, columns.size());
         List<MariadbIndex> indexes = client.selectIndexes(DB_NAME, "items");
         assertTrue(indexes.stream().anyMatch(index -> "uk_items_name".equals(index.getName())));
@@ -139,7 +139,7 @@ public class MariadbClientIntegrationTest {
         assertEquals(1, client.insertRecord(insertParam));
         assertNotNull(primaryKey.getReturnData());
 
-        MariadbSelectRecordParam selectParam = new MariadbSelectRecordParam();
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
         selectParam.setDbName(DB_NAME);
         selectParam.setTableName("items");
         selectParam.setStart(0L);

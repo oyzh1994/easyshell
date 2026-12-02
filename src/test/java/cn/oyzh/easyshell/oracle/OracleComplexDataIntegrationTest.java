@@ -1,22 +1,23 @@
 package cn.oyzh.easyshell.oracle;
 
+import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataExportTable;
 import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataImportFile;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataExportHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataImportHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataTransportHandler;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.oracle.OracleColumnKindComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
-import cn.oyzh.easyshell.oracle.column.OracleSelectColumnParam;
 import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.record.OracleRecordProperty;
-import cn.oyzh.easyshell.oracle.record.OracleSelectRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleUpdateRecordParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleAlertSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
@@ -24,19 +25,18 @@ import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.oracle.table.OracleAlertTableParam;
 import cn.oyzh.easyshell.oracle.table.OracleCreateTableParam;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
-import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.oracle.OracleComplexValueUtil;
+import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleNodeUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleRecordUtil;
-import cn.oyzh.common.json.JSONUtil;
-import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
+import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
+import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.editor.incubator.control.XmlTextFiled;
-import cn.oyzh.fx.plus.ext.FXMLResult;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
+import cn.oyzh.fx.plus.ext.FXMLResult;
 import javafx.application.Platform;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -907,7 +907,7 @@ public class OracleComplexDataIntegrationTest {
     private void exportTable(ShellOracleClient client, String schema, String tableName,
                              String format, Path file) throws Exception {
         List<OracleColumn> columns = client.selectColumns(
-                new OracleSelectColumnParam(schema, tableName));
+                new ShellColumnSelectParam(schema, tableName));
         ShellOracleDataExportTable table = new ShellOracleDataExportTable();
         table.setName(tableName);
         table.setFilePath(file.toString());
@@ -977,7 +977,7 @@ public class OracleComplexDataIntegrationTest {
 
     private OracleColumns columns(ShellOracleClient client, String schema, String tableName) {
         return new OracleColumns(client.selectColumns(
-                new OracleSelectColumnParam(schema, tableName)));
+                new ShellColumnSelectParam(schema, tableName)));
     }
 
     private OracleRecord loadSingle(ShellOracleClient client, String schema,
@@ -990,10 +990,10 @@ public class OracleComplexDataIntegrationTest {
 
     private List<OracleRecord> selectRows(ShellOracleClient client, String schema,
                                           String tableName) {
-        OracleSelectRecordParam param = new OracleSelectRecordParam();
+        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(schema);
         param.setTableName(tableName);
-        param.setColumns(client.selectColumns(new OracleSelectColumnParam(schema, tableName)));
+        param.setColumns(client.selectColumns(new ShellColumnSelectParam(schema, tableName)));
         param.setStart(0L);
         param.setLimit(100L);
         return client.selectRecords(param);

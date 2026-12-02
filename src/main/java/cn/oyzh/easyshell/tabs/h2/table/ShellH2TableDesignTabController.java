@@ -5,13 +5,11 @@ import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.check.H2Check;
-import cn.oyzh.easyshell.h2.check.H2Checks;
 import cn.oyzh.easyshell.h2.check.H2CheckControl;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2ColumnControl;
 import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
-import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKeys;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKeyControl;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
@@ -28,6 +26,7 @@ import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.tabs.ParentTabController;
@@ -750,13 +749,13 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      *
      * @return 检查约束集合
      */
-    private H2Checks buildChecks() {
+    private DBObjects<H2Check> buildChecks() {
         List<H2Check> checks = new ArrayList<>();
         checks.addAll(this.checkTable.getItems());
         if (this.checkTable.getDeleteItems() != null) {
             checks.addAll(this.checkTable.getDeleteItems());
         }
-        return new H2Checks(checks);
+        return DBObjects.of(checks);
     }
 
     /**
@@ -764,13 +763,13 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      *
      * @return 外键集合
      */
-    private H2ForeignKeys buildForeignKeys() {
+    private DBObjects<H2ForeignKey> buildForeignKeys() {
         List<H2ForeignKey> foreignKeys = new ArrayList<>();
         foreignKeys.addAll(this.foreignKeyTable.getItems());
         if (this.foreignKeyTable.getDeleteItems() != null) {
             foreignKeys.addAll(this.foreignKeyTable.getDeleteItems());
         }
-        return new H2ForeignKeys(foreignKeys);
+        return DBObjects.of(foreignKeys);
     }
 
     private String buildConstraints() {

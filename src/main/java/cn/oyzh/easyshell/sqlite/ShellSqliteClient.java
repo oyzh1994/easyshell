@@ -3,7 +3,15 @@ package cn.oyzh.easyshell.sqlite;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.easyshell.db.index.ShellIndexHelper;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellFunctionSelectParam;
+import cn.oyzh.easyshell.db.param.ShellIndexSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.db.param.ShellTableSelectParam;
+import cn.oyzh.easyshell.db.param.ShellTriggerSelectParam;
+import cn.oyzh.easyshell.db.param.ShellViewSelectParam;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.exception.ShellException;
@@ -15,14 +23,12 @@ import cn.oyzh.easyshell.sqlite.check.SQLiteCheck;
 import cn.oyzh.easyshell.sqlite.check.SQLiteChecks;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumnDefinitionParser;
-import cn.oyzh.easyshell.sqlite.column.SQLiteSelectColumnParam;
 import cn.oyzh.easyshell.sqlite.database.SQLiteDatabase;
 import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKey;
 import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKeys;
 import cn.oyzh.easyshell.sqlite.function.SQLiteAlertFunctionParam;
 import cn.oyzh.easyshell.sqlite.function.SQLiteCreateFunctionParam;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
-import cn.oyzh.easyshell.sqlite.function.SQLiteSelectFunctionParam;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionCreateSqlGenerator;
@@ -31,40 +37,33 @@ import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
-import cn.oyzh.easyshell.db.index.ShellIndexHelper;
-import cn.oyzh.easyshell.db.index.ShellSelectIndexParam;
-import cn.oyzh.easyshell.db.trigger.ShellSelectTriggerParam;
-import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndexes;
 import cn.oyzh.easyshell.sqlite.record.SQLiteDeleteRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteInsertRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
-import cn.oyzh.easyshell.sqlite.record.SQLiteSelectRecordParam;
+import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
 import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaManager;
 import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaObject;
 import cn.oyzh.easyshell.sqlite.table.SQLiteAlertTableParam;
 import cn.oyzh.easyshell.sqlite.table.SQLiteCreateTableParam;
-import cn.oyzh.easyshell.sqlite.table.SQLiteSelectTableParam;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.sqlite.trigger.SQLiteSelectTriggerParam;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTriggers;
 import cn.oyzh.easyshell.sqlite.view.SQLiteAlertViewParam;
 import cn.oyzh.easyshell.sqlite.view.SQLiteCreateViewParam;
-import cn.oyzh.easyshell.sqlite.view.SQLiteSelectViewParam;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
-import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBRawQueryResults;
-import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.sql.DBBaseSqlParser;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -308,7 +307,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 表列表
      */
     public List<SQLiteTable> selectTables(String dbName) {
-        SQLiteSelectTableParam param = new SQLiteSelectTableParam();
+        ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectTables(param);
@@ -321,7 +320,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 表列表
      */
     public List<SQLiteTable> selectTablesSimple(String dbName) {
-        SQLiteSelectTableParam param = new SQLiteSelectTableParam();
+        ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectTables(param);
@@ -333,7 +332,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 表列表
      */
-    public List<SQLiteTable> selectTables(SQLiteSelectTableParam param) {
+    public List<SQLiteTable> selectTables(ShellTableSelectParam param) {
         String dbName = StringUtil.blankToDefault(param.getDbName(), "main");
         String sql = """
                 SELECT
@@ -370,7 +369,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                             .matcher(upperOptions).find());
                     if (param.isFull()) {
                         table.setColumns(this.selectColumns(
-                                new SQLiteSelectColumnParam(dbName, table.getName())));
+                                new ShellColumnSelectParam(dbName, table.getName())));
                         table.setConstraints(SQLiteColumnDefinitionParser.tableConstraints(table.getDefinition()));
                     }
                     tables.add(table);
@@ -398,7 +397,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 视图列表
      */
     public List<SQLiteView> selectViews(String dbName) {
-        SQLiteSelectViewParam param = new SQLiteSelectViewParam();
+        ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectViews(param);
@@ -411,7 +410,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 视图列表
      */
     public List<SQLiteView> selectViewsSimple(String dbName) {
-        SQLiteSelectViewParam param = new SQLiteSelectViewParam();
+        ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectViews(param);
@@ -423,7 +422,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 视图列表
      */
-    public List<SQLiteView> selectViews(SQLiteSelectViewParam param) {
+    public List<SQLiteView> selectViews(ShellViewSelectParam param) {
         String dbName = StringUtil.blankToDefault(param.getDbName(), "main");
         String sql = """
                 SELECT
@@ -466,7 +465,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 表定义
      */
     public SQLiteTable selectTable(String tableName) {
-        SQLiteSelectTableParam param = new SQLiteSelectTableParam(tableName);
+        ShellTableSelectParam param = new ShellTableSelectParam(tableName);
         param.setFull(true);
         return this.selectTable(param);
     }
@@ -479,7 +478,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 表定义
      */
     public SQLiteTable selectTable(String dbName, String tableName) {
-        SQLiteSelectTableParam param = new SQLiteSelectTableParam(tableName);
+        ShellTableSelectParam param = new ShellTableSelectParam(tableName);
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectTable(param);
@@ -493,7 +492,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 表定义
      */
     public SQLiteTable selectTableSimple(String dbName, String tableName) {
-        SQLiteSelectTableParam param = new SQLiteSelectTableParam(tableName);
+        ShellTableSelectParam param = new ShellTableSelectParam(tableName);
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectTable(param);
@@ -505,7 +504,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 表定义
      */
-    public SQLiteTable selectTable(SQLiteSelectTableParam param) {
+    public SQLiteTable selectTable(ShellTableSelectParam param) {
         String dbName = StringUtil.blankToDefault(param.getDbName(), "main");
         String sql = """
                 SELECT
@@ -545,7 +544,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 }
             }
             if (table != null && param.isFull()) {
-                SQLiteSelectColumnParam columnParam = new SQLiteSelectColumnParam(dbName, table.getName());
+                ShellColumnSelectParam columnParam = new ShellColumnSelectParam(dbName, table.getName());
                 table.setColumns(this.selectColumns(columnParam));
                 table.setConstraints(SQLiteColumnDefinitionParser.tableConstraints(table.getDefinition()));
             }
@@ -562,7 +561,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 视图定义
      */
     public SQLiteView selectView(String viewName) {
-        SQLiteSelectViewParam param = new SQLiteSelectViewParam(viewName);
+        ShellViewSelectParam param = new ShellViewSelectParam(viewName);
         param.setFull(true);
         return this.selectView(param);
     }
@@ -575,7 +574,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 视图定义
      */
     public SQLiteView selectView(String dbName, String viewName) {
-        SQLiteSelectViewParam param = new SQLiteSelectViewParam(viewName);
+        ShellViewSelectParam param = new ShellViewSelectParam(viewName);
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectView(param);
@@ -589,7 +588,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 视图定义
      */
     public SQLiteView selectViewSimple(String dbName, String viewName) {
-        SQLiteSelectViewParam param = new SQLiteSelectViewParam(viewName);
+        ShellViewSelectParam param = new ShellViewSelectParam(viewName);
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectView(param);
@@ -601,7 +600,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 视图定义
      */
-    public SQLiteView selectView(SQLiteSelectViewParam param) {
+    public SQLiteView selectView(ShellViewSelectParam param) {
         String dbName = StringUtil.blankToDefault(param.getDbName(), "main");
         String sql = """
                 SELECT
@@ -647,7 +646,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     private void loadViewColumns(SQLiteView view, String dbName) {
         try {
             view.setColumns(this.selectColumns(
-                    new SQLiteSelectColumnParam(dbName, view.getName())));
+                    new ShellColumnSelectParam(dbName, view.getName())));
         } catch (Exception ex) {
             JulLog.warn("Load sqlite columns for view [{}] failed: {}", view.getName(), ex.getMessage());
         }
@@ -669,7 +668,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 函数列表
      */
     public List<SQLiteFunction> selectFunctions(String dbName) {
-        SQLiteSelectFunctionParam param = new SQLiteSelectFunctionParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectFunctions(param);
@@ -682,7 +681,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 函数列表
      */
     public List<SQLiteFunction> selectFunctionsSimple(String dbName) {
-        SQLiteSelectFunctionParam param = new SQLiteSelectFunctionParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectFunctions(param);
@@ -694,7 +693,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 函数列表
      */
-    public List<SQLiteFunction> selectFunctions(SQLiteSelectFunctionParam param) {
+    public List<SQLiteFunction> selectFunctions(ShellFunctionSelectParam param) {
         List<SQLiteFunction> functions = new ArrayList<>();
         try {
             Connection connection = this.getConnManager().connection();
@@ -709,7 +708,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 int finalIndex = findColumn(metadata, "final");
                 while (resultSet.next()) {
                     SQLiteFunction function = new SQLiteFunction();
-                    function.setDbName(param.getDbName());
+                    function.setDbName(StringUtil.blankToDefault(param.getDbName(), "main"));
                     function.setKind(SQLiteFunction.KIND_BUILTIN);
                     function.setName(resultSet.getString(nameIndex));
                     function.setArgumentCount(argumentIndex > 0 ? resultSet.getInt(argumentIndex) : -1);
@@ -738,7 +737,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 函数信息
      */
     public SQLiteFunction selectFunction(String dbName, String functionName) {
-        SQLiteSelectFunctionParam param = new SQLiteSelectFunctionParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         param.setFunctionName(functionName);
@@ -753,7 +752,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 函数信息
      */
     public SQLiteFunction selectFunctionSimple(String dbName, String functionName) {
-        SQLiteSelectFunctionParam param = new SQLiteSelectFunctionParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(false);
         param.setDbName(dbName);
         param.setFunctionName(functionName);
@@ -776,7 +775,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 函数信息
      */
-    public SQLiteFunction selectFunction(SQLiteSelectFunctionParam param) {
+    public SQLiteFunction selectFunction(ShellFunctionSelectParam param) {
         return this.selectFunctionsSimple(param.getDbName()).stream()
                 .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), param.getFunctionName()))
                 .findFirst()
@@ -899,7 +898,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     @Override
     public List<SQLiteIndex> selectSchemaIndexes(String dbName) {
-        return this.selectSchemaIndexes(new ShellSelectIndexParam(dbName));
+        return this.selectSchemaIndexes(new ShellIndexSelectParam(dbName));
     }
 
     /**
@@ -908,7 +907,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 查询参数，包含数据库名称与索引名称
      * @return 索引列表
      */
-    public List<SQLiteIndex> selectSchemaIndexes(ShellSelectIndexParam param) {
+    public List<SQLiteIndex> selectSchemaIndexes(ShellIndexSelectParam param) {
         // SQLite 为单文件数据库，直接在当前连接上查询
         String indexName = param.getIndexName();
         return this.selectSchemaObjects("index").stream()
@@ -974,7 +973,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     @Override
     public List<SQLiteTrigger> selectSchemaTriggers(String scope) {
-        return this.selectSchemaTriggers(new ShellSelectTriggerParam(scope));
+        return this.selectSchemaTriggers(new ShellTriggerSelectParam(scope));
     }
 
     /**
@@ -983,8 +982,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 触发器列表
      */
-    public List<SQLiteTrigger> selectSchemaTriggers(ShellSelectTriggerParam param) {
-        SQLiteSelectTriggerParam selectParam = new SQLiteSelectTriggerParam();
+    public List<SQLiteTrigger> selectSchemaTriggers(ShellTriggerSelectParam param) {
+        ShellTriggerSelectParam selectParam = new ShellTriggerSelectParam();
         selectParam.setDbName(param.getScope());
         selectParam.setTriggerName(param.getTriggerName());
         // 树节点仅需要名称与所属表，不查询完整定义
@@ -1017,7 +1016,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existTrigger(String scope, String triggerName) {
-        return !this.selectSchemaTriggers(new ShellSelectTriggerParam(scope, triggerName)).isEmpty();
+        return !this.selectSchemaTriggers(new ShellTriggerSelectParam(scope, triggerName)).isEmpty();
     }
 
     /**
@@ -1074,7 +1073,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 触发器列表
      */
     public DBObjects<SQLiteTrigger> selectTriggers(String dbName) {
-        SQLiteSelectTriggerParam param = new SQLiteSelectTriggerParam();
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectTriggers(param);
@@ -1088,7 +1087,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 触发器列表
      */
     public DBObjects<SQLiteTrigger> selectTriggers(String dbName, String tableName) {
-        SQLiteSelectTriggerParam param = new SQLiteSelectTriggerParam();
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
         param.setFull(true);
         param.setDbName(dbName);
         param.setTableName(tableName);
@@ -1101,7 +1100,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 触发器列表
      */
-    public DBObjects<SQLiteTrigger> selectTriggers(SQLiteSelectTriggerParam param) {
+    public DBObjects<SQLiteTrigger> selectTriggers(ShellTriggerSelectParam param) {
         DBObjects<SQLiteTrigger> triggers = new DBObjects<>();
         for (SQLiteSchemaObject object : this.selectSchemaObjects("trigger")) {
             if (StringUtil.isNotBlank(param.getTableName())
@@ -1252,7 +1251,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 记录列表
      */
-    public List<SQLiteRecord> selectRecords(SQLiteSelectRecordParam param) {
+    public List<SQLiteRecord> selectRecords(ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param) {
         List<SQLiteColumn> columns = param.getColumns();
         if (columns == null || columns.isEmpty()) {
             columns = this.selectColumns(param.getTableName());
@@ -1306,7 +1305,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 记录列表
      */
     public List<SQLiteRecord> viewRecords(String dbName, String viewName, Long start, Long limit, List<SQLiteRecordFilter> filters) {
-        SQLiteSelectRecordParam param = new SQLiteSelectRecordParam();
+        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setDbName(dbName);
         param.setTableName(viewName);
         param.setStart(start);
@@ -1323,7 +1322,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 记录数量
      */
-    public long selectRecordCount(SQLiteSelectRecordParam param) {
+    public long selectRecordCount(ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param) {
         StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ")
                 .append(SQLiteGeneratorUtil.quote(param.getTableName()));
         try {
@@ -1349,7 +1348,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 记录
      */
-    public SQLiteRecord selectRecord(SQLiteSelectRecordParam param) {
+    public SQLiteRecord selectRecord(ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param) {
         List<SQLiteColumn> columns = param.getColumns();
         if (columns == null || columns.isEmpty()) {
             columns = this.selectColumns(param.getTableName());
@@ -1625,11 +1624,11 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 字段列表
      */
-    public List<SQLiteColumn> selectColumns(SQLiteSelectColumnParam param) {
+    public List<SQLiteColumn> selectColumns(ShellColumnSelectParam param) {
         String tableName = param.getTableName();
         List<SQLiteColumn> columns = this.selectColumns(tableName);
         for (SQLiteColumn column : columns) {
-            column.setDbName(param.getDbName());
+            column.setDbName(StringUtil.blankToDefault(param.getDbName(), "main"));
             column.setTableName(tableName);
         }
         return columns;
@@ -1643,7 +1642,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 字段列表
      */
     public List<SQLiteColumn> viewColumns(String dbName, String viewName) {
-        SQLiteSelectColumnParam param = new SQLiteSelectColumnParam(dbName, viewName);
+        ShellColumnSelectParam param = new ShellColumnSelectParam(dbName, viewName);
         return this.selectColumns(param);
     }
 
@@ -2162,7 +2161,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 return;
             }
             List<SQLiteColumn> tableColumns = this.selectColumns(
-                    new SQLiteSelectColumnParam(result.dbName(), tableName));
+                    new ShellColumnSelectParam(result.dbName(), tableName));
             result.enrichColumns(tableColumns);
         } catch (Exception ex) {
             JulLog.warn("Failed to enrich SQLite query result columns: {}", ex.getMessage());

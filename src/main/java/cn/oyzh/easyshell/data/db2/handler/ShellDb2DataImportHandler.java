@@ -1,19 +1,18 @@
 package cn.oyzh.easyshell.data.db2.handler;
 
 import cn.oyzh.common.log.JulLog;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
-import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataImportFile;
+import cn.oyzh.easyshell.data.db2.file.ShellDb2DataImportHelper;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
-import cn.oyzh.easyshell.db2.column.Db2SelectColumnParam;
-import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
-import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataImportFile;
-import cn.oyzh.easyshell.data.db2.file.ShellDb2DataImportHelper;
-import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;
@@ -22,6 +21,7 @@ import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
 import cn.oyzh.fx.db.data.handler.DBDataImportHandler;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBDataUtil;
 
 import java.io.File;
@@ -94,13 +94,13 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
             if (this.config.isCopyMode()) {
                 this.dbClient.clearTable(this.name, tableName);
             }
-            Db2Columns columns = new Db2Columns(this.dbClient.selectColumns(new Db2SelectColumnParam(file.getSchema(), tableName)));
+            Db2Columns columns = new Db2Columns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getSchema(), tableName)));
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {
                     return;
                 }
                 // 获取数据库表字段
-                Db2Columns dbColumns = new Db2Columns(this.dbClient.selectColumns(new Db2SelectColumnParam(this.name, tableName)));
+                Db2Columns dbColumns = new Db2Columns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.name, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();

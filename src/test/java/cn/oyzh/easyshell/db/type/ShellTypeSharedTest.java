@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db.type;
 
+import cn.oyzh.easyshell.db.param.ShellTypeSelectParam;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.type.ShellTypeDesignTabController;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;
@@ -303,7 +304,7 @@ public class ShellTypeSharedTest {
             assertNotNull(client.getSimpleName(),
                     client.getDeclaredMethod("selectSchemaTypes", String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getDeclaredMethod("selectSchemaTypes", ShellSelectTypeParam.class));
+                    client.getDeclaredMethod("selectSchemaTypes", ShellTypeSelectParam.class));
             assertNotNull(client.getSimpleName(),
                     client.getMethod("selectTypeDefinition", String.class, String.class));
             assertNotNull(client.getSimpleName(),
@@ -348,13 +349,13 @@ public class ShellTypeSharedTest {
 
     @Test
     public void selectTypeParamBean() {
-        ShellSelectTypeParam param = new ShellSelectTypeParam("SCOPE", "T_ADDRESS");
+        ShellTypeSelectParam param = new ShellTypeSelectParam("SCOPE", "T_ADDRESS");
         assertEquals("SCOPE", param.getScope());
         assertEquals("T_ADDRESS", param.getTypeName());
-        ShellSelectTypeParam all = new ShellSelectTypeParam("SCOPE");
+        ShellTypeSelectParam all = new ShellTypeSelectParam("SCOPE");
         assertEquals("SCOPE", all.getScope());
         assertNull(all.getTypeName());
-        ShellSelectTypeParam bean = new ShellSelectTypeParam();
+        ShellTypeSelectParam bean = new ShellTypeSelectParam();
         bean.setScope("PUBLIC");
         bean.setTypeName("MOOD");
         assertEquals("PUBLIC", bean.getScope());

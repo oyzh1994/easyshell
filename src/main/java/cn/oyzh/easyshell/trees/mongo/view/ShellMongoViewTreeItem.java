@@ -1,12 +1,13 @@
 package cn.oyzh.easyshell.trees.mongo.view;
 
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.event.mongo.ShellMongoEventUtil;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
+import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.mongo.column.MongoColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
 import cn.oyzh.easyshell.mongo.record.MongoRecordFilter;
-import cn.oyzh.easyshell.mongo.record.MongoSelectRecordParam;
 import cn.oyzh.easyshell.mongo.view.MongoView;
 import cn.oyzh.easyshell.trees.mongo.ShellMongoTreeItem;
 import cn.oyzh.easyshell.trees.mongo.database.ShellMongoDatabaseTreeItem;
@@ -115,7 +116,7 @@ public class ShellMongoViewTreeItem extends ShellMongoTreeItem<ShellMongoViewTre
 
     public Paging<MongoRecord> recordPage(long pageNo, long limit,
                                           List<MongoRecordFilter> filters, MongoColumns columns) throws Exception {
-        MongoSelectRecordParam param = new MongoSelectRecordParam();
+        ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>();
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);

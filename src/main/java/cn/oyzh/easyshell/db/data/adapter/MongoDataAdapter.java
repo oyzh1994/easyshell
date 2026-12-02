@@ -1,18 +1,13 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.mongo.ShellMongoClient;
-import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.database.MongoDatabase;
-import cn.oyzh.easyshell.mongo.record.MongoSelectRecordParam;
-import cn.oyzh.easyshell.fx.mongo.ShellMongoCollectionComboBox;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataExportCollection;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataExportColumn;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataImportFile;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataDumpHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataExportHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataImportHandler;
-import cn.oyzh.easyshell.data.mongo.handler.ShellMongoRunScriptFileHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataTransportHandler;
+import cn.oyzh.easyshell.data.mongo.handler.ShellMongoRunScriptFileHandler;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -20,6 +15,11 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.fx.mongo.ShellMongoCollectionComboBox;
+import cn.oyzh.easyshell.mongo.ShellMongoClient;
+import cn.oyzh.easyshell.mongo.column.MongoColumn;
+import cn.oyzh.easyshell.mongo.database.MongoDatabase;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -80,7 +80,7 @@ public class MongoDataAdapter implements ShellDataAdapter {
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
         List<ShellMongoDataExportColumn> list = new ArrayList<>();
         try {
-            for (MongoColumn column : ((ShellMongoClient) client).selectColumns(new MongoSelectRecordParam(dbName, objectName))) {
+            for (MongoColumn column : ((ShellMongoClient) client).selectColumns(new ShellRecordSelectParam<>(dbName, objectName))) {
                 ShellMongoDataExportColumn exportColumn = new ShellMongoDataExportColumn();
                 exportColumn.copy(column);
                 list.add(exportColumn);

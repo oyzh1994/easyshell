@@ -1,24 +1,25 @@
 package cn.oyzh.easyshell.tabs.sqlserver.query;
 
 import cn.oyzh.common.util.TextUtil;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataExportTable;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.domain.ShellQuery;
+import cn.oyzh.easyshell.fx.sqlserver.record.ShellSqlServerRecordColumn;
+import cn.oyzh.easyshell.fx.sqlserver.record.ShellSqlServerRecordTableView;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
+import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerDeleteRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerInsertRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerSelectRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerUpdateRecordParam;
-import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.fx.sqlserver.record.ShellSqlServerRecordColumn;
-import cn.oyzh.easyshell.fx.sqlserver.record.ShellSqlServerRecordTableView;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
-import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.object.DBObjectList;
+import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.ui.DBStatusColumn;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -31,7 +32,6 @@ import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
@@ -244,7 +244,7 @@ public class ShellSqlServerQuerySelectTabController extends RichTabController {
         param.setTableName(this.result.tableName());
         this.dbItem.client().insertRecord(param);
         if (primaryKey != null) {
-            SqlServerSelectRecordParam selectRecordParam = new SqlServerSelectRecordParam();
+            ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
             selectRecordParam.setPrimaryKey(primaryKey);
             selectRecordParam.setSchema(this.result.schema());
             selectRecordParam.setTableName(this.result.tableName());
@@ -279,7 +279,7 @@ public class ShellSqlServerQuerySelectTabController extends RichTabController {
             param.setPrimaryKey(primaryKey);
             // 更新行
             this.dbItem.client().updateRecord(param);
-            SqlServerSelectRecordParam selectRecordParam = new SqlServerSelectRecordParam();
+            ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
             selectRecordParam.setPrimaryKey(primaryKey);
             selectRecordParam.setSchema(this.result.schema());
             selectRecordParam.setTableName(this.result.tableName());

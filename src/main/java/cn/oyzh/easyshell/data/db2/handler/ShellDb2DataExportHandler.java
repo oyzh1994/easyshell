@@ -3,11 +3,6 @@ package cn.oyzh.easyshell.data.db2.handler;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
-import cn.oyzh.easyshell.db2.record.Db2Record;
-import cn.oyzh.easyshell.db2.record.Db2SelectRecordParam;
 import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportTable;
 import cn.oyzh.easyshell.data.db2.file.ShellDb2CsvTypeFileWriter;
 import cn.oyzh.easyshell.data.db2.file.ShellDb2ExcelTypeFileWriter;
@@ -17,6 +12,12 @@ import cn.oyzh.easyshell.data.db2.file.ShellDb2SqlTypeFileWriter;
 import cn.oyzh.easyshell.data.db2.file.ShellDb2TxtTypeFileWriter;
 import cn.oyzh.easyshell.data.db2.file.ShellDb2TypeFileWriter;
 import cn.oyzh.easyshell.data.db2.file.ShellDb2XmlTypeFileWriter;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.db2.ShellDb2Client;
+import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.easyshell.db2.record.Db2Record;
+import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
@@ -136,7 +137,7 @@ public class ShellDb2DataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            Db2SelectRecordParam param = new Db2SelectRecordParam();
+                            ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

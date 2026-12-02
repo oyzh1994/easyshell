@@ -3,11 +3,6 @@ package cn.oyzh.easyshell.data.oracle.handler;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
-import cn.oyzh.easyshell.oracle.record.OracleRecord;
-import cn.oyzh.easyshell.oracle.record.OracleSelectRecordParam;
 import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataExportTable;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleCsvTypeFileWriter;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleExcelTypeFileWriter;
@@ -17,6 +12,12 @@ import cn.oyzh.easyshell.data.oracle.file.ShellOracleSqlTypeFileWriter;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleTypeFileWriter;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleXmlTypeFileWriter;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.oracle.ShellOracleClient;
+import cn.oyzh.easyshell.oracle.column.OracleColumn;
+import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.easyshell.oracle.record.OracleRecord;
+import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
@@ -136,7 +137,7 @@ public class ShellOracleDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            OracleSelectRecordParam param = new OracleSelectRecordParam();
+                            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

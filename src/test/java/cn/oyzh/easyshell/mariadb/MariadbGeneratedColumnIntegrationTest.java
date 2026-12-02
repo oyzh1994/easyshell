@@ -1,16 +1,16 @@
 package cn.oyzh.easyshell.mariadb;
 
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
-import cn.oyzh.easyshell.mariadb.column.MariadbSelectColumnParam;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-import cn.oyzh.easyshell.mariadb.record.MariadbSelectRecordParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbAlertTableParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbCreateTableParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
@@ -209,7 +209,7 @@ public class MariadbGeneratedColumnIntegrationTest {
     }
 
     private static void assertGeneratedValues(String tableName) {
-        MariadbSelectRecordParam param = new MariadbSelectRecordParam();
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setDbName(DATABASE);
         param.setTableName(tableName);
         param.setStart(0L);
@@ -241,7 +241,7 @@ public class MariadbGeneratedColumnIntegrationTest {
     }
 
     private static List<MariadbColumn> selectColumns(String tableName) {
-        return client.selectColumns(new MariadbSelectColumnParam(DATABASE, tableName));
+        return client.selectColumns(new ShellColumnSelectParam(DATABASE, tableName));
     }
 
     private static MariadbTable table(String tableName) {

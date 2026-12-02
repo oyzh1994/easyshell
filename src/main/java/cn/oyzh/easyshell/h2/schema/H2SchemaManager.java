@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.h2.table.H2AlertTableParam;
 import cn.oyzh.easyshell.h2.table.H2CreateTableParam;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.view.H2View;
+import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
@@ -96,15 +97,15 @@ public class H2SchemaManager {
         param.setTableName(target.getName());
         param.setComment(target.getComment());
         param.setColumns(input.getColumns());
-        param.setChecks(new cn.oyzh.easyshell.h2.check.H2Checks(
+        param.setChecks(DBObjects.of(
                 input.getChecks() == null
                         ? this.client.selectChecks(schema, originalName) : input.getChecks()));
-        param.setForeignKeys(new cn.oyzh.easyshell.h2.foreignKey.H2ForeignKeys(
+        param.setForeignKeys(DBObjects.of(
                 input.getForeignKeys() == null
                         ? this.client.selectForeignKeys(schema, originalName) : input.getForeignKeys()));
-        param.setIndexes(new cn.oyzh.easyshell.h2.index.H2Indexes(
+        param.setIndexes(DBObjects.of(
                 this.client.selectIndexes(schema, originalName)));
-        param.setTriggers(new cn.oyzh.easyshell.h2.trigger.H2Triggers(
+        param.setTriggers(DBObjects.of(
                 this.client.selectTriggers(schema, originalName)));
         String sql = H2TableAlertSqlGenerator.generateSqlSingle(param);
         try {

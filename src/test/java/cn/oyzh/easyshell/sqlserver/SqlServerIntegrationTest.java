@@ -1,31 +1,31 @@
 package cn.oyzh.easyshell.sqlserver;
 
-import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.internal.ShellPrototype;
-import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryObject;
 import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataExportTable;
 import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataImportFile;
-import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataExportHandler;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataDumpHandler;
+import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataExportHandler;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataImportHandler;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataTransportHandler;
+import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryObject;
+import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerSelectColumnParam;
-import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
-import cn.oyzh.easyshell.sqlserver.function.SqlServerCreateFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerAlertFunctionParam;
+import cn.oyzh.easyshell.sqlserver.function.SqlServerCreateFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
-import cn.oyzh.easyshell.sqlserver.procedure.SqlServerCreateProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerAlertProcedureParam;
+import cn.oyzh.easyshell.sqlserver.procedure.SqlServerCreateProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerDeleteRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerInsertRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerSelectRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerUpdateRecordParam;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
@@ -36,8 +36,8 @@ import cn.oyzh.easyshell.sqlserver.table.SqlServerCreateTableParam;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
-import cn.oyzh.easyshell.sqlserver.view.SqlServerCreateViewParam;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerAlertViewParam;
+import cn.oyzh.easyshell.sqlserver.view.SqlServerCreateViewParam;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
@@ -177,7 +177,7 @@ public class SqlServerIntegrationTest {
         assertTrue(plan.getResults().getFirst().isSuccess());
 
         List<SqlServerColumn> columns = client.selectColumns(
-                new SqlServerSelectColumnParam(SOURCE_SCHEMA, table));
+                new ShellColumnSelectParam(SOURCE_SCHEMA, table));
         Map<String, SqlServerColumn> byName = columns.stream()
                 .collect(Collectors.toMap(SqlServerColumn::getName, column -> column));
         assertTrue(byName.get("ID").isAutoIncrement());
@@ -207,7 +207,7 @@ public class SqlServerIntegrationTest {
         assertEquals(1, client.insertRecord(insertParam));
         assertEquals(10L, ((Number) primaryKey.getReturnData()).longValue());
 
-        SqlServerSelectRecordParam selectParam = new SqlServerSelectRecordParam();
+        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
         selectParam.setSchema(SOURCE_SCHEMA);
         selectParam.setTableName(table);
         selectParam.setStart(0L);
@@ -232,7 +232,7 @@ public class SqlServerIntegrationTest {
 
         assertEquals(clone, client.cloneTable(SOURCE_SCHEMA, table, clone, true));
         assertEquals(1, client.selectRecordCount(selectParamFor(SOURCE_SCHEMA, clone)));
-        assertFalse(client.selectColumns(new SqlServerSelectColumnParam(SOURCE_SCHEMA, clone)).isEmpty());
+        assertFalse(client.selectColumns(new ShellColumnSelectParam(SOURCE_SCHEMA, clone)).isEmpty());
 
         SqlServerDeleteRecordParam deleteParam = new SqlServerDeleteRecordParam();
         deleteParam.setSchema(SOURCE_SCHEMA);
@@ -662,7 +662,7 @@ public class SqlServerIntegrationTest {
                      '2024-02-29T23:59:59.987',NULL,'87654321-4321-8765-4321-876543218765')
                 """);
         SqlServerColumns columns = new SqlServerColumns(client.selectColumns(
-                new SqlServerSelectColumnParam(SOURCE_SCHEMA, source)));
+                new ShellColumnSelectParam(SOURCE_SCHEMA, source)));
         Path directory = Files.createTempDirectory("easyshell-sqlserver-export-");
         for (String type : List.of("csv", "json", "xml", "txt", "xls", "xlsx", "sql", "html")) {
             Path file = directory.resolve(source + "." + type);
@@ -733,7 +733,7 @@ public class SqlServerIntegrationTest {
                 )
                 """);
         SqlServerColumns columns = new SqlServerColumns(client.selectColumns(
-                new SqlServerSelectColumnParam(SOURCE_SCHEMA, table)));
+                new ShellColumnSelectParam(SOURCE_SCHEMA, table)));
         SqlServerRecord record = new SqlServerRecord(columns);
         record.putValue("C_BIT", false);
         record.putValue("C_VARBINARY", new byte[]{0, 1, (byte) 0xFF});
@@ -808,7 +808,7 @@ public class SqlServerIntegrationTest {
                 """);
 
         SqlServerColumns sourceColumns = new SqlServerColumns(client.selectColumns(
-                new SqlServerSelectColumnParam(SOURCE_SCHEMA, sourceTable)));
+                new ShellColumnSelectParam(SOURCE_SCHEMA, sourceTable)));
         Path file = Files.createTempFile("easyshell-sqlserver-sequence-", ".csv");
         ShellSqlServerDataExportTable exportTable = new ShellSqlServerDataExportTable();
         exportTable.setName(sourceTable);
@@ -888,7 +888,7 @@ public class SqlServerIntegrationTest {
         runHandler.file(dumpFile.toFile());
         runHandler.doAction();
         assertEquals(1, client.selectRecordCount(selectParamFor(TARGET_SCHEMA, source)));
-        assertTrue(client.selectColumns(new SqlServerSelectColumnParam(TARGET_SCHEMA, source)).stream()
+        assertTrue(client.selectColumns(new ShellColumnSelectParam(TARGET_SCHEMA, source)).stream()
                 .anyMatch(column -> "COMPUTED".equals(column.getName()) && column.isGenerated()));
 
         String goProcedure = """
@@ -1199,7 +1199,7 @@ public class SqlServerIntegrationTest {
         client.createTable(createParam);
 
         List<SqlServerColumn> createdColumns = client.selectColumns(
-                new SqlServerSelectColumnParam(SOURCE_SCHEMA, tableName));
+                new ShellColumnSelectParam(SOURCE_SCHEMA, tableName));
         SqlServerColumn createdComputed = createdColumns.stream()
                 .filter(column -> "DOUBLE_AMOUNT".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -1219,7 +1219,7 @@ public class SqlServerIntegrationTest {
                 + "] ([SOURCE_ID]) SELECT [ID] FROM inserted; END;;");
         createdTrigger.setChanged(true);
 
-        createdColumns = client.selectColumns(new SqlServerSelectColumnParam(SOURCE_SCHEMA, tableName));
+        createdColumns = client.selectColumns(new ShellColumnSelectParam(SOURCE_SCHEMA, tableName));
         createdColumns.stream()
                 .filter(column -> "NAME".equals(column.getName()))
                 .findFirst().orElseThrow()
@@ -1263,7 +1263,7 @@ public class SqlServerIntegrationTest {
         client.alertTable(alertParam);
 
         List<SqlServerColumn> alteredColumns = client.selectColumns(
-                new SqlServerSelectColumnParam(SOURCE_SCHEMA, tableName));
+                new ShellColumnSelectParam(SOURCE_SCHEMA, tableName));
         assertEquals(200, alteredColumns.stream()
                 .filter(column -> "NAME".equals(column.getName()))
                 .findFirst().orElseThrow().getSize().intValue());
@@ -1291,7 +1291,7 @@ public class SqlServerIntegrationTest {
                 + "] ([ID] INT NOT NULL PRIMARY KEY, [NAME] NVARCHAR(100) NULL)");
 
         List<SqlServerColumn> columns = client.selectColumns(
-                new SqlServerSelectColumnParam(SOURCE_SCHEMA, tableName));
+                new ShellColumnSelectParam(SOURCE_SCHEMA, tableName));
         SqlServerColumn id = columns.stream()
                 .filter(column -> "ID".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -1313,7 +1313,7 @@ public class SqlServerIntegrationTest {
         client.alertTable(param);
 
         SqlServerColumn altered = client.selectColumns(
-                        new SqlServerSelectColumnParam(SOURCE_SCHEMA, tableName))
+                        new ShellColumnSelectParam(SOURCE_SCHEMA, tableName))
                 .stream()
                 .filter(column -> "ID".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -1445,7 +1445,7 @@ public class SqlServerIntegrationTest {
         runHandler.doAction();
 
         assertEquals(1, client.selectRecordCount(selectParamFor(targetSchema, tableName)));
-        assertTrue(client.selectColumns(new SqlServerSelectColumnParam(targetSchema, tableName))
+        assertTrue(client.selectColumns(new ShellColumnSelectParam(targetSchema, tableName))
                 .stream().anyMatch(column -> typeName.equals(column.getType())));
         assertTrue(client.selectTypes(targetSchema).stream()
                 .anyMatch(type -> type.getCreateDefinition().contains("CREATE TYPE [" + targetSchema + "].["
@@ -1481,8 +1481,8 @@ public class SqlServerIntegrationTest {
         return object;
     }
 
-    private SqlServerSelectRecordParam selectParamFor(String schema, String table) {
-        SqlServerSelectRecordParam param = new SqlServerSelectRecordParam();
+    private ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParamFor(String schema, String table) {
+        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(schema);
         param.setTableName(table);
         param.setStart(0L);
