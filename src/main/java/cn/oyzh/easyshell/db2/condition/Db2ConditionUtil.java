@@ -83,25 +83,25 @@ public class Db2ConditionUtil {
 //        return conditions.toString();
 //    }
 
-    /**
-     * 是否in条件
-     *
-     * @param condition 条件
-     * @return 结果
-     */
-    public static boolean isInCondition(DBCondition condition) {
-        return condition instanceof DBInListCondition;
-    }
-
-    /**
-     * 是否介于条件
-     *
-     * @param condition 条件
-     * @return 结果
-     */
-    public static boolean isBetweenCondition(DBCondition condition) {
-        return condition instanceof DBBetweenCondition;
-    }
+//    /**
+//     * 是否in条件
+//     *
+//     * @param condition 条件
+//     * @return 结果
+//     */
+//    public static boolean isInCondition(DBCondition condition) {
+//        return condition instanceof DBInListCondition;
+//    }
+//
+//    /**
+//     * 是否介于条件
+//     *
+//     * @param condition 条件
+//     * @return 结果
+//     */
+//    public static boolean isBetweenCondition(DBCondition condition) {
+//        return condition instanceof DBBetweenCondition;
+//    }
 
     /**
      * 生成节点
@@ -113,11 +113,11 @@ public class Db2ConditionUtil {
     public static List<Node> generateNode(Db2Column column, DBCondition condition) {
         condition = condition == null ? DBConditionManager.conditions(DBDialect.DB2).getFirst() : condition;
         List<Node> list = new ArrayList<>();
-        if (isInCondition(condition)) {
+        if (DBConditionUtil.isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();
             node.setDisable(!condition.isRequireCondition());
             list.add(node);
-        } else if (isBetweenCondition(condition)) {
+        } else if (DBConditionUtil.isBetweenCondition(condition)) {
             Node node1 = ShellDb2NodeUtil.generateNode(column, false);
             Node node2 = ShellDb2NodeUtil.generateNode(column, false);
             node1.setDisable(!condition.isRequireCondition());

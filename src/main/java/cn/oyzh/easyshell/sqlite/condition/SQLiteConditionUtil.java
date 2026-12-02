@@ -85,22 +85,22 @@ public class SQLiteConditionUtil {
 //        return builder.toString();
 //    }
 
-    public static boolean isInCondition(DBCondition condition) {
-        return condition instanceof DBInListCondition;
-    }
-
-    public static boolean isBetweenCondition(DBCondition condition) {
-        return condition instanceof DBBetweenCondition;
-    }
+//    public static boolean isInCondition(DBCondition condition) {
+//        return condition instanceof DBInListCondition;
+//    }
+//
+//    public static boolean isBetweenCondition(DBCondition condition) {
+//        return condition instanceof DBBetweenCondition;
+//    }
 
     public static List<Node> generateNode(SQLiteColumn column, DBCondition condition) {
         condition = condition == null ? DBConditionManager.conditions(DBDialect.SQLITE).getFirst() : condition;
         List<Node> nodes = new ArrayList<>();
-        if (isInCondition(condition)) {
+        if (DBConditionUtil.isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();
             node.setDisable(!condition.isRequireCondition());
             nodes.add(node);
-        } else if (isBetweenCondition(condition)) {
+        } else if (DBConditionUtil.isBetweenCondition(condition)) {
             Node first = ShellSqliteNodeUtil.generateNode(column, false);
             Node second = ShellSqliteNodeUtil.generateNode(column, false);
             first.setDisable(!condition.isRequireCondition());

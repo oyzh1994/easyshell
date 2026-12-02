@@ -85,22 +85,22 @@ public class H2ConditionUtil {
 //        return builder.toString();
 //    }
 
-    public static boolean isInCondition(DBCondition condition) {
-        return condition instanceof DBInListCondition;
-    }
-
-    public static boolean isBetweenCondition(DBCondition condition) {
-        return condition instanceof DBBetweenCondition;
-    }
+//    public static boolean isInCondition(DBCondition condition) {
+//        return condition instanceof DBInListCondition;
+//    }
+//
+//    public static boolean isBetweenCondition(DBCondition condition) {
+//        return condition instanceof DBBetweenCondition;
+//    }
 
     public static List<Node> generateNode(H2Column column, DBCondition condition) {
         condition = condition == null ? DBConditionManager.conditions(DBDialect.H2).getFirst() : condition;
         List<Node> nodes = new ArrayList<>();
-        if (isInCondition(condition)) {
+        if (DBConditionUtil.isInCondition(condition)) {
             ClearableTextField node = new ClearableTextField();
             node.setDisable(!condition.isRequireCondition());
             nodes.add(node);
-        } else if (isBetweenCondition(condition)) {
+        } else if (DBConditionUtil.isBetweenCondition(condition)) {
             Node first = ShellH2NodeUtil.generateNode(column, false);
             Node second = ShellH2NodeUtil.generateNode(column, false);
             first.setDisable(!condition.isRequireCondition());
