@@ -5,9 +5,8 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -23,7 +22,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbEventTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, MariadbEvent, ShellMariadbClient, ShellMariadbEventsTreeItem> {
+public class ShellMariadbEventTreeItem extends ShellDBEventTreeItem<ShellDBObjectTreeItemValue, MariadbEvent, ShellMariadbClient, ShellMariadbEventsTreeItem> {
 
     /**
      * 构造事件节点
@@ -33,13 +32,9 @@ public class ShellMariadbEventTreeItem extends DBObjectTreeItem<DBObjectTreeItem
      */
     public ShellMariadbEventTreeItem(MariadbEvent event, RichTreeView treeView) {
         super(treeView, event);
-        this.setValue(new DBObjectTreeItemValue(this, this::eventName, EventSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::eventName, EventSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.EVENT;
-    }
 
     /**
      * 获取事件名称
@@ -100,7 +95,7 @@ public class ShellMariadbEventTreeItem extends DBObjectTreeItem<DBObjectTreeItem
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneEvent);
     }
 

@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.dameng.sequence;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDamengSequencesTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, DamengSequence, ShellDamengClient, ShellDamengSchemaTreeItem> {
+public class ShellDamengSequencesTreeItem extends ShellDBSequenceGroupTreeItem<ShellDBObjectGroupTreeItemValue, DamengSequence, ShellDamengClient, ShellDamengSchemaTreeItem> {
 
     /**
      * 构造Dameng数据库树序列类型节点
@@ -30,7 +30,7 @@ public class ShellDamengSequencesTreeItem extends DBObjectGroupTreeItem<DBObject
      */
     public ShellDamengSequencesTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::sequence, SequenceSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::sequence, SequenceSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellDamengSequencesTreeItem extends DBObjectGroupTreeItem<DBObject
     }
 
     @Override
-    protected DBObjectTreeItem<?, DamengSequence, ShellDamengClient, ?> createItemNode(DamengSequence item) {
+    protected ShellDBSequenceTreeItem<?, DamengSequence, ShellDamengClient, ?> createItemNode(DamengSequence item) {
         return new ShellDamengSequenceTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, DamengSequence, ShellDamengClient, ?> node, DamengSequence item) {
+    protected void updateItemValue(ShellDBSequenceTreeItem<?, DamengSequence, ShellDamengClient, ?> node, DamengSequence item) {
         if (node instanceof ShellDamengSequenceTreeItem sequenceItem) {
             sequenceItem.value().copy(item);
         }

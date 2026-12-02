@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.trees.mariadb;
 
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.trees.db.DBTreeItemFilter;
-import cn.oyzh.easyshell.trees.db.DBTreeView;
-import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItemFilter;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.easyshell.trees.mariadb.root.ShellMariadbRootTreeItem;
 
 /**
@@ -12,7 +12,7 @@ import cn.oyzh.easyshell.trees.mariadb.root.ShellMariadbRootTreeItem;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbTreeView extends DBTreeView<ShellMariadbClient> {
+public class ShellMariadbTreeView extends ShellDBTreeView<ShellMariadbClient> {
 
     /**
      * 构造mariadb树视图
@@ -22,13 +22,13 @@ public class ShellMariadbTreeView extends DBTreeView<ShellMariadbClient> {
     }
 
     @Override
-    protected DBRootTreeItem<?, ?, ShellMariadbClient> createRoot() {
+    protected ShellDBTreeItem<?, ShellMariadbClient> createRoot() {
         return new ShellMariadbRootTreeItem(this);
     }
 
     @Override
-    protected DBTreeItemFilter<ShellMariadbClient> createItemFilter() {
-        return new DBTreeItemFilter<>();
+    protected ShellDBTreeItemFilter<ShellMariadbClient> createItemFilter() {
+        return new ShellDBTreeItemFilter<>();
     }
 
     @Override

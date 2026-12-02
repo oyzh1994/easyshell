@@ -2,10 +2,8 @@ package cn.oyzh.easyshell.trees.h2.function;
 
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectCapability;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -21,7 +19,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2026-11-28
  */
-public class ShellH2RoutineTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, H2Routine, ShellH2Client, ShellH2RoutinesTreeItem> {
+public class ShellH2RoutineTreeItem extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, H2Routine, ShellH2Client, ShellH2RoutinesTreeItem> {
 
     /**
      * 构造例程节点
@@ -32,8 +30,8 @@ public class ShellH2RoutineTreeItem extends DBObjectTreeItem<DBObjectTreeItemVal
     public ShellH2RoutineTreeItem(H2Routine value, RichTreeView treeView) {
         super(treeView, value);
         super.setFilterable(true);
-        this.setValue(new DBObjectTreeItemValue(this, this::routineName,
-                () -> this.kind() == DBObjectKind.PROCEDURE ? new ProcedureSVGGlyph() : new FunctionSVGGlyph()));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::routineName,
+                () -> this.isProcedure() ? new ProcedureSVGGlyph() : new FunctionSVGGlyph()));
     }
 
     /**
@@ -46,6 +44,16 @@ public class ShellH2RoutineTreeItem extends DBObjectTreeItem<DBObjectTreeItemVal
     }
 
     /**
+     * 是否为存储过程
+     *
+     * @return 结果
+     */
+    private boolean isProcedure() {
+        ShellH2RoutinesTreeItem group = this.parent();
+        return group != null && group.kind() == H2RoutineKind.PROCEDURE;
+    }
+
+    /**
      * 获取所属模式节点
      *
      * @return 模式节点
@@ -54,17 +62,10 @@ public class ShellH2RoutineTreeItem extends DBObjectTreeItem<DBObjectTreeItemVal
         return this.scopeItem();
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        ShellH2RoutinesTreeItem group = this.parent();
-        return group != null && group.kind() == H2RoutineKind.PROCEDURE
-                ? DBObjectKind.PROCEDURE
-                : DBObjectKind.FUNCTION;
-    }
 
     @Override
-    public boolean supports(DBObjectCapability capability) {
-        return capability != DBObjectCapability.INFO;
+    protected boolean infoSupported() {
+        return false;
     }
 
     @Override
@@ -79,7 +80,7 @@ public class ShellH2RoutineTreeItem extends DBObjectTreeItem<DBObjectTreeItemVal
 
     @Override
     protected String confirmDeleteMessage() {
-        return this.kind() == DBObjectKind.PROCEDURE
+        return this.isProcedure()
                 ? ShellI18nHelper.confirmDeleteProcedure(this.routineName())
                 : ShellI18nHelper.confirmDeleteFunction(this.routineName());
     }
@@ -107,7 +108,7 @@ public class ShellH2RoutineTreeItem extends DBObjectTreeItem<DBObjectTreeItemVal
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.routineName() + DBUtil.genCloneName();

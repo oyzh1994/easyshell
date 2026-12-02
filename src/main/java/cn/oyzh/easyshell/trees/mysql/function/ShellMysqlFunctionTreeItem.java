@@ -5,9 +5,8 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.function.MysqlFunction;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -23,7 +22,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, MysqlFunction, ShellMysqlClient, ShellMysqlFunctionsTreeItem> {
+public class ShellMysqlFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, MysqlFunction, ShellMysqlClient, ShellMysqlFunctionsTreeItem> {
 
     /**
      * 构造函数节点
@@ -33,13 +32,9 @@ public class ShellMysqlFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeIte
      */
     public ShellMysqlFunctionTreeItem(MysqlFunction function, RichTreeView treeView) {
         super(treeView, function);
-        this.setValue(new DBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.FUNCTION;
-    }
 
     /**
      * 获取函数名称
@@ -95,7 +90,7 @@ public class ShellMysqlFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeIte
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneFunction);
     }
 

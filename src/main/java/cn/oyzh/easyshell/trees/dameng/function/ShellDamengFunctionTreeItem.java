@@ -7,9 +7,8 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -24,7 +23,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDamengFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, DamengFunction, ShellDamengClient, ShellDamengFunctionsTreeItem> {
+public class ShellDamengFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, DamengFunction, ShellDamengClient, ShellDamengFunctionsTreeItem> {
 
     /**
      * 构造Dameng数据库树函数节点
@@ -34,13 +33,9 @@ public class ShellDamengFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      */
     public ShellDamengFunctionTreeItem(DamengFunction function, RichTreeView treeView) {
         super(treeView, function);
-        this.setValue(new DBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.FUNCTION;
-    }
 
     /**
      * 获取函数名称
@@ -123,7 +118,7 @@ public class ShellDamengFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeIt
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneFunction);
     }
 

@@ -5,9 +5,8 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -23,7 +22,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, MysqlProcedure, ShellMysqlClient, ShellMysqlProceduresTreeItem> {
+public class ShellMysqlProcedureTreeItem extends ShellDBProcedureTreeItem<ShellDBObjectTreeItemValue, MysqlProcedure, ShellMysqlClient, ShellMysqlProceduresTreeItem> {
 
     /**
      * 构造过程节点
@@ -33,13 +32,9 @@ public class ShellMysqlProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      */
     public ShellMysqlProcedureTreeItem(MysqlProcedure procedure, RichTreeView treeView) {
         super(treeView, procedure);
-        this.setValue(new DBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.PROCEDURE;
-    }
 
     /**
      * 获取过程名称
@@ -95,7 +90,7 @@ public class ShellMysqlProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeIt
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneProcedure);
     }
 

@@ -16,9 +16,8 @@ import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.record.SQLiteSelectRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
@@ -41,7 +40,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, SQLiteView, ShellSqliteClient, ShellSqliteViewsTreeItem> {
+public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, SQLiteView, ShellSqliteClient, ShellSqliteViewsTreeItem> {
 
     /**
      * 构造视图节点
@@ -52,13 +51,9 @@ public class ShellSqliteViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
     public ShellSqliteViewTreeItem(SQLiteView view, RichTreeView treeView) {
         super(treeView, view);
         super.setFilterable(true);
-        this.setValue(new DBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.VIEW;
-    }
 
     /**
      * 获取数据库树节点
@@ -306,7 +301,7 @@ public class ShellSqliteViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.viewName() + DBUtil.genCloneName();

@@ -18,9 +18,8 @@ import cn.oyzh.easyshell.h2.record.H2SelectRecordParam;
 import cn.oyzh.easyshell.h2.record.H2UpdateRecordParam;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.h2.view.H2ViewUpdateMapping;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -44,7 +43,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2ViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, H2View, ShellH2Client, ShellH2ViewsTreeItem> {
+public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, H2View, ShellH2Client, ShellH2ViewsTreeItem> {
 
     /**
      * 构造视图节点
@@ -55,13 +54,9 @@ public class ShellH2ViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue,
     public ShellH2ViewTreeItem(H2View view, RichTreeView treeView) {
         super(treeView, view);
         super.setFilterable(true);
-        this.setValue(new DBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.VIEW;
-    }
 
     /**
      * 获取视图名称
@@ -410,7 +405,7 @@ public class ShellH2ViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue,
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.viewName() + DBUtil.genCloneName();

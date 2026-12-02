@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.mariadb.function;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbFunctionsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, MariadbFunction, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
+public class ShellMariadbFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, MariadbFunction, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
 
     /**
      * 构造函数类型节点
@@ -30,7 +30,7 @@ public class ShellMariadbFunctionsTreeItem extends DBObjectGroupTreeItem<DBObjec
      */
     public ShellMariadbFunctionsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellMariadbFunctionsTreeItem extends DBObjectGroupTreeItem<DBObjec
     }
 
     @Override
-    protected DBObjectTreeItem<?, MariadbFunction, ShellMariadbClient, ?> createItemNode(MariadbFunction item) {
+    protected ShellDBFunctionTreeItem<?, MariadbFunction, ShellMariadbClient, ?> createItemNode(MariadbFunction item) {
         return new ShellMariadbFunctionTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, MariadbFunction, ShellMariadbClient, ?> node, MariadbFunction item) {
+    protected void updateItemValue(ShellDBFunctionTreeItem<?, MariadbFunction, ShellMariadbClient, ?> node, MariadbFunction item) {
         if (node instanceof ShellMariadbFunctionTreeItem functionItem) {
             functionItem.value().copy(item);
         }

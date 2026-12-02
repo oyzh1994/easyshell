@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.trees.sqlite;
 
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
-import cn.oyzh.easyshell.trees.db.DBTreeItemFilter;
-import cn.oyzh.easyshell.trees.db.DBTreeView;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItemFilter;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTablesTreeItem;
@@ -17,7 +17,7 @@ import javafx.scene.control.TreeItem;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteTreeView extends DBTreeView<ShellSqliteClient> {
+public class ShellSqliteTreeView extends ShellDBTreeView<ShellSqliteClient> {
 
     /**
      * 数据库标签页
@@ -37,8 +37,8 @@ public class ShellSqliteTreeView extends DBTreeView<ShellSqliteClient> {
     }
 
     @Override
-    protected DBTreeItemFilter<ShellSqliteClient> createItemFilter() {
-        return new DBTreeItemFilter<>();
+    protected ShellDBTreeItemFilter<ShellSqliteClient> createItemFilter() {
+        return new ShellDBTreeItemFilter<>();
     }
 
     /**

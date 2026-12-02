@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.trees.sqlite.root;
 
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.domain.ShellQuery;
@@ -10,9 +12,7 @@ import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
-import cn.oyzh.easyshell.trees.db.DBScopeType;
-import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBRootTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.trees.sqlite.function.ShellSqliteFunctionsTreeItem;
@@ -42,8 +42,8 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteRootTreeItem extends DBRootTreeItem<DBRootTreeItemValue, Void, ShellSqliteClient>
-        implements ShellIndexTarget, ShellTriggerTarget {
+public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellSqliteClient>
+        implements ShellDBScopeItem, ShellIndexTarget, ShellTriggerTarget {
 
     /**
      * SQLite 默认数据库名称
@@ -56,9 +56,9 @@ public class ShellSqliteRootTreeItem extends DBRootTreeItem<DBRootTreeItemValue,
      * @param treeView 树视图
      */
     public ShellSqliteRootTreeItem(ShellSqliteTreeView treeView) {
-        super(treeView, DBScopeType.FLAT);
+        super(treeView);
         super.setSortable(false);
-        this.setValue(new DBRootTreeItemValue(this::dbName, DatabaseSVGGlyph::new));
+        this.setValue(new ShellDBRootTreeItemValue(this::dbName, DatabaseSVGGlyph::new));
     }
 
     @Override
@@ -110,7 +110,11 @@ public class ShellSqliteRootTreeItem extends DBRootTreeItem<DBRootTreeItemValue,
         return this.client().explainSql(sql);
     }
 
-    @Override
+    /**
+     * 创建扁平分组节点
+     *
+     * @return 分组节点列表
+     */
     protected List<TreeItem<?>> createFlatChildNodes() {
         List<TreeItem<?>> items = new ArrayList<>();
         items.add(new ShellSqliteTablesTreeItem(this.getTreeView()));
@@ -121,6 +125,20 @@ public class ShellSqliteRootTreeItem extends DBRootTreeItem<DBRootTreeItemValue,
         items.add(new ShellSqliteQueriesTreeItem(this.getTreeView()));
         items.add(new ShellSqliteTerminalTreeItem(this.getTreeView()));
         return items;
+    }
+
+    @Override
+    public void loadChild() {
+        this.clearChild();
+        this.setChild(this.createFlatChildNodes());
+        this.expend();
+        this.doFilter();
+        this.doSort();
+    }
+
+    @Override
+    public void reloadChild() {
+        this.loadChild();
     }
 
     /**

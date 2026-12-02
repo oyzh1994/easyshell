@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.trees.h2.table;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.table.H2Table;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -23,7 +23,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2TablesTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, H2Table, ShellH2Client, ShellH2SchemaTreeItem> {
+public class ShellH2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObjectGroupTreeItemValue, H2Table, ShellH2Client, ShellH2SchemaTreeItem> {
 
     /**
      * 构造表类型节点
@@ -32,7 +32,7 @@ public class ShellH2TablesTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTr
      */
     public ShellH2TablesTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::table, TableSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::table, TableSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -41,12 +41,12 @@ public class ShellH2TablesTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTr
     }
 
     @Override
-    protected DBObjectTreeItem<?, H2Table, ShellH2Client, ?> createItemNode(H2Table item) {
+    protected ShellDBTableTreeItem<?, H2Table, ShellH2Client, ?> createItemNode(H2Table item) {
         return new ShellH2TableTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, H2Table, ShellH2Client, ?> node, H2Table item) {
+    protected void updateItemValue(ShellDBTableTreeItem<?, H2Table, ShellH2Client, ?> node, H2Table item) {
         if (node instanceof ShellH2TableTreeItem tableItem) {
             tableItem.value().copy(item);
         }

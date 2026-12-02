@@ -17,9 +17,8 @@ import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.record.H2SelectRecordParam;
 import cn.oyzh.easyshell.h2.record.H2UpdateRecordParam;
 import cn.oyzh.easyshell.h2.table.H2Table;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -41,7 +40,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2TableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, H2Table, ShellH2Client, ShellH2TablesTreeItem> {
+public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, H2Table, ShellH2Client, ShellH2TablesTreeItem> {
 
     /**
      * 最近一次加载的字段列表
@@ -56,13 +55,9 @@ public class ShellH2TableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue
      */
     public ShellH2TableTreeItem(H2Table table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new DBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.TABLE;
-    }
 
     /**
      * 获取表名称

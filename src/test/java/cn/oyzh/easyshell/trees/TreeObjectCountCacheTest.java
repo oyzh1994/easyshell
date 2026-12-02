@@ -88,7 +88,7 @@ public class TreeObjectCountCacheTest {
             paths.filter(path -> path.getFileName().toString().matches("Shell.*sTreeItem\\.java"))
                     .forEach(path -> {
                         try {
-                            if (Files.readString(path).contains("DBObjectGroupTreeItem<")) {
+                            if (Files.readString(path).matches("(?s).*DB(Table|View|Function|Procedure|Event|Sequence)GroupTreeItem<.*")) {
                                 sharedGroups.incrementAndGet();
                             }
                         } catch (Exception ex) {

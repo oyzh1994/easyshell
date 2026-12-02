@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.trees.oracle;
 
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.trees.db.DBTreeItemFilter;
-import cn.oyzh.easyshell.trees.db.DBTreeView;
-import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItemFilter;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.easyshell.trees.oracle.root.ShellOracleRootTreeItem;
 
 /**
@@ -12,7 +12,7 @@ import cn.oyzh.easyshell.trees.oracle.root.ShellOracleRootTreeItem;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellOracleTreeView extends DBTreeView<ShellOracleClient> {
+public class ShellOracleTreeView extends ShellDBTreeView<ShellOracleClient> {
 
     /**
      * 构造Oracle数据库树视图
@@ -22,13 +22,13 @@ public class ShellOracleTreeView extends DBTreeView<ShellOracleClient> {
     }
 
     @Override
-    protected DBRootTreeItem<?, ?, ShellOracleClient> createRoot() {
+    protected ShellDBTreeItem<?, ShellOracleClient> createRoot() {
         return new ShellOracleRootTreeItem(this);
     }
 
     @Override
-    protected DBTreeItemFilter<ShellOracleClient> createItemFilter() {
-        return new DBTreeItemFilter<>();
+    protected ShellDBTreeItemFilter<ShellOracleClient> createItemFilter() {
+        return new ShellDBTreeItemFilter<>();
     }
 
     @Override

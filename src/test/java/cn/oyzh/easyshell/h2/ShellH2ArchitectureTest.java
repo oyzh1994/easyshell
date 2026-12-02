@@ -23,6 +23,12 @@ import cn.oyzh.easyshell.llm.LLMTabCapability;
 import cn.oyzh.easyshell.popups.h2.ShellH2FieldInfoPopupController;
 import cn.oyzh.easyshell.popups.h2.ShellH2IndexFieldPopupController;
 import cn.oyzh.easyshell.popups.h2.ShellH2RecordFilterPopupController;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
@@ -559,24 +565,24 @@ public class ShellH2ArchitectureTest {
         assertEquals("cn.oyzh.easyshell.trees.h2",
                 ShellH2TreeView.class.getPackageName());
         // 节点值已统一到公共层，各数据库不再维护重复的 XxxTreeItemValue
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBRootTreeItemValue.class,
+        assertEquals(ShellDBRootTreeItemValue.class,
                 this.superTypeArg(ShellH2RootTreeItem.class, 0));
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBScopeTreeItemValue.class,
+        assertEquals(ShellDBScopeTreeItemValue.class,
                 this.superTypeArg(ShellH2SchemaTreeItem.class, 0));
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue.class,
+        assertEquals(ShellDBObjectGroupTreeItemValue.class,
                 this.superTypeArg(ShellH2TablesTreeItem.class, 0));
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue.class,
+        assertEquals(ShellDBObjectTreeItemValue.class,
                 this.superTypeArg(ShellH2TableTreeItem.class, 0));
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue.class,
+        assertEquals(ShellDBObjectGroupTreeItemValue.class,
                 this.superTypeArg(ShellH2ViewsTreeItem.class, 0));
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue.class,
+        assertEquals(ShellDBObjectTreeItemValue.class,
                 this.superTypeArg(ShellH2ViewTreeItem.class, 0));
-        // 查询分组继承公共查询分组，值类型固定为 DBObjectGroupTreeItemValue
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue.class,
+        // 查询分组继承公共查询分组，值类型固定为 ShellDBObjectGroupTreeItemValue
+        assertEquals(ShellDBObjectGroupTreeItemValue.class,
                 this.queryGroupValueType());
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue.class,
+        assertEquals(ShellDBObjectTreeItemValue.class,
                 this.superTypeArg(ShellH2QueryTreeItem.class, 0));
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue.class,
+        assertEquals(ShellDBObjectTreeItemValue.class,
                 this.superTypeArg(ShellH2TerminalTreeItem.class, 0));
     }
 
@@ -587,7 +593,7 @@ public class ShellH2ArchitectureTest {
      */
     private Class<?> queryGroupValueType() {
         return (Class<?>) ((java.lang.reflect.ParameterizedType)
-                cn.oyzh.easyshell.trees.db.DBQueryGroupTreeItem.class.getGenericSuperclass())
+                ShellDBQueryGroupTreeItem.class.getGenericSuperclass())
                 .getActualTypeArguments()[0];
     }
 
@@ -613,7 +619,7 @@ public class ShellH2ArchitectureTest {
         assertEquals(ShellH2SchemaTreeItem.class, this.superTypeArg(ShellH2ViewsTreeItem.class, 3));
         assertEquals(ShellH2RootTreeItem.class, this.superTypeArg(ShellH2SchemaTreeItem.class, 3));
         assertEquals(ShellH2TerminalTreeItem.class.getSuperclass(),
-                cn.oyzh.easyshell.trees.db.DBTreeItem.class);
+                ShellDBTreeItem.class);
 
         assertNotNull(ShellH2TableTreeItem.class
                 .getConstructor(H2Table.class, cn.oyzh.fx.gui.tree.view.RichTreeView.class));

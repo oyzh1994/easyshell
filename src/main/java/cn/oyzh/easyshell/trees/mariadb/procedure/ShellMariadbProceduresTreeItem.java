@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.mariadb.procedure;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbProceduresTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, MariadbProcedure, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
+public class ShellMariadbProceduresTreeItem extends ShellDBProcedureGroupTreeItem<ShellDBObjectGroupTreeItemValue, MariadbProcedure, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
 
     /**
      * 构造过程类型节点
@@ -30,7 +30,7 @@ public class ShellMariadbProceduresTreeItem extends DBObjectGroupTreeItem<DBObje
      */
     public ShellMariadbProceduresTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellMariadbProceduresTreeItem extends DBObjectGroupTreeItem<DBObje
     }
 
     @Override
-    protected DBObjectTreeItem<?, MariadbProcedure, ShellMariadbClient, ?> createItemNode(MariadbProcedure item) {
+    protected ShellDBProcedureTreeItem<?, MariadbProcedure, ShellMariadbClient, ?> createItemNode(MariadbProcedure item) {
         return new ShellMariadbProcedureTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, MariadbProcedure, ShellMariadbClient, ?> node, MariadbProcedure item) {
+    protected void updateItemValue(ShellDBProcedureTreeItem<?, MariadbProcedure, ShellMariadbClient, ?> node, MariadbProcedure item) {
         if (node instanceof ShellMariadbProcedureTreeItem procedureItem) {
             procedureItem.value().copy(item);
         }

@@ -7,9 +7,8 @@ import cn.oyzh.easyshell.db.info.ShellInfoSequence;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -24,7 +23,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDamengSequenceTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, DamengSequence, ShellDamengClient, ShellDamengSequencesTreeItem> {
+public class ShellDamengSequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObjectTreeItemValue, DamengSequence, ShellDamengClient, ShellDamengSequencesTreeItem> {
 
     /**
      * 构造Dameng数据库树序列节点
@@ -34,13 +33,9 @@ public class ShellDamengSequenceTreeItem extends DBObjectTreeItem<DBObjectTreeIt
      */
     public ShellDamengSequenceTreeItem(DamengSequence sequence, RichTreeView treeView) {
         super(treeView, sequence);
-        this.setValue(new DBObjectTreeItemValue(this, this::sequenceName, SequenceSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::sequenceName, SequenceSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.SEQUENCE;
-    }
 
     /**
      * 获取序列名称
@@ -123,7 +118,7 @@ public class ShellDamengSequenceTreeItem extends DBObjectTreeItem<DBObjectTreeIt
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneSequence);
     }
 

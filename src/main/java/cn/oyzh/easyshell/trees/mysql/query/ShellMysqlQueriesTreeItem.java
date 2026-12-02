@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.trees.mysql.query;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-import cn.oyzh.easyshell.trees.db.DBQueryGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -14,7 +14,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlQueriesTreeItem extends DBQueryGroupTreeItem<ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
+public class ShellMysqlQueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
 
     /**
      * 构造查询类型节点
@@ -26,7 +26,7 @@ public class ShellMysqlQueriesTreeItem extends DBQueryGroupTreeItem<ShellMysqlCl
     }
 
     @Override
-    protected DBQueryTreeItem<?, ShellMysqlClient, ?> createQueryNode(ShellQuery query) {
+    protected ShellDBQueryTreeItem<?, ShellMysqlClient, ?> createQueryNode(ShellQuery query) {
         return new ShellMysqlQueryTreeItem(query, this.getTreeView());
     }
 

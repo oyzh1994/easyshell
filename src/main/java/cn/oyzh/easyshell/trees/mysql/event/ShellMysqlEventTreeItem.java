@@ -5,9 +5,8 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -23,7 +22,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlEventTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, MysqlEvent, ShellMysqlClient, ShellMysqlEventsTreeItem> {
+public class ShellMysqlEventTreeItem extends ShellDBEventTreeItem<ShellDBObjectTreeItemValue, MysqlEvent, ShellMysqlClient, ShellMysqlEventsTreeItem> {
 
     /**
      * 构造事件节点
@@ -33,13 +32,9 @@ public class ShellMysqlEventTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
      */
     public ShellMysqlEventTreeItem(MysqlEvent event, RichTreeView treeView) {
         super(treeView, event);
-        this.setValue(new DBObjectTreeItemValue(this, this::eventName, EventSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::eventName, EventSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.EVENT;
-    }
 
     /**
      * 获取事件名称
@@ -100,7 +95,7 @@ public class ShellMysqlEventTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneEvent);
     }
 

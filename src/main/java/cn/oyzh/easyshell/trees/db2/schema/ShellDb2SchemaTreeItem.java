@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db2.schema;
 
+import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.check.Db2Check;
@@ -31,8 +32,8 @@ import cn.oyzh.easyshell.db2.view.Db2CreateViewParam;
 import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExplainResult;
-import cn.oyzh.easyshell.trees.db.DBTypeScopeTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBScopeTreeItemValue;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.db2.function.ShellDb2FunctionTreeItem;
@@ -69,7 +70,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellDb2SchemaTreeItem extends DBTypeScopeTreeItem<DBScopeTreeItemValue, Db2Schema, ShellDb2Client, ShellDb2RootTreeItem> {
+public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTreeItemValue, Db2Schema, ShellDb2Client, ShellDb2RootTreeItem> implements ShellTypeTarget {
 
     /**
      * 构造Db2数据库树模式节点
@@ -81,7 +82,7 @@ public class ShellDb2SchemaTreeItem extends DBTypeScopeTreeItem<DBScopeTreeItemV
         super(treeView, schema);
         super.setSortable(false);
         super.setFilterable(true);
-        this.setValue(new DBScopeTreeItemValue(this, this::schema, SchemaSVGGlyph::new));
+        this.setValue(new ShellDBScopeTreeItemValue(this, this::schema, SchemaSVGGlyph::new));
     }
 
     @Override
@@ -871,5 +872,59 @@ public class ShellDb2SchemaTreeItem extends DBTypeScopeTreeItem<DBScopeTreeItemV
     @Override
     public DBTypeDefinition newType() {
         return new Db2TypeDefinition();
+    }
+
+    // ===== 类型能力 =====
+
+    @Override
+    public String typeScope() {
+        return this.scopeName();
+    }
+
+    @Override
+    public List<? extends DBTypeDefinition> selectTypes() {
+        return this.client().selectSchemaTypes(this.typeScope());
+    }
+
+    @Override
+    public String selectTypeDefinition(String typeName) {
+        return this.client().selectTypeDefinition(this.typeScope(), typeName);
+    }
+
+    @Override
+    public void executeTypeSql(List<String> sqlList) {
+        this.client().executeTypeSql(this.typeScope(), sqlList);
+    }
+
+    @Override
+    public boolean existType(String typeName) {
+        return this.client().existType(this.typeScope(), typeName);
+    }
+
+    @Override
+    public void dropType(String typeName, String objectType) {
+        this.client().dropType(this.typeScope(), typeName, objectType);
+    }
+
+    @Override
+    public void reloadTypes() {
+        ShellTypesTreeItem typeChild = this.getTypeListChild();
+        if (typeChild == null) {
+            return;
+        }
+        if (typeChild.isLoaded()) {
+            typeChild.reloadChild();
+        } else {
+            typeChild.refresh();
+        }
+    }
+
+    /**
+     * 获取类型（自定义类型）子节点
+     *
+     * @return 类型子节点
+     */
+    public ShellTypesTreeItem getTypeListChild() {
+        return this.child(ShellTypesTreeItem.class);
     }
 }

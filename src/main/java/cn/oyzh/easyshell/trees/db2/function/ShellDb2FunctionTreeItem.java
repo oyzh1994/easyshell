@@ -6,9 +6,8 @@ import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.function.Db2Function;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -24,7 +23,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDb2FunctionTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, Db2Function, ShellDb2Client, ShellDb2FunctionsTreeItem> {
+public class ShellDb2FunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, Db2Function, ShellDb2Client, ShellDb2FunctionsTreeItem> {
 
     /**
      * 构造Db2数据库树函数节点
@@ -34,13 +33,9 @@ public class ShellDb2FunctionTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      */
     public ShellDb2FunctionTreeItem(Db2Function function, RichTreeView treeView) {
         super(treeView, function);
-        this.setValue(new DBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.FUNCTION;
-    }
 
     /**
      * 获取函数名称
@@ -123,7 +118,7 @@ public class ShellDb2FunctionTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneFunction);
     }
 

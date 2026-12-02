@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.oracle.view;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.view.OracleView;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellOracleViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, OracleView, ShellOracleClient, ShellOracleSchemaTreeItem> {
+public class ShellOracleViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObjectGroupTreeItemValue, OracleView, ShellOracleClient, ShellOracleSchemaTreeItem> {
 
     /**
      * 构造Oracle数据库树视图类型节点
@@ -30,7 +30,7 @@ public class ShellOracleViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGrou
      */
     public ShellOracleViewsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellOracleViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGrou
     }
 
     @Override
-    protected DBObjectTreeItem<?, OracleView, ShellOracleClient, ?> createItemNode(OracleView item) {
+    protected ShellDBViewTreeItem<?, OracleView, ShellOracleClient, ?> createItemNode(OracleView item) {
         return new ShellOracleViewTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, OracleView, ShellOracleClient, ?> node, OracleView item) {
+    protected void updateItemValue(ShellDBViewTreeItem<?, OracleView, ShellOracleClient, ?> node, OracleView item) {
         if (node instanceof ShellOracleViewTreeItem viewItem) {
             viewItem.value().copy(item);
         }

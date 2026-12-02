@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.trees.sqlite.query;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -14,7 +14,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteQueryTreeItem extends DBQueryTreeItem<DBObjectTreeItemValue, ShellSqliteClient, ShellSqliteQueriesTreeItem> {
+public class ShellSqliteQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellSqliteClient, ShellSqliteQueriesTreeItem> {
 
     /**
      * 构造查询节点
@@ -25,7 +25,7 @@ public class ShellSqliteQueryTreeItem extends DBQueryTreeItem<DBObjectTreeItemVa
     public ShellSqliteQueryTreeItem(ShellQuery query, RichTreeView treeView) {
         super(treeView, query);
         super.setFilterable(true);
-        this.setValue(new DBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
     }
 
     /**

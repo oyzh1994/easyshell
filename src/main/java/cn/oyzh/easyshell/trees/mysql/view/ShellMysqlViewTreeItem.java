@@ -15,9 +15,8 @@ import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.record.MysqlSelectRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlUpdateRecordParam;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -37,7 +36,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, MysqlView, ShellMysqlClient, ShellMysqlViewsTreeItem> {
+public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, MysqlView, ShellMysqlClient, ShellMysqlViewsTreeItem> {
 
     /**
      * 构造视图节点
@@ -47,13 +46,9 @@ public class ShellMysqlViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemVal
      */
     public ShellMysqlViewTreeItem(MysqlView view, RichTreeView treeView) {
         super(treeView, view);
-        this.setValue(new DBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.VIEW;
-    }
 
     /**
      * 获取视图名称
@@ -109,7 +104,7 @@ public class ShellMysqlViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemVal
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneView);
     }
 

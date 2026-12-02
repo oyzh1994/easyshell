@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.trees.oracle.query;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.trees.db.DBQueryGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -14,7 +14,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellOracleQueriesTreeItem extends DBQueryGroupTreeItem<ShellOracleClient, ShellOracleSchemaTreeItem> {
+public class ShellOracleQueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellOracleClient, ShellOracleSchemaTreeItem> {
 
     /**
      * 构造Oracle数据库树查询类型节点
@@ -26,7 +26,7 @@ public class ShellOracleQueriesTreeItem extends DBQueryGroupTreeItem<ShellOracle
     }
 
     @Override
-    protected DBQueryTreeItem<?, ShellOracleClient, ?> createQueryNode(ShellQuery query) {
+    protected ShellDBQueryTreeItem<?, ShellOracleClient, ?> createQueryNode(ShellQuery query) {
         return new ShellOracleQueryTreeItem(query, this.getTreeView());
     }
 

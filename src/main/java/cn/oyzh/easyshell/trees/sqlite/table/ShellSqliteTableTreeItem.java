@@ -17,9 +17,8 @@ import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.record.SQLiteSelectRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
@@ -40,7 +39,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, SQLiteTable, ShellSqliteClient, ShellSqliteTablesTreeItem> {
+public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, SQLiteTable, ShellSqliteClient, ShellSqliteTablesTreeItem> {
 
     /**
      * 最近一次加载的字段列表
@@ -55,13 +54,9 @@ public class ShellSqliteTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      */
     public ShellSqliteTableTreeItem(SQLiteTable table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new DBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.TABLE;
-    }
 
     /**
      * 获取数据库树节点

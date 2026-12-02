@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.oracle;
 
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.trees.db.DBTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -11,7 +11,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2025-11-06
  */
-public abstract class ShellOracleTreeItem<V extends RichTreeItemValue> extends DBTreeItem<V, ShellOracleClient> {
+public abstract class ShellOracleTreeItem<V extends RichTreeItemValue> extends ShellDBTreeItem<V, ShellOracleClient> {
 
     /**
      * 构造Oracle数据库树节点

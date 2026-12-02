@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.oracle.function;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellOracleFunctionsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, OracleFunction, ShellOracleClient, ShellOracleSchemaTreeItem> {
+public class ShellOracleFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, OracleFunction, ShellOracleClient, ShellOracleSchemaTreeItem> {
 
     /**
      * 构造Oracle数据库树函数类型节点
@@ -30,7 +30,7 @@ public class ShellOracleFunctionsTreeItem extends DBObjectGroupTreeItem<DBObject
      */
     public ShellOracleFunctionsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellOracleFunctionsTreeItem extends DBObjectGroupTreeItem<DBObject
     }
 
     @Override
-    protected DBObjectTreeItem<?, OracleFunction, ShellOracleClient, ?> createItemNode(OracleFunction item) {
+    protected ShellDBFunctionTreeItem<?, OracleFunction, ShellOracleClient, ?> createItemNode(OracleFunction item) {
         return new ShellOracleFunctionTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, OracleFunction, ShellOracleClient, ?> node, OracleFunction item) {
+    protected void updateItemValue(ShellDBFunctionTreeItem<?, OracleFunction, ShellOracleClient, ?> node, OracleFunction item) {
         if (node instanceof ShellOracleFunctionTreeItem functionItem) {
             functionItem.value().copy(item);
         }

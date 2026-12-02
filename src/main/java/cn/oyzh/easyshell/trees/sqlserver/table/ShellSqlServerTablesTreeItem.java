@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.sqlserver.table;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -22,7 +22,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellSqlServerTablesTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, SqlServerTable, ShellSqlServerClient, ShellSqlServerSchemaTreeItem> {
+public class ShellSqlServerTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObjectGroupTreeItemValue, SqlServerTable, ShellSqlServerClient, ShellSqlServerSchemaTreeItem> {
 
     /**
      * 构造SqlServer数据库树表类型节点
@@ -31,7 +31,7 @@ public class ShellSqlServerTablesTreeItem extends DBObjectGroupTreeItem<DBObject
      */
     public ShellSqlServerTablesTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::table, TableSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::table, TableSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -40,12 +40,12 @@ public class ShellSqlServerTablesTreeItem extends DBObjectGroupTreeItem<DBObject
     }
 
     @Override
-    protected DBObjectTreeItem<?, SqlServerTable, ShellSqlServerClient, ?> createItemNode(SqlServerTable item) {
+    protected ShellDBTableTreeItem<?, SqlServerTable, ShellSqlServerClient, ?> createItemNode(SqlServerTable item) {
         return new ShellSqlServerTableTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, SqlServerTable, ShellSqlServerClient, ?> node, SqlServerTable item) {
+    protected void updateItemValue(ShellDBTableTreeItem<?, SqlServerTable, ShellSqlServerClient, ?> node, SqlServerTable item) {
         if (node instanceof ShellSqlServerTableTreeItem tableItem) {
             tableItem.value().copy(item);
         }

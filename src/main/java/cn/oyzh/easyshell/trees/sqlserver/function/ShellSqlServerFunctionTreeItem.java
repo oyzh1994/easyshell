@@ -6,9 +6,8 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -24,7 +23,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellSqlServerFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, SqlServerFunction, ShellSqlServerClient, ShellSqlServerFunctionsTreeItem> {
+public class ShellSqlServerFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, SqlServerFunction, ShellSqlServerClient, ShellSqlServerFunctionsTreeItem> {
 
     /**
      * 构造SqlServer数据库树函数节点
@@ -34,13 +33,9 @@ public class ShellSqlServerFunctionTreeItem extends DBObjectTreeItem<DBObjectTre
      */
     public ShellSqlServerFunctionTreeItem(SqlServerFunction function, RichTreeView treeView) {
         super(treeView, function);
-        this.setValue(new DBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.FUNCTION;
-    }
 
     /**
      * 获取函数名称
@@ -123,7 +118,7 @@ public class ShellSqlServerFunctionTreeItem extends DBObjectTreeItem<DBObjectTre
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneFunction);
     }
 

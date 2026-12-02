@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.trees.sqlserver.query;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.trees.db.DBQueryGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -14,7 +14,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellSqlServerQueriesTreeItem extends DBQueryGroupTreeItem<ShellSqlServerClient, ShellSqlServerSchemaTreeItem> {
+public class ShellSqlServerQueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellSqlServerClient, ShellSqlServerSchemaTreeItem> {
 
     /**
      * 构造SqlServer数据库树查询类型节点
@@ -26,7 +26,7 @@ public class ShellSqlServerQueriesTreeItem extends DBQueryGroupTreeItem<ShellSql
     }
 
     @Override
-    protected DBQueryTreeItem<?, ShellSqlServerClient, ?> createQueryNode(ShellQuery query) {
+    protected ShellDBQueryTreeItem<?, ShellSqlServerClient, ?> createQueryNode(ShellQuery query) {
         return new ShellSqlServerQueryTreeItem(query, this.getTreeView());
     }
 

@@ -22,9 +22,8 @@ import cn.oyzh.easyshell.mysql.record.MysqlUpdateRecordParam;
 import cn.oyzh.easyshell.mysql.table.MysqlSelectTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
@@ -44,7 +43,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, MysqlTable, ShellMysqlClient, ShellMysqlTablesTreeItem> {
+public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, MysqlTable, ShellMysqlClient, ShellMysqlTablesTreeItem> {
 
     /**
      * 表列信息缓存
@@ -59,13 +58,9 @@ public class ShellMysqlTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
      */
     public ShellMysqlTableTreeItem(MysqlTable table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new DBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.TABLE;
-    }
 
     /**
      * 获取表名称

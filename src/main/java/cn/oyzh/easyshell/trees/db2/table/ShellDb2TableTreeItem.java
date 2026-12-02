@@ -21,9 +21,8 @@ import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
@@ -43,7 +42,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDb2TableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, Db2Table, ShellDb2Client, ShellDb2TablesTreeItem> {
+public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, Db2Table, ShellDb2Client, ShellDb2TablesTreeItem> {
 
     /**
      * 表列信息缓存
@@ -58,13 +57,9 @@ public class ShellDb2TableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValu
      */
     public ShellDb2TableTreeItem(Db2Table table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new DBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.TABLE;
-    }
 
     /**
      * 获取表名称

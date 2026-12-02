@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.mariadb.view;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, MariadbView, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
+public class ShellMariadbViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObjectGroupTreeItemValue, MariadbView, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
 
     /**
      * 构造视图类型节点
@@ -30,7 +30,7 @@ public class ShellMariadbViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGro
      */
     public ShellMariadbViewsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellMariadbViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGro
     }
 
     @Override
-    protected DBObjectTreeItem<?, MariadbView, ShellMariadbClient, ?> createItemNode(MariadbView item) {
+    protected ShellDBViewTreeItem<?, MariadbView, ShellMariadbClient, ?> createItemNode(MariadbView item) {
         return new ShellMariadbViewTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, MariadbView, ShellMariadbClient, ?> node, MariadbView item) {
+    protected void updateItemValue(ShellDBViewTreeItem<?, MariadbView, ShellMariadbClient, ?> node, MariadbView item) {
         if (node instanceof ShellMariadbViewTreeItem viewItem) {
             viewItem.value().copy(item);
         }

@@ -6,9 +6,8 @@ import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -24,7 +23,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDb2SequenceTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, Db2Sequence, ShellDb2Client, ShellDb2SequencesTreeItem> {
+public class ShellDb2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObjectTreeItemValue, Db2Sequence, ShellDb2Client, ShellDb2SequencesTreeItem> {
 
     /**
      * 构造Db2数据库树序列节点
@@ -34,13 +33,9 @@ public class ShellDb2SequenceTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      */
     public ShellDb2SequenceTreeItem(Db2Sequence sequence, RichTreeView treeView) {
         super(treeView, sequence);
-        this.setValue(new DBObjectTreeItemValue(this, this::sequenceName, SequenceSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::sequenceName, SequenceSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.SEQUENCE;
-    }
 
     /**
      * 获取序列名称
@@ -123,7 +118,7 @@ public class ShellDb2SequenceTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneSequence);
     }
 

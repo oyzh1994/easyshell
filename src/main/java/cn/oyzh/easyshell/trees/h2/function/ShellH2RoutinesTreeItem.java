@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.trees.h2.function;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
@@ -23,7 +23,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-28
  */
-public class ShellH2RoutinesTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, H2Routine, ShellH2Client, ShellH2SchemaTreeItem> {
+public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, H2Routine, ShellH2Client, ShellH2SchemaTreeItem> {
 
     /**
      * 例程分组类型
@@ -40,8 +40,8 @@ public class ShellH2RoutinesTreeItem extends DBObjectGroupTreeItem<DBObjectGroup
         super(treeView);
         this.kind = kind;
         this.setValue(this.kind == H2RoutineKind.FUNCTION
-                ? new DBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize)
-                : new DBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
+                ? new ShellDBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize)
+                : new ShellDBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
     }
 
     /**
@@ -70,12 +70,12 @@ public class ShellH2RoutinesTreeItem extends DBObjectGroupTreeItem<DBObjectGroup
     }
 
     @Override
-    protected DBObjectTreeItem<?, H2Routine, ShellH2Client, ?> createItemNode(H2Routine item) {
+    protected ShellDBFunctionTreeItem<?, H2Routine, ShellH2Client, ?> createItemNode(H2Routine item) {
         return new ShellH2RoutineTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, H2Routine, ShellH2Client, ?> node, H2Routine item) {
+    protected void updateItemValue(ShellDBFunctionTreeItem<?, H2Routine, ShellH2Client, ?> node, H2Routine item) {
         if (node instanceof ShellH2RoutineTreeItem routineItem) {
             routineItem.value().copy(item);
         }

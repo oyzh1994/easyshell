@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.postgresql.table;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBTableGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -22,7 +22,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellPostgresqlTablesTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, PostgresqlTable, ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
+public class ShellPostgresqlTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObjectGroupTreeItemValue, PostgresqlTable, ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
 
     /**
      * 构造Postgresql数据库树表类型节点
@@ -31,7 +31,7 @@ public class ShellPostgresqlTablesTreeItem extends DBObjectGroupTreeItem<DBObjec
      */
     public ShellPostgresqlTablesTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::table, TableSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::table, TableSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -40,12 +40,12 @@ public class ShellPostgresqlTablesTreeItem extends DBObjectGroupTreeItem<DBObjec
     }
 
     @Override
-    protected DBObjectTreeItem<?, PostgresqlTable, ShellPostgresqlClient, ?> createItemNode(PostgresqlTable item) {
+    protected ShellDBTableTreeItem<?, PostgresqlTable, ShellPostgresqlClient, ?> createItemNode(PostgresqlTable item) {
         return new ShellPostgresqlTableTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, PostgresqlTable, ShellPostgresqlClient, ?> node, PostgresqlTable item) {
+    protected void updateItemValue(ShellDBTableTreeItem<?, PostgresqlTable, ShellPostgresqlClient, ?> node, PostgresqlTable item) {
         if (node instanceof ShellPostgresqlTableTreeItem tableItem) {
             tableItem.value().copy(item);
         }

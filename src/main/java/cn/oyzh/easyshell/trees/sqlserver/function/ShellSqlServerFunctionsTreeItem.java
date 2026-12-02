@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.sqlserver.function;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellSqlServerFunctionsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, SqlServerFunction, ShellSqlServerClient, ShellSqlServerSchemaTreeItem> {
+public class ShellSqlServerFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, SqlServerFunction, ShellSqlServerClient, ShellSqlServerSchemaTreeItem> {
 
     /**
      * 构造SqlServer数据库树函数类型节点
@@ -30,7 +30,7 @@ public class ShellSqlServerFunctionsTreeItem extends DBObjectGroupTreeItem<DBObj
      */
     public ShellSqlServerFunctionsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellSqlServerFunctionsTreeItem extends DBObjectGroupTreeItem<DBObj
     }
 
     @Override
-    protected DBObjectTreeItem<?, SqlServerFunction, ShellSqlServerClient, ?> createItemNode(SqlServerFunction item) {
+    protected ShellDBFunctionTreeItem<?, SqlServerFunction, ShellSqlServerClient, ?> createItemNode(SqlServerFunction item) {
         return new ShellSqlServerFunctionTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, SqlServerFunction, ShellSqlServerClient, ?> node, SqlServerFunction item) {
+    protected void updateItemValue(ShellDBFunctionTreeItem<?, SqlServerFunction, ShellSqlServerClient, ?> node, SqlServerFunction item) {
         if (node instanceof ShellSqlServerFunctionTreeItem functionItem) {
             functionItem.value().copy(item);
         }

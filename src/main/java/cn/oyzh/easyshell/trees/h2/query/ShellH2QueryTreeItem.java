@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.trees.h2.query;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -15,7 +15,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2QueryTreeItem extends DBQueryTreeItem<DBObjectTreeItemValue, ShellH2Client, ShellH2QueriesTreeItem> {
+public class ShellH2QueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellH2Client, ShellH2QueriesTreeItem> {
 
     /**
      * 构造查询节点
@@ -25,7 +25,7 @@ public class ShellH2QueryTreeItem extends DBQueryTreeItem<DBObjectTreeItemValue,
      */
     public ShellH2QueryTreeItem(ShellQuery query, RichTreeView treeView) {
         super(treeView, query);
-        this.setValue(new DBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
     }
 
     /**

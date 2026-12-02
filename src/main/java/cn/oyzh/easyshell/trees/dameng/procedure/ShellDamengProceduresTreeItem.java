@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.dameng.procedure;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDamengProceduresTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, DamengProcedure, ShellDamengClient, ShellDamengSchemaTreeItem> {
+public class ShellDamengProceduresTreeItem extends ShellDBProcedureGroupTreeItem<ShellDBObjectGroupTreeItemValue, DamengProcedure, ShellDamengClient, ShellDamengSchemaTreeItem> {
 
     /**
      * 构造Dameng数据库树过程类型节点
@@ -30,7 +30,7 @@ public class ShellDamengProceduresTreeItem extends DBObjectGroupTreeItem<DBObjec
      */
     public ShellDamengProceduresTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellDamengProceduresTreeItem extends DBObjectGroupTreeItem<DBObjec
     }
 
     @Override
-    protected DBObjectTreeItem<?, DamengProcedure, ShellDamengClient, ?> createItemNode(DamengProcedure item) {
+    protected ShellDBProcedureTreeItem<?, DamengProcedure, ShellDamengClient, ?> createItemNode(DamengProcedure item) {
         return new ShellDamengProcedureTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, DamengProcedure, ShellDamengClient, ?> node, DamengProcedure item) {
+    protected void updateItemValue(ShellDBProcedureTreeItem<?, DamengProcedure, ShellDamengClient, ?> node, DamengProcedure item) {
         if (node instanceof ShellDamengProcedureTreeItem procedureItem) {
             procedureItem.value().copy(item);
         }

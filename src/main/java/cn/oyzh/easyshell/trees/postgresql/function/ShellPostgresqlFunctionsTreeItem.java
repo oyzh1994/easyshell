@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.postgresql.function;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellPostgresqlFunctionsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, PostgresqlFunction, ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
+public class ShellPostgresqlFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, PostgresqlFunction, ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
 
     /**
      * 构造Postgresql数据库树函数类型节点
@@ -30,7 +30,7 @@ public class ShellPostgresqlFunctionsTreeItem extends DBObjectGroupTreeItem<DBOb
      */
     public ShellPostgresqlFunctionsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellPostgresqlFunctionsTreeItem extends DBObjectGroupTreeItem<DBOb
     }
 
     @Override
-    protected DBObjectTreeItem<?, PostgresqlFunction, ShellPostgresqlClient, ?> createItemNode(PostgresqlFunction item) {
+    protected ShellDBFunctionTreeItem<?, PostgresqlFunction, ShellPostgresqlClient, ?> createItemNode(PostgresqlFunction item) {
         return new ShellPostgresqlFunctionTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, PostgresqlFunction, ShellPostgresqlClient, ?> node, PostgresqlFunction item) {
+    protected void updateItemValue(ShellDBFunctionTreeItem<?, PostgresqlFunction, ShellPostgresqlClient, ?> node, PostgresqlFunction item) {
         if (node instanceof ShellPostgresqlFunctionTreeItem functionItem) {
             functionItem.value().copy(item);
         }

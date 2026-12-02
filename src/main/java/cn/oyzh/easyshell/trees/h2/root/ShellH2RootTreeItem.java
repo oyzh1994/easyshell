@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.trees.h2.root;
 
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
@@ -12,10 +15,7 @@ import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.tabs.h2.ShellH2TabPane;
-import cn.oyzh.easyshell.trees.db.DBScopeTreeItem;
-import cn.oyzh.easyshell.trees.db.DBScopeType;
-import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBRootTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.query.ShellH2QueriesTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
@@ -33,6 +33,8 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.TreeItem;
 
 import java.util.List;
+import javafx.scene.control.MenuItem;
+import java.util.ArrayList;
 
 /**
  * H2树根节点
@@ -40,8 +42,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2RootTreeItem extends DBRootTreeItem<DBRootTreeItemValue, H2Schema, ShellH2Client>
-        implements ShellIndexTarget, ShellTriggerTarget {
+public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellH2Client> implements ShellDBScopeItem, ShellIndexTarget, ShellTriggerTarget {
 
     /**
      * 构造H2树根节点
@@ -49,9 +50,9 @@ public class ShellH2RootTreeItem extends DBRootTreeItem<DBRootTreeItemValue, H2S
      * @param treeView 树视图
      */
     public ShellH2RootTreeItem(ShellH2TreeView treeView) {
-        super(treeView, DBScopeType.SCHEMA);
+        super(treeView);
         super.setSortable(false);
-        this.setValue(new DBRootTreeItemValue(I18nHelper::schema, SchemaSVGGlyph::new));
+        this.setValue(new ShellDBRootTreeItemValue(I18nHelper::schema, SchemaSVGGlyph::new));
     }
 
     /**
@@ -142,25 +143,94 @@ public class ShellH2RootTreeItem extends DBRootTreeItem<DBRootTreeItemValue, H2S
         return this.client().explainSql(dbName, sql);
     }
 
-    @Override
     protected List<H2Schema> loadScopes() {
         return this.client().selectSchemas();
     }
 
-    @Override
     protected H2Schema loadScope(String name) {
         return this.client().findSchema(name);
     }
 
-    @Override
-    protected DBScopeTreeItem<?, H2Schema, ShellH2Client, ?> createScopeNode(H2Schema schema) {
+    protected ShellH2SchemaTreeItem createScopeNode(H2Schema schema) {
         return new ShellH2SchemaTreeItem(schema, this.getTreeView());
     }
 
-    @Override
     protected String showAddScope() {
         StageAdapter adapter = ShellH2ViewFactory.addSchema(this);
         return adapter == null ? null : adapter.getProp("databaseName");
+    }
+
+    @Override
+    public void loadChild() {
+        this.clearChild();
+        List<TreeItem<?>> list = new ArrayList<>();
+        for (H2Schema scope : this.loadScopes()) {
+            TreeItem<?> node = this.createScopeNode(scope);
+            if (node != null) {
+                list.add(node);
+            }
+        }
+        this.setChild(list);
+        this.expend();
+        this.doFilter();
+        this.doSort();
+    }
+
+    @Override
+    public void reloadChild() {
+        this.loadChild();
+    }
+
+    @Override
+    public void clearChild() {
+        for (TreeItem<?> child : this.unfilteredChildren()) {
+            if (child instanceof ShellH2SchemaTreeItem item) {
+                item.closeDB();
+            }
+        }
+        super.clearChild();
+    }
+
+    /**
+     * 新增模式
+     */
+    protected void addScope() {
+        String name = this.showAddScope();
+        if (StringUtil.isNotBlank(name)) {
+            this.addScopeNode(name);
+        }
+    }
+
+    /**
+     * 新增模式节点
+     *
+     * @param name 模式名称
+     */
+    public void addScopeNode(String name) {
+        H2Schema scope = this.loadScope(name);
+        if (scope != null) {
+            TreeItem<?> node = this.createScopeNode(scope);
+            if (node != null) {
+                this.addChild(node);
+            }
+        }
+    }
+
+    @Override
+    public List<MenuItem> getMenuItems() {
+        List<MenuItem> items = new ArrayList<>();
+        items.add(MenuItemHelper.addSchema(this::addScope));
+        items.add(MenuItemHelper.reloadSchema(this::reloadChild));
+        this.appendMenuItems(items);
+        return items;
+    }
+
+    /**
+     * 追加其他菜单
+     *
+     * @param items 菜单列表
+     */
+    protected void appendMenuItems(List<MenuItem> items) {
     }
 
     @Override

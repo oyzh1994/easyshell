@@ -21,9 +21,8 @@ import cn.oyzh.easyshell.postgresql.record.PostgresqlSelectRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlUpdateRecordParam;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
@@ -43,7 +42,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellPostgresqlTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, PostgresqlTable, ShellPostgresqlClient, ShellPostgresqlTablesTreeItem> {
+public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, PostgresqlTable, ShellPostgresqlClient, ShellPostgresqlTablesTreeItem> {
 
     /**
      * 表列信息缓存
@@ -58,13 +57,9 @@ public class ShellPostgresqlTableTreeItem extends DBObjectTreeItem<DBObjectTreeI
      */
     public ShellPostgresqlTableTreeItem(PostgresqlTable table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new DBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.TABLE;
-    }
 
     /**
      * 获取表名称

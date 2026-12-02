@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.mariadb.event;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBEventGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.EventSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbEventsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, MariadbEvent, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
+public class ShellMariadbEventsTreeItem extends ShellDBEventGroupTreeItem<ShellDBObjectGroupTreeItemValue, MariadbEvent, ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
 
     /**
      * 构造事件类型节点
@@ -30,7 +30,7 @@ public class ShellMariadbEventsTreeItem extends DBObjectGroupTreeItem<DBObjectGr
      */
     public ShellMariadbEventsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::event, EventSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::event, EventSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellMariadbEventsTreeItem extends DBObjectGroupTreeItem<DBObjectGr
     }
 
     @Override
-    protected DBObjectTreeItem<?, MariadbEvent, ShellMariadbClient, ?> createItemNode(MariadbEvent item) {
+    protected ShellDBEventTreeItem<?, MariadbEvent, ShellMariadbClient, ?> createItemNode(MariadbEvent item) {
         return new ShellMariadbEventTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, MariadbEvent, ShellMariadbClient, ?> node, MariadbEvent item) {
+    protected void updateItemValue(ShellDBEventTreeItem<?, MariadbEvent, ShellMariadbClient, ?> node, MariadbEvent item) {
         if (node instanceof ShellMariadbEventTreeItem eventItem) {
             eventItem.value().copy(item);
         }

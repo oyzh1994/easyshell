@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.mysql.procedure;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlProceduresTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, MysqlProcedure, ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
+public class ShellMysqlProceduresTreeItem extends ShellDBProcedureGroupTreeItem<ShellDBObjectGroupTreeItemValue, MysqlProcedure, ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
 
     /**
      * 构造过程类型节点
@@ -30,7 +30,7 @@ public class ShellMysqlProceduresTreeItem extends DBObjectGroupTreeItem<DBObject
      */
     public ShellMysqlProceduresTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellMysqlProceduresTreeItem extends DBObjectGroupTreeItem<DBObject
     }
 
     @Override
-    protected DBObjectTreeItem<?, MysqlProcedure, ShellMysqlClient, ?> createItemNode(MysqlProcedure item) {
+    protected ShellDBProcedureTreeItem<?, MysqlProcedure, ShellMysqlClient, ?> createItemNode(MysqlProcedure item) {
         return new ShellMysqlProcedureTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, MysqlProcedure, ShellMysqlClient, ?> node, MysqlProcedure item) {
+    protected void updateItemValue(ShellDBProcedureTreeItem<?, MysqlProcedure, ShellMysqlClient, ?> node, MysqlProcedure item) {
         if (node instanceof ShellMysqlProcedureTreeItem procedureItem) {
             procedureItem.value().copy(item);
         }

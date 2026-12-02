@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.trees.postgresql.query;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -15,7 +15,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellPostgresqlQueryTreeItem extends DBQueryTreeItem<DBObjectTreeItemValue, ShellPostgresqlClient, ShellPostgresqlQueriesTreeItem> {
+public class ShellPostgresqlQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellPostgresqlClient, ShellPostgresqlQueriesTreeItem> {
 
     /**
      * 构造Postgresql数据库树查询节点
@@ -25,7 +25,7 @@ public class ShellPostgresqlQueryTreeItem extends DBQueryTreeItem<DBObjectTreeIt
      */
     public ShellPostgresqlQueryTreeItem(ShellQuery query, RichTreeView treeView) {
         super(treeView, query);
-        this.setValue(new DBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
     }
 
     /**

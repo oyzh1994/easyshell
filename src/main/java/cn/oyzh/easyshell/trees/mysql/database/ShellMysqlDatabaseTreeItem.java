@@ -28,9 +28,8 @@ import cn.oyzh.easyshell.mysql.view.MysqlCreateViewParam;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExecuteResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExplainResult;
-import cn.oyzh.easyshell.trees.db.DBScopeTreeItem;
-import cn.oyzh.easyshell.trees.db.DBScopeType;
-import cn.oyzh.easyshell.trees.db.value.DBScopeTreeItemValue;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.mysql.event.ShellMysqlEventTreeItem;
 import cn.oyzh.easyshell.trees.mysql.event.ShellMysqlEventsTreeItem;
@@ -64,7 +63,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlDatabaseTreeItem extends DBScopeTreeItem<DBScopeTreeItemValue, MysqlDatabase, ShellMysqlClient, ShellMysqlRootTreeItem> {
+public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBScopeTreeItemValue, MysqlDatabase, ShellMysqlClient, ShellMysqlRootTreeItem> {
 
     /**
      * 构造数据库节点
@@ -76,13 +75,9 @@ public class ShellMysqlDatabaseTreeItem extends DBScopeTreeItem<DBScopeTreeItemV
         super(treeView, database);
         super.setSortable(false);
         super.setFilterable(true);
-        this.setValue(new DBScopeTreeItemValue(this, this::dbName, DatabaseSVGGlyph::new));
+        this.setValue(new ShellDBScopeTreeItemValue(this, this::dbName, DatabaseSVGGlyph::new));
     }
 
-    @Override
-    protected DBScopeType scopeType() {
-        return DBScopeType.DATABASE;
-    }
 
     @Override
     protected List<TreeItem<?>> createGroupNodes() {

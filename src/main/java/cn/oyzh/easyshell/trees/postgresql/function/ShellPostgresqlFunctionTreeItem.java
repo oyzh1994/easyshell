@@ -6,9 +6,8 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -24,7 +23,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellPostgresqlFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, PostgresqlFunction, ShellPostgresqlClient, ShellPostgresqlFunctionsTreeItem> {
+public class ShellPostgresqlFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, PostgresqlFunction, ShellPostgresqlClient, ShellPostgresqlFunctionsTreeItem> {
 
     /**
      * 构造Postgresql数据库树函数节点
@@ -34,13 +33,9 @@ public class ShellPostgresqlFunctionTreeItem extends DBObjectTreeItem<DBObjectTr
      */
     public ShellPostgresqlFunctionTreeItem(PostgresqlFunction function, RichTreeView treeView) {
         super(treeView, function);
-        this.setValue(new DBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.FUNCTION;
-    }
 
     /**
      * 获取函数名称
@@ -123,7 +118,7 @@ public class ShellPostgresqlFunctionTreeItem extends DBObjectTreeItem<DBObjectTr
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneFunction);
     }
 

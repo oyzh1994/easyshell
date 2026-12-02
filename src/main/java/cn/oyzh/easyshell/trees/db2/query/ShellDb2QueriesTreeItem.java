@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.trees.db2.query;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.trees.db.DBQueryGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -14,7 +14,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDb2QueriesTreeItem extends DBQueryGroupTreeItem<ShellDb2Client, ShellDb2SchemaTreeItem> {
+public class ShellDb2QueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellDb2Client, ShellDb2SchemaTreeItem> {
 
     /**
      * 构造Db2数据库树查询类型节点
@@ -26,7 +26,7 @@ public class ShellDb2QueriesTreeItem extends DBQueryGroupTreeItem<ShellDb2Client
     }
 
     @Override
-    protected DBQueryTreeItem<?, ShellDb2Client, ?> createQueryNode(ShellQuery query) {
+    protected ShellDBQueryTreeItem<?, ShellDb2Client, ?> createQueryNode(ShellQuery query) {
         return new ShellDb2QueryTreeItem(query, this.getTreeView());
     }
 

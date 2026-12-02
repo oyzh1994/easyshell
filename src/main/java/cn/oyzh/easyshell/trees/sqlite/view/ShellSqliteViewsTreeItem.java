@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.trees.sqlite.view;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
@@ -22,7 +22,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, SQLiteView, ShellSqliteClient, ShellSqliteRootTreeItem> {
+public class ShellSqliteViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObjectGroupTreeItemValue, SQLiteView, ShellSqliteClient, ShellSqliteRootTreeItem> {
 
     /**
      * 构造视图类型节点
@@ -31,7 +31,7 @@ public class ShellSqliteViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGrou
      */
     public ShellSqliteViewsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -40,12 +40,12 @@ public class ShellSqliteViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGrou
     }
 
     @Override
-    protected DBObjectTreeItem<?, SQLiteView, ShellSqliteClient, ?> createItemNode(SQLiteView item) {
+    protected ShellDBViewTreeItem<?, SQLiteView, ShellSqliteClient, ?> createItemNode(SQLiteView item) {
         return new ShellSqliteViewTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, SQLiteView, ShellSqliteClient, ?> node, SQLiteView item) {
+    protected void updateItemValue(ShellDBViewTreeItem<?, SQLiteView, ShellSqliteClient, ?> node, SQLiteView item) {
         if (node instanceof ShellSqliteViewTreeItem viewItem) {
             viewItem.value().copy(item);
         }

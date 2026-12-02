@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.trees.dameng.query;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.trees.db.DBQueryGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -14,7 +14,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDamengQueriesTreeItem extends DBQueryGroupTreeItem<ShellDamengClient, ShellDamengSchemaTreeItem> {
+public class ShellDamengQueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellDamengClient, ShellDamengSchemaTreeItem> {
 
     /**
      * 构造Dameng数据库树查询类型节点
@@ -26,7 +26,7 @@ public class ShellDamengQueriesTreeItem extends DBQueryGroupTreeItem<ShellDameng
     }
 
     @Override
-    protected DBQueryTreeItem<?, ShellDamengClient, ?> createQueryNode(ShellQuery query) {
+    protected ShellDBQueryTreeItem<?, ShellDamengClient, ?> createQueryNode(ShellQuery query) {
         return new ShellDamengQueryTreeItem(query, this.getTreeView());
     }
 

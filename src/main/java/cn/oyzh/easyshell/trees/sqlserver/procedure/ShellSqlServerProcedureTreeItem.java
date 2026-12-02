@@ -6,9 +6,8 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -24,7 +23,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellSqlServerProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, SqlServerProcedure, ShellSqlServerClient, ShellSqlServerProceduresTreeItem> {
+public class ShellSqlServerProcedureTreeItem extends ShellDBProcedureTreeItem<ShellDBObjectTreeItemValue, SqlServerProcedure, ShellSqlServerClient, ShellSqlServerProceduresTreeItem> {
 
     /**
      * 构造SqlServer数据库树过程节点
@@ -34,13 +33,9 @@ public class ShellSqlServerProcedureTreeItem extends DBObjectTreeItem<DBObjectTr
      */
     public ShellSqlServerProcedureTreeItem(SqlServerProcedure procedure, RichTreeView treeView) {
         super(treeView, procedure);
-        this.setValue(new DBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.PROCEDURE;
-    }
 
     /**
      * 获取过程名称
@@ -123,7 +118,7 @@ public class ShellSqlServerProcedureTreeItem extends DBObjectTreeItem<DBObjectTr
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneProcedure);
     }
 

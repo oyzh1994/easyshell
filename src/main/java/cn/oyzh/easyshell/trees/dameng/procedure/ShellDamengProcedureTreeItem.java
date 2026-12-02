@@ -7,9 +7,8 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -24,7 +23,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDamengProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, DamengProcedure, ShellDamengClient, ShellDamengProceduresTreeItem> {
+public class ShellDamengProcedureTreeItem extends ShellDBProcedureTreeItem<ShellDBObjectTreeItemValue, DamengProcedure, ShellDamengClient, ShellDamengProceduresTreeItem> {
 
     /**
      * 构造Dameng数据库树过程节点
@@ -34,13 +33,9 @@ public class ShellDamengProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeI
      */
     public ShellDamengProcedureTreeItem(DamengProcedure procedure, RichTreeView treeView) {
         super(treeView, procedure);
-        this.setValue(new DBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.PROCEDURE;
-    }
 
     /**
      * 获取过程名称
@@ -123,7 +118,7 @@ public class ShellDamengProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeI
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneProcedure);
     }
 

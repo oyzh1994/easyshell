@@ -15,9 +15,8 @@ import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.record.MariadbSelectRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbUpdateRecordParam;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -37,7 +36,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, MariadbView, ShellMariadbClient, ShellMariadbViewsTreeItem> {
+public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, MariadbView, ShellMariadbClient, ShellMariadbViewsTreeItem> {
 
     /**
      * 构造视图节点
@@ -47,13 +46,9 @@ public class ShellMariadbViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      */
     public ShellMariadbViewTreeItem(MariadbView view, RichTreeView treeView) {
         super(treeView, view);
-        this.setValue(new DBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.VIEW;
-    }
 
     /**
      * 获取视图名称
@@ -109,7 +104,7 @@ public class ShellMariadbViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneView);
     }
 

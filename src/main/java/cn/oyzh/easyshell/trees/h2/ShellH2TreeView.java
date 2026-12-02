@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.trees.h2;
 
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.tabs.h2.ShellH2TabPane;
-import cn.oyzh.easyshell.trees.db.DBTreeItemFilter;
-import cn.oyzh.easyshell.trees.db.DBTreeView;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItemFilter;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
@@ -18,7 +18,7 @@ import javafx.scene.control.TreeItem;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2TreeView extends DBTreeView<ShellH2Client> {
+public class ShellH2TreeView extends ShellDBTreeView<ShellH2Client> {
 
     /**
      * 数据库标签页
@@ -38,8 +38,8 @@ public class ShellH2TreeView extends DBTreeView<ShellH2Client> {
     }
 
     @Override
-    protected DBTreeItemFilter<ShellH2Client> createItemFilter() {
-        return new DBTreeItemFilter<>();
+    protected ShellDBTreeItemFilter<ShellH2Client> createItemFilter() {
+        return new ShellDBTreeItemFilter<>();
     }
 
     /**

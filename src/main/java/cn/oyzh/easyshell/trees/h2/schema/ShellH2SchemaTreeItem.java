@@ -4,8 +4,8 @@ import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.schema.H2Schema;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
-import cn.oyzh.easyshell.trees.db.DBScopeTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBScopeTreeItemValue;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
 import cn.oyzh.easyshell.trees.h2.procedure.ShellH2ProceduresTreeItem;
 import cn.oyzh.easyshell.trees.h2.query.ShellH2QueriesTreeItem;
@@ -33,7 +33,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-28
  */
-public class ShellH2SchemaTreeItem extends DBScopeTreeItem<DBScopeTreeItemValue, H2Schema, ShellH2Client, ShellH2RootTreeItem> {
+public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTreeItemValue, H2Schema, ShellH2Client, ShellH2RootTreeItem> {
 
     /**
      * 构造模式节点
@@ -45,7 +45,7 @@ public class ShellH2SchemaTreeItem extends DBScopeTreeItem<DBScopeTreeItemValue,
         super(treeView, value);
         super.setSortable(false);
         super.setFilterable(true);
-        this.setValue(new DBScopeTreeItemValue(this, this::schema, SchemaSVGGlyph::new));
+        this.setValue(new ShellDBScopeTreeItemValue(this, this::schema, SchemaSVGGlyph::new));
     }
 
     /**

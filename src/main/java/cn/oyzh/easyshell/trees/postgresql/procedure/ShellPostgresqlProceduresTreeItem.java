@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.postgresql.procedure;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellPostgresqlProceduresTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, PostgresqlProcedure, ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
+public class ShellPostgresqlProceduresTreeItem extends ShellDBProcedureGroupTreeItem<ShellDBObjectGroupTreeItemValue, PostgresqlProcedure, ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
 
     /**
      * 构造Postgresql数据库树过程类型节点
@@ -30,7 +30,7 @@ public class ShellPostgresqlProceduresTreeItem extends DBObjectGroupTreeItem<DBO
      */
     public ShellPostgresqlProceduresTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellPostgresqlProceduresTreeItem extends DBObjectGroupTreeItem<DBO
     }
 
     @Override
-    protected DBObjectTreeItem<?, PostgresqlProcedure, ShellPostgresqlClient, ?> createItemNode(PostgresqlProcedure item) {
+    protected ShellDBProcedureTreeItem<?, PostgresqlProcedure, ShellPostgresqlClient, ?> createItemNode(PostgresqlProcedure item) {
         return new ShellPostgresqlProcedureTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, PostgresqlProcedure, ShellPostgresqlClient, ?> node, PostgresqlProcedure item) {
+    protected void updateItemValue(ShellDBProcedureTreeItem<?, PostgresqlProcedure, ShellPostgresqlClient, ?> node, PostgresqlProcedure item) {
         if (node instanceof ShellPostgresqlProcedureTreeItem procedureItem) {
             procedureItem.value().copy(item);
         }

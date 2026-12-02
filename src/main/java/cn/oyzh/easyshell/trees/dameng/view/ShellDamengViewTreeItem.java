@@ -17,9 +17,8 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -38,7 +37,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDamengViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, DamengView, ShellDamengClient, ShellDamengViewsTreeItem> {
+public class ShellDamengViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, DamengView, ShellDamengClient, ShellDamengViewsTreeItem> {
 
     /**
      * 构造Dameng数据库树视图节点
@@ -48,13 +47,9 @@ public class ShellDamengViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
      */
     public ShellDamengViewTreeItem(DamengView view, RichTreeView treeView) {
         super(treeView, view);
-        this.setValue(new DBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.VIEW;
-    }
 
     /**
      * 获取视图名称
@@ -137,7 +132,7 @@ public class ShellDamengViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneView);
     }
 

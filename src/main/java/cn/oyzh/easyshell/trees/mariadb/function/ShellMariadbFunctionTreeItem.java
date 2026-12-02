@@ -5,9 +5,8 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -23,7 +22,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, MariadbFunction, ShellMariadbClient, ShellMariadbFunctionsTreeItem> {
+public class ShellMariadbFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, MariadbFunction, ShellMariadbClient, ShellMariadbFunctionsTreeItem> {
 
     /**
      * 构造函数节点
@@ -33,13 +32,9 @@ public class ShellMariadbFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeI
      */
     public ShellMariadbFunctionTreeItem(MariadbFunction function, RichTreeView treeView) {
         super(treeView, function);
-        this.setValue(new DBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::functionName, FunctionSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.FUNCTION;
-    }
 
     /**
      * 获取函数名称
@@ -95,7 +90,7 @@ public class ShellMariadbFunctionTreeItem extends DBObjectTreeItem<DBObjectTreeI
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneFunction);
     }
 

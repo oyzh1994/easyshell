@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.oracle.procedure;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBProcedureGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ProcedureSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellOracleProceduresTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, OracleProcedure, ShellOracleClient, ShellOracleSchemaTreeItem> {
+public class ShellOracleProceduresTreeItem extends ShellDBProcedureGroupTreeItem<ShellDBObjectGroupTreeItemValue, OracleProcedure, ShellOracleClient, ShellOracleSchemaTreeItem> {
 
     /**
      * 构造Oracle数据库树过程类型节点
@@ -30,7 +30,7 @@ public class ShellOracleProceduresTreeItem extends DBObjectGroupTreeItem<DBObjec
      */
     public ShellOracleProceduresTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::procedure, ProcedureSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellOracleProceduresTreeItem extends DBObjectGroupTreeItem<DBObjec
     }
 
     @Override
-    protected DBObjectTreeItem<?, OracleProcedure, ShellOracleClient, ?> createItemNode(OracleProcedure item) {
+    protected ShellDBProcedureTreeItem<?, OracleProcedure, ShellOracleClient, ?> createItemNode(OracleProcedure item) {
         return new ShellOracleProcedureTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, OracleProcedure, ShellOracleClient, ?> node, OracleProcedure item) {
+    protected void updateItemValue(ShellDBProcedureTreeItem<?, OracleProcedure, ShellOracleClient, ?> node, OracleProcedure item) {
         if (node instanceof ShellOracleProcedureTreeItem procedureItem) {
             procedureItem.value().copy(item);
         }

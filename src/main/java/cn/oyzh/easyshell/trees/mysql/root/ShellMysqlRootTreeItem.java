@@ -1,11 +1,12 @@
 package cn.oyzh.easyshell.trees.mysql.root;
 
+import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
+import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
-import cn.oyzh.easyshell.trees.db.DBScopeTreeItem;
-import cn.oyzh.easyshell.trees.db.DBScopeType;
-import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlViewFactory;
@@ -13,7 +14,10 @@ import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.i18n.I18nHelper;
 
+import java.util.ArrayList;
 import java.util.List;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TreeItem;
 
 /**
  * mysql树根节点
@@ -21,7 +25,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlRootTreeItem extends DBRootTreeItem<DBRootTreeItemValue, MysqlDatabase, ShellMysqlClient> {
+public class ShellMysqlRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellMysqlClient> implements ShellDBScopeItem {
 
     /**
      * 构造mysql树根节点
@@ -29,29 +33,98 @@ public class ShellMysqlRootTreeItem extends DBRootTreeItem<DBRootTreeItemValue, 
      * @param treeView 树视图
      */
     public ShellMysqlRootTreeItem(ShellMysqlTreeView treeView) {
-        super(treeView, DBScopeType.DATABASE);
-        this.setValue(new DBRootTreeItemValue(I18nHelper::database, DatabaseSVGGlyph::new));
+        super(treeView);
+        this.setValue(new ShellDBRootTreeItemValue(I18nHelper::database, DatabaseSVGGlyph::new));
     }
 
-    @Override
     protected List<MysqlDatabase> loadScopes() {
         return this.client().databases();
     }
 
-    @Override
     protected MysqlDatabase loadScope(String name) {
         return this.client().database(name);
     }
 
-    @Override
-    protected DBScopeTreeItem<?, MysqlDatabase, ShellMysqlClient, ?> createScopeNode(MysqlDatabase scope) {
+    protected ShellMysqlDatabaseTreeItem createScopeNode(MysqlDatabase scope) {
         return new ShellMysqlDatabaseTreeItem(scope, this.getTreeView());
     }
 
-    @Override
     protected String showAddScope() {
         StageAdapter adapter = ShellMysqlViewFactory.addDatabase(this);
         return adapter == null ? null : adapter.getProp("databaseName");
+    }
+
+    @Override
+    public void loadChild() {
+        this.clearChild();
+        List<TreeItem<?>> list = new ArrayList<>();
+        for (MysqlDatabase scope : this.loadScopes()) {
+            TreeItem<?> node = this.createScopeNode(scope);
+            if (node != null) {
+                list.add(node);
+            }
+        }
+        this.setChild(list);
+        this.expend();
+        this.doFilter();
+        this.doSort();
+    }
+
+    @Override
+    public void reloadChild() {
+        this.loadChild();
+    }
+
+    @Override
+    public void clearChild() {
+        for (TreeItem<?> child : this.unfilteredChildren()) {
+            if (child instanceof ShellMysqlDatabaseTreeItem item) {
+                item.closeDB();
+            }
+        }
+        super.clearChild();
+    }
+
+    /**
+     * 新增数据库
+     */
+    protected void addScope() {
+        String name = this.showAddScope();
+        if (StringUtil.isNotBlank(name)) {
+            this.addScopeNode(name);
+        }
+    }
+
+    /**
+     * 新增数据库节点
+     *
+     * @param name 数据库名称
+     */
+    public void addScopeNode(String name) {
+        MysqlDatabase scope = this.loadScope(name);
+        if (scope != null) {
+            TreeItem<?> node = this.createScopeNode(scope);
+            if (node != null) {
+                this.addChild(node);
+            }
+        }
+    }
+
+    @Override
+    public List<MenuItem> getMenuItems() {
+        List<MenuItem> items = new ArrayList<>();
+        items.add(MenuItemHelper.addDatabase(this::addScope));
+        items.add(MenuItemHelper.reloadDatabase(this::reloadChild));
+        this.appendMenuItems(items);
+        return items;
+    }
+
+    /**
+     * 追加其他菜单
+     *
+     * @param items 菜单列表
+     */
+    protected void appendMenuItems(List<MenuItem> items) {
     }
 
     /**

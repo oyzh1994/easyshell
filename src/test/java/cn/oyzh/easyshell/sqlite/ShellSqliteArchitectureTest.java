@@ -16,6 +16,11 @@ import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTab;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
@@ -273,28 +278,28 @@ public class ShellSqliteArchitectureTest {
         assertEquals("cn.oyzh.easyshell.trees.sqlite",
                 ShellSqliteTreeView.class.getPackageName());
         // 节点值已统一到公共层，SQLite 不再维护重复的 XxxTreeItemValue
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBRootTreeItemValue.class,
+        assertEquals(ShellDBRootTreeItemValue.class,
                 this.superTypeArg(ShellSqliteRootTreeItem.class, 0));
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue.class,
+        assertEquals(ShellDBObjectGroupTreeItemValue.class,
                 this.superTypeArg(ShellSqliteTablesTreeItem.class, 0));
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue.class,
+        assertEquals(ShellDBObjectTreeItemValue.class,
                 this.superTypeArg(ShellSqliteTableTreeItem.class, 0));
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue.class,
+        assertEquals(ShellDBObjectGroupTreeItemValue.class,
                 this.superTypeArg(ShellSqliteViewsTreeItem.class, 0));
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue.class,
+        assertEquals(ShellDBObjectTreeItemValue.class,
                 this.superTypeArg(ShellSqliteViewTreeItem.class, 0));
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue.class,
+        assertEquals(ShellDBObjectGroupTreeItemValue.class,
                 this.superTypeArg(ShellSqliteFunctionsTreeItem.class, 0));
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue.class,
+        assertEquals(ShellDBObjectTreeItemValue.class,
                 this.superTypeArg(ShellSqliteFunctionTreeItem.class, 0));
-        // 查询分组继承公共查询分组，值类型固定为 DBObjectGroupTreeItemValue
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue.class,
+        // 查询分组继承公共查询分组，值类型固定为 ShellDBObjectGroupTreeItemValue
+        assertEquals(ShellDBObjectGroupTreeItemValue.class,
                 (Class<?>) ((java.lang.reflect.ParameterizedType)
-                        cn.oyzh.easyshell.trees.db.DBQueryGroupTreeItem.class.getGenericSuperclass())
+                        ShellDBQueryGroupTreeItem.class.getGenericSuperclass())
                         .getActualTypeArguments()[0]);
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue.class,
+        assertEquals(ShellDBObjectTreeItemValue.class,
                 this.superTypeArg(ShellSqliteQueryTreeItem.class, 0));
-        assertEquals(cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue.class,
+        assertEquals(ShellDBObjectTreeItemValue.class,
                 this.superTypeArg(ShellSqliteTerminalTreeItem.class, 0));
     }
 
@@ -322,7 +327,7 @@ public class ShellSqliteArchitectureTest {
         assertEquals(ShellSqliteRootTreeItem.class, this.superTypeArg(ShellSqliteFunctionsTreeItem.class, 3));
         assertEquals(ShellSqliteRootTreeItem.class, this.superTypeArg(ShellSqliteQueriesTreeItem.class, 1));
         // 终端节点直接继承公共节点基类
-        assertEquals(cn.oyzh.easyshell.trees.db.DBTreeItem.class,
+        assertEquals(ShellDBTreeItem.class,
                 ShellSqliteTerminalTreeItem.class.getSuperclass().getSuperclass());
 
         assertNotNull(ShellSqliteTableTreeItem.class

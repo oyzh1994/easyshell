@@ -28,9 +28,8 @@ import cn.oyzh.easyshell.mariadb.view.MariadbCreateViewParam;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExplainResult;
-import cn.oyzh.easyshell.trees.db.DBScopeTreeItem;
-import cn.oyzh.easyshell.trees.db.DBScopeType;
-import cn.oyzh.easyshell.trees.db.value.DBScopeTreeItemValue;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.event.ShellMariadbEventTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.event.ShellMariadbEventsTreeItem;
@@ -64,7 +63,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbDatabaseTreeItem extends DBScopeTreeItem<DBScopeTreeItemValue, MariadbDatabase, ShellMariadbClient, ShellMariadbRootTreeItem> {
+public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBScopeTreeItemValue, MariadbDatabase, ShellMariadbClient, ShellMariadbRootTreeItem> {
 
     /**
      * 构造数据库节点
@@ -76,13 +75,9 @@ public class ShellMariadbDatabaseTreeItem extends DBScopeTreeItem<DBScopeTreeIte
         super(treeView, database);
         super.setSortable(false);
         super.setFilterable(true);
-        this.setValue(new DBScopeTreeItemValue(this, this::dbName, DatabaseSVGGlyph::new));
+        this.setValue(new ShellDBScopeTreeItemValue(this, this::dbName, DatabaseSVGGlyph::new));
     }
 
-    @Override
-    protected DBScopeType scopeType() {
-        return DBScopeType.DATABASE;
-    }
 
     @Override
     protected List<TreeItem<?>> createGroupNodes() {

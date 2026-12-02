@@ -5,8 +5,8 @@ import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.store.ShellQueryStore;
-import cn.oyzh.easyshell.trees.db.DBQueryGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -20,7 +20,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2QueriesTreeItem extends DBQueryGroupTreeItem<ShellH2Client, ShellH2SchemaTreeItem> {
+public class ShellH2QueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellH2Client, ShellH2SchemaTreeItem> {
 
     /**
      * 构造查询类型节点
@@ -32,7 +32,7 @@ public class ShellH2QueriesTreeItem extends DBQueryGroupTreeItem<ShellH2Client, 
     }
 
     @Override
-    protected DBQueryTreeItem<?, ShellH2Client, ?> createQueryNode(ShellQuery query) {
+    protected ShellDBQueryTreeItem<?, ShellH2Client, ?> createQueryNode(ShellQuery query) {
         return new ShellH2QueryTreeItem(query, this.getTreeView());
     }
 

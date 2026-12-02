@@ -21,9 +21,8 @@ import cn.oyzh.easyshell.oracle.record.OracleSelectRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleUpdateRecordParam;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.oracle.ShellOracleViewFactory;
@@ -42,7 +41,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellOracleTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, OracleTable, ShellOracleClient, ShellOracleTablesTreeItem> {
+public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, OracleTable, ShellOracleClient, ShellOracleTablesTreeItem> {
 
     /**
      * 表列信息缓存
@@ -57,13 +56,9 @@ public class ShellOracleTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemV
      */
     public ShellOracleTableTreeItem(OracleTable table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new DBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.TABLE;
-    }
 
     /**
      * 获取表名称

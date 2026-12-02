@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.trees.sqlserver;
 
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.trees.db.DBTreeItemFilter;
-import cn.oyzh.easyshell.trees.db.DBTreeView;
-import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItemFilter;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.easyshell.trees.sqlserver.root.ShellSqlServerRootTreeItem;
 
 /**
@@ -12,7 +12,7 @@ import cn.oyzh.easyshell.trees.sqlserver.root.ShellSqlServerRootTreeItem;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellSqlServerTreeView extends DBTreeView<ShellSqlServerClient> {
+public class ShellSqlServerTreeView extends ShellDBTreeView<ShellSqlServerClient> {
 
     /**
      * 构造SqlServer数据库树视图
@@ -22,13 +22,13 @@ public class ShellSqlServerTreeView extends DBTreeView<ShellSqlServerClient> {
     }
 
     @Override
-    protected DBRootTreeItem<?, ?, ShellSqlServerClient> createRoot() {
+    protected ShellDBTreeItem<?, ShellSqlServerClient> createRoot() {
         return new ShellSqlServerRootTreeItem(this);
     }
 
     @Override
-    protected DBTreeItemFilter<ShellSqlServerClient> createItemFilter() {
-        return new DBTreeItemFilter<>();
+    protected ShellDBTreeItemFilter<ShellSqlServerClient> createItemFilter() {
+        return new ShellDBTreeItemFilter<>();
     }
 
     @Override

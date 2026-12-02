@@ -1,0 +1,194 @@
+package cn.oyzh.easyshell.trees.db.query;
+
+import cn.oyzh.common.thread.Task;
+import cn.oyzh.common.thread.TaskBuilder;
+import cn.oyzh.easyshell.domain.ShellQuery;
+import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.store.ShellQueryStore;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBGroupItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
+import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.gui.menu.MenuItemHelper;
+import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
+import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.i18n.I18nHelper;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TreeItem;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 数据库查询分组节点
+ * <p>
+ * 查询保存在本地，与数据库对象模型无关，因此独立于 {@link DBObjectGroupTreeItem}。
+ * 各数据库只需提供查询节点的创建方式与新增入口。
+ *
+ * @param <C> 客户端类型
+ * @param <P> 父节点类型
+ * @author oyzh
+ * @since 2026-12-02
+ */
+public abstract class ShellDBQueryGroupTreeItem<C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>> extends ShellDBTreeItem<ShellDBObjectGroupTreeItemValue, C> implements ShellDBGroupItem {
+
+    /**
+     * 查询数量缓存
+     */
+    private Integer querySize;
+
+    /**
+     * 构造查询分组节点
+     *
+     * @param treeView 树视图
+     */
+    protected ShellDBQueryGroupTreeItem(RichTreeView treeView) {
+        super(treeView);
+        super.setFilterable(true);
+        ShellDBObjectGroupTreeItemValue value =
+                new ShellDBObjectGroupTreeItemValue(this, I18nHelper::queries, QuerySVGGlyph::new, this::getQuerySize);
+        value.setRichMode(true);
+        this.setValue(value);
+    }
+
+    @SuppressWarnings("unchecked")
+    @Override
+    public P parent() {
+        return (P) this.getParent();
+    }
+
+    /**
+     * 加载查询列表
+     *
+     * @return 查询列表
+     */
+    protected List<ShellQuery> loadQueries() {
+        return ShellQueryStore.INSTANCE.list(this.info().getId(), this.dbName());
+    }
+
+    /**
+     * 创建查询节点
+     *
+     * @param query 查询对象
+     * @return 查询节点
+     */
+    protected abstract ShellDBQueryTreeItem<?, C, ?> createQueryNode(ShellQuery query);
+
+    /**
+     * 新增查询入口
+     */
+    protected abstract void onAddQuery();
+
+    @Override
+    public void loadChild() {
+        if (this.isLoading() || this.isLoaded()) {
+            return;
+        }
+        this.setLoaded(true);
+        this.setLoading(true);
+        Task task = TaskBuilder.newBuilder()
+                .onStart(() -> {
+                    List<TreeItem<?>> list = new ArrayList<>();
+                    for (ShellQuery query : this.loadQueries()) {
+                        list.add(this.createQueryNode(query));
+                    }
+                    this.setChild(list);
+                })
+                .onSuccess(this::expend)
+                .onError(ex -> {
+                    this.setLoaded(false);
+                    MessageBox.exception(ex, this.getWindow());
+                })
+                .onFinish(() -> {
+                    this.setLoading(false);
+                    this.doFilter();
+                    this.doSort();
+                })
+                .build();
+        this.startWaiting(task);
+    }
+
+    @Override
+    public void reloadChild() {
+        this.clearQuerySize();
+        this.clearChild();
+        this.setLoaded(false);
+        this.loadChild();
+    }
+
+    @Override
+    public List<MenuItem> getMenuItems() {
+        List<MenuItem> items = new ArrayList<>();
+        items.add(MenuItemHelper.addQuery(this::onAddQuery));
+        items.add(MenuItemHelper.refreshData(this::reloadChild));
+        return items;
+    }
+
+    /**
+     * 获取查询数量
+     *
+     * @return 查询数量
+     */
+    public Integer getQuerySize() {
+        if (this.querySize == null) {
+            try {
+                List<ShellQuery> queries = this.loadQueries();
+                this.querySize = queries == null ? 0 : queries.size();
+            } catch (Exception ex) {
+                this.querySize = 0;
+            }
+        }
+        return this.querySize;
+    }
+
+    /**
+     * 清空查询数量缓存
+     */
+    public void clearQuerySize() {
+        this.querySize = null;
+    }
+
+    /**
+     * 新增查询并刷新排序
+     *
+     * @param query 查询对象
+     */
+    public void addQuery(ShellQuery query) {
+        this.addChild(this.createQueryNode(query));
+        this.sortChild(this.isSortAsc());
+        this.clearQuerySize();
+    }
+
+    /**
+     * 新增或更新查询节点
+     *
+     * @param query 查询对象
+     */
+    public void upsertQuery(ShellQuery query) {
+        for (var child : this.richChildren()) {
+            if (child instanceof ShellDBQueryTreeItem<?, ?, ?> item && item.queryName() != null
+                    && item.queryName().equals(query.getName())) {
+                item.value().setName(query.getName());
+                this.refresh();
+                return;
+            }
+        }
+        this.addQuery(query);
+    }
+
+    /**
+     * 删除查询节点
+     *
+     * @param query 查询对象
+     */
+    public void removeQuery(ShellQuery query) {
+        for (var child : this.richChildren()) {
+            if (child instanceof ShellDBQueryTreeItem<?, ?, ?> item && item.value() == query) {
+                item.remove();
+                this.clearQuerySize();
+                return;
+            }
+        }
+    }
+}

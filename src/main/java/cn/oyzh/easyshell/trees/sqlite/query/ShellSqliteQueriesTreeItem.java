@@ -4,8 +4,8 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.trees.db.DBQueryGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -17,7 +17,7 @@ import java.util.ArrayList;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteQueriesTreeItem extends DBQueryGroupTreeItem<ShellSqliteClient, ShellSqliteRootTreeItem> {
+public class ShellSqliteQueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellSqliteClient, ShellSqliteRootTreeItem> {
 
     /**
      * 构造查询类型节点
@@ -29,7 +29,7 @@ public class ShellSqliteQueriesTreeItem extends DBQueryGroupTreeItem<ShellSqlite
     }
 
     @Override
-    protected DBQueryTreeItem<?, ShellSqliteClient, ?> createQueryNode(ShellQuery query) {
+    protected ShellDBQueryTreeItem<?, ShellSqliteClient, ?> createQueryNode(ShellQuery query) {
         return new ShellSqliteQueryTreeItem(query, this.getTreeView());
     }
 

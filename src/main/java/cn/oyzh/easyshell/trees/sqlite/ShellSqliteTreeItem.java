@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.sqlite;
 
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.trees.db.DBTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -12,7 +12,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-11-02
  */
-public abstract class ShellSqliteTreeItem<V extends RichTreeItemValue> extends DBTreeItem<V, ShellSqliteClient> {
+public abstract class ShellSqliteTreeItem<V extends RichTreeItemValue> extends ShellDBTreeItem<V, ShellSqliteClient> {
 
     /**
      * 构造SQLite树节点

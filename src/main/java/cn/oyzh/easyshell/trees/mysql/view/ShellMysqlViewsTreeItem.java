@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.mysql.view;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, MysqlView, ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
+public class ShellMysqlViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObjectGroupTreeItemValue, MysqlView, ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
 
     /**
      * 构造视图类型节点
@@ -30,7 +30,7 @@ public class ShellMysqlViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGroup
      */
     public ShellMysqlViewsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellMysqlViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGroup
     }
 
     @Override
-    protected DBObjectTreeItem<?, MysqlView, ShellMysqlClient, ?> createItemNode(MysqlView item) {
+    protected ShellDBViewTreeItem<?, MysqlView, ShellMysqlClient, ?> createItemNode(MysqlView item) {
         return new ShellMysqlViewTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, MysqlView, ShellMysqlClient, ?> node, MysqlView item) {
+    protected void updateItemValue(ShellDBViewTreeItem<?, MysqlView, ShellMysqlClient, ?> node, MysqlView item) {
         if (node instanceof ShellMysqlViewTreeItem viewItem) {
             viewItem.value().copy(item);
         }

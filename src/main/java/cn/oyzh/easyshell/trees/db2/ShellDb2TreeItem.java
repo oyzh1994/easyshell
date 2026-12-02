@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.db2;
 
 import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.trees.db.DBTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -11,7 +11,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2025-11-06
  */
-public abstract class ShellDb2TreeItem<V extends RichTreeItemValue> extends DBTreeItem<V, ShellDb2Client> {
+public abstract class ShellDb2TreeItem<V extends RichTreeItemValue> extends ShellDBTreeItem<V, ShellDb2Client> {
 
     /**
      * 构造Db2数据库树节点

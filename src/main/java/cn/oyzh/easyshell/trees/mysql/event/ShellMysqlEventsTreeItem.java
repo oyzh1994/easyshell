@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.mysql.event;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBEventTreeItem;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBEventGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.EventSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMysqlEventsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, MysqlEvent, ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
+public class ShellMysqlEventsTreeItem extends ShellDBEventGroupTreeItem<ShellDBObjectGroupTreeItemValue, MysqlEvent, ShellMysqlClient, ShellMysqlDatabaseTreeItem> {
 
     /**
      * 构造事件类型节点
@@ -30,7 +30,7 @@ public class ShellMysqlEventsTreeItem extends DBObjectGroupTreeItem<DBObjectGrou
      */
     public ShellMysqlEventsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::event, EventSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::event, EventSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellMysqlEventsTreeItem extends DBObjectGroupTreeItem<DBObjectGrou
     }
 
     @Override
-    protected DBObjectTreeItem<?, MysqlEvent, ShellMysqlClient, ?> createItemNode(MysqlEvent item) {
+    protected ShellDBEventTreeItem<?, MysqlEvent, ShellMysqlClient, ?> createItemNode(MysqlEvent item) {
         return new ShellMysqlEventTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, MysqlEvent, ShellMysqlClient, ?> node, MysqlEvent item) {
+    protected void updateItemValue(ShellDBEventTreeItem<?, MysqlEvent, ShellMysqlClient, ?> node, MysqlEvent item) {
         if (node instanceof ShellMysqlEventTreeItem eventItem) {
             eventItem.value().copy(item);
         }

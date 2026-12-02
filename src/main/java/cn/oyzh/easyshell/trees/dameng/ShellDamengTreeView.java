@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.trees.dameng;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.trees.db.DBTreeItemFilter;
-import cn.oyzh.easyshell.trees.db.DBTreeView;
-import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItemFilter;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.easyshell.trees.dameng.root.ShellDamengRootTreeItem;
 
 /**
@@ -12,7 +12,7 @@ import cn.oyzh.easyshell.trees.dameng.root.ShellDamengRootTreeItem;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellDamengTreeView extends DBTreeView<ShellDamengClient> {
+public class ShellDamengTreeView extends ShellDBTreeView<ShellDamengClient> {
 
     /**
      * 构造Dameng数据库树视图
@@ -22,13 +22,13 @@ public class ShellDamengTreeView extends DBTreeView<ShellDamengClient> {
     }
 
     @Override
-    protected DBRootTreeItem<?, ?, ShellDamengClient> createRoot() {
+    protected ShellDBTreeItem<?, ShellDamengClient> createRoot() {
         return new ShellDamengRootTreeItem(this);
     }
 
     @Override
-    protected DBTreeItemFilter<ShellDamengClient> createItemFilter() {
-        return new DBTreeItemFilter<>();
+    protected ShellDBTreeItemFilter<ShellDamengClient> createItemFilter() {
+        return new ShellDBTreeItemFilter<>();
     }
 
     @Override

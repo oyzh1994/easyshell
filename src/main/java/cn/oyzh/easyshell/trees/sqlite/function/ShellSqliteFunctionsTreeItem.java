@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.trees.sqlite.function;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
@@ -22,7 +22,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellSqliteFunctionsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, SQLiteFunction, ShellSqliteClient, ShellSqliteRootTreeItem> {
+public class ShellSqliteFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, SQLiteFunction, ShellSqliteClient, ShellSqliteRootTreeItem> {
 
     /**
      * 构造函数类型节点
@@ -31,7 +31,7 @@ public class ShellSqliteFunctionsTreeItem extends DBObjectGroupTreeItem<DBObject
      */
     public ShellSqliteFunctionsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -40,7 +40,7 @@ public class ShellSqliteFunctionsTreeItem extends DBObjectGroupTreeItem<DBObject
     }
 
     @Override
-    protected DBObjectTreeItem<?, SQLiteFunction, ShellSqliteClient, ?> createItemNode(SQLiteFunction item) {
+    protected ShellDBFunctionTreeItem<?, SQLiteFunction, ShellSqliteClient, ?> createItemNode(SQLiteFunction item) {
         return new ShellSqliteFunctionTreeItem(item, this.getTreeView());
     }
 

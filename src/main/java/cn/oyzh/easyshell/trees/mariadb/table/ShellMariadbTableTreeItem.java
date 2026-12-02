@@ -22,9 +22,8 @@ import cn.oyzh.easyshell.mariadb.record.MariadbUpdateRecordParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbSelectTableParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
@@ -44,7 +43,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbTableTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, MariadbTable, ShellMariadbClient, ShellMariadbTablesTreeItem> {
+public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, MariadbTable, ShellMariadbClient, ShellMariadbTablesTreeItem> {
 
     /**
      * 表列信息缓存
@@ -59,13 +58,9 @@ public class ShellMariadbTableTreeItem extends DBObjectTreeItem<DBObjectTreeItem
      */
     public ShellMariadbTableTreeItem(MariadbTable table, RichTreeView treeView) {
         super(treeView, table);
-        this.setValue(new DBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::tableName, TableSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.TABLE;
-    }
 
     /**
      * 获取表名称

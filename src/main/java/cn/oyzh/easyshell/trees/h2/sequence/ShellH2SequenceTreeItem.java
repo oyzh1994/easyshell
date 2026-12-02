@@ -2,10 +2,8 @@ package cn.oyzh.easyshell.trees.h2.sequence;
 
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectCapability;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -20,7 +18,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2026-11-28
  */
-public class ShellH2SequenceTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, H2Sequence, ShellH2Client, ShellH2SequencesTreeItem> {
+public class ShellH2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObjectTreeItemValue, H2Sequence, ShellH2Client, ShellH2SequencesTreeItem> {
 
     /**
      * 构造序列节点
@@ -31,17 +29,13 @@ public class ShellH2SequenceTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
     public ShellH2SequenceTreeItem(H2Sequence sequence, RichTreeView treeView) {
         super(treeView, sequence);
         super.setFilterable(true);
-        this.setValue(new DBObjectTreeItemValue(this, this::sequenceName, SequenceSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::sequenceName, SequenceSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.SEQUENCE;
-    }
 
     @Override
-    public boolean supports(DBObjectCapability capability) {
-        return capability != DBObjectCapability.INFO;
+    protected boolean infoSupported() {
+        return false;
     }
 
     /**
@@ -100,7 +94,7 @@ public class ShellH2SequenceTreeItem extends DBObjectTreeItem<DBObjectTreeItemVa
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.sequenceName() + DBUtil.genCloneName();

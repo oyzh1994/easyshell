@@ -251,7 +251,7 @@ public class ShellDBInfoArchitectureTest {
                     }
                     String content = Files.readString(node);
                     // 不提供信息页入口的对象不需要跳转
-                    if (content.contains("DBObjectCapability.INFO")) {
+                    if (content.contains("infoSupported")) {
                         continue;
                     }
                     assertFalse(node.toString(), content.contains("loadInfoData"));

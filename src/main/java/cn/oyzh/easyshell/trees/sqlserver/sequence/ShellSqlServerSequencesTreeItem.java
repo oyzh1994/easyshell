@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.sqlserver.sequence;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellSqlServerSequencesTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, SqlServerSequence, ShellSqlServerClient, ShellSqlServerSchemaTreeItem> {
+public class ShellSqlServerSequencesTreeItem extends ShellDBSequenceGroupTreeItem<ShellDBObjectGroupTreeItemValue, SqlServerSequence, ShellSqlServerClient, ShellSqlServerSchemaTreeItem> {
 
     /**
      * 构造SqlServer数据库树序列类型节点
@@ -30,7 +30,7 @@ public class ShellSqlServerSequencesTreeItem extends DBObjectGroupTreeItem<DBObj
      */
     public ShellSqlServerSequencesTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::sequence, SequenceSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::sequence, SequenceSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellSqlServerSequencesTreeItem extends DBObjectGroupTreeItem<DBObj
     }
 
     @Override
-    protected DBObjectTreeItem<?, SqlServerSequence, ShellSqlServerClient, ?> createItemNode(SqlServerSequence item) {
+    protected ShellDBSequenceTreeItem<?, SqlServerSequence, ShellSqlServerClient, ?> createItemNode(SqlServerSequence item) {
         return new ShellSqlServerSequenceTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, SqlServerSequence, ShellSqlServerClient, ?> node, SqlServerSequence item) {
+    protected void updateItemValue(ShellDBSequenceTreeItem<?, SqlServerSequence, ShellSqlServerClient, ?> node, SqlServerSequence item) {
         if (node instanceof ShellSqlServerSequenceTreeItem sequenceItem) {
             sequenceItem.value().copy(item);
         }

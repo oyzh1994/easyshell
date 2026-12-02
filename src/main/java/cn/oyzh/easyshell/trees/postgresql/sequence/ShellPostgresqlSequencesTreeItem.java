@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.postgresql.sequence;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellPostgresqlSequencesTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, PostgresqlSequence, ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
+public class ShellPostgresqlSequencesTreeItem extends ShellDBSequenceGroupTreeItem<ShellDBObjectGroupTreeItemValue, PostgresqlSequence, ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
 
     /**
      * 构造Postgresql数据库树序列类型节点
@@ -30,7 +30,7 @@ public class ShellPostgresqlSequencesTreeItem extends DBObjectGroupTreeItem<DBOb
      */
     public ShellPostgresqlSequencesTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::sequence, SequenceSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::sequence, SequenceSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellPostgresqlSequencesTreeItem extends DBObjectGroupTreeItem<DBOb
     }
 
     @Override
-    protected DBObjectTreeItem<?, PostgresqlSequence, ShellPostgresqlClient, ?> createItemNode(PostgresqlSequence item) {
+    protected ShellDBSequenceTreeItem<?, PostgresqlSequence, ShellPostgresqlClient, ?> createItemNode(PostgresqlSequence item) {
         return new ShellPostgresqlSequenceTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, PostgresqlSequence, ShellPostgresqlClient, ?> node, PostgresqlSequence item) {
+    protected void updateItemValue(ShellDBSequenceTreeItem<?, PostgresqlSequence, ShellPostgresqlClient, ?> node, PostgresqlSequence item) {
         if (node instanceof ShellPostgresqlSequenceTreeItem sequenceItem) {
             sequenceItem.value().copy(item);
         }

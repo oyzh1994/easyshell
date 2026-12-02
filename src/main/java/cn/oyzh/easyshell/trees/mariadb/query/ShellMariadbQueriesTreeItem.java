@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.trees.mariadb.query;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.trees.db.DBQueryGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -14,7 +14,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbQueriesTreeItem extends DBQueryGroupTreeItem<ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
+public class ShellMariadbQueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellMariadbClient, ShellMariadbDatabaseTreeItem> {
 
     /**
      * 构造查询类型节点
@@ -26,7 +26,7 @@ public class ShellMariadbQueriesTreeItem extends DBQueryGroupTreeItem<ShellMaria
     }
 
     @Override
-    protected DBQueryTreeItem<?, ShellMariadbClient, ?> createQueryNode(ShellQuery query) {
+    protected ShellDBQueryTreeItem<?, ShellMariadbClient, ?> createQueryNode(ShellQuery query) {
         return new ShellMariadbQueryTreeItem(query, this.getTreeView());
     }
 

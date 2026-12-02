@@ -5,9 +5,8 @@ import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBProcedureTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -23,7 +22,7 @@ import cn.oyzh.fx.plus.window.StageManager;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbProcedureTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, MariadbProcedure, ShellMariadbClient, ShellMariadbProceduresTreeItem> {
+public class ShellMariadbProcedureTreeItem extends ShellDBProcedureTreeItem<ShellDBObjectTreeItemValue, MariadbProcedure, ShellMariadbClient, ShellMariadbProceduresTreeItem> {
 
     /**
      * 构造过程节点
@@ -33,13 +32,9 @@ public class ShellMariadbProcedureTreeItem extends DBObjectTreeItem<DBObjectTree
      */
     public ShellMariadbProcedureTreeItem(MariadbProcedure procedure, RichTreeView treeView) {
         super(treeView, procedure);
-        this.setValue(new DBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::procedureName, ProcedureSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.PROCEDURE;
-    }
 
     /**
      * 获取过程名称
@@ -95,7 +90,7 @@ public class ShellMariadbProcedureTreeItem extends DBObjectTreeItem<DBObjectTree
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneProcedure);
     }
 

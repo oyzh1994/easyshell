@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.trees.h2.view;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.view.H2View;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
@@ -22,7 +22,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2ViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, H2View, ShellH2Client, ShellH2SchemaTreeItem> {
+public class ShellH2ViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObjectGroupTreeItemValue, H2View, ShellH2Client, ShellH2SchemaTreeItem> {
 
     /**
      * 构造视图类型节点
@@ -31,7 +31,7 @@ public class ShellH2ViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTre
      */
     public ShellH2ViewsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -40,12 +40,12 @@ public class ShellH2ViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTre
     }
 
     @Override
-    protected DBObjectTreeItem<?, H2View, ShellH2Client, ?> createItemNode(H2View item) {
+    protected ShellDBViewTreeItem<?, H2View, ShellH2Client, ?> createItemNode(H2View item) {
         return new ShellH2ViewTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, H2View, ShellH2Client, ?> node, H2View item) {
+    protected void updateItemValue(ShellDBViewTreeItem<?, H2View, ShellH2Client, ?> node, H2View item) {
         if (node instanceof ShellH2ViewTreeItem viewItem) {
             viewItem.value().copy(item);
         }

@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.dameng.view;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.view.DamengView;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBViewGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.ViewSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDamengViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, DamengView, ShellDamengClient, ShellDamengSchemaTreeItem> {
+public class ShellDamengViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObjectGroupTreeItemValue, DamengView, ShellDamengClient, ShellDamengSchemaTreeItem> {
 
     /**
      * 构造Dameng数据库树视图类型节点
@@ -30,7 +30,7 @@ public class ShellDamengViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGrou
      */
     public ShellDamengViewsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::view, ViewSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellDamengViewsTreeItem extends DBObjectGroupTreeItem<DBObjectGrou
     }
 
     @Override
-    protected DBObjectTreeItem<?, DamengView, ShellDamengClient, ?> createItemNode(DamengView item) {
+    protected ShellDBViewTreeItem<?, DamengView, ShellDamengClient, ?> createItemNode(DamengView item) {
         return new ShellDamengViewTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, DamengView, ShellDamengClient, ?> node, DamengView item) {
+    protected void updateItemValue(ShellDBViewTreeItem<?, DamengView, ShellDamengClient, ?> node, DamengView item) {
         if (node instanceof ShellDamengViewTreeItem viewItem) {
             viewItem.value().copy(item);
         }

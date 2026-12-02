@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.trees.mariadb.query;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -15,7 +15,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellMariadbQueryTreeItem extends DBQueryTreeItem<DBObjectTreeItemValue, ShellMariadbClient, ShellMariadbQueriesTreeItem> {
+public class ShellMariadbQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTreeItemValue, ShellMariadbClient, ShellMariadbQueriesTreeItem> {
 
     /**
      * 构造查询节点
@@ -25,7 +25,7 @@ public class ShellMariadbQueryTreeItem extends DBQueryTreeItem<DBObjectTreeItemV
      */
     public ShellMariadbQueryTreeItem(ShellQuery query, RichTreeView treeView) {
         super(treeView, query);
-        this.setValue(new DBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
     }
 
     @Override

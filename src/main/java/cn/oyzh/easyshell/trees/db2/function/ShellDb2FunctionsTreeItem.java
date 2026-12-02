@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.db2.function;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.function.Db2Function;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDb2FunctionsTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, Db2Function, ShellDb2Client, ShellDb2SchemaTreeItem> {
+public class ShellDb2FunctionsTreeItem extends ShellDBFunctionGroupTreeItem<ShellDBObjectGroupTreeItemValue, Db2Function, ShellDb2Client, ShellDb2SchemaTreeItem> {
 
     /**
      * 构造Db2数据库树函数类型节点
@@ -30,7 +30,7 @@ public class ShellDb2FunctionsTreeItem extends DBObjectGroupTreeItem<DBObjectGro
      */
     public ShellDb2FunctionsTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::function, FunctionSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellDb2FunctionsTreeItem extends DBObjectGroupTreeItem<DBObjectGro
     }
 
     @Override
-    protected DBObjectTreeItem<?, Db2Function, ShellDb2Client, ?> createItemNode(Db2Function item) {
+    protected ShellDBFunctionTreeItem<?, Db2Function, ShellDb2Client, ?> createItemNode(Db2Function item) {
         return new ShellDb2FunctionTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, Db2Function, ShellDb2Client, ?> node, Db2Function item) {
+    protected void updateItemValue(ShellDBFunctionTreeItem<?, Db2Function, ShellDb2Client, ?> node, Db2Function item) {
         if (node instanceof ShellDb2FunctionTreeItem functionItem) {
             functionItem.value().copy(item);
         }

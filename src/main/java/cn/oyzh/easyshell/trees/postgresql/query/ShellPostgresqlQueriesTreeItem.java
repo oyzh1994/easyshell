@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.trees.postgresql.query;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.trees.db.DBQueryGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBQueryTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -14,7 +14,7 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellPostgresqlQueriesTreeItem extends DBQueryGroupTreeItem<ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
+public class ShellPostgresqlQueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellPostgresqlClient, ShellPostgresqlSchemaTreeItem> {
 
     /**
      * 构造Postgresql数据库树查询类型节点
@@ -26,7 +26,7 @@ public class ShellPostgresqlQueriesTreeItem extends DBQueryGroupTreeItem<ShellPo
     }
 
     @Override
-    protected DBQueryTreeItem<?, ShellPostgresqlClient, ?> createQueryNode(ShellQuery query) {
+    protected ShellDBQueryTreeItem<?, ShellPostgresqlClient, ?> createQueryNode(ShellQuery query) {
         return new ShellPostgresqlQueryTreeItem(query, this.getTreeView());
     }
 

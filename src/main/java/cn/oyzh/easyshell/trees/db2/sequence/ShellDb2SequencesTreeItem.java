@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.trees.db2.sequence;
 
+import cn.oyzh.easyshell.trees.db.object.ShellDBSequenceTreeItem;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
-import cn.oyzh.easyshell.trees.db.DBObjectGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.trees.db.group.ShellDBSequenceGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.SequenceSVGGlyph;
@@ -21,7 +21,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellDb2SequencesTreeItem extends DBObjectGroupTreeItem<DBObjectGroupTreeItemValue, Db2Sequence, ShellDb2Client, ShellDb2SchemaTreeItem> {
+public class ShellDb2SequencesTreeItem extends ShellDBSequenceGroupTreeItem<ShellDBObjectGroupTreeItemValue, Db2Sequence, ShellDb2Client, ShellDb2SchemaTreeItem> {
 
     /**
      * 构造Db2数据库树序列类型节点
@@ -30,7 +30,7 @@ public class ShellDb2SequencesTreeItem extends DBObjectGroupTreeItem<DBObjectGro
      */
     public ShellDb2SequencesTreeItem(RichTreeView treeView) {
         super(treeView);
-        this.setValue(new DBObjectGroupTreeItemValue(this, I18nHelper::sequence, SequenceSVGGlyph::new, this::getObjectSize));
+        this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::sequence, SequenceSVGGlyph::new, this::getObjectSize));
     }
 
     @Override
@@ -39,12 +39,12 @@ public class ShellDb2SequencesTreeItem extends DBObjectGroupTreeItem<DBObjectGro
     }
 
     @Override
-    protected DBObjectTreeItem<?, Db2Sequence, ShellDb2Client, ?> createItemNode(Db2Sequence item) {
+    protected ShellDBSequenceTreeItem<?, Db2Sequence, ShellDb2Client, ?> createItemNode(Db2Sequence item) {
         return new ShellDb2SequenceTreeItem(item, this.getTreeView());
     }
 
     @Override
-    protected void updateItemValue(DBObjectTreeItem<?, Db2Sequence, ShellDb2Client, ?> node, Db2Sequence item) {
+    protected void updateItemValue(ShellDBSequenceTreeItem<?, Db2Sequence, ShellDb2Client, ?> node, Db2Sequence item) {
         if (node instanceof ShellDb2SequenceTreeItem sequenceItem) {
             sequenceItem.value().copy(item);
         }

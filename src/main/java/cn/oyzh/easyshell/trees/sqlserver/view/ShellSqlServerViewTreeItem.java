@@ -16,9 +16,8 @@ import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerSelectRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerUpdateRecordParam;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
-import cn.oyzh.easyshell.trees.db.DBObjectKind;
-import cn.oyzh.easyshell.trees.db.DBObjectTreeItem;
-import cn.oyzh.easyshell.trees.db.value.DBObjectTreeItemValue;
+import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
@@ -38,7 +37,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-09-02
  */
-public class ShellSqlServerViewTreeItem extends DBObjectTreeItem<DBObjectTreeItemValue, SqlServerView, ShellSqlServerClient, ShellSqlServerViewsTreeItem> {
+public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeItemValue, SqlServerView, ShellSqlServerClient, ShellSqlServerViewsTreeItem> {
 
     /**
      * 构造SqlServer数据库树视图节点
@@ -48,13 +47,9 @@ public class ShellSqlServerViewTreeItem extends DBObjectTreeItem<DBObjectTreeIte
      */
     public ShellSqlServerViewTreeItem(SqlServerView view, RichTreeView treeView) {
         super(treeView, view);
-        this.setValue(new DBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
+        this.setValue(new ShellDBObjectTreeItemValue(this, this::viewName, ViewSVGGlyph::new));
     }
 
-    @Override
-    protected DBObjectKind kind() {
-        return DBObjectKind.VIEW;
-    }
 
     /**
      * 获取视图名称
@@ -137,7 +132,7 @@ public class ShellSqlServerViewTreeItem extends DBObjectTreeItem<DBObjectTreeIte
     }
 
     @Override
-    public void cloneObject(boolean includeRecord) {
+    public void cloneObject() {
         StageManager.showMask(this.getWindow(), this::doCloneView);
     }
 

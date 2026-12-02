@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.trees.postgresql;
 
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.trees.db.DBTreeItemFilter;
-import cn.oyzh.easyshell.trees.db.DBTreeView;
-import cn.oyzh.easyshell.trees.db.DBRootTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItemFilter;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.easyshell.trees.postgresql.root.ShellPostgresqlRootTreeItem;
 
 /**
@@ -12,7 +12,7 @@ import cn.oyzh.easyshell.trees.postgresql.root.ShellPostgresqlRootTreeItem;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellPostgresqlTreeView extends DBTreeView<ShellPostgresqlClient> {
+public class ShellPostgresqlTreeView extends ShellDBTreeView<ShellPostgresqlClient> {
 
     /**
      * 构造Postgresql数据库树视图
@@ -22,13 +22,13 @@ public class ShellPostgresqlTreeView extends DBTreeView<ShellPostgresqlClient> {
     }
 
     @Override
-    protected DBRootTreeItem<?, ?, ShellPostgresqlClient> createRoot() {
+    protected ShellDBTreeItem<?, ShellPostgresqlClient> createRoot() {
         return new ShellPostgresqlRootTreeItem(this);
     }
 
     @Override
-    protected DBTreeItemFilter<ShellPostgresqlClient> createItemFilter() {
-        return new DBTreeItemFilter<>();
+    protected ShellDBTreeItemFilter<ShellPostgresqlClient> createItemFilter() {
+        return new ShellDBTreeItemFilter<>();
     }
 
     @Override
