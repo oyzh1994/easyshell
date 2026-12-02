@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.fx.db2.table;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.popups.db2.ShellDb2ColumnFieldPopupController;
+import cn.oyzh.easyshell.fx.db.ShellDBColumnListView;
+import cn.oyzh.easyshell.popups.db.ShellDBColumnFieldPopupController;
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
@@ -62,11 +63,11 @@ public class ShellDb2FieldTextFiled extends ChooseTextField {
      * 初始化并弹出字段选择框
      */
     protected void initPopup() {
-        this.popup = PopupManager.parsePopup(ShellDb2ColumnFieldPopupController.class);
+        this.popup = PopupManager.parsePopup(ShellDBColumnFieldPopupController.class);
         this.popup.setProp("columns", this.columns);
         this.popup.setProp("selectedColumns", this.selectedColumns);
         this.popup.setProp("onSubmit", (Runnable) () -> {
-            ShellDb2ColumnListView listView = this.listView();
+            ShellDBColumnListView listView = this.listView();
             if (listView != null) {
                 this.selectedColumns = listView.getSelectedColumnNames();
             }
@@ -82,7 +83,7 @@ public class ShellDb2FieldTextFiled extends ChooseTextField {
      */
     public void setColumns(List<Db2Column> columns) {
         this.columns = columns;
-        ShellDb2ColumnListView listView = this.listView();
+        ShellDBColumnListView listView = this.listView();
         if (listView != null) {
             listView.init(columns);
         }
@@ -96,7 +97,7 @@ public class ShellDb2FieldTextFiled extends ChooseTextField {
      */
     public void setSelectedColumns(List<String> selectedColumns) {
         this.selectedColumns = selectedColumns;
-        ShellDb2ColumnListView listView = this.listView();
+        ShellDBColumnListView listView = this.listView();
         if (listView != null) {
             listView.select(selectedColumns);
         }
@@ -129,9 +130,9 @@ public class ShellDb2FieldTextFiled extends ChooseTextField {
      *
      * @return 字段多选列表，弹出框未初始化时返回 null
      */
-    protected ShellDb2ColumnListView listView() {
+    protected ShellDBColumnListView listView() {
         if (this.popup != null && this.popup.content() != null) {
-            return (ShellDb2ColumnListView) this.popup.content().lookup("#listView");
+            return (ShellDBColumnListView) this.popup.content().lookup("#listView");
         }
         return null;
     }

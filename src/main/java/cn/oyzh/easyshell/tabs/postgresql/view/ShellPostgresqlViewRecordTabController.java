@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordColumn;
 import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordTableView;
-import cn.oyzh.easyshell.popups.postgresql.ShellPostgresqlRecordFilterPopupController;
+import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.trees.postgresql.view.ShellPostgresqlViewTreeItem;
@@ -43,6 +43,8 @@ import javafx.fxml.FXML;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.record.DBRecordFilter;
+import java.util.function.Supplier;
 
 /**
  * db视图tab内容组件
@@ -420,8 +422,9 @@ public class ShellPostgresqlViewRecordTabController extends RichTabController {
     @FXML
     private void filter() {
         try {
-            PopupAdapter popup = PopupManager.parsePopup(ShellPostgresqlRecordFilterPopupController.class);
+            PopupAdapter popup = PopupManager.parsePopup(ShellDBRecordFilterPopupController.class);
             popup.setProp("item", this.getItem());
+            popup.setProp("filterSupplier", (Supplier<DBRecordFilter>) PostgresqlRecordFilter::new);
             popup.setProp("filters", this.filters);
             popup.showPopup(this.filter);
             popup.setSubmitHandler(filters -> {

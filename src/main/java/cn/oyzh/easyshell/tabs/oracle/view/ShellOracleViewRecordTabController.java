@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.fx.oracle.record.ShellOracleRecordColumn;
 import cn.oyzh.easyshell.fx.oracle.record.ShellOracleRecordTableView;
-import cn.oyzh.easyshell.popups.oracle.ShellOracleRecordFilterPopupController;
+import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.trees.oracle.view.ShellOracleViewTreeItem;
@@ -43,6 +43,8 @@ import javafx.fxml.FXML;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.record.DBRecordFilter;
+import java.util.function.Supplier;
 
 /**
  * db视图tab内容组件
@@ -420,8 +422,9 @@ public class ShellOracleViewRecordTabController extends RichTabController {
     @FXML
     private void filter() {
         try {
-            PopupAdapter popup = PopupManager.parsePopup(ShellOracleRecordFilterPopupController.class);
+            PopupAdapter popup = PopupManager.parsePopup(ShellDBRecordFilterPopupController.class);
             popup.setProp("item", this.getItem());
+            popup.setProp("filterSupplier", (Supplier<DBRecordFilter>) OracleRecordFilter::new);
             popup.setProp("filters", this.filters);
             popup.showPopup(this.filter);
             popup.setSubmitHandler(filters -> {

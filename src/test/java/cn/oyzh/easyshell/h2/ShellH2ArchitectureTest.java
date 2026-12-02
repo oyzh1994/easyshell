@@ -20,9 +20,6 @@ import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.llm.LLMTabCapability;
-import cn.oyzh.easyshell.popups.h2.ShellH2FieldInfoPopupController;
-import cn.oyzh.easyshell.popups.h2.ShellH2IndexFieldPopupController;
-import cn.oyzh.easyshell.popups.h2.ShellH2RecordFilterPopupController;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
@@ -46,7 +43,6 @@ import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import cn.oyzh.fx.plus.window.FXStageStyle;
-import cn.oyzh.fx.plus.window.PopupAttribute;
 import cn.oyzh.fx.plus.window.StageAttribute;
 import cn.oyzh.i18n.I18nResourceBundle;
 import javafx.application.Platform;
@@ -119,9 +115,6 @@ public class ShellH2ArchitectureTest {
             "/tabs/h2/table/shellH2TableRecordTab.fxml",
             "/tabs/h2/view/shellH2ViewDesignTab.fxml",
             "/tabs/h2/view/shellH2ViewRecordTab.fxml",
-            "/popups/h2/shellH2RecordFilterPopup.fxml",
-            "/popups/h2/shellH2IndexFieldPopup.fxml",
-            "/popups/h2/shellH2FieldInfoPopup.fxml",
             "/fxml/db/info/shellDBTableInfo.fxml",
             "/fxml/db/info/shellDBViewInfo.fxml"
     };
@@ -215,16 +208,6 @@ public class ShellH2ArchitectureTest {
                 .replace("ShellUpdateH2ConnectController", "H2ConnectController")
                 .replace("onAction=\"#update\"", "onAction=\"#submit\"");
         assertEquals(add, update);
-    }
-
-    @Test
-    public void testPopupControllersUseH2Resources() {
-        assertEquals("/popups/h2/shellH2FieldInfoPopup.fxml",
-                ShellH2FieldInfoPopupController.class.getAnnotation(PopupAttribute.class).value());
-        assertEquals("/popups/h2/shellH2IndexFieldPopup.fxml",
-                ShellH2IndexFieldPopupController.class.getAnnotation(PopupAttribute.class).value());
-        assertEquals("/popups/h2/shellH2RecordFilterPopup.fxml",
-                ShellH2RecordFilterPopupController.class.getAnnotation(PopupAttribute.class).value());
     }
 
     @Test

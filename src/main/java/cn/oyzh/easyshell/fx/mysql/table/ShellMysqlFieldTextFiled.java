@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.fx.mysql.table;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.popups.mysql.ShellMysqlColumnFieldPopupController;
+import cn.oyzh.easyshell.fx.db.ShellDBColumnListView;
+import cn.oyzh.easyshell.popups.db.ShellDBColumnFieldPopupController;
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
@@ -57,11 +58,11 @@ public class ShellMysqlFieldTextFiled extends ChooseTextField {
      * 初始化弹窗
      */
     protected void initPopup() {
-        this.popup = PopupManager.parsePopup(ShellMysqlColumnFieldPopupController.class);
+        this.popup = PopupManager.parsePopup(ShellDBColumnFieldPopupController.class);
         this.popup.setProp("columns", this.columns);
         this.popup.setProp("selectedColumns", this.selectedColumns);
         this.popup.setProp("onSubmit", (Runnable) () -> {
-            ShellMysqlColumnListView listView = this.listView();
+            ShellDBColumnListView listView = this.listView();
             if (listView != null) {
                 this.selectedColumns = listView.getSelectedColumnNames();
             }
@@ -77,7 +78,7 @@ public class ShellMysqlFieldTextFiled extends ChooseTextField {
      */
     public void setColumns(List<MysqlColumn> columns) {
         this.columns = columns;
-        ShellMysqlColumnListView listView = this.listView();
+        ShellDBColumnListView listView = this.listView();
         if (listView != null) {
             listView.init(columns);
         }
@@ -91,7 +92,7 @@ public class ShellMysqlFieldTextFiled extends ChooseTextField {
      */
     public void setSelectedColumns(List<String> selectedColumns) {
         this.selectedColumns = selectedColumns;
-        ShellMysqlColumnListView listView = this.listView();
+        ShellDBColumnListView listView = this.listView();
         if (listView != null) {
             listView.select(selectedColumns);
         }
@@ -124,9 +125,9 @@ public class ShellMysqlFieldTextFiled extends ChooseTextField {
      *
      * @return 字段选择列表
      */
-    protected ShellMysqlColumnListView listView() {
+    protected ShellDBColumnListView listView() {
         if (this.popup != null && this.popup.content() != null) {
-            return (ShellMysqlColumnListView) this.popup.content().lookup("#listView");
+            return (ShellDBColumnListView) this.popup.content().lookup("#listView");
         }
         return null;
     }

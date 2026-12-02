@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.fx.h2.record;
 
 import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
-import cn.oyzh.easyshell.popups.h2.ShellH2FieldInfoPopupController;
+import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
+import cn.oyzh.easyshell.util.h2.ShellH2NodeUtil;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.fx.plus.mouse.MouseUtil;
@@ -37,8 +38,9 @@ public class ShellH2RecordColumn extends ShellRecordColumn<H2Record> {
 
     @Override
     protected void showColumnInfo() {
-        PopupAdapter popup = PopupManager.parsePopup(ShellH2FieldInfoPopupController.class);
+        PopupAdapter popup = PopupManager.parsePopup(ShellDBFieldInfoPopupController.class);
         popup.setProp("column", this.column);
+        popup.setProp("tags", ShellH2NodeUtil.generateTags(this.column));
         popup.showPopup(this.getGraphic(), MouseUtil.getMouseX(), MouseUtil.getMouseY());
     }
 }

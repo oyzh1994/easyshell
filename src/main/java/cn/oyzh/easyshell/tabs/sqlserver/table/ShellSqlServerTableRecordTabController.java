@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.fx.sqlserver.record.ShellSqlServerRecordColumn;
 import cn.oyzh.easyshell.fx.sqlserver.record.ShellSqlServerRecordTableView;
-import cn.oyzh.easyshell.popups.sqlserver.ShellSqlServerRecordFilterPopupController;
+import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.trees.sqlserver.table.ShellSqlServerTableTreeItem;
@@ -44,6 +44,8 @@ import javafx.fxml.FXML;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.record.DBRecordFilter;
+import java.util.function.Supplier;
 
 /**
  * db表tab内容组件
@@ -415,8 +417,9 @@ public class ShellSqlServerTableRecordTabController extends RichTabController {
     @FXML
     private void filter() {
         try {
-            PopupAdapter popup = PopupManager.parsePopup(ShellSqlServerRecordFilterPopupController.class);
+            PopupAdapter popup = PopupManager.parsePopup(ShellDBRecordFilterPopupController.class);
             popup.setProp("item", this.getItem());
+            popup.setProp("filterSupplier", (Supplier<DBRecordFilter>) SqlServerRecordFilter::new);
             popup.setProp("filters", this.filters);
             popup.showPopup(this.filter);
             popup.setSubmitHandler(filters -> {

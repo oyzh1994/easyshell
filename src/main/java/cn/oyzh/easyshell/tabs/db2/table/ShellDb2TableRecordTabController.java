@@ -11,7 +11,7 @@ import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordFilter;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
-import cn.oyzh.easyshell.popups.db2.ShellDb2RecordFilterPopupController;
+import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.trees.db2.table.ShellDb2TableTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -44,6 +44,8 @@ import javafx.fxml.FXML;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.record.DBRecordFilter;
+import java.util.function.Supplier;
 
 /**
  * db表tab内容组件
@@ -416,8 +418,9 @@ public class ShellDb2TableRecordTabController extends RichTabController {
     @FXML
     private void filter() {
         try {
-            PopupAdapter popup = PopupManager.parsePopup(ShellDb2RecordFilterPopupController.class);
+            PopupAdapter popup = PopupManager.parsePopup(ShellDBRecordFilterPopupController.class);
             popup.setProp("item", this.getItem());
+            popup.setProp("filterSupplier", (Supplier<DBRecordFilter>) Db2RecordFilter::new);
             popup.setProp("filters", this.filters);
             popup.showPopup(this.filter);
             popup.setSubmitHandler(filters -> {

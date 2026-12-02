@@ -3,7 +3,8 @@ package cn.oyzh.easyshell.fx.mysql.record;
 import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
-import cn.oyzh.easyshell.popups.mysql.ShellMysqlFieldInfoPopupController;
+import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
+import cn.oyzh.easyshell.util.mysql.ShellMysqlNodeUtil;
 import cn.oyzh.fx.plus.mouse.MouseUtil;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
@@ -37,8 +38,9 @@ public class ShellMysqlRecordColumn extends ShellRecordColumn<MysqlRecord> {
 
     @Override
     protected void showColumnInfo() {
-        PopupAdapter popup = PopupManager.parsePopup(ShellMysqlFieldInfoPopupController.class);
+        PopupAdapter popup = PopupManager.parsePopup(ShellDBFieldInfoPopupController.class);
         popup.setProp("column", this.column);
+        popup.setProp("tags", ShellMysqlNodeUtil.generateTags(this.column));
         popup.showPopup(this.getGraphic(), MouseUtil.getMouseX(), MouseUtil.getMouseY());
     }
 }

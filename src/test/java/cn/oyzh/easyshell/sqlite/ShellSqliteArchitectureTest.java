@@ -101,9 +101,6 @@ public class ShellSqliteArchitectureTest {
             "/tabs/sqlite/view/shellSqliteViewDesignTab.fxml",
             "/tabs/sqlite/view/shellSqliteViewRecordTab.fxml",
             "/tabs/sqlite/function/shellSqliteFunctionDesignTab.fxml",
-            "/popups/sqlite/shellSqliteRecordFilterPopup.fxml",
-            "/popups/sqlite/shellSqliteIndexFieldPopup.fxml",
-            "/popups/sqlite/shellSqliteFieldInfoPopup.fxml",
             "/fxml/db/info/shellDBTableInfo.fxml",
             "/fxml/db/info/shellDBViewInfo.fxml",
             "/fxml/db/info/shellDBFunctionInfo.fxml"

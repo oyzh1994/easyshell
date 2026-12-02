@@ -1,7 +1,9 @@
 package cn.oyzh.easyshell.fx.sqlite.table;
 
-import cn.oyzh.easyshell.popups.sqlite.ShellSqliteIndexFieldPopupController;
+import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
+import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
@@ -10,10 +12,11 @@ import cn.oyzh.i18n.I18nHelper;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Set;
 
 /**
  * SQLite索引字段选择框。
+ * <p>
+ * SQLite 索引字段仅为名称、无前缀长度等扩展属性，复用统一索引字段弹窗的名称模式。
  *
  * @author oyzh
  * @since 2026-11-03
@@ -51,15 +54,21 @@ public class ShellSqliteIndexFieldTextFiled extends ChooseTextField {
 
     protected void initPopup() {
         this.disable();
-        this.popup = PopupManager.parsePopup(ShellSqliteIndexFieldPopupController.class);
+        this.popup = PopupManager.parsePopup(ShellDBIndexFieldPopupController.class);
         this.popup.setProp("columns", this.columns);
         this.popup.setProp("columnList", this.columnList);
         this.popup.setProp("onSubmit", (Runnable) () -> {
             this.enable();
             this.skin().resetButtonColor();
-            ShellSqliteIndexColumnListView listView = this.listView();
+            ShellDBIndexColumnListView listView = this.listView();
             if (listView != null) {
-                this.columns = listView.getColumns();
+                List<String> list = new ArrayList<>();
+                for (DBIndexColumn column : listView.getColumns()) {
+                    if (column.getColumnName() != null) {
+                        list.add(column.getColumnName());
+                    }
+                }
+                this.columns = list;
             }
             this.initText();
         });
@@ -86,9 +95,9 @@ public class ShellSqliteIndexFieldTextFiled extends ChooseTextField {
         this.setTipText(text);
     }
 
-    protected ShellSqliteIndexColumnListView listView() {
+    protected ShellDBIndexColumnListView listView() {
         if (this.popup != null && this.popup.content() != null) {
-            return (ShellSqliteIndexColumnListView) this.popup.content().lookup("#listView");
+            return (ShellDBIndexColumnListView) this.popup.content().lookup("#listView");
         }
         return null;
     }

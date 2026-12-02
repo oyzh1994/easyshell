@@ -11,7 +11,7 @@ import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordFilter;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
-import cn.oyzh.easyshell.popups.mariadb.ShellMariadbRecordFilterPopupController;
+import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.trees.mariadb.table.ShellMariadbTableTreeItem;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
@@ -44,6 +44,8 @@ import javafx.fxml.FXML;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.record.DBRecordFilter;
+import java.util.function.Supplier;
 
 /**
  * MariaDB 表记录标签页控制器
@@ -406,8 +408,9 @@ public class ShellMariadbTableRecordTabController extends RichTabController {
     @FXML
     private void filter() {
         try {
-            PopupAdapter popup = PopupManager.parsePopup(ShellMariadbRecordFilterPopupController.class);
+            PopupAdapter popup = PopupManager.parsePopup(ShellDBRecordFilterPopupController.class);
             popup.setProp("item", this.getItem());
+            popup.setProp("filterSupplier", (Supplier<DBRecordFilter>) MariadbRecordFilter::new);
             popup.setProp("filters", this.filters);
             popup.showPopup(this.filter);
             popup.setSubmitHandler(filters -> {

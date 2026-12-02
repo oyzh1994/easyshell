@@ -3,7 +3,8 @@ package cn.oyzh.easyshell.fx.mysql.table;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-import cn.oyzh.easyshell.popups.mysql.ShellMysqlIndexFieldPopupController;
+import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
+import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.window.PopupAdapter;
@@ -64,14 +65,14 @@ public class ShellMysqlIndexFieldTextFiled extends ChooseTextField {
      */
     protected void initPopup() {
         this.disable();
-        this.popup = PopupManager.parsePopup(ShellMysqlIndexFieldPopupController.class);
+        this.popup = PopupManager.parsePopup(ShellDBIndexFieldPopupController.class);
         this.popup.setProp("dbIndex", this.dbIndex);
         this.popup.setProp("columns", this.columns);
         this.popup.setProp("columnList", this.columnList);
         this.popup.setProp("onSubmit", (Runnable) () -> {
             this.enable();
             this.skin().resetButtonColor();
-            ShellMysqlIndexColumnListView listView = this.listView();
+            ShellDBIndexColumnListView listView = this.listView();
             if (listView != null) {
                 this.columns = listView.getColumns();
             }
@@ -121,9 +122,9 @@ public class ShellMysqlIndexFieldTextFiled extends ChooseTextField {
      *
      * @return 索引字段选择列表
      */
-    protected ShellMysqlIndexColumnListView listView() {
+    protected ShellDBIndexColumnListView listView() {
         if (this.popup != null && this.popup.content() != null) {
-            return (ShellMysqlIndexColumnListView) this.popup.content().lookup("#listView");
+            return (ShellDBIndexColumnListView) this.popup.content().lookup("#listView");
         }
         return null;
     }

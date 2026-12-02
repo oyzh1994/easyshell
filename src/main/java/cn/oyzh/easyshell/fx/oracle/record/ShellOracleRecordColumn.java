@@ -3,7 +3,8 @@ package cn.oyzh.easyshell.fx.oracle.record;
 import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
-import cn.oyzh.easyshell.popups.oracle.ShellOracleFieldInfoPopupController;
+import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
+import cn.oyzh.easyshell.util.oracle.ShellOracleNodeUtil;
 import cn.oyzh.fx.plus.mouse.MouseUtil;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
@@ -37,8 +38,9 @@ public class ShellOracleRecordColumn extends ShellRecordColumn<OracleRecord> {
 
     @Override
     protected void showColumnInfo() {
-        PopupAdapter popup = PopupManager.parsePopup(ShellOracleFieldInfoPopupController.class);
+        PopupAdapter popup = PopupManager.parsePopup(ShellDBFieldInfoPopupController.class);
         popup.setProp("column", this.column);
+        popup.setProp("tags", ShellOracleNodeUtil.generateTags(this.column));
         popup.showPopup(this.getGraphic(), MouseUtil.getMouseX(), MouseUtil.getMouseY());
     }
 }

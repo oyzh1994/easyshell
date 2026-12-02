@@ -3,7 +3,8 @@ package cn.oyzh.easyshell.fx.mariadb.record;
 import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
-import cn.oyzh.easyshell.popups.mariadb.ShellMariadbFieldInfoPopupController;
+import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
+import cn.oyzh.easyshell.util.mariadb.ShellMariadbNodeUtil;
 import cn.oyzh.fx.plus.mouse.MouseUtil;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
@@ -37,8 +38,9 @@ public class ShellMariadbRecordColumn extends ShellRecordColumn<MariadbRecord> {
 
     @Override
     protected void showColumnInfo() {
-        PopupAdapter popup = PopupManager.parsePopup(ShellMariadbFieldInfoPopupController.class);
+        PopupAdapter popup = PopupManager.parsePopup(ShellDBFieldInfoPopupController.class);
         popup.setProp("column", this.column);
+        popup.setProp("tags", ShellMariadbNodeUtil.generateTags(this.column));
         popup.showPopup(this.getGraphic(), MouseUtil.getMouseX(), MouseUtil.getMouseY());
     }
 }

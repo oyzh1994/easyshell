@@ -3,7 +3,8 @@ package cn.oyzh.easyshell.fx.dameng.record;
 import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
-import cn.oyzh.easyshell.popups.dameng.ShellDamengFieldInfoPopupController;
+import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
+import cn.oyzh.easyshell.util.dameng.ShellDamengNodeUtil;
 import cn.oyzh.fx.plus.mouse.MouseUtil;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
@@ -37,8 +38,9 @@ public class ShellDamengRecordColumn extends ShellRecordColumn<DamengRecord> {
 
     @Override
     protected void showColumnInfo() {
-        PopupAdapter popup = PopupManager.parsePopup(ShellDamengFieldInfoPopupController.class);
+        PopupAdapter popup = PopupManager.parsePopup(ShellDBFieldInfoPopupController.class);
         popup.setProp("column", this.column);
+        popup.setProp("tags", ShellDamengNodeUtil.generateTags(this.column));
         popup.showPopup(this.getGraphic(), MouseUtil.getMouseX(), MouseUtil.getMouseY());
     }
 }

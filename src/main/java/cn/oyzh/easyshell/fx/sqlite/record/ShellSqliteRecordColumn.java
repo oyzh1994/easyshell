@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.fx.sqlite.record;
 
 import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
-import cn.oyzh.easyshell.popups.sqlite.ShellSqliteFieldInfoPopupController;
+import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
+import cn.oyzh.easyshell.util.sqlite.ShellSqliteNodeUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.fx.plus.mouse.MouseUtil;
@@ -38,8 +39,9 @@ public class ShellSqliteRecordColumn extends ShellRecordColumn<SQLiteRecord> {
 
     @Override
     protected void showColumnInfo() {
-        PopupAdapter popup = PopupManager.parsePopup(ShellSqliteFieldInfoPopupController.class);
+        PopupAdapter popup = PopupManager.parsePopup(ShellDBFieldInfoPopupController.class);
         popup.setProp("column", this.column);
+        popup.setProp("tags", ShellSqliteNodeUtil.generateTags(this.column));
         popup.showPopup(this.getGraphic(), MouseUtil.getMouseX(), MouseUtil.getMouseY());
     }
 }

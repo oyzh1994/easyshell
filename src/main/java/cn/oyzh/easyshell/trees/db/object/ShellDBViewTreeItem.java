@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
@@ -57,6 +58,13 @@ public abstract class ShellDBViewTreeItem<V extends RichTreeItemValue, T extends
     public T value() {
         return this.value;
     }
+
+    /**
+     * 获取字段列表
+     *
+     * @return 字段列表
+     */
+    public abstract List<? extends DBColumn> columns();
 
     @SuppressWarnings("unchecked")
     @Override

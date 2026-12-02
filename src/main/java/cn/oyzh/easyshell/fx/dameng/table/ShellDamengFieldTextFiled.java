@@ -2,7 +2,8 @@ package cn.oyzh.easyshell.fx.dameng.table;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.popups.dameng.ShellDamengColumnFieldPopupController;
+import cn.oyzh.easyshell.fx.db.ShellDBColumnListView;
+import cn.oyzh.easyshell.popups.db.ShellDBColumnFieldPopupController;
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
@@ -62,11 +63,11 @@ public class ShellDamengFieldTextFiled extends ChooseTextField {
      * 初始化并弹出字段选择框
      */
     protected void initPopup() {
-        this.popup = PopupManager.parsePopup(ShellDamengColumnFieldPopupController.class);
+        this.popup = PopupManager.parsePopup(ShellDBColumnFieldPopupController.class);
         this.popup.setProp("columns", this.columns);
         this.popup.setProp("selectedColumns", this.selectedColumns);
         this.popup.setProp("onSubmit", (Runnable) () -> {
-            ShellDamengColumnListView listView = this.listView();
+            ShellDBColumnListView listView = this.listView();
             if (listView != null) {
                 this.selectedColumns = listView.getSelectedColumnNames();
             }
@@ -82,7 +83,7 @@ public class ShellDamengFieldTextFiled extends ChooseTextField {
      */
     public void setColumns(List<DamengColumn> columns) {
         this.columns = columns;
-        ShellDamengColumnListView listView = this.listView();
+        ShellDBColumnListView listView = this.listView();
         if (listView != null) {
             listView.init(columns);
         }
@@ -96,7 +97,7 @@ public class ShellDamengFieldTextFiled extends ChooseTextField {
      */
     public void setSelectedColumns(List<String> selectedColumns) {
         this.selectedColumns = selectedColumns;
-        ShellDamengColumnListView listView = this.listView();
+        ShellDBColumnListView listView = this.listView();
         if (listView != null) {
             listView.select(selectedColumns);
         }
@@ -129,9 +130,9 @@ public class ShellDamengFieldTextFiled extends ChooseTextField {
      *
      * @return 字段多选列表，弹出框未初始化时返回 null
      */
-    protected ShellDamengColumnListView listView() {
+    protected ShellDBColumnListView listView() {
         if (this.popup != null && this.popup.content() != null) {
-            return (ShellDamengColumnListView) this.popup.content().lookup("#listView");
+            return (ShellDBColumnListView) this.popup.content().lookup("#listView");
         }
         return null;
     }

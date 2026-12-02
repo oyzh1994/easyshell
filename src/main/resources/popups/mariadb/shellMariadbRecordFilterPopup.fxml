@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- 已停用：对应弹窗已统一到 popups/db 下的统一弹窗，原实现整体保留为注释，仅作历史参考，不再被加载。 -->
+<!--
 <?import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.Apply1SVGGlyph?>
 <?import cn.oyzh.fx.gui.svg.glyph.CloseSVGGlyph?>
@@ -43,3 +45,4 @@
         </CloseSVGGlyph>
     </FXHBox>
 </FXVBox>
+-->

@@ -36,9 +36,9 @@ public class MysqlIndex extends DBObject implements DBIndex, ObjectCopier<MysqlI
         } else {
             resolvedMethod = "BTREE";
         }
-        this.setUnique(noneUnique == 0);
         this.setType(resolvedType);
         this.setMethod(resolvedMethod);
+        this.setUnique(noneUnique == 0);
     }
 
     @Override

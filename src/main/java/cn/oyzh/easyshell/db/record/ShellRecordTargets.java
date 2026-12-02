@@ -4,48 +4,50 @@ import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
+import cn.oyzh.easyshell.dameng.record.DamengRecordFilter;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.record.Db2Record;
+import cn.oyzh.easyshell.db2.record.Db2RecordFilter;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.record.H2Record;
+import cn.oyzh.easyshell.h2.record.H2RecordFilter;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
+import cn.oyzh.easyshell.mariadb.record.MariadbRecordFilter;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
+import cn.oyzh.easyshell.mysql.record.MysqlRecordFilter;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
+import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
-import cn.oyzh.easyshell.popups.dameng.ShellDamengFieldInfoPopupController;
-import cn.oyzh.easyshell.popups.dameng.ShellDamengRecordFilterPopupController;
-import cn.oyzh.easyshell.popups.db2.ShellDb2FieldInfoPopupController;
-import cn.oyzh.easyshell.popups.db2.ShellDb2RecordFilterPopupController;
-import cn.oyzh.easyshell.popups.h2.ShellH2FieldInfoPopupController;
-import cn.oyzh.easyshell.popups.h2.ShellH2RecordFilterPopupController;
-import cn.oyzh.easyshell.popups.mariadb.ShellMariadbFieldInfoPopupController;
-import cn.oyzh.easyshell.popups.mariadb.ShellMariadbRecordFilterPopupController;
-import cn.oyzh.easyshell.popups.mysql.ShellMysqlFieldInfoPopupController;
-import cn.oyzh.easyshell.popups.mysql.ShellMysqlRecordFilterPopupController;
-import cn.oyzh.easyshell.popups.oracle.ShellOracleFieldInfoPopupController;
-import cn.oyzh.easyshell.popups.oracle.ShellOracleRecordFilterPopupController;
-import cn.oyzh.easyshell.popups.postgresql.ShellPostgresqlFieldInfoPopupController;
-import cn.oyzh.easyshell.popups.postgresql.ShellPostgresqlRecordFilterPopupController;
-import cn.oyzh.easyshell.popups.sqlite.ShellSqliteFieldInfoPopupController;
-import cn.oyzh.easyshell.popups.sqlite.ShellSqliteRecordFilterPopupController;
-import cn.oyzh.easyshell.popups.sqlserver.ShellSqlServerFieldInfoPopupController;
-import cn.oyzh.easyshell.popups.sqlserver.ShellSqlServerRecordFilterPopupController;
+import cn.oyzh.easyshell.popups.db.ShellDBFieldInfoPopupController;
+import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
+import cn.oyzh.easyshell.util.dameng.ShellDamengNodeUtil;
+import cn.oyzh.easyshell.util.db2.ShellDb2NodeUtil;
+import cn.oyzh.easyshell.util.h2.ShellH2NodeUtil;
+import cn.oyzh.easyshell.util.mariadb.ShellMariadbNodeUtil;
+import cn.oyzh.easyshell.util.mysql.ShellMysqlNodeUtil;
+import cn.oyzh.easyshell.util.oracle.ShellOracleNodeUtil;
+import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlNodeUtil;
+import cn.oyzh.easyshell.util.sqlite.ShellSqliteNodeUtil;
+import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerNodeUtil;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
+import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
+import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
+import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordFilter;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.trees.dameng.table.ShellDamengTableTreeItem;
 import cn.oyzh.easyshell.trees.dameng.view.ShellDamengViewTreeItem;
@@ -70,6 +72,7 @@ import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
+import cn.oyzh.fx.plus.controls.label.FXLabel;
 import cn.oyzh.fx.plus.mouse.MouseUtil;
 import cn.oyzh.fx.plus.window.PopupAdapter;
 import cn.oyzh.fx.plus.window.PopupManager;
@@ -455,6 +458,61 @@ public final class ShellRecordTargets {
     }
 
     /**
+     * 按方言创建空记录过滤条件。
+     */
+    private static DBRecordFilter createFilter(DBDialect dialect) {
+        return switch (dialect) {
+            case MYSQL -> new MysqlRecordFilter();
+            case MARIADB -> new MariadbRecordFilter();
+            case DAMENG -> new DamengRecordFilter();
+            case DB2 -> new Db2RecordFilter();
+            case ORACLE -> new OracleRecordFilter();
+            case POSTGRESQL -> new PostgresqlRecordFilter();
+            case SQLSERVER -> new SqlServerRecordFilter();
+            case H2 -> new H2RecordFilter();
+            case SQLITE -> new SQLiteRecordFilter();
+            default -> null;
+        };
+    }
+
+    /**
+     * 按字段类型生成展示标签。
+     *
+     * @param column 字段
+     * @return 标签列表
+     */
+    private static List<FXLabel> columnTags(DBColumn column) {
+        if (column instanceof MysqlColumn c) {
+            return ShellMysqlNodeUtil.generateTags(c);
+        }
+        if (column instanceof MariadbColumn c) {
+            return ShellMariadbNodeUtil.generateTags(c);
+        }
+        if (column instanceof DamengColumn c) {
+            return ShellDamengNodeUtil.generateTags(c);
+        }
+        if (column instanceof Db2Column c) {
+            return ShellDb2NodeUtil.generateTags(c);
+        }
+        if (column instanceof OracleColumn c) {
+            return ShellOracleNodeUtil.generateTags(c);
+        }
+        if (column instanceof PostgresqlColumn c) {
+            return ShellPostgresqlNodeUtil.generateTags(c);
+        }
+        if (column instanceof SqlServerColumn c) {
+            return ShellSqlServerNodeUtil.generateTags(c);
+        }
+        if (column instanceof H2Column c) {
+            return ShellH2NodeUtil.generateTags(c);
+        }
+        if (column instanceof SQLiteColumn c) {
+            return ShellSqliteNodeUtil.generateTags(c);
+        }
+        return null;
+    }
+
+    /**
      * 按记录类型创建主键对象。
      */
     private static Object createKey(DBColumn column, DBRecord record) {
@@ -742,32 +800,10 @@ public final class ShellRecordTargets {
 
         @Override
         public void openFilter(Node owner, List<DBRecordFilter> filters, Consumer<List<DBRecordFilter>> onSubmit) {
-            Class<?> popup = null;
-            if (this.source instanceof ShellMysqlTableTreeItem || this.source instanceof ShellMysqlViewTreeItem) {
-                popup = ShellMysqlRecordFilterPopupController.class;
-            } else if (this.source instanceof ShellMariadbTableTreeItem || this.source instanceof ShellMariadbViewTreeItem) {
-                popup = ShellMariadbRecordFilterPopupController.class;
-            } else if (this.source instanceof ShellDamengTableTreeItem || this.source instanceof ShellDamengViewTreeItem) {
-                popup = ShellDamengRecordFilterPopupController.class;
-            } else if (this.source instanceof ShellDb2TableTreeItem || this.source instanceof ShellDb2ViewTreeItem) {
-                popup = ShellDb2RecordFilterPopupController.class;
-            } else if (this.source instanceof ShellOracleTableTreeItem || this.source instanceof ShellOracleViewTreeItem) {
-                popup = ShellOracleRecordFilterPopupController.class;
-            } else if (this.source instanceof ShellPostgresqlTableTreeItem || this.source instanceof ShellPostgresqlViewTreeItem) {
-                popup = ShellPostgresqlRecordFilterPopupController.class;
-            } else if (this.source instanceof ShellSqlServerTableTreeItem || this.source instanceof ShellSqlServerViewTreeItem) {
-                popup = ShellSqlServerRecordFilterPopupController.class;
-            } else if (this.source instanceof ShellH2TableTreeItem || this.source instanceof ShellH2ViewTreeItem) {
-                popup = ShellH2RecordFilterPopupController.class;
-            } else if (this.source instanceof ShellSqliteTableTreeItem || this.source instanceof ShellSqliteViewTreeItem) {
-                popup = ShellSqliteRecordFilterPopupController.class;
-            }
-            if (popup == null) {
-                return;
-            }
-            PopupAdapter adapter = PopupManager.parsePopup(popup);
+            PopupAdapter adapter = PopupManager.parsePopup(ShellDBRecordFilterPopupController.class);
             adapter.setProp("item", this.source);
             adapter.setProp("filters", filters);
+            adapter.setProp("filterSupplier", (Supplier<DBRecordFilter>) () -> ShellRecordTargets.createFilter(this.dialect));
             adapter.showPopup(owner);
             adapter.setSubmitHandler(result -> {
                 List<DBRecordFilter> submitted = new ArrayList<>();
@@ -784,31 +820,9 @@ public final class ShellRecordTargets {
 
         @Override
         public void showColumnInfo(DBColumn column) {
-            Class<?> popup = null;
-            if (column instanceof MysqlColumn) {
-                popup = ShellMysqlFieldInfoPopupController.class;
-            } else if (column instanceof MariadbColumn) {
-                popup = ShellMariadbFieldInfoPopupController.class;
-            } else if (column instanceof DamengColumn) {
-                popup = ShellDamengFieldInfoPopupController.class;
-            } else if (column instanceof Db2Column) {
-                popup = ShellDb2FieldInfoPopupController.class;
-            } else if (column instanceof OracleColumn) {
-                popup = ShellOracleFieldInfoPopupController.class;
-            } else if (column instanceof PostgresqlColumn) {
-                popup = ShellPostgresqlFieldInfoPopupController.class;
-            } else if (column instanceof SqlServerColumn) {
-                popup = ShellSqlServerFieldInfoPopupController.class;
-            } else if (column instanceof H2Column) {
-                popup = ShellH2FieldInfoPopupController.class;
-            } else if (column instanceof SQLiteColumn) {
-                popup = ShellSqliteFieldInfoPopupController.class;
-            }
-            if (popup == null) {
-                return;
-            }
-            PopupAdapter adapter = PopupManager.parsePopup(popup);
+            PopupAdapter adapter = PopupManager.parsePopup(ShellDBFieldInfoPopupController.class);
             adapter.setProp("column", column);
+            adapter.setProp("tags", ShellRecordTargets.columnTags(column));
             adapter.showPopup(StageManager.getFrontWindow(), MouseUtil.getMouseX(), MouseUtil.getMouseY());
         }
 

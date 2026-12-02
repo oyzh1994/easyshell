@@ -3,7 +3,8 @@ package cn.oyzh.easyshell.fx.dameng.table;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.index.DamengIndex;
-import cn.oyzh.easyshell.popups.dameng.ShellDamengIndexFieldPopupController;
+import cn.oyzh.easyshell.fx.db.ShellDBIndexColumnListView;
+import cn.oyzh.easyshell.popups.db.ShellDBIndexFieldPopupController;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
 import cn.oyzh.fx.plus.window.PopupAdapter;
@@ -69,14 +70,14 @@ public class ShellDamengIndexFieldTextFiled extends ChooseTextField {
      */
     protected void initPopup() {
         this.disable();
-        this.popup = PopupManager.parsePopup(ShellDamengIndexFieldPopupController.class);
+        this.popup = PopupManager.parsePopup(ShellDBIndexFieldPopupController.class);
         this.popup.setProp("dbIndex", this.dbIndex);
         this.popup.setProp("columns", this.columns);
         this.popup.setProp("columnList", this.columnList);
         this.popup.setProp("onSubmit", (Runnable) () -> {
             this.enable();
             this.skin().resetButtonColor();
-            ShellDamengIndexColumnListView listView = this.listView();
+            ShellDBIndexColumnListView listView = this.listView();
             if (listView != null) {
                 this.columns = listView.getColumns();
             }
@@ -123,9 +124,9 @@ public class ShellDamengIndexFieldTextFiled extends ChooseTextField {
      *
      * @return 索引字段选择列表，弹出框未初始化时返回 null
      */
-    protected ShellDamengIndexColumnListView listView() {
+    protected ShellDBIndexColumnListView listView() {
         if (this.popup != null && this.popup.content() != null) {
-            return (ShellDamengIndexColumnListView) this.popup.content().lookup("#listView");
+            return (ShellDBIndexColumnListView) this.popup.content().lookup("#listView");
         }
         return null;
     }

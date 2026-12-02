@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.util.db.ShellDB18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.CopySVGGlyph;
@@ -60,6 +61,13 @@ public abstract class ShellDBTableTreeItem<V extends RichTreeItemValue, T extend
     public T value() {
         return this.value;
     }
+
+    /**
+     * 获取字段列表
+     *
+     * @return 字段列表
+     */
+    public abstract List<? extends DBColumn> columns();
 
     @SuppressWarnings("unchecked")
     @Override
