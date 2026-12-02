@@ -7,36 +7,6 @@ import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.view.DamengView;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.dameng.function.ShellDamengFunctionDesignEvent;
-import cn.oyzh.easyshell.event.dameng.function.ShellDamengFunctionDroppedEvent;
-import cn.oyzh.easyshell.event.dameng.function.ShellDamengFunctionRenamedEvent;
-import cn.oyzh.easyshell.event.dameng.procedure.ShellDamengProcedureDesignEvent;
-import cn.oyzh.easyshell.event.dameng.procedure.ShellDamengProcedureDroppedEvent;
-import cn.oyzh.easyshell.event.dameng.procedure.ShellDamengProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.dameng.query.ShellDamengQueryAddEvent;
-import cn.oyzh.easyshell.event.dameng.query.ShellDamengQueryDeletedEvent;
-import cn.oyzh.easyshell.event.dameng.query.ShellDamengQueryOpenEvent;
-import cn.oyzh.easyshell.event.dameng.query.ShellDamengQueryRenamedEvent;
-import cn.oyzh.easyshell.event.dameng.schema.ShellDamengSchemaAddedEvent;
-import cn.oyzh.easyshell.event.dameng.schema.ShellDamengSchemaClosedEvent;
-import cn.oyzh.easyshell.event.dameng.schema.ShellDamengSchemaDroppedEvent;
-import cn.oyzh.easyshell.event.dameng.schema.ShellDamengSchemaUpdatedEvent;
-import cn.oyzh.easyshell.event.dameng.sequence.ShellDamengSequenceDesignEvent;
-import cn.oyzh.easyshell.event.dameng.sequence.ShellDamengSequenceDroppedEvent;
-import cn.oyzh.easyshell.event.dameng.sequence.ShellDamengSequenceRenamedEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableAlertedEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableClearedEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableDesignEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableDroppedEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableOpenEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableRenamedEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableTruncatedEvent;
-import cn.oyzh.easyshell.event.dameng.terminal.ShellDamengTerminalOpenEvent;
-import cn.oyzh.easyshell.event.dameng.view.ShellDamengViewAlertedEvent;
-import cn.oyzh.easyshell.event.dameng.view.ShellDamengViewDesignEvent;
-import cn.oyzh.easyshell.event.dameng.view.ShellDamengViewDroppedEvent;
-import cn.oyzh.easyshell.event.dameng.view.ShellDamengViewOpenEvent;
-import cn.oyzh.easyshell.event.dameng.view.ShellDamengViewRenamedEvent;
 import cn.oyzh.easyshell.trees.dameng.function.ShellDamengFunctionTreeItem;
 import cn.oyzh.easyshell.trees.dameng.procedure.ShellDamengProcedureTreeItem;
 import cn.oyzh.easyshell.trees.dameng.query.ShellDamengQueryTreeItem;
@@ -45,6 +15,36 @@ import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.dameng.sequence.ShellDamengSequenceTreeItem;
 import cn.oyzh.easyshell.trees.dameng.table.ShellDamengTableTreeItem;
 import cn.oyzh.easyshell.trees.dameng.view.ShellDamengViewTreeItem;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.event.EventUtil;
 
 /**
@@ -62,7 +62,7 @@ public class ShellDamengEventUtil {
      * @param dbItem 数据库节点
      */
     public static void tableOpen(ShellDamengTableTreeItem item, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengTableOpenEvent event = new ShellDamengTableOpenEvent();
+        ShellDBTableOpenEvent event = new ShellDBTableOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -75,7 +75,7 @@ public class ShellDamengEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableAlerted(String tableName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengTableAlertedEvent event = new ShellDamengTableAlertedEvent();
+        ShellDBTableAlertedEvent event = new ShellDBTableAlertedEvent();
         event.data(tableName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -89,7 +89,7 @@ public class ShellDamengEventUtil {
      * @param dbItem       数据库节点
      */
     public static void tableRenamed(String tableName, String newTableName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengTableRenamedEvent event = new ShellDamengTableRenamedEvent();
+        ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
         event.setDbItem(dbItem);
         event.data(tableName);
         event.setNewTableName(newTableName);
@@ -104,7 +104,7 @@ public class ShellDamengEventUtil {
      * @param dbItem      数据库节点
      */
     public static void viewRenamed(String viewName, String newViewName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengViewRenamedEvent event = new ShellDamengViewRenamedEvent();
+        ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
         event.setDbItem(dbItem);
         event.data(viewName);
         event.setNewViewName(newViewName);
@@ -119,7 +119,7 @@ public class ShellDamengEventUtil {
      * @param dbItem          数据库节点
      */
     public static void functionRenamed(String functionName, String newFunctionName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengFunctionRenamedEvent event = new ShellDamengFunctionRenamedEvent();
+        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
         event.setDbItem(dbItem);
         event.data(functionName);
         event.setNewFunctionName(newFunctionName);
@@ -134,7 +134,7 @@ public class ShellDamengEventUtil {
      * @param dbItem           数据库节点
      */
     public static void procedureRenamed(String procedureName, String newProcedureName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengProcedureRenamedEvent event = new ShellDamengProcedureRenamedEvent();
+        ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
         event.setDbItem(dbItem);
         event.data(procedureName);
         event.setNewProcedureName(newProcedureName);
@@ -148,7 +148,7 @@ public class ShellDamengEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableCleared(ShellDamengTableTreeItem tableItem, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengTableClearedEvent event = new ShellDamengTableClearedEvent();
+        ShellDBTableClearedEvent event = new ShellDBTableClearedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -161,7 +161,7 @@ public class ShellDamengEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableTruncated(ShellDamengTableTreeItem tableItem, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengTableTruncatedEvent event = new ShellDamengTableTruncatedEvent();
+        ShellDBTableTruncatedEvent event = new ShellDBTableTruncatedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -174,7 +174,7 @@ public class ShellDamengEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableDropped(ShellDamengTableTreeItem tableItem, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengTableDroppedEvent event = new ShellDamengTableDroppedEvent();
+        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -186,7 +186,7 @@ public class ShellDamengEventUtil {
      * @param dbItem 数据库节点
      */
     public static void schemaClosed(ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengSchemaClosedEvent event = new ShellDamengSchemaClosedEvent();
+        ShellDBSchemaClosedEvent event = new ShellDBSchemaClosedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -198,7 +198,7 @@ public class ShellDamengEventUtil {
      * @param schema      模式
      */
     public static void schemaAdded(ShellDamengRootTreeItem connectItem, DamengSchema schema) {
-        ShellDamengSchemaAddedEvent event = new ShellDamengSchemaAddedEvent();
+        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -211,7 +211,7 @@ public class ShellDamengEventUtil {
      * @param schema      模式
      */
     public static void schemaUpdated(ShellDamengRootTreeItem connectItem, DamengSchema schema) {
-        ShellDamengSchemaUpdatedEvent event = new ShellDamengSchemaUpdatedEvent();
+        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -223,7 +223,7 @@ public class ShellDamengEventUtil {
      * @param dbItem 数据库节点
      */
     public static void schemaDropped(ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengSchemaDroppedEvent event = new ShellDamengSchemaDroppedEvent();
+        ShellDBSchemaDroppedEvent event = new ShellDBSchemaDroppedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -234,7 +234,7 @@ public class ShellDamengEventUtil {
      * @param item 数据库节点
      */
     public static void queryAdd(ShellDamengSchemaTreeItem item) {
-        ShellDamengQueryAddEvent event = new ShellDamengQueryAddEvent();
+        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -245,7 +245,7 @@ public class ShellDamengEventUtil {
      * @param item 查询节点
      */
     public static void queryDeleted(ShellDamengQueryTreeItem item) {
-        ShellDamengQueryDeletedEvent event = new ShellDamengQueryDeletedEvent();
+        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -257,7 +257,7 @@ public class ShellDamengEventUtil {
      * @param item  数据库节点
      */
     public static void queryOpen(ShellQuery query, ShellDamengSchemaTreeItem item) {
-        ShellDamengQueryOpenEvent event = new ShellDamengQueryOpenEvent();
+        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
         event.data(query);
         event.setDbItem(item);
         EventUtil.post(event);
@@ -270,7 +270,7 @@ public class ShellDamengEventUtil {
      * @param queryName 查询名称
      */
     public static void queryRenamed(ShellDamengQueryTreeItem item, String queryName) {
-        ShellDamengQueryRenamedEvent event = new ShellDamengQueryRenamedEvent();
+        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
         event.data(item);
         event.setQueryName(queryName);
         EventUtil.post(event);
@@ -283,7 +283,7 @@ public class ShellDamengEventUtil {
      * @param dbItem 数据库节点
      */
     public static void viewOpen(ShellDamengViewTreeItem item, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengViewOpenEvent event = new ShellDamengViewOpenEvent();
+        ShellDBViewOpenEvent event = new ShellDBViewOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -296,7 +296,7 @@ public class ShellDamengEventUtil {
      * @param dbItem   数据库节点
      */
     public static void designFunction(DamengFunction function, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengFunctionDesignEvent event = new ShellDamengFunctionDesignEvent();
+        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
         event.data(function);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -309,7 +309,7 @@ public class ShellDamengEventUtil {
      * @param dbItem    数据库节点
      */
     public static void designProcedure(DamengProcedure procedure, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengProcedureDesignEvent event = new ShellDamengProcedureDesignEvent();
+        ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
         event.data(procedure);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -322,7 +322,7 @@ public class ShellDamengEventUtil {
      * @param dbItem   数据库节点
      */
     public static void viewAlerted(String viewName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengViewAlertedEvent event = new ShellDamengViewAlertedEvent();
+        ShellDBViewAlertedEvent event = new ShellDBViewAlertedEvent();
         event.data(viewName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -335,7 +335,7 @@ public class ShellDamengEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designView(DamengView dbView, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengViewDesignEvent event = new ShellDamengViewDesignEvent();
+        ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
         event.data(dbView);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -347,7 +347,7 @@ public class ShellDamengEventUtil {
      * @param treeItem 视图节点
      */
     public static void dropView(ShellDamengViewTreeItem treeItem) {
-        ShellDamengViewDroppedEvent event = new ShellDamengViewDroppedEvent();
+        ShellDBViewDroppedEvent event = new ShellDBViewDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -358,7 +358,7 @@ public class ShellDamengEventUtil {
      * @param treeItem 函数节点
      */
     public static void dropFunction(ShellDamengFunctionTreeItem treeItem) {
-        ShellDamengFunctionDroppedEvent event = new ShellDamengFunctionDroppedEvent();
+        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -369,7 +369,7 @@ public class ShellDamengEventUtil {
      * @param treeItem 存储过程节点
      */
     public static void dropProcedure(ShellDamengProcedureTreeItem treeItem) {
-        ShellDamengProcedureDroppedEvent event = new ShellDamengProcedureDroppedEvent();
+        ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -381,7 +381,7 @@ public class ShellDamengEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designTable(DamengTable table, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengTableDesignEvent event = new ShellDamengTableDesignEvent();
+        ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
         event.data(table);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -393,26 +393,26 @@ public class ShellDamengEventUtil {
      * @param dbItem 数据库节点
      */
     public static void terminalOpen(ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengTerminalOpenEvent event = new ShellDamengTerminalOpenEvent();
+        ShellDBTerminalOpenEvent event = new ShellDBTerminalOpenEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
 
     public static void designSequence(DamengSequence sequence, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengSequenceDesignEvent event = new ShellDamengSequenceDesignEvent();
+        ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
         event.data(sequence);
         event.setDbItem(dbItem);
         EventUtil.post(event);
     }
 
     public static void dropSequence(ShellDamengSequenceTreeItem treeItem) {
-        ShellDamengSequenceDroppedEvent event = new ShellDamengSequenceDroppedEvent();
+        ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
 
     public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellDamengSchemaTreeItem dbItem) {
-        ShellDamengSequenceRenamedEvent event = new ShellDamengSequenceRenamedEvent();
+        ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
         event.setDbItem(dbItem);
         event.data(oldSequenceName);
         event.setNewSequenceName(newSequenceName);

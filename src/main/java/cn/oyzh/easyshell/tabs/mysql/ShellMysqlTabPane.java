@@ -5,6 +5,12 @@ import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.trees.mysql.query.ShellMysqlQueryTreeItem;
+import cn.oyzh.easyshell.mysql.function.MysqlFunction;
+import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
+import cn.oyzh.easyshell.mysql.view.MysqlView;
+import cn.oyzh.easyshell.mysql.table.MysqlTable;
+import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerRenamedEvent;
 import cn.oyzh.easyshell.event.db.index.ShellIndexDesignEvent;
@@ -13,34 +19,34 @@ import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDesignEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
 import cn.oyzh.easyshell.event.db.index.ShellIndexDroppedEvent;
-import cn.oyzh.easyshell.event.mysql.database.ShellMysqlDatabaseClosedEvent;
-import cn.oyzh.easyshell.event.mysql.database.ShellMysqlDatabaseDroppedEvent;
-import cn.oyzh.easyshell.event.mysql.event.ShellMysqlEventDesignEvent;
-import cn.oyzh.easyshell.event.mysql.event.ShellMysqlEventDroppedEvent;
-import cn.oyzh.easyshell.event.mysql.event.ShellMysqlEventRenamedEvent;
-import cn.oyzh.easyshell.event.mysql.function.ShellMysqlFunctionDesignEvent;
-import cn.oyzh.easyshell.event.mysql.function.ShellMysqlFunctionDroppedEvent;
-import cn.oyzh.easyshell.event.mysql.function.ShellMysqlFunctionRenamedEvent;
-import cn.oyzh.easyshell.event.mysql.procedure.ShellMysqlProcedureDesignEvent;
-import cn.oyzh.easyshell.event.mysql.procedure.ShellMysqlProcedureDroppedEvent;
-import cn.oyzh.easyshell.event.mysql.procedure.ShellMysqlProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.mysql.query.ShellMysqlQueryAddEvent;
-import cn.oyzh.easyshell.event.mysql.query.ShellMysqlQueryDeletedEvent;
-import cn.oyzh.easyshell.event.mysql.query.ShellMysqlQueryOpenEvent;
-import cn.oyzh.easyshell.event.mysql.query.ShellMysqlQueryRenamedEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableAlertedEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableClearedEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableDesignEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableDroppedEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableOpenEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableRenamedEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableTruncatedEvent;
-import cn.oyzh.easyshell.event.mysql.terminal.ShellMysqlTerminalOpenEvent;
-import cn.oyzh.easyshell.event.mysql.view.ShellMysqlViewAlertedEvent;
-import cn.oyzh.easyshell.event.mysql.view.ShellMysqlViewDesignEvent;
-import cn.oyzh.easyshell.event.mysql.view.ShellMysqlViewDroppedEvent;
-import cn.oyzh.easyshell.event.mysql.view.ShellMysqlViewOpenEvent;
-import cn.oyzh.easyshell.event.mysql.view.ShellMysqlViewRenamedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+import cn.oyzh.easyshell.event.db.event.ShellDBEventDesignEvent;
+import cn.oyzh.easyshell.event.db.event.ShellDBEventDroppedEvent;
+import cn.oyzh.easyshell.event.db.event.ShellDBEventRenamedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
@@ -301,9 +307,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableOpen(ShellMysqlTableOpenEvent event) {
+    private void onTableOpen(ShellDBTableOpenEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.tableName());
             if (tab == null) {
                 tab = new ShellDBRecordTab();
                 this.addTab(tab);
@@ -321,13 +331,17 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableRenamed(ShellMysqlTableRenamedEvent event) {
+    private void onTableRenamed(ShellDBTableRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewTableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.getNewTableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellMysqlTableDesignTab tab2 = this.getTableDesignTab(event.getDbItem(), event.tableName());
+            ShellMysqlTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -343,9 +357,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableCleared(ShellMysqlTableClearedEvent event) {
+    private void onTableCleared(ShellDBTableClearedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -360,9 +378,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableTruncated(ShellMysqlTableTruncatedEvent event) {
+    private void onTableTruncated(ShellDBTableTruncatedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -377,13 +399,17 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableDropped(ShellMysqlTableDroppedEvent event) {
+    private void onTableDropped(ShellDBTableDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.tableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellMysqlTableDesignTab tab2 = this.getTableDesignTab(event.getDbItem(), event.tableName());
+            ShellMysqlTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -399,9 +425,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableAlerted(ShellMysqlTableAlertedEvent event) {
+    private void onTableAlerted(ShellDBTableAlertedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -418,9 +448,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewOpen(ShellMysqlViewOpenEvent event) {
+    private void onViewOpen(ShellDBViewOpenEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.viewName());
             if (tab == null) {
                 tab = new ShellDBRecordTab();
                 this.addTab(tab);
@@ -438,13 +472,17 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onQueryAdd(ShellMysqlQueryAddEvent event) {
+    private void onQueryAdd(ShellDBQueryAddEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
             ShellDBQueryMainTab tab = new ShellDBQueryMainTab();
             this.addTab(tab);
             this.select(tab);
             ShellQuery query = new ShellQuery();
-            tab.init(query, ShellQueryTargets.of(event.data()));
+            tab.init(query, ShellQueryTargets.of(dbItem));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -456,7 +494,11 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onQueryDeleted(ShellMysqlQueryDeletedEvent event) {
+    private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellMysqlQueryTreeItem)) {
+            return;
+        }
         try {
             ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
@@ -473,12 +515,16 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onQueryOpen(ShellMysqlQueryOpenEvent event) {
+    private void onQueryOpen(ShellDBQueryOpenEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
             ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab == null) {
                 tab = new ShellDBQueryMainTab();
-                tab.init(event.data(), ShellQueryTargets.of(event.getDbItem()));
+                tab.init(event.data(), ShellQueryTargets.of(dbItem));
                 this.addTab(tab);
             }
             this.select(tab);
@@ -493,7 +539,11 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onQueryRenamed(ShellMysqlQueryRenamedEvent event) {
+    private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellMysqlQueryTreeItem)) {
+            return;
+        }
         try {
             ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
@@ -510,9 +560,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onEventRenamed(ShellMysqlEventRenamedEvent event) {
+    private void onEventRenamed(ShellDBEventRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellMysqlEventDesignTab tab = this.getEventDesignTab(event.getDbItem(), event.eventName());
+            ShellMysqlEventDesignTab tab = this.getEventDesignTab(dbItem, event.eventName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -528,9 +582,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onFunctionRenamed(ShellMysqlFunctionRenamedEvent event) {
+    private void onFunctionRenamed(ShellDBFunctionRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellMysqlFunctionDesignTab tab = this.getFunctionDesignTab(event.getDbItem(), event.functionName());
+            ShellMysqlFunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -546,9 +604,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onProcedureRenamed(ShellMysqlProcedureRenamedEvent event) {
+    private void onProcedureRenamed(ShellDBProcedureRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellMysqlProcedureDesignTab tab = this.getProcedureDesignTab(event.getDbItem(), event.procedureName());
+            ShellMysqlProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -564,10 +626,14 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onDatabaseClosed(ShellMysqlDatabaseClosedEvent event) {
-        this.removeTab(this.getBaseTabs(event.data()));
-        this.removeTab(this.getIndexTabs(event.data()));
-        this.removeTab(this.getTriggerTabs(event.data()));
+    private void onDatabaseClosed(ShellDBSchemaClosedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
+        this.removeTab(this.getBaseTabs(dbItem));
+        this.removeTab(this.getIndexTabs(dbItem));
+        this.removeTab(this.getTriggerTabs(dbItem));
     }
 
     /**
@@ -576,10 +642,14 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onDatabaseDropped(ShellMysqlDatabaseDroppedEvent event) {
-        this.removeTab(this.getBaseTabs(event.data()));
-        this.removeTab(this.getIndexTabs(event.data()));
-        this.removeTab(this.getTriggerTabs(event.data()));
+    private void onDatabaseDropped(ShellDBSchemaDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
+        this.removeTab(this.getBaseTabs(dbItem));
+        this.removeTab(this.getIndexTabs(dbItem));
+        this.removeTab(this.getTriggerTabs(dbItem));
         ShellMysqlQueryUtil.refreshIndex(this.getClient());
     }
 
@@ -589,12 +659,16 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onFunctionDesign(ShellMysqlFunctionDesignEvent event) {
+    private void onFunctionDesign(ShellDBFunctionDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellMysqlFunctionDesignTab tab = this.getFunctionDesignTab(event.getDbItem(), event.functionName());
+            ShellMysqlFunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName());
             if (tab == null) {
                 tab = new ShellMysqlFunctionDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((MysqlFunction) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -609,12 +683,16 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onProcedureDesign(ShellMysqlProcedureDesignEvent event) {
+    private void onProcedureDesign(ShellDBProcedureDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellMysqlProcedureDesignTab tab = this.getProcedureDesignTab(event.getDbItem(), event.procedureName());
+            ShellMysqlProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName());
             if (tab == null) {
                 tab = new ShellMysqlProcedureDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((MysqlProcedure) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -629,12 +707,16 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onEventDesign(ShellMysqlEventDesignEvent event) {
+    private void onEventDesign(ShellDBEventDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellMysqlEventDesignTab tab = this.getEventDesignTab(event.getDbItem(), event.eventName());
+            ShellMysqlEventDesignTab tab = this.getEventDesignTab(dbItem, event.eventName());
             if (tab == null) {
                 tab = new ShellMysqlEventDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((MysqlEvent) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -847,12 +929,16 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewDesign(ShellMysqlViewDesignEvent event) {
+    private void onViewDesign(ShellDBViewDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellMysqlViewDesignTab tab = this.getViewDesignTab(event.getDbItem(), event.viewName());
+            ShellMysqlViewDesignTab tab = this.getViewDesignTab(dbItem, event.viewName());
             if (tab == null) {
                 tab = new ShellMysqlViewDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((MysqlView) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -867,12 +953,16 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableDesign(ShellMysqlTableDesignEvent event) {
+    private void onTableDesign(ShellDBTableDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellMysqlTableDesignTab tab = this.getTableDesignTab(event.getDbItem(), event.tableName());
+            ShellMysqlTableDesignTab tab = this.getTableDesignTab(dbItem, event.tableName());
             if (tab == null) {
                 tab = new ShellMysqlTableDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((MysqlTable) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -887,9 +977,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void viewAlerted(ShellMysqlViewAlertedEvent event) {
+    private void viewAlerted(ShellDBViewAlertedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -906,13 +1000,17 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewRenamed(ShellMysqlViewRenamedEvent event) {
+    private void onViewRenamed(ShellDBViewRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewViewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.getNewViewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellMysqlViewDesignTab tab2 = this.getViewDesignTab(event.getDbItem(), event.viewName());
+            ShellMysqlViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -928,13 +1026,17 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewDropped(ShellMysqlViewDroppedEvent event) {
+    private void onViewDropped(ShellDBViewDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.viewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellMysqlViewDesignTab tab2 = this.getViewDesignTab(event.getDbItem(), event.viewName());
+            ShellMysqlViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -950,9 +1052,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onEventDropped(ShellMysqlEventDroppedEvent event) {
+    private void onEventDropped(ShellDBEventDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellMysqlEventDesignTab tab1 = this.getEventDesignTab(event.getDbItem(), event.eventName());
+            ShellMysqlEventDesignTab tab1 = this.getEventDesignTab(dbItem, event.eventName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -968,9 +1074,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onFunctionDropped(ShellMysqlFunctionDroppedEvent event) {
+    private void onFunctionDropped(ShellDBFunctionDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellMysqlFunctionDesignTab tab1 = this.getFunctionDesignTab(event.getDbItem(), event.functionName());
+            ShellMysqlFunctionDesignTab tab1 = this.getFunctionDesignTab(dbItem, event.functionName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -986,9 +1096,13 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onProcedureDropped(ShellMysqlProcedureDroppedEvent event) {
+    private void onProcedureDropped(ShellDBProcedureDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellMysqlProcedureDesignTab tab1 = this.getProcedureDesignTab(event.getDbItem(), event.procedureName());
+            ShellMysqlProcedureDesignTab tab1 = this.getProcedureDesignTab(dbItem, event.procedureName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1004,13 +1118,17 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTerminalOpen(ShellMysqlTerminalOpenEvent event) {
+    private void onTerminalOpen(ShellDBTerminalOpenEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBTerminalTab tab = this.getTerminalTab(event.data());
+            ShellDBTerminalTab tab = this.getTerminalTab(dbItem);
             if (tab == null) {
                 tab = new ShellDBTerminalTab();
                 this.addTab(tab);
-                tab.init(ShellTerminalTargets.of(event.data()));
+                tab.init(ShellTerminalTargets.of(dbItem));
             }
             this.select(tab);
         } catch (Exception ex) {

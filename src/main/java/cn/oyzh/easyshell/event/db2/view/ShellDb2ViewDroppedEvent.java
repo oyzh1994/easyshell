@@ -1,32 +1,32 @@
-package cn.oyzh.easyshell.event.db2.view;
-
-import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
-import cn.oyzh.easyshell.trees.db2.view.ShellDb2ViewTreeItem;
-import cn.oyzh.event.Event;
-
-/**
- * Db2视图已删除事件
- *
- * @author oyzh
- * @since 2025-11-06
- */
-public class ShellDb2ViewDroppedEvent extends Event<ShellDb2ViewTreeItem>   {
-
-    /**
-     * 获取视图名称
-     *
-     * @return 视图名称
-     */
-    public String viewName() {
-        return this.data().viewName();
-    }
-
-    /**
-     * 获取数据库节点
-     *
-     * @return 数据库节点
-     */
-    public ShellDb2SchemaTreeItem getDbItem() {
-        return this.data().dbItem();
-    }
-}
+//package cn.oyzh.easyshell.event.db2.view;
+//
+//import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
+//import cn.oyzh.easyshell.trees.db2.view.ShellDb2ViewTreeItem;
+//import cn.oyzh.event.Event;
+//
+///**
+// * Db2视图已删除事件
+// *
+// * @author oyzh
+// * @since 2025-11-06
+// */
+//public class ShellDb2ViewDroppedEvent extends Event<ShellDb2ViewTreeItem>   {
+//
+//    /**
+//     * 获取视图名称
+//     *
+//     * @return 视图名称
+//     */
+//    public String viewName() {
+//        return this.data().viewName();
+//    }
+//
+//    /**
+//     * 获取数据库节点
+//     *
+//     * @return 数据库节点
+//     */
+//    public ShellDb2SchemaTreeItem getDbItem() {
+//        return this.data().dbItem();
+//    }
+//}

@@ -1,45 +1,45 @@
-package cn.oyzh.easyshell.event.dameng.table;
-
-import cn.oyzh.easyshell.dameng.table.DamengTable;
-import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
-import cn.oyzh.event.Event;
-
-/**
- * 达梦表设计事件
- *
- * @author oyzh
- * @since 2026-09-02
- */
-public class ShellDamengTableDesignEvent extends Event<DamengTable> {
-
-    /**
-     * 数据库节点
-     */
-    private ShellDamengSchemaTreeItem dbItem;
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.dbItem.schema();
-    }
-
-    public ShellDamengSchemaTreeItem getDbItem() {
-        return dbItem;
-    }
-
-    public void setDbItem(ShellDamengSchemaTreeItem dbItem) {
-        this.dbItem = dbItem;
-    }
-
-    /**
-     * 获取表名称
-     *
-     * @return 表名称
-     */
-    public String tableName() {
-        return this.data().getName();
-    }
-}
+//package cn.oyzh.easyshell.event.dameng.table;
+//
+//import cn.oyzh.easyshell.dameng.table.DamengTable;
+//import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+//import cn.oyzh.event.Event;
+//
+///**
+// * 达梦表设计事件
+// *
+// * @author oyzh
+// * @since 2026-09-02
+// */
+//public class ShellDamengTableDesignEvent extends Event<DamengTable> {
+//
+//    /**
+//     * 数据库节点
+//     */
+//    private ShellDamengSchemaTreeItem dbItem;
+//
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.dbItem.schema();
+//    }
+//
+//    public ShellDamengSchemaTreeItem getDbItem() {
+//        return dbItem;
+//    }
+//
+//    public void setDbItem(ShellDamengSchemaTreeItem dbItem) {
+//        this.dbItem = dbItem;
+//    }
+//
+//    /**
+//     * 获取表名称
+//     *
+//     * @return 表名称
+//     */
+//    public String tableName() {
+//        return this.data().getName();
+//    }
+//}

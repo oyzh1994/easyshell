@@ -1,36 +1,6 @@
 package cn.oyzh.easyshell.event.mysql;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.mysql.database.ShellMysqlDatabaseAddedEvent;
-import cn.oyzh.easyshell.event.mysql.database.ShellMysqlDatabaseClosedEvent;
-import cn.oyzh.easyshell.event.mysql.database.ShellMysqlDatabaseDroppedEvent;
-import cn.oyzh.easyshell.event.mysql.database.ShellMysqlDatabaseUpdatedEvent;
-import cn.oyzh.easyshell.event.mysql.event.ShellMysqlEventDesignEvent;
-import cn.oyzh.easyshell.event.mysql.event.ShellMysqlEventDroppedEvent;
-import cn.oyzh.easyshell.event.mysql.event.ShellMysqlEventRenamedEvent;
-import cn.oyzh.easyshell.event.mysql.function.ShellMysqlFunctionDesignEvent;
-import cn.oyzh.easyshell.event.mysql.function.ShellMysqlFunctionDroppedEvent;
-import cn.oyzh.easyshell.event.mysql.function.ShellMysqlFunctionRenamedEvent;
-import cn.oyzh.easyshell.event.mysql.procedure.ShellMysqlProcedureDesignEvent;
-import cn.oyzh.easyshell.event.mysql.procedure.ShellMysqlProcedureDroppedEvent;
-import cn.oyzh.easyshell.event.mysql.procedure.ShellMysqlProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.mysql.query.ShellMysqlQueryAddEvent;
-import cn.oyzh.easyshell.event.mysql.query.ShellMysqlQueryDeletedEvent;
-import cn.oyzh.easyshell.event.mysql.query.ShellMysqlQueryOpenEvent;
-import cn.oyzh.easyshell.event.mysql.query.ShellMysqlQueryRenamedEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableAlertedEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableClearedEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableDesignEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableDroppedEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableOpenEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableRenamedEvent;
-import cn.oyzh.easyshell.event.mysql.table.ShellMysqlTableTruncatedEvent;
-import cn.oyzh.easyshell.event.mysql.terminal.ShellMysqlTerminalOpenEvent;
-import cn.oyzh.easyshell.event.mysql.view.ShellMysqlViewAlertedEvent;
-import cn.oyzh.easyshell.event.mysql.view.ShellMysqlViewDesignEvent;
-import cn.oyzh.easyshell.event.mysql.view.ShellMysqlViewDroppedEvent;
-import cn.oyzh.easyshell.event.mysql.view.ShellMysqlViewOpenEvent;
-import cn.oyzh.easyshell.event.mysql.view.ShellMysqlViewRenamedEvent;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.mysql.function.MysqlFunction;
@@ -45,6 +15,36 @@ import cn.oyzh.easyshell.trees.mysql.query.ShellMysqlQueryTreeItem;
 import cn.oyzh.easyshell.trees.mysql.root.ShellMysqlRootTreeItem;
 import cn.oyzh.easyshell.trees.mysql.table.ShellMysqlTableTreeItem;
 import cn.oyzh.easyshell.trees.mysql.view.ShellMysqlViewTreeItem;
+import cn.oyzh.easyshell.event.db.event.ShellDBEventDesignEvent;
+import cn.oyzh.easyshell.event.db.event.ShellDBEventDroppedEvent;
+import cn.oyzh.easyshell.event.db.event.ShellDBEventRenamedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.event.EventUtil;
 
 /**
@@ -62,7 +62,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void tableOpen(ShellMysqlTableTreeItem item, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlTableOpenEvent event = new ShellMysqlTableOpenEvent();
+        ShellDBTableOpenEvent event = new ShellDBTableOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -75,7 +75,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableAlerted(String tableName, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlTableAlertedEvent event = new ShellMysqlTableAlertedEvent();
+        ShellDBTableAlertedEvent event = new ShellDBTableAlertedEvent();
         event.data(tableName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -89,7 +89,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem       数据库节点
      */
     public static void tableRenamed(String tableName, String newTableName, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlTableRenamedEvent event = new ShellMysqlTableRenamedEvent();
+        ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
         event.setDbItem(dbItem);
         event.data(tableName);
         event.setNewTableName(newTableName);
@@ -104,7 +104,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem      数据库节点
      */
     public static void viewRenamed(String viewName, String newViewName, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlViewRenamedEvent event = new ShellMysqlViewRenamedEvent();
+        ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
         event.setDbItem(dbItem);
         event.data(viewName);
         event.setNewViewName(newViewName);
@@ -119,7 +119,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem       数据库节点
      */
     public static void eventRenamed(String eventName, String newEventName, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlEventRenamedEvent event = new ShellMysqlEventRenamedEvent();
+        ShellDBEventRenamedEvent event = new ShellDBEventRenamedEvent();
         event.setDbItem(dbItem);
         event.data(eventName);
         event.setNewEventName(newEventName);
@@ -134,7 +134,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem          数据库节点
      */
     public static void functionRenamed(String functionName, String newFunctionName, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlFunctionRenamedEvent event = new ShellMysqlFunctionRenamedEvent();
+        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
         event.setDbItem(dbItem);
         event.data(functionName);
         event.setNewFunctionName(newFunctionName);
@@ -149,7 +149,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem           数据库节点
      */
     public static void procedureRenamed(String procedureName, String newProcedureName, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlProcedureRenamedEvent event = new ShellMysqlProcedureRenamedEvent();
+        ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
         event.setDbItem(dbItem);
         event.data(procedureName);
         event.setNewProcedureName(newProcedureName);
@@ -163,7 +163,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableCleared(ShellMysqlTableTreeItem tableItem, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlTableClearedEvent event = new ShellMysqlTableClearedEvent();
+        ShellDBTableClearedEvent event = new ShellDBTableClearedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -176,7 +176,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableTruncated(ShellMysqlTableTreeItem tableItem, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlTableTruncatedEvent event = new ShellMysqlTableTruncatedEvent();
+        ShellDBTableTruncatedEvent event = new ShellDBTableTruncatedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -189,7 +189,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableDropped(ShellMysqlTableTreeItem tableItem, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlTableDroppedEvent event = new ShellMysqlTableDroppedEvent();
+        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -201,7 +201,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void databaseClosed(ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlDatabaseClosedEvent event = new ShellMysqlDatabaseClosedEvent();
+        ShellDBSchemaClosedEvent event = new ShellDBSchemaClosedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -213,7 +213,7 @@ public class ShellMysqlEventUtil {
      * @param database    数据库
      */
     public static void databaseAdded(ShellMysqlRootTreeItem connectItem, MysqlDatabase database) {
-        ShellMysqlDatabaseAddedEvent event = new ShellMysqlDatabaseAddedEvent();
+        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
         event.data(database);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -226,7 +226,7 @@ public class ShellMysqlEventUtil {
      * @param database    数据库
      */
     public static void databaseUpdated(ShellMysqlRootTreeItem connectItem, MysqlDatabase database) {
-        ShellMysqlDatabaseUpdatedEvent event = new ShellMysqlDatabaseUpdatedEvent();
+        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
         event.data(database);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -238,7 +238,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void databaseDropped(ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlDatabaseDroppedEvent event = new ShellMysqlDatabaseDroppedEvent();
+        ShellDBSchemaDroppedEvent event = new ShellDBSchemaDroppedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -249,7 +249,7 @@ public class ShellMysqlEventUtil {
      * @param item 数据库节点
      */
     public static void queryAdd(ShellMysqlDatabaseTreeItem item) {
-        ShellMysqlQueryAddEvent event = new ShellMysqlQueryAddEvent();
+        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -260,7 +260,7 @@ public class ShellMysqlEventUtil {
      * @param item 查询节点
      */
     public static void queryDeleted(ShellMysqlQueryTreeItem item) {
-        ShellMysqlQueryDeletedEvent event = new ShellMysqlQueryDeletedEvent();
+        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -272,7 +272,7 @@ public class ShellMysqlEventUtil {
      * @param item  数据库节点
      */
     public static void queryOpen(ShellQuery query, ShellMysqlDatabaseTreeItem item) {
-        ShellMysqlQueryOpenEvent event = new ShellMysqlQueryOpenEvent();
+        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
         event.data(query);
         event.setDbItem(item);
         EventUtil.post(event);
@@ -285,7 +285,7 @@ public class ShellMysqlEventUtil {
      * @param queryName 查询名称
      */
     public static void queryRenamed(ShellMysqlQueryTreeItem item, String queryName) {
-        ShellMysqlQueryRenamedEvent event = new ShellMysqlQueryRenamedEvent();
+        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
         event.data(item);
         event.setQueryName(queryName);
         EventUtil.post(event);
@@ -298,7 +298,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void viewOpen(ShellMysqlViewTreeItem item, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlViewOpenEvent event = new ShellMysqlViewOpenEvent();
+        ShellDBViewOpenEvent event = new ShellDBViewOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -311,7 +311,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem   数据库节点
      */
     public static void designFunction(MysqlFunction function, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlFunctionDesignEvent event = new ShellMysqlFunctionDesignEvent();
+        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
         event.data(function);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -324,7 +324,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem    数据库节点
      */
     public static void designProcedure(MysqlProcedure procedure, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlProcedureDesignEvent event = new ShellMysqlProcedureDesignEvent();
+        ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
         event.data(procedure);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -337,7 +337,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designEvent(MysqlEvent event, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlEventDesignEvent event1 = new ShellMysqlEventDesignEvent();
+        ShellDBEventDesignEvent event1 = new ShellDBEventDesignEvent();
         event1.data(event);
         event1.setDbItem(dbItem);
         EventUtil.post(event1);
@@ -350,7 +350,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem   数据库节点
      */
     public static void viewAlerted(String viewName, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlViewAlertedEvent event = new ShellMysqlViewAlertedEvent();
+        ShellDBViewAlertedEvent event = new ShellDBViewAlertedEvent();
         event.data(viewName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -363,7 +363,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designView(MysqlView dbView, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlViewDesignEvent event = new ShellMysqlViewDesignEvent();
+        ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
         event.data(dbView);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -375,7 +375,7 @@ public class ShellMysqlEventUtil {
      * @param treeItem 视图节点
      */
     public static void dropView(ShellMysqlViewTreeItem treeItem) {
-        ShellMysqlViewDroppedEvent event = new ShellMysqlViewDroppedEvent();
+        ShellDBViewDroppedEvent event = new ShellDBViewDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -386,7 +386,7 @@ public class ShellMysqlEventUtil {
      * @param treeItem 函数节点
      */
     public static void dropFunction(ShellMysqlFunctionTreeItem treeItem) {
-        ShellMysqlFunctionDroppedEvent event = new ShellMysqlFunctionDroppedEvent();
+        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -397,7 +397,7 @@ public class ShellMysqlEventUtil {
      * @param treeItem 存储过程节点
      */
     public static void dropProcedure(ShellMysqlProcedureTreeItem treeItem) {
-        ShellMysqlProcedureDroppedEvent event = new ShellMysqlProcedureDroppedEvent();
+        ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -408,7 +408,7 @@ public class ShellMysqlEventUtil {
      * @param treeItem 事件节点
      */
     public static void dropEvent(ShellMysqlEventTreeItem treeItem) {
-        ShellMysqlEventDroppedEvent event = new ShellMysqlEventDroppedEvent();
+        ShellDBEventDroppedEvent event = new ShellDBEventDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -420,7 +420,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designTable(MysqlTable table, ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlTableDesignEvent event = new ShellMysqlTableDesignEvent();
+        ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
         event.data(table);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -439,7 +439,7 @@ public class ShellMysqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void terminalOpen(ShellMysqlDatabaseTreeItem dbItem) {
-        ShellMysqlTerminalOpenEvent event = new ShellMysqlTerminalOpenEvent();
+        ShellDBTerminalOpenEvent event = new ShellDBTerminalOpenEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }

@@ -7,36 +7,6 @@ import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.sqlserver.function.ShellSqlServerFunctionDesignEvent;
-import cn.oyzh.easyshell.event.sqlserver.function.ShellSqlServerFunctionDroppedEvent;
-import cn.oyzh.easyshell.event.sqlserver.function.ShellSqlServerFunctionRenamedEvent;
-import cn.oyzh.easyshell.event.sqlserver.procedure.ShellSqlServerProcedureDesignEvent;
-import cn.oyzh.easyshell.event.sqlserver.procedure.ShellSqlServerProcedureDroppedEvent;
-import cn.oyzh.easyshell.event.sqlserver.procedure.ShellSqlServerProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.sqlserver.query.ShellSqlServerQueryAddEvent;
-import cn.oyzh.easyshell.event.sqlserver.query.ShellSqlServerQueryDeletedEvent;
-import cn.oyzh.easyshell.event.sqlserver.query.ShellSqlServerQueryOpenEvent;
-import cn.oyzh.easyshell.event.sqlserver.query.ShellSqlServerQueryRenamedEvent;
-import cn.oyzh.easyshell.event.sqlserver.schema.ShellSqlServerSchemaAddedEvent;
-import cn.oyzh.easyshell.event.sqlserver.schema.ShellSqlServerSchemaClosedEvent;
-import cn.oyzh.easyshell.event.sqlserver.schema.ShellSqlServerSchemaDroppedEvent;
-import cn.oyzh.easyshell.event.sqlserver.schema.ShellSqlServerSchemaUpdatedEvent;
-import cn.oyzh.easyshell.event.sqlserver.sequence.ShellSqlServerSequenceDesignEvent;
-import cn.oyzh.easyshell.event.sqlserver.sequence.ShellSqlServerSequenceDroppedEvent;
-import cn.oyzh.easyshell.event.sqlserver.sequence.ShellSqlServerSequenceRenamedEvent;
-import cn.oyzh.easyshell.event.sqlserver.table.ShellSqlServerTableAlertedEvent;
-import cn.oyzh.easyshell.event.sqlserver.table.ShellSqlServerTableClearedEvent;
-import cn.oyzh.easyshell.event.sqlserver.table.ShellSqlServerTableDesignEvent;
-import cn.oyzh.easyshell.event.sqlserver.table.ShellSqlServerTableDroppedEvent;
-import cn.oyzh.easyshell.event.sqlserver.table.ShellSqlServerTableOpenEvent;
-import cn.oyzh.easyshell.event.sqlserver.table.ShellSqlServerTableRenamedEvent;
-import cn.oyzh.easyshell.event.sqlserver.table.ShellSqlServerTableTruncatedEvent;
-import cn.oyzh.easyshell.event.sqlserver.terminal.ShellSqlServerTerminalOpenEvent;
-import cn.oyzh.easyshell.event.sqlserver.view.ShellSqlServerViewAlertedEvent;
-import cn.oyzh.easyshell.event.sqlserver.view.ShellSqlServerViewDesignEvent;
-import cn.oyzh.easyshell.event.sqlserver.view.ShellSqlServerViewDroppedEvent;
-import cn.oyzh.easyshell.event.sqlserver.view.ShellSqlServerViewOpenEvent;
-import cn.oyzh.easyshell.event.sqlserver.view.ShellSqlServerViewRenamedEvent;
 import cn.oyzh.easyshell.trees.sqlserver.function.ShellSqlServerFunctionTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.procedure.ShellSqlServerProcedureTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.query.ShellSqlServerQueryTreeItem;
@@ -45,6 +15,36 @@ import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.sequence.ShellSqlServerSequenceTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.table.ShellSqlServerTableTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.view.ShellSqlServerViewTreeItem;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.event.EventUtil;
 
 /**
@@ -62,7 +62,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem 数据库节点
      */
     public static void tableOpen(ShellSqlServerTableTreeItem item, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerTableOpenEvent event = new ShellSqlServerTableOpenEvent();
+        ShellDBTableOpenEvent event = new ShellDBTableOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -75,7 +75,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableAlerted(String tableName, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerTableAlertedEvent event = new ShellSqlServerTableAlertedEvent();
+        ShellDBTableAlertedEvent event = new ShellDBTableAlertedEvent();
         event.data(tableName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -89,7 +89,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem       数据库节点
      */
     public static void tableRenamed(String tableName, String newTableName, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerTableRenamedEvent event = new ShellSqlServerTableRenamedEvent();
+        ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
         event.setDbItem(dbItem);
         event.data(tableName);
         event.setNewTableName(newTableName);
@@ -104,7 +104,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem      数据库节点
      */
     public static void viewRenamed(String viewName, String newViewName, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerViewRenamedEvent event = new ShellSqlServerViewRenamedEvent();
+        ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
         event.setDbItem(dbItem);
         event.data(viewName);
         event.setNewViewName(newViewName);
@@ -119,7 +119,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem          数据库节点
      */
     public static void functionRenamed(String functionName, String newFunctionName, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerFunctionRenamedEvent event = new ShellSqlServerFunctionRenamedEvent();
+        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
         event.setDbItem(dbItem);
         event.data(functionName);
         event.setNewFunctionName(newFunctionName);
@@ -134,7 +134,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem           数据库节点
      */
     public static void procedureRenamed(String procedureName, String newProcedureName, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerProcedureRenamedEvent event = new ShellSqlServerProcedureRenamedEvent();
+        ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
         event.setDbItem(dbItem);
         event.data(procedureName);
         event.setNewProcedureName(newProcedureName);
@@ -148,7 +148,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableCleared(ShellSqlServerTableTreeItem tableItem, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerTableClearedEvent event = new ShellSqlServerTableClearedEvent();
+        ShellDBTableClearedEvent event = new ShellDBTableClearedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -161,7 +161,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableTruncated(ShellSqlServerTableTreeItem tableItem, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerTableTruncatedEvent event = new ShellSqlServerTableTruncatedEvent();
+        ShellDBTableTruncatedEvent event = new ShellDBTableTruncatedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -174,7 +174,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableDropped(ShellSqlServerTableTreeItem tableItem, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerTableDroppedEvent event = new ShellSqlServerTableDroppedEvent();
+        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -186,7 +186,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem 数据库节点
      */
     public static void schemaClosed(ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerSchemaClosedEvent event = new ShellSqlServerSchemaClosedEvent();
+        ShellDBSchemaClosedEvent event = new ShellDBSchemaClosedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -198,7 +198,7 @@ public class ShellSqlServerEventUtil {
      * @param schema      模式
      */
     public static void schemaAdded(ShellSqlServerRootTreeItem connectItem, SqlServerSchema schema) {
-        ShellSqlServerSchemaAddedEvent event = new ShellSqlServerSchemaAddedEvent();
+        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -211,7 +211,7 @@ public class ShellSqlServerEventUtil {
      * @param schema      模式
      */
     public static void schemaUpdated(ShellSqlServerRootTreeItem connectItem, SqlServerSchema schema) {
-        ShellSqlServerSchemaUpdatedEvent event = new ShellSqlServerSchemaUpdatedEvent();
+        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -223,7 +223,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem 数据库节点
      */
     public static void schemaDropped(ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerSchemaDroppedEvent event = new ShellSqlServerSchemaDroppedEvent();
+        ShellDBSchemaDroppedEvent event = new ShellDBSchemaDroppedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -234,7 +234,7 @@ public class ShellSqlServerEventUtil {
      * @param item 数据库节点
      */
     public static void queryAdd(ShellSqlServerSchemaTreeItem item) {
-        ShellSqlServerQueryAddEvent event = new ShellSqlServerQueryAddEvent();
+        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -245,7 +245,7 @@ public class ShellSqlServerEventUtil {
      * @param item 查询节点
      */
     public static void queryDeleted(ShellSqlServerQueryTreeItem item) {
-        ShellSqlServerQueryDeletedEvent event = new ShellSqlServerQueryDeletedEvent();
+        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -257,7 +257,7 @@ public class ShellSqlServerEventUtil {
      * @param item  数据库节点
      */
     public static void queryOpen(ShellQuery query, ShellSqlServerSchemaTreeItem item) {
-        ShellSqlServerQueryOpenEvent event = new ShellSqlServerQueryOpenEvent();
+        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
         event.data(query);
         event.setDbItem(item);
         EventUtil.post(event);
@@ -270,7 +270,7 @@ public class ShellSqlServerEventUtil {
      * @param queryName 查询名称
      */
     public static void queryRenamed(ShellSqlServerQueryTreeItem item, String queryName) {
-        ShellSqlServerQueryRenamedEvent event = new ShellSqlServerQueryRenamedEvent();
+        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
         event.data(item);
         event.setQueryName(queryName);
         EventUtil.post(event);
@@ -283,7 +283,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem 数据库节点
      */
     public static void viewOpen(ShellSqlServerViewTreeItem item, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerViewOpenEvent event = new ShellSqlServerViewOpenEvent();
+        ShellDBViewOpenEvent event = new ShellDBViewOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -296,7 +296,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem   数据库节点
      */
     public static void designFunction(SqlServerFunction function, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerFunctionDesignEvent event = new ShellSqlServerFunctionDesignEvent();
+        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
         event.data(function);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -309,7 +309,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem    数据库节点
      */
     public static void designProcedure(SqlServerProcedure procedure, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerProcedureDesignEvent event = new ShellSqlServerProcedureDesignEvent();
+        ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
         event.data(procedure);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -322,7 +322,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem   数据库节点
      */
     public static void viewAlerted(String viewName, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerViewAlertedEvent event = new ShellSqlServerViewAlertedEvent();
+        ShellDBViewAlertedEvent event = new ShellDBViewAlertedEvent();
         event.data(viewName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -335,7 +335,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designView(SqlServerView dbView, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerViewDesignEvent event = new ShellSqlServerViewDesignEvent();
+        ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
         event.data(dbView);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -347,7 +347,7 @@ public class ShellSqlServerEventUtil {
      * @param treeItem 视图节点
      */
     public static void dropView(ShellSqlServerViewTreeItem treeItem) {
-        ShellSqlServerViewDroppedEvent event = new ShellSqlServerViewDroppedEvent();
+        ShellDBViewDroppedEvent event = new ShellDBViewDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -358,7 +358,7 @@ public class ShellSqlServerEventUtil {
      * @param treeItem 函数节点
      */
     public static void dropFunction(ShellSqlServerFunctionTreeItem treeItem) {
-        ShellSqlServerFunctionDroppedEvent event = new ShellSqlServerFunctionDroppedEvent();
+        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -369,7 +369,7 @@ public class ShellSqlServerEventUtil {
      * @param treeItem 存储过程节点
      */
     public static void dropProcedure(ShellSqlServerProcedureTreeItem treeItem) {
-        ShellSqlServerProcedureDroppedEvent event = new ShellSqlServerProcedureDroppedEvent();
+        ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -381,7 +381,7 @@ public class ShellSqlServerEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designTable(SqlServerTable table, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerTableDesignEvent event = new ShellSqlServerTableDesignEvent();
+        ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
         event.data(table);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -393,26 +393,26 @@ public class ShellSqlServerEventUtil {
      * @param dbItem 数据库节点
      */
     public static void terminalOpen(ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerTerminalOpenEvent event = new ShellSqlServerTerminalOpenEvent();
+        ShellDBTerminalOpenEvent event = new ShellDBTerminalOpenEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
 
     public static void designSequence(SqlServerSequence sequence, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerSequenceDesignEvent event = new ShellSqlServerSequenceDesignEvent();
+        ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
         event.data(sequence);
         event.setDbItem(dbItem);
         EventUtil.post(event);
     }
 
     public static void dropSequence(ShellSqlServerSequenceTreeItem treeItem) {
-        ShellSqlServerSequenceDroppedEvent event = new ShellSqlServerSequenceDroppedEvent();
+        ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
 
     public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellSqlServerSchemaTreeItem dbItem) {
-        ShellSqlServerSequenceRenamedEvent event = new ShellSqlServerSequenceRenamedEvent();
+        ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
         event.setDbItem(dbItem);
         event.data(oldSequenceName);
         event.setNewSequenceName(newSequenceName);

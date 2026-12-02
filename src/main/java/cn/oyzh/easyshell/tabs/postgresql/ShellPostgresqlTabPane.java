@@ -6,6 +6,12 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.trees.postgresql.query.ShellPostgresqlQueryTreeItem;
+import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
+import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
+import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
+import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
+import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerRenamedEvent;
 import cn.oyzh.easyshell.event.db.type.ShellTypeRenamedEvent;
@@ -19,34 +25,34 @@ import cn.oyzh.easyshell.tabs.db.type.ShellTypeDesignTab;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
 import cn.oyzh.easyshell.event.db.index.ShellIndexDroppedEvent;
-import cn.oyzh.easyshell.event.postgresql.function.ShellPostgresqlFunctionDesignEvent;
-import cn.oyzh.easyshell.event.postgresql.function.ShellPostgresqlFunctionDroppedEvent;
-import cn.oyzh.easyshell.event.postgresql.function.ShellPostgresqlFunctionRenamedEvent;
-import cn.oyzh.easyshell.event.postgresql.procedure.ShellPostgresqlProcedureDesignEvent;
-import cn.oyzh.easyshell.event.postgresql.procedure.ShellPostgresqlProcedureDroppedEvent;
-import cn.oyzh.easyshell.event.postgresql.procedure.ShellPostgresqlProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.postgresql.query.ShellPostgresqlQueryAddEvent;
-import cn.oyzh.easyshell.event.postgresql.query.ShellPostgresqlQueryDeletedEvent;
-import cn.oyzh.easyshell.event.postgresql.query.ShellPostgresqlQueryOpenEvent;
-import cn.oyzh.easyshell.event.postgresql.query.ShellPostgresqlQueryRenamedEvent;
-import cn.oyzh.easyshell.event.postgresql.schema.ShellPostgresqlSchemaClosedEvent;
-import cn.oyzh.easyshell.event.postgresql.schema.ShellPostgresqlSchemaDroppedEvent;
-import cn.oyzh.easyshell.event.postgresql.sequence.ShellPostgresqlSequenceDesignEvent;
-import cn.oyzh.easyshell.event.postgresql.sequence.ShellPostgresqlSequenceDroppedEvent;
-import cn.oyzh.easyshell.event.postgresql.sequence.ShellPostgresqlSequenceRenamedEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableAlertedEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableClearedEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableDesignEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableDroppedEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableOpenEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableRenamedEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableTruncatedEvent;
-import cn.oyzh.easyshell.event.postgresql.terminal.ShellPostgresqlTerminalOpenEvent;
-import cn.oyzh.easyshell.event.postgresql.view.ShellPostgresqlViewAlertedEvent;
-import cn.oyzh.easyshell.event.postgresql.view.ShellPostgresqlViewDesignEvent;
-import cn.oyzh.easyshell.event.postgresql.view.ShellPostgresqlViewDroppedEvent;
-import cn.oyzh.easyshell.event.postgresql.view.ShellPostgresqlViewOpenEvent;
-import cn.oyzh.easyshell.event.postgresql.view.ShellPostgresqlViewRenamedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
@@ -307,9 +313,13 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableOpen(ShellPostgresqlTableOpenEvent event) {
+    private void onTableOpen(ShellDBTableOpenEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.tableName());
             if (tab == null) {
                 tab = new ShellDBRecordTab();
                 this.addTab(tab);
@@ -327,13 +337,17 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableRenamed(ShellPostgresqlTableRenamedEvent event) {
+    private void onTableRenamed(ShellDBTableRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewTableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.getNewTableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellPostgresqlTableDesignTab tab2 = this.getTableDesignTab(event.getDbItem(), event.tableName());
+            ShellPostgresqlTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -349,9 +363,13 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableCleared(ShellPostgresqlTableClearedEvent event) {
+    private void onTableCleared(ShellDBTableClearedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -366,9 +384,13 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableTruncated(ShellPostgresqlTableTruncatedEvent event) {
+    private void onTableTruncated(ShellDBTableTruncatedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -383,13 +405,17 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableDropped(ShellPostgresqlTableDroppedEvent event) {
+    private void onTableDropped(ShellDBTableDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.tableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellPostgresqlTableDesignTab tab2 = this.getTableDesignTab(event.getDbItem(), event.tableName());
+            ShellPostgresqlTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -405,9 +431,13 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableAlerted(ShellPostgresqlTableAlertedEvent event) {
+    private void onTableAlerted(ShellDBTableAlertedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -424,9 +454,13 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewOpen(ShellPostgresqlViewOpenEvent event) {
+    private void onViewOpen(ShellDBViewOpenEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.viewName());
             if (tab == null) {
                 tab = new ShellDBRecordTab();
                 this.addTab(tab);
@@ -444,13 +478,17 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onQueryAdd(ShellPostgresqlQueryAddEvent event) {
+    private void onQueryAdd(ShellDBQueryAddEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
             ShellDBQueryMainTab tab = new ShellDBQueryMainTab();
             this.addTab(tab);
             this.select(tab);
             ShellQuery query = new ShellQuery();
-            tab.init(query, ShellQueryTargets.of(event.data()));
+            tab.init(query, ShellQueryTargets.of(dbItem));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -462,7 +500,11 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onQueryDeleted(ShellPostgresqlQueryDeletedEvent event) {
+    private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellPostgresqlQueryTreeItem)) {
+            return;
+        }
         try {
             ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
@@ -479,13 +521,17 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onQueryOpen(ShellPostgresqlQueryOpenEvent event) {
+    private void onQueryOpen(ShellDBQueryOpenEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
             ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab == null) {
                 tab = new ShellDBQueryMainTab();
                 this.addTab(tab);
-                tab.init(event.data(), ShellQueryTargets.of(event.getDbItem()));
+                tab.init(event.data(), ShellQueryTargets.of(dbItem));
             }
             this.select(tab);
         } catch (Exception ex) {
@@ -499,7 +545,11 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onQueryRenamed(ShellPostgresqlQueryRenamedEvent event) {
+    private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellPostgresqlQueryTreeItem)) {
+            return;
+        }
         try {
             ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
@@ -516,9 +566,13 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onFunctionRenamed(ShellPostgresqlFunctionRenamedEvent event) {
+    private void onFunctionRenamed(ShellDBFunctionRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellPostgresqlFunctionDesignTab tab = this.getFunctionDesignTab(event.getDbItem(), event.functionName());
+            ShellPostgresqlFunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -534,9 +588,13 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onProcedureRenamed(ShellPostgresqlProcedureRenamedEvent event) {
+    private void onProcedureRenamed(ShellDBProcedureRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellPostgresqlProcedureDesignTab tab = this.getProcedureDesignTab(event.getDbItem(), event.procedureName());
+            ShellPostgresqlProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -552,11 +610,15 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onSchemaClosed(ShellPostgresqlSchemaClosedEvent event) {
-        this.removeTab(this.getBaseTabs(event.data()));
-        this.removeTab(this.getIndexTabs(event.data()));
-        this.removeTab(this.getTriggerTabs(event.data()));
-        this.removeTab(this.getTypeTabs(event.data()));
+    private void onSchemaClosed(ShellDBSchemaClosedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
+        this.removeTab(this.getBaseTabs(dbItem));
+        this.removeTab(this.getIndexTabs(dbItem));
+        this.removeTab(this.getTriggerTabs(dbItem));
+        this.removeTab(this.getTypeTabs(dbItem));
     }
 
     /**
@@ -565,11 +627,15 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onSchemaDropped(ShellPostgresqlSchemaDroppedEvent event) {
-        this.removeTab(this.getBaseTabs(event.data()));
-        this.removeTab(this.getIndexTabs(event.data()));
-        this.removeTab(this.getTriggerTabs(event.data()));
-        this.removeTab(this.getTypeTabs(event.data()));
+    private void onSchemaDropped(ShellDBSchemaDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
+        this.removeTab(this.getBaseTabs(dbItem));
+        this.removeTab(this.getIndexTabs(dbItem));
+        this.removeTab(this.getTriggerTabs(dbItem));
+        this.removeTab(this.getTypeTabs(dbItem));
         ShellPostgresqlQueryUtil.refreshIndex(this.getClient());
     }
 
@@ -579,12 +645,16 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onFunctionDesign(ShellPostgresqlFunctionDesignEvent event) {
+    private void onFunctionDesign(ShellDBFunctionDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellPostgresqlFunctionDesignTab tab = this.getFunctionDesignTab(event.getDbItem(), event.functionName());
+            ShellPostgresqlFunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName());
             if (tab == null) {
                 tab = new ShellPostgresqlFunctionDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((PostgresqlFunction) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -599,12 +669,16 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onProcedureDesign(ShellPostgresqlProcedureDesignEvent event) {
+    private void onProcedureDesign(ShellDBProcedureDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellPostgresqlProcedureDesignTab tab = this.getProcedureDesignTab(event.getDbItem(), event.procedureName());
+            ShellPostgresqlProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName());
             if (tab == null) {
                 tab = new ShellPostgresqlProcedureDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((PostgresqlProcedure) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -915,12 +989,16 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewDesign(ShellPostgresqlViewDesignEvent event) {
+    private void onViewDesign(ShellDBViewDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellPostgresqlViewDesignTab tab = this.getViewDesignTab(event.getDbItem(), event.viewName());
+            ShellPostgresqlViewDesignTab tab = this.getViewDesignTab(dbItem, event.viewName());
             if (tab == null) {
                 tab = new ShellPostgresqlViewDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((PostgresqlView) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -935,12 +1013,16 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableDesign(ShellPostgresqlTableDesignEvent event) {
+    private void onTableDesign(ShellDBTableDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellPostgresqlTableDesignTab tab = this.getTableDesignTab(event.getDbItem(), event.tableName());
+            ShellPostgresqlTableDesignTab tab = this.getTableDesignTab(dbItem, event.tableName());
             if (tab == null) {
                 tab = new ShellPostgresqlTableDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((PostgresqlTable) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -955,9 +1037,13 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void viewAlerted(ShellPostgresqlViewAlertedEvent event) {
+    private void viewAlerted(ShellDBViewAlertedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -974,13 +1060,17 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewRenamed(ShellPostgresqlViewRenamedEvent event) {
+    private void onViewRenamed(ShellDBViewRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewViewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.getNewViewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellPostgresqlViewDesignTab tab2 = this.getViewDesignTab(event.getDbItem(), event.viewName());
+            ShellPostgresqlViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -996,13 +1086,17 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewDropped(ShellPostgresqlViewDroppedEvent event) {
+    private void onViewDropped(ShellDBViewDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.viewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellPostgresqlViewDesignTab tab2 = this.getViewDesignTab(event.getDbItem(), event.viewName());
+            ShellPostgresqlViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -1018,9 +1112,13 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onFunctionDropped(ShellPostgresqlFunctionDroppedEvent event) {
+    private void onFunctionDropped(ShellDBFunctionDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellPostgresqlFunctionDesignTab tab1 = this.getFunctionDesignTab(event.getDbItem(), event.functionName());
+            ShellPostgresqlFunctionDesignTab tab1 = this.getFunctionDesignTab(dbItem, event.functionName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1036,9 +1134,13 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onProcedureDropped(ShellPostgresqlProcedureDroppedEvent event) {
+    private void onProcedureDropped(ShellDBProcedureDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellPostgresqlProcedureDesignTab tab1 = this.getProcedureDesignTab(event.getDbItem(), event.procedureName());
+            ShellPostgresqlProcedureDesignTab tab1 = this.getProcedureDesignTab(dbItem, event.procedureName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1054,13 +1156,17 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
      * @param event 事件
      */
     @EventSubscribe
-    private void onTerminalOpen(ShellPostgresqlTerminalOpenEvent event) {
+    private void onTerminalOpen(ShellDBTerminalOpenEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBTerminalTab tab = this.getTerminalTab(event.data());
+            ShellDBTerminalTab tab = this.getTerminalTab(dbItem);
             if (tab == null) {
                 tab = new ShellDBTerminalTab();
                 this.addTab(tab);
-                tab.init(ShellTerminalTargets.of(event.data()));
+                tab.init(ShellTerminalTargets.of(dbItem));
             }
             this.select(tab);
         } catch (Exception ex) {
@@ -1084,9 +1190,13 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
     }
 
     @EventSubscribe
-    private void onSequenceRenamed(ShellPostgresqlSequenceRenamedEvent event) {
+    private void onSequenceRenamed(ShellDBSequenceRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellPostgresqlSequenceDesignTab tab = this.getSequenceDesignTab(event.getDbItem(), event.sequenceName());
+            ShellPostgresqlSequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -1097,12 +1207,16 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
     }
 
     @EventSubscribe
-    private void onSequenceDesign(ShellPostgresqlSequenceDesignEvent event) {
+    private void onSequenceDesign(ShellDBSequenceDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellPostgresqlSequenceDesignTab tab = this.getSequenceDesignTab(event.getDbItem(), event.sequenceName());
+            ShellPostgresqlSequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
             if (tab == null) {
                 tab = new ShellPostgresqlSequenceDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((PostgresqlSequence) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -1112,9 +1226,13 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
     }
 
     @EventSubscribe
-    private void onSequenceDropped(ShellPostgresqlSequenceDroppedEvent event) {
+    private void onSequenceDropped(ShellDBSequenceDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellPostgresqlSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellPostgresqlSequenceDesignTab tab1 = this.getSequenceDesignTab(event.getDbItem(), event.sequenceName());
+            ShellPostgresqlSequenceDesignTab tab1 = this.getSequenceDesignTab(dbItem, event.sequenceName());
             if (tab1 != null) {
                 tab1.closeTab();
             }

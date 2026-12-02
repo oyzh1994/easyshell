@@ -7,36 +7,6 @@ import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.db2.function.ShellDb2FunctionDesignEvent;
-import cn.oyzh.easyshell.event.db2.function.ShellDb2FunctionDroppedEvent;
-import cn.oyzh.easyshell.event.db2.function.ShellDb2FunctionRenamedEvent;
-import cn.oyzh.easyshell.event.db2.procedure.ShellDb2ProcedureDesignEvent;
-import cn.oyzh.easyshell.event.db2.procedure.ShellDb2ProcedureDroppedEvent;
-import cn.oyzh.easyshell.event.db2.procedure.ShellDb2ProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.db2.query.ShellDb2QueryAddEvent;
-import cn.oyzh.easyshell.event.db2.query.ShellDb2QueryDeletedEvent;
-import cn.oyzh.easyshell.event.db2.query.ShellDb2QueryOpenEvent;
-import cn.oyzh.easyshell.event.db2.query.ShellDb2QueryRenamedEvent;
-import cn.oyzh.easyshell.event.db2.schema.ShellDb2SchemaAddedEvent;
-import cn.oyzh.easyshell.event.db2.schema.ShellDb2SchemaClosedEvent;
-import cn.oyzh.easyshell.event.db2.schema.ShellDb2SchemaDroppedEvent;
-import cn.oyzh.easyshell.event.db2.schema.ShellDb2SchemaUpdatedEvent;
-import cn.oyzh.easyshell.event.db2.sequence.ShellDb2SequenceDesignEvent;
-import cn.oyzh.easyshell.event.db2.sequence.ShellDb2SequenceDroppedEvent;
-import cn.oyzh.easyshell.event.db2.sequence.ShellDb2SequenceRenamedEvent;
-import cn.oyzh.easyshell.event.db2.table.ShellDb2TableAlertedEvent;
-import cn.oyzh.easyshell.event.db2.table.ShellDb2TableClearedEvent;
-import cn.oyzh.easyshell.event.db2.table.ShellDb2TableDesignEvent;
-import cn.oyzh.easyshell.event.db2.table.ShellDb2TableDroppedEvent;
-import cn.oyzh.easyshell.event.db2.table.ShellDb2TableOpenEvent;
-import cn.oyzh.easyshell.event.db2.table.ShellDb2TableRenamedEvent;
-import cn.oyzh.easyshell.event.db2.table.ShellDb2TableTruncatedEvent;
-import cn.oyzh.easyshell.event.db2.terminal.ShellDb2TerminalOpenEvent;
-import cn.oyzh.easyshell.event.db2.view.ShellDb2ViewAlertedEvent;
-import cn.oyzh.easyshell.event.db2.view.ShellDb2ViewDesignEvent;
-import cn.oyzh.easyshell.event.db2.view.ShellDb2ViewDroppedEvent;
-import cn.oyzh.easyshell.event.db2.view.ShellDb2ViewOpenEvent;
-import cn.oyzh.easyshell.event.db2.view.ShellDb2ViewRenamedEvent;
 import cn.oyzh.easyshell.trees.db2.function.ShellDb2FunctionTreeItem;
 import cn.oyzh.easyshell.trees.db2.procedure.ShellDb2ProcedureTreeItem;
 import cn.oyzh.easyshell.trees.db2.query.ShellDb2QueryTreeItem;
@@ -45,6 +15,36 @@ import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.db2.sequence.ShellDb2SequenceTreeItem;
 import cn.oyzh.easyshell.trees.db2.table.ShellDb2TableTreeItem;
 import cn.oyzh.easyshell.trees.db2.view.ShellDb2ViewTreeItem;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.event.EventUtil;
 
 /**
@@ -62,7 +62,7 @@ public class ShellDb2EventUtil {
      * @param dbItem 数据库节点
      */
     public static void tableOpen(ShellDb2TableTreeItem item, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2TableOpenEvent event = new ShellDb2TableOpenEvent();
+        ShellDBTableOpenEvent event = new ShellDBTableOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -75,7 +75,7 @@ public class ShellDb2EventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableAlerted(String tableName, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2TableAlertedEvent event = new ShellDb2TableAlertedEvent();
+        ShellDBTableAlertedEvent event = new ShellDBTableAlertedEvent();
         event.data(tableName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -89,7 +89,7 @@ public class ShellDb2EventUtil {
      * @param dbItem       数据库节点
      */
     public static void tableRenamed(String tableName, String newTableName, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2TableRenamedEvent event = new ShellDb2TableRenamedEvent();
+        ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
         event.setDbItem(dbItem);
         event.data(tableName);
         event.setNewTableName(newTableName);
@@ -104,7 +104,7 @@ public class ShellDb2EventUtil {
      * @param dbItem      数据库节点
      */
     public static void viewRenamed(String viewName, String newViewName, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2ViewRenamedEvent event = new ShellDb2ViewRenamedEvent();
+        ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
         event.setDbItem(dbItem);
         event.data(viewName);
         event.setNewViewName(newViewName);
@@ -119,7 +119,7 @@ public class ShellDb2EventUtil {
      * @param dbItem          数据库节点
      */
     public static void functionRenamed(String functionName, String newFunctionName, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2FunctionRenamedEvent event = new ShellDb2FunctionRenamedEvent();
+        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
         event.setDbItem(dbItem);
         event.data(functionName);
         event.setNewFunctionName(newFunctionName);
@@ -134,7 +134,7 @@ public class ShellDb2EventUtil {
      * @param dbItem           数据库节点
      */
     public static void procedureRenamed(String procedureName, String newProcedureName, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2ProcedureRenamedEvent event = new ShellDb2ProcedureRenamedEvent();
+        ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
         event.setDbItem(dbItem);
         event.data(procedureName);
         event.setNewProcedureName(newProcedureName);
@@ -148,7 +148,7 @@ public class ShellDb2EventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableCleared(ShellDb2TableTreeItem tableItem, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2TableClearedEvent event = new ShellDb2TableClearedEvent();
+        ShellDBTableClearedEvent event = new ShellDBTableClearedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -161,7 +161,7 @@ public class ShellDb2EventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableTruncated(ShellDb2TableTreeItem tableItem, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2TableTruncatedEvent event = new ShellDb2TableTruncatedEvent();
+        ShellDBTableTruncatedEvent event = new ShellDBTableTruncatedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -174,7 +174,7 @@ public class ShellDb2EventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableDropped(ShellDb2TableTreeItem tableItem, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2TableDroppedEvent event = new ShellDb2TableDroppedEvent();
+        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -186,7 +186,7 @@ public class ShellDb2EventUtil {
      * @param dbItem 数据库节点
      */
     public static void schemaClosed(ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2SchemaClosedEvent event = new ShellDb2SchemaClosedEvent();
+        ShellDBSchemaClosedEvent event = new ShellDBSchemaClosedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -198,7 +198,7 @@ public class ShellDb2EventUtil {
      * @param schema      模式
      */
     public static void schemaAdded(ShellDb2RootTreeItem connectItem, Db2Schema schema) {
-        ShellDb2SchemaAddedEvent event = new ShellDb2SchemaAddedEvent();
+        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -211,7 +211,7 @@ public class ShellDb2EventUtil {
      * @param schema      模式
      */
     public static void schemaUpdated(ShellDb2RootTreeItem connectItem, Db2Schema schema) {
-        ShellDb2SchemaUpdatedEvent event = new ShellDb2SchemaUpdatedEvent();
+        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -223,7 +223,7 @@ public class ShellDb2EventUtil {
      * @param dbItem 数据库节点
      */
     public static void schemaDropped(ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2SchemaDroppedEvent event = new ShellDb2SchemaDroppedEvent();
+        ShellDBSchemaDroppedEvent event = new ShellDBSchemaDroppedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -234,7 +234,7 @@ public class ShellDb2EventUtil {
      * @param item 数据库节点
      */
     public static void queryAdd(ShellDb2SchemaTreeItem item) {
-        ShellDb2QueryAddEvent event = new ShellDb2QueryAddEvent();
+        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -245,7 +245,7 @@ public class ShellDb2EventUtil {
      * @param item 查询节点
      */
     public static void queryDeleted(ShellDb2QueryTreeItem item) {
-        ShellDb2QueryDeletedEvent event = new ShellDb2QueryDeletedEvent();
+        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -257,7 +257,7 @@ public class ShellDb2EventUtil {
      * @param item  数据库节点
      */
     public static void queryOpen(ShellQuery query, ShellDb2SchemaTreeItem item) {
-        ShellDb2QueryOpenEvent event = new ShellDb2QueryOpenEvent();
+        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
         event.data(query);
         event.setDbItem(item);
         EventUtil.post(event);
@@ -270,7 +270,7 @@ public class ShellDb2EventUtil {
      * @param queryName 查询名称
      */
     public static void queryRenamed(ShellDb2QueryTreeItem item, String queryName) {
-        ShellDb2QueryRenamedEvent event = new ShellDb2QueryRenamedEvent();
+        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
         event.data(item);
         event.setQueryName(queryName);
         EventUtil.post(event);
@@ -283,7 +283,7 @@ public class ShellDb2EventUtil {
      * @param dbItem 数据库节点
      */
     public static void viewOpen(ShellDb2ViewTreeItem item, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2ViewOpenEvent event = new ShellDb2ViewOpenEvent();
+        ShellDBViewOpenEvent event = new ShellDBViewOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -296,7 +296,7 @@ public class ShellDb2EventUtil {
      * @param dbItem   数据库节点
      */
     public static void designFunction(Db2Function function, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2FunctionDesignEvent event = new ShellDb2FunctionDesignEvent();
+        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
         event.data(function);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -309,7 +309,7 @@ public class ShellDb2EventUtil {
      * @param dbItem    数据库节点
      */
     public static void designProcedure(Db2Procedure procedure, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2ProcedureDesignEvent event = new ShellDb2ProcedureDesignEvent();
+        ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
         event.data(procedure);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -322,7 +322,7 @@ public class ShellDb2EventUtil {
      * @param dbItem   数据库节点
      */
     public static void viewAlerted(String viewName, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2ViewAlertedEvent event = new ShellDb2ViewAlertedEvent();
+        ShellDBViewAlertedEvent event = new ShellDBViewAlertedEvent();
         event.data(viewName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -335,7 +335,7 @@ public class ShellDb2EventUtil {
      * @param dbItem 数据库节点
      */
     public static void designView(Db2View dbView, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2ViewDesignEvent event = new ShellDb2ViewDesignEvent();
+        ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
         event.data(dbView);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -347,7 +347,7 @@ public class ShellDb2EventUtil {
      * @param treeItem 视图节点
      */
     public static void dropView(ShellDb2ViewTreeItem treeItem) {
-        ShellDb2ViewDroppedEvent event = new ShellDb2ViewDroppedEvent();
+        ShellDBViewDroppedEvent event = new ShellDBViewDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -358,7 +358,7 @@ public class ShellDb2EventUtil {
      * @param treeItem 函数节点
      */
     public static void dropFunction(ShellDb2FunctionTreeItem treeItem) {
-        ShellDb2FunctionDroppedEvent event = new ShellDb2FunctionDroppedEvent();
+        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -369,7 +369,7 @@ public class ShellDb2EventUtil {
      * @param treeItem 存储过程节点
      */
     public static void dropProcedure(ShellDb2ProcedureTreeItem treeItem) {
-        ShellDb2ProcedureDroppedEvent event = new ShellDb2ProcedureDroppedEvent();
+        ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -381,7 +381,7 @@ public class ShellDb2EventUtil {
      * @param dbItem 数据库节点
      */
     public static void designTable(Db2Table table, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2TableDesignEvent event = new ShellDb2TableDesignEvent();
+        ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
         event.data(table);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -393,26 +393,26 @@ public class ShellDb2EventUtil {
      * @param dbItem 数据库节点
      */
     public static void terminalOpen(ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2TerminalOpenEvent event = new ShellDb2TerminalOpenEvent();
+        ShellDBTerminalOpenEvent event = new ShellDBTerminalOpenEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
 
     public static void designSequence(Db2Sequence sequence, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2SequenceDesignEvent event = new ShellDb2SequenceDesignEvent();
+        ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
         event.data(sequence);
         event.setDbItem(dbItem);
         EventUtil.post(event);
     }
 
     public static void dropSequence(ShellDb2SequenceTreeItem treeItem) {
-        ShellDb2SequenceDroppedEvent event = new ShellDb2SequenceDroppedEvent();
+        ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
 
     public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellDb2SchemaTreeItem dbItem) {
-        ShellDb2SequenceRenamedEvent event = new ShellDb2SequenceRenamedEvent();
+        ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
         event.setDbItem(dbItem);
         event.data(oldSequenceName);
         event.setNewSequenceName(newSequenceName);

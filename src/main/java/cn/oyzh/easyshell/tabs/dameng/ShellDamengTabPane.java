@@ -6,6 +6,12 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
+import cn.oyzh.easyshell.trees.dameng.query.ShellDamengQueryTreeItem;
+import cn.oyzh.easyshell.dameng.function.DamengFunction;
+import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
+import cn.oyzh.easyshell.dameng.view.DamengView;
+import cn.oyzh.easyshell.dameng.table.DamengTable;
+import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
 import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerRenamedEvent;
 import cn.oyzh.easyshell.event.db.type.ShellTypeRenamedEvent;
@@ -19,34 +25,34 @@ import cn.oyzh.easyshell.tabs.db.type.ShellTypeDesignTab;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
 import cn.oyzh.easyshell.event.db.index.ShellIndexDroppedEvent;
-import cn.oyzh.easyshell.event.dameng.function.ShellDamengFunctionDesignEvent;
-import cn.oyzh.easyshell.event.dameng.function.ShellDamengFunctionDroppedEvent;
-import cn.oyzh.easyshell.event.dameng.function.ShellDamengFunctionRenamedEvent;
-import cn.oyzh.easyshell.event.dameng.procedure.ShellDamengProcedureDesignEvent;
-import cn.oyzh.easyshell.event.dameng.procedure.ShellDamengProcedureDroppedEvent;
-import cn.oyzh.easyshell.event.dameng.procedure.ShellDamengProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.dameng.query.ShellDamengQueryAddEvent;
-import cn.oyzh.easyshell.event.dameng.query.ShellDamengQueryDeletedEvent;
-import cn.oyzh.easyshell.event.dameng.query.ShellDamengQueryOpenEvent;
-import cn.oyzh.easyshell.event.dameng.query.ShellDamengQueryRenamedEvent;
-import cn.oyzh.easyshell.event.dameng.schema.ShellDamengSchemaClosedEvent;
-import cn.oyzh.easyshell.event.dameng.schema.ShellDamengSchemaDroppedEvent;
-import cn.oyzh.easyshell.event.dameng.sequence.ShellDamengSequenceDesignEvent;
-import cn.oyzh.easyshell.event.dameng.sequence.ShellDamengSequenceDroppedEvent;
-import cn.oyzh.easyshell.event.dameng.sequence.ShellDamengSequenceRenamedEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableAlertedEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableClearedEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableDesignEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableDroppedEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableOpenEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableRenamedEvent;
-import cn.oyzh.easyshell.event.dameng.table.ShellDamengTableTruncatedEvent;
-import cn.oyzh.easyshell.event.dameng.terminal.ShellDamengTerminalOpenEvent;
-import cn.oyzh.easyshell.event.dameng.view.ShellDamengViewAlertedEvent;
-import cn.oyzh.easyshell.event.dameng.view.ShellDamengViewDesignEvent;
-import cn.oyzh.easyshell.event.dameng.view.ShellDamengViewDroppedEvent;
-import cn.oyzh.easyshell.event.dameng.view.ShellDamengViewOpenEvent;
-import cn.oyzh.easyshell.event.dameng.view.ShellDamengViewRenamedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
@@ -307,9 +313,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableOpen(ShellDamengTableOpenEvent event) {
+    private void onTableOpen(ShellDBTableOpenEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.tableName());
             if (tab == null) {
                 tab = new ShellDBRecordTab();
                 this.addTab(tab);
@@ -327,13 +337,17 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableRenamed(ShellDamengTableRenamedEvent event) {
+    private void onTableRenamed(ShellDBTableRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewTableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.getNewTableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellDamengTableDesignTab tab2 = this.getTableDesignTab(event.getDbItem(), event.tableName());
+            ShellDamengTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -349,9 +363,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableCleared(ShellDamengTableClearedEvent event) {
+    private void onTableCleared(ShellDBTableClearedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -366,9 +384,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableTruncated(ShellDamengTableTruncatedEvent event) {
+    private void onTableTruncated(ShellDBTableTruncatedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.tableName());
             if (tab != null) {
                 tab.reload();
             }
@@ -383,13 +405,17 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableDropped(ShellDamengTableDroppedEvent event) {
+    private void onTableDropped(ShellDBTableDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.tableName());
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.tableName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellDamengTableDesignTab tab2 = this.getTableDesignTab(event.getDbItem(), event.tableName());
+            ShellDamengTableDesignTab tab2 = this.getTableDesignTab(dbItem, event.tableName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -405,9 +431,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableAlerted(ShellDamengTableAlertedEvent event) {
+    private void onTableAlerted(ShellDBTableAlertedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -424,9 +454,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewOpen(ShellDamengViewOpenEvent event) {
+    private void onViewOpen(ShellDBViewOpenEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.viewName());
             if (tab == null) {
                 tab = new ShellDBRecordTab();
                 this.addTab(tab);
@@ -444,13 +478,17 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onQueryAdd(ShellDamengQueryAddEvent event) {
+    private void onQueryAdd(ShellDBQueryAddEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
             ShellDBQueryMainTab tab = new ShellDBQueryMainTab();
             this.addTab(tab);
             this.select(tab);
             ShellQuery query = new ShellQuery();
-            tab.init(query, ShellQueryTargets.of(event.data()));
+            tab.init(query, ShellQueryTargets.of(dbItem));
         } catch (Exception ex) {
             ex.printStackTrace();
         }
@@ -462,7 +500,11 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onQueryDeleted(ShellDamengQueryDeletedEvent event) {
+    private void onQueryDeleted(ShellDBQueryDeletedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellDamengQueryTreeItem)) {
+            return;
+        }
         try {
             ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
@@ -479,13 +521,17 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onQueryOpen(ShellDamengQueryOpenEvent event) {
+    private void onQueryOpen(ShellDBQueryOpenEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
             ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab == null) {
                 tab = new ShellDBQueryMainTab();
                 this.addTab(tab);
-                tab.init(event.data(), ShellQueryTargets.of(event.getDbItem()));
+                tab.init(event.data(), ShellQueryTargets.of(dbItem));
             }
             this.select(tab);
         } catch (Exception ex) {
@@ -499,7 +545,11 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onQueryRenamed(ShellDamengQueryRenamedEvent event) {
+    private void onQueryRenamed(ShellDBQueryRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellDamengQueryTreeItem)) {
+            return;
+        }
         try {
             ShellDBQueryMainTab tab = this.getQueryMainTab(event.queryId());
             if (tab != null) {
@@ -516,9 +566,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onFunctionRenamed(ShellDamengFunctionRenamedEvent event) {
+    private void onFunctionRenamed(ShellDBFunctionRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDamengFunctionDesignTab tab = this.getFunctionDesignTab(event.getDbItem(), event.functionName());
+            ShellDamengFunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -534,9 +588,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onProcedureRenamed(ShellDamengProcedureRenamedEvent event) {
+    private void onProcedureRenamed(ShellDBProcedureRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDamengProcedureDesignTab tab = this.getProcedureDesignTab(event.getDbItem(), event.procedureName());
+            ShellDamengProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -552,11 +610,15 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onSchemaClosed(ShellDamengSchemaClosedEvent event) {
-        this.removeTab(this.getBaseTabs(event.data()));
-        this.removeTab(this.getIndexTabs(event.data()));
-        this.removeTab(this.getTriggerTabs(event.data()));
-        this.removeTab(this.getTypeTabs(event.data()));
+    private void onSchemaClosed(ShellDBSchemaClosedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
+        this.removeTab(this.getBaseTabs(dbItem));
+        this.removeTab(this.getIndexTabs(dbItem));
+        this.removeTab(this.getTriggerTabs(dbItem));
+        this.removeTab(this.getTypeTabs(dbItem));
     }
 
     /**
@@ -565,11 +627,15 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onSchemaDropped(ShellDamengSchemaDroppedEvent event) {
-        this.removeTab(this.getBaseTabs(event.data()));
-        this.removeTab(this.getIndexTabs(event.data()));
-        this.removeTab(this.getTriggerTabs(event.data()));
-        this.removeTab(this.getTypeTabs(event.data()));
+    private void onSchemaDropped(ShellDBSchemaDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
+        this.removeTab(this.getBaseTabs(dbItem));
+        this.removeTab(this.getIndexTabs(dbItem));
+        this.removeTab(this.getTriggerTabs(dbItem));
+        this.removeTab(this.getTypeTabs(dbItem));
         ShellDamengQueryUtil.refreshIndex(this.getClient());
     }
 
@@ -579,12 +645,16 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onFunctionDesign(ShellDamengFunctionDesignEvent event) {
+    private void onFunctionDesign(ShellDBFunctionDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDamengFunctionDesignTab tab = this.getFunctionDesignTab(event.getDbItem(), event.functionName());
+            ShellDamengFunctionDesignTab tab = this.getFunctionDesignTab(dbItem, event.functionName());
             if (tab == null) {
                 tab = new ShellDamengFunctionDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((DamengFunction) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -599,12 +669,16 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onProcedureDesign(ShellDamengProcedureDesignEvent event) {
+    private void onProcedureDesign(ShellDBProcedureDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDamengProcedureDesignTab tab = this.getProcedureDesignTab(event.getDbItem(), event.procedureName());
+            ShellDamengProcedureDesignTab tab = this.getProcedureDesignTab(dbItem, event.procedureName());
             if (tab == null) {
                 tab = new ShellDamengProcedureDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((DamengProcedure) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -915,12 +989,16 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewDesign(ShellDamengViewDesignEvent event) {
+    private void onViewDesign(ShellDBViewDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDamengViewDesignTab tab = this.getViewDesignTab(event.getDbItem(), event.viewName());
+            ShellDamengViewDesignTab tab = this.getViewDesignTab(dbItem, event.viewName());
             if (tab == null) {
                 tab = new ShellDamengViewDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((DamengView) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -935,12 +1013,16 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTableDesign(ShellDamengTableDesignEvent event) {
+    private void onTableDesign(ShellDBTableDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDamengTableDesignTab tab = this.getTableDesignTab(event.getDbItem(), event.tableName());
+            ShellDamengTableDesignTab tab = this.getTableDesignTab(dbItem, event.tableName());
             if (tab == null) {
                 tab = new ShellDamengTableDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((DamengTable) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -955,9 +1037,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void viewAlerted(ShellDamengViewAlertedEvent event) {
+    private void viewAlerted(ShellDBViewAlertedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab = this.getRecordTab(event.getDbItem(), event.data());
+            ShellDBRecordTab tab = this.getRecordTab(dbItem, event.data());
             if (tab != null) {
                 tab.flush();
                 tab.reload();
@@ -974,13 +1060,17 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewRenamed(ShellDamengViewRenamedEvent event) {
+    private void onViewRenamed(ShellDBViewRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.getNewViewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.getNewViewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellDamengViewDesignTab tab2 = this.getViewDesignTab(event.getDbItem(), event.viewName());
+            ShellDamengViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -996,13 +1086,17 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onViewDropped(ShellDamengViewDroppedEvent event) {
+    private void onViewDropped(ShellDBViewDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBRecordTab tab1 = this.getRecordTab(event.getDbItem(), event.viewName());
+            ShellDBRecordTab tab1 = this.getRecordTab(dbItem, event.viewName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
-            ShellDamengViewDesignTab tab2 = this.getViewDesignTab(event.getDbItem(), event.viewName());
+            ShellDamengViewDesignTab tab2 = this.getViewDesignTab(dbItem, event.viewName());
             if (tab2 != null) {
                 tab2.closeTab();
             }
@@ -1018,9 +1112,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onFunctionDropped(ShellDamengFunctionDroppedEvent event) {
+    private void onFunctionDropped(ShellDBFunctionDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDamengFunctionDesignTab tab1 = this.getFunctionDesignTab(event.getDbItem(), event.functionName());
+            ShellDamengFunctionDesignTab tab1 = this.getFunctionDesignTab(dbItem, event.functionName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1036,9 +1134,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onProcedureDropped(ShellDamengProcedureDroppedEvent event) {
+    private void onProcedureDropped(ShellDBProcedureDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDamengProcedureDesignTab tab1 = this.getProcedureDesignTab(event.getDbItem(), event.procedureName());
+            ShellDamengProcedureDesignTab tab1 = this.getProcedureDesignTab(dbItem, event.procedureName());
             if (tab1 != null) {
                 tab1.closeTab();
             }
@@ -1054,13 +1156,17 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onTerminalOpen(ShellDamengTerminalOpenEvent event) {
+    private void onTerminalOpen(ShellDBTerminalOpenEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.data() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDBTerminalTab tab = this.getTerminalTab(event.data());
+            ShellDBTerminalTab tab = this.getTerminalTab(dbItem);
             if (tab == null) {
                 tab = new ShellDBTerminalTab();
                 this.addTab(tab);
-                tab.init(ShellTerminalTargets.of(event.data()));
+                tab.init(ShellTerminalTargets.of(dbItem));
             }
             this.select(tab);
         } catch (Exception ex) {
@@ -1084,9 +1190,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     }
 
     @EventSubscribe
-    private void onSequenceRenamed(ShellDamengSequenceRenamedEvent event) {
+    private void onSequenceRenamed(ShellDBSequenceRenamedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDamengSequenceDesignTab tab = this.getSequenceDesignTab(event.getDbItem(), event.sequenceName());
+            ShellDamengSequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
             if (tab != null) {
                 tab.closeTab();
             }
@@ -1097,12 +1207,16 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     }
 
     @EventSubscribe
-    private void onSequenceDesign(ShellDamengSequenceDesignEvent event) {
+    private void onSequenceDesign(ShellDBSequenceDesignEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDamengSequenceDesignTab tab = this.getSequenceDesignTab(event.getDbItem(), event.sequenceName());
+            ShellDamengSequenceDesignTab tab = this.getSequenceDesignTab(dbItem, event.sequenceName());
             if (tab == null) {
                 tab = new ShellDamengSequenceDesignTab();
-                tab.init(event.data(), event.getDbItem());
+                tab.init((DamengSequence) event.data(), dbItem);
                 this.addTab(tab);
             }
             this.select(tab);
@@ -1112,9 +1226,13 @@ public class ShellDamengTabPane extends RichTabPane implements FXEventListener {
     }
 
     @EventSubscribe
-    private void onSequenceDropped(ShellDamengSequenceDroppedEvent event) {
+    private void onSequenceDropped(ShellDBSequenceDroppedEvent event) {
+        // 仅处理当前数据库类型的事件
+        if (!(event.getDbItem() instanceof ShellDamengSchemaTreeItem dbItem)) {
+            return;
+        }
         try {
-            ShellDamengSequenceDesignTab tab1 = this.getSequenceDesignTab(event.getDbItem(), event.sequenceName());
+            ShellDamengSequenceDesignTab tab1 = this.getSequenceDesignTab(dbItem, event.sequenceName());
             if (tab1 != null) {
                 tab1.closeTab();
             }

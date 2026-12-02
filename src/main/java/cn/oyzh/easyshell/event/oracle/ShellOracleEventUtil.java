@@ -7,36 +7,6 @@ import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.oracle.function.ShellOracleFunctionDesignEvent;
-import cn.oyzh.easyshell.event.oracle.function.ShellOracleFunctionDroppedEvent;
-import cn.oyzh.easyshell.event.oracle.function.ShellOracleFunctionRenamedEvent;
-import cn.oyzh.easyshell.event.oracle.procedure.ShellOracleProcedureDesignEvent;
-import cn.oyzh.easyshell.event.oracle.procedure.ShellOracleProcedureDroppedEvent;
-import cn.oyzh.easyshell.event.oracle.procedure.ShellOracleProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.oracle.query.ShellOracleQueryAddEvent;
-import cn.oyzh.easyshell.event.oracle.query.ShellOracleQueryDeletedEvent;
-import cn.oyzh.easyshell.event.oracle.query.ShellOracleQueryOpenEvent;
-import cn.oyzh.easyshell.event.oracle.query.ShellOracleQueryRenamedEvent;
-import cn.oyzh.easyshell.event.oracle.schema.ShellOracleSchemaAddedEvent;
-import cn.oyzh.easyshell.event.oracle.schema.ShellOracleSchemaClosedEvent;
-import cn.oyzh.easyshell.event.oracle.schema.ShellOracleSchemaDroppedEvent;
-import cn.oyzh.easyshell.event.oracle.schema.ShellOracleSchemaUpdatedEvent;
-import cn.oyzh.easyshell.event.oracle.sequence.ShellOracleSequenceDesignEvent;
-import cn.oyzh.easyshell.event.oracle.sequence.ShellOracleSequenceDroppedEvent;
-import cn.oyzh.easyshell.event.oracle.sequence.ShellOracleSequenceRenamedEvent;
-import cn.oyzh.easyshell.event.oracle.table.ShellOracleTableAlertedEvent;
-import cn.oyzh.easyshell.event.oracle.table.ShellOracleTableClearedEvent;
-import cn.oyzh.easyshell.event.oracle.table.ShellOracleTableDesignEvent;
-import cn.oyzh.easyshell.event.oracle.table.ShellOracleTableDroppedEvent;
-import cn.oyzh.easyshell.event.oracle.table.ShellOracleTableOpenEvent;
-import cn.oyzh.easyshell.event.oracle.table.ShellOracleTableRenamedEvent;
-import cn.oyzh.easyshell.event.oracle.table.ShellOracleTableTruncatedEvent;
-import cn.oyzh.easyshell.event.oracle.terminal.ShellOracleTerminalOpenEvent;
-import cn.oyzh.easyshell.event.oracle.view.ShellOracleViewAlertedEvent;
-import cn.oyzh.easyshell.event.oracle.view.ShellOracleViewDesignEvent;
-import cn.oyzh.easyshell.event.oracle.view.ShellOracleViewDroppedEvent;
-import cn.oyzh.easyshell.event.oracle.view.ShellOracleViewOpenEvent;
-import cn.oyzh.easyshell.event.oracle.view.ShellOracleViewRenamedEvent;
 import cn.oyzh.easyshell.trees.oracle.function.ShellOracleFunctionTreeItem;
 import cn.oyzh.easyshell.trees.oracle.procedure.ShellOracleProcedureTreeItem;
 import cn.oyzh.easyshell.trees.oracle.query.ShellOracleQueryTreeItem;
@@ -45,6 +15,36 @@ import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.trees.oracle.sequence.ShellOracleSequenceTreeItem;
 import cn.oyzh.easyshell.trees.oracle.table.ShellOracleTableTreeItem;
 import cn.oyzh.easyshell.trees.oracle.view.ShellOracleViewTreeItem;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.event.EventUtil;
 
 /**
@@ -62,7 +62,7 @@ public class ShellOracleEventUtil {
      * @param dbItem 数据库节点
      */
     public static void tableOpen(ShellOracleTableTreeItem item, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleTableOpenEvent event = new ShellOracleTableOpenEvent();
+        ShellDBTableOpenEvent event = new ShellDBTableOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -75,7 +75,7 @@ public class ShellOracleEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableAlerted(String tableName, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleTableAlertedEvent event = new ShellOracleTableAlertedEvent();
+        ShellDBTableAlertedEvent event = new ShellDBTableAlertedEvent();
         event.data(tableName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -89,7 +89,7 @@ public class ShellOracleEventUtil {
      * @param dbItem       数据库节点
      */
     public static void tableRenamed(String tableName, String newTableName, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleTableRenamedEvent event = new ShellOracleTableRenamedEvent();
+        ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
         event.setDbItem(dbItem);
         event.data(tableName);
         event.setNewTableName(newTableName);
@@ -104,7 +104,7 @@ public class ShellOracleEventUtil {
      * @param dbItem      数据库节点
      */
     public static void viewRenamed(String viewName, String newViewName, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleViewRenamedEvent event = new ShellOracleViewRenamedEvent();
+        ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
         event.setDbItem(dbItem);
         event.data(viewName);
         event.setNewViewName(newViewName);
@@ -119,7 +119,7 @@ public class ShellOracleEventUtil {
      * @param dbItem          数据库节点
      */
     public static void functionRenamed(String functionName, String newFunctionName, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleFunctionRenamedEvent event = new ShellOracleFunctionRenamedEvent();
+        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
         event.setDbItem(dbItem);
         event.data(functionName);
         event.setNewFunctionName(newFunctionName);
@@ -134,7 +134,7 @@ public class ShellOracleEventUtil {
      * @param dbItem           数据库节点
      */
     public static void procedureRenamed(String procedureName, String newProcedureName, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleProcedureRenamedEvent event = new ShellOracleProcedureRenamedEvent();
+        ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
         event.setDbItem(dbItem);
         event.data(procedureName);
         event.setNewProcedureName(newProcedureName);
@@ -148,7 +148,7 @@ public class ShellOracleEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableCleared(ShellOracleTableTreeItem tableItem, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleTableClearedEvent event = new ShellOracleTableClearedEvent();
+        ShellDBTableClearedEvent event = new ShellDBTableClearedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -161,7 +161,7 @@ public class ShellOracleEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableTruncated(ShellOracleTableTreeItem tableItem, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleTableTruncatedEvent event = new ShellOracleTableTruncatedEvent();
+        ShellDBTableTruncatedEvent event = new ShellDBTableTruncatedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -174,7 +174,7 @@ public class ShellOracleEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableDropped(ShellOracleTableTreeItem tableItem, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleTableDroppedEvent event = new ShellOracleTableDroppedEvent();
+        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -186,7 +186,7 @@ public class ShellOracleEventUtil {
      * @param dbItem 数据库节点
      */
     public static void schemaClosed(ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleSchemaClosedEvent event = new ShellOracleSchemaClosedEvent();
+        ShellDBSchemaClosedEvent event = new ShellDBSchemaClosedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -198,7 +198,7 @@ public class ShellOracleEventUtil {
      * @param schema      模式
      */
     public static void schemaAdded(ShellOracleRootTreeItem connectItem, OracleSchema schema) {
-        ShellOracleSchemaAddedEvent event = new ShellOracleSchemaAddedEvent();
+        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -211,7 +211,7 @@ public class ShellOracleEventUtil {
      * @param schema      模式
      */
     public static void schemaUpdated(ShellOracleRootTreeItem connectItem, OracleSchema schema) {
-        ShellOracleSchemaUpdatedEvent event = new ShellOracleSchemaUpdatedEvent();
+        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -223,7 +223,7 @@ public class ShellOracleEventUtil {
      * @param dbItem 数据库节点
      */
     public static void schemaDropped(ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleSchemaDroppedEvent event = new ShellOracleSchemaDroppedEvent();
+        ShellDBSchemaDroppedEvent event = new ShellDBSchemaDroppedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -234,7 +234,7 @@ public class ShellOracleEventUtil {
      * @param item 数据库节点
      */
     public static void queryAdd(ShellOracleSchemaTreeItem item) {
-        ShellOracleQueryAddEvent event = new ShellOracleQueryAddEvent();
+        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -245,7 +245,7 @@ public class ShellOracleEventUtil {
      * @param item 查询节点
      */
     public static void queryDeleted(ShellOracleQueryTreeItem item) {
-        ShellOracleQueryDeletedEvent event = new ShellOracleQueryDeletedEvent();
+        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -257,7 +257,7 @@ public class ShellOracleEventUtil {
      * @param item  数据库节点
      */
     public static void queryOpen(ShellQuery query, ShellOracleSchemaTreeItem item) {
-        ShellOracleQueryOpenEvent event = new ShellOracleQueryOpenEvent();
+        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
         event.data(query);
         event.setDbItem(item);
         EventUtil.post(event);
@@ -270,7 +270,7 @@ public class ShellOracleEventUtil {
      * @param queryName 查询名称
      */
     public static void queryRenamed(ShellOracleQueryTreeItem item, String queryName) {
-        ShellOracleQueryRenamedEvent event = new ShellOracleQueryRenamedEvent();
+        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
         event.data(item);
         event.setQueryName(queryName);
         EventUtil.post(event);
@@ -283,7 +283,7 @@ public class ShellOracleEventUtil {
      * @param dbItem 数据库节点
      */
     public static void viewOpen(ShellOracleViewTreeItem item, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleViewOpenEvent event = new ShellOracleViewOpenEvent();
+        ShellDBViewOpenEvent event = new ShellDBViewOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -296,7 +296,7 @@ public class ShellOracleEventUtil {
      * @param dbItem   数据库节点
      */
     public static void designFunction(OracleFunction function, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleFunctionDesignEvent event = new ShellOracleFunctionDesignEvent();
+        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
         event.data(function);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -309,7 +309,7 @@ public class ShellOracleEventUtil {
      * @param dbItem    数据库节点
      */
     public static void designProcedure(OracleProcedure procedure, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleProcedureDesignEvent event = new ShellOracleProcedureDesignEvent();
+        ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
         event.data(procedure);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -322,7 +322,7 @@ public class ShellOracleEventUtil {
      * @param dbItem   数据库节点
      */
     public static void viewAlerted(String viewName, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleViewAlertedEvent event = new ShellOracleViewAlertedEvent();
+        ShellDBViewAlertedEvent event = new ShellDBViewAlertedEvent();
         event.data(viewName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -335,7 +335,7 @@ public class ShellOracleEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designView(OracleView dbView, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleViewDesignEvent event = new ShellOracleViewDesignEvent();
+        ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
         event.data(dbView);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -347,7 +347,7 @@ public class ShellOracleEventUtil {
      * @param treeItem 视图节点
      */
     public static void dropView(ShellOracleViewTreeItem treeItem) {
-        ShellOracleViewDroppedEvent event = new ShellOracleViewDroppedEvent();
+        ShellDBViewDroppedEvent event = new ShellDBViewDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -358,7 +358,7 @@ public class ShellOracleEventUtil {
      * @param treeItem 函数节点
      */
     public static void dropFunction(ShellOracleFunctionTreeItem treeItem) {
-        ShellOracleFunctionDroppedEvent event = new ShellOracleFunctionDroppedEvent();
+        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -369,7 +369,7 @@ public class ShellOracleEventUtil {
      * @param treeItem 存储过程节点
      */
     public static void dropProcedure(ShellOracleProcedureTreeItem treeItem) {
-        ShellOracleProcedureDroppedEvent event = new ShellOracleProcedureDroppedEvent();
+        ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -381,7 +381,7 @@ public class ShellOracleEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designTable(OracleTable table, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleTableDesignEvent event = new ShellOracleTableDesignEvent();
+        ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
         event.data(table);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -393,26 +393,26 @@ public class ShellOracleEventUtil {
      * @param dbItem 数据库节点
      */
     public static void terminalOpen(ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleTerminalOpenEvent event = new ShellOracleTerminalOpenEvent();
+        ShellDBTerminalOpenEvent event = new ShellDBTerminalOpenEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
 
     public static void designSequence(OracleSequence sequence, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleSequenceDesignEvent event = new ShellOracleSequenceDesignEvent();
+        ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
         event.data(sequence);
         event.setDbItem(dbItem);
         EventUtil.post(event);
     }
 
     public static void dropSequence(ShellOracleSequenceTreeItem treeItem) {
-        ShellOracleSequenceDroppedEvent event = new ShellOracleSequenceDroppedEvent();
+        ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
 
     public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellOracleSchemaTreeItem dbItem) {
-        ShellOracleSequenceRenamedEvent event = new ShellOracleSequenceRenamedEvent();
+        ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
         event.setDbItem(dbItem);
         event.data(oldSequenceName);
         event.setNewSequenceName(newSequenceName);

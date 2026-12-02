@@ -7,36 +7,6 @@ import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.postgresql.function.ShellPostgresqlFunctionDesignEvent;
-import cn.oyzh.easyshell.event.postgresql.function.ShellPostgresqlFunctionDroppedEvent;
-import cn.oyzh.easyshell.event.postgresql.function.ShellPostgresqlFunctionRenamedEvent;
-import cn.oyzh.easyshell.event.postgresql.procedure.ShellPostgresqlProcedureDesignEvent;
-import cn.oyzh.easyshell.event.postgresql.procedure.ShellPostgresqlProcedureDroppedEvent;
-import cn.oyzh.easyshell.event.postgresql.procedure.ShellPostgresqlProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.postgresql.query.ShellPostgresqlQueryAddEvent;
-import cn.oyzh.easyshell.event.postgresql.query.ShellPostgresqlQueryDeletedEvent;
-import cn.oyzh.easyshell.event.postgresql.query.ShellPostgresqlQueryOpenEvent;
-import cn.oyzh.easyshell.event.postgresql.query.ShellPostgresqlQueryRenamedEvent;
-import cn.oyzh.easyshell.event.postgresql.schema.ShellPostgresqlSchemaAddedEvent;
-import cn.oyzh.easyshell.event.postgresql.schema.ShellPostgresqlSchemaClosedEvent;
-import cn.oyzh.easyshell.event.postgresql.schema.ShellPostgresqlSchemaDroppedEvent;
-import cn.oyzh.easyshell.event.postgresql.schema.ShellPostgresqlSchemaUpdatedEvent;
-import cn.oyzh.easyshell.event.postgresql.sequence.ShellPostgresqlSequenceDesignEvent;
-import cn.oyzh.easyshell.event.postgresql.sequence.ShellPostgresqlSequenceDroppedEvent;
-import cn.oyzh.easyshell.event.postgresql.sequence.ShellPostgresqlSequenceRenamedEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableAlertedEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableClearedEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableDesignEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableDroppedEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableOpenEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableRenamedEvent;
-import cn.oyzh.easyshell.event.postgresql.table.ShellPostgresqlTableTruncatedEvent;
-import cn.oyzh.easyshell.event.postgresql.terminal.ShellPostgresqlTerminalOpenEvent;
-import cn.oyzh.easyshell.event.postgresql.view.ShellPostgresqlViewAlertedEvent;
-import cn.oyzh.easyshell.event.postgresql.view.ShellPostgresqlViewDesignEvent;
-import cn.oyzh.easyshell.event.postgresql.view.ShellPostgresqlViewDroppedEvent;
-import cn.oyzh.easyshell.event.postgresql.view.ShellPostgresqlViewOpenEvent;
-import cn.oyzh.easyshell.event.postgresql.view.ShellPostgresqlViewRenamedEvent;
 import cn.oyzh.easyshell.trees.postgresql.function.ShellPostgresqlFunctionTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.procedure.ShellPostgresqlProcedureTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.query.ShellPostgresqlQueryTreeItem;
@@ -45,6 +15,36 @@ import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.sequence.ShellPostgresqlSequenceTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.table.ShellPostgresqlTableTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.view.ShellPostgresqlViewTreeItem;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
+import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.event.EventUtil;
 
 /**
@@ -62,7 +62,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void tableOpen(ShellPostgresqlTableTreeItem item, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlTableOpenEvent event = new ShellPostgresqlTableOpenEvent();
+        ShellDBTableOpenEvent event = new ShellDBTableOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -75,7 +75,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableAlerted(String tableName, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlTableAlertedEvent event = new ShellPostgresqlTableAlertedEvent();
+        ShellDBTableAlertedEvent event = new ShellDBTableAlertedEvent();
         event.data(tableName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -89,7 +89,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem       数据库节点
      */
     public static void tableRenamed(String tableName, String newTableName, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlTableRenamedEvent event = new ShellPostgresqlTableRenamedEvent();
+        ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
         event.setDbItem(dbItem);
         event.data(tableName);
         event.setNewTableName(newTableName);
@@ -104,7 +104,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem      数据库节点
      */
     public static void viewRenamed(String viewName, String newViewName, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlViewRenamedEvent event = new ShellPostgresqlViewRenamedEvent();
+        ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
         event.setDbItem(dbItem);
         event.data(viewName);
         event.setNewViewName(newViewName);
@@ -119,7 +119,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem          数据库节点
      */
     public static void functionRenamed(String functionName, String newFunctionName, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlFunctionRenamedEvent event = new ShellPostgresqlFunctionRenamedEvent();
+        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
         event.setDbItem(dbItem);
         event.data(functionName);
         event.setNewFunctionName(newFunctionName);
@@ -134,7 +134,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem           数据库节点
      */
     public static void procedureRenamed(String procedureName, String newProcedureName, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlProcedureRenamedEvent event = new ShellPostgresqlProcedureRenamedEvent();
+        ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
         event.setDbItem(dbItem);
         event.data(procedureName);
         event.setNewProcedureName(newProcedureName);
@@ -148,7 +148,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableCleared(ShellPostgresqlTableTreeItem tableItem, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlTableClearedEvent event = new ShellPostgresqlTableClearedEvent();
+        ShellDBTableClearedEvent event = new ShellDBTableClearedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -161,7 +161,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableTruncated(ShellPostgresqlTableTreeItem tableItem, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlTableTruncatedEvent event = new ShellPostgresqlTableTruncatedEvent();
+        ShellDBTableTruncatedEvent event = new ShellDBTableTruncatedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -174,7 +174,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableDropped(ShellPostgresqlTableTreeItem tableItem, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlTableDroppedEvent event = new ShellPostgresqlTableDroppedEvent();
+        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -186,7 +186,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void schemaClosed(ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlSchemaClosedEvent event = new ShellPostgresqlSchemaClosedEvent();
+        ShellDBSchemaClosedEvent event = new ShellDBSchemaClosedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -198,7 +198,7 @@ public class ShellPostgresqlEventUtil {
      * @param schema      模式
      */
     public static void schemaAdded(ShellPostgresqlRootTreeItem connectItem, PostgresqlSchema schema) {
-        ShellPostgresqlSchemaAddedEvent event = new ShellPostgresqlSchemaAddedEvent();
+        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -211,7 +211,7 @@ public class ShellPostgresqlEventUtil {
      * @param schema      模式
      */
     public static void schemaUpdated(ShellPostgresqlRootTreeItem connectItem, PostgresqlSchema schema) {
-        ShellPostgresqlSchemaUpdatedEvent event = new ShellPostgresqlSchemaUpdatedEvent();
+        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -223,7 +223,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void schemaDropped(ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlSchemaDroppedEvent event = new ShellPostgresqlSchemaDroppedEvent();
+        ShellDBSchemaDroppedEvent event = new ShellDBSchemaDroppedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -234,7 +234,7 @@ public class ShellPostgresqlEventUtil {
      * @param item 数据库节点
      */
     public static void queryAdd(ShellPostgresqlSchemaTreeItem item) {
-        ShellPostgresqlQueryAddEvent event = new ShellPostgresqlQueryAddEvent();
+        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -245,7 +245,7 @@ public class ShellPostgresqlEventUtil {
      * @param item 查询节点
      */
     public static void queryDeleted(ShellPostgresqlQueryTreeItem item) {
-        ShellPostgresqlQueryDeletedEvent event = new ShellPostgresqlQueryDeletedEvent();
+        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -257,7 +257,7 @@ public class ShellPostgresqlEventUtil {
      * @param item  数据库节点
      */
     public static void queryOpen(ShellQuery query, ShellPostgresqlSchemaTreeItem item) {
-        ShellPostgresqlQueryOpenEvent event = new ShellPostgresqlQueryOpenEvent();
+        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
         event.data(query);
         event.setDbItem(item);
         EventUtil.post(event);
@@ -270,7 +270,7 @@ public class ShellPostgresqlEventUtil {
      * @param queryName 查询名称
      */
     public static void queryRenamed(ShellPostgresqlQueryTreeItem item, String queryName) {
-        ShellPostgresqlQueryRenamedEvent event = new ShellPostgresqlQueryRenamedEvent();
+        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
         event.data(item);
         event.setQueryName(queryName);
         EventUtil.post(event);
@@ -283,7 +283,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void viewOpen(ShellPostgresqlViewTreeItem item, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlViewOpenEvent event = new ShellPostgresqlViewOpenEvent();
+        ShellDBViewOpenEvent event = new ShellDBViewOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -296,7 +296,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem   数据库节点
      */
     public static void designFunction(PostgresqlFunction function, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlFunctionDesignEvent event = new ShellPostgresqlFunctionDesignEvent();
+        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
         event.data(function);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -309,7 +309,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem    数据库节点
      */
     public static void designProcedure(PostgresqlProcedure procedure, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlProcedureDesignEvent event = new ShellPostgresqlProcedureDesignEvent();
+        ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
         event.data(procedure);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -322,7 +322,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem   数据库节点
      */
     public static void viewAlerted(String viewName, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlViewAlertedEvent event = new ShellPostgresqlViewAlertedEvent();
+        ShellDBViewAlertedEvent event = new ShellDBViewAlertedEvent();
         event.data(viewName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -335,7 +335,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designView(PostgresqlView dbView, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlViewDesignEvent event = new ShellPostgresqlViewDesignEvent();
+        ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
         event.data(dbView);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -347,7 +347,7 @@ public class ShellPostgresqlEventUtil {
      * @param treeItem 视图节点
      */
     public static void dropView(ShellPostgresqlViewTreeItem treeItem) {
-        ShellPostgresqlViewDroppedEvent event = new ShellPostgresqlViewDroppedEvent();
+        ShellDBViewDroppedEvent event = new ShellDBViewDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -358,7 +358,7 @@ public class ShellPostgresqlEventUtil {
      * @param treeItem 函数节点
      */
     public static void dropFunction(ShellPostgresqlFunctionTreeItem treeItem) {
-        ShellPostgresqlFunctionDroppedEvent event = new ShellPostgresqlFunctionDroppedEvent();
+        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -369,7 +369,7 @@ public class ShellPostgresqlEventUtil {
      * @param treeItem 存储过程节点
      */
     public static void dropProcedure(ShellPostgresqlProcedureTreeItem treeItem) {
-        ShellPostgresqlProcedureDroppedEvent event = new ShellPostgresqlProcedureDroppedEvent();
+        ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -381,7 +381,7 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designTable(PostgresqlTable table, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlTableDesignEvent event = new ShellPostgresqlTableDesignEvent();
+        ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
         event.data(table);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -393,26 +393,26 @@ public class ShellPostgresqlEventUtil {
      * @param dbItem 数据库节点
      */
     public static void terminalOpen(ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlTerminalOpenEvent event = new ShellPostgresqlTerminalOpenEvent();
+        ShellDBTerminalOpenEvent event = new ShellDBTerminalOpenEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
 
     public static void designSequence(PostgresqlSequence sequence, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlSequenceDesignEvent event = new ShellPostgresqlSequenceDesignEvent();
+        ShellDBSequenceDesignEvent event = new ShellDBSequenceDesignEvent();
         event.data(sequence);
         event.setDbItem(dbItem);
         EventUtil.post(event);
     }
 
     public static void dropSequence(ShellPostgresqlSequenceTreeItem treeItem) {
-        ShellPostgresqlSequenceDroppedEvent event = new ShellPostgresqlSequenceDroppedEvent();
+        ShellDBSequenceDroppedEvent event = new ShellDBSequenceDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
 
     public static void sequenceRenamed(String oldSequenceName, String newSequenceName, ShellPostgresqlSchemaTreeItem dbItem) {
-        ShellPostgresqlSequenceRenamedEvent event = new ShellPostgresqlSequenceRenamedEvent();
+        ShellDBSequenceRenamedEvent event = new ShellDBSequenceRenamedEvent();
         event.setDbItem(dbItem);
         event.data(oldSequenceName);
         event.setNewSequenceName(newSequenceName);

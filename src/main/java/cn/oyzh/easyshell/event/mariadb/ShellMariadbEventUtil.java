@@ -1,36 +1,6 @@
 package cn.oyzh.easyshell.event.mariadb;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.mariadb.database.ShellMariadbDatabaseAddedEvent;
-import cn.oyzh.easyshell.event.mariadb.database.ShellMariadbDatabaseClosedEvent;
-import cn.oyzh.easyshell.event.mariadb.database.ShellMariadbDatabaseDroppedEvent;
-import cn.oyzh.easyshell.event.mariadb.database.ShellMariadbDatabaseUpdatedEvent;
-import cn.oyzh.easyshell.event.mariadb.event.ShellMariadbEventDesignEvent;
-import cn.oyzh.easyshell.event.mariadb.event.ShellMariadbEventDroppedEvent;
-import cn.oyzh.easyshell.event.mariadb.event.ShellMariadbEventRenamedEvent;
-import cn.oyzh.easyshell.event.mariadb.function.ShellMariadbFunctionDesignEvent;
-import cn.oyzh.easyshell.event.mariadb.function.ShellMariadbFunctionDroppedEvent;
-import cn.oyzh.easyshell.event.mariadb.function.ShellMariadbFunctionRenamedEvent;
-import cn.oyzh.easyshell.event.mariadb.procedure.ShellMariadbProcedureDesignEvent;
-import cn.oyzh.easyshell.event.mariadb.procedure.ShellMariadbProcedureDroppedEvent;
-import cn.oyzh.easyshell.event.mariadb.procedure.ShellMariadbProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.mariadb.query.ShellMariadbQueryAddEvent;
-import cn.oyzh.easyshell.event.mariadb.query.ShellMariadbQueryDeletedEvent;
-import cn.oyzh.easyshell.event.mariadb.query.ShellMariadbQueryOpenEvent;
-import cn.oyzh.easyshell.event.mariadb.query.ShellMariadbQueryRenamedEvent;
-import cn.oyzh.easyshell.event.mariadb.table.ShellMariadbTableAlertedEvent;
-import cn.oyzh.easyshell.event.mariadb.table.ShellMariadbTableClearedEvent;
-import cn.oyzh.easyshell.event.mariadb.table.ShellMariadbTableDesignEvent;
-import cn.oyzh.easyshell.event.mariadb.table.ShellMariadbTableDroppedEvent;
-import cn.oyzh.easyshell.event.mariadb.table.ShellMariadbTableOpenEvent;
-import cn.oyzh.easyshell.event.mariadb.table.ShellMariadbTableRenamedEvent;
-import cn.oyzh.easyshell.event.mariadb.table.ShellMariadbTableTruncatedEvent;
-import cn.oyzh.easyshell.event.mariadb.terminal.ShellMariadbTerminalOpenEvent;
-import cn.oyzh.easyshell.event.mariadb.view.ShellMariadbViewAlertedEvent;
-import cn.oyzh.easyshell.event.mariadb.view.ShellMariadbViewDesignEvent;
-import cn.oyzh.easyshell.event.mariadb.view.ShellMariadbViewDroppedEvent;
-import cn.oyzh.easyshell.event.mariadb.view.ShellMariadbViewOpenEvent;
-import cn.oyzh.easyshell.event.mariadb.view.ShellMariadbViewRenamedEvent;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
@@ -45,6 +15,36 @@ import cn.oyzh.easyshell.trees.mariadb.query.ShellMariadbQueryTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.root.ShellMariadbRootTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.table.ShellMariadbTableTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
+import cn.oyzh.easyshell.event.db.event.ShellDBEventDesignEvent;
+import cn.oyzh.easyshell.event.db.event.ShellDBEventDroppedEvent;
+import cn.oyzh.easyshell.event.db.event.ShellDBEventRenamedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDesignEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionDroppedEvent;
+import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
+import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableAlertedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableClearedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDesignEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableDroppedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableOpenEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableRenamedEvent;
+import cn.oyzh.easyshell.event.db.table.ShellDBTableTruncatedEvent;
+import cn.oyzh.easyshell.event.db.terminal.ShellDBTerminalOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewAlertedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDesignEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewDroppedEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewOpenEvent;
+import cn.oyzh.easyshell.event.db.view.ShellDBViewRenamedEvent;
 import cn.oyzh.event.EventUtil;
 
 /**
@@ -62,7 +62,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem 数据库节点
      */
     public static void tableOpen(ShellMariadbTableTreeItem item, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbTableOpenEvent event = new ShellMariadbTableOpenEvent();
+        ShellDBTableOpenEvent event = new ShellDBTableOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -75,7 +75,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableAlerted(String tableName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbTableAlertedEvent event = new ShellMariadbTableAlertedEvent();
+        ShellDBTableAlertedEvent event = new ShellDBTableAlertedEvent();
         event.data(tableName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -89,7 +89,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem       数据库节点
      */
     public static void tableRenamed(String tableName, String newTableName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbTableRenamedEvent event = new ShellMariadbTableRenamedEvent();
+        ShellDBTableRenamedEvent event = new ShellDBTableRenamedEvent();
         event.setDbItem(dbItem);
         event.data(tableName);
         event.setNewTableName(newTableName);
@@ -104,7 +104,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem      数据库节点
      */
     public static void viewRenamed(String viewName, String newViewName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbViewRenamedEvent event = new ShellMariadbViewRenamedEvent();
+        ShellDBViewRenamedEvent event = new ShellDBViewRenamedEvent();
         event.setDbItem(dbItem);
         event.data(viewName);
         event.setNewViewName(newViewName);
@@ -119,7 +119,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem       数据库节点
      */
     public static void eventRenamed(String eventName, String newEventName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbEventRenamedEvent event = new ShellMariadbEventRenamedEvent();
+        ShellDBEventRenamedEvent event = new ShellDBEventRenamedEvent();
         event.setDbItem(dbItem);
         event.data(eventName);
         event.setNewEventName(newEventName);
@@ -134,7 +134,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem          数据库节点
      */
     public static void functionRenamed(String functionName, String newFunctionName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbFunctionRenamedEvent event = new ShellMariadbFunctionRenamedEvent();
+        ShellDBFunctionRenamedEvent event = new ShellDBFunctionRenamedEvent();
         event.setDbItem(dbItem);
         event.data(functionName);
         event.setNewFunctionName(newFunctionName);
@@ -149,7 +149,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem           数据库节点
      */
     public static void procedureRenamed(String procedureName, String newProcedureName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbProcedureRenamedEvent event = new ShellMariadbProcedureRenamedEvent();
+        ShellDBProcedureRenamedEvent event = new ShellDBProcedureRenamedEvent();
         event.setDbItem(dbItem);
         event.data(procedureName);
         event.setNewProcedureName(newProcedureName);
@@ -163,7 +163,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableCleared(ShellMariadbTableTreeItem tableItem, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbTableClearedEvent event = new ShellMariadbTableClearedEvent();
+        ShellDBTableClearedEvent event = new ShellDBTableClearedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -176,7 +176,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableTruncated(ShellMariadbTableTreeItem tableItem, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbTableTruncatedEvent event = new ShellMariadbTableTruncatedEvent();
+        ShellDBTableTruncatedEvent event = new ShellDBTableTruncatedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -189,7 +189,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem    数据库节点
      */
     public static void tableDropped(ShellMariadbTableTreeItem tableItem, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbTableDroppedEvent event = new ShellMariadbTableDroppedEvent();
+        ShellDBTableDroppedEvent event = new ShellDBTableDroppedEvent();
         event.setDbItem(dbItem);
         event.data(tableItem);
         EventUtil.post(event);
@@ -201,7 +201,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem 数据库节点
      */
     public static void databaseClosed(ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbDatabaseClosedEvent event = new ShellMariadbDatabaseClosedEvent();
+        ShellDBSchemaClosedEvent event = new ShellDBSchemaClosedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -213,7 +213,7 @@ public class ShellMariadbEventUtil {
      * @param database    数据库
      */
     public static void databaseAdded(ShellMariadbRootTreeItem connectItem, MariadbDatabase database) {
-        ShellMariadbDatabaseAddedEvent event = new ShellMariadbDatabaseAddedEvent();
+        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
         event.data(database);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -226,7 +226,7 @@ public class ShellMariadbEventUtil {
      * @param database    数据库
      */
     public static void databaseUpdated(ShellMariadbRootTreeItem connectItem, MariadbDatabase database) {
-        ShellMariadbDatabaseUpdatedEvent event = new ShellMariadbDatabaseUpdatedEvent();
+        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
         event.data(database);
         event.setConnectItem(connectItem);
         EventUtil.post(event);
@@ -238,7 +238,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem 数据库节点
      */
     public static void databaseDropped(ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbDatabaseDroppedEvent event = new ShellMariadbDatabaseDroppedEvent();
+        ShellDBSchemaDroppedEvent event = new ShellDBSchemaDroppedEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
@@ -249,7 +249,7 @@ public class ShellMariadbEventUtil {
      * @param item 数据库节点
      */
     public static void queryAdd(ShellMariadbDatabaseTreeItem item) {
-        ShellMariadbQueryAddEvent event = new ShellMariadbQueryAddEvent();
+        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -260,7 +260,7 @@ public class ShellMariadbEventUtil {
      * @param item 查询节点
      */
     public static void queryDeleted(ShellMariadbQueryTreeItem item) {
-        ShellMariadbQueryDeletedEvent event = new ShellMariadbQueryDeletedEvent();
+        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
         event.data(item);
         EventUtil.post(event);
     }
@@ -272,7 +272,7 @@ public class ShellMariadbEventUtil {
      * @param item  数据库节点
      */
     public static void queryOpen(ShellQuery query, ShellMariadbDatabaseTreeItem item) {
-        ShellMariadbQueryOpenEvent event = new ShellMariadbQueryOpenEvent();
+        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
         event.data(query);
         event.setDbItem(item);
         EventUtil.post(event);
@@ -285,7 +285,7 @@ public class ShellMariadbEventUtil {
      * @param queryName 查询名称
      */
     public static void queryRenamed(ShellMariadbQueryTreeItem item, String queryName) {
-        ShellMariadbQueryRenamedEvent event = new ShellMariadbQueryRenamedEvent();
+        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
         event.data(item);
         event.setQueryName(queryName);
         EventUtil.post(event);
@@ -298,7 +298,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem 数据库节点
      */
     public static void viewOpen(ShellMariadbViewTreeItem item, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbViewOpenEvent event = new ShellMariadbViewOpenEvent();
+        ShellDBViewOpenEvent event = new ShellDBViewOpenEvent();
         event.data(item);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -311,7 +311,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem   数据库节点
      */
     public static void designFunction(MariadbFunction function, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbFunctionDesignEvent event = new ShellMariadbFunctionDesignEvent();
+        ShellDBFunctionDesignEvent event = new ShellDBFunctionDesignEvent();
         event.data(function);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -324,7 +324,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem    数据库节点
      */
     public static void designProcedure(MariadbProcedure procedure, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbProcedureDesignEvent event = new ShellMariadbProcedureDesignEvent();
+        ShellDBProcedureDesignEvent event = new ShellDBProcedureDesignEvent();
         event.data(procedure);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -337,7 +337,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designEvent(MariadbEvent event, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbEventDesignEvent event1 = new ShellMariadbEventDesignEvent();
+        ShellDBEventDesignEvent event1 = new ShellDBEventDesignEvent();
         event1.data(event);
         event1.setDbItem(dbItem);
         EventUtil.post(event1);
@@ -350,7 +350,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem   数据库节点
      */
     public static void viewAlerted(String viewName, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbViewAlertedEvent event = new ShellMariadbViewAlertedEvent();
+        ShellDBViewAlertedEvent event = new ShellDBViewAlertedEvent();
         event.data(viewName);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -363,7 +363,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designView(MariadbView dbView, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbViewDesignEvent event = new ShellMariadbViewDesignEvent();
+        ShellDBViewDesignEvent event = new ShellDBViewDesignEvent();
         event.data(dbView);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -375,7 +375,7 @@ public class ShellMariadbEventUtil {
      * @param treeItem 视图节点
      */
     public static void dropView(ShellMariadbViewTreeItem treeItem) {
-        ShellMariadbViewDroppedEvent event = new ShellMariadbViewDroppedEvent();
+        ShellDBViewDroppedEvent event = new ShellDBViewDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -386,7 +386,7 @@ public class ShellMariadbEventUtil {
      * @param treeItem 函数节点
      */
     public static void dropFunction(ShellMariadbFunctionTreeItem treeItem) {
-        ShellMariadbFunctionDroppedEvent event = new ShellMariadbFunctionDroppedEvent();
+        ShellDBFunctionDroppedEvent event = new ShellDBFunctionDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -397,7 +397,7 @@ public class ShellMariadbEventUtil {
      * @param treeItem 存储过程节点
      */
     public static void dropProcedure(ShellMariadbProcedureTreeItem treeItem) {
-        ShellMariadbProcedureDroppedEvent event = new ShellMariadbProcedureDroppedEvent();
+        ShellDBProcedureDroppedEvent event = new ShellDBProcedureDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -408,7 +408,7 @@ public class ShellMariadbEventUtil {
      * @param treeItem 事件节点
      */
     public static void dropEvent(ShellMariadbEventTreeItem treeItem) {
-        ShellMariadbEventDroppedEvent event = new ShellMariadbEventDroppedEvent();
+        ShellDBEventDroppedEvent event = new ShellDBEventDroppedEvent();
         event.data(treeItem);
         EventUtil.postSync(event);
     }
@@ -420,7 +420,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem 数据库节点
      */
     public static void designTable(MariadbTable table, ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbTableDesignEvent event = new ShellMariadbTableDesignEvent();
+        ShellDBTableDesignEvent event = new ShellDBTableDesignEvent();
         event.data(table);
         event.setDbItem(dbItem);
         EventUtil.post(event);
@@ -439,7 +439,7 @@ public class ShellMariadbEventUtil {
      * @param dbItem 数据库节点
      */
     public static void terminalOpen(ShellMariadbDatabaseTreeItem dbItem) {
-        ShellMariadbTerminalOpenEvent event = new ShellMariadbTerminalOpenEvent();
+        ShellDBTerminalOpenEvent event = new ShellDBTerminalOpenEvent();
         event.data(dbItem);
         EventUtil.post(event);
     }
