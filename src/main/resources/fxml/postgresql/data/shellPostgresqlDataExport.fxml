@@ -2,7 +2,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.data.postgresql.ui.ShellPostgresqlDataExportColumnListView?>
 <?import cn.oyzh.easyshell.data.postgresql.ui.ShellPostgresqlDataExportTableTableView?>
-<?import cn.oyzh.easyshell.fx.postgresql.ShellPostgresqlSchemaComboBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled?>
 <?import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataRecordSeparatorComboBox?>
@@ -108,11 +108,11 @@
                     <Insets left="30" top="10"/>
                 </VBox.margin>
             </InfoLabel>
-            <ShellPostgresqlSchemaComboBox prefHeight="30" fx:id="database">
+            <ShellDBSchemaComboBox prefHeight="30" fx:id="database">
                 <VBox.margin>
                     <Insets left="30" top="5"/>
                 </VBox.margin>
-            </ShellPostgresqlSchemaComboBox>
+            </ShellDBSchemaComboBox>
             <InfoLabel text="%base.table">
                 <VBox.margin>
                     <Insets left="30" top="10"/>

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.data.postgresql.dto;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlTableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.window.StageManager;
@@ -130,8 +130,8 @@ public class ShellPostgresqlDataImportFile {
      *
      * @return 目标表控件
      */
-    public ShellPostgresqlTableComboBox getTargetTableControl() {
-        ShellPostgresqlTableComboBox comboBox = new ShellPostgresqlTableComboBox();
+    public ShellDBTableComboBox getTargetTableControl() {
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         StageManager.showMask(StageManager.getFrontWindow(), () -> comboBox.init(this.schema, this.getTableName(), this.dbClient));
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
             this.setTargetTableName(newValue);

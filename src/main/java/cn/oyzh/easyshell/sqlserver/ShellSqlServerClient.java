@@ -5580,16 +5580,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询客户端字符集
-     *
-     * @return 字符集
-     */
-    public String selectClientCharacter() {
-        // SqlServer客户端字符集，返回默认值
-        return "UTF-8";
-    }
-
-    /**
      * 判断表是否存在自增列
      *
      * @param schema    模式名称

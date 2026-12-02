@@ -2,9 +2,9 @@ package cn.oyzh.easyshell.mariadb.routine;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
-import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCharsetComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox;
-import cn.oyzh.easyshell.fx.mariadb.routine.ShellMariadbParamModeComboBox;
+import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
@@ -66,18 +66,18 @@ public class MariadbRoutineParam extends DBObject implements DBRoutineParam {
     /**
      * 字符集组件
      */
-    private ShellMariadbCharsetComboBox charsetControl;
+    private ShellDBCharsetComboBox charsetControl;
 
     /**
      * 获取字符集组件
      *
      * @return 字符集组件
      */
-    public ShellMariadbCharsetComboBox getCharsetControl() {
+    public ShellDBCharsetComboBox getCharsetControl() {
         if (this.charsetControl != null) {
             return this.charsetControl;
         }
-        ShellMariadbCharsetComboBox comboBox = new ShellMariadbCharsetComboBox();
+        ShellDBCharsetComboBox comboBox = new ShellDBCharsetComboBox();
         this.charsetControl = comboBox;
         comboBox.init(this.dbClient);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCharset(newValue));
@@ -206,8 +206,8 @@ public class MariadbRoutineParam extends DBObject implements DBRoutineParam {
      *
      * @return 模式组件
      */
-    public ShellMariadbParamModeComboBox getModeControl() {
-        ShellMariadbParamModeComboBox comboBox = new ShellMariadbParamModeComboBox();
+    public ShellDBParamModeComboBox getModeControl() {
+        ShellDBParamModeComboBox comboBox = new ShellDBParamModeComboBox(DBDialect.MARIADB);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMode(newValue));
         comboBox.selectFirstIfNull(this.getMode());
         TableViewUtil.selectRowOnMouseClicked(comboBox);

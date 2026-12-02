@@ -1,11 +1,12 @@
 package cn.oyzh.easyshell.oracle.foreignKey;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.fx.oracle.ShellOracleSchemaComboBox;
-import cn.oyzh.easyshell.fx.oracle.table.ShellOracleFieldTextFiled;
-import cn.oyzh.easyshell.fx.oracle.table.ShellOracleForeignKeyPolicyComboBox;
-import cn.oyzh.easyshell.fx.oracle.table.ShellOracleTableComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
@@ -64,12 +65,12 @@ public class OracleForeignKeyControl extends OracleForeignKey {
      *
      * @return 外键字段组件
      */
-    public ShellOracleFieldTextFiled getColumnControl() {
+    public ShellDBFieldTextFiled getColumnControl() {
         try {
             if (this.columnList == null) {
                 this.columnList = new ArrayList<>();
             }
-            ShellOracleFieldTextFiled textField = new ShellOracleFieldTextFiled(columnList, this.getColumns());
+            ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled(columnList, this.getColumns());
             textField.addTextChangeListener((observable, oldValue, newValue) -> this.setColumns(textField.getSelectedColumns()));
             textField.setFlexWidth("100% - 12");
             TableViewUtil.rowOnCtrlS(textField);
@@ -86,9 +87,9 @@ public class OracleForeignKeyControl extends OracleForeignKey {
      *
      * @return 引用模式组件
      */
-    public ShellOracleSchemaComboBox getReferencedDatabaseControl() {
+    public ShellDBSchemaComboBox getReferencedDatabaseControl() {
         try {
-            ShellOracleSchemaComboBox comboBox = new ShellOracleSchemaComboBox();
+            ShellDBSchemaComboBox comboBox = new ShellDBSchemaComboBox();
             comboBox.init(this.dbClient);
             comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedDatabase(newValue));
             comboBox.selectFirstIfNull(this.getReferencedDatabase());
@@ -106,9 +107,9 @@ public class OracleForeignKeyControl extends OracleForeignKey {
      *
      * @return 引用表组件
      */
-    public ShellOracleTableComboBox getReferencedTableControl() {
+    public ShellDBTableComboBox getReferencedTableControl() {
         try {
-            ShellOracleTableComboBox comboBox = new ShellOracleTableComboBox();
+            ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
             comboBox.init(this.getReferencedDatabase(), this.dbClient);
             comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedTable(newValue));
             comboBox.selectFirstIfNull(this.getReferencedTable());
@@ -130,8 +131,8 @@ public class OracleForeignKeyControl extends OracleForeignKey {
      *
      * @return 删除策略选择控件
      */
-    public ShellOracleForeignKeyPolicyComboBox getDeletePolicyControl() {
-        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellOracleForeignKeyPolicyComboBox(), this);
+    public ShellDBForeignKeyPolicyComboBox getDeletePolicyControl() {
+        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellDBForeignKeyPolicyComboBox(DBDialect.ORACLE), this);
     }
 
     /**
@@ -139,9 +140,9 @@ public class OracleForeignKeyControl extends OracleForeignKey {
      *
      * @return 引用字段组件
      */
-    public ShellOracleFieldTextFiled getReferencedColumnControl() {
+    public ShellDBFieldTextFiled getReferencedColumnControl() {
         try {
-            ShellOracleFieldTextFiled textField = new ShellOracleFieldTextFiled();
+            ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled();
             textField.addTextChangeListener((observable, oldValue, newValue) -> this.setReferencedColumns(textField.getSelectedColumns()));
             textField.setFlexWidth("100% - 12");
             Runnable func = () -> {
@@ -168,8 +169,8 @@ public class OracleForeignKeyControl extends OracleForeignKey {
      *
      * @return 更新策略选择控件
      */
-    public ShellOracleForeignKeyPolicyComboBox getUpdatePolicyControl() {
-        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellOracleForeignKeyPolicyComboBox(), this);
+    public ShellDBForeignKeyPolicyComboBox getUpdatePolicyControl() {
+        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellDBForeignKeyPolicyComboBox(DBDialect.ORACLE), this);
     }
 
     /**

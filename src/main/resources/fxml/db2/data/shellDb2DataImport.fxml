@@ -1,7 +1,7 @@
 <!--
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.data.db2.ui.ShellDb2DataImportFileTableView?>
-<?import cn.oyzh.easyshell.fx.db2.ShellDb2SchemaComboBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled?>
 <?import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataRecordLabelComboBox?>
@@ -93,11 +93,11 @@
                     <Insets left="30" top="10"/>
                 </VBox.margin>
             </InfoLabel>
-            <ShellDb2SchemaComboBox prefHeight="30" fx:id="database">
+            <ShellDBSchemaComboBox prefHeight="30" fx:id="database">
                 <VBox.margin>
                     <Insets left="30" top="5"/>
                 </VBox.margin>
-            </ShellDb2SchemaComboBox>
+            </ShellDBSchemaComboBox>
             <InfoLabel text="%base.file">
                 <VBox.margin>
                     <Insets left="30" top="10"/>

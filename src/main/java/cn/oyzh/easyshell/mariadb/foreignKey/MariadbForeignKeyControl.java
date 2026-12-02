@@ -1,11 +1,12 @@
 package cn.oyzh.easyshell.mariadb.foreignKey;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.fx.mariadb.ShellMariadbDatabaseComboBox;
-import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbFieldTextFiled;
-import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbForeignKeyPolicyComboBox;
-import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbTableComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
@@ -64,13 +65,13 @@ public class MariadbForeignKeyControl extends MariadbForeignKey {
      *
      * @return 外键字段组件
      */
-    public ShellMariadbFieldTextFiled getColumnControl() {
+    public ShellDBFieldTextFiled getColumnControl() {
         try {
             //List<MariadbColumn> columnList = CacheHelper.get("mariadb:columnList");
             if (this.columnList == null) {
                 this.columnList = new ArrayList<>();
             }
-            ShellMariadbFieldTextFiled textField = new ShellMariadbFieldTextFiled(this.columnList, this.getColumns());
+            ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled(this.columnList, this.getColumns());
             textField.addTextChangeListener((observable, oldValue, newValue) -> this.setColumns(textField.getSelectedColumns()));
             textField.setFlexWidth("100% - 12");
             TableViewUtil.rowOnCtrlS(textField);
@@ -87,9 +88,9 @@ public class MariadbForeignKeyControl extends MariadbForeignKey {
      *
      * @return 引用库组件
      */
-    public ShellMariadbDatabaseComboBox getReferencedDatabaseControl() {
+    public ShellDBDatabaseComboBox getReferencedDatabaseControl() {
         try {
-            ShellMariadbDatabaseComboBox comboBox = new ShellMariadbDatabaseComboBox();
+            ShellDBDatabaseComboBox comboBox = new ShellDBDatabaseComboBox();
             comboBox.init(this.dbClient);
             //comboBox.init(CacheHelper.get("mariadb:dbClient"));
             comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedDatabase(newValue));
@@ -108,9 +109,9 @@ public class MariadbForeignKeyControl extends MariadbForeignKey {
      *
      * @return 引用表组件
      */
-    public ShellMariadbTableComboBox getReferencedTableControl() {
+    public ShellDBTableComboBox getReferencedTableControl() {
         try {
-            ShellMariadbTableComboBox comboBox = new ShellMariadbTableComboBox();
+            ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
             //ShellMariadbClient dbClient = CacheHelper.get("mariadb:dbClient");
             comboBox.init(this.getReferencedDatabase(), this.dbClient);
             comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedTable(newValue));
@@ -133,8 +134,8 @@ public class MariadbForeignKeyControl extends MariadbForeignKey {
      *
      * @return 删除策略选择控件
      */
-    public ShellMariadbForeignKeyPolicyComboBox getDeletePolicyControl() {
-        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellMariadbForeignKeyPolicyComboBox(), this);
+    public ShellDBForeignKeyPolicyComboBox getDeletePolicyControl() {
+        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellDBForeignKeyPolicyComboBox(DBDialect.MARIADB), this);
     }
 
     /**
@@ -142,9 +143,9 @@ public class MariadbForeignKeyControl extends MariadbForeignKey {
      *
      * @return 引用字段组件
      */
-    public ShellMariadbFieldTextFiled getReferencedColumnControl() {
+    public ShellDBFieldTextFiled getReferencedColumnControl() {
         try {
-            ShellMariadbFieldTextFiled textField = new ShellMariadbFieldTextFiled();
+            ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled();
             textField.addTextChangeListener((observable, oldValue, newValue) -> this.setReferencedColumns(textField.getSelectedColumns()));
             textField.setFlexWidth("100% - 12");
             Runnable func = () -> {
@@ -171,8 +172,8 @@ public class MariadbForeignKeyControl extends MariadbForeignKey {
      *
      * @return 更新策略选择控件
      */
-    public ShellMariadbForeignKeyPolicyComboBox getUpdatePolicyControl() {
-        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellMariadbForeignKeyPolicyComboBox(), this);
+    public ShellDBForeignKeyPolicyComboBox getUpdatePolicyControl() {
+        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellDBForeignKeyPolicyComboBox(DBDialect.MARIADB), this);
     }
 
     @Override

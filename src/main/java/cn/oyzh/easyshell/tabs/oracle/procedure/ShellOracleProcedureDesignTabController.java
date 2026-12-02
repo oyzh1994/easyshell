@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.oracle.procedure;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.generator.procedure.OracleProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.procedure.OracleProcedureCreateSqlGenerator;
@@ -7,7 +8,7 @@ import cn.oyzh.easyshell.oracle.procedure.OracleAlertProcedureParam;
 import cn.oyzh.easyshell.oracle.procedure.OracleCreateProcedureParam;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
-import cn.oyzh.easyshell.fx.oracle.ShellOracleSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -78,7 +79,7 @@ public class ShellOracleProcedureDesignTabController extends RichTabController {
      * 安全性
      */
     @FXML
-    private ShellOracleSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 特征，parallelEnable
@@ -119,6 +120,8 @@ public class ShellOracleProcedureDesignTabController extends RichTabController {
      * @param dbItem    db库树节点
      */
     public void init(OracleProcedure procedure, ShellOracleSchemaTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.ORACLE);
         this.dbItem = dbItem;
         this.procedure = procedure;
         // 更新新数据标志位

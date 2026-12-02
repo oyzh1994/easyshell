@@ -8,7 +8,7 @@
 //import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataTransportHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;
-//import cn.oyzh.easyshell.fx.mysql.ShellMysqlDatabaseComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
 //import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 //import cn.oyzh.easyshell.util.ShellClientUtil;
 //import cn.oyzh.fx.db.data.ui.DBDataDumpTypeComboBox;
@@ -119,13 +119,13 @@
 //     * 来源库组件
 //     */
 //    @FXML
-//    private ShellMysqlDatabaseComboBox sourceDatabase;
+//    private ShellDBDatabaseComboBox sourceDatabase;
 //
 //    /**
 //     * 目标库组件
 //     */
 //    @FXML
-//    private ShellMysqlDatabaseComboBox targetDatabase;
+//    private ShellDBDatabaseComboBox targetDatabase;
 //
 //    /**
 //     * 来源主机

@@ -1,10 +1,12 @@
 package cn.oyzh.easyshell.oracle.index;
 
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
 import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.fx.oracle.table.ShellOracleIndexFieldTextFiled;
-import cn.oyzh.easyshell.fx.oracle.table.ShellOracleIndexMethodComboBox;
-//import cn.oyzh.easyshell.fx.oracle.table.ShellOracleIndexTypeComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
+import cn.oyzh.fx.db.DBDialect;
+//
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
@@ -48,12 +50,12 @@ public class OracleIndexControl extends OracleIndex {
      *
      * @return 字段组件
      */
-    public ShellOracleIndexFieldTextFiled getColumnControl() {
+    public ShellDBIndexFieldTextFiled getColumnControl() {
         //List<OracleColumn> columnList = CacheHelper.get("oracle:columnList");
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
         }
-        ShellOracleIndexFieldTextFiled textField = new ShellOracleIndexFieldTextFiled(this, this.columnList, this.getColumns());
+        ShellDBIndexFieldTextFiled textField = new ShellDBIndexFieldTextFiled(this, this.columnList, this.getColumns());
         textField.setFlexWidth("100% - 12");
         textField.addTextChangeListener((observable, oldValue, newValue) -> this.setColumns(textField.getColumns()));
         TableViewUtil.rowOnCtrlS(textField);
@@ -76,8 +78,8 @@ public class OracleIndexControl extends OracleIndex {
     //  *
     //  * @return 类型组件
     //  */
-    // public ShellOracleIndexTypeComboBox getTypeControl() {
-    //     ShellOracleIndexTypeComboBox comboBox = new ShellOracleIndexTypeComboBox();
+    // public ShellDBIndexTypeComboBox getTypeControl() {
+    //     ShellDBIndexTypeComboBox comboBox = new ShellDBIndexTypeComboBox(DBDialect.ORACLE);
     //     comboBox.selectFirstIfNull(this.typeName());
     //     comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setType(newValue));
     //     TableViewUtil.rowOnCtrlS(comboBox);
@@ -92,8 +94,8 @@ public class OracleIndexControl extends OracleIndex {
      *
      * @return 方式选择控件
      */
-    public ShellOracleIndexMethodComboBox getMethodControl() {
-        return ShellDBIndexControlHelper.methodControl(new ShellOracleIndexMethodComboBox(), this);
+    public ShellDBIndexMethodComboBox getMethodControl() {
+        return ShellDBIndexControlHelper.methodControl(new ShellDBIndexMethodComboBox(DBDialect.ORACLE), this);
     }
 
     /**

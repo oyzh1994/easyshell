@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.fx.sqlite;
 
-import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordColumn;
-import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordTableRow;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableRow;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
@@ -49,7 +49,7 @@ public class SQLiteResultTableView extends FXTableView<SQLiteRecord> {
         List<FXTableColumn<SQLiteRecord, Object>> columnList = new ArrayList<>();
         columnList.add(new DBStatusColumn<>());
         for (SQLiteColumn column : this.columns) {
-            ShellSqliteRecordColumn tableColumn = new ShellSqliteRecordColumn(column);
+            ShellDBRecordColumn<SQLiteRecord> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setPrefWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }
@@ -64,7 +64,7 @@ public class SQLiteResultTableView extends FXTableView<SQLiteRecord> {
     @Override
     public void initNode() {
         this.setSelectionMode(SelectionMode.MULTIPLE);
-        this.setRowFactory(param -> new ShellSqliteRecordTableRow());
+        this.setRowFactory(param -> new ShellDBRecordTableRow<>());
         super.destroyItemsOnRemoved();
         super.initNode();
     }

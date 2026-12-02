@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.sqlserver.function;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerAlertFunctionParam;
@@ -8,7 +9,7 @@ import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
-import cn.oyzh.easyshell.fx.sqlserver.ShellSqlServerRoutineSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -82,7 +83,7 @@ public class ShellSqlServerFunctionDesignTabController extends RichTabController
      * 安全性
      */
     @FXML
-    private ShellSqlServerRoutineSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 参数表单
@@ -141,6 +142,8 @@ public class ShellSqlServerFunctionDesignTabController extends RichTabController
      * @param dbItem   db库树节点
      */
     public void init(SqlServerFunction function, ShellSqlServerSchemaTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.SQLSERVER);
         this.dbItem = dbItem;
         this.function = function;
         // 更新新数据标志位

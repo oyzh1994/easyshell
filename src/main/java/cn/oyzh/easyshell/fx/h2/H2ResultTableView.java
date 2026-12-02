@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.fx.h2;
 
-import cn.oyzh.easyshell.fx.h2.record.ShellH2RecordColumn;
-import cn.oyzh.easyshell.fx.h2.record.ShellH2RecordTableRow;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableRow;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.record.H2Record;
@@ -49,7 +49,7 @@ public class H2ResultTableView extends FXTableView<H2Record> {
         List<FXTableColumn<H2Record, Object>> columnList = new ArrayList<>();
         columnList.add(new DBStatusColumn<>());
         for (H2Column column : this.columns) {
-            ShellH2RecordColumn tableColumn = new ShellH2RecordColumn(column);
+            ShellDBRecordColumn<H2Record> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setPrefWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }
@@ -64,7 +64,7 @@ public class H2ResultTableView extends FXTableView<H2Record> {
     @Override
     public void initNode() {
         this.setSelectionMode(SelectionMode.MULTIPLE);
-        this.setRowFactory(param -> new ShellH2RecordTableRow());
+        this.setRowFactory(param -> new ShellDBRecordTableRow<>());
         super.destroyItemsOnRemoved();
         super.initNode();
     }

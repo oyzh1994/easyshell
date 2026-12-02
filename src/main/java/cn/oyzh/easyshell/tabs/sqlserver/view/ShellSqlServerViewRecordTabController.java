@@ -8,8 +8,8 @@ import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordFilter;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.domain.ShellSetting;
-import cn.oyzh.easyshell.fx.sqlserver.record.ShellSqlServerRecordColumn;
-import cn.oyzh.easyshell.fx.sqlserver.record.ShellSqlServerRecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -92,7 +92,7 @@ public class ShellSqlServerViewRecordTabController extends RichTabController {
      * 数据表单组件
      */
     @FXML
-    private ShellSqlServerRecordTableView recordTable;
+    private ShellDBRecordTableView<SqlServerRecord> recordTable;
 
     /**
      * 过滤列表
@@ -228,7 +228,7 @@ public class ShellSqlServerViewRecordTabController extends RichTabController {
         DBStatusColumn<SqlServerRecord> statusColumn = new DBStatusColumn<>();
         columnList.add(statusColumn);
         for (SqlServerColumn column : columns) {
-            ShellSqlServerRecordColumn tableColumn = new ShellSqlServerRecordColumn(column);
+            ShellDBRecordColumn<SqlServerRecord> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setPrefWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }

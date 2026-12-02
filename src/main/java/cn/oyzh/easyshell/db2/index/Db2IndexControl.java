@@ -1,10 +1,12 @@
 package cn.oyzh.easyshell.db2.index;
 
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
 import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.fx.db2.table.ShellDb2IndexFieldTextFiled;
-import cn.oyzh.easyshell.fx.db2.table.ShellDb2IndexMethodComboBox;
-//import cn.oyzh.easyshell.fx.db2.table.ShellDb2IndexTypeComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
+import cn.oyzh.fx.db.DBDialect;
+//
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
@@ -48,12 +50,12 @@ public class Db2IndexControl extends Db2Index {
      *
      * @return 字段组件
      */
-    public ShellDb2IndexFieldTextFiled getColumnControl() {
+    public ShellDBIndexFieldTextFiled getColumnControl() {
         //List<Db2Column> columnList = CacheHelper.get("db2:columnList");
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
         }
-        ShellDb2IndexFieldTextFiled textField = new ShellDb2IndexFieldTextFiled(this, this.columnList, this.getColumns());
+        ShellDBIndexFieldTextFiled textField = new ShellDBIndexFieldTextFiled(this, this.columnList, this.getColumns());
         textField.setFlexWidth("100% - 12");
         textField.addTextChangeListener((observable, oldValue, newValue) -> this.setColumns(textField.getColumns()));
         TableViewUtil.rowOnCtrlS(textField);
@@ -76,8 +78,8 @@ public class Db2IndexControl extends Db2Index {
     //  *
     //  * @return 类型组件
     //  */
-    // public ShellDb2IndexTypeComboBox getTypeControl() {
-    //     ShellDb2IndexTypeComboBox comboBox = new ShellDb2IndexTypeComboBox();
+    // public ShellDBIndexTypeComboBox getTypeControl() {
+    //     ShellDBIndexTypeComboBox comboBox = new ShellDBIndexTypeComboBox(DBDialect.DB2);
     //     comboBox.selectFirstIfNull(this.typeName());
     //     comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setType(newValue));
     //     TableViewUtil.rowOnCtrlS(comboBox);
@@ -92,8 +94,8 @@ public class Db2IndexControl extends Db2Index {
      *
      * @return 方式选择控件
      */
-    public ShellDb2IndexMethodComboBox getMethodControl() {
-        return ShellDBIndexControlHelper.methodControl(new ShellDb2IndexMethodComboBox(), this);
+    public ShellDBIndexMethodComboBox getMethodControl() {
+        return ShellDBIndexControlHelper.methodControl(new ShellDBIndexMethodComboBox(DBDialect.DB2), this);
     }
 
     /**

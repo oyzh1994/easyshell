@@ -10,7 +10,7 @@
 //import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataImportFile;
 //import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataImportHandler;
 //import cn.oyzh.easyshell.data.oracle.ui.ShellOracleDataImportFileTableView;
-//import cn.oyzh.easyshell.fx.oracle.ShellOracleSchemaComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
 //import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled;
 //import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox;
 //import cn.oyzh.fx.db.data.ui.DBDataRecordLabelComboBox;
@@ -208,7 +208,7 @@
 //     * 数据库
 //     */
 //    @FXML
-//    private ShellOracleSchemaComboBox database;
+//    private ShellDBSchemaComboBox database;
 //
 //    /**
 //     * 数据库

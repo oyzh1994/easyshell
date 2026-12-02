@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
-import cn.oyzh.easyshell.fx.db2.table.ShellDb2TableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -94,7 +94,7 @@ public class Db2DataAdapter implements ShellDataAdapter {
 
     @Override
     public FXComboBox<String> createObjectComboBox(Object client, String dbName, String defaultName) {
-        ShellDb2TableComboBox comboBox = new ShellDb2TableComboBox();
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         comboBox.init(dbName, defaultName, (ShellDb2Client) client);
         return comboBox;
     }

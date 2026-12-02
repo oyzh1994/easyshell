@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled?>
-<?import cn.oyzh.easyshell.fx.mysql.MysqlColumnKindComboBox?>
-<?import cn.oyzh.easyshell.fx.mysql.ShellMysqlCharsetComboBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox?>
 <?import cn.oyzh.easyshell.fx.mysql.ShellMysqlCollationComboBox?>
-<?import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlDefaultValueTextFiled?>
+<?import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled?>
 <?import cn.oyzh.fx.gui.label.AccentLabel?>
 <?import cn.oyzh.fx.gui.text.field.ClearableTextField?>
 <?import cn.oyzh.fx.gui.text.field.NumberTextField?>
@@ -21,11 +21,11 @@
                 <Insets left="10" top="5"/>
             </HBox.margin>
         </AccentLabel>
-        <MysqlColumnKindComboBox fx:id="columnKind" realHeight="25" flexWidth="100% - 140">
+        <ShellDBColumnKindComboBox fx:id="columnKind" realHeight="25" flexWidth="100% - 140">
             <HBox.margin>
                 <Insets left="5" top="5"/>
             </HBox.margin>
-        </MysqlColumnKindComboBox>
+        </ShellDBColumnKindComboBox>
     </FXHBox>
     <FXHBox flexWidth="100%" realHeight="30" fx:id="valueBox" managed="false" visible="false">
         <AccentLabel realHeight="25" realWidth="80" text="%base.value">
@@ -45,12 +45,12 @@
                 <Insets left="10" top="5"/>
             </HBox.margin>
         </AccentLabel>
-        <ShellMysqlDefaultValueTextFiled fx:id="defaultValue" flexWidth="100% - 140" realHeight="25"
+        <ShellDBDefaultValueTextFiled fx:id="defaultValue" flexWidth="100% - 140" realHeight="25"
                                          styleClass="popover-item">
             <HBox.margin>
                 <Insets left="5" top="5"/>
             </HBox.margin>
-        </ShellMysqlDefaultValueTextFiled>
+        </ShellDBDefaultValueTextFiled>
     </FXHBox>
     <FXHBox flexWidth="100%" realHeight="30" fx:id="currentTimestampBox" managed="false" visible="false">
         <FXCheckBox fx:id="currentTimestamp" prefHeight="25" text="%base.updateByCurrentTimestamp">
@@ -65,11 +65,11 @@
                 <Insets left="10" top="5"/>
             </HBox.margin>
         </AccentLabel>
-        <ShellMysqlCharsetComboBox fx:id="charset" flexWidth="100% - 140" realHeight="25" styleClass="popover-item">
+        <ShellDBCharsetComboBox fx:id="charset" flexWidth="100% - 140" realHeight="25" styleClass="popover-item">
             <HBox.margin>
                 <Insets left="5" top="5"/>
             </HBox.margin>
-        </ShellMysqlCharsetComboBox>
+        </ShellDBCharsetComboBox>
     </FXHBox>
     <FXHBox flexWidth="100%" realHeight="30" fx:id="collationBox" managed="false" visible="false">
         <AccentLabel realHeight="25" realWidth="80" text="%base.collation">

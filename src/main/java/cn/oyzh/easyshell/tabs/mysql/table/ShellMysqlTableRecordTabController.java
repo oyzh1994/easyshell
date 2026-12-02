@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.tabs.mysql.table;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
-import cn.oyzh.easyshell.fx.mysql.record.ShellMysqlRecordColumn;
-import cn.oyzh.easyshell.fx.mysql.record.ShellMysqlRecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
@@ -93,7 +93,7 @@ public class ShellMysqlTableRecordTabController extends RichTabController {
      * 数据表单组件
      */
     @FXML
-    private ShellMysqlRecordTableView recordTable;
+    private ShellDBRecordTableView<MysqlRecord> recordTable;
 
     /**
      * 过滤列表
@@ -223,7 +223,7 @@ public class ShellMysqlTableRecordTabController extends RichTabController {
         DBStatusColumn<MysqlRecord> statusColumn = new DBStatusColumn<>();
         columnList.add(statusColumn);
         for (MysqlColumn column : columns) {
-            ShellMysqlRecordColumn tableColumn = new ShellMysqlRecordColumn(column);
+            ShellDBRecordColumn<MysqlRecord> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setPrefWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.db2.function;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.db2.function.Db2AlertFunctionParam;
@@ -8,7 +9,7 @@ import cn.oyzh.easyshell.db2.function.Db2Function;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.routine.Db2RoutineParam;
-import cn.oyzh.easyshell.fx.db2.ShellDb2SecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -81,7 +82,7 @@ public class ShellDb2FunctionDesignTabController extends RichTabController {
      * 安全性
      */
     @FXML
-    private ShellDb2SecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 特征，parallelEnable
@@ -170,6 +171,8 @@ public class ShellDb2FunctionDesignTabController extends RichTabController {
      * @param dbItem   db库树节点
      */
     public void init(Db2Function function, ShellDb2SchemaTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.DB2);
         this.dbItem = dbItem;
         this.function = function;
         // 更新新数据标志位

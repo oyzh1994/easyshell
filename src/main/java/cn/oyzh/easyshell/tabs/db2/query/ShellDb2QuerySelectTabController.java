@@ -11,8 +11,8 @@ import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.record.Db2UpdateRecordParam;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.fx.db2.record.ShellDb2RecordColumn;
-import cn.oyzh.easyshell.fx.db2.record.ShellDb2RecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -78,7 +78,7 @@ public class ShellDb2QuerySelectTabController extends RichTabController {
      * 数据表单组件
      */
     @FXML
-    private ShellDb2RecordTableView recordTable;
+    private ShellDBRecordTableView<Db2Record> recordTable;
 
     /**
      * 数据库树节点
@@ -194,7 +194,7 @@ public class ShellDb2QuerySelectTabController extends RichTabController {
         DBStatusColumn<Db2Record> statusColumn = new DBStatusColumn<>();
         columnList.add(statusColumn);
         for (Db2Column column : columns) {
-            ShellDb2RecordColumn tableColumn = new ShellDb2RecordColumn(column);
+            ShellDBRecordColumn<Db2Record> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setPrefWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }

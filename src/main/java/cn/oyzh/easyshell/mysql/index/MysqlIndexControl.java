@@ -1,9 +1,11 @@
 package cn.oyzh.easyshell.mysql.index;
 
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
 import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
-import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlIndexFieldTextFiled;
-import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlIndexMethodComboBox;
-import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlIndexTypeComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
+import cn.oyzh.fx.db.DBDialect;
+
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -48,12 +50,12 @@ public class MysqlIndexControl extends MysqlIndex {
      *
      * @return 字段组件
      */
-    public ShellMysqlIndexFieldTextFiled getColumnControl() {
+    public ShellDBIndexFieldTextFiled getColumnControl() {
         //List<MysqlColumn> columnList = CacheHelper.get("mysql:columnList");
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
         }
-        ShellMysqlIndexFieldTextFiled textField = new ShellMysqlIndexFieldTextFiled(this, this.columnList, this.getColumns());
+        ShellDBIndexFieldTextFiled textField = new ShellDBIndexFieldTextFiled(this, this.columnList, this.getColumns());
         textField.setFlexWidth("100% - 12");
         textField.addTextChangeListener((observable, oldValue, newValue) -> this.setColumns(textField.getColumns()));
         TableViewUtil.rowOnCtrlS(textField);
@@ -75,8 +77,8 @@ public class MysqlIndexControl extends MysqlIndex {
      *
      * @return 类型选择控件
      */
-    public ShellMysqlIndexTypeComboBox getTypeControl() {
-        return ShellDBIndexControlHelper.typeControl(new ShellMysqlIndexTypeComboBox(), this);
+    public ShellDBIndexTypeComboBox getTypeControl() {
+        return ShellDBIndexControlHelper.typeControl(new ShellDBIndexTypeComboBox(DBDialect.MYSQL), this);
     }
 
     /**
@@ -84,8 +86,8 @@ public class MysqlIndexControl extends MysqlIndex {
      *
      * @return 方式选择控件
      */
-    public ShellMysqlIndexMethodComboBox getMethodControl() {
-        return ShellDBIndexControlHelper.methodControl(new ShellMysqlIndexMethodComboBox(), this);
+    public ShellDBIndexMethodComboBox getMethodControl() {
+        return ShellDBIndexControlHelper.methodControl(new ShellDBIndexMethodComboBox(DBDialect.MYSQL), this);
     }
 
     /**

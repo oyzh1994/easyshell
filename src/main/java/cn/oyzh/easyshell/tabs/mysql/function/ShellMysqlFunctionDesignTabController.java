@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.tabs.mysql.function;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
-import cn.oyzh.easyshell.fx.mysql.ShellMysqlCharsetComboBox;
-import cn.oyzh.easyshell.fx.mysql.ShellMysqlSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.mysql.routine.ShellMysqlCharacteristicCombobox;
 import cn.oyzh.easyshell.mysql.function.MysqlAlertFunctionParam;
 import cn.oyzh.easyshell.mysql.function.MysqlCreateFunctionParam;
@@ -97,7 +97,7 @@ public class ShellMysqlFunctionDesignTabController extends RichTabController {
      * 安全性
      */
     @FXML
-    private ShellMysqlSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 特征
@@ -139,7 +139,7 @@ public class ShellMysqlFunctionDesignTabController extends RichTabController {
      * 返回值字符集
      */
     @FXML
-    private ShellMysqlCharsetComboBox returnCharset;
+    private ShellDBCharsetComboBox returnCharset;
 
     /**
      * 数据监听器
@@ -168,6 +168,8 @@ public class ShellMysqlFunctionDesignTabController extends RichTabController {
      * @param dbItem   数据库树节点
      */
     public void init(MysqlFunction function, ShellMysqlDatabaseTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.MYSQL);
         this.dbItem = dbItem;
         this.function = function;
         // 更新新数据标志位

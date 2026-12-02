@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.fx.dameng.table.ShellDamengTableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -94,7 +94,7 @@ public class DamengDataAdapter implements ShellDataAdapter {
 
     @Override
     public FXComboBox<String> createObjectComboBox(Object client, String dbName, String defaultName) {
-        ShellDamengTableComboBox comboBox = new ShellDamengTableComboBox();
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         comboBox.init(dbName, defaultName, (ShellDamengClient) client);
         return comboBox;
     }

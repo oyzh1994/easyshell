@@ -1,12 +1,14 @@
 package cn.oyzh.easyshell.sqlite.index;
 
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
-import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
 //import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexMethodComboBox;
-//import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexTypeComboBox;
+//
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
@@ -50,13 +52,13 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return field;
     }
 
-    public ShellSqliteIndexFieldTextFiled getColumnControl() {
+    public ShellDBIndexFieldTextFiled getColumnControl() {
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
         }
         // 同步解析出的索引字段到索引数据，供弹窗初始化
         this.setColumns(this.getIndexColumns());
-        ShellSqliteIndexFieldTextFiled field = new ShellSqliteIndexFieldTextFiled(
+        ShellDBIndexFieldTextFiled field = new ShellDBIndexFieldTextFiled(
                 this, this.columnList, this.getIndexColumns());
         field.setFlexWidth("100% - 12");
         field.addTextChangeListener((observable, oldValue, newValue) -> {
@@ -212,8 +214,8 @@ public class SQLiteIndexControl extends SQLiteIndex {
     }
 
     // SQLite 索引类型固定为 NORMAL，方法固定为 BTREE，均无需展示配置列。
-    // public ShellSqliteIndexTypeComboBox getTypeControl() {
-    //     ShellSqliteIndexTypeComboBox comboBox = new ShellSqliteIndexTypeComboBox();
+    // public ShellDBIndexTypeComboBox getTypeControl() {
+    //     ShellDBIndexTypeComboBox comboBox = new ShellDBIndexTypeComboBox(DBDialect.SQLITE);
     //     comboBox.selectFirstIfNull(this.getIndexType());
     //     comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
     //         this.setDefinition(this.buildDefinition(this.getName(), this.getColumnDefinition(), this.getWhere()));

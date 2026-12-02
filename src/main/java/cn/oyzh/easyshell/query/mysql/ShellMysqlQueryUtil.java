@@ -156,7 +156,7 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MysqlDatabase> databases = client.databases();
+                List<MysqlDatabase> databases = client.selectDatabases();
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -179,7 +179,7 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MysqlDatabase> databases = client.databases();
+                List<MysqlDatabase> databases = client.selectDatabases();
                 List<MysqlTable> tables = new CopyOnWriteArrayList<>();
                 List<Runnable> tasks = new ArrayList<>();
                 for (MysqlDatabase database : databases) {
@@ -210,7 +210,7 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MysqlDatabase> databases = client.databases();
+                List<MysqlDatabase> databases = client.selectDatabases();
                 List<MysqlView> views = new CopyOnWriteArrayList<>();
                 List<Runnable> tasks = new ArrayList<>();
                 for (MysqlDatabase database : databases) {
@@ -241,7 +241,7 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MysqlDatabase> databases = client.databases();
+                List<MysqlDatabase> databases = client.selectDatabases();
                 List<MysqlFunction> functions = new CopyOnWriteArrayList<>();
                 List<Runnable> tasks = new ArrayList<>();
                 for (MysqlDatabase database : databases) {
@@ -272,7 +272,7 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MysqlDatabase> databases = client.databases();
+                List<MysqlDatabase> databases = client.selectDatabases();
                 List<MysqlProcedure> procedures = new CopyOnWriteArrayList<>();
                 List<Runnable> tasks = new ArrayList<>();
                 for (MysqlDatabase database : databases) {
@@ -303,7 +303,7 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MysqlDatabase> databases = client.databases();
+                List<MysqlDatabase> databases = client.selectDatabases();
                 List<MysqlEvent> events = new CopyOnWriteArrayList<>();
                 List<Runnable> tasks = new ArrayList<>();
                 for (MysqlDatabase database : databases) {
@@ -325,7 +325,7 @@ public class ShellMysqlQueryUtil {
 
     private static void refreshAll(ShellMysqlClient client) {
         try {
-            List<MysqlDatabase> databases = client.databases();
+            List<MysqlDatabase> databases = client.selectDatabases();
             List<MysqlTable> tables = new CopyOnWriteArrayList<>();
             List<MysqlView> views = new CopyOnWriteArrayList<>();
             List<MysqlFunction> functions = new CopyOnWriteArrayList<>();

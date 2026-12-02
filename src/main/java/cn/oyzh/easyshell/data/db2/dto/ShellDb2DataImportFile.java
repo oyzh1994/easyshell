@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.data.db2.dto;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.fx.db2.table.ShellDb2TableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.fx.plus.window.StageManager;
@@ -130,8 +130,8 @@ public class ShellDb2DataImportFile {
      *
      * @return 目标表控件
      */
-    public ShellDb2TableComboBox getTargetTableControl() {
-        ShellDb2TableComboBox comboBox = new ShellDb2TableComboBox();
+    public ShellDBTableComboBox getTargetTableControl() {
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         StageManager.showMask(StageManager.getFrontWindow(), () -> comboBox.init(this.schema, this.getTableName(), this.dbClient));
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
             this.setTargetTableName(newValue);

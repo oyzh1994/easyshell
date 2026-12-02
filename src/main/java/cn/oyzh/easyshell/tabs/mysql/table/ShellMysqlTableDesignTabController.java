@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.mysql.table;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
-import cn.oyzh.easyshell.fx.mysql.ShellMysqlCharsetComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mysql.ShellMysqlCollationComboBox;
 import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlEngineComboBox;
 import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlRowFormatComboBox;
@@ -74,7 +74,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
      * 字符集
      */
     @FXML
-    private ShellMysqlCharsetComboBox tableCharset;
+    private ShellDBCharsetComboBox tableCharset;
 
     /**
      * 排序方式

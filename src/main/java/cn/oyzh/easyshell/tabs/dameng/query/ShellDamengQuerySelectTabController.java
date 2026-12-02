@@ -10,8 +10,8 @@ import cn.oyzh.easyshell.dameng.record.DamengUpdateRecordParam;
 import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
 import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.fx.dameng.record.ShellDamengRecordColumn;
-import cn.oyzh.easyshell.fx.dameng.record.ShellDamengRecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -77,7 +77,7 @@ public class ShellDamengQuerySelectTabController extends RichTabController {
      * 数据表单组件
      */
     @FXML
-    private ShellDamengRecordTableView recordTable;
+    private ShellDBRecordTableView<DamengRecord> recordTable;
 
     /**
      * 数据库树节点
@@ -193,7 +193,7 @@ public class ShellDamengQuerySelectTabController extends RichTabController {
         DBStatusColumn<DamengRecord> statusColumn = new DBStatusColumn<>();
         columnList.add(statusColumn);
         for (DamengColumn column : columns) {
-            ShellDamengRecordColumn tableColumn = new ShellDamengRecordColumn(column);
+            ShellDBRecordColumn<DamengRecord> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setPrefWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }

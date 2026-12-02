@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.postgresql.routine;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
-import cn.oyzh.easyshell.fx.postgresql.routine.ShellPostgresqlParamModeComboBox;
+import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBRoutineParam;
@@ -226,8 +226,8 @@ public class PostgresqlRoutineParam extends DBObject implements DBRoutineParam {
      *
      * @return 模式组件
      */
-    public ShellPostgresqlParamModeComboBox getModeControl() {
-        ShellPostgresqlParamModeComboBox comboBox = new ShellPostgresqlParamModeComboBox();
+    public ShellDBParamModeComboBox getModeControl() {
+        ShellDBParamModeComboBox comboBox = new ShellDBParamModeComboBox(DBDialect.POSTGRESQL);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMode(newValue));
         comboBox.selectFirstIfNull(this.getMode());
         TableViewUtil.selectRowOnMouseClicked(comboBox);

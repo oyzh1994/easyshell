@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.mysql.procedure;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.fx.mysql.ShellMysqlSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.mysql.routine.ShellMysqlCharacteristicCombobox;
 import cn.oyzh.easyshell.mysql.generator.procedure.MysqlProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.procedure.MysqlProcedureCreateSqlGenerator;
@@ -94,7 +94,7 @@ public class ShellMysqlProcedureDesignTabController extends RichTabController {
      * 安全性
      */
     @FXML
-    private ShellMysqlSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 特征
@@ -135,6 +135,8 @@ public class ShellMysqlProcedureDesignTabController extends RichTabController {
      * @param dbItem    数据库树节点
      */
     public void init(MysqlProcedure procedure, ShellMysqlDatabaseTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.MYSQL);
         this.dbItem = dbItem;
         this.procedure = procedure;
         // 更新新数据标志位

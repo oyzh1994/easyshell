@@ -156,7 +156,7 @@ public class ShellMariadbQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MariadbDatabase> databases = client.databases();
+                List<MariadbDatabase> databases = client.selectDatabases();
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -179,7 +179,7 @@ public class ShellMariadbQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MariadbDatabase> databases = client.databases();
+                List<MariadbDatabase> databases = client.selectDatabases();
                 List<MariadbTable> tables = new CopyOnWriteArrayList<>();
                 List<Runnable> tasks = new ArrayList<>();
                 for (MariadbDatabase database : databases) {
@@ -210,7 +210,7 @@ public class ShellMariadbQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MariadbDatabase> databases = client.databases();
+                List<MariadbDatabase> databases = client.selectDatabases();
                 List<MariadbView> views = new CopyOnWriteArrayList<>();
                 List<Runnable> tasks = new ArrayList<>();
                 for (MariadbDatabase database : databases) {
@@ -241,7 +241,7 @@ public class ShellMariadbQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MariadbDatabase> databases = client.databases();
+                List<MariadbDatabase> databases = client.selectDatabases();
                 List<MariadbFunction> functions = new CopyOnWriteArrayList<>();
                 List<Runnable> tasks = new ArrayList<>();
                 for (MariadbDatabase database : databases) {
@@ -272,7 +272,7 @@ public class ShellMariadbQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MariadbDatabase> databases = client.databases();
+                List<MariadbDatabase> databases = client.selectDatabases();
                 List<MariadbProcedure> procedures = new CopyOnWriteArrayList<>();
                 List<Runnable> tasks = new ArrayList<>();
                 for (MariadbDatabase database : databases) {
@@ -303,7 +303,7 @@ public class ShellMariadbQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MariadbDatabase> databases = client.databases();
+                List<MariadbDatabase> databases = client.selectDatabases();
                 List<MariadbEvent> events = new CopyOnWriteArrayList<>();
                 List<Runnable> tasks = new ArrayList<>();
                 for (MariadbDatabase database : databases) {
@@ -325,7 +325,7 @@ public class ShellMariadbQueryUtil {
 
     private static void refreshAll(ShellMariadbClient client) {
         try {
-            List<MariadbDatabase> databases = client.databases();
+            List<MariadbDatabase> databases = client.selectDatabases();
             List<MariadbTable> tables = new CopyOnWriteArrayList<>();
             List<MariadbView> views = new CopyOnWriteArrayList<>();
             List<MariadbFunction> functions = new CopyOnWriteArrayList<>();

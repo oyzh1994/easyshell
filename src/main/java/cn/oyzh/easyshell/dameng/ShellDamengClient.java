@@ -2003,11 +2003,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询表空间列表
-     *
-     * @return 表空间列表
-     */
+    @Override
     public List<String> tableSpaces() {
         try {
             List<String> engines = new ArrayList<>();
@@ -4471,16 +4467,6 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询客户端字符集
-     *
-     * @return 字符集
-     */
-    public String selectClientCharacter() {
-        // 达梦客户端字符集，返回默认值
-        return "UTF-8";
     }
 
     /**

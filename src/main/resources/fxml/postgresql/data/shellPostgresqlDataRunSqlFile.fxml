@@ -1,6 +1,6 @@
 <!--
 <?xml version="1.0" encoding="UTF-8"?>
-<?import cn.oyzh.easyshell.fx.postgresql.ShellPostgresqlSchemaComboBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox?>
 <?import cn.oyzh.fx.gui.button.CloseButton?>
 <?import cn.oyzh.fx.gui.button.RunSqlFileButton?>
 <?import cn.oyzh.fx.gui.button.StopButton?>
@@ -35,11 +35,11 @@
             <Insets left="30" top="10"/>
         </VBox.margin>
     </InfoLabel>
-    <ShellPostgresqlSchemaComboBox fx:id="database" realHeight="30" flexWidth="100% - 180">
+    <ShellDBSchemaComboBox fx:id="database" realHeight="30" flexWidth="100% - 180">
         <VBox.margin>
             <Insets left="30" top="5"/>
         </VBox.margin>
-    </ShellPostgresqlSchemaComboBox>
+    </ShellDBSchemaComboBox>
     <InfoLabel text="%base.options">
         <VBox.margin>
             <Insets left="30" top="10"/>

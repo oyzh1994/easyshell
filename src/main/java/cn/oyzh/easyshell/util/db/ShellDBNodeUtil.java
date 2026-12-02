@@ -1,0 +1,53 @@
+package cn.oyzh.easyshell.util.db;
+
+import cn.oyzh.easyshell.dameng.column.DamengColumn;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.plus.controls.label.FXLabel;
+import cn.oyzh.i18n.I18nHelper;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ *
+ * @author oyzh
+ * @since 2026-12-02
+ */
+public class ShellDBNodeUtil {
+
+    public static List<FXLabel> generateTags(DBColumn column) {
+        List<FXLabel> labels = new ArrayList<>();
+        if (column.isNullable()) {
+            FXLabel label = new FXLabel(I18nHelper.nullable());
+            label.addClass("tag_nullable");
+            labels.add(label);
+        }
+        if (column.isAutoIncrement()) {
+            FXLabel label = new FXLabel(I18nHelper.autoIncrement());
+            label.addClass("tag_autoIncrement");
+            labels.add(label);
+        }
+        if (column.isUpdateOnCurrentTimestamp()) {
+            FXLabel label = new FXLabel(I18nHelper.updateByCurrentTimestamp());
+            label.addClass("tag_updateOnCurrentTimestamp");
+            labels.add(label);
+        }
+        if (column.isPrimaryKey()) {
+            FXLabel label = new FXLabel(I18nHelper.primaryKey());
+            label.addClass("tag_primaryKey");
+            labels.add(label);
+        }
+        if (column.isUnsigned()) {
+            FXLabel label = new FXLabel(I18nHelper.unsigned());
+            label.addClass("tag_unsigned");
+            labels.add(label);
+        }
+        if (column.isZeroFill()) {
+            FXLabel label = new FXLabel(I18nHelper.zeroFill());
+            label.addClass("tag_zeroFill");
+            labels.add(label);
+        }
+        return labels;
+    }
+
+}

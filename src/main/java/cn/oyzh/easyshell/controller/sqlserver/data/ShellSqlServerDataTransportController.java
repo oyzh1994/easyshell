@@ -9,7 +9,7 @@
 //import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataTransportHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;
-//import cn.oyzh.easyshell.fx.sqlserver.ShellSqlServerSchemaComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
 //import cn.oyzh.easyshell.util.ShellClientUtil;
 //import cn.oyzh.fx.db.data.ui.DBDataDumpTypeComboBox;
 //import cn.oyzh.fx.db.data.ui.DBDataTransportNameListView;
@@ -119,13 +119,13 @@
 //     * 来源库组件
 //     */
 //    @FXML
-//    private ShellSqlServerSchemaComboBox sourceDatabase;
+//    private ShellDBSchemaComboBox sourceDatabase;
 //
 //    /**
 //     * 目标库组件
 //     */
 //    @FXML
-//    private ShellSqlServerSchemaComboBox targetDatabase;
+//    private ShellDBSchemaComboBox targetDatabase;
 //
 //    /**
 //     * 来源主机

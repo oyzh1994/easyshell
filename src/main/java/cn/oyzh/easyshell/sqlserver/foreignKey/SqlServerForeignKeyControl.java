@@ -1,11 +1,12 @@
 package cn.oyzh.easyshell.sqlserver.foreignKey;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.fx.sqlserver.ShellSqlServerSchemaComboBox;
-import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerFieldTextFiled;
-import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerForeignKeyPolicyComboBox;
-import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerTableComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
@@ -64,13 +65,13 @@ public class SqlServerForeignKeyControl extends SqlServerForeignKey {
      *
      * @return 外键字段组件
      */
-    public ShellSqlServerFieldTextFiled getColumnControl() {
+    public ShellDBFieldTextFiled getColumnControl() {
         try {
             //List<SqlServerColumn> columnList = CacheHelper.get("sqlserver:columnList");
             if (this.columnList == null) {
                 this.columnList = new ArrayList<>();
             }
-            ShellSqlServerFieldTextFiled textField = new ShellSqlServerFieldTextFiled(columnList, this.getColumns());
+            ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled(columnList, this.getColumns());
             textField.addTextChangeListener((observable, oldValue, newValue) -> this.setColumns(textField.getSelectedColumns()));
             textField.setFlexWidth("100% - 12");
             TableViewUtil.rowOnCtrlS(textField);
@@ -87,9 +88,9 @@ public class SqlServerForeignKeyControl extends SqlServerForeignKey {
      *
      * @return 引用模式组件
      */
-    public ShellSqlServerSchemaComboBox getReferencedDatabaseControl() {
+    public ShellDBSchemaComboBox getReferencedDatabaseControl() {
         try {
-            ShellSqlServerSchemaComboBox comboBox = new ShellSqlServerSchemaComboBox();
+            ShellDBSchemaComboBox comboBox = new ShellDBSchemaComboBox();
             //comboBox.init(CacheHelper.get("sqlserver:dbClient"));
             comboBox.init(this.dbClient);
             comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedDatabase(newValue));
@@ -108,9 +109,9 @@ public class SqlServerForeignKeyControl extends SqlServerForeignKey {
      *
      * @return 引用表组件
      */
-    public ShellSqlServerTableComboBox getReferencedTableControl() {
+    public ShellDBTableComboBox getReferencedTableControl() {
         try {
-            ShellSqlServerTableComboBox comboBox = new ShellSqlServerTableComboBox();
+            ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
             //ShellSqlServerClient dbClient = CacheHelper.get("sqlserver:dbClient");
             comboBox.init(this.getReferencedDatabase(), this.dbClient);
             comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedTable(newValue));
@@ -133,8 +134,8 @@ public class SqlServerForeignKeyControl extends SqlServerForeignKey {
      *
      * @return 删除策略选择控件
      */
-    public ShellSqlServerForeignKeyPolicyComboBox getDeletePolicyControl() {
-        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellSqlServerForeignKeyPolicyComboBox(), this);
+    public ShellDBForeignKeyPolicyComboBox getDeletePolicyControl() {
+        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellDBForeignKeyPolicyComboBox(DBDialect.SQLSERVER), this);
     }
 
     /**
@@ -142,9 +143,9 @@ public class SqlServerForeignKeyControl extends SqlServerForeignKey {
      *
      * @return 引用字段组件
      */
-    public ShellSqlServerFieldTextFiled getReferencedColumnControl() {
+    public ShellDBFieldTextFiled getReferencedColumnControl() {
         try {
-            ShellSqlServerFieldTextFiled textField = new ShellSqlServerFieldTextFiled();
+            ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled();
             textField.addTextChangeListener((observable, oldValue, newValue) -> this.setReferencedColumns(textField.getSelectedColumns()));
             textField.setFlexWidth("100% - 12");
             Runnable func = () -> {
@@ -171,8 +172,8 @@ public class SqlServerForeignKeyControl extends SqlServerForeignKey {
      *
      * @return 更新策略选择控件
      */
-    public ShellSqlServerForeignKeyPolicyComboBox getUpdatePolicyControl() {
-        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellSqlServerForeignKeyPolicyComboBox(), this);
+    public ShellDBForeignKeyPolicyComboBox getUpdatePolicyControl() {
+        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellDBForeignKeyPolicyComboBox(DBDialect.SQLSERVER), this);
     }
 
     /**

@@ -1,7 +1,7 @@
 <!--
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.connect.ShellConnectTextField?>
-<?import cn.oyzh.easyshell.fx.sqlite.ShellSqliteDatabaseComboBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataDumpTypeComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataTransportNameListView?>
 <?import cn.oyzh.fx.gui.button.NextStepButton?>
@@ -101,11 +101,11 @@
                         <Insets left="30" top="15"/>
                     </VBox.margin>
                 </FXLabel>
-                <ShellSqliteDatabaseComboBox fx:id="sourceDatabase" realHeight="30" flexWidth="100% - 60">
+                <ShellDBDatabaseComboBox fx:id="sourceDatabase" realHeight="30" flexWidth="100% - 60">
                     <VBox.margin>
                         <Insets left="30" top="5"/>
                     </VBox.margin>
-                </ShellSqliteDatabaseComboBox>
+                </ShellDBDatabaseComboBox>
                 <FXLabel enableFont="false" text="%base.info" realHeight="30" fontWeight="BOLD" fontSize="16" style="-fx-text-fill: yellowgreen">
                     <VBox.margin>
                         <Insets left="30" top="30"/>
@@ -169,11 +169,11 @@
                         <Insets left="30" top="15"/>
                     </VBox.margin>
                 </FXLabel>
-                <ShellSqliteDatabaseComboBox fx:id="targetDatabase" realHeight="30" flexWidth="100% - 50">
+                <ShellDBDatabaseComboBox fx:id="targetDatabase" realHeight="30" flexWidth="100% - 50">
                     <VBox.margin>
                         <Insets left="30" top="5"/>
                     </VBox.margin>
-                </ShellSqliteDatabaseComboBox>
+                </ShellDBDatabaseComboBox>
                 <FXLabel enableFont="false" text="%base.info" realHeight="30" fontWeight="BOLD" fontSize="16" style="-fx-text-fill: mediumturquoise">
                     <VBox.margin>
                         <Insets left="30" top="30"/>

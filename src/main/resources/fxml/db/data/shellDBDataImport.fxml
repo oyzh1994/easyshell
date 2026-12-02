@@ -300,11 +300,11 @@
     <!--                     <Insets left="30" top="10"/> -->
     <!--                 </HBox.margin> -->
     <!--             </FXLabel> -->
-    <!--             <ShellMysqlTableComboBox realHeight="30" flexWidth="100% - 140" fx:id="targetTableCombobox"> -->
+    <!--             <ShellDBTableComboBox realHeight="30" flexWidth="100% - 140" fx:id="targetTableCombobox"> -->
     <!--                 <HBox.margin> -->
     <!--                     <Insets left="15" top="10"/> -->
     <!--                 </HBox.margin> -->
-    <!--             </ShellMysqlTableComboBox> -->
+    <!--             </ShellDBTableComboBox> -->
     <!--         </FXHBox> -->
     <!--     </FXVBox> -->
     <!--     <FXHBox flexWidth="100%"> -->

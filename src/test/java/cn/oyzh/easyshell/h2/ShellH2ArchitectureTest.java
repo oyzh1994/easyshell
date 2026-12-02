@@ -821,7 +821,7 @@ public class ShellH2ArchitectureTest {
 
         String records = this.resourceText("/tabs/h2/table/shellH2TableRecordTab.fxml");
         assertTrue(records.contains("PageBox"));
-        assertTrue(records.contains("ShellH2RecordTableView"));
+        assertTrue(records.contains("ShellDBRecordTableView"));
         assertTrue(records.contains("fx:id=\"apply\""));
         assertTrue(records.contains("fx:id=\"discard\""));
 
@@ -834,7 +834,7 @@ public class ShellH2ArchitectureTest {
         assertTrue(query.contains("ShellH2QueryInfoTab"));
         assertTrue(query.contains("fx:id=\"infoTab\""));
         String querySelect = this.resourceText("/tabs/h2/query/shellH2QuerySelectTab.fxml");
-        assertTrue(querySelect.contains("ShellH2RecordTableView"));
+        assertTrue(querySelect.contains("ShellDBRecordTableView"));
         assertTrue(querySelect.contains("fx:id=\"apply\""));
         // H2 支持 EXPLAIN PLAN FOR，保留 explain 页签
         assertTrue(query.contains("ExplainSVGGlyph"));

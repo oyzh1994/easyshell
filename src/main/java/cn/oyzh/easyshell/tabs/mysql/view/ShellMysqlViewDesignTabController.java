@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.tabs.mysql.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
-import cn.oyzh.easyshell.fx.mysql.ShellMysqlSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.mysql.view.ShellMysqlViewAlgorithmComboBox;
 import cn.oyzh.easyshell.fx.mysql.view.ShellMysqlViewCheckOptionComboBox;
 import cn.oyzh.easyshell.mysql.generator.view.MysqlViewAlertSqlGenerator;
@@ -62,7 +63,7 @@ public class ShellMysqlViewDesignTabController extends RichTabController {
      * 安全性
      */
     @FXML
-    private ShellMysqlSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 检查选项
@@ -147,6 +148,8 @@ public class ShellMysqlViewDesignTabController extends RichTabController {
      * @param dbItem 数据库树节点
      */
     public void init(MysqlView view, ShellMysqlDatabaseTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.MYSQL);
         this.dbItem = dbItem;
         this.view = view;
         // 更新新数据标志位

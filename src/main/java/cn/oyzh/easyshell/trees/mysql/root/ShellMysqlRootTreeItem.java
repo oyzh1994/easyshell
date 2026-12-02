@@ -38,7 +38,7 @@ public class ShellMysqlRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemV
     }
 
     protected List<MysqlDatabase> loadScopes() {
-        return this.client().databases();
+        return this.client().selectDatabases();
     }
 
     protected MysqlDatabase loadScope(String name) {

@@ -1,11 +1,12 @@
 package cn.oyzh.easyshell.mysql.foreignKey;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.fx.mysql.ShellMysqlDatabaseComboBox;
-import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlFieldTextFiled;
-import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlForeignKeyPolicyComboBox;
-import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlTableComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
@@ -64,13 +65,13 @@ public class MysqlForeignKeyControl extends MysqlForeignKey {
      *
      * @return 外键字段组件
      */
-    public ShellMysqlFieldTextFiled getColumnControl() {
+    public ShellDBFieldTextFiled getColumnControl() {
         try {
             //List<MysqlColumn> columnList = CacheHelper.get("mysql:columnList");
             if (this.columnList == null) {
                 this.columnList = new ArrayList<>();
             }
-            ShellMysqlFieldTextFiled textField = new ShellMysqlFieldTextFiled(this.columnList, this.getColumns());
+            ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled(this.columnList, this.getColumns());
             textField.addTextChangeListener((observable, oldValue, newValue) -> this.setColumns(textField.getSelectedColumns()));
             textField.setFlexWidth("100% - 12");
             TableViewUtil.rowOnCtrlS(textField);
@@ -87,9 +88,9 @@ public class MysqlForeignKeyControl extends MysqlForeignKey {
      *
      * @return 引用库组件
      */
-    public ShellMysqlDatabaseComboBox getReferencedDatabaseControl() {
+    public ShellDBDatabaseComboBox getReferencedDatabaseControl() {
         try {
-            ShellMysqlDatabaseComboBox comboBox = new ShellMysqlDatabaseComboBox();
+            ShellDBDatabaseComboBox comboBox = new ShellDBDatabaseComboBox();
             comboBox.init(this.dbClient);
             //comboBox.init(CacheHelper.get("mysql:dbClient"));
             comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedDatabase(newValue));
@@ -108,9 +109,9 @@ public class MysqlForeignKeyControl extends MysqlForeignKey {
      *
      * @return 引用表组件
      */
-    public ShellMysqlTableComboBox getReferencedTableControl() {
+    public ShellDBTableComboBox getReferencedTableControl() {
         try {
-            ShellMysqlTableComboBox comboBox = new ShellMysqlTableComboBox();
+            ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
             //ShellMysqlClient dbClient = CacheHelper.get("mysql:dbClient");
             comboBox.init(this.getReferencedDatabase(), this.dbClient);
             comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedTable(newValue));
@@ -133,8 +134,8 @@ public class MysqlForeignKeyControl extends MysqlForeignKey {
      *
      * @return 删除策略选择控件
      */
-    public ShellMysqlForeignKeyPolicyComboBox getDeletePolicyControl() {
-        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellMysqlForeignKeyPolicyComboBox(), this);
+    public ShellDBForeignKeyPolicyComboBox getDeletePolicyControl() {
+        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellDBForeignKeyPolicyComboBox(DBDialect.MYSQL), this);
     }
 
     /**
@@ -142,9 +143,9 @@ public class MysqlForeignKeyControl extends MysqlForeignKey {
      *
      * @return 引用字段组件
      */
-    public ShellMysqlFieldTextFiled getReferencedColumnControl() {
+    public ShellDBFieldTextFiled getReferencedColumnControl() {
         try {
-            ShellMysqlFieldTextFiled textField = new ShellMysqlFieldTextFiled();
+            ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled();
             textField.addTextChangeListener((observable, oldValue, newValue) -> this.setReferencedColumns(textField.getSelectedColumns()));
             textField.setFlexWidth("100% - 12");
             Runnable func = () -> {
@@ -171,8 +172,8 @@ public class MysqlForeignKeyControl extends MysqlForeignKey {
      *
      * @return 更新策略选择控件
      */
-    public ShellMysqlForeignKeyPolicyComboBox getUpdatePolicyControl() {
-        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellMysqlForeignKeyPolicyComboBox(), this);
+    public ShellDBForeignKeyPolicyComboBox getUpdatePolicyControl() {
+        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellDBForeignKeyPolicyComboBox(DBDialect.MYSQL), this);
     }
 
     @Override

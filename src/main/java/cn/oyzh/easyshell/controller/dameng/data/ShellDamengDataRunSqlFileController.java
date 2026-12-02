@@ -8,7 +8,7 @@
 //import cn.oyzh.easyshell.dameng.ShellDamengClient;
 //import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataRunSqlFileHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
-//import cn.oyzh.easyshell.fx.dameng.ShellDamengSchemaComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
 //import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 //import cn.oyzh.fx.gui.text.area.MsgTextArea;
 //import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
@@ -86,7 +86,7 @@
 //     * 数据库
 //     */
 //    @FXML
-//    private ShellDamengSchemaComboBox database;
+//    private ShellDBSchemaComboBox database;
 //
 //    /**
 //     * 遇到错误时继续

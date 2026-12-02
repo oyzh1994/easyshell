@@ -1830,12 +1830,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询数据库列表
-     *
-     * @return 数据库列表
-     */
-    public List<MariadbDatabase> databases() {
+    @Override
+    public List<MariadbDatabase> selectDatabases() {
         try {
             Statement statement = this.getConnManager().connection().createStatement();
             ResultSet resultSet = statement.executeQuery("SHOW DATABASES");
@@ -2991,8 +2987,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 return;
             }
             Matcher matcher = Pattern.compile(
-                    "(?is)\\b(?:FROM|JOIN)\\s+((?:`(?:``|[^`])+`|[A-Za-z0-9_$]+)"
-                            + "(?:\\s*\\.\\s*(?:`(?:``|[^`])+`|[A-Za-z0-9_$]+))?)")
+                            "(?is)\\b(?:FROM|JOIN)\\s+((?:`(?:``|[^`])+`|[A-Za-z0-9_$]+)"
+                                    + "(?:\\s*\\.\\s*(?:`(?:``|[^`])+`|[A-Za-z0-9_$]+))?)")
                     .matcher(definition);
             Map<String, String> tableRefs = new LinkedHashMap<>();
             while (matcher.find()) {
@@ -3348,11 +3344,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询支持的字符集列表
-     *
-     * @return 字符集列表
-     */
+
+    @Override
     public List<String> charsets() {
         if (this.hasProperty("charsets")) {
             return this.getProperty("charsets");
@@ -3707,7 +3700,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             DBUtil.rollback(connection);
             throw new ShellException(ex);
-        }finally {
+        } finally {
             if (newConnection) {
                 IOUtil.close(connection);
             }
@@ -4268,11 +4261,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询客户端字符集
-     *
-     * @return 客户端字符集
-     */
+    @Override
     public String selectClientCharacter() {
         String character = "";
         try {

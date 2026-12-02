@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.tabs.mariadb.function;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
-import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCharsetComboBox;
-import cn.oyzh.easyshell.fx.mariadb.ShellMariadbSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.mariadb.routine.ShellMariadbCharacteristicCombobox;
 import cn.oyzh.easyshell.mariadb.function.MariadbAlertFunctionParam;
 import cn.oyzh.easyshell.mariadb.function.MariadbCreateFunctionParam;
@@ -97,7 +97,7 @@ public class ShellMariadbFunctionDesignTabController extends RichTabController {
      * 安全性
      */
     @FXML
-    private ShellMariadbSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 特征
@@ -139,7 +139,7 @@ public class ShellMariadbFunctionDesignTabController extends RichTabController {
      * 返回值字符集
      */
     @FXML
-    private ShellMariadbCharsetComboBox returnCharset;
+    private ShellDBCharsetComboBox returnCharset;
 
     /**
      * 数据监听器
@@ -168,6 +168,8 @@ public class ShellMariadbFunctionDesignTabController extends RichTabController {
      * @param dbItem   数据库树节点
      */
     public void init(MariadbFunction function, ShellMariadbDatabaseTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.MARIADB);
         this.dbItem = dbItem;
         this.function = function;
         // 更新新数据标志位

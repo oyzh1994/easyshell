@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlTableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
@@ -94,7 +94,7 @@ public class PostgresqlDataAdapter implements ShellDataAdapter {
 
     @Override
     public FXComboBox<String> createObjectComboBox(Object client, String dbName, String defaultName) {
-        ShellPostgresqlTableComboBox comboBox = new ShellPostgresqlTableComboBox();
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         comboBox.init(dbName, defaultName, (ShellPostgresqlClient) client);
         return comboBox;
     }

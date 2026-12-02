@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTriggerControl;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
-import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerTableSpaceComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -62,7 +62,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      * 表空间
      */
     @FXML
-    private ShellSqlServerTableSpaceComboBox tableSpace;
+    private ShellDBTableSpaceComboBox tableSpace;
 
     /**
      * 注释

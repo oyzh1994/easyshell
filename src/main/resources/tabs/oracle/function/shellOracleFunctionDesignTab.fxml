@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor?>
-<?import cn.oyzh.easyshell.fx.oracle.ShellOracleSecurityTypeComboBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox?>
 <?import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled?>
 <?import cn.oyzh.easyshell.fx.ShellDataEditor?>
 <?import cn.oyzh.fx.db.ui.DBFiledTypeComboBox?>
@@ -175,11 +175,11 @@
                             <Insets left="20" top="10"/>
                         </HBox.margin>
                     </AccentLabel>
-                    <ShellOracleSecurityTypeComboBox fx:id="securityType" flexWidth="100% - 140" realHeight="30">
+                    <ShellDBSecurityTypeComboBox fx:id="securityType" flexWidth="100% - 140" realHeight="30">
                         <HBox.margin>
                             <Insets left="10" top="10"/>
                         </HBox.margin>
-                    </ShellOracleSecurityTypeComboBox>
+                    </ShellDBSecurityTypeComboBox>
                 </FXHBox>
             </FXVBox>
         </FixedTab>

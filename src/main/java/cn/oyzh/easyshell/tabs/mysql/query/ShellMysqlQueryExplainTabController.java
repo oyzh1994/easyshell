@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.tabs.mysql.query;
 
 import cn.oyzh.common.util.TextUtil;
-import cn.oyzh.easyshell.fx.mysql.record.ShellMysqlRecordColumn;
-import cn.oyzh.easyshell.fx.mysql.record.ShellMysqlRecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExplainResult;
@@ -49,7 +49,7 @@ public class ShellMysqlQueryExplainTabController extends RichTabController {
      * 数据表单组件
      */
     @FXML
-    private ShellMysqlRecordTableView recordTable;
+    private ShellDBRecordTableView<MysqlRecord> recordTable;
 
     /**
      * 执行结果
@@ -95,7 +95,7 @@ public class ShellMysqlQueryExplainTabController extends RichTabController {
         DBStatusColumn<MysqlRecord> statusColumn = new DBStatusColumn<>();
         columnList.add(statusColumn);
         for (MysqlColumn column : columns) {
-            ShellMysqlRecordColumn tableColumn = new ShellMysqlRecordColumn(column);
+            ShellDBRecordColumn<MysqlRecord> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setPrefWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }

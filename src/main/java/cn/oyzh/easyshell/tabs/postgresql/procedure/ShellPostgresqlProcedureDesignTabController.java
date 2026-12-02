@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.postgresql.procedure;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.generator.procedure.PostgresqlProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.procedure.PostgresqlProcedureCreateSqlGenerator;
@@ -7,7 +8,7 @@ import cn.oyzh.easyshell.postgresql.procedure.PostgresqlAlertProcedureParam;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlCreateProcedureParam;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
-import cn.oyzh.easyshell.fx.postgresql.ShellPostgresqlRoutineSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -78,7 +79,7 @@ public class ShellPostgresqlProcedureDesignTabController extends RichTabControll
      * 安全性
      */
     @FXML
-    private ShellPostgresqlRoutineSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 特征，parallelEnable
@@ -119,6 +120,8 @@ public class ShellPostgresqlProcedureDesignTabController extends RichTabControll
      * @param dbItem    db库树节点
      */
     public void init(PostgresqlProcedure procedure, ShellPostgresqlSchemaTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.POSTGRESQL, false);
         this.dbItem = dbItem;
         this.procedure = procedure;
         // 更新新数据标志位

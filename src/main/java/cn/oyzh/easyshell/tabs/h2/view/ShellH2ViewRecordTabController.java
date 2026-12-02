@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.h2.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
-import cn.oyzh.easyshell.fx.h2.record.ShellH2RecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
 import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 import cn.oyzh.easyshell.h2.column.H2Column;
@@ -88,7 +88,7 @@ public class ShellH2ViewRecordTabController extends RichTabController {
      * 数据表单组件
      */
     @FXML
-    private ShellH2RecordTableView recordTable;
+    private ShellDBRecordTableView<H2Record> recordTable;
 
     /**
      * 过滤列表

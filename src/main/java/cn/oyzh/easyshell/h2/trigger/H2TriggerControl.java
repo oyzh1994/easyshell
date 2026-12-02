@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.h2.trigger;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db.ShellDBTriggerControlHelper;
-import cn.oyzh.easyshell.fx.h2.table.ShellH2TriggerPolicyComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTriggerPolicyComboBox;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 
@@ -29,8 +30,8 @@ public class H2TriggerControl extends H2Trigger {
      *
      * @return 策略选择控件
      */
-    public ShellH2TriggerPolicyComboBox getPolicyControl() {
-        return ShellDBTriggerControlHelper.policyControl(new ShellH2TriggerPolicyComboBox(), this);
+    public ShellDBTriggerPolicyComboBox getPolicyControl() {
+        return ShellDBTriggerControlHelper.policyControl(new ShellDBTriggerPolicyComboBox(DBDialect.H2), this);
     }
 
     /**

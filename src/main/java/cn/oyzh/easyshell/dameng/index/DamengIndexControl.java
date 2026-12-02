@@ -1,10 +1,12 @@
 package cn.oyzh.easyshell.dameng.index;
 
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
-import cn.oyzh.easyshell.fx.dameng.table.ShellDamengIndexFieldTextFiled;
-import cn.oyzh.easyshell.fx.dameng.table.ShellDamengIndexMethodComboBox;
-//import cn.oyzh.easyshell.fx.dameng.table.ShellDamengIndexTypeComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
+import cn.oyzh.fx.db.DBDialect;
+//
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
@@ -48,14 +50,14 @@ public class DamengIndexControl extends DamengIndex {
      *
      * @return 字段组件
      */
-    public ShellDamengIndexFieldTextFiled getColumnControl() {
+    public ShellDBIndexFieldTextFiled getColumnControl() {
         //List<DamengColumn> columnList = CacheHelper.get("dameng:columnList");
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
         }
-        ShellDamengIndexFieldTextFiled textField = new ShellDamengIndexFieldTextFiled(this, this.columnList, this.getColumns());
+        ShellDBIndexFieldTextFiled textField = new ShellDBIndexFieldTextFiled(this, this.columnList, this.getColumns());
         textField.setFlexWidth("100% - 12");
-        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setColumns(textField.getColumns()));
+        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setColumns(new ArrayList<>(textField.getColumns())));
         TableViewUtil.rowOnCtrlS(textField);
         TableViewUtil.selectRowOnMouseClicked(textField);
         return textField;
@@ -76,8 +78,8 @@ public class DamengIndexControl extends DamengIndex {
     //  *
     //  * @return 类型组件
     //  */
-    // public ShellDamengIndexTypeComboBox getTypeControl() {
-    //     ShellDamengIndexTypeComboBox comboBox = new ShellDamengIndexTypeComboBox();
+    // public ShellDBIndexTypeComboBox getTypeControl() {
+    //     ShellDBIndexTypeComboBox comboBox = new ShellDBIndexTypeComboBox(DBDialect.DAMENG);
     //     comboBox.selectFirstIfNull(this.typeName());
     //     comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setType(newValue));
     //     TableViewUtil.rowOnCtrlS(comboBox);
@@ -92,8 +94,8 @@ public class DamengIndexControl extends DamengIndex {
      *
      * @return 方式选择控件
      */
-    public ShellDamengIndexMethodComboBox getMethodControl() {
-        return ShellDBIndexControlHelper.methodControl(new ShellDamengIndexMethodComboBox(), this);
+    public ShellDBIndexMethodComboBox getMethodControl() {
+        return ShellDBIndexControlHelper.methodControl(new ShellDBIndexMethodComboBox(DBDialect.DAMENG), this);
     }
 
     /**

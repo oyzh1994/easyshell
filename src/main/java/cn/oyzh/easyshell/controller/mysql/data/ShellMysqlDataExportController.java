@@ -10,7 +10,7 @@
 //import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataExportHandler;
 //import cn.oyzh.easyshell.data.mysql.ui.ShellMysqlDataExportColumnListView;
 //import cn.oyzh.easyshell.data.mysql.ui.ShellMysqlDataExportTableTableView;
-//import cn.oyzh.easyshell.fx.mysql.ShellMysqlDatabaseComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
 //import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 //import cn.oyzh.easyshell.mysql.column.MysqlSelectColumnParam;
 //import cn.oyzh.easyshell.mysql.table.MysqlTable;
@@ -94,7 +94,7 @@
 //     * 数据库
 //     */
 //    @FXML
-//    private ShellMysqlDatabaseComboBox database;
+//    private ShellDBDatabaseComboBox database;
 //
 //    /**
 //     * 导出表下拉框

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.dameng.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewCreateSqlGenerator;
@@ -7,7 +8,7 @@ import cn.oyzh.easyshell.dameng.view.DamengAlertViewParam;
 import cn.oyzh.easyshell.dameng.view.DamengCreateViewParam;
 import cn.oyzh.easyshell.dameng.view.DamengView;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
-import cn.oyzh.easyshell.fx.dameng.ShellDamengSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -60,7 +61,7 @@ public class ShellDamengViewDesignTabController extends RichTabController {
      * 安全性
      */
     @FXML
-    private ShellDamengSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 定义
@@ -135,6 +136,8 @@ public class ShellDamengViewDesignTabController extends RichTabController {
      * @param dbItem db库树节点
      */
     public void init(DamengView view, ShellDamengSchemaTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.DAMENG);
         this.dbItem = dbItem;
         this.view = view;
         // 更新新数据标志位

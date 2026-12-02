@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.postgresql.trigger;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db.ShellDBTriggerControlHelper;
-import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlTriggerPolicyComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTriggerPolicyComboBox;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 
@@ -29,8 +30,8 @@ public class PostgresqlTriggerControl extends PostgresqlTrigger {
      *
      * @return 策略选择控件
      */
-    public ShellPostgresqlTriggerPolicyComboBox getPolicyControl() {
-        return ShellDBTriggerControlHelper.policyControl(new ShellPostgresqlTriggerPolicyComboBox(), this);
+    public ShellDBTriggerPolicyComboBox getPolicyControl() {
+        return ShellDBTriggerControlHelper.policyControl(new ShellDBTriggerPolicyComboBox(DBDialect.POSTGRESQL), this);
     }
 
     /**

@@ -1,10 +1,12 @@
 package cn.oyzh.easyshell.sqlserver.index;
 
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
 import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerIndexFieldTextFiled;
-import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerIndexMethodComboBox;
-//import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerIndexTypeComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
+import cn.oyzh.fx.db.DBDialect;
+//
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
@@ -48,12 +50,12 @@ public class SqlServerIndexControl extends SqlServerIndex {
      *
      * @return 字段组件
      */
-    public ShellSqlServerIndexFieldTextFiled getColumnControl() {
+    public ShellDBIndexFieldTextFiled getColumnControl() {
         //List<SqlServerColumn> columnList = CacheHelper.get("sqlserver:columnList");
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
         }
-        ShellSqlServerIndexFieldTextFiled textField = new ShellSqlServerIndexFieldTextFiled(this, this.columnList, this.getColumns());
+        ShellDBIndexFieldTextFiled textField = new ShellDBIndexFieldTextFiled(this, this.columnList, this.getColumns());
         textField.setFlexWidth("100% - 12");
         textField.addTextChangeListener((observable, oldValue, newValue) -> this.setColumns(textField.getColumns()));
         TableViewUtil.rowOnCtrlS(textField);
@@ -76,8 +78,8 @@ public class SqlServerIndexControl extends SqlServerIndex {
     //  *
     //  * @return 类型组件
     //  */
-    // public ShellSqlServerIndexTypeComboBox getTypeControl() {
-    //     ShellSqlServerIndexTypeComboBox comboBox = new ShellSqlServerIndexTypeComboBox();
+    // public ShellDBIndexTypeComboBox getTypeControl() {
+    //     ShellDBIndexTypeComboBox comboBox = new ShellDBIndexTypeComboBox(DBDialect.SQLSERVER);
     //     comboBox.selectFirstIfNull(this.typeName());
     //     comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setType(newValue));
     //     TableViewUtil.rowOnCtrlS(comboBox);
@@ -92,8 +94,8 @@ public class SqlServerIndexControl extends SqlServerIndex {
      *
      * @return 方式选择控件
      */
-    public ShellSqlServerIndexMethodComboBox getMethodControl() {
-        return ShellDBIndexControlHelper.methodControl(new ShellSqlServerIndexMethodComboBox(), this);
+    public ShellDBIndexMethodComboBox getMethodControl() {
+        return ShellDBIndexControlHelper.methodControl(new ShellDBIndexMethodComboBox(DBDialect.SQLSERVER), this);
     }
 
     /**

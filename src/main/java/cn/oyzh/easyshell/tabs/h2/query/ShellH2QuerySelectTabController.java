@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.tabs.h2.query;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
-import cn.oyzh.easyshell.fx.h2.record.ShellH2RecordColumn;
-import cn.oyzh.easyshell.fx.h2.record.ShellH2RecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2Columns;
 import cn.oyzh.easyshell.h2.record.H2DeleteRecordParam;
@@ -78,7 +78,7 @@ public class ShellH2QuerySelectTabController extends RichTabController {
      * 数据表单组件
      */
     @FXML
-    private ShellH2RecordTableView recordTable;
+    private ShellDBRecordTableView<H2Record> recordTable;
 
     /**
      * 数据库树节点
@@ -204,7 +204,7 @@ public class ShellH2QuerySelectTabController extends RichTabController {
         DBStatusColumn<H2Record> statusColumn = new DBStatusColumn<>();
         columnList.add(statusColumn);
         for (H2Column column : columns) {
-            ShellH2RecordColumn tableColumn = new ShellH2RecordColumn(column);
+            ShellDBRecordColumn<H2Record> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setPrefWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }

@@ -672,7 +672,7 @@ public class ShellSqliteArchitectureTest {
         assertFalse(design.contains("autoIncrementControl"));
 
         String extra = this.resourceText("/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml");
-        assertTrue(extra.contains("ShellSqliteDefaultValueTextFiled"));
+        assertTrue(extra.contains("ShellDBDefaultValueTextFiled"));
         assertTrue(extra.contains("fx:id=\"defaultValueBox\""));
         assertTrue(extra.contains("fx:id=\"defaultValue\""));
         assertTrue(extra.contains("fx:id=\"autoIncrementBox\""));
@@ -693,14 +693,14 @@ public class ShellSqliteArchitectureTest {
 
         String records = this.resourceText("/tabs/sqlite/table/shellSqliteTableRecordTab.fxml");
         assertTrue(records.contains("PageBox"));
-        assertTrue(records.contains("ShellSqliteRecordTableView"));
+        assertTrue(records.contains("ShellDBRecordTableView"));
         assertTrue(records.contains("fx:id=\"apply\""));
         assertTrue(records.contains("fx:id=\"discard\""));
         assertTrue(records.contains("FilterSVGGlyph"));
 
         String viewRecords = this.resourceText("/tabs/sqlite/view/shellSqliteViewRecordTab.fxml");
         assertTrue(viewRecords.contains("PageBox"));
-        assertTrue(viewRecords.contains("ShellSqliteRecordTableView"));
+        assertTrue(viewRecords.contains("ShellDBRecordTableView"));
         assertTrue(viewRecords.contains("fx:id=\"apply\""));
         assertTrue(viewRecords.contains("fx:id=\"discard\""));
         assertTrue(viewRecords.contains("FilterSVGGlyph"));
@@ -782,7 +782,7 @@ public class ShellSqliteArchitectureTest {
         assertTrue(queryInfo.contains("fx:id=\"infoArea\""));
         String querySelect = this.resourceText("/tabs/sqlite/query/shellSqliteQuerySelectTab.fxml");
         assertTrue(querySelect.contains("ExportSVGGlyph"));
-        assertTrue(querySelect.contains("ShellSqliteRecordTableView"));
+        assertTrue(querySelect.contains("ShellDBRecordTableView"));
         assertTrue(querySelect.contains("fx:id=\"add\""));
         assertTrue(querySelect.contains("fx:id=\"delete\""));
         assertTrue(querySelect.contains("fx:id=\"apply\""));
@@ -817,7 +817,7 @@ public class ShellSqliteArchitectureTest {
         assertTrue(cn.oyzh.fx.db.query.DBQueryResult.class
                 .isAssignableFrom(cn.oyzh.easyshell.query.sqlite.ShellSQLiteQueryResult.class));
         String fxml = this.resourceText("/tabs/sqlite/query/shellSqliteQuerySelectTab.fxml");
-        assertTrue(fxml.contains("ShellSqliteRecordTableView"));
+        assertTrue(fxml.contains("ShellDBRecordTableView"));
         assertTrue(fxml.contains("onMousePrimaryClicked=\"#addRecord\""));
         assertTrue(fxml.contains("onMousePrimaryClicked=\"#deleteRecord\""));
         assertTrue(fxml.contains("onMousePrimaryClicked=\"#apply\""));
@@ -864,8 +864,8 @@ public class ShellSqliteArchitectureTest {
         assertTrue(transport.contains("fx:id=\"targetDatabase\""));
 
         String recordTable = this.sourceText(
-                "cn/oyzh/easyshell/fx/sqlite/record/ShellSqliteRecordTableView.java");
-        assertTrue(recordTable.contains("ShellSqliteRecordTableRow"));
+                "cn/oyzh/easyshell/fx/db/record/ShellDBRecordTableView.java");
+        assertTrue(recordTable.contains("ShellDBRecordTableRow"));
         assertTrue(recordTable.contains("setRowFactory"));
         String tableRecord = this.sourceText(
                 "cn/oyzh/easyshell/tabs/sqlite/table/ShellSqliteTableRecordTabController.java");

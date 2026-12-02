@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.tabs.mariadb.table;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.fx.mariadb.MariadbColumnKindComboBox;
-import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCharsetComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox;
-import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbDefaultValueTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
@@ -31,7 +31,7 @@ public class ShellMariadbTableColumnExtraController extends SubTabController {
     private FXHBox defaultValueBox;
 
     @FXML
-    private ShellMariadbDefaultValueTextFiled defaultValue;
+    private ShellDBDefaultValueTextFiled defaultValue;
 
     @FXML
     private FXHBox valueBox;
@@ -73,7 +73,7 @@ public class ShellMariadbTableColumnExtraController extends SubTabController {
     private FXHBox charsetBox;
 
     @FXML
-    private ShellMariadbCharsetComboBox charset;
+    private ShellDBCharsetComboBox charset;
 
     @FXML
     private FXHBox collationBox;
@@ -85,7 +85,7 @@ public class ShellMariadbTableColumnExtraController extends SubTabController {
     private FXHBox columnKindBox;
 
     @FXML
-    private MariadbColumnKindComboBox columnKind;
+    private ShellDBColumnKindComboBox columnKind;
 
     @FXML
     private FXHBox generatedExpressionBox;

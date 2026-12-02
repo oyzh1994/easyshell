@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.mariadb.table;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
-import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCharsetComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox;
 import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbEngineComboBox;
 import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbRowFormatComboBox;
@@ -74,7 +74,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      * 字符集
      */
     @FXML
-    private ShellMariadbCharsetComboBox tableCharset;
+    private ShellDBCharsetComboBox tableCharset;
 
     /**
      * 排序方式

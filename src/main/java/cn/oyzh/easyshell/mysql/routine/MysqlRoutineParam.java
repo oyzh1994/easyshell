@@ -2,9 +2,9 @@ package cn.oyzh.easyshell.mysql.routine;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
-import cn.oyzh.easyshell.fx.mysql.ShellMysqlCharsetComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mysql.ShellMysqlCollationComboBox;
-import cn.oyzh.easyshell.fx.mysql.routine.ShellMysqlParamModeComboBox;
+import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
@@ -66,18 +66,18 @@ public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
     /**
      * 字符集组件
      */
-    private ShellMysqlCharsetComboBox charsetControl;
+    private ShellDBCharsetComboBox charsetControl;
 
     /**
      * 获取字符集组件
      *
      * @return 字符集组件
      */
-    public ShellMysqlCharsetComboBox getCharsetControl() {
+    public ShellDBCharsetComboBox getCharsetControl() {
         if (this.charsetControl != null) {
             return this.charsetControl;
         }
-        ShellMysqlCharsetComboBox comboBox = new ShellMysqlCharsetComboBox();
+        ShellDBCharsetComboBox comboBox = new ShellDBCharsetComboBox();
         this.charsetControl = comboBox;
         comboBox.init(this.dbClient);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setCharset(newValue));
@@ -206,8 +206,8 @@ public class MysqlRoutineParam extends DBObject implements DBRoutineParam {
      *
      * @return 模式组件
      */
-    public ShellMysqlParamModeComboBox getModeControl() {
-        ShellMysqlParamModeComboBox comboBox = new ShellMysqlParamModeComboBox();
+    public ShellDBParamModeComboBox getModeControl() {
+        ShellDBParamModeComboBox comboBox = new ShellDBParamModeComboBox(DBDialect.MYSQL);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMode(newValue));
         comboBox.selectFirstIfNull(this.getMode());
         TableViewUtil.selectRowOnMouseClicked(comboBox);

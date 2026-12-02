@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 import cn.oyzh.easyshell.dameng.trigger.DamengTriggerControl;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
-import cn.oyzh.easyshell.fx.dameng.table.ShellDamengTableSpaceComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -62,7 +62,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
      * 表空间
      */
     @FXML
-    private ShellDamengTableSpaceComboBox tableSpace;
+    private ShellDBTableSpaceComboBox tableSpace;
 
     /**
      * 注释

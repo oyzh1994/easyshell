@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.dameng.function;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.function.DamengAlertFunctionParam;
 import cn.oyzh.easyshell.dameng.function.DamengCreateFunctionParam;
@@ -7,7 +8,7 @@ import cn.oyzh.easyshell.dameng.function.DamengFunction;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
-import cn.oyzh.easyshell.fx.dameng.ShellDamengSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -80,7 +81,7 @@ public class ShellDamengFunctionDesignTabController extends RichTabController {
      * 安全性
      */
     @FXML
-    private ShellDamengSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 特征，parallelEnable
@@ -169,6 +170,8 @@ public class ShellDamengFunctionDesignTabController extends RichTabController {
      * @param dbItem   db库树节点
      */
     public void init(DamengFunction function, ShellDamengSchemaTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.DAMENG);
         this.dbItem = dbItem;
         this.function = function;
         // 更新新数据标志位

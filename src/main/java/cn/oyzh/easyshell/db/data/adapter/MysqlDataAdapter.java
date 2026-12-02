@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlTableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
@@ -56,7 +56,7 @@ public class MysqlDataAdapter implements ShellDataAdapter {
     @Override
     public List<String> databases(Object client) {
         List<String> list = new ArrayList<>();
-        for (MysqlDatabase database : ((ShellMysqlClient) client).databases()) {
+        for (MysqlDatabase database : ((ShellMysqlClient) client).selectDatabases()) {
             list.add(database.getName());
         }
         return list;
@@ -94,7 +94,7 @@ public class MysqlDataAdapter implements ShellDataAdapter {
 
     @Override
     public FXComboBox<String> createObjectComboBox(Object client, String dbName, String defaultName) {
-        ShellMysqlTableComboBox comboBox = new ShellMysqlTableComboBox();
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         comboBox.init(dbName, defaultName, (ShellMysqlClient) client);
         return comboBox;
     }

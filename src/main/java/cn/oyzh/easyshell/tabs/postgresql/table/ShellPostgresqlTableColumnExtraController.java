@@ -4,8 +4,9 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
-import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlAoutoIncrementTypeComboBox;
-import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlDefaultValueTextFiled;
+import cn.oyzh.easyshell.fx.db.record.ShellDBAoutoIncrementTypeComboBox;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -36,7 +37,7 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
      * 默认值
      */
     @FXML
-    private ShellPostgresqlDefaultValueTextFiled defaultValue;
+    private ShellDBDefaultValueTextFiled defaultValue;
 
     /**
      * 字段值组件
@@ -78,7 +79,7 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
      * 自动递增类型
      */
     @FXML
-    private ShellPostgresqlAoutoIncrementTypeComboBox autoIncrementType;
+    private ShellDBAoutoIncrementTypeComboBox autoIncrementType;
 
     /**
      * 无符号组件
@@ -192,6 +193,8 @@ public class ShellPostgresqlTableColumnExtraController extends SubTabController 
         }
         this.column = column;
         this.dbClient = dbClient;
+        // 初始化自动递增类型下拉选项
+        this.autoIncrementType.init(DBDialect.POSTGRESQL);
         this.doInit();
         column.typeProperty().addListener(this::listenColumnTypeChanged);
     }

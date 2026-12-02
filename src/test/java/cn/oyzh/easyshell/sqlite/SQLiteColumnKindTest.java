@@ -108,7 +108,7 @@ public class SQLiteColumnKindTest {
 
         String fxml = Files.readString(Path.of(
                 "src/main/resources/tabs/sqlite/table/shellSqliteTableColumnExtra.fxml"));
-        assertTrue(fxml.contains("SQLiteColumnKindComboBox"));
+        assertTrue(fxml.contains("ShellDBColumnKindComboBox"));
         assertTrue(fxml.contains("fx:id=\"columnKindBox\""));
         assertTrue(fxml.contains("fx:id=\"columnKind\""));
 

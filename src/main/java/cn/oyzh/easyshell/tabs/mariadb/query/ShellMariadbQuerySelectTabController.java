@@ -4,8 +4,8 @@ import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataExportTable;
 import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.fx.mariadb.record.ShellMariadbRecordColumn;
-import cn.oyzh.easyshell.fx.mariadb.record.ShellMariadbRecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.record.MariadbDeleteRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
@@ -77,7 +77,7 @@ public class ShellMariadbQuerySelectTabController extends RichTabController {
      * 数据表单组件
      */
     @FXML
-    private ShellMariadbRecordTableView recordTable;
+    private ShellDBRecordTableView<MariadbRecord> recordTable;
 
     /**
      * 数据库树节点
@@ -193,7 +193,7 @@ public class ShellMariadbQuerySelectTabController extends RichTabController {
         DBStatusColumn<MariadbRecord> statusColumn = new DBStatusColumn<>();
         columnList.add(statusColumn);
         for (MariadbColumn column : columns) {
-            ShellMariadbRecordColumn tableColumn = new ShellMariadbRecordColumn(column);
+            ShellDBRecordColumn<MariadbRecord> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setPrefWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }

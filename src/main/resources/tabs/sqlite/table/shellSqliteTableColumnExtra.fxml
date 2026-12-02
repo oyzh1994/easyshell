@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <?import cn.oyzh.easyshell.fx.sqlite.SQLiteCollationComboBox?>
-<?import cn.oyzh.easyshell.fx.sqlite.SQLiteColumnKindComboBox?>
-<?import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteDefaultValueTextFiled?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox?>
+<?import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled?>
 <?import cn.oyzh.fx.gui.label.AccentLabel?>
 <?import cn.oyzh.fx.gui.text.field.ClearableTextField?>
 <?import cn.oyzh.fx.plus.controls.box.FXHBox?>
@@ -20,11 +20,11 @@
                 <Insets left="10" top="5"/>
             </HBox.margin>
         </AccentLabel>
-        <SQLiteColumnKindComboBox fx:id="columnKind" realHeight="25" flexWidth="100% - 140">
+        <ShellDBColumnKindComboBox fx:id="columnKind" realHeight="25" flexWidth="100% - 140">
             <HBox.margin>
                 <Insets left="5" top="5"/>
             </HBox.margin>
-        </SQLiteColumnKindComboBox>
+        </ShellDBColumnKindComboBox>
     </FXHBox>
     <FXHBox flexWidth="100%" realHeight="30" fx:id="autoIncrementBox" managed="false" visible="false">
         <AccentLabel realHeight="25" realWidth="80" text="%base.autoIncrement">
@@ -44,12 +44,12 @@
                 <Insets left="10" top="5"/>
             </HBox.margin>
         </AccentLabel>
-        <ShellSqliteDefaultValueTextFiled fx:id="defaultValue" realHeight="25" flexWidth="100% - 140"
+        <ShellDBDefaultValueTextFiled fx:id="defaultValue" realHeight="25" flexWidth="100% - 140"
                                           styleClass="popover-item">
             <HBox.margin>
                 <Insets left="5" top="5"/>
             </HBox.margin>
-        </ShellSqliteDefaultValueTextFiled>
+        </ShellDBDefaultValueTextFiled>
     </FXHBox>
     <FXHBox flexWidth="100%" realHeight="30" fx:id="collateBox" managed="false" visible="false">
         <AccentLabel realHeight="25" realWidth="80" text="%base.collation">

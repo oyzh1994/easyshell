@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.data.mysql.dto;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlTableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
@@ -126,8 +126,8 @@ public class ShellMysqlDataImportFile {
      *
      * @return 目标表控件
      */
-    public ShellMysqlTableComboBox getTargetTableControl() {
-        ShellMysqlTableComboBox comboBox = new ShellMysqlTableComboBox();
+    public ShellDBTableComboBox getTargetTableControl() {
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         //String dbName = CacheHelper.get("mysql:dbName");
         //ShellMysqlClient dbClient = CacheHelper.get("mysql:dbClient");
         StageManager.showMask(StageManager.getFrontWindow(), () -> comboBox.init(this.dbName, this.getTableName(), this.dbClient));

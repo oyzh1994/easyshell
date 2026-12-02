@@ -7,7 +7,7 @@
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataRunSqlFileHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
-//import cn.oyzh.easyshell.fx.mysql.ShellMysqlDatabaseComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
 //import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 //import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 //import cn.oyzh.fx.gui.text.area.MsgTextArea;
@@ -86,7 +86,7 @@
 //     * 数据库
 //     */
 //    @FXML
-//    private ShellMysqlDatabaseComboBox database;
+//    private ShellDBDatabaseComboBox database;
 //
 //    /**
 //     * 遇到错误时继续

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.data.mariadb.dto;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbTableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
@@ -126,8 +126,8 @@ public class ShellMariadbDataImportFile {
      *
      * @return 目标表控件
      */
-    public ShellMariadbTableComboBox getTargetTableControl() {
-        ShellMariadbTableComboBox comboBox = new ShellMariadbTableComboBox();
+    public ShellDBTableComboBox getTargetTableControl() {
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         //String dbName = CacheHelper.get("mariadb:dbName");
         //ShellMariadbClient dbClient = CacheHelper.get("mariadb:dbClient");
         StageManager.showMask(StageManager.getFrontWindow(), () -> comboBox.init(this.dbName, this.getTableName(), this.dbClient));

@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.db2.trigger;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db.ShellDBTriggerControlHelper;
-import cn.oyzh.easyshell.fx.db2.table.ShellDb2TriggerPolicyComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTriggerPolicyComboBox;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 
@@ -29,8 +30,8 @@ public class Db2TriggerControl extends Db2Trigger {
      *
      * @return 策略选择控件
      */
-    public ShellDb2TriggerPolicyComboBox getPolicyControl() {
-        return ShellDBTriggerControlHelper.policyControl(new ShellDb2TriggerPolicyComboBox(), this);
+    public ShellDBTriggerPolicyComboBox getPolicyControl() {
+        return ShellDBTriggerControlHelper.policyControl(new ShellDBTriggerPolicyComboBox(DBDialect.DB2), this);
     }
 
     /**

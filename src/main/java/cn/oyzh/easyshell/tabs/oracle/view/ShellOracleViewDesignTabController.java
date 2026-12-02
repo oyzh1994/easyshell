@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.oracle.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.generator.view.OracleViewAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.view.OracleViewCreateSqlGenerator;
@@ -7,7 +8,7 @@ import cn.oyzh.easyshell.oracle.view.OracleAlertViewParam;
 import cn.oyzh.easyshell.oracle.view.OracleCreateViewParam;
 import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
-import cn.oyzh.easyshell.fx.oracle.ShellOracleSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -60,7 +61,7 @@ public class ShellOracleViewDesignTabController extends RichTabController {
      * 安全性
      */
     @FXML
-    private ShellOracleSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 定义
@@ -135,6 +136,8 @@ public class ShellOracleViewDesignTabController extends RichTabController {
      * @param dbItem db库树节点
      */
     public void init(OracleView view, ShellOracleSchemaTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.ORACLE);
         this.dbItem = dbItem;
         this.view = view;
         // 更新新数据标志位

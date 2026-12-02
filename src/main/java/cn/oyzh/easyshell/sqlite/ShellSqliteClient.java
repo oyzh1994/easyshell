@@ -255,6 +255,11 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return List.of(this.database("main"));
     }
 
+    @Override
+    public List<SQLiteDatabase> selectDatabases() {
+        return this.databases();
+    }
+
     /**
      * 查询数据库名称列表。SQLite 单文件数据库固定返回 main。
      *
@@ -1786,11 +1791,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return !this.selectPrimaryKeys(dbName, tableName).isEmpty();
     }
 
-    /**
-     * 查询客户端字符集
-     *
-     * @return 客户端字符集
-     */
+    @Override
     public String selectClientCharacter() {
         return this.queryString("PRAGMA encoding");
     }

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.db.data.adapter;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.schema.H2Schema;
-import cn.oyzh.easyshell.fx.h2.table.ShellH2TableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportColumn;
 import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
@@ -91,7 +91,7 @@ public class H2DataAdapter implements ShellDataAdapter {
 
     @Override
     public FXComboBox<String> createObjectComboBox(Object client, String dbName, String defaultName) {
-        ShellH2TableComboBox comboBox = new ShellH2TableComboBox();
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         comboBox.init(defaultName, (ShellH2Client) client);
         return comboBox;
     }

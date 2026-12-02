@@ -6,7 +6,7 @@
 //import cn.oyzh.common.thread.ThreadUtil;
 //import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataRunSqlFileHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
-//import cn.oyzh.easyshell.fx.sqlite.ShellSqliteDatabaseComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
 //import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 //import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 //import cn.oyzh.fx.gui.text.area.MsgTextArea;
@@ -83,7 +83,7 @@
 //     * 数据库
 //     */
 //    @FXML
-//    private ShellSqliteDatabaseComboBox database;
+//    private ShellDBDatabaseComboBox database;
 //
 //    /**
 //     * 遇到错误时继续

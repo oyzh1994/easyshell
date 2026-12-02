@@ -38,7 +38,7 @@ public class ShellMariadbRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeIte
     }
 
     protected List<MariadbDatabase> loadScopes() {
-        return this.client().databases();
+        return this.client().selectDatabases();
     }
 
     protected MariadbDatabase loadScope(String name) {

@@ -6,11 +6,11 @@ import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.fx.sqlserver.routine.ShellSqlServerParamModeComboBox;
-import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerForeignKeyPolicyComboBox;
-import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerIndexMethodComboBox;
-import cn.oyzh.easyshell.fx.sqlserver.table.ShellSqlServerTriggerPolicyComboBox;
-import cn.oyzh.easyshell.fx.sqlserver.table.SqlServerColumnKindComboBox;
+import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTriggerPolicyComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
@@ -108,8 +108,8 @@ public class SqlServerDesignUiTest {
                 assertNotNull(result.getNode());
                 ShellSqlServerTableColumnExtraController controller =
                         (ShellSqlServerTableColumnExtraController) result.getController();
-                assertTrue(getField(controller, "columnKind") instanceof SqlServerColumnKindComboBox);
-                SqlServerColumnKindComboBox kind = (SqlServerColumnKindComboBox)
+                assertTrue(getField(controller, "columnKind") instanceof ShellDBColumnKindComboBox);
+                ShellDBColumnKindComboBox kind = (ShellDBColumnKindComboBox)
                         getField(controller, "columnKind");
                 assertTrue(kind.getItems().contains(SqlServerColumn.KIND_NORMAL));
                 assertTrue(kind.getItems().contains(SqlServerColumn.KIND_GENERATED));
@@ -288,11 +288,11 @@ public class SqlServerDesignUiTest {
         assertFalse(alertSql.toUpperCase().contains("CREATE   FUNCTION"));
         assertFalse(alertSql.toUpperCase().contains("AS\nBEGIN\nBEGIN"));
 
-        ShellSqlServerParamModeComboBox functionModes = new ShellSqlServerParamModeComboBox(true);
+        ShellDBParamModeComboBox functionModes = new ShellDBParamModeComboBox(DBDialect.SQLSERVER, true);
         assertTrue(functionModes.getItems().contains("IN"));
         assertFalse(functionModes.getItems().contains("OUT"));
         assertFalse(functionModes.getItems().contains("INOUT"));
-        ShellSqlServerParamModeComboBox procedureModes = new ShellSqlServerParamModeComboBox(false);
+        ShellDBParamModeComboBox procedureModes = new ShellDBParamModeComboBox(DBDialect.SQLSERVER, false);
         assertTrue(procedureModes.getItems().contains("IN"));
         assertTrue(procedureModes.getItems().contains("OUT"));
         assertFalse(procedureModes.getItems().contains("INOUT"));
@@ -399,20 +399,20 @@ public class SqlServerDesignUiTest {
         assertFalse(viewFxml.contains("SecurityTypeComboBox"));
         assertFalse(viewFxml.contains("AlgorithmComboBox"));
 
-        ShellSqlServerIndexMethodComboBox indexMethod = new ShellSqlServerIndexMethodComboBox();
+        ShellDBIndexMethodComboBox indexMethod = new ShellDBIndexMethodComboBox(DBDialect.SQLSERVER);
         assertTrue(indexMethod.getItems().contains("CLUSTERED"));
         assertTrue(indexMethod.getItems().contains("NONCLUSTERED"));
         assertFalse(indexMethod.getItems().contains("BTREE"));
         assertFalse(indexMethod.getItems().contains("HASH"));
         assertFalse(indexMethod.getItems().contains("GIN"));
 
-        ShellSqlServerForeignKeyPolicyComboBox foreignKeyPolicy =
-                new ShellSqlServerForeignKeyPolicyComboBox();
+        ShellDBForeignKeyPolicyComboBox foreignKeyPolicy =
+                new ShellDBForeignKeyPolicyComboBox(DBDialect.SQLSERVER);
         assertFalse(foreignKeyPolicy.getItems().contains("RESTRICT"));
         assertTrue(foreignKeyPolicy.getItems().contains("SET NULL"));
 
-        ShellSqlServerTriggerPolicyComboBox triggerPolicy =
-                new ShellSqlServerTriggerPolicyComboBox();
+        ShellDBTriggerPolicyComboBox triggerPolicy =
+                new ShellDBTriggerPolicyComboBox(DBDialect.SQLSERVER);
         assertFalse(triggerPolicy.getItems().contains("BEFORE INSERT"));
         assertTrue(triggerPolicy.getItems().contains("INSTEAD OF INSERT"));
     }

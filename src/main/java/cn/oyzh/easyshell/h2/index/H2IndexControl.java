@@ -1,11 +1,13 @@
 package cn.oyzh.easyshell.h2.index;
 
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
-import cn.oyzh.easyshell.fx.h2.table.ShellH2IndexFieldTextFiled;
-import cn.oyzh.easyshell.fx.h2.table.ShellH2IndexTypeComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
+
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
@@ -60,13 +62,13 @@ public class H2IndexControl extends H2Index {
         return field;
     }
 
-    public ShellH2IndexFieldTextFiled getColumnControl() {
+    public ShellDBIndexFieldTextFiled getColumnControl() {
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
         }
         // 同步解析出的索引字段到索引数据，供弹窗初始化
         this.setColumns(this.getIndexColumns());
-        ShellH2IndexFieldTextFiled field = new ShellH2IndexFieldTextFiled(
+        ShellDBIndexFieldTextFiled field = new ShellDBIndexFieldTextFiled(
                 this, this.columnList, this.getIndexColumns());
         field.setFlexWidth("100% - 12");
         field.addTextChangeListener((observable, oldValue, newValue) -> {
@@ -221,8 +223,8 @@ public class H2IndexControl extends H2Index {
         return ShellDBIndexControlHelper.uniqueControl(this, true);
     }
 
-    public ShellH2IndexTypeComboBox getTypeControl() {
-        ShellH2IndexTypeComboBox comboBox = new ShellH2IndexTypeComboBox();
+    public ShellDBIndexTypeComboBox getTypeControl() {
+        ShellDBIndexTypeComboBox comboBox = new ShellDBIndexTypeComboBox(DBDialect.H2);
         comboBox.selectFirstIfNull(this.getIndexType());
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
             this.setIndexType(newValue);

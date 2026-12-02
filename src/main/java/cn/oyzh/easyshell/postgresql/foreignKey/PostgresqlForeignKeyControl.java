@@ -1,11 +1,12 @@
 package cn.oyzh.easyshell.postgresql.foreignKey;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.fx.postgresql.ShellPostgresqlSchemaComboBox;
-import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlFieldTextFiled;
-import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlForeignKeyPolicyComboBox;
-import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlTableComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
@@ -64,13 +65,13 @@ public class PostgresqlForeignKeyControl extends PostgresqlForeignKey {
      *
      * @return 外键字段组件
      */
-    public ShellPostgresqlFieldTextFiled getColumnControl() {
+    public ShellDBFieldTextFiled getColumnControl() {
         try {
             //List<PostgresqlColumn> columnList = CacheHelper.get("postgresql:columnList");
             if (this.columnList == null) {
                 this.columnList = new ArrayList<>();
             }
-            ShellPostgresqlFieldTextFiled textField = new ShellPostgresqlFieldTextFiled(columnList, this.getColumns());
+            ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled(columnList, this.getColumns());
             textField.addTextChangeListener((observable, oldValue, newValue) -> this.setColumns(textField.getSelectedColumns()));
             textField.setFlexWidth("100% - 12");
             TableViewUtil.rowOnCtrlS(textField);
@@ -87,9 +88,9 @@ public class PostgresqlForeignKeyControl extends PostgresqlForeignKey {
      *
      * @return 引用模式组件
      */
-    public ShellPostgresqlSchemaComboBox getReferencedDatabaseControl() {
+    public ShellDBSchemaComboBox getReferencedDatabaseControl() {
         try {
-            ShellPostgresqlSchemaComboBox comboBox = new ShellPostgresqlSchemaComboBox();
+            ShellDBSchemaComboBox comboBox = new ShellDBSchemaComboBox();
             //comboBox.init(CacheHelper.get("postgresql:dbClient"));
             comboBox.init(this.dbClient);
             comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedDatabase(newValue));
@@ -108,9 +109,9 @@ public class PostgresqlForeignKeyControl extends PostgresqlForeignKey {
      *
      * @return 引用表组件
      */
-    public ShellPostgresqlTableComboBox getReferencedTableControl() {
+    public ShellDBTableComboBox getReferencedTableControl() {
         try {
-            ShellPostgresqlTableComboBox comboBox = new ShellPostgresqlTableComboBox();
+            ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
             //ShellPostgresqlClient dbClient = CacheHelper.get("postgresql:dbClient");
             comboBox.init(this.getReferencedDatabase(), this.dbClient);
             comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedTable(newValue));
@@ -133,8 +134,8 @@ public class PostgresqlForeignKeyControl extends PostgresqlForeignKey {
      *
      * @return 删除策略选择控件
      */
-    public ShellPostgresqlForeignKeyPolicyComboBox getDeletePolicyControl() {
-        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellPostgresqlForeignKeyPolicyComboBox(), this);
+    public ShellDBForeignKeyPolicyComboBox getDeletePolicyControl() {
+        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellDBForeignKeyPolicyComboBox(DBDialect.POSTGRESQL), this);
     }
 
     /**
@@ -142,9 +143,9 @@ public class PostgresqlForeignKeyControl extends PostgresqlForeignKey {
      *
      * @return 引用字段组件
      */
-    public ShellPostgresqlFieldTextFiled getReferencedColumnControl() {
+    public ShellDBFieldTextFiled getReferencedColumnControl() {
         try {
-            ShellPostgresqlFieldTextFiled textField = new ShellPostgresqlFieldTextFiled();
+            ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled();
             textField.addTextChangeListener((observable, oldValue, newValue) -> this.setReferencedColumns(textField.getSelectedColumns()));
             textField.setFlexWidth("100% - 12");
             Runnable func = () -> {
@@ -171,8 +172,8 @@ public class PostgresqlForeignKeyControl extends PostgresqlForeignKey {
      *
      * @return 更新策略选择控件
      */
-    public ShellPostgresqlForeignKeyPolicyComboBox getUpdatePolicyControl() {
-        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellPostgresqlForeignKeyPolicyComboBox(), this);
+    public ShellDBForeignKeyPolicyComboBox getUpdatePolicyControl() {
+        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellDBForeignKeyPolicyComboBox(DBDialect.POSTGRESQL), this);
     }
 
     /**

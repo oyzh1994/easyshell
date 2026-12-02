@@ -13,7 +13,7 @@
 //import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataExportHandler;
 //import cn.oyzh.easyshell.data.postgresql.ui.ShellPostgresqlDataExportColumnListView;
 //import cn.oyzh.easyshell.data.postgresql.ui.ShellPostgresqlDataExportTableTableView;
-//import cn.oyzh.easyshell.fx.postgresql.ShellPostgresqlSchemaComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
 //import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled;
 //import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox;
 //import cn.oyzh.fx.db.data.ui.DBDataRecordSeparatorComboBox;
@@ -91,7 +91,7 @@
 //     * 数据库
 //     */
 //    @FXML
-//    private ShellPostgresqlSchemaComboBox database;
+//    private ShellDBSchemaComboBox database;
 //
 //    /**
 //     * 导出表下拉框

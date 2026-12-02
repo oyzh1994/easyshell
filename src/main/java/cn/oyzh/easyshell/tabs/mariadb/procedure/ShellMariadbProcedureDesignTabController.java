@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.mariadb.procedure;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.fx.mariadb.ShellMariadbSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.mariadb.routine.ShellMariadbCharacteristicCombobox;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureCreateSqlGenerator;
@@ -94,7 +94,7 @@ public class ShellMariadbProcedureDesignTabController extends RichTabController 
      * 安全性
      */
     @FXML
-    private ShellMariadbSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 特征
@@ -135,6 +135,8 @@ public class ShellMariadbProcedureDesignTabController extends RichTabController 
      * @param dbItem    数据库树节点
      */
     public void init(MariadbProcedure procedure, ShellMariadbDatabaseTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.MARIADB);
         this.dbItem = dbItem;
         this.procedure = procedure;
         // 更新新数据标志位

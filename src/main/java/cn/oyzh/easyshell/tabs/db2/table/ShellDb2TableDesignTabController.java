@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.easyshell.db2.trigger.Db2TriggerControl;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
-import cn.oyzh.easyshell.fx.db2.table.ShellDb2TableSpaceComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -62,7 +62,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
      * 表空间
      */
     @FXML
-    private ShellDb2TableSpaceComboBox tableSpace;
+    private ShellDBTableSpaceComboBox tableSpace;
 
     /**
      * 注释

@@ -8,7 +8,7 @@
 //import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataTransportHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;
-//import cn.oyzh.easyshell.fx.sqlite.ShellSqliteDatabaseComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
 //import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 //import cn.oyzh.easyshell.util.ShellClientUtil;
 //import cn.oyzh.fx.db.data.ui.DBDataDumpTypeComboBox;
@@ -103,13 +103,13 @@
 //     * 来源数据库
 //     */
 //    @FXML
-//    private ShellSqliteDatabaseComboBox sourceDatabase;
+//    private ShellDBDatabaseComboBox sourceDatabase;
 //
 //    /**
 //     * 目标数据库
 //     */
 //    @FXML
-//    private ShellSqliteDatabaseComboBox targetDatabase;
+//    private ShellDBDatabaseComboBox targetDatabase;
 //
 //    /**
 //     * 来源信息

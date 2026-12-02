@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.sqlserver.procedure;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureCreateSqlGenerator;
@@ -7,7 +8,7 @@ import cn.oyzh.easyshell.sqlserver.procedure.SqlServerAlertProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerCreateProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
-import cn.oyzh.easyshell.fx.sqlserver.ShellSqlServerRoutineSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -77,7 +78,7 @@ public class ShellSqlServerProcedureDesignTabController extends RichTabControlle
      * 安全性
      */
     @FXML
-    private ShellSqlServerRoutineSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 参数表单
@@ -112,6 +113,8 @@ public class ShellSqlServerProcedureDesignTabController extends RichTabControlle
      * @param dbItem    db库树节点
      */
     public void init(SqlServerProcedure procedure, ShellSqlServerSchemaTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.SQLSERVER);
         this.dbItem = dbItem;
         this.procedure = procedure;
         // 更新新数据标志位

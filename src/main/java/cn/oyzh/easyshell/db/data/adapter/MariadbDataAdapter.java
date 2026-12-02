@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbTableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
@@ -55,7 +55,7 @@ public class MariadbDataAdapter implements ShellDataAdapter {
     @Override
     public List<String> databases(Object client) {
         List<String> list = new ArrayList<>();
-        for (MariadbDatabase database : ((ShellMariadbClient) client).databases()) {
+        for (MariadbDatabase database : ((ShellMariadbClient) client).selectDatabases()) {
             list.add(database.getName());
         }
         return list;
@@ -93,7 +93,7 @@ public class MariadbDataAdapter implements ShellDataAdapter {
 
     @Override
     public FXComboBox<String> createObjectComboBox(Object client, String dbName, String defaultName) {
-        ShellMariadbTableComboBox comboBox = new ShellMariadbTableComboBox();
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         comboBox.init(dbName, defaultName, (ShellMariadbClient) client);
         return comboBox;
     }

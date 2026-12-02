@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.mysql.trigger;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db.ShellDBTriggerControlHelper;
-import cn.oyzh.easyshell.fx.mysql.table.ShellMysqlTriggerPolicyComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTriggerPolicyComboBox;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 
@@ -29,8 +30,8 @@ public class MysqlTriggerControl extends MysqlTrigger {
      *
      * @return 策略选择控件
      */
-    public ShellMysqlTriggerPolicyComboBox getPolicyControl() {
-        return ShellDBTriggerControlHelper.policyControl(new ShellMysqlTriggerPolicyComboBox(), this);
+    public ShellDBTriggerPolicyComboBox getPolicyControl() {
+        return ShellDBTriggerControlHelper.policyControl(new ShellDBTriggerPolicyComboBox(DBDialect.MYSQL), this);
     }
 
     /**

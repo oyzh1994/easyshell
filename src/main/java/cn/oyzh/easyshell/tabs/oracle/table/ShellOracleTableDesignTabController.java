@@ -19,7 +19,7 @@ import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.easyshell.oracle.trigger.OracleTriggerControl;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
-import cn.oyzh.easyshell.fx.oracle.table.ShellOracleTableSpaceComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -62,7 +62,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
      * 表空间
      */
     @FXML
-    private ShellOracleTableSpaceComboBox tableSpace;
+    private ShellDBTableSpaceComboBox tableSpace;
 
     /**
      * 注释

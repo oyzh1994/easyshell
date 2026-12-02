@@ -1,9 +1,11 @@
 package cn.oyzh.easyshell.mariadb.index;
 
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexTypeComboBox;
 import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
-import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbIndexFieldTextFiled;
-import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbIndexMethodComboBox;
-import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbIndexTypeComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBIndexMethodComboBox;
+import cn.oyzh.fx.db.DBDialect;
+
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -48,12 +50,12 @@ public class MariadbIndexControl extends MariadbIndex {
      *
      * @return 字段组件
      */
-    public ShellMariadbIndexFieldTextFiled getColumnControl() {
+    public ShellDBIndexFieldTextFiled getColumnControl() {
         //List<MariadbColumn> columnList = CacheHelper.get("mariadb:columnList");
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
         }
-        ShellMariadbIndexFieldTextFiled textField = new ShellMariadbIndexFieldTextFiled(this, this.columnList, this.getColumns());
+        ShellDBIndexFieldTextFiled textField = new ShellDBIndexFieldTextFiled(this, this.columnList, this.getColumns());
         textField.setFlexWidth("100% - 12");
         textField.addTextChangeListener((observable, oldValue, newValue) -> this.setColumns(textField.getColumns()));
         TableViewUtil.rowOnCtrlS(textField);
@@ -75,8 +77,8 @@ public class MariadbIndexControl extends MariadbIndex {
      *
      * @return 类型选择控件
      */
-    public ShellMariadbIndexTypeComboBox getTypeControl() {
-        return ShellDBIndexControlHelper.typeControl(new ShellMariadbIndexTypeComboBox(), this);
+    public ShellDBIndexTypeComboBox getTypeControl() {
+        return ShellDBIndexControlHelper.typeControl(new ShellDBIndexTypeComboBox(DBDialect.MARIADB), this);
     }
 
     /**
@@ -84,8 +86,8 @@ public class MariadbIndexControl extends MariadbIndex {
      *
      * @return 方式选择控件
      */
-    public ShellMariadbIndexMethodComboBox getMethodControl() {
-        return ShellDBIndexControlHelper.methodControl(new ShellMariadbIndexMethodComboBox(), this);
+    public ShellDBIndexMethodComboBox getMethodControl() {
+        return ShellDBIndexControlHelper.methodControl(new ShellDBIndexMethodComboBox(DBDialect.MARIADB), this);
     }
 
     /**

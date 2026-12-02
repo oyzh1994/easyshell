@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.postgresql.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewCreateSqlGenerator;
@@ -7,7 +8,7 @@ import cn.oyzh.easyshell.postgresql.view.PostgresqlAlertViewParam;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlCreateViewParam;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
-import cn.oyzh.easyshell.fx.postgresql.ShellPostgresqlSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -53,7 +54,7 @@ public class ShellPostgresqlViewDesignTabController extends RichTabController {
      * 安全性
      */
     @FXML
-    private ShellPostgresqlSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 定义
@@ -127,6 +128,8 @@ public class ShellPostgresqlViewDesignTabController extends RichTabController {
      * @param dbItem db库树节点
      */
     public void init(PostgresqlView view, ShellPostgresqlSchemaTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.POSTGRESQL);
         this.dbItem = dbItem;
         this.view = view;
         // 更新新数据标志位

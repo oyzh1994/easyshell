@@ -222,6 +222,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return schemas;
     }
 
+    @Override
+    public List<H2Database> selectDatabases() {
+        return this.databases();
+    }
+
     /**
      * 查询指定模式。
      *
@@ -2995,15 +3000,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     public boolean existPrimaryKey(String dbName, String tableName) {
         return !this.selectPrimaryKeys(dbName, tableName).isEmpty();
-    }
-
-    /**
-     * 查询客户端字符集
-     *
-     * @return 客户端字符集
-     */
-    public String selectClientCharacter() {
-        return "UTF-8";
     }
 
     /**

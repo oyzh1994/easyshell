@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.tabs.h2.table;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.fx.h2.H2ColumnKindComboBox;
-import cn.oyzh.easyshell.fx.h2.table.ShellH2DefaultValueTextFiled;
+import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.fx.gui.tabs.SubTabController;
@@ -27,13 +27,13 @@ public class ShellH2TableColumnExtraController extends SubTabController {
     private FXHBox columnKindBox;
 
     @FXML
-    private H2ColumnKindComboBox columnKind;
+    private ShellDBColumnKindComboBox columnKind;
 
     @FXML
     private FXHBox defaultValueBox;
 
     @FXML
-    private ShellH2DefaultValueTextFiled defaultValue;
+    private ShellDBDefaultValueTextFiled defaultValue;
 
     @FXML
     private FXHBox autoIncrementBox;

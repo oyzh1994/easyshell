@@ -1,13 +1,14 @@
 package cn.oyzh.easyshell.dameng.foreignKey;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.fx.dameng.ShellDamengSchemaComboBox;
-import cn.oyzh.easyshell.fx.dameng.table.ShellDamengFieldTextFiled;
-import cn.oyzh.easyshell.fx.dameng.table.ShellDamengForeignKeyPolicyComboBox;
-import cn.oyzh.easyshell.fx.dameng.table.ShellDamengTableComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 
@@ -64,13 +65,13 @@ public class DamengForeignKeyControl extends DamengForeignKey {
      *
      * @return 外键字段组件
      */
-    public ShellDamengFieldTextFiled getColumnControl() {
+    public ShellDBFieldTextFiled getColumnControl() {
         try {
             //List<DamengColumn> columnList = CacheHelper.get("dameng:columnList");
             if (this.columnList == null) {
                 this.columnList = new ArrayList<>();
             }
-            ShellDamengFieldTextFiled textField = new ShellDamengFieldTextFiled(columnList, this.getColumns());
+            ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled(columnList, this.getColumns());
             textField.addTextChangeListener((observable, oldValue, newValue) -> this.setColumns(textField.getSelectedColumns()));
             textField.setFlexWidth("100% - 12");
             TableViewUtil.rowOnCtrlS(textField);
@@ -87,9 +88,9 @@ public class DamengForeignKeyControl extends DamengForeignKey {
      *
      * @return 引用模式组件
      */
-    public ShellDamengSchemaComboBox getReferencedDatabaseControl() {
+    public ShellDBSchemaComboBox getReferencedDatabaseControl() {
         try {
-            ShellDamengSchemaComboBox comboBox = new ShellDamengSchemaComboBox();
+            ShellDBSchemaComboBox comboBox = new ShellDBSchemaComboBox();
             //comboBox.init(CacheHelper.get("dameng:dbClient"));
             comboBox.init(this.dbClient);
             comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedDatabase(newValue));
@@ -108,9 +109,9 @@ public class DamengForeignKeyControl extends DamengForeignKey {
      *
      * @return 引用表组件
      */
-    public ShellDamengTableComboBox getReferencedTableControl() {
+    public ShellDBTableComboBox getReferencedTableControl() {
         try {
-            ShellDamengTableComboBox comboBox = new ShellDamengTableComboBox();
+            ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
             //ShellDamengClient dbClient = CacheHelper.get("dameng:dbClient");
             comboBox.init(this.getReferencedDatabase(), this.dbClient);
             comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setReferencedTable(newValue));
@@ -133,8 +134,8 @@ public class DamengForeignKeyControl extends DamengForeignKey {
      *
      * @return 删除策略选择控件
      */
-    public ShellDamengForeignKeyPolicyComboBox getDeletePolicyControl() {
-        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellDamengForeignKeyPolicyComboBox(), this);
+    public ShellDBForeignKeyPolicyComboBox getDeletePolicyControl() {
+        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellDBForeignKeyPolicyComboBox(DBDialect.DAMENG), this);
     }
 
     /**
@@ -142,9 +143,9 @@ public class DamengForeignKeyControl extends DamengForeignKey {
      *
      * @return 引用字段组件
      */
-    public ShellDamengFieldTextFiled getReferencedColumnControl() {
+    public ShellDBFieldTextFiled getReferencedColumnControl() {
         try {
-            ShellDamengFieldTextFiled textField = new ShellDamengFieldTextFiled();
+            ShellDBFieldTextFiled textField = new ShellDBFieldTextFiled();
             textField.addTextChangeListener((observable, oldValue, newValue) -> this.setReferencedColumns(textField.getSelectedColumns()));
             textField.setFlexWidth("100% - 12");
             Runnable func = () -> {
@@ -171,8 +172,8 @@ public class DamengForeignKeyControl extends DamengForeignKey {
      *
      * @return 更新策略选择控件
      */
-    public ShellDamengForeignKeyPolicyComboBox getUpdatePolicyControl() {
-        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellDamengForeignKeyPolicyComboBox(), this);
+    public ShellDBForeignKeyPolicyComboBox getUpdatePolicyControl() {
+        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellDBForeignKeyPolicyComboBox(DBDialect.DAMENG), this);
     }
 
     /**

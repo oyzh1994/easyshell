@@ -3,9 +3,10 @@ package cn.oyzh.easyshell.tabs.oracle.table;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.fx.oracle.OracleColumnKindComboBox;
-import cn.oyzh.easyshell.fx.oracle.record.ShellOracleAoutoIncrementTypeComboBox;
-import cn.oyzh.easyshell.fx.oracle.table.ShellOracleDefaultValueTextFiled;
+import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
+import cn.oyzh.easyshell.fx.db.record.ShellDBAoutoIncrementTypeComboBox;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -43,7 +44,7 @@ public class ShellOracleTableColumnExtraController extends SubTabController {
      * 字段种类
      */
     @FXML
-    private OracleColumnKindComboBox columnKind;
+    private ShellDBColumnKindComboBox columnKind;
 
     /**
      * 生成列表达式组件
@@ -61,7 +62,7 @@ public class ShellOracleTableColumnExtraController extends SubTabController {
      * 默认值
      */
     @FXML
-    private ShellOracleDefaultValueTextFiled defaultValue;
+    private ShellDBDefaultValueTextFiled defaultValue;
 
     /**
      * 字段值组件
@@ -103,7 +104,7 @@ public class ShellOracleTableColumnExtraController extends SubTabController {
      * 自动递增类型
      */
     @FXML
-    private ShellOracleAoutoIncrementTypeComboBox autoIncrementType;
+    private ShellDBAoutoIncrementTypeComboBox autoIncrementType;
 
     /**
      * 无符号组件
@@ -228,6 +229,8 @@ public class ShellOracleTableColumnExtraController extends SubTabController {
         }
         this.column = column;
         this.dbClient = dbClient;
+        // 初始化自动递增类型下拉选项
+        this.autoIncrementType.init(DBDialect.ORACLE);
         this.doInit();
         column.typeProperty().addListener(this::listenColumnTypeChanged);
     }

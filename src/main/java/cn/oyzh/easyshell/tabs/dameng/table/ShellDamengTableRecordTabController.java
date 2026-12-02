@@ -8,8 +8,8 @@ import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordFilter;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.domain.ShellSetting;
-import cn.oyzh.easyshell.fx.dameng.record.ShellDamengRecordColumn;
-import cn.oyzh.easyshell.fx.dameng.record.ShellDamengRecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -93,7 +93,7 @@ public class ShellDamengTableRecordTabController extends RichTabController {
      * 数据表单组件
      */
     @FXML
-    private ShellDamengRecordTableView recordTable;
+    private ShellDBRecordTableView<DamengRecord> recordTable;
 
     /**
      * 过滤列表
@@ -223,7 +223,7 @@ public class ShellDamengTableRecordTabController extends RichTabController {
         DBStatusColumn<DamengRecord> statusColumn = new DBStatusColumn<>();
         columnList.add(statusColumn);
         for (DamengColumn column : columns) {
-            ShellDamengRecordColumn tableColumn = new ShellDamengRecordColumn(column);
+            ShellDBRecordColumn<DamengRecord> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setPrefWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }

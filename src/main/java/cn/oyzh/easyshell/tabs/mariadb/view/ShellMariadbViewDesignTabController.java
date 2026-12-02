@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.tabs.mariadb.view;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
-import cn.oyzh.easyshell.fx.mariadb.ShellMariadbSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.mariadb.view.ShellMariadbViewAlgorithmComboBox;
 import cn.oyzh.easyshell.fx.mariadb.view.ShellMariadbViewCheckOptionComboBox;
 import cn.oyzh.easyshell.mariadb.generator.view.MariadbViewAlertSqlGenerator;
@@ -62,7 +63,7 @@ public class ShellMariadbViewDesignTabController extends RichTabController {
      * 安全性
      */
     @FXML
-    private ShellMariadbSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 检查选项
@@ -147,6 +148,8 @@ public class ShellMariadbViewDesignTabController extends RichTabController {
      * @param dbItem 数据库树节点
      */
     public void init(MariadbView view, ShellMariadbDatabaseTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.MARIADB);
         this.dbItem = dbItem;
         this.view = view;
         // 更新新数据标志位

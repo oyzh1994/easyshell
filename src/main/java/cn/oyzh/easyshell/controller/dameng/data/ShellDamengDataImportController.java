@@ -10,7 +10,7 @@
 //import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataImportFile;
 //import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataImportHandler;
 //import cn.oyzh.easyshell.data.dameng.ui.ShellDamengDataImportFileTableView;
-//import cn.oyzh.easyshell.fx.dameng.ShellDamengSchemaComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
 //import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled;
 //import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox;
 //import cn.oyzh.fx.db.data.ui.DBDataRecordLabelComboBox;
@@ -208,7 +208,7 @@
 //     * 数据库
 //     */
 //    @FXML
-//    private ShellDamengSchemaComboBox database;
+//    private ShellDBSchemaComboBox database;
 //
 //    /**
 //     * 数据库

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.dameng.procedure;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.generator.procedure.DamengProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.procedure.DamengProcedureCreateSqlGenerator;
@@ -7,7 +8,7 @@ import cn.oyzh.easyshell.dameng.procedure.DamengAlertProcedureParam;
 import cn.oyzh.easyshell.dameng.procedure.DamengCreateProcedureParam;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
 import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
-import cn.oyzh.easyshell.fx.dameng.ShellDamengSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -78,7 +79,7 @@ public class ShellDamengProcedureDesignTabController extends RichTabController {
      * 安全性
      */
     @FXML
-    private ShellDamengSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 特征，parallelEnable
@@ -119,6 +120,8 @@ public class ShellDamengProcedureDesignTabController extends RichTabController {
      * @param dbItem    db库树节点
      */
     public void init(DamengProcedure procedure, ShellDamengSchemaTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.DAMENG);
         this.dbItem = dbItem;
         this.procedure = procedure;
         // 更新新数据标志位

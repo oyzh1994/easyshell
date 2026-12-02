@@ -4,8 +4,8 @@ import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.query.oracle.ShellOracleExplainResult;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
-import cn.oyzh.easyshell.fx.oracle.record.ShellOracleRecordColumn;
-import cn.oyzh.easyshell.fx.oracle.record.ShellOracleRecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.fx.db.ui.DBStatusColumn;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -48,7 +48,7 @@ public class ShellOracleQueryExplainTabController extends RichTabController {
      * 数据表单组件
      */
     @FXML
-    private ShellOracleRecordTableView recordTable;
+    private ShellDBRecordTableView<OracleRecord> recordTable;
 
     /**
      * 执行结果
@@ -94,7 +94,7 @@ public class ShellOracleQueryExplainTabController extends RichTabController {
         DBStatusColumn<OracleRecord> statusColumn = new DBStatusColumn<>();
         columnList.add(statusColumn);
         for (OracleColumn column : columns) {
-            ShellOracleRecordColumn tableColumn = new ShellOracleRecordColumn(column);
+            ShellDBRecordColumn<OracleRecord> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setRealWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }

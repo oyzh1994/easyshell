@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.db.data.adapter;
 
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteTableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportColumn;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataImportFile;
@@ -86,7 +86,7 @@ public class SqliteDataAdapter implements ShellDataAdapter {
 
     @Override
     public FXComboBox<String> createObjectComboBox(Object client, String dbName, String defaultName) {
-        ShellSqliteTableComboBox comboBox = new ShellSqliteTableComboBox();
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         comboBox.init(defaultName, (ShellSqliteClient) client);
         return comboBox;
     }

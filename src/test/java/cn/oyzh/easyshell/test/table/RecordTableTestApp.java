@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.test.table;
 
-import cn.oyzh.easyshell.fx.mysql.record.ShellMysqlRecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
+import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
 import cn.oyzh.fx.plus.controls.table.FXTableColumn;
@@ -35,7 +36,7 @@ public class RecordTableTestApp extends FXApplication {
         FXTabPane tabPane2 = new FXTabPane();
         tab1.setContent(tabPane2);
 
-        ShellMysqlRecordTableView tableView = new ShellMysqlRecordTableView();
+        ShellDBRecordTableView<MysqlRecord> tableView = new ShellDBRecordTableView<MysqlRecord>();
 
         tableView.getColumns().add(new FXTableColumn<>("列1"));
         tableView.getColumns().add(new FXTableColumn<>("列2"));

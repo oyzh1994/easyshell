@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.dameng.routine;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.fx.dameng.routine.ShellDamengParamModeComboBox;
+import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
@@ -216,8 +216,8 @@ public class DamengRoutineParam extends DBObject implements DBRoutineParam {
      *
      * @return 模式组件
      */
-    public ShellDamengParamModeComboBox getModeControl() {
-        ShellDamengParamModeComboBox comboBox = new ShellDamengParamModeComboBox();
+    public ShellDBParamModeComboBox getModeControl() {
+        ShellDBParamModeComboBox comboBox = new ShellDBParamModeComboBox(DBDialect.DAMENG);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMode(newValue));
         comboBox.selectFirstIfNull(this.getMode());
         TableViewUtil.selectRowOnMouseClicked(comboBox);

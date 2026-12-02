@@ -1,0 +1,37 @@
+package cn.oyzh.easyshell.fx.db;
+
+import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+
+/**
+ * 字符集下拉选择框
+ *
+ * @author oyzh
+ * @since 2026-12-02
+ */
+public class ShellDBCharsetComboBox extends FXComboBox<String> {
+
+    /**
+     * 初始化字符集下拉选项
+     *
+     * @param client 客户端
+     */
+    public void init(DBClient client) {
+        this.clearItems();
+        // 空数据
+        this.addItem("");
+        // 正常数据
+        for (String charset : client.charsets()) {
+            this.addItem(charset.toUpperCase());
+        }
+    }
+
+    @Override
+    public void select(String obj) {
+        if (obj != null) {
+            super.select(obj.toUpperCase());
+        } else {
+            super.clearSelection();
+        }
+    }
+}

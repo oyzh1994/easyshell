@@ -1830,12 +1830,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询数据库列表
-     *
-     * @return 数据库列表
-     */
-    public List<MysqlDatabase> databases() {
+    @Override
+    public List<MysqlDatabase> selectDatabases() {
         try {
             Statement statement = this.getConnManager().connection().createStatement();
             ResultSet resultSet = statement.executeQuery("SHOW DATABASES");
@@ -4269,11 +4265,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询客户端字符集
-     *
-     * @return 客户端字符集
-     */
+    @Override
     public String selectClientCharacter() {
         String character = "";
         try {

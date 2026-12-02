@@ -9,7 +9,7 @@
 //import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataImportFile;
 //import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataImportHandler;
 //import cn.oyzh.easyshell.data.mariadb.ui.ShellMariadbDataImportFileTableView;
-//import cn.oyzh.easyshell.fx.mariadb.ShellMariadbDatabaseComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
 //import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 //import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled;
 //import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox;
@@ -209,7 +209,7 @@
 //     * 数据库
 //     */
 //    @FXML
-//    private ShellMariadbDatabaseComboBox database;
+//    private ShellDBDatabaseComboBox database;
 //
 //    /**
 //     * 数据库

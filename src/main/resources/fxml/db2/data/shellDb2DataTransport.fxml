@@ -1,7 +1,7 @@
 <!--
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.fx.connect.ShellConnectTextField?>
-<?import cn.oyzh.easyshell.fx.db2.ShellDb2SchemaComboBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataDumpTypeComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataTransportNameListView?>
 <?import cn.oyzh.fx.gui.button.NextStepButton?>
@@ -102,11 +102,11 @@
                         <Insets left="30" top="15"/>
                     </VBox.margin>
                 </FXLabel>
-                <ShellDb2SchemaComboBox fx:id="sourceDatabase" realHeight="30" flexWidth="100% - 60">
+                <ShellDBSchemaComboBox fx:id="sourceDatabase" realHeight="30" flexWidth="100% - 60">
                     <VBox.margin>
                         <Insets left="30" top="5"/>
                     </VBox.margin>
-                </ShellDb2SchemaComboBox>
+                </ShellDBSchemaComboBox>
                 <FXLabel enableFont="false" text="%base.info" realHeight="30" fontWeight="BOLD" fontSize="16"
                          style="-fx-text-fill: yellowgreen">
                     <VBox.margin>
@@ -172,11 +172,11 @@
                         <Insets left="30" top="15"/>
                     </VBox.margin>
                 </FXLabel>
-                <ShellDb2SchemaComboBox fx:id="targetDatabase" realHeight="30" flexWidth="100% - 50">
+                <ShellDBSchemaComboBox fx:id="targetDatabase" realHeight="30" flexWidth="100% - 50">
                     <VBox.margin>
                         <Insets left="30" top="5"/>
                     </VBox.margin>
-                </ShellDb2SchemaComboBox>
+                </ShellDBSchemaComboBox>
                 <FXLabel enableFont="false" text="%base.info" realHeight="30" fontWeight="BOLD" fontSize="16"
                          style="-fx-text-fill: mediumturquoise">
                     <VBox.margin>

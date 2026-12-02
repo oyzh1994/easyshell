@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.mariadb.trigger;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db.ShellDBTriggerControlHelper;
-import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbTriggerPolicyComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTriggerPolicyComboBox;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 
@@ -29,8 +30,8 @@ public class MariadbTriggerControl extends MariadbTrigger {
      *
      * @return 策略选择控件
      */
-    public ShellMariadbTriggerPolicyComboBox getPolicyControl() {
-        return ShellDBTriggerControlHelper.policyControl(new ShellMariadbTriggerPolicyComboBox(), this);
+    public ShellDBTriggerPolicyComboBox getPolicyControl() {
+        return ShellDBTriggerControlHelper.policyControl(new ShellDBTriggerPolicyComboBox(DBDialect.MARIADB), this);
     }
 
     /**

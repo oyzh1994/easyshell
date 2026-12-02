@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.sqlite.foreignKey;
 
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
-import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteFieldTextFiled;
-import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteTableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 
@@ -27,11 +27,11 @@ public class SQLiteForeignKeyControl extends SQLiteForeignKey {
 
     private ShellSqliteClient dbClient;
 
-    private ShellSqliteFieldTextFiled columnControl;
+    private ShellDBFieldTextFiled columnControl;
 
-    private ShellSqliteTableComboBox referencedTableControl;
+    private ShellDBTableComboBox referencedTableControl;
 
-    private ShellSqliteFieldTextFiled referencedColumnControl;
+    private ShellDBFieldTextFiled referencedColumnControl;
 
     public void setColumnList(List<? extends SQLiteColumn> columnList) {
         this.columnList = columnList;
@@ -57,11 +57,11 @@ public class SQLiteForeignKeyControl extends SQLiteForeignKey {
         return ShellDBForeignKeyControlHelper.nameControl(this, true);
     }
 
-    public ShellSqliteFieldTextFiled getColumnControl() {
+    public ShellDBFieldTextFiled getColumnControl() {
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
         }
-        ShellSqliteFieldTextFiled field = new ShellSqliteFieldTextFiled(
+        ShellDBFieldTextFiled field = new ShellDBFieldTextFiled(
                 this.columnList, this.getColumns());
         this.columnControl = field;
         field.setFlexWidth("100% - 12");
@@ -74,8 +74,8 @@ public class SQLiteForeignKeyControl extends SQLiteForeignKey {
         return field;
     }
 
-    public ShellSqliteTableComboBox getReferencedTableControl() {
-        ShellSqliteTableComboBox comboBox = new ShellSqliteTableComboBox();
+    public ShellDBTableComboBox getReferencedTableControl() {
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         this.referencedTableControl = comboBox;
         comboBox.init(this.getReferencedTable(), this.dbClient);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
@@ -89,9 +89,9 @@ public class SQLiteForeignKeyControl extends SQLiteForeignKey {
         return comboBox;
     }
 
-    public ShellSqliteFieldTextFiled getReferencedColumnControl() {
+    public ShellDBFieldTextFiled getReferencedColumnControl() {
         this.referencedColumnList = this.loadReferencedColumns();
-        ShellSqliteFieldTextFiled field = new ShellSqliteFieldTextFiled(
+        ShellDBFieldTextFiled field = new ShellDBFieldTextFiled(
                 this.referencedColumnList, this.getReferencedColumns());
         this.referencedColumnControl = field;
         field.setFlexWidth("100% - 12");

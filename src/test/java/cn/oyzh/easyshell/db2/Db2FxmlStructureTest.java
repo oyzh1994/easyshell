@@ -261,7 +261,7 @@ public class Db2FxmlStructureTest {
 
         String fxml = Files.readString(path);
         assertTrue(fxml, fxml.contains("%base.readonly"));
-        assertTrue(fxml, fxml.contains("ShellDb2SecurityTypeComboBox"));
+        assertTrue(fxml, fxml.contains("ShellDBSecurityTypeComboBox"));
         assertTrue(fxml, fxml.contains("fx:id=\"securityType\""));
     }
 

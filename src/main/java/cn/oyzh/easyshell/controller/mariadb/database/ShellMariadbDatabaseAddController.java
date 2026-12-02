@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.controller.mariadb.database;
 
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
-import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCharsetComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
 import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCollationComboBox;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.trees.mariadb.root.ShellMariadbRootTreeItem;
@@ -40,7 +40,7 @@ public class ShellMariadbDatabaseAddController extends StageController {
      * 字符集
      */
     @FXML
-    private ShellMariadbCharsetComboBox charset;
+    private ShellDBCharsetComboBox charset;
 
     /**
      * 排序方式

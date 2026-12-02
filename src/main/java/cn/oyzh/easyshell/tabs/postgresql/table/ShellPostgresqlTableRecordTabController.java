@@ -8,8 +8,8 @@ import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.domain.ShellSetting;
-import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordColumn;
-import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -93,7 +93,7 @@ public class ShellPostgresqlTableRecordTabController extends RichTabController {
      * 数据表单组件
      */
     @FXML
-    private ShellPostgresqlRecordTableView recordTable;
+    private ShellDBRecordTableView<PostgresqlRecord> recordTable;
 
     /**
      * 过滤列表
@@ -223,7 +223,7 @@ public class ShellPostgresqlTableRecordTabController extends RichTabController {
         DBStatusColumn<PostgresqlRecord> statusColumn = new DBStatusColumn<>();
         columnList.add(statusColumn);
         for (PostgresqlColumn column : columns) {
-            ShellPostgresqlRecordColumn tableColumn = new ShellPostgresqlRecordColumn(column);
+            ShellDBRecordColumn<PostgresqlRecord> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setPrefWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }

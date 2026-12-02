@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.tabs.sqlite.table;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteCollationComboBox;
-import cn.oyzh.easyshell.fx.sqlite.SQLiteColumnKindComboBox;
-import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteDefaultValueTextFiled;
+import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.fx.gui.tabs.SubTabController;
@@ -30,13 +30,13 @@ public class ShellSqliteTableColumnExtraController extends SubTabController {
     private FXHBox columnKindBox;
 
     @FXML
-    private SQLiteColumnKindComboBox columnKind;
+    private ShellDBColumnKindComboBox columnKind;
 
     @FXML
     private FXHBox defaultValueBox;
 
     @FXML
-    private ShellSqliteDefaultValueTextFiled defaultValue;
+    private ShellDBDefaultValueTextFiled defaultValue;
 
     @FXML
     private FXHBox autoIncrementBox;

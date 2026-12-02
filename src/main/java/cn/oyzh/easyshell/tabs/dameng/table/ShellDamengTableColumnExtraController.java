@@ -3,9 +3,10 @@ package cn.oyzh.easyshell.tabs.dameng.table;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.fx.dameng.DamengColumnKindComboBox;
-import cn.oyzh.easyshell.fx.dameng.record.ShellDamengAoutoIncrementTypeComboBox;
-import cn.oyzh.easyshell.fx.dameng.table.ShellDamengDefaultValueTextFiled;
+import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
+import cn.oyzh.easyshell.fx.db.record.ShellDBAoutoIncrementTypeComboBox;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.easyshell.fx.db.table.ShellDBDefaultValueTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
@@ -28,7 +29,7 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
     private FXHBox defaultValueBox;
 
     @FXML
-    private ShellDamengDefaultValueTextFiled defaultValue;
+    private ShellDBDefaultValueTextFiled defaultValue;
 
     @FXML
     private FXHBox valueBox;
@@ -49,7 +50,7 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
     private FXCheckBox autoIncrement;
 
     @FXML
-    private ShellDamengAoutoIncrementTypeComboBox autoIncrementType;
+    private ShellDBAoutoIncrementTypeComboBox autoIncrementType;
 
     @FXML
     private FXHBox unsignedBox;
@@ -67,7 +68,7 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
     private FXHBox columnKindBox;
 
     @FXML
-    private DamengColumnKindComboBox columnKind;
+    private ShellDBColumnKindComboBox columnKind;
 
     @FXML
     private FXHBox generatedExpressionBox;
@@ -147,6 +148,8 @@ public class ShellDamengTableColumnExtraController extends SubTabController {
         }
         this.column = column;
         this.dbClient = dbClient;
+        // 初始化自动递增类型下拉选项
+        this.autoIncrementType.init(DBDialect.DAMENG);
         this.doInit();
         if (column != null) {
             column.typeProperty().addListener(this.typeListener);

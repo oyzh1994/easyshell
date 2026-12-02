@@ -2,7 +2,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.easyshell.data.mariadb.ui.ShellMariadbDataExportColumnListView?>
 <?import cn.oyzh.easyshell.data.mariadb.ui.ShellMariadbDataExportTableTableView?>
-<?import cn.oyzh.easyshell.fx.mariadb.ShellMariadbDatabaseComboBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled?>
 <?import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox?>
 <?import cn.oyzh.fx.db.data.ui.DBDataRecordSeparatorComboBox?>
@@ -108,11 +108,11 @@
                     <Insets left="30" top="10"/>
                 </VBox.margin>
             </InfoLabel>
-            <ShellMariadbDatabaseComboBox prefHeight="30" fx:id="database">
+            <ShellDBDatabaseComboBox prefHeight="30" fx:id="database">
                 <VBox.margin>
                     <Insets left="30" top="5"/>
                 </VBox.margin>
-            </ShellMariadbDatabaseComboBox>
+            </ShellDBDatabaseComboBox>
             <InfoLabel text="%base.table">
                 <VBox.margin>
                     <Insets left="30" top="10"/>

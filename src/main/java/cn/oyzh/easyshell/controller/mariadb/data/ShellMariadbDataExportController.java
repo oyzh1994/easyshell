@@ -10,7 +10,7 @@
 //import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataExportHandler;
 //import cn.oyzh.easyshell.data.mariadb.ui.ShellMariadbDataExportColumnListView;
 //import cn.oyzh.easyshell.data.mariadb.ui.ShellMariadbDataExportTableTableView;
-//import cn.oyzh.easyshell.fx.mariadb.ShellMariadbDatabaseComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
 //import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 //import cn.oyzh.easyshell.mariadb.column.MariadbSelectColumnParam;
 //import cn.oyzh.easyshell.mariadb.table.MariadbTable;
@@ -94,7 +94,7 @@
 //     * 数据库
 //     */
 //    @FXML
-//    private ShellMariadbDatabaseComboBox database;
+//    private ShellDBDatabaseComboBox database;
 //
 //    /**
 //     * 导出表下拉框

@@ -4,8 +4,8 @@ import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExplainResult;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
-import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordColumn;
-import cn.oyzh.easyshell.fx.postgresql.record.ShellPostgresqlRecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.fx.db.ui.DBStatusColumn;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -48,7 +48,7 @@ public class ShellPostgresqlQueryExplainTabController extends RichTabController 
      * 数据表单组件
      */
     @FXML
-    private ShellPostgresqlRecordTableView recordTable;
+    private ShellDBRecordTableView<PostgresqlRecord> recordTable;
 
     /**
      * 执行结果
@@ -94,7 +94,7 @@ public class ShellPostgresqlQueryExplainTabController extends RichTabController 
         DBStatusColumn<PostgresqlRecord> statusColumn = new DBStatusColumn<>();
         columnList.add(statusColumn);
         for (PostgresqlColumn column : columns) {
-            ShellPostgresqlRecordColumn tableColumn = new ShellPostgresqlRecordColumn(column);
+            ShellDBRecordColumn<PostgresqlRecord> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setRealWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }

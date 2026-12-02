@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.h2.foreignKey;
 
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
-import cn.oyzh.easyshell.fx.h2.table.ShellH2FieldTextFiled;
-import cn.oyzh.easyshell.fx.h2.table.ShellH2TableComboBox;
+import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
 
@@ -27,11 +27,11 @@ public class H2ForeignKeyControl extends H2ForeignKey {
 
     private ShellH2Client dbClient;
 
-    private ShellH2FieldTextFiled columnControl;
+    private ShellDBFieldTextFiled columnControl;
 
-    private ShellH2TableComboBox referencedTableControl;
+    private ShellDBTableComboBox referencedTableControl;
 
-    private ShellH2FieldTextFiled referencedColumnControl;
+    private ShellDBFieldTextFiled referencedColumnControl;
 
     public void setColumnList(List<? extends H2Column> columnList) {
         this.columnList = columnList;
@@ -57,11 +57,11 @@ public class H2ForeignKeyControl extends H2ForeignKey {
         return ShellDBForeignKeyControlHelper.nameControl(this, true);
     }
 
-    public ShellH2FieldTextFiled getColumnControl() {
+    public ShellDBFieldTextFiled getColumnControl() {
         if (this.columnList == null) {
             this.columnList = new ArrayList<>();
         }
-        ShellH2FieldTextFiled field = new ShellH2FieldTextFiled(
+        ShellDBFieldTextFiled field = new ShellDBFieldTextFiled(
                 this.columnList, this.getColumns());
         this.columnControl = field;
         field.setFlexWidth("100% - 12");
@@ -74,8 +74,8 @@ public class H2ForeignKeyControl extends H2ForeignKey {
         return field;
     }
 
-    public ShellH2TableComboBox getReferencedTableControl() {
-        ShellH2TableComboBox comboBox = new ShellH2TableComboBox();
+    public ShellDBTableComboBox getReferencedTableControl() {
+        ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
         this.referencedTableControl = comboBox;
         comboBox.init(this.getReferencedTable(), this.dbClient);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
@@ -89,9 +89,9 @@ public class H2ForeignKeyControl extends H2ForeignKey {
         return comboBox;
     }
 
-    public ShellH2FieldTextFiled getReferencedColumnControl() {
+    public ShellDBFieldTextFiled getReferencedColumnControl() {
         this.referencedColumnList = this.loadReferencedColumns();
-        ShellH2FieldTextFiled field = new ShellH2FieldTextFiled(
+        ShellDBFieldTextFiled field = new ShellDBFieldTextFiled(
                 this.referencedColumnList, this.getReferencedColumns());
         this.referencedColumnControl = field;
         field.setFlexWidth("100% - 12");

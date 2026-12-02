@@ -104,7 +104,7 @@ public class ShellDBRecordTabController extends RichTabController {
      * 数据表格
      */
     @FXML
-    private ShellDBRecordTableView recordTable;
+    private ShellDBRecordTableView<DBRecord> recordTable;
 
     /**
      * 记录页目标
@@ -252,7 +252,7 @@ public class ShellDBRecordTabController extends RichTabController {
         columnList.add(new ShellDBRecordStatusColumn());
         if (CollectionUtil.isNotEmpty(columns)) {
             for (DBColumn column : columns) {
-                columnList.add(new ShellDBRecordColumn(column, this.target));
+                columnList.add(new ShellDBRecordColumn<>(column));
             }
         }
         this.recordTable.setColumn(columnList);

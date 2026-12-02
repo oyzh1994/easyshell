@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.tabs.sqlite.query;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
-import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordColumn;
-import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
@@ -78,7 +78,7 @@ public class ShellSqliteQuerySelectTabController extends RichTabController {
      * 数据表单组件
      */
     @FXML
-    private ShellSqliteRecordTableView recordTable;
+    private ShellDBRecordTableView<SQLiteRecord> recordTable;
 
     /**
      * 数据库树节点
@@ -194,7 +194,7 @@ public class ShellSqliteQuerySelectTabController extends RichTabController {
         DBStatusColumn<SQLiteRecord> statusColumn = new DBStatusColumn<>();
         columnList.add(statusColumn);
         for (SQLiteColumn column : columns) {
-            ShellSqliteRecordColumn tableColumn = new ShellSqliteRecordColumn(column);
+            ShellDBRecordColumn<SQLiteRecord> tableColumn = new ShellDBRecordColumn<>(column);
             tableColumn.setPrefWidth(DBUtil.suitableColumnWidth(column));
             columnList.add(tableColumn);
         }

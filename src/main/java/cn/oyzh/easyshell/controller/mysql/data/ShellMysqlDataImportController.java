@@ -9,7 +9,7 @@
 //import cn.oyzh.easyshell.data.mysql.dto.ShellMysqlDataImportFile;
 //import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataImportHandler;
 //import cn.oyzh.easyshell.data.mysql.ui.ShellMysqlDataImportFileTableView;
-//import cn.oyzh.easyshell.fx.mysql.ShellMysqlDatabaseComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
 //import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 //import cn.oyzh.fx.db.data.ui.DBDataDateTextFiled;
 //import cn.oyzh.fx.db.data.ui.DBDataFieldSeparatorComboBox;
@@ -209,7 +209,7 @@
 //     * 数据库
 //     */
 //    @FXML
-//    private ShellMysqlDatabaseComboBox database;
+//    private ShellDBDatabaseComboBox database;
 //
 //    /**
 //     * 数据库

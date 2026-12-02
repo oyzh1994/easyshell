@@ -7,7 +7,7 @@
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataRunSqlFileHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
-//import cn.oyzh.easyshell.fx.mariadb.ShellMariadbDatabaseComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
 //import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 //import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 //import cn.oyzh.fx.gui.text.area.MsgTextArea;
@@ -86,7 +86,7 @@
 //     * 数据库
 //     */
 //    @FXML
-//    private ShellMariadbDatabaseComboBox database;
+//    private ShellDBDatabaseComboBox database;
 //
 //    /**
 //     * 遇到错误时继续

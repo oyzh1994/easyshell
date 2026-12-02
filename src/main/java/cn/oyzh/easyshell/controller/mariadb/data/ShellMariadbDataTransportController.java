@@ -8,7 +8,7 @@
 //import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataTransportHandler;
 //import cn.oyzh.easyshell.domain.ShellConnect;
 //import cn.oyzh.easyshell.fx.connect.ShellConnectTextField;
-//import cn.oyzh.easyshell.fx.mariadb.ShellMariadbDatabaseComboBox;
+//import cn.oyzh.easyshell.fx.db.ShellDBDatabaseComboBox;
 //import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 //import cn.oyzh.easyshell.util.ShellClientUtil;
 //import cn.oyzh.fx.db.data.ui.DBDataDumpTypeComboBox;
@@ -119,13 +119,13 @@
 //     * 来源库组件
 //     */
 //    @FXML
-//    private ShellMariadbDatabaseComboBox sourceDatabase;
+//    private ShellDBDatabaseComboBox sourceDatabase;
 //
 //    /**
 //     * 目标库组件
 //     */
 //    @FXML
-//    private ShellMariadbDatabaseComboBox targetDatabase;
+//    private ShellDBDatabaseComboBox targetDatabase;
 //
 //    /**
 //     * 来源主机

@@ -205,41 +205,30 @@ public class DBIndexUniquePropertyTest {
 
     @Test
     public void testOnlyMysqlDialectsKeepIndependentIndexType() throws Exception {
-        for (String dialect : List.of("mysql", "mariadb")) {
-            String combo = Files.readString(Path.of(
-                    "src/main/java/cn/oyzh/easyshell/fx", dialect, "table",
-                    this.indexTypeComboBox(dialect)));
-            assertTrue(dialect, combo.contains("FULLTEXT"));
-            assertTrue(dialect, combo.contains("SPATIAL"));
-        }
-        for (String dialect : List.of("oracle", "postgresql", "sqlserver", "dameng", "sqlite")) {
-            String combo = Files.readString(Path.of(
-                    "src/main/java/cn/oyzh/easyshell/fx", dialect, "table",
-                    this.indexTypeComboBox(dialect)));
-            assertFalse(dialect, combo.contains("FULLTEXT"));
-            assertFalse(dialect, combo.contains("SPATIAL"));
-            assertTrue(dialect, combo.contains("\"NORMAL\""));
-        }
+        String combo = Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/fx/db/table/ShellDBIndexTypeComboBox.java"));
+        // MySQL/MariaDB 分支保留 FULLTEXT/SPATIAL
+        assertTrue(combo.contains("case MYSQL, MARIADB ->"));
+        assertTrue(combo.contains("FULLTEXT"));
+        assertTrue(combo.contains("SPATIAL"));
+        // H2 分支保留 HASH/SPATIAL
+        assertTrue(combo.contains("case H2 ->"));
+        assertTrue(combo.contains("HASH"));
+        // 其余方言仅 NORMAL
+        assertTrue(combo.contains("default -> this.addItem(\"NORMAL\")"));
     }
 
     @Test
     public void testMethodOptionsCoverSupportedSpecialIndexes() throws Exception {
-        String oracle = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/fx/oracle/table/ShellOracleIndexMethodComboBox.java"));
-        assertTrue(oracle.contains("\"FUNCTION\""));
-
-        String dameng = Files.readString(Path.of(
-                "src/main/java/cn/oyzh/easyshell/fx/dameng/table/ShellDamengIndexMethodComboBox.java"));
+        String combo = Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/fx/db/table/ShellDBIndexMethodComboBox.java"));
+        // Oracle/DB2：位图、函数索引
+        assertTrue(combo.contains("case ORACLE, DB2 -> List.of(\"\", \"BTREE\", \"BITMAP\", \"FUNCTION\")"));
+        // 达梦：全部特殊索引方式
+        String damengLine = combo.lines().filter(l -> l.contains("case DAMENG")).findFirst().orElse("");
+        assertFalse("case DAMENG 分支不存在", damengLine.isEmpty());
         for (String method : List.of("HASH", "BITMAP", "CLUSTER", "FULLTEXT", "SPATIAL", "FUNCTION")) {
-            assertTrue(method, dameng.contains("\"" + method + "\""));
+            assertTrue(method, damengLine.contains("\"" + method + "\""));
         }
-    }
-
-    private String indexTypeComboBox(String dialect) {
-        if ("sqlserver".equals(dialect)) {
-            return "ShellSqlServerIndexTypeComboBox.java";
-        }
-        return "Shell" + Character.toUpperCase(dialect.charAt(0)) + dialect.substring(1)
-                + "IndexTypeComboBox.java";
     }
 }

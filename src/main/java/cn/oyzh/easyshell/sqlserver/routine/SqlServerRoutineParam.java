@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.sqlserver.routine;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.fx.sqlserver.routine.ShellSqlServerParamModeComboBox;
+import cn.oyzh.easyshell.fx.db.routine.ShellDBParamModeComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
@@ -231,11 +231,11 @@ public class SqlServerRoutineParam extends DBObject implements DBRoutineParam {
      *
      * @return 模式组件
      */
-    public ShellSqlServerParamModeComboBox getModeControl() {
+    public ShellDBParamModeComboBox getModeControl() {
         if (this.functionParam) {
             this.setMode("IN");
         }
-        ShellSqlServerParamModeComboBox comboBox = new ShellSqlServerParamModeComboBox(this.functionParam);
+        ShellDBParamModeComboBox comboBox = new ShellDBParamModeComboBox(DBDialect.SQLSERVER, this.functionParam);
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMode(newValue));
         comboBox.selectFirstIfNull(this.getMode());
         comboBox.setDisable(this.functionParam);

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.postgresql.function;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlAlertFunctionParam;
@@ -8,7 +9,7 @@ import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
-import cn.oyzh.easyshell.fx.postgresql.ShellPostgresqlRoutineSecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
@@ -81,7 +82,7 @@ public class ShellPostgresqlFunctionDesignTabController extends RichTabControlle
      * 安全性
      */
     @FXML
-    private ShellPostgresqlRoutineSecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 特征，parallelEnable
@@ -170,6 +171,8 @@ public class ShellPostgresqlFunctionDesignTabController extends RichTabControlle
      * @param dbItem   db库树节点
      */
     public void init(PostgresqlFunction function, ShellPostgresqlSchemaTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.POSTGRESQL, false);
         this.dbItem = dbItem;
         this.function = function;
         // 更新新数据标志位

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <?import cn.oyzh.fx.db.ui.DBStatusColumn?>
 <?import cn.oyzh.easyshell.fx.mariadb.routine.ShellMariadbCharacteristicCombobox?>
-<?import cn.oyzh.easyshell.fx.mariadb.ShellMariadbCharsetComboBox?>
-<?import cn.oyzh.easyshell.fx.mariadb.ShellMariadbSecurityTypeComboBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox?>
+<?import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox?>
 <?import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled?>
 <?import cn.oyzh.fx.gui.label.AccentLabel?>
 <?import cn.oyzh.fx.gui.svg.glyph.AddSVGGlyph?>
@@ -129,12 +129,12 @@
                             <Insets left="20" top="10"/>
                         </HBox.margin>
                     </AccentLabel>
-                    <ShellMariadbCharsetComboBox disable="true" tipText="%base.contentTip2" fx:id="returnCharset" realHeight="30"
+                    <ShellDBCharsetComboBox disable="true" tipText="%base.contentTip2" fx:id="returnCharset" realHeight="30"
                                                flexWidth="100% - 140">
                         <HBox.margin>
                             <Insets left="10" top="10"/>
                         </HBox.margin>
-                    </ShellMariadbCharsetComboBox>
+                    </ShellDBCharsetComboBox>
                 </FXHBox>
                 <FXHBox flexWidth="100%" realHeight="50">
                     <AccentLabel realHeight="30" realWidth="85" text="%base.values">
@@ -183,11 +183,11 @@
                             <Insets left="20" top="10"/>
                         </HBox.margin>
                     </AccentLabel>
-                    <ShellMariadbSecurityTypeComboBox fx:id="securityType" flexWidth="100% - 140" realHeight="30">
+                    <ShellDBSecurityTypeComboBox fx:id="securityType" flexWidth="100% - 140" realHeight="30">
                         <HBox.margin>
                             <Insets left="10" top="10"/>
                         </HBox.margin>
-                    </ShellMariadbSecurityTypeComboBox>
+                    </ShellDBSecurityTypeComboBox>
                 </FXHBox>
                 <FXHBox realHeight="150" flexWidth="100%">
                     <AccentLabel realWidth="85" text="%base.comment" realHeight="25">

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.sqlite.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
-import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordTableView;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
 import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
@@ -88,7 +88,7 @@ public class ShellSqliteViewRecordTabController extends RichTabController {
      * 数据表单组件
      */
     @FXML
-    private ShellSqliteRecordTableView recordTable;
+    private ShellDBRecordTableView<SQLiteRecord> recordTable;
 
     /**
      * 过滤列表

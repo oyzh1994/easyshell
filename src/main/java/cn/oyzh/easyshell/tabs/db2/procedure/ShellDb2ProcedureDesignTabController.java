@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.db2.procedure;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.generator.procedure.Db2ProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.procedure.Db2ProcedureCreateSqlGenerator;
@@ -7,7 +8,7 @@ import cn.oyzh.easyshell.db2.procedure.Db2AlertProcedureParam;
 import cn.oyzh.easyshell.db2.procedure.Db2CreateProcedureParam;
 import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
 import cn.oyzh.easyshell.db2.routine.Db2RoutineParam;
-import cn.oyzh.easyshell.fx.db2.ShellDb2SecurityTypeComboBox;
+import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -78,7 +79,7 @@ public class ShellDb2ProcedureDesignTabController extends RichTabController {
      * 安全性
      */
     @FXML
-    private ShellDb2SecurityTypeComboBox securityType;
+    private ShellDBSecurityTypeComboBox securityType;
 
     /**
      * 特征，parallelEnable
@@ -119,6 +120,8 @@ public class ShellDb2ProcedureDesignTabController extends RichTabController {
      * @param dbItem    db库树节点
      */
     public void init(Db2Procedure procedure, ShellDb2SchemaTreeItem dbItem) {
+        // 初始化安全类型下拉选项
+        this.securityType.init(DBDialect.DB2);
         this.dbItem = dbItem;
         this.procedure = procedure;
         // 更新新数据标志位

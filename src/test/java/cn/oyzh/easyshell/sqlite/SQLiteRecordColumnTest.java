@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.sqlite;
 
 import cn.oyzh.easyshell.domain.ShellSetting;
+import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 import cn.oyzh.easyshell.fx.record.ShellRecordColumn;
-import cn.oyzh.easyshell.fx.sqlite.record.ShellSqliteRecordColumn;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.util.ShellRecordHeaderUtil;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteResultTableView;
@@ -86,7 +86,7 @@ public class SQLiteRecordColumnTest {
             try {
                 this.resetHeaderSetting();
                 SQLiteColumn column = this.column("name", "TEXT");
-                ShellSqliteRecordColumn recordColumn = new ShellSqliteRecordColumn(column);
+                ShellDBRecordColumn<SQLiteRecord> recordColumn = new ShellDBRecordColumn(column);
                 assertNotNull(recordColumn.getGraphic());
                 // SQLite 无注释：只显示名称与类型两行，不显示占位符
                 assertEquals(2, ((FXVBox) recordColumn.getGraphic()).getChildren().size());
@@ -124,7 +124,7 @@ public class SQLiteRecordColumnTest {
                 this.resetHeaderSetting();
                 ShellSetting setting = ShellSettingStore.SETTING;
                 SQLiteColumn column = this.column("name", "TEXT");
-                ShellSqliteRecordColumn recordColumn = new ShellSqliteRecordColumn(column);
+                ShellDBRecordColumn<SQLiteRecord> recordColumn = new ShellDBRecordColumn(column);
                 // 列需要加入表格后才能在切换时刷新
                 FXTableView<SQLiteRecord> tableView = new FXTableView<>();
                 tableView.getColumns().add(recordColumn);
@@ -177,7 +177,7 @@ public class SQLiteRecordColumnTest {
                 SQLiteResultTableView resultTable = new SQLiteResultTableView();
                 resultTable.setResult(List.of(column), List.of());
                 assertEquals(2, resultTable.getColumns().size());
-                assertTrue(resultTable.getColumns().get(1) instanceof ShellSqliteRecordColumn);
+                assertTrue(resultTable.getColumns().get(1) instanceof ShellDBRecordColumn);
             } catch (Throwable ex) {
                 error.set(ex);
             } finally {
