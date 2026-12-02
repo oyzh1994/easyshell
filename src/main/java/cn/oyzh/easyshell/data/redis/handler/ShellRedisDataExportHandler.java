@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.data.redis.handler;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.common.xml.XMLUtil;
+import cn.oyzh.common.xml.XmlUtil;
 import cn.oyzh.easyshell.redis.ShellRedisClient;
 import cn.oyzh.easyshell.redis.ShellRedisKeyUtil;
 import cn.oyzh.easyshell.redis.key.ShellRedisKey;
@@ -401,7 +401,7 @@ public class ShellRedisDataExportHandler extends DataExportHandler {
             }
             // 其余非法字符丢弃，避免生成无法解析的 XML
         }
-        return XMLUtil.escape(safe.toString());
+        return XmlUtil.escape(safe.toString());
     }
 
     /**

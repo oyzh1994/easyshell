@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.data.zk.handler;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
-import cn.oyzh.common.xml.XMLUtil;
+import cn.oyzh.common.xml.XmlUtil;
 import cn.oyzh.easyshell.util.zk.ShellZKACLUtil;
 import cn.oyzh.easyshell.util.zk.ShellZKNodeUtil;
 import cn.oyzh.easyshell.zk.ShellZKClient;
@@ -175,7 +175,7 @@ public class ShellZKDataExportHandler extends DataExportHandler {
         if (value == null || !"xml".equalsIgnoreCase(this.fileType)) {
             return value;
         }
-        return XMLUtil.escape(value);
+        return XmlUtil.escape(value);
     }
 
     /**
