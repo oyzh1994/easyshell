@@ -1,13 +1,11 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportColumn;
-import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportTable;
-import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataImportFile;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataDumpHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataExportHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataImportHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataTransportHandler;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -83,13 +81,7 @@ public class Db2DataAdapter implements ShellDataAdapter {
 
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
-        List<ShellDb2DataExportColumn> list = new ArrayList<>();
-        for (Db2Column column : ((ShellDb2Client) client).selectColumns(new ShellColumnSelectParam(dbName, objectName))) {
-            ShellDb2DataExportColumn exportColumn = new ShellDb2DataExportColumn();
-            exportColumn.copy(column);
-            list.add(exportColumn);
-        }
-        return list;
+        return ((ShellDb2Client) client).selectColumns(new ShellColumnSelectParam(dbName, objectName));
     }
 
     @Override
@@ -155,30 +147,12 @@ public class Db2DataAdapter implements ShellDataAdapter {
      * @param tables 通用导出对象
      * @return Provider导出对象
      */
-    private List<ShellDb2DataExportTable> convertTables(List<ShellDataExportTable> tables) {
-        List<ShellDb2DataExportTable> list = new ArrayList<>();
+    private List<ShellDBDataExportTable> convertTables(List<ShellDataExportTable> tables) {
+        List<ShellDBDataExportTable> list = new ArrayList<>();
         for (ShellDataExportTable table : tables) {
-            if (table.getOrigin() instanceof ShellDb2DataExportTable origin) {
-                origin.setFilePath(table.getFilePath());
-                origin.setExtension(table.getExtension());
-                for (int i = 0; i < table.getColumns().size(); i++) {
-                    ((ShellDb2DataExportColumn) table.getColumns().get(i)).setSelected(table.getColumnSelected().get(i));
-                }
-                list.add(origin);
-                continue;
+            if (table instanceof ShellDBDataExportTable exportTable) {
+                list.add(exportTable);
             }
-            ShellDb2DataExportTable exportTable = new ShellDb2DataExportTable();
-            exportTable.setName(table.getName());
-            exportTable.setFilePath(table.getFilePath());
-            exportTable.setExtension(table.getExtension());
-            List<ShellDb2DataExportColumn> columns = new ArrayList<>();
-            for (int i = 0; i < table.getColumns().size(); i++) {
-                ShellDb2DataExportColumn column = (ShellDb2DataExportColumn) table.getColumns().get(i);
-                column.setSelected(table.getColumnSelected().get(i));
-                columns.add(column);
-            }
-            exportTable.setColumns(columns);
-            list.add(exportTable);
         }
         return list;
     }
@@ -206,17 +180,9 @@ public class Db2DataAdapter implements ShellDataAdapter {
      * @param files 通用导入文件
      * @return Provider导入文件
      */
-    private List<ShellDb2DataImportFile> convertFiles(List<ShellDataImportFile> files) {
-        List<ShellDb2DataImportFile> list = new ArrayList<>();
-        for (ShellDataImportFile file : files) {
-            ShellDb2DataImportFile importFile = new ShellDb2DataImportFile();
-            importFile.setSchema(file.getDbName());
-            importFile.setDbClient((ShellDb2Client) file.getClient());
-            importFile.setFile(file.getFile());
-            importFile.setTargetTableName(file.getTargetTableName());
-            list.add(importFile);
-        }
-        return list;
+    private List<ShellDataImportFile> convertFiles(List<ShellDataImportFile> files) {
+        // 统一导入文件对象直接透传
+        return files;
     }
 
     @Override
@@ -244,15 +210,8 @@ public class Db2DataAdapter implements ShellDataAdapter {
 
     @Override
     public ShellDataExportTable wrapExportTable(Object origin) {
-        ShellDb2DataExportTable exportTable = (ShellDb2DataExportTable) origin;
-        ShellDataExportTable table = new ShellDataExportTable();
-        table.setOrigin(exportTable);
-        table.setName(exportTable.getName());
-        table.setFilePath(exportTable.getFilePath());
-        table.setExtension(exportTable.getExtension());
-        table.setRecords(exportTable.getRecords());
-        table.columns(exportTable.getColumns());
-        return table;
+        // 统一导出对象本身就是通用导出对象子类，无需包装
+        return (ShellDataExportTable) origin;
     }
 
     @Override

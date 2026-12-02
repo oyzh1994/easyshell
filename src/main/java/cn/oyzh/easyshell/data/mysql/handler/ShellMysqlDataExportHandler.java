@@ -3,15 +3,17 @@ package cn.oyzh.easyshell.data.mysql.handler;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.data.mysql.dto.ShellMysqlDataExportTable;
-import cn.oyzh.easyshell.data.mysql.file.ShellMysqlCsvTypeFileWriter;
-import cn.oyzh.easyshell.data.mysql.file.ShellMysqlExcelTypeFileWriter;
-import cn.oyzh.easyshell.data.mysql.file.ShellMysqlHtmlTypeFileWriter;
-import cn.oyzh.easyshell.data.mysql.file.ShellMysqlJsonTypeFileWriter;
-import cn.oyzh.easyshell.data.mysql.file.ShellMysqlSqlTypeFileWriter;
-import cn.oyzh.easyshell.data.mysql.file.ShellMysqlTxtTypeFileWriter;
-import cn.oyzh.easyshell.data.mysql.file.ShellMysqlTypeFileWriter;
-import cn.oyzh.easyshell.data.mysql.file.ShellMysqlXmlTypeFileWriter;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.data.db.file.ShellDBCsvTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBDataFormatter;
+import cn.oyzh.easyshell.data.db.file.ShellDBExcelTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBHtmlTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBJsonTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBSqlTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBTxtTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
+import cn.oyzh.easyshell.data.mysql.file.ShellMysqlDataFormatter;
 import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
@@ -19,9 +21,9 @@ import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +50,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
     /**
      * 导出表
      */
-    private List<ShellMysqlDataExportTable> tables;
+    private List<ShellDBDataExportTable> tables;
 
     /**
      * 构造 Mysql数据导出处理器
@@ -66,7 +68,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
     protected void doActionInternal() throws Exception {
         this.message("Export Starting");
         if (CollectionUtil.isNotEmpty(this.tables)) {
-            for (ShellMysqlDataExportTable table : this.tables) {
+            for (ShellDBDataExportTable table : this.tables) {
                 this.checkInterrupt();
                 this.exportTable(table);
                 this.processedIncr();
@@ -83,27 +85,28 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
      * @return 类型文件写入器
      * @throws IOException IO异常
      */
-    private ShellMysqlTypeFileWriter initWriter(String filePath, MysqlColumns columns) throws IOException {
+    private ShellDBTypeFileWriter initWriter(String filePath, MysqlColumns columns) throws IOException {
+        ShellDBDataFormatter formatter = new ShellMysqlDataFormatter();
         if (this.isSqlType()) {
-            return new ShellMysqlSqlTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBSqlTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isExcelType()) {
-            return new ShellMysqlExcelTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBExcelTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isHtmlType()) {
-            return new ShellMysqlHtmlTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBHtmlTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isJsonType()) {
-            return new ShellMysqlJsonTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBJsonTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isXmlType()) {
-            return new ShellMysqlXmlTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBXmlTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isCsvType()) {
-            return new ShellMysqlCsvTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBCsvTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isTxtType()) {
-            return new ShellMysqlTxtTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBTxtTypeFileWriter(filePath, this.config, columns, formatter);
         }
         return null;
     }
@@ -114,13 +117,17 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
      * @param table 表
      * @throws Exception 异常
      */
-    protected void exportTable(ShellMysqlDataExportTable table) throws Exception {
+    protected void exportTable(ShellDBDataExportTable table) throws Exception {
         String tableName = table.getName();
         this.message("Exporting Table " + table.getName());
         this.message("Exporting Records of Table " + table.getName());
         long start = 0;
-        MysqlColumns columns = new MysqlColumns(table.selectedColumns());
-        try (ShellMysqlTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
+        List<MysqlColumn> columnList = new ArrayList<>();
+        for (DBColumn column : table.selectedColumns()) {
+            columnList.add((MysqlColumn) column);
+        }
+        MysqlColumns columns = new MysqlColumns(columnList);
+        try (ShellDBTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
             this.writeHeader(writer, table, columns);
             if (!columns.isEmpty()) {
                 boolean stop = false;
@@ -145,7 +152,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
                             long end1 = System.currentTimeMillis();
                             JulLog.info("查询耗时: {}ms", (end1 - start1));
                         } else {// 查询导出
-                            records = table.getRecords();
+                            records = (List<MysqlRecord>) (List<?>) table.getRecordList();
                             stop = true;
                         }
                         // 写入记录
@@ -174,7 +181,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    private void writeHeader(ShellMysqlTypeFileWriter writer, ShellMysqlDataExportTable table, MysqlColumns columns) throws Exception {
+    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, MysqlColumns columns) throws Exception {
         writer.writeHeader();
     }
 
@@ -187,7 +194,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(ShellMysqlTypeFileWriter writer, ShellMysqlDataExportTable table, MysqlColumns columns, List<MysqlRecord> records) throws Exception {
+    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, MysqlColumns columns, List<MysqlRecord> records) throws Exception {
         List<Map<String, Object>> objects = new ArrayList<>();
         for (MysqlRecord object : records) {
             Map<String, Object> row = object.toMap();
@@ -203,7 +210,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
      * @param writer 类型文件写入器
      * @throws Exception 异常
      */
-    private void writeTail(ShellMysqlTypeFileWriter writer) throws Exception {
+    private void writeTail(ShellDBTypeFileWriter writer) throws Exception {
         writer.writeTrial();
     }
 
@@ -306,7 +313,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
      *
      * @return 导出表列表
      */
-    public List<ShellMysqlDataExportTable> getTables() {
+    public List<ShellDBDataExportTable> getTables() {
         return tables;
     }
 
@@ -315,7 +322,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
      *
      * @param tables 导出表列表
      */
-    public void setTables(List<ShellMysqlDataExportTable> tables) {
+    public void setTables(List<ShellDBDataExportTable> tables) {
         this.tables = tables;
     }
 

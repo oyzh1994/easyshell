@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.util.postgresql;
 import cn.oyzh.easyshell.controller.postgresql.schema.ShellPostgresqlSchemaAddController;
 import cn.oyzh.easyshell.controller.postgresql.schema.ShellPostgresqlSchemaUpdateController;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
-import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataExportTable;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -40,7 +40,7 @@ public class ShellPostgresqlViewFactory {
      * @param exportMode  导出模式
      * @param exportTable 导出表
      */
-    public static void exportData(ShellPostgresqlClient client, String schema, String tableName, int exportMode, ShellPostgresqlDataExportTable exportTable) {
+    public static void exportData(ShellPostgresqlClient client, String schema, String tableName, int exportMode, ShellDBDataExportTable exportTable) {
         ShellDataViewFactory.exportData(client, schema, tableName, exportMode, exportTable);
     }
 

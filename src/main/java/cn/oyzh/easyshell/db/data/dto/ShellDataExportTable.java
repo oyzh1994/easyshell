@@ -292,6 +292,21 @@ public class ShellDataExportTable implements DBName {
     }
 
     /**
+     * 获取选中的字段列表
+     *
+     * @return 选中的字段列表
+     */
+    public List<DBColumn> selectedColumns() {
+        List<DBColumn> selectedColumns = new ArrayList<>();
+        for (int i = 0; i < this.columns.size(); i++) {
+            if (this.columnSelected.get(i)) {
+                selectedColumns.add(this.columns.get(i));
+            }
+        }
+        return selectedColumns;
+    }
+
+    /**
      * 获取选中的字段名称列表
      *
      * @return 字段名称列表

@@ -14,13 +14,13 @@
 2. **fx-base** 工程  
    https://gitee.com/oyzh1994/fx-base
 3. **JDK 版本**：
-   - 要求 25，推荐 27，JDK 25以后对象头压缩可大幅减少内存占用。
-   - Linux平台建议使用 Zulu、Bellsoft JDK，其他 JDK 对glibc的要求较高。
-   - Windows arm平台建议使用 Zulu、Bellsoft JDK，其他 JDK 不支持Windows on arm。
-   - 其他平台优先使用 OpenJDK。
-   - OpenJDK：https://jdk.java.net/archive/
-   - Zulu JDK：https://www.azul.com/downloads/#zulu
-   - Bellsoft JDK：https://bell-sw.com/pages/downloads/
+    - 要求 25，推荐 27，JDK 25以后对象头压缩可大幅减少内存占用。
+    - Linux平台建议使用 Zulu、Bellsoft JDK，其他 JDK 对glibc的要求较高。
+    - Windows arm平台建议使用 Zulu、Bellsoft JDK，其他 JDK 不支持Windows on arm。
+    - 其他平台优先使用 OpenJDK。
+    - OpenJDK：https://jdk.java.net/archive/
+    - Zulu JDK：https://www.azul.com/downloads/#zulu
+    - Bellsoft JDK：https://bell-sw.com/pages/downloads/
 4. **JavaFX 版本**：
     - 要求 27，推荐 27，扩展标题栏等特性稳定了。
     - 建议使用Maven管理javafx库
@@ -54,12 +54,15 @@ tools    -> 工具
 ## Maven
 
 ### 打包
+
 ```bash
 mvn -X clean package -DskipTests
 ```
+
 推荐使用 GitHub Actions 打包。
 
 ### 注意
+
 - 检查 cmd 里面 `java -version` 的版本号和项目版本号是否一致，否则可能出现无效的目标版本号 21 之类的问题。
 - 国内建议使用腾讯云镜像加速地址，该地址能把 JetBrains 的库一起下载，否则可能要单独处理。
 
@@ -68,6 +71,7 @@ mvn -X clean package -DskipTests
 ## 程序打包
 
 ### PNG 去背景
+
 https://www.iloveimg.com/zh-cn/remove-background
 
 ### 图标转换
@@ -125,11 +129,13 @@ https://github.com/wixtoolset/wix3/releases
 ### Linux（以 UOS、Ubuntu、CentOS 为例）
 
 **DEB 打包依赖（Ubuntu、Deepin）**
+
 ```bash
 sudo apt install fakeroot binutils
 ```
 
 **RPM 打包依赖（CentOS）**
+
 ```bash
 sudo yum install rpm-build
 # 或者
@@ -139,6 +145,7 @@ sudo yum install rpmrebuild
 **AppImage 打包依赖**
 
 x86_64：
+
 ```bash
 wget -O appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
 chmod +x appimagetool
@@ -146,6 +153,7 @@ sudo mv appimagetool /usr/local/bin/appimagetool
 ```
 
 ARM64：
+
 ```bash
 wget -O appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-aarch64.AppImage
 chmod +x appimagetool
@@ -173,9 +181,11 @@ sudo mv appimagetool /usr/local/bin/appimagetool
 ## X11 / X-Server
 
 ### Windows
+
 https://sourceforge.net/projects/vcxsrv/
 
 ### macOS
+
 https://www.xquartz.org/
 
 ---
@@ -185,36 +195,44 @@ https://www.xquartz.org/
 ### 执行 DEB 安装提示安装失败
 
 如果错误详情中发现：
+
 ```
 xdg-desktop-menu: No writable system menu directory found.
 ```
+
 执行以下操作，然后重新安装：
+
 ```bash
 sudo mkdir /usr/share/desktop-directories/
 ```
 
 ### 双击安装 RPM 包提示出现问题或无响应
+
 ```bash
 rpm -ivh xx.rpm
 ```
 
 ### RPM 升级
+
 ```bash
 rpm -U xx.rpm
 ```
 
 ### RPM 卸载
+
 ```bash
 rpm -e easyshell
 ```
 
 ### DEB 升级
+
 ```bash
 dpkg -r easyshell
 dpkg -i easyshell-xx.deb
 ```
 
 ### DEB 卸载
+
 ```bash
 dpkg -r easyshell
 ```
@@ -224,22 +242,27 @@ dpkg -r easyshell
 ## macOS 系统
 
 ### Mac 执行 DMG 安装后启动台不显示程序图标
+
 ```bash
 defaults write com.apple.dock ResetLaunchPad -bool true && killall Dock
 ```
 
 ### Mac 无法启动 — 解决方案 1
+
 ```bash
 sudo chmod +x EasyShell.app
 ```
 
 ### Mac 无法启动 — 解决方案 2
+
 ```bash
 chmod -R 755 /路径/EasyShell.app
 ```
 
 ### Mac 无法启动 — 解决方案 3
+
 当 macOS 上运行 `.app` 文件时提示"应用程序 EasyShell.app 无法打开"：
+
 1. 不使用内建的归档实用程序，而是使用第三方解压工具如 FastZip。
 2. 在终端赋予权限：
    ```bash
@@ -247,12 +270,14 @@ chmod -R 755 /路径/EasyShell.app
    ```
 
 ### Mac 无法启动 — 解决方案 4（"已损坏" 提示）
+
 当 macOS 上运行 `.app` 文件时提示"已损坏，无法打开"：
+
 1. 允许"任何来源"下载的 App 运行：
-   - 打开 **系统偏好设置** → **安全性与隐私** → **通用**。
-   - 勾选 **任何来源**。
-   - 如果"任何来源"不可见，打开终端执行：
-     ```bash
-     sudo spctl --master-disable
-     ```
-   - 输入密码后回车。
+    - 打开 **系统偏好设置** → **安全性与隐私** → **通用**。
+    - 勾选 **任何来源**。
+    - 如果"任何来源"不可见，打开终端执行：
+      ```bash
+      sudo spctl --master-disable
+      ```
+    - 输入密码后回车。

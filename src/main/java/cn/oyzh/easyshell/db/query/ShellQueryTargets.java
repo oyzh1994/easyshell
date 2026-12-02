@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.db.query;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.db.record.ShellRecordUtil;
 import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
@@ -10,15 +11,8 @@ import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.record.DamengUpdateRecordParam;
-import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
-import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportTable;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
-import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataExportTable;
-import cn.oyzh.easyshell.data.mysql.dto.ShellMysqlDataExportTable;
-import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataExportTable;
-import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
-import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataExportTable;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.record.Db2DeleteRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
@@ -221,7 +215,7 @@ public final class ShellQueryTargets {
                         return item.deleteRecord(param) == 1;
                     })
                     .export((result, name) -> {
-                        ShellDamengDataExportTable exportTable = new ShellDamengDataExportTable();
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                         exportTable.setSelected(true);
                         exportTable.setName(name);
                         exportTable.columns(result.columnList());
@@ -305,7 +299,7 @@ public final class ShellQueryTargets {
                         return item.deleteRecord(param) == 1;
                     })
                     .export((result, name) -> {
-                        ShellDb2DataExportTable exportTable = new ShellDb2DataExportTable();
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                         exportTable.setSelected(true);
                         exportTable.setName(name);
                         exportTable.columns(result.columnList());
@@ -391,7 +385,7 @@ public final class ShellQueryTargets {
                         return item.deleteRecord(param) == 1;
                     })
                     .export((result, name) -> {
-                        ShellOracleDataExportTable exportTable = new ShellOracleDataExportTable();
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                         exportTable.setSelected(true);
                         exportTable.setName(name);
                         exportTable.columns(result.columnList());
@@ -477,7 +471,7 @@ public final class ShellQueryTargets {
                         return item.deleteRecord(param) == 1;
                     })
                     .export((result, name) -> {
-                        ShellPostgresqlDataExportTable exportTable = new ShellPostgresqlDataExportTable();
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                         exportTable.setSelected(true);
                         exportTable.setName(name);
                         exportTable.columns(result.columnList());
@@ -561,7 +555,7 @@ public final class ShellQueryTargets {
                         return item.deleteRecord(param) == 1;
                     })
                     .export((result, name) -> {
-                        ShellSqlServerDataExportTable exportTable = new ShellSqlServerDataExportTable();
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                         exportTable.setSelected(true);
                         exportTable.setName(name);
                         exportTable.columns(result.columnList());
@@ -645,7 +639,7 @@ public final class ShellQueryTargets {
                         return item.deleteRecord(param) == 1;
                     })
                     .export((result, name) -> {
-                        ShellMysqlDataExportTable exportTable = new ShellMysqlDataExportTable();
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                         exportTable.setSelected(true);
                         exportTable.setName(name);
                         exportTable.columns(result.columnList());
@@ -729,7 +723,7 @@ public final class ShellQueryTargets {
                         return item.deleteRecord(param) == 1;
                     })
                     .export((result, name) -> {
-                        ShellMariadbDataExportTable exportTable = new ShellMariadbDataExportTable();
+                        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                         exportTable.setSelected(true);
                         exportTable.setName(name);
                         exportTable.columns(result.columnList());

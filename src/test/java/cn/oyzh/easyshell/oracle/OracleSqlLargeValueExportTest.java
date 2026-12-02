@@ -1,19 +1,20 @@
 package cn.oyzh.easyshell.oracle;
 
-import cn.oyzh.easyshell.data.oracle.file.ShellOracleSqlTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBSqlTypeFileWriter;
+import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataFormatter;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
-import org.junit.Test;
-
-import javax.sql.rowset.serial.SerialClob;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import javax.sql.rowset.serial.SerialClob;
+import org.junit.Test;
+
 
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -31,8 +32,9 @@ public class OracleSqlLargeValueExportTest {
         DBDataExportConfig config = new DBDataExportConfig();
         Map<String, Object> record = new HashMap<>();
         record.put("C_CLOB", new SerialClob("x".repeat(5000).toCharArray()));
-        try (ShellOracleSqlTypeFileWriter writer = new ShellOracleSqlTypeFileWriter(
-                file.toString(), config, columns)) {
+        try (ShellDBSqlTypeFileWriter writer = new ShellDBSqlTypeFileWriter(
+                file.toString(), config, columns,
+            new ShellOracleDataFormatter())) {
             writer.setTable("T_LARGE");
             writer.writeRecord(record);
         }

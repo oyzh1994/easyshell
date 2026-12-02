@@ -1,13 +1,11 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataExportColumn;
-import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataExportTable;
-import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataImportFile;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataDumpHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataExportHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataImportHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataTransportHandler;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -83,13 +81,7 @@ public class OracleDataAdapter implements ShellDataAdapter {
 
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
-        List<ShellOracleDataExportColumn> list = new ArrayList<>();
-        for (OracleColumn column : ((ShellOracleClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName))) {
-            ShellOracleDataExportColumn exportColumn = new ShellOracleDataExportColumn();
-            exportColumn.copy(column);
-            list.add(exportColumn);
-        }
-        return list;
+        return ((ShellOracleClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName));
     }
 
     @Override
@@ -155,30 +147,12 @@ public class OracleDataAdapter implements ShellDataAdapter {
      * @param tables 通用导出对象
      * @return Provider导出对象
      */
-    private List<ShellOracleDataExportTable> convertTables(List<ShellDataExportTable> tables) {
-        List<ShellOracleDataExportTable> list = new ArrayList<>();
+    private List<ShellDBDataExportTable> convertTables(List<ShellDataExportTable> tables) {
+        List<ShellDBDataExportTable> list = new ArrayList<>();
         for (ShellDataExportTable table : tables) {
-            if (table.getOrigin() instanceof ShellOracleDataExportTable origin) {
-                origin.setFilePath(table.getFilePath());
-                origin.setExtension(table.getExtension());
-                for (int i = 0; i < table.getColumns().size(); i++) {
-                    ((ShellOracleDataExportColumn) table.getColumns().get(i)).setSelected(table.getColumnSelected().get(i));
-                }
-                list.add(origin);
-                continue;
+            if (table instanceof ShellDBDataExportTable exportTable) {
+                list.add(exportTable);
             }
-            ShellOracleDataExportTable exportTable = new ShellOracleDataExportTable();
-            exportTable.setName(table.getName());
-            exportTable.setFilePath(table.getFilePath());
-            exportTable.setExtension(table.getExtension());
-            List<ShellOracleDataExportColumn> columns = new ArrayList<>();
-            for (int i = 0; i < table.getColumns().size(); i++) {
-                ShellOracleDataExportColumn column = (ShellOracleDataExportColumn) table.getColumns().get(i);
-                column.setSelected(table.getColumnSelected().get(i));
-                columns.add(column);
-            }
-            exportTable.setColumns(columns);
-            list.add(exportTable);
         }
         return list;
     }
@@ -206,17 +180,9 @@ public class OracleDataAdapter implements ShellDataAdapter {
      * @param files 通用导入文件
      * @return Provider导入文件
      */
-    private List<ShellOracleDataImportFile> convertFiles(List<ShellDataImportFile> files) {
-        List<ShellOracleDataImportFile> list = new ArrayList<>();
-        for (ShellDataImportFile file : files) {
-            ShellOracleDataImportFile importFile = new ShellOracleDataImportFile();
-            importFile.setSchema(file.getDbName());
-            importFile.setDbClient((ShellOracleClient) file.getClient());
-            importFile.setFile(file.getFile());
-            importFile.setTargetTableName(file.getTargetTableName());
-            list.add(importFile);
-        }
-        return list;
+    private List<ShellDataImportFile> convertFiles(List<ShellDataImportFile> files) {
+        // 统一导入文件对象直接透传
+        return files;
     }
 
     @Override
@@ -244,15 +210,8 @@ public class OracleDataAdapter implements ShellDataAdapter {
 
     @Override
     public ShellDataExportTable wrapExportTable(Object origin) {
-        ShellOracleDataExportTable exportTable = (ShellOracleDataExportTable) origin;
-        ShellDataExportTable table = new ShellDataExportTable();
-        table.setOrigin(exportTable);
-        table.setName(exportTable.getName());
-        table.setFilePath(exportTable.getFilePath());
-        table.setExtension(exportTable.getExtension());
-        table.setRecords(exportTable.getRecords());
-        table.columns(exportTable.getColumns());
-        return table;
+        // 统一导出对象本身就是通用导出对象子类，无需包装
+        return (ShellDataExportTable) origin;
     }
 
     @Override

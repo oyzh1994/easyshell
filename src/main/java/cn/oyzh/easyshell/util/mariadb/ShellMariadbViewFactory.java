@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.util.mariadb;
 
 import cn.oyzh.easyshell.controller.mariadb.database.ShellMariadbDatabaseAddController;
 import cn.oyzh.easyshell.controller.mariadb.database.ShellMariadbDatabaseUpdateController;
-import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataExportTable;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
@@ -40,7 +40,7 @@ public class ShellMariadbViewFactory {
      * @param exportMode  导出模式
      * @param exportTable 导出表
      */
-    public static void exportData(ShellMariadbClient client, String dbName, String tableName, int exportMode, ShellMariadbDataExportTable exportTable) {
+    public static void exportData(ShellMariadbClient client, String dbName, String tableName, int exportMode, ShellDBDataExportTable exportTable) {
         ShellDataViewFactory.exportData(client, dbName, tableName, exportMode, exportTable);
     }
 

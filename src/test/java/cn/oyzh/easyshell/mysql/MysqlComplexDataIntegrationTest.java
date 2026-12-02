@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.mysql;
 
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.data.mysql.dto.ShellMysqlDataExportTable;
-import cn.oyzh.easyshell.data.mysql.dto.ShellMysqlDataImportFile;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataExportHandler;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataImportHandler;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataTransportHandler;
@@ -316,7 +316,7 @@ public class MysqlComplexDataIntegrationTest {
 
     private static void export(String database, String format, Path file) throws Exception {
         List<MysqlColumn> columns = sourceClient.selectColumns(new ShellColumnSelectParam(database, TABLE));
-        ShellMysqlDataExportTable table = new ShellMysqlDataExportTable();
+        ShellDBDataExportTable table = new ShellDBDataExportTable();
         table.setName(TABLE);
         table.setFilePath(file.toString());
         table.columns(columns);
@@ -330,7 +330,7 @@ public class MysqlComplexDataIntegrationTest {
     }
 
     private static void importFile(String database, String table, String format, Path file) throws Exception {
-        ShellMysqlDataImportFile importFile = new ShellMysqlDataImportFile();
+        ShellDataImportFile importFile = new ShellDataImportFile();
         importFile.setFile(file.toFile());
         importFile.setTargetTableName(table);
 

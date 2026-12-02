@@ -1,28 +1,29 @@
 package cn.oyzh.easyshell.postgresql;
 
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlCsvTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlJsonTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlSqlTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlTxtTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlXmlTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBCsvTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBJsonTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBSqlTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBTxtTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
+import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataFormatter;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
-import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataJsonTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
-import org.junit.Test;
-
 import java.io.File;
 import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.Test;
+
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -45,7 +46,7 @@ public class PostgresqlDataFormatRoundTripTest {
         Map<String, Object> values = values();
 
         assertRoundTrip(columns, values, "json", columns, (file, config) -> {
-            try (ShellPostgresqlJsonTypeFileWriter writer = new ShellPostgresqlJsonTypeFileWriter(file, config, columns)) {
+            try (ShellDBJsonTypeFileWriter writer = new ShellDBJsonTypeFileWriter(file, config, columns, new ShellPostgresqlDataFormatter())) {
                 writer.writeHeader();
                 writer.writeRecord(values);
                 writer.writeTrial();
@@ -55,7 +56,7 @@ public class PostgresqlDataFormatRoundTripTest {
             }
         });
         assertRoundTrip(columns, values, "csv", columns, (file, config) -> {
-            try (ShellPostgresqlCsvTypeFileWriter writer = new ShellPostgresqlCsvTypeFileWriter(file, config, columns)) {
+            try (ShellDBCsvTypeFileWriter writer = new ShellDBCsvTypeFileWriter(file, config, columns, new ShellPostgresqlDataFormatter())) {
                 writer.writeHeader();
                 writer.writeRecord(values);
             }
@@ -64,7 +65,7 @@ public class PostgresqlDataFormatRoundTripTest {
             }
         });
         assertRoundTrip(columns, values, "txt", columns, (file, config) -> {
-            try (ShellPostgresqlTxtTypeFileWriter writer = new ShellPostgresqlTxtTypeFileWriter(file, config, columns)) {
+            try (ShellDBTxtTypeFileWriter writer = new ShellDBTxtTypeFileWriter(file, config, columns, new ShellPostgresqlDataFormatter())) {
                 writer.writeHeader();
                 writer.writeRecord(values);
             }
@@ -73,7 +74,7 @@ public class PostgresqlDataFormatRoundTripTest {
             }
         });
         assertRoundTrip(columns, values, "xml", columns, (file, config) -> {
-            try (ShellPostgresqlXmlTypeFileWriter writer = new ShellPostgresqlXmlTypeFileWriter(file, config, columns)) {
+            try (ShellDBXmlTypeFileWriter writer = new ShellDBXmlTypeFileWriter(file, config, columns, new ShellPostgresqlDataFormatter())) {
                 writer.writeHeader();
                 writer.writeRecord(values);
                 writer.writeTrial();
@@ -97,8 +98,9 @@ public class PostgresqlDataFormatRoundTripTest {
         File file = File.createTempFile("postgresql-sql-export-", ".sql");
         try {
             DBDataExportConfig config = new DBDataExportConfig();
-            try (ShellPostgresqlSqlTypeFileWriter writer = new ShellPostgresqlSqlTypeFileWriter(
-                    file.getAbsolutePath(), config, columns)) {
+            try (ShellDBSqlTypeFileWriter writer = new ShellDBSqlTypeFileWriter(
+                    file.getAbsolutePath(), config, columns,
+                new ShellPostgresqlDataFormatter())) {
                 writer.writeRecord(values);
             }
             String sql = Files.readString(file.toPath());
@@ -122,8 +124,9 @@ public class PostgresqlDataFormatRoundTripTest {
         try {
             DBDataExportConfig exportConfig = new DBDataExportConfig();
             exportConfig.setFieldToAttr(true);
-            try (ShellPostgresqlXmlTypeFileWriter writer = new ShellPostgresqlXmlTypeFileWriter(
-                    file.getAbsolutePath(), exportConfig, columns)) {
+            try (ShellDBXmlTypeFileWriter writer = new ShellDBXmlTypeFileWriter(
+                    file.getAbsolutePath(), exportConfig, columns,
+                new ShellPostgresqlDataFormatter())) {
                 writer.writeHeader();
                 writer.writeRecord(values);
                 writer.writeTrial();

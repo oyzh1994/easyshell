@@ -1,13 +1,14 @@
 package cn.oyzh.easyshell.postgresql;
 
-import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataImportFile;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlCsvTypeFileWriter;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
+import cn.oyzh.easyshell.data.db.file.ShellDBCsvTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBExcelTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBJsonTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBTxtTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
+import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataFormatter;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlExcelTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlJsonTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlTxtTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlXmlTypeFileWriter;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataImportHandler;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
@@ -121,12 +122,12 @@ public class PostgresqlDataFormatIntegrationTest {
             }
 
             DBDataExportConfig config = new DBDataExportConfig();
-            ShellPostgresqlTypeFileWriter writer = switch (format) {
-                case "json" -> new ShellPostgresqlJsonTypeFileWriter(file.getAbsolutePath(), config, columns);
-                case "csv" -> new ShellPostgresqlCsvTypeFileWriter(file.getAbsolutePath(), config, columns);
-                case "txt" -> new ShellPostgresqlTxtTypeFileWriter(file.getAbsolutePath(), config, columns);
-                case "xml" -> new ShellPostgresqlXmlTypeFileWriter(file.getAbsolutePath(), config, columns);
-                case "excel" -> new ShellPostgresqlExcelTypeFileWriter(file.getAbsolutePath(), config, columns);
+            ShellDBTypeFileWriter writer = switch (format) {
+                case "json" -> new ShellDBJsonTypeFileWriter(file.getAbsolutePath(), config, columns, new ShellPostgresqlDataFormatter());
+                case "csv" -> new ShellDBCsvTypeFileWriter(file.getAbsolutePath(), config, columns, new ShellPostgresqlDataFormatter());
+                case "txt" -> new ShellDBTxtTypeFileWriter(file.getAbsolutePath(), config, columns, new ShellPostgresqlDataFormatter());
+                case "xml" -> new ShellDBXmlTypeFileWriter(file.getAbsolutePath(), config, columns, new ShellPostgresqlDataFormatter());
+                case "excel" -> new ShellDBExcelTypeFileWriter(file.getAbsolutePath(), config, columns, new ShellPostgresqlDataFormatter());
                 default -> throw new IllegalArgumentException(format);
             };
             writer.writeHeader();
@@ -143,9 +144,9 @@ public class PostgresqlDataFormatIntegrationTest {
                 assertTrue(format, path.endsWith("\""));
             }
 
-            ShellPostgresqlDataImportFile importFile = new ShellPostgresqlDataImportFile();
-            importFile.setSchema(targetSchema);
-            importFile.setDbClient(client);
+            ShellDataImportFile importFile = new ShellDataImportFile();
+            importFile.setDbName(targetSchema);
+            importFile.setClient(client);
             importFile.setFile(file);
             importFile.setTargetTableName(sourceTable);
             ShellPostgresqlDataImportHandler handler = new ShellPostgresqlDataImportHandler(client, targetSchema);

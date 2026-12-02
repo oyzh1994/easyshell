@@ -5,7 +5,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
-import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataImportFile;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataImportHelper;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -47,7 +47,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
     /**
      * 导入文件
      */
-    private List<ShellOracleDataImportFile> files;
+    private List<ShellDataImportFile> files;
 
     /**
      * 导入配置
@@ -70,7 +70,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
     protected void doActionInternal() throws Exception {
         this.message("Import Starting");
         if (CollectionUtil.isNotEmpty(this.files)) {
-            for (ShellOracleDataImportFile file : files) {
+            for (ShellDataImportFile file : files) {
                 this.checkInterrupt();
                 this.importRecord(file);
             }
@@ -85,7 +85,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
      * @param file 导入文件
      * @throws Exception 异常
      */
-    protected void importRecord(ShellOracleDataImportFile file) throws Exception {
+    protected void importRecord(ShellDataImportFile file) throws Exception {
         String tableName = file.getTargetTableName();
         try {
             this.message("Importing Table " + tableName);
@@ -94,7 +94,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
             if (this.config.isCopyMode()) {
                 this.dbClient.clearTable(this.name, tableName);
             }
-            OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getSchema(), tableName)));
+            OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getDbName(), tableName)));
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {
                     return;
@@ -412,7 +412,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
      *
      * @return 导入文件列表
      */
-    public List<ShellOracleDataImportFile> getFiles() {
+    public List<ShellDataImportFile> getFiles() {
         return files;
     }
 
@@ -421,7 +421,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
      *
      * @param files 导入文件列表
      */
-    public void setFiles(List<ShellOracleDataImportFile> files) {
+    public void setFiles(List<ShellDataImportFile> files) {
         this.files = files;
     }
 

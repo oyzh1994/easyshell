@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.test.oracle;
 
-import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
+import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
+import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataFormatter;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataImportHelper;
-import cn.oyzh.easyshell.data.oracle.file.ShellOracleXmlTypeFileWriter;
+import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.oracle.ShellOracleConnManager;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
@@ -13,10 +14,10 @@ import cn.oyzh.easyshell.oracle.generator.sequence.OracleSequenceCreateSqlGenera
 import cn.oyzh.easyshell.oracle.generator.table.OracleTableAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.table.OracleTableCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.view.OracleViewCreateSqlGenerator;
-import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
-import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
+import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
+import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.oracle.table.OracleAlertTableParam;
 import cn.oyzh.easyshell.oracle.table.OracleCreateTableParam;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
@@ -25,18 +26,12 @@ import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.fx.db.DBConnConfig;
-import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
+import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
+import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
-import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
-import org.junit.BeforeClass;
-import org.junit.Test;
-import oracle.sql.INTERVALDS;
-import oracle.sql.INTERVALYM;
-import oracle.sql.ROWID;
-
 import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -44,9 +39,15 @@ import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
-import java.util.List;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import oracle.sql.INTERVALDS;
+import oracle.sql.INTERVALYM;
+import oracle.sql.ROWID;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -207,8 +208,8 @@ public class OracleProtocolTest {
         Path file = Files.createTempFile("oracle-xml-export-", ".xml");
         try {
             DBDataExportConfig config = new DBDataExportConfig();
-            try (ShellOracleXmlTypeFileWriter writer =
-                         new ShellOracleXmlTypeFileWriter(file.toString(), config, columns)) {
+            try (ShellDBXmlTypeFileWriter writer =
+                         new ShellDBXmlTypeFileWriter(file.toString(), config, columns, new ShellOracleDataFormatter())) {
                 writer.writeHeader();
                 Map<String, Object> row = new LinkedHashMap<>();
                 row.put("C_XML", "<root>\n  <item id=\"1\">值</item>\n</root>\n");

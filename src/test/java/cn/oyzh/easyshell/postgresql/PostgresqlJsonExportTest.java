@@ -1,23 +1,24 @@
 package cn.oyzh.easyshell.postgresql;
 
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlJsonTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBJsonTypeFileWriter;
+import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataFormatter;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
-import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataJsonTypeFileReader;
 import com.alibaba.fastjson2.JSON;
 import com.alibaba.fastjson2.JSONArray;
-import org.junit.Test;
-
 import java.io.File;
 import java.nio.file.Files;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.Test;
+
 
 import static org.junit.Assert.assertEquals;
 
@@ -39,8 +40,9 @@ public class PostgresqlJsonExportTest {
         File file = File.createTempFile("postgresql-json-export-", ".json");
         try {
             DBDataExportConfig config = new DBDataExportConfig();
-            try (ShellPostgresqlJsonTypeFileWriter writer = new ShellPostgresqlJsonTypeFileWriter(
-                    file.getAbsolutePath(), config, columns)) {
+            try (ShellDBJsonTypeFileWriter writer = new ShellDBJsonTypeFileWriter(
+                    file.getAbsolutePath(), config, columns,
+                new ShellPostgresqlDataFormatter())) {
                 writer.writeHeader();
                 writer.writeRecord(record);
                 writer.writeTrial();

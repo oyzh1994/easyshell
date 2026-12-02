@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.sqlserver;
 
-import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataExportTable;
-import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataImportFile;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataDumpHandler;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataExportHandler;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataImportHandler;
@@ -666,7 +666,7 @@ public class SqlServerIntegrationTest {
         Path directory = Files.createTempDirectory("easyshell-sqlserver-export-");
         for (String type : List.of("csv", "json", "xml", "txt", "xls", "xlsx", "sql", "html")) {
             Path file = directory.resolve(source + "." + type);
-            ShellSqlServerDataExportTable exportTable = new ShellSqlServerDataExportTable();
+            ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
             exportTable.setName(source);
             exportTable.columns(columns);
             exportTable.setSelected(true);
@@ -683,9 +683,9 @@ public class SqlServerIntegrationTest {
         for (String type : List.of("csv", "json", "xml", "txt", "xls", "xlsx")) {
             client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + target + "]");
             client.cloneTable(SOURCE_SCHEMA, source, target, false);
-            ShellSqlServerDataImportFile importFile = new ShellSqlServerDataImportFile();
-            importFile.setSchema(SOURCE_SCHEMA);
-            importFile.setDbClient(client);
+            ShellDataImportFile importFile = new ShellDataImportFile();
+            importFile.setDbName(SOURCE_SCHEMA);
+            importFile.setClient(client);
             importFile.setFile(directory.resolve(source + "." + type).toFile());
             importFile.setTargetTableName(target);
             ShellSqlServerDataImportHandler handler =
@@ -810,7 +810,7 @@ public class SqlServerIntegrationTest {
         SqlServerColumns sourceColumns = new SqlServerColumns(client.selectColumns(
                 new ShellColumnSelectParam(SOURCE_SCHEMA, sourceTable)));
         Path file = Files.createTempFile("easyshell-sqlserver-sequence-", ".csv");
-        ShellSqlServerDataExportTable exportTable = new ShellSqlServerDataExportTable();
+        ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
         exportTable.setName(sourceTable);
         exportTable.columns(sourceColumns);
         exportTable.setSelected(true);
@@ -822,9 +822,9 @@ public class SqlServerIntegrationTest {
         exportHandler.setContinueWithErrors(false);
         exportHandler.doAction();
 
-        ShellSqlServerDataImportFile importFile = new ShellSqlServerDataImportFile();
-        importFile.setSchema(TARGET_SCHEMA);
-        importFile.setDbClient(client);
+        ShellDataImportFile importFile = new ShellDataImportFile();
+        importFile.setDbName(TARGET_SCHEMA);
+        importFile.setClient(client);
         importFile.setFile(file.toFile());
         importFile.setTargetTableName(targetTable);
         ShellSqlServerDataImportHandler importHandler =

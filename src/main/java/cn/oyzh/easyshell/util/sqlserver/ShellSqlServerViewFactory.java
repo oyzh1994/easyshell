@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.util.sqlserver;
 import cn.oyzh.easyshell.controller.sqlserver.schema.ShellSqlServerSchemaAddController;
 import cn.oyzh.easyshell.controller.sqlserver.schema.ShellSqlServerSchemaUpdateController;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataExportTable;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -40,7 +40,7 @@ public class ShellSqlServerViewFactory {
      * @param exportMode  导出模式
      * @param exportTable 导出表
      */
-    public static void exportData(ShellSqlServerClient client, String schema, String tableName, int exportMode, ShellSqlServerDataExportTable exportTable) {
+    public static void exportData(ShellSqlServerClient client, String schema, String tableName, int exportMode, ShellDBDataExportTable exportTable) {
         ShellDataViewFactory.exportData(client, schema, tableName, exportMode, exportTable);
     }
 

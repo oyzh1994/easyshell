@@ -2,8 +2,8 @@ package cn.oyzh.easyshell.mariadb;
 
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataExportTable;
-import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataImportFile;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataExportHandler;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataImportHandler;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataTransportHandler;
@@ -316,7 +316,7 @@ public class MariadbComplexDataIntegrationTest {
 
     private static void export(String database, String format, Path file) throws Exception {
         List<MariadbColumn> columns = sourceClient.selectColumns(new ShellColumnSelectParam(database, TABLE));
-        ShellMariadbDataExportTable table = new ShellMariadbDataExportTable();
+        ShellDBDataExportTable table = new ShellDBDataExportTable();
         table.setName(TABLE);
         table.setFilePath(file.toString());
         table.columns(columns);
@@ -330,7 +330,7 @@ public class MariadbComplexDataIntegrationTest {
     }
 
     private static void importFile(String database, String table, String format, Path file) throws Exception {
-        ShellMariadbDataImportFile importFile = new ShellMariadbDataImportFile();
+        ShellDataImportFile importFile = new ShellDataImportFile();
         importFile.setFile(file.toFile());
         importFile.setTargetTableName(table);
 

@@ -9,8 +9,8 @@ import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.record.DamengUpdateRecordParam;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
-import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
-import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataImportFile;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataDumpHandler;
 import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataExportHandler;
 import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataImportHandler;
@@ -454,7 +454,7 @@ public class DamengComplexDataIntegrationTest {
     private static void export(String tableName, String format, Path file) throws Exception {
         List<DamengColumn> columns = client.selectColumns(
                 new ShellColumnSelectParam(SCHEMA, tableName));
-        ShellDamengDataExportTable table = new ShellDamengDataExportTable();
+        ShellDBDataExportTable table = new ShellDBDataExportTable();
         table.setName(tableName);
         table.setFilePath(file.toString());
         table.columns(columns);
@@ -511,8 +511,8 @@ public class DamengComplexDataIntegrationTest {
     }
 
     private static void importFile(String table, String format, Path file) throws Exception {
-        ShellDamengDataImportFile importFile = new ShellDamengDataImportFile();
-        importFile.setSchema(TARGET_SCHEMA);
+        ShellDataImportFile importFile = new ShellDataImportFile();
+        importFile.setDbName(TARGET_SCHEMA);
         importFile.setFile(file.toFile());
         importFile.setTargetTableName(table);
 

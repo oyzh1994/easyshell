@@ -1,13 +1,11 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataExportColumn;
-import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataExportTable;
-import cn.oyzh.easyshell.data.sqlserver.dto.ShellSqlServerDataImportFile;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataDumpHandler;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataExportHandler;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataImportHandler;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataTransportHandler;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -83,13 +81,7 @@ public class SqlServerDataAdapter implements ShellDataAdapter {
 
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
-        List<ShellSqlServerDataExportColumn> list = new ArrayList<>();
-        for (SqlServerColumn column : ((ShellSqlServerClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName))) {
-            ShellSqlServerDataExportColumn exportColumn = new ShellSqlServerDataExportColumn();
-            exportColumn.copy(column);
-            list.add(exportColumn);
-        }
-        return list;
+        return ((ShellSqlServerClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName));
     }
 
     @Override
@@ -155,30 +147,12 @@ public class SqlServerDataAdapter implements ShellDataAdapter {
      * @param tables 通用导出对象
      * @return Provider导出对象
      */
-    private List<ShellSqlServerDataExportTable> convertTables(List<ShellDataExportTable> tables) {
-        List<ShellSqlServerDataExportTable> list = new ArrayList<>();
+    private List<ShellDBDataExportTable> convertTables(List<ShellDataExportTable> tables) {
+        List<ShellDBDataExportTable> list = new ArrayList<>();
         for (ShellDataExportTable table : tables) {
-            if (table.getOrigin() instanceof ShellSqlServerDataExportTable origin) {
-                origin.setFilePath(table.getFilePath());
-                origin.setExtension(table.getExtension());
-                for (int i = 0; i < table.getColumns().size(); i++) {
-                    ((ShellSqlServerDataExportColumn) table.getColumns().get(i)).setSelected(table.getColumnSelected().get(i));
-                }
-                list.add(origin);
-                continue;
+            if (table instanceof ShellDBDataExportTable exportTable) {
+                list.add(exportTable);
             }
-            ShellSqlServerDataExportTable exportTable = new ShellSqlServerDataExportTable();
-            exportTable.setName(table.getName());
-            exportTable.setFilePath(table.getFilePath());
-            exportTable.setExtension(table.getExtension());
-            List<ShellSqlServerDataExportColumn> columns = new ArrayList<>();
-            for (int i = 0; i < table.getColumns().size(); i++) {
-                ShellSqlServerDataExportColumn column = (ShellSqlServerDataExportColumn) table.getColumns().get(i);
-                column.setSelected(table.getColumnSelected().get(i));
-                columns.add(column);
-            }
-            exportTable.setColumns(columns);
-            list.add(exportTable);
         }
         return list;
     }
@@ -206,17 +180,9 @@ public class SqlServerDataAdapter implements ShellDataAdapter {
      * @param files 通用导入文件
      * @return Provider导入文件
      */
-    private List<ShellSqlServerDataImportFile> convertFiles(List<ShellDataImportFile> files) {
-        List<ShellSqlServerDataImportFile> list = new ArrayList<>();
-        for (ShellDataImportFile file : files) {
-            ShellSqlServerDataImportFile importFile = new ShellSqlServerDataImportFile();
-            importFile.setSchema(file.getDbName());
-            importFile.setDbClient((ShellSqlServerClient) file.getClient());
-            importFile.setFile(file.getFile());
-            importFile.setTargetTableName(file.getTargetTableName());
-            list.add(importFile);
-        }
-        return list;
+    private List<ShellDataImportFile> convertFiles(List<ShellDataImportFile> files) {
+        // 统一导入文件对象直接透传
+        return files;
     }
 
     @Override
@@ -244,15 +210,8 @@ public class SqlServerDataAdapter implements ShellDataAdapter {
 
     @Override
     public ShellDataExportTable wrapExportTable(Object origin) {
-        ShellSqlServerDataExportTable exportTable = (ShellSqlServerDataExportTable) origin;
-        ShellDataExportTable table = new ShellDataExportTable();
-        table.setOrigin(exportTable);
-        table.setName(exportTable.getName());
-        table.setFilePath(exportTable.getFilePath());
-        table.setExtension(exportTable.getExtension());
-        table.setRecords(exportTable.getRecords());
-        table.columns(exportTable.getColumns());
-        return table;
+        // 统一导出对象本身就是通用导出对象子类，无需包装
+        return (ShellDataExportTable) origin;
     }
 
     @Override

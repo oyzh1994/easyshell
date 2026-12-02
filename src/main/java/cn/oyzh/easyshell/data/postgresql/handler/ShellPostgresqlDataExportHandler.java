@@ -3,15 +3,17 @@ package cn.oyzh.easyshell.data.postgresql.handler;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataExportTable;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlCsvTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlExcelTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlHtmlTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlJsonTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlSqlTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlTxtTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlTypeFileWriter;
-import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlXmlTypeFileWriter;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.data.db.file.ShellDBCsvTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBDataFormatter;
+import cn.oyzh.easyshell.data.db.file.ShellDBExcelTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBHtmlTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBJsonTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBSqlTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBTxtTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
+import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataFormatter;
 import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
@@ -19,9 +21,9 @@ import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +50,7 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
     /**
      * 导出表
      */
-    private List<ShellPostgresqlDataExportTable> tables;
+    private List<ShellDBDataExportTable> tables;
 
     /**
      * 构造 Postgresql数据导出处理器
@@ -66,7 +68,7 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
     protected void doActionInternal() throws Exception {
         this.message("Export Starting");
         if (CollectionUtil.isNotEmpty(this.tables)) {
-            for (ShellPostgresqlDataExportTable table : this.tables) {
+            for (ShellDBDataExportTable table : this.tables) {
                 this.checkInterrupt();
                 this.exportTable(table);
                 this.processedIncr();
@@ -83,27 +85,28 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
      * @return 类型文件写入器
      * @throws IOException IO异常
      */
-    private ShellPostgresqlTypeFileWriter initWriter(String filePath, PostgresqlColumns columns) throws IOException {
+    private ShellDBTypeFileWriter initWriter(String filePath, PostgresqlColumns columns) throws IOException {
+        ShellDBDataFormatter formatter = new ShellPostgresqlDataFormatter();
         if (this.isSqlType()) {
-            return new ShellPostgresqlSqlTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBSqlTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isExcelType()) {
-            return new ShellPostgresqlExcelTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBExcelTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isHtmlType()) {
-            return new ShellPostgresqlHtmlTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBHtmlTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isJsonType()) {
-            return new ShellPostgresqlJsonTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBJsonTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isXmlType()) {
-            return new ShellPostgresqlXmlTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBXmlTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isCsvType()) {
-            return new ShellPostgresqlCsvTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBCsvTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isTxtType()) {
-            return new ShellPostgresqlTxtTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBTxtTypeFileWriter(filePath, this.config, columns, formatter);
         }
         return null;
     }
@@ -114,13 +117,17 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
      * @param table 表
      * @throws Exception 异常
      */
-    protected void exportTable(ShellPostgresqlDataExportTable table) throws Exception {
+    protected void exportTable(ShellDBDataExportTable table) throws Exception {
         String tableName = table.getName();
         this.message("Exporting Table " + table.getName());
         this.message("Exporting Records of Table " + table.getName());
         long start = 0;
-        PostgresqlColumns columns = new PostgresqlColumns(table.selectedColumns());
-        try (ShellPostgresqlTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
+        List<PostgresqlColumn> columnList = new ArrayList<>();
+        for (DBColumn column : table.selectedColumns()) {
+            columnList.add((PostgresqlColumn) column);
+        }
+        PostgresqlColumns columns = new PostgresqlColumns(columnList);
+        try (ShellDBTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
             this.writeHeader(writer, table, columns);
             if (!columns.isEmpty()) {
                 boolean stop = false;
@@ -145,7 +152,7 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
                             long end1 = System.currentTimeMillis();
                             JulLog.info("查询耗时: {}ms", (end1 - start1));
                         } else {// 查询导出
-                            records = table.getRecords();
+                            records = (List<PostgresqlRecord>) (List<?>) table.getRecordList();
                             stop = true;
                         }
                         // 写入记录
@@ -174,8 +181,8 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    private void writeHeader(ShellPostgresqlTypeFileWriter writer, ShellPostgresqlDataExportTable table, PostgresqlColumns columns) throws Exception {
-        if (writer instanceof ShellPostgresqlSqlTypeFileWriter sqlTypeFileWriter) {
+    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, PostgresqlColumns columns) throws Exception {
+        if (writer instanceof ShellDBSqlTypeFileWriter sqlTypeFileWriter) {
             sqlTypeFileWriter.setTable(table.getName());
         }
         writer.writeHeader();
@@ -187,9 +194,9 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
      * @param writer 类型文件写入器
      * @throws Exception 异常
      */
-    private void writeTail(ShellPostgresqlTypeFileWriter writer) throws Exception {
+    private void writeTail(ShellDBTypeFileWriter writer) throws Exception {
         writer.writeTrial();
-        if (writer instanceof ShellPostgresqlSqlTypeFileWriter sqlTypeFileWriter) {
+        if (writer instanceof ShellDBSqlTypeFileWriter sqlTypeFileWriter) {
             sqlTypeFileWriter.setTable(null);
         }
     }
@@ -203,7 +210,7 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(ShellPostgresqlTypeFileWriter writer, ShellPostgresqlDataExportTable table, PostgresqlColumns columns, List<PostgresqlRecord> records) throws Exception {
+    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, PostgresqlColumns columns, List<PostgresqlRecord> records) throws Exception {
         List<Map<String, Object>> objects = new ArrayList<>();
         for (PostgresqlRecord object : records) {
             objects.add(object.toMap());
@@ -316,7 +323,7 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
      *
      * @return 导出表列表
      */
-    public List<ShellPostgresqlDataExportTable> getTables() {
+    public List<ShellDBDataExportTable> getTables() {
         return tables;
     }
 
@@ -325,7 +332,7 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
      *
      * @param tables 导出表列表
      */
-    public void setTables(List<ShellPostgresqlDataExportTable> tables) {
+    public void setTables(List<ShellDBDataExportTable> tables) {
         this.tables = tables;
     }
 

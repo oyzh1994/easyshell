@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.oracle;
 
 import cn.oyzh.common.json.JSONUtil;
-import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataExportTable;
-import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataImportFile;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataExportHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataImportHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
@@ -908,7 +908,7 @@ public class OracleComplexDataIntegrationTest {
                              String format, Path file) throws Exception {
         List<OracleColumn> columns = client.selectColumns(
                 new ShellColumnSelectParam(schema, tableName));
-        ShellOracleDataExportTable table = new ShellOracleDataExportTable();
+        ShellDBDataExportTable table = new ShellDBDataExportTable();
         table.setName(tableName);
         table.setFilePath(file.toString());
         table.columns(columns);
@@ -931,9 +931,9 @@ public class OracleComplexDataIntegrationTest {
 
     private void importTable(ShellOracleClient client, String schema, String tableName,
                              String format, Path file) throws Exception {
-        ShellOracleDataImportFile importFile = new ShellOracleDataImportFile();
-        importFile.setSchema(schema);
-        importFile.setDbClient(client);
+        ShellDataImportFile importFile = new ShellDataImportFile();
+        importFile.setDbName(schema);
+        importFile.setClient(client);
         importFile.setFile(file.toFile());
         importFile.setTargetTableName(tableName);
         ShellOracleDataImportHandler handler = new ShellOracleDataImportHandler(client, schema);

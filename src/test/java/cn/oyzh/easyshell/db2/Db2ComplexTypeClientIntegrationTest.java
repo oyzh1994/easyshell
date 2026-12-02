@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db2;
 
-import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportTable;
-import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataImportFile;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataExportHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataImportHandler;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataRunSqlFileHandler;
@@ -972,7 +972,7 @@ public class Db2ComplexTypeClientIntegrationTest {
                                     String format, Path file) throws Exception {
         List<Db2Column> columns = client.selectColumns(
                 new ShellColumnSelectParam(schema, tableName));
-        ShellDb2DataExportTable table = new ShellDb2DataExportTable();
+        ShellDBDataExportTable table = new ShellDBDataExportTable();
         table.setName(tableName);
         table.setFilePath(file.toString());
         table.columns(columns);
@@ -992,9 +992,9 @@ public class Db2ComplexTypeClientIntegrationTest {
 
     private static void importTable(String schema, String tableName,
                                     String format, Path file) throws Exception {
-        ShellDb2DataImportFile importFile = new ShellDb2DataImportFile();
-        importFile.setSchema(schema);
-        importFile.setDbClient(targetClient);
+        ShellDataImportFile importFile = new ShellDataImportFile();
+        importFile.setDbName(schema);
+        importFile.setClient(targetClient);
         importFile.setFile(file.toFile());
         importFile.setTargetTableName(tableName);
 

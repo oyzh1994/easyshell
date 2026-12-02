@@ -4,6 +4,7 @@ import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.system.SystemUtil;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.adapter.ShellDataAdapter;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
@@ -441,7 +442,7 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
             AtomicReference<ShellDataExportTable> ref = new AtomicReference<>();
             for (Object object : objects) {
                 String name = object instanceof cn.oyzh.fx.db.DBName dbName ? dbName.getName() : null;
-                ShellDataExportTable exportTable = new ShellDataExportTable();
+                ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                 exportTable.setName(name);
                 exportTable.setSelected(StringUtil.equals(name, this.tableName));
                 this.exportTableView.addItem(exportTable);

@@ -1,13 +1,11 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.data.mysql.dto.ShellMysqlDataExportColumn;
-import cn.oyzh.easyshell.data.mysql.dto.ShellMysqlDataExportTable;
-import cn.oyzh.easyshell.data.mysql.dto.ShellMysqlDataImportFile;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataDumpHandler;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataExportHandler;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataImportHandler;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataTransportHandler;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilities;
 import cn.oyzh.easyshell.db.data.ShellDataCapabilitiesRegistry;
 import cn.oyzh.easyshell.db.data.ShellDataObjectType;
@@ -83,13 +81,7 @@ public class MysqlDataAdapter implements ShellDataAdapter {
 
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
-        List<ShellMysqlDataExportColumn> list = new ArrayList<>();
-        for (MysqlColumn column : ((ShellMysqlClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName))) {
-            ShellMysqlDataExportColumn exportColumn = new ShellMysqlDataExportColumn();
-            exportColumn.copy(column);
-            list.add(exportColumn);
-        }
-        return list;
+        return ((ShellMysqlClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName));
     }
 
     @Override
@@ -155,30 +147,12 @@ public class MysqlDataAdapter implements ShellDataAdapter {
      * @param tables 通用导出对象
      * @return Provider导出对象
      */
-    private List<ShellMysqlDataExportTable> convertTables(List<ShellDataExportTable> tables) {
-        List<ShellMysqlDataExportTable> list = new ArrayList<>();
+    private List<ShellDBDataExportTable> convertTables(List<ShellDataExportTable> tables) {
+        List<ShellDBDataExportTable> list = new ArrayList<>();
         for (ShellDataExportTable table : tables) {
-            if (table.getOrigin() instanceof ShellMysqlDataExportTable origin) {
-                origin.setFilePath(table.getFilePath());
-                origin.setExtension(table.getExtension());
-                for (int i = 0; i < table.getColumns().size(); i++) {
-                    ((ShellMysqlDataExportColumn) table.getColumns().get(i)).setSelected(table.getColumnSelected().get(i));
-                }
-                list.add(origin);
-                continue;
+            if (table instanceof ShellDBDataExportTable exportTable) {
+                list.add(exportTable);
             }
-            ShellMysqlDataExportTable exportTable = new ShellMysqlDataExportTable();
-            exportTable.setName(table.getName());
-            exportTable.setFilePath(table.getFilePath());
-            exportTable.setExtension(table.getExtension());
-            List<ShellMysqlDataExportColumn> columns = new ArrayList<>();
-            for (int i = 0; i < table.getColumns().size(); i++) {
-                ShellMysqlDataExportColumn column = (ShellMysqlDataExportColumn) table.getColumns().get(i);
-                column.setSelected(table.getColumnSelected().get(i));
-                columns.add(column);
-            }
-            exportTable.setColumns(columns);
-            list.add(exportTable);
         }
         return list;
     }
@@ -206,17 +180,9 @@ public class MysqlDataAdapter implements ShellDataAdapter {
      * @param files 通用导入文件
      * @return Provider导入文件
      */
-    private List<ShellMysqlDataImportFile> convertFiles(List<ShellDataImportFile> files) {
-        List<ShellMysqlDataImportFile> list = new ArrayList<>();
-        for (ShellDataImportFile file : files) {
-            ShellMysqlDataImportFile importFile = new ShellMysqlDataImportFile();
-            importFile.setDbName(file.getDbName());
-            importFile.setDbClient((ShellMysqlClient) file.getClient());
-            importFile.setFile(file.getFile());
-            importFile.setTargetTableName(file.getTargetTableName());
-            list.add(importFile);
-        }
-        return list;
+    private List<ShellDataImportFile> convertFiles(List<ShellDataImportFile> files) {
+        // 统一导入文件对象直接透传
+        return files;
     }
 
     @Override
@@ -243,15 +209,8 @@ public class MysqlDataAdapter implements ShellDataAdapter {
 
     @Override
     public ShellDataExportTable wrapExportTable(Object origin) {
-        ShellMysqlDataExportTable exportTable = (ShellMysqlDataExportTable) origin;
-        ShellDataExportTable table = new ShellDataExportTable();
-        table.setOrigin(exportTable);
-        table.setName(exportTable.getName());
-        table.setFilePath(exportTable.getFilePath());
-        table.setExtension(exportTable.getExtension());
-        table.setRecords(exportTable.getRecords());
-        table.columns(exportTable.getColumns());
-        return table;
+        // 统一导出对象本身就是通用导出对象子类，无需包装
+        return (ShellDataExportTable) origin;
     }
 
     @Override

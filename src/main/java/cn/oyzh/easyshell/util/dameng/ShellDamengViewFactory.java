@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.util.dameng;
 import cn.oyzh.easyshell.controller.dameng.schema.ShellDamengSchemaAddController;
 import cn.oyzh.easyshell.controller.dameng.schema.ShellDamengSchemaUpdateController;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -40,7 +40,7 @@ public class ShellDamengViewFactory {
      * @param exportMode  导出模式
      * @param exportTable 导出表
      */
-    public static void exportData(ShellDamengClient client, String schema, String tableName, int exportMode, ShellDamengDataExportTable exportTable) {
+    public static void exportData(ShellDamengClient client, String schema, String tableName, int exportMode, ShellDBDataExportTable exportTable) {
         ShellDataViewFactory.exportData(client, schema, tableName, exportMode, exportTable);
     }
 

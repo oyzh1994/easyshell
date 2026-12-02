@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.util.oracle;
 import cn.oyzh.easyshell.controller.oracle.schema.ShellOracleSchemaAddController;
 import cn.oyzh.easyshell.controller.oracle.schema.ShellOracleSchemaUpdateController;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataExportTable;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.oracle.schema.OracleSchema;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -40,7 +40,7 @@ public class ShellOracleViewFactory {
      * @param exportMode  导出模式
      * @param exportTable 导出表
      */
-    public static void exportData(ShellOracleClient client, String schema, String tableName, int exportMode, ShellOracleDataExportTable exportTable) {
+    public static void exportData(ShellOracleClient client, String schema, String tableName, int exportMode, ShellDBDataExportTable exportTable) {
         ShellDataViewFactory.exportData(client, schema, tableName, exportMode, exportTable);
     }
 

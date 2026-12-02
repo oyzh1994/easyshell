@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.data.postgresql.handler;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.data.postgresql.dto.ShellPostgresqlDataImportFile;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -39,7 +39,7 @@ public class ShellPostgresqlDataImportHandler extends DBDataImportHandler<String
     /**
      * 导入文件
      */
-    private List<ShellPostgresqlDataImportFile> files;
+    private List<ShellDataImportFile> files;
 
     /**
      * 导入配置
@@ -62,7 +62,7 @@ public class ShellPostgresqlDataImportHandler extends DBDataImportHandler<String
     protected void doActionInternal() throws Exception {
         this.message("Import Starting");
         if (CollectionUtil.isNotEmpty(this.files)) {
-            for (ShellPostgresqlDataImportFile file : files) {
+            for (ShellDataImportFile file : files) {
                 this.checkInterrupt();
                 this.importRecord(file);
             }
@@ -77,7 +77,7 @@ public class ShellPostgresqlDataImportHandler extends DBDataImportHandler<String
      * @param file 导入文件
      * @throws Exception 异常
      */
-    protected void importRecord(ShellPostgresqlDataImportFile file) throws Exception {
+    protected void importRecord(ShellDataImportFile file) throws Exception {
         String tableName = file.getTargetTableName();
         try {
             this.message("Importing Table " + tableName);
@@ -324,7 +324,7 @@ public class ShellPostgresqlDataImportHandler extends DBDataImportHandler<String
      *
      * @return 导入文件列表
      */
-    public List<ShellPostgresqlDataImportFile> getFiles() {
+    public List<ShellDataImportFile> getFiles() {
         return files;
     }
 
@@ -333,7 +333,7 @@ public class ShellPostgresqlDataImportHandler extends DBDataImportHandler<String
      *
      * @param files 导入文件列表
      */
-    public void setFiles(List<ShellPostgresqlDataImportFile> files) {
+    public void setFiles(List<ShellDataImportFile> files) {
         this.files = files;
     }
 

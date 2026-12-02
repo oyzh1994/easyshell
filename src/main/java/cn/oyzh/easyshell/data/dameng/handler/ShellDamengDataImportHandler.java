@@ -6,7 +6,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
-import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataImportFile;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.dameng.file.ShellDamengDataImportHelper;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.DBDialect;
@@ -41,7 +41,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
     /**
      * 导入文件
      */
-    private List<ShellDamengDataImportFile> files;
+    private List<ShellDataImportFile> files;
 
     /**
      * 导入配置
@@ -64,7 +64,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
     protected void doActionInternal() throws Exception {
         this.message("Import Starting");
         if (CollectionUtil.isNotEmpty(this.files)) {
-            for (ShellDamengDataImportFile file : files) {
+            for (ShellDataImportFile file : files) {
                 this.checkInterrupt();
                 this.importRecord(file);
             }
@@ -79,7 +79,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
      * @param file 导入文件
      * @throws Exception 异常
      */
-    protected void importRecord(ShellDamengDataImportFile file) throws Exception {
+    protected void importRecord(ShellDataImportFile file) throws Exception {
         String tableName = file.getTargetTableName();
         try {
             this.message("Importing Table " + tableName);
@@ -88,7 +88,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
             if (this.config.isCopyMode()) {
                 this.dbClient.clearTable(this.name, tableName);
             }
-            DamengColumns columns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getSchema(), tableName)));
+            DamengColumns columns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getDbName(), tableName)));
             if (columns.isIdentityAutoIncrementType()) {
                 String line = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " ON;";
                 this.addInsert(line);
@@ -331,7 +331,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
      *
      * @return 导入文件列表
      */
-    public List<ShellDamengDataImportFile> getFiles() {
+    public List<ShellDataImportFile> getFiles() {
         return files;
     }
 
@@ -340,7 +340,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
      *
      * @param files 导入文件列表
      */
-    public void setFiles(List<ShellDamengDataImportFile> files) {
+    public void setFiles(List<ShellDataImportFile> files) {
         this.files = files;
     }
 

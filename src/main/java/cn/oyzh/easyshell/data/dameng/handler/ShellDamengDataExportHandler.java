@@ -8,20 +8,22 @@ import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
-import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
-import cn.oyzh.easyshell.data.dameng.file.ShellDamengCsvTypeFileWriter;
-import cn.oyzh.easyshell.data.dameng.file.ShellDamengExcelTypeFileWriter;
-import cn.oyzh.easyshell.data.dameng.file.ShellDamengHtmlTypeFileWriter;
-import cn.oyzh.easyshell.data.dameng.file.ShellDamengJsonTypeFileWriter;
-import cn.oyzh.easyshell.data.dameng.file.ShellDamengSqlTypeFileWriter;
-import cn.oyzh.easyshell.data.dameng.file.ShellDamengTxtTypeFileWriter;
-import cn.oyzh.easyshell.data.dameng.file.ShellDamengTypeFileWriter;
-import cn.oyzh.easyshell.data.dameng.file.ShellDamengXmlTypeFileWriter;
+import cn.oyzh.easyshell.data.dameng.file.ShellDamengDataFormatter;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.data.db.file.ShellDBCsvTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBDataFormatter;
+import cn.oyzh.easyshell.data.db.file.ShellDBExcelTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBHtmlTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBJsonTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBSqlTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBTxtTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBTypeFileWriter;
+import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
 import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
-
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -48,7 +50,7 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
     /**
      * 导出表
      */
-    private List<ShellDamengDataExportTable> tables;
+    private List<ShellDBDataExportTable> tables;
 
     /**
      * 构造 Dameng数据导出处理器
@@ -66,7 +68,7 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
     protected void doActionInternal() throws Exception {
         this.message("Export Starting");
         if (CollectionUtil.isNotEmpty(this.tables)) {
-            for (ShellDamengDataExportTable table : this.tables) {
+            for (ShellDBDataExportTable table : this.tables) {
                 this.checkInterrupt();
                 this.exportTable(table);
                 this.processedIncr();
@@ -83,27 +85,28 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
      * @return 类型文件写入器
      * @throws IOException IO异常
      */
-    private ShellDamengTypeFileWriter initWriter(String filePath, DamengColumns columns) throws IOException {
+    private ShellDBTypeFileWriter initWriter(String filePath, DamengColumns columns) throws IOException {
+        ShellDBDataFormatter formatter = new ShellDamengDataFormatter();
         if (this.isSqlType()) {
-            return new ShellDamengSqlTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBSqlTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isExcelType()) {
-            return new ShellDamengExcelTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBExcelTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isHtmlType()) {
-            return new ShellDamengHtmlTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBHtmlTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isJsonType()) {
-            return new ShellDamengJsonTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBJsonTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isXmlType()) {
-            return new ShellDamengXmlTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBXmlTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isCsvType()) {
-            return new ShellDamengCsvTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBCsvTypeFileWriter(filePath, this.config, columns, formatter);
         }
         if (this.isTxtType()) {
-            return new ShellDamengTxtTypeFileWriter(filePath, this.config, columns);
+            return new ShellDBTxtTypeFileWriter(filePath, this.config, columns, formatter);
         }
         return null;
     }
@@ -114,13 +117,17 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
      * @param table 表
      * @throws Exception 异常
      */
-    protected void exportTable(ShellDamengDataExportTable table) throws Exception {
+    protected void exportTable(ShellDBDataExportTable table) throws Exception {
         String tableName = table.getName();
         this.message("Exporting Table " + table.getName());
         this.message("Exporting Records of Table " + table.getName());
         long start = 0;
-        DamengColumns columns = new DamengColumns(table.selectedColumns());
-        try (ShellDamengTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
+        List<DamengColumn> columnList = new ArrayList<>();
+        for (DBColumn column : table.selectedColumns()) {
+            columnList.add((DamengColumn) column);
+        }
+        DamengColumns columns = new DamengColumns(columnList);
+        try (ShellDBTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
             this.writeHeader(writer, table, columns);
             if (!columns.isEmpty()) {
                 boolean stop = false;
@@ -145,7 +152,7 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
                             long end1 = System.currentTimeMillis();
                             JulLog.info("查询耗时: {}ms", (end1 - start1));
                         } else {// 查询导出
-                            records = table.getRecords();
+                            records = (List<DamengRecord>) (List<?>) table.getRecordList();
                             stop = true;
                         }
                         // 写入记录
@@ -174,8 +181,8 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    private void writeHeader(ShellDamengTypeFileWriter writer, ShellDamengDataExportTable table, DamengColumns columns) throws Exception {
-        if (writer instanceof ShellDamengSqlTypeFileWriter sqlTypeFileWriter) {
+    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DamengColumns columns) throws Exception {
+        if (writer instanceof ShellDBSqlTypeFileWriter sqlTypeFileWriter) {
             sqlTypeFileWriter.setTable(table.getName());
         }
         writer.writeHeader();
@@ -187,9 +194,9 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
      * @param writer 类型文件写入器
      * @throws Exception 异常
      */
-    private void writeTail(ShellDamengTypeFileWriter writer) throws Exception {
+    private void writeTail(ShellDBTypeFileWriter writer) throws Exception {
         writer.writeTrial();
-        if (writer instanceof ShellDamengSqlTypeFileWriter sqlTypeFileWriter) {
+        if (writer instanceof ShellDBSqlTypeFileWriter sqlTypeFileWriter) {
             sqlTypeFileWriter.setTable(null);
         }
     }
@@ -203,7 +210,7 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(ShellDamengTypeFileWriter writer, ShellDamengDataExportTable table, DamengColumns columns, List<DamengRecord> records) throws Exception {
+    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DamengColumns columns, List<DamengRecord> records) throws Exception {
         List<Map<String, Object>> objects = new ArrayList<>();
         for (DamengRecord object : records) {
             objects.add(object.toMap());
@@ -316,7 +323,7 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
      *
      * @return 导出表列表
      */
-    public List<ShellDamengDataExportTable> getTables() {
+    public List<ShellDBDataExportTable> getTables() {
         return tables;
     }
 
@@ -325,7 +332,7 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
      *
      * @param tables 导出表列表
      */
-    public void setTables(List<ShellDamengDataExportTable> tables) {
+    public void setTables(List<ShellDBDataExportTable> tables) {
         this.tables = tables;
     }
 
