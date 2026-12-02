@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
-import cn.oyzh.easyshell.util.driver.DriverReflectionUtil;
+import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.common.util.HexUtil;
@@ -126,7 +126,7 @@ public class ShellDb2DataUtil {
     public static List<String> toInsertSql(Db2Columns columns, List<Db2Record> records, boolean includeFields) {
         List<String> list = new ArrayList<>();
         for (Db2Record record : records) {
-            list.add(Db2InsertSqlBuilder.build(columns, record.toMap(), includeFields));
+            list.add(ShellDb2InsertSqlBuilder.build(columns, record.toMap(), includeFields));
         }
         return list;
     }
@@ -199,20 +199,20 @@ public class ShellDb2DataUtil {
      * @return 规整后的值
      */
     public static Object valueStandardization(Object value) {
-        if (DriverReflectionUtil.isType(value, "db2.sql.TIMESTAMP")) {
+        if (ShellDriverReflectionUtil.isType(value, "db2.sql.TIMESTAMP")) {
             try {
-                return DriverReflectionUtil.invoke(value, "timestampValue");
+                return ShellDriverReflectionUtil.invoke(value, "timestampValue");
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 return value.toString();
             }
         }
-        if (DriverReflectionUtil.isType(value, "db2.sql.TIMESTAMPTZ")) {
+        if (ShellDriverReflectionUtil.isType(value, "db2.sql.TIMESTAMPTZ")) {
             try {
-                Object dateTime = DriverReflectionUtil.invoke(value, "offsetDateTimeValue");
+                Object dateTime = ShellDriverReflectionUtil.invoke(value, "offsetDateTimeValue");
                 return ((OffsetDateTime) dateTime).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 try {
-                    Object dateTime = DriverReflectionUtil.invoke(value, "zonedDateTimeValue");
+                    Object dateTime = ShellDriverReflectionUtil.invoke(value, "zonedDateTimeValue");
                     return ((java.time.ZonedDateTime) dateTime).toOffsetDateTime()
                             .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
                 } catch (ReflectiveOperationException | RuntimeException ignored) {
@@ -220,54 +220,54 @@ public class ShellDb2DataUtil {
                 }
             }
         }
-        if (DriverReflectionUtil.isType(value, "db2.sql.INTERVALYM", "db2.sql.INTERVALDS")) {
+        if (ShellDriverReflectionUtil.isType(value, "db2.sql.INTERVALYM", "db2.sql.INTERVALDS")) {
             return value.toString();
         }
-        if (DriverReflectionUtil.isType(value, "db2.sql.ROWID")) {
+        if (ShellDriverReflectionUtil.isType(value, "db2.sql.ROWID")) {
             try {
-                return DriverReflectionUtil.invoke(value, "stringValue");
+                return ShellDriverReflectionUtil.invoke(value, "stringValue");
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 return value.toString();
             }
         }
-        if (DriverReflectionUtil.isType(value, "db2.xdb.XMLType")) {
+        if (ShellDriverReflectionUtil.isType(value, "db2.xdb.XMLType")) {
             try {
-                return DriverReflectionUtil.invoke(value, "getStringVal");
+                return ShellDriverReflectionUtil.invoke(value, "getStringVal");
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 return value;
             }
         }
-        if (DriverReflectionUtil.isType(value, "db2.sql.DATE")) {
+        if (ShellDriverReflectionUtil.isType(value, "db2.sql.DATE")) {
             try {
-                return DriverReflectionUtil.invoke(value, "timestampValue");
+                return ShellDriverReflectionUtil.invoke(value, "timestampValue");
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 return value.toString();
             }
         }
-        if (DriverReflectionUtil.isType(value, "db2.sql.NUMBER")) {
+        if (ShellDriverReflectionUtil.isType(value, "db2.sql.NUMBER")) {
             try {
-                return DriverReflectionUtil.invoke(value, "bigDecimalValue");
+                return ShellDriverReflectionUtil.invoke(value, "bigDecimalValue");
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 return value;
             }
         }
-        if (DriverReflectionUtil.isType(value, "db2.sql.BINARY_FLOAT")) {
+        if (ShellDriverReflectionUtil.isType(value, "db2.sql.BINARY_FLOAT")) {
             try {
-                return DriverReflectionUtil.invoke(value, "floatValue");
+                return ShellDriverReflectionUtil.invoke(value, "floatValue");
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 return value;
             }
         }
-        if (DriverReflectionUtil.isType(value, "db2.sql.BINARY_DOUBLE")) {
+        if (ShellDriverReflectionUtil.isType(value, "db2.sql.BINARY_DOUBLE")) {
             try {
-                return DriverReflectionUtil.invoke(value, "doubleValue");
+                return ShellDriverReflectionUtil.invoke(value, "doubleValue");
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 return value;
             }
         }
-        if (DriverReflectionUtil.isType(value, "db2.sql.RAW")) {
+        if (ShellDriverReflectionUtil.isType(value, "db2.sql.RAW")) {
             try {
-                return DriverReflectionUtil.invoke(value, "toJdbc");
+                return ShellDriverReflectionUtil.invoke(value, "toJdbc");
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 return value;
             }
@@ -288,30 +288,30 @@ public class ShellDb2DataUtil {
      * @return 规整后的值
      */
     public static Object valueStandardization(Connection connection, Object value) {
-        if (DriverReflectionUtil.isType(value, "db2.sql.TIMESTAMPTZ")) {
+        if (ShellDriverReflectionUtil.isType(value, "db2.sql.TIMESTAMPTZ")) {
             try {
-                Object dateTime = DriverReflectionUtil.invoke(value, "offsetDateTimeValue", connection);
+                Object dateTime = ShellDriverReflectionUtil.invoke(value, "offsetDateTimeValue", connection);
                 return ((OffsetDateTime) dateTime).format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 try {
-                    Object dateTime = DriverReflectionUtil.invoke(value, "zonedDateTimeValue");
+                    Object dateTime = ShellDriverReflectionUtil.invoke(value, "zonedDateTimeValue");
                     return ((java.time.ZonedDateTime) dateTime).toOffsetDateTime()
                             .format(DateTimeFormatter.ISO_OFFSET_DATE_TIME);
                 } catch (ReflectiveOperationException | RuntimeException ignored) {
                     try {
-                        return DriverReflectionUtil.invoke(value, "stringValue", connection);
+                        return ShellDriverReflectionUtil.invoke(value, "stringValue", connection);
                     } catch (ReflectiveOperationException | RuntimeException ignoredAgain) {
                         return value.toString();
                     }
                 }
             }
         }
-        if (DriverReflectionUtil.isType(value, "db2.sql.TIMESTAMPLTZ")) {
+        if (ShellDriverReflectionUtil.isType(value, "db2.sql.TIMESTAMPLTZ")) {
             try {
-                return DriverReflectionUtil.invoke(value, "localDateTimeValue", connection);
+                return ShellDriverReflectionUtil.invoke(value, "localDateTimeValue", connection);
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 try {
-                    return DriverReflectionUtil.invoke(value, "timestampValue", connection);
+                    return ShellDriverReflectionUtil.invoke(value, "timestampValue", connection);
                 } catch (ReflectiveOperationException | RuntimeException ignored) {
                     return value;
                 }
@@ -368,22 +368,22 @@ public class ShellDb2DataUtil {
             return "NULL";
         }
         if (column.isObjectType() || column.isCollectionType()) {
-            return Db2ComplexValueUtil.toSqlLiteral(column, value);
+            return ShellDb2ComplexValueUtil.toSqlLiteral(column, value);
         }
         if (value instanceof Boolean bool) {
             return bool ? "TRUE" : "FALSE";
         }
         String type = sqlType(column);
-        if (DriverReflectionUtil.isType(value, "db2.sql.INTERVALYM", "db2.sql.INTERVALDS")) {
+        if (ShellDriverReflectionUtil.isType(value, "db2.sql.INTERVALYM", "db2.sql.INTERVALDS")) {
             return intervalLiteral(type, value.toString());
         }
         if (isIntervalYm(type) || isIntervalDs(type)) {
             return intervalLiteral(type, value.toString());
         }
         if (isRowId(type)) {
-            if (DriverReflectionUtil.isType(value, "db2.sql.ROWID")) {
+            if (ShellDriverReflectionUtil.isType(value, "db2.sql.ROWID")) {
                 try {
-                    return quote(String.valueOf(DriverReflectionUtil.invoke(value, "stringValue")));
+                    return quote(String.valueOf(ShellDriverReflectionUtil.invoke(value, "stringValue")));
                 } catch (ReflectiveOperationException | RuntimeException ignored) {
                     return quote(value.toString());
                 }
@@ -391,7 +391,7 @@ public class ShellDb2DataUtil {
             return quote(value.toString());
         }
         if (isXmlType(type)) {
-            String xml = DriverReflectionUtil.isType(value, "db2.xdb.XMLType")
+            String xml = ShellDriverReflectionUtil.isType(value, "db2.xdb.XMLType")
                     ? xmlValue(value) : value.toString();
             return "XMLPARSE(DOCUMENT CAST(" + textLiteral(xml) + " AS CLOB))";
         }
@@ -425,9 +425,9 @@ public class ShellDb2DataUtil {
             return timeLiteral(value);
         }
         if (column.supportTimestamp()) {
-            if (DriverReflectionUtil.isType(value, "db2.sql.TIMESTAMPTZ")) {
+            if (ShellDriverReflectionUtil.isType(value, "db2.sql.TIMESTAMPTZ")) {
                 try {
-                    Object dateTime = DriverReflectionUtil.invoke(value, "offsetDateTimeValue");
+                    Object dateTime = ShellDriverReflectionUtil.invoke(value, "offsetDateTimeValue");
                     return timestampTzLiteral((OffsetDateTime) dateTime);
                 } catch (ReflectiveOperationException | RuntimeException ex) {
                     return timestampTzLiteral(value.toString());
@@ -505,7 +505,7 @@ public class ShellDb2DataUtil {
 
     private static String xmlValue(Object xmlType) {
         try {
-            return String.valueOf(DriverReflectionUtil.invoke(xmlType, "getStringVal"));
+            return String.valueOf(ShellDriverReflectionUtil.invoke(xmlType, "getStringVal"));
         } catch (ReflectiveOperationException | RuntimeException ex) {
             return xmlType.toString();
         }

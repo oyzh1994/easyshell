@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.util;
+package cn.oyzh.easyshell.util.driver;
 
 import cn.oyzh.fx.db.DBDriverNotFoundException;
 
@@ -8,9 +8,9 @@ import cn.oyzh.fx.db.DBDriverNotFoundException;
  * @author oyzh
  * @since 2026-11-29
  */
-public final class ShellDBDriverExceptionUtil {
+public final class ShellDriverExceptionUtil {
 
-    private ShellDBDriverExceptionUtil() {
+    private ShellDriverExceptionUtil() {
     }
 
     /**

@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
 import cn.oyzh.easyshell.tabs.ShellBaseTabController;
 import cn.oyzh.easyshell.trees.mariadb.ShellMariadbTreeView;
 import cn.oyzh.easyshell.util.ShellClientUtil;
-import cn.oyzh.easyshell.util.ShellDBDriverExceptionUtil;
+import cn.oyzh.easyshell.util.driver.ShellDriverExceptionUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.fx.gui.text.field.FilterTextField;
@@ -107,7 +107,7 @@ public class ShellMariadbTabController extends ShellBaseTabController {
                         ShellMariadbQueryUtil.updateIndex(this.client);
                         this.hideLeft();
                     } catch (Throwable ex) {
-                        if (ShellDBDriverExceptionUtil.isMissingDriver(ex)) {
+                        if (ShellDriverExceptionUtil.isMissingDriver(ex)) {
                             return;
                         }
                         if (!ThreadUtil.isInterrupted()) {

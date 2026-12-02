@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
-import cn.oyzh.easyshell.util.driver.DriverReflectionUtil;
+import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBDataUtil;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -684,20 +684,20 @@ public class ShellDamengDataUtil {
         if (value == null) {
             return null;
         }
-        if (DriverReflectionUtil.isType(value,
+        if (ShellDriverReflectionUtil.isType(value,
                 "dm.jdbc.driver.DmdbIntervalYM", "dm.jdbc.driver.DmdbIntervalDT")) {
             return value.toString();
         }
-        if (DriverReflectionUtil.isType(value, "dm.jdbc.driver.DmdbNumeric")) {
+        if (ShellDriverReflectionUtil.isType(value, "dm.jdbc.driver.DmdbNumeric")) {
             try {
-                return DriverReflectionUtil.invoke(value, "toBigDecimal", false);
+                return ShellDriverReflectionUtil.invoke(value, "toBigDecimal", false);
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 return value.toString();
             }
         }
-        if (DriverReflectionUtil.isType(value, "dm.jdbc.driver.DmdbBFile")) {
+        if (ShellDriverReflectionUtil.isType(value, "dm.jdbc.driver.DmdbBFile")) {
             try {
-                return DriverReflectionUtil.invoke(value, "getFullName");
+                return ShellDriverReflectionUtil.invoke(value, "getFullName");
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 return value.toString();
             }
@@ -712,11 +712,11 @@ public class ShellDamengDataUtil {
                 return sqlXml;
             }
         }
-        if (DriverReflectionUtil.isType(value, "dm.jdbc.driver.DmdbArray")
+        if (ShellDriverReflectionUtil.isType(value, "dm.jdbc.driver.DmdbArray")
                 && value instanceof Array array) {
             return arrayLiteral(array);
         }
-        if (DriverReflectionUtil.isType(value, "dm.jdbc.driver.DmdbStruct")
+        if (ShellDriverReflectionUtil.isType(value, "dm.jdbc.driver.DmdbStruct")
                 && value instanceof Struct struct) {
             return structLiteral(struct);
         }
@@ -894,7 +894,7 @@ public class ShellDamengDataUtil {
 
     private static String invokeString(Object target, String method) {
         try {
-            Object value = DriverReflectionUtil.invoke(target, method);
+            Object value = ShellDriverReflectionUtil.invoke(target, method);
             return value == null ? null : value.toString();
         } catch (ReflectiveOperationException | RuntimeException ignored) {
             return null;

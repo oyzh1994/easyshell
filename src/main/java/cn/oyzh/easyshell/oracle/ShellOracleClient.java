@@ -68,8 +68,8 @@ import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
 import cn.oyzh.easyshell.query.oracle.ShellOracleExplainResult;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
-import cn.oyzh.easyshell.util.driver.DriverReflectionUtil;
-import cn.oyzh.easyshell.util.oracle.OracleComplexValueUtil;
+import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
+import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBConnConfig;
@@ -1471,7 +1471,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             for (OracleColumn column : columns) {
                 if (column.isObjectType() || column.isCollectionType()) {
                     try {
-                        column.setTypeMeta(OracleComplexValueUtil.loadTypeMeta(
+                        column.setTypeMeta(ShellOracleComplexValueUtil.loadTypeMeta(
                                 connection, column.getTypeOwner(), column.getType()));
                     } catch (SQLException ex) {
                         ex.printStackTrace();
@@ -1635,7 +1635,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         data = DBDataUtil.normalizeJson(sequence.toString());
                     }
                     if (column.isObjectType() || column.isCollectionType()) {
-                        data = OracleComplexValueUtil.toJsonValue(connection, data);
+                        data = ShellOracleComplexValueUtil.toJsonValue(connection, data);
                     } else {
                         data = ShellOracleDataUtil.valueStandardization(connection, data);
                     }
@@ -1931,7 +1931,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         if (value == null) {
             if (column instanceof OracleColumn oracleColumn
                     && (oracleColumn.isObjectType() || oracleColumn.isCollectionType())) {
-                OracleComplexValueUtil.setNull(statement, index, oracleColumn);
+                ShellOracleComplexValueUtil.setNull(statement, index, oracleColumn);
             } else {
                 statement.setNull(index, Types.NULL);
             }
@@ -1939,10 +1939,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             DBUtil.setVal(statement, value, index);
         } else if (column instanceof OracleColumn oracleColumn
                 && (oracleColumn.isObjectType() || oracleColumn.isCollectionType())) {
-            Object jdbcValue = OracleComplexValueUtil.toJdbcValue(connection, oracleColumn, value);
+            Object jdbcValue = ShellOracleComplexValueUtil.toJdbcValue(connection, oracleColumn, value);
             if (jdbcValue == null) {
-                OracleComplexValueUtil.setNull(statement, index, oracleColumn);
-            } else if (DriverReflectionUtil.isType(jdbcValue, "oracle.sql.Datum")) {
+                ShellOracleComplexValueUtil.setNull(statement, index, oracleColumn);
+            } else if (ShellDriverReflectionUtil.isType(jdbcValue, "oracle.sql.Datum")) {
                 this.setOracleObject(statement, index, jdbcValue);
             } else {
                 statement.setObject(index, jdbcValue,
@@ -1988,7 +1988,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
 
     private String valuePlaceholder(DBColumn column, Object value) {
         if (this.useInlineComplexLiteral(column, value)) {
-            return OracleComplexValueUtil.toSqlLiteral((OracleColumn) column, value);
+            return ShellOracleComplexValueUtil.toSqlLiteral((OracleColumn) column, value);
         }
         if (this.isXmlTypeColumn(column) && this.hasXmlContent(value)) {
             return "XMLTYPE(?)";
@@ -2058,7 +2058,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     private void setOracleObjectOrObject(PreparedStatement statement, int index, Object value)
             throws SQLException {
         try {
-            DriverReflectionUtil.invoke(statement, "setOracleObject", index, value);
+            ShellDriverReflectionUtil.invoke(statement, "setOracleObject", index, value);
         } catch (NoSuchMethodException ignored) {
             statement.setObject(index, value);
         } catch (ReflectiveOperationException | RuntimeException ex) {
@@ -2069,7 +2069,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     private void setOracleObject(PreparedStatement statement, int index, Object value)
             throws SQLException {
         try {
-            DriverReflectionUtil.invoke(statement, "setOracleObject", index, value);
+            ShellDriverReflectionUtil.invoke(statement, "setOracleObject", index, value);
         } catch (ReflectiveOperationException | RuntimeException ex) {
             throw new SQLException("Failed to bind Oracle JDBC object", ex);
         }
@@ -2079,10 +2079,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         ClassLoader loader = connection.getClass().getClassLoader();
         try {
             if (value instanceof OffsetDateTime dateTime) {
-                return DriverReflectionUtil.construct(loader, "oracle.sql.TIMESTAMPTZ",
+                return ShellDriverReflectionUtil.construct(loader, "oracle.sql.TIMESTAMPTZ",
                         new Class<?>[]{OffsetDateTime.class}, dateTime);
             }
-            return DriverReflectionUtil.construct(loader, "oracle.sql.TIMESTAMPTZ",
+            return ShellDriverReflectionUtil.construct(loader, "oracle.sql.TIMESTAMPTZ",
                     new Class<?>[]{Connection.class, String.class}, connection, value.toString());
         } catch (ReflectiveOperationException | RuntimeException ex) {
             throw new SQLException("Failed to create Oracle TIMESTAMPTZ value", ex);
@@ -3801,7 +3801,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             for (OracleColumn column : columns) {
                 if (column.isObjectType() || column.isCollectionType()) {
-                    column.setTypeMeta(OracleComplexValueUtil.loadTypeMeta(
+                    column.setTypeMeta(ShellOracleComplexValueUtil.loadTypeMeta(
                             connection, column.getTypeOwner(), column.getType()));
                 }
             }
@@ -3963,7 +3963,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 for (OracleColumn column : recordColumns) {
                     Object data = row[index++];
                     if (column.isObjectType() || column.isCollectionType()) {
-                        data = OracleComplexValueUtil.toJsonValue(connection, data);
+                        data = ShellOracleComplexValueUtil.toJsonValue(connection, data);
                     } else {
                         data = ShellOracleDataUtil.valueStandardization(connection, data);
                     }
@@ -5145,7 +5145,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 for (OracleColumn column : columns) {
                     Object data = resultSet.getObject(column.getName());
                     if (column.isObjectType() || column.isCollectionType()) {
-                        data = OracleComplexValueUtil.toJsonValue(connection, data);
+                        data = ShellOracleComplexValueUtil.toJsonValue(connection, data);
                     } else {
                         data = ShellOracleDataUtil.valueStandardization(connection, data);
                     }

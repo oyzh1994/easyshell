@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
-import cn.oyzh.easyshell.util.oracle.OracleComplexValueUtil;
+import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.fx.db.query.DBExecuteResult;
 import cn.oyzh.fx.db.query.DBQuerySource;
@@ -62,7 +62,7 @@ public abstract class ShellOracleQueryResult
             value = DBDataUtil.normalizeJson(sequence.toString());
         }
         if (column.isObjectType() || column.isCollectionType()) {
-            return OracleComplexValueUtil.toJsonValue(connection, value);
+            return ShellOracleComplexValueUtil.toJsonValue(connection, value);
         }
         return ShellOracleDataUtil.valueStandardization(connection, value);
     }
@@ -117,7 +117,7 @@ public abstract class ShellOracleQueryResult
                         if (StringUtil.isBlank(column.getTypeOwner())) {
                             column.setTypeOwner(schema);
                         }
-                        column.setTypeMeta(OracleComplexValueUtil.loadTypeMeta(
+                        column.setTypeMeta(ShellOracleComplexValueUtil.loadTypeMeta(
                                 connection, column.getTypeOwner(), column.getType()));
                     }
                     String defaultValue = resultSet.getString("DATA_DEFAULT");

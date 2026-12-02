@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.data.oracle.file;
 import cn.oyzh.common.file.LineFileWriter;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
-import cn.oyzh.easyshell.util.oracle.OracleInsertSqlBuilder;
-import cn.oyzh.easyshell.util.oracle.OracleComplexValueUtil;
+import cn.oyzh.easyshell.util.oracle.ShellOracleInsertSqlBuilder;
+import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 
@@ -70,7 +70,7 @@ public class ShellOracleSqlTypeFileWriter extends ShellOracleTypeFileWriter {
 
     @Override
     public void writeRecord(Map<String, Object> object) throws Exception {
-        this.writer.writeLine(OracleInsertSqlBuilder.build(this.columns, object, this.config.isIncludeTitle()));
+        this.writer.writeLine(ShellOracleInsertSqlBuilder.build(this.columns, object, this.config.isIncludeTitle()));
     }
 
     @Override
@@ -90,7 +90,7 @@ public class ShellOracleSqlTypeFileWriter extends ShellOracleTypeFileWriter {
         //            return "ST_GeomFromText('" + value + "')";
         //        }
         if (column.isObjectType() || column.isCollectionType()) {
-            return OracleComplexValueUtil.toSqlLiteral(column, value, false);
+            return ShellOracleComplexValueUtil.toSqlLiteral(column, value, false);
         }
         return ShellOracleDataUtil.parameterizedForSql(column, value);
     }

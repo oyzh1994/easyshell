@@ -19,7 +19,7 @@ import java.util.Map;
  * @author oyzh
  * @since 2026-11-25
  */
-public final class OracleInsertSqlBuilder {
+public final class ShellOracleInsertSqlBuilder {
 
     /**
      * 分块大小
@@ -29,7 +29,7 @@ public final class OracleInsertSqlBuilder {
     /**
      * 构造方法
      */
-    private OracleInsertSqlBuilder() {
+    private ShellOracleInsertSqlBuilder() {
     }
 
     /**

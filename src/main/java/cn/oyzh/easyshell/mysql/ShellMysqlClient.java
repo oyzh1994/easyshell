@@ -63,7 +63,7 @@ import cn.oyzh.easyshell.mysql.view.MysqlCreateViewParam;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExecuteResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExplainResult;
-import cn.oyzh.easyshell.util.ShellDatabaseProxyTunnel;
+import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlUtil;
 import cn.oyzh.fx.db.DBClient;
@@ -121,7 +121,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     private SSHJumpForwarder jumpForwarder;
 
-    private ShellDatabaseProxyTunnel proxyTunnel;
+    private ShellDBProxyTunnel proxyTunnel;
 
     /**
      * db信息
@@ -285,7 +285,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             ShellProxyConfig proxyConfig = this.shellConnect.getProxyConfig();
             this.closeProxyTunnel();
             try {
-                this.proxyTunnel = new ShellDatabaseProxyTunnel(proxyConfig, ip, port,
+                this.proxyTunnel = new ShellDBProxyTunnel(proxyConfig, ip, port,
                         this.shellConnect.connectTimeOutMs());
                 int localPort = this.proxyTunnel.start();
                 connConfig.setHost("127.0.0.1");

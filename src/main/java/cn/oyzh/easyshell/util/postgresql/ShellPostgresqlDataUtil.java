@@ -10,7 +10,7 @@ import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
-import cn.oyzh.easyshell.util.driver.DriverReflectionUtil;
+import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -420,11 +420,11 @@ public class ShellPostgresqlDataUtil {
             return null;
         }
         // PostgreSQL扩展类型，如json、jsonb、xml、interval、inet、几何类型等
-        if (DriverReflectionUtil.isType(value, "org.postgresql.util.PGobject")) {
+        if (ShellDriverReflectionUtil.isType(value, "org.postgresql.util.PGobject")) {
             try {
-                Object isNull = DriverReflectionUtil.invoke(value, "isNull");
+                Object isNull = ShellDriverReflectionUtil.invoke(value, "isNull");
                 return Boolean.TRUE.equals(isNull)
-                        ? null : DriverReflectionUtil.invoke(value, "getValue");
+                        ? null : ShellDriverReflectionUtil.invoke(value, "getValue");
             } catch (ReflectiveOperationException | RuntimeException ex) {
                 return value.toString();
             }

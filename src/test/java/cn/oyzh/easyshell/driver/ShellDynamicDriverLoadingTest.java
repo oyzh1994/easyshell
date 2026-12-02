@@ -19,7 +19,7 @@ public class ShellDynamicDriverLoadingTest {
             "cn.oyzh.easyshell.mariadb.ShellMariadbClient",
             "cn.oyzh.easyshell.oracle.ShellOracleClient",
             "cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil",
-            "cn.oyzh.easyshell.util.oracle.OracleComplexValueUtil",
+            "cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil",
             "cn.oyzh.easyshell.dameng.ShellDamengClient",
             "cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil",
             "cn.oyzh.easyshell.postgresql.ShellPostgresqlClient",

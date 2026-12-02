@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.tabs.ShellBaseTabController;
 import cn.oyzh.easyshell.trees.db2.ShellDb2TreeView;
 import cn.oyzh.easyshell.util.ShellClientUtil;
-import cn.oyzh.easyshell.util.ShellDBDriverExceptionUtil;
+import cn.oyzh.easyshell.util.driver.ShellDriverExceptionUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.fx.gui.text.field.FilterTextField;
@@ -107,7 +107,7 @@ public class ShellDb2TabController extends ShellBaseTabController {
                         ShellDb2QueryUtil.updateIndex(this.client);
                         this.hideLeft();
                     } catch (Throwable ex) {
-                        if (ShellDBDriverExceptionUtil.isMissingDriver(ex)) {
+                        if (ShellDriverExceptionUtil.isMissingDriver(ex)) {
                             return;
                         }
                         if (!ThreadUtil.isInterrupted()) {

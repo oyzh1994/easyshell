@@ -8,7 +8,7 @@ import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.db2.record.Db2Record;
-import cn.oyzh.easyshell.util.db2.Db2ComplexValueUtil;
+import cn.oyzh.easyshell.util.db2.ShellDb2ComplexValueUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.util.DBDataUtil;
@@ -143,7 +143,7 @@ public class ShellDb2DataImportHelper {
         if (column.isObjectType() || column.isCollectionType()) {
             String json = value instanceof CharSequence sequence
                     ? DBDataUtil.normalizeJson(sequence.toString()) : JSONUtil.toJson(value);
-            return Db2ComplexValueUtil.toSqlLiteral(column, json);
+            return ShellDb2ComplexValueUtil.toSqlLiteral(column, json);
         }
         if (column.supportBoolean()) {
             if (value instanceof Boolean bool) {

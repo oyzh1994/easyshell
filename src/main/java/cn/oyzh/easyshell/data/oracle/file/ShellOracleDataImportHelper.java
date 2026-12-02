@@ -8,7 +8,7 @@ import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
-import cn.oyzh.easyshell.util.oracle.OracleComplexValueUtil;
+import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.util.DBDataUtil;
@@ -52,7 +52,7 @@ public class ShellOracleDataImportHelper {
         if (column.isObjectType() || column.isCollectionType()) {
             String json = value instanceof CharSequence sequence
                     ? DBDataUtil.normalizeJson(sequence.toString()) : JSONUtil.toJson(value);
-            return OracleComplexValueUtil.toSqlLiteral(column, json);
+            return ShellOracleComplexValueUtil.toSqlLiteral(column, json);
         }
         if (column.supportBoolean()) {
             if (value instanceof Boolean bool) {

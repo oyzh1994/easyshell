@@ -1,4 +1,4 @@
-package cn.oyzh.easyshell.util;
+package cn.oyzh.easyshell.util.db;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
@@ -6,7 +6,6 @@ import cn.oyzh.easyshell.fx.record.ShellRecordHeader;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
 

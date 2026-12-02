@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.tabs.ShellBaseTabController;
 import cn.oyzh.easyshell.trees.sqlserver.ShellSqlServerTreeView;
 import cn.oyzh.easyshell.util.ShellClientUtil;
-import cn.oyzh.easyshell.util.ShellDBDriverExceptionUtil;
+import cn.oyzh.easyshell.util.driver.ShellDriverExceptionUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
 import cn.oyzh.fx.gui.text.field.FilterTextField;
 import cn.oyzh.fx.plus.controls.pane.FXSplitPane;
@@ -106,7 +106,7 @@ public class ShellSqlServerTabController extends ShellBaseTabController {
                 ShellSqlServerQueryUtil.updateIndex(this.client);
                 this.hideLeft();
             } catch (Throwable ex) {
-                if (ShellDBDriverExceptionUtil.isMissingDriver(ex)) {
+                if (ShellDriverExceptionUtil.isMissingDriver(ex)) {
                     return;
                 }
                 if (!ThreadUtil.isInterrupted()) {

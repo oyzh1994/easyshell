@@ -15,12 +15,12 @@ import java.util.Map;
  * @author oyzh
  * @since 2026-11-25
  */
-public final class Db2InsertSqlBuilder {
+public final class ShellDb2InsertSqlBuilder {
 
     /**
      * 构造方法
      */
-    private Db2InsertSqlBuilder() {
+    private ShellDb2InsertSqlBuilder() {
     }
 
     /**

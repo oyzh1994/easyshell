@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.test.driver;
 
-import cn.oyzh.easyshell.util.driver.DriverReflectionUtil;
+import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import org.junit.Test;
 
 import java.sql.SQLException;
@@ -21,7 +21,7 @@ public class DriverReflectionUtilTest {
     public void invokesPublicMethodOfNonPublicClass() throws Exception {
         Object target = new HiddenDriverObject();
 
-        Object result = DriverReflectionUtil.invoke(target, "echo", "ok");
+        Object result = ShellDriverReflectionUtil.invoke(target, "echo", "ok");
 
         assertEquals("ok", result);
     }
@@ -31,7 +31,7 @@ public class DriverReflectionUtilTest {
      */
     @Test
     public void constructsNonPublicClass() throws Exception {
-        Object result = DriverReflectionUtil.construct(
+        Object result = ShellDriverReflectionUtil.construct(
                 HiddenDriverObject.class.getClassLoader(),
                 HiddenDriverObject.class.getName(),
                 new Class<?>[0]);
@@ -44,7 +44,7 @@ public class DriverReflectionUtilTest {
      */
     @Test
     public void matchesNullArgument() throws Exception {
-        Object result = DriverReflectionUtil.invoke(new HiddenDriverObject(), "nullable", (Object) null);
+        Object result = ShellDriverReflectionUtil.invoke(new HiddenDriverObject(), "nullable", (Object) null);
 
         assertEquals("null", result);
     }
@@ -55,7 +55,7 @@ public class DriverReflectionUtilTest {
     @Test
     public void unwrapsInvocationCause() throws Exception {
         try {
-            DriverReflectionUtil.invoke(new HiddenDriverObject(), "fail");
+            ShellDriverReflectionUtil.invoke(new HiddenDriverObject(), "fail");
             fail("expected SQLException");
         } catch (ReflectiveOperationException ex) {
             assertEquals(java.lang.reflect.InvocationTargetException.class, ex.getClass());

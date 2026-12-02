@@ -12,9 +12,9 @@ import cn.oyzh.common.util.ReflectUtil;
  * @author oyzh
  * @since 2026-11-29
  */
-public final class DriverReflectionUtil {
+public final class ShellDriverReflectionUtil {
 
-    private DriverReflectionUtil() {
+    private ShellDriverReflectionUtil() {
     }
 
     /**

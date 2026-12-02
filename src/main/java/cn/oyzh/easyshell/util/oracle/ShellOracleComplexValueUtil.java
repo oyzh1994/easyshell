@@ -5,7 +5,7 @@ import cn.oyzh.common.util.ReflectUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleTypeMeta;
-import cn.oyzh.easyshell.util.driver.DriverReflectionUtil;
+import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -29,9 +29,9 @@ import java.util.Set;
 /**
  * Oracle对象/集合类型与JSON结构互转。
  */
-public final class OracleComplexValueUtil {
+public final class ShellOracleComplexValueUtil {
 
-    private OracleComplexValueUtil() {
+    private ShellOracleComplexValueUtil() {
     }
 
     /**
@@ -284,11 +284,11 @@ public final class OracleComplexValueUtil {
         Object oracleConnection = oracleConnectionType.isInstance(connection)
                 ? connection : connection.unwrap(oracleConnectionType);
         try {
-            return (Array) DriverReflectionUtil.invoke(
+            return (Array) ShellDriverReflectionUtil.invoke(
                     oracleConnection, "createOracleArray", typeName, (Object) values);
         } catch (NoSuchMethodException ignored) {
             try {
-                return (Array) DriverReflectionUtil.invoke(
+                return (Array) ShellDriverReflectionUtil.invoke(
                         oracleConnection, "createARRAY", typeName, (Object) values);
             } catch (ReflectiveOperationException ex) {
                 throw new SQLException("Failed to create Oracle array: " + typeName, ex);

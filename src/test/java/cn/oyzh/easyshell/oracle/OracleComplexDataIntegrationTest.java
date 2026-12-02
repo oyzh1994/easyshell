@@ -25,7 +25,7 @@ import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.oracle.table.OracleAlertTableParam;
 import cn.oyzh.easyshell.oracle.table.OracleCreateTableParam;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
-import cn.oyzh.easyshell.util.oracle.OracleComplexValueUtil;
+import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleNodeUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleRecordUtil;
@@ -838,7 +838,7 @@ public class OracleComplexDataIntegrationTest {
         OracleColumn objectColumn = columns.column("C_OBJECT");
         assertEquals(2, objectColumn.getTypeMeta().attributes().size());
         try {
-            Object jdbcObject = OracleComplexValueUtil.toJdbcValue(
+            Object jdbcObject = ShellOracleComplexValueUtil.toJdbcValue(
                     client.getConnManager().connection(schema), objectColumn,
                     "{\"STREET\":\"Main St\",\"CITY\":\"Shanghai\"}");
             assertTrue(jdbcObject instanceof java.sql.Struct);

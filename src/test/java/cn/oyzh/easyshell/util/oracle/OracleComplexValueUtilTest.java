@@ -25,7 +25,7 @@ public class OracleComplexValueUtilTest {
         OracleDriverStub driver = new OracleDriverStub(expected, false);
         Connection connection = connectionProxy(driver);
 
-        Array actual = OracleComplexValueUtil.createOracleArray(connection, "SCOTT.STR_TAB", values);
+        Array actual = ShellOracleComplexValueUtil.createOracleArray(connection, "SCOTT.STR_TAB", values);
 
         assertSame(expected, actual);
         assertEquals("SCOTT.STR_TAB", driver.typeName);
@@ -42,7 +42,7 @@ public class OracleComplexValueUtilTest {
         OracleDriverStub driver = new OracleDriverStub(expected, true);
         Connection connection = connectionProxy(driver);
 
-        Array actual = OracleComplexValueUtil.createOracleArray(connection, "SCOTT.NUM_TAB", values);
+        Array actual = ShellOracleComplexValueUtil.createOracleArray(connection, "SCOTT.NUM_TAB", values);
 
         assertSame(expected, actual);
         assertEquals("SCOTT.NUM_TAB", driver.typeName);

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.mariadb;
 
 /*
- * 已由 cn.oyzh.easyshell.util.ShellDatabaseProxyTunnel 替代。
+ * 已由 cn.oyzh.easyshell.util.db.ShellDBProxyTunnel 替代。
  * 原实现保留在注释中，便于需要时直接回退。
  *
  * import cn.oyzh.easyshell.domain.ShellProxyConfig;

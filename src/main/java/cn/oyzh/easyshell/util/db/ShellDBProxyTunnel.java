@@ -1,7 +1,8 @@
-package cn.oyzh.easyshell.util;
+package cn.oyzh.easyshell.util.db;
 
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
+import cn.oyzh.easyshell.util.ShellProxyUtil;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -19,7 +20,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 /**
  * 通用数据库代理隧道：JDBC 驱动连接本地端口，隧道再通过代理访问目标数据库。
  */
-public final class ShellDatabaseProxyTunnel implements AutoCloseable {
+public final class ShellDBProxyTunnel implements AutoCloseable {
 
     private final ShellProxyConfig proxyConfig;
 
@@ -35,8 +36,8 @@ public final class ShellDatabaseProxyTunnel implements AutoCloseable {
 
     private ServerSocket serverSocket;
 
-    public ShellDatabaseProxyTunnel(ShellProxyConfig proxyConfig, String targetHost,
-                                    int targetPort, int connectTimeout) {
+    public ShellDBProxyTunnel(ShellProxyConfig proxyConfig, String targetHost,
+                              int targetPort, int connectTimeout) {
         if (proxyConfig == null || !ShellProxyUtil.isNeedProxy(proxyConfig)) {
             throw new IllegalArgumentException("proxy configuration is required");
         }

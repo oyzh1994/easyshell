@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.db2.record.Db2Record;
-import cn.oyzh.easyshell.util.db2.Db2ComplexValueUtil;
+import cn.oyzh.easyshell.util.db2.ShellDb2ComplexValueUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 import cn.oyzh.fx.db.query.DBExecuteResult;
 import cn.oyzh.fx.db.query.DBQuerySource;
@@ -67,7 +67,7 @@ public abstract class ShellDb2QueryResult
             value = DBDataUtil.normalizeJson(sequence.toString());
         }
         if (column.isObjectType() || column.isCollectionType()) {
-            return Db2ComplexValueUtil.toJsonValue(connection, value);
+            return ShellDb2ComplexValueUtil.toJsonValue(connection, value);
         }
         return ShellDb2DataUtil.valueStandardization(connection, value);
     }

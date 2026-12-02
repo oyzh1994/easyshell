@@ -68,9 +68,9 @@ import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExplainResult;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
-import cn.oyzh.easyshell.util.db2.Db2ComplexValueUtil;
+import cn.oyzh.easyshell.util.db2.ShellDb2ComplexValueUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
-import cn.oyzh.easyshell.util.driver.DriverReflectionUtil;
+import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBConnConfig;
 import cn.oyzh.fx.db.DBConnManager;
@@ -1451,7 +1451,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             for (Db2Column column : columns) {
                 if (column.isObjectType() || column.isCollectionType()) {
                     try {
-                        column.setTypeMeta(Db2ComplexValueUtil.loadTypeMeta(
+                        column.setTypeMeta(ShellDb2ComplexValueUtil.loadTypeMeta(
                                 connection, column.getTypeOwner(), column.getType()));
                     } catch (SQLException ex) {
                         ex.printStackTrace();
@@ -1640,7 +1640,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         data = DBDataUtil.normalizeJson(sequence.toString());
                     }
                     if (column.isObjectType() || column.isCollectionType()) {
-                        data = Db2ComplexValueUtil.toJsonValue(connection, data);
+                        data = ShellDb2ComplexValueUtil.toJsonValue(connection, data);
                     } else {
                         data = ShellDb2DataUtil.valueStandardization(connection, data);
                     }
@@ -1903,10 +1903,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBUtil.setVal(statement, value, index);
         } else if (column instanceof Db2Column db2Column
                 && (db2Column.isObjectType() || db2Column.isCollectionType())) {
-            Object jdbcValue = Db2ComplexValueUtil.toJdbcValue(connection, db2Column, value);
+            Object jdbcValue = ShellDb2ComplexValueUtil.toJdbcValue(connection, db2Column, value);
             if (jdbcValue == null) {
-                Db2ComplexValueUtil.setNull(statement, index, db2Column);
-            } else if (DriverReflectionUtil.isType(jdbcValue, "db2.sql.Datum")) {
+                ShellDb2ComplexValueUtil.setNull(statement, index, db2Column);
+            } else if (ShellDriverReflectionUtil.isType(jdbcValue, "db2.sql.Datum")) {
                 this.setDb2Object(statement, index, jdbcValue);
             } else {
                 statement.setObject(index, jdbcValue,
@@ -2030,7 +2030,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     static void bindNullValue(PreparedStatement statement, DBColumn column, int index) throws SQLException {
         if (column instanceof Db2Column db2Column
                 && (db2Column.isObjectType() || db2Column.isCollectionType())) {
-            Db2ComplexValueUtil.setNull(statement, index, db2Column);
+            ShellDb2ComplexValueUtil.setNull(statement, index, db2Column);
             return;
         }
         if (column instanceof Db2Column db2Column
@@ -2043,7 +2043,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     private String valuePlaceholder(DBColumn column, Object value) {
         if (this.useInlineComplexLiteral(column, value)) {
-            return Db2ComplexValueUtil.toSqlLiteral((Db2Column) column, value);
+            return ShellDb2ComplexValueUtil.toSqlLiteral((Db2Column) column, value);
         }
         if (this.isXmlTypeColumn(column) && this.hasXmlContent(value)) {
             return "XMLPARSE(DOCUMENT CAST(? AS CLOB))";
@@ -2113,7 +2113,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     private void setDb2ObjectOrObject(PreparedStatement statement, int index, Object value)
             throws SQLException {
         try {
-            DriverReflectionUtil.invoke(statement, "setDb2Object", index, value);
+            ShellDriverReflectionUtil.invoke(statement, "setDb2Object", index, value);
         } catch (NoSuchMethodException ignored) {
             statement.setObject(index, value);
         } catch (ReflectiveOperationException | RuntimeException ex) {
@@ -2124,7 +2124,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     private void setDb2Object(PreparedStatement statement, int index, Object value)
             throws SQLException {
         try {
-            DriverReflectionUtil.invoke(statement, "setDb2Object", index, value);
+            ShellDriverReflectionUtil.invoke(statement, "setDb2Object", index, value);
         } catch (ReflectiveOperationException | RuntimeException ex) {
             throw new SQLException("Failed to bind Db2 JDBC object", ex);
         }
@@ -2134,10 +2134,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         ClassLoader loader = connection.getClass().getClassLoader();
         try {
             if (value instanceof OffsetDateTime dateTime) {
-                return DriverReflectionUtil.construct(loader, "db2.sql.TIMESTAMPTZ",
+                return ShellDriverReflectionUtil.construct(loader, "db2.sql.TIMESTAMPTZ",
                         new Class<?>[]{OffsetDateTime.class}, dateTime);
             }
-            return DriverReflectionUtil.construct(loader, "db2.sql.TIMESTAMPTZ",
+            return ShellDriverReflectionUtil.construct(loader, "db2.sql.TIMESTAMPTZ",
                     new Class<?>[]{Connection.class, String.class}, connection, value.toString());
         } catch (ReflectiveOperationException | RuntimeException ex) {
             throw new SQLException("Failed to create Db2 TIMESTAMPTZ value", ex);
@@ -3926,7 +3926,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             IOUtil.close(resultSet);
             for (Db2Column column : columns) {
                 if (column.isObjectType() || column.isCollectionType()) {
-                    column.setTypeMeta(Db2ComplexValueUtil.loadTypeMeta(
+                    column.setTypeMeta(ShellDb2ComplexValueUtil.loadTypeMeta(
                             connection, column.getTypeOwner(), column.getType()));
                 }
             }
@@ -4091,7 +4091,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 for (Db2Column column : recordColumns) {
                     Object data = row[index++];
                     if (column.isObjectType() || column.isCollectionType()) {
-                        data = Db2ComplexValueUtil.toJsonValue(connection, data);
+                        data = ShellDb2ComplexValueUtil.toJsonValue(connection, data);
                     } else {
                         data = ShellDb2DataUtil.valueStandardization(connection, data);
                     }
@@ -5647,7 +5647,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         for (Db2Column column : columns) {
                             Object data = ShellDb2DataUtil.materialize(resultSet, column);
                             if (column.isObjectType() || column.isCollectionType()) {
-                                data = Db2ComplexValueUtil.toJsonValue(connection, data);
+                                data = ShellDb2ComplexValueUtil.toJsonValue(connection, data);
                             } else {
                                 data = ShellDb2DataUtil.valueStandardization(connection, data);
                             }

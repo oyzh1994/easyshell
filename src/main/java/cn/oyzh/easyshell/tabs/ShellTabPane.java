@@ -55,7 +55,7 @@ import cn.oyzh.easyshell.tabs.vnc1.ShellVNCTab;
 import cn.oyzh.easyshell.tabs.webdav.ShellWebdavTab;
 import cn.oyzh.easyshell.tabs.zk.ShellZKTab;
 import cn.oyzh.easyshell.util.ShellClientUtil;
-import cn.oyzh.easyshell.util.ShellDBDriverExceptionUtil;
+import cn.oyzh.easyshell.util.driver.ShellDriverExceptionUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.event.EventSubscribe;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
@@ -425,7 +425,7 @@ public class ShellTabPane extends RichTabPane implements FXEventListener {
                 }
             }
         } catch (Throwable ex) {
-            if (ShellDBDriverExceptionUtil.isMissingDriver(ex)) {
+            if (ShellDriverExceptionUtil.isMissingDriver(ex)) {
                 return;
             }
             ex.printStackTrace();

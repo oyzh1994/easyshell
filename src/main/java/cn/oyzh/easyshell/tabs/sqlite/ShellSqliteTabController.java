@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.tabs.ShellBaseTabController;
 import cn.oyzh.easyshell.trees.sqlite.ShellSqliteTreeView;
 import cn.oyzh.easyshell.util.ShellClientUtil;
-import cn.oyzh.easyshell.util.ShellDBDriverExceptionUtil;
+import cn.oyzh.easyshell.util.driver.ShellDriverExceptionUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
 import cn.oyzh.fx.gui.text.field.FilterTextField;
 import cn.oyzh.fx.plus.controls.pane.FXSplitPane;
@@ -114,7 +114,7 @@ public class ShellSqliteTabController extends ShellBaseTabController {
                 ShellSqliteQueryUtil.updateIndex(this.client);
                 this.hideLeft();
             } catch (Throwable ex) {
-                if (ShellDBDriverExceptionUtil.isMissingDriver(ex)) {
+                if (ShellDriverExceptionUtil.isMissingDriver(ex)) {
                     return;
                 }
                 if (!ThreadUtil.isInterrupted()) {

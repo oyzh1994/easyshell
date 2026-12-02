@@ -63,7 +63,7 @@ import cn.oyzh.easyshell.mariadb.view.MariadbCreateViewParam;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExplainResult;
-import cn.oyzh.easyshell.util.ShellDatabaseProxyTunnel;
+import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbUtil;
 import cn.oyzh.fx.db.DBClient;
@@ -116,7 +116,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     private SSHJumpForwarder jumpForwarder;
 
-    private ShellDatabaseProxyTunnel proxyTunnel;
+    private ShellDBProxyTunnel proxyTunnel;
 
     /**
      * db信息
@@ -280,7 +280,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             ShellProxyConfig proxyConfig = this.shellConnect.getProxyConfig();
             this.closeProxyTunnel();
             try {
-                this.proxyTunnel = new ShellDatabaseProxyTunnel(proxyConfig, ip, port,
+                this.proxyTunnel = new ShellDBProxyTunnel(proxyConfig, ip, port,
                         this.shellConnect.connectTimeOutMs());
                 int localPort = this.proxyTunnel.start();
                 connConfig.setHost("127.0.0.1");

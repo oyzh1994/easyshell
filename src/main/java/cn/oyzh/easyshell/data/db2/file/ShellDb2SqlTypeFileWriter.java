@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.data.db2.file;
 import cn.oyzh.common.file.LineFileWriter;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
-import cn.oyzh.easyshell.util.db2.Db2InsertSqlBuilder;
-import cn.oyzh.easyshell.util.db2.Db2ComplexValueUtil;
+import cn.oyzh.easyshell.util.db2.ShellDb2InsertSqlBuilder;
+import cn.oyzh.easyshell.util.db2.ShellDb2ComplexValueUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 
@@ -70,7 +70,7 @@ public class ShellDb2SqlTypeFileWriter extends ShellDb2TypeFileWriter {
 
     @Override
     public void writeRecord(Map<String, Object> object) throws Exception {
-        this.writer.writeLine(Db2InsertSqlBuilder.build(this.columns, object, this.config.isIncludeTitle()));
+        this.writer.writeLine(ShellDb2InsertSqlBuilder.build(this.columns, object, this.config.isIncludeTitle()));
     }
 
     @Override
@@ -90,7 +90,7 @@ public class ShellDb2SqlTypeFileWriter extends ShellDb2TypeFileWriter {
         //            return "ST_GeomFromText('" + value + "')";
         //        }
         if (column.isObjectType() || column.isCollectionType()) {
-            return Db2ComplexValueUtil.toSqlLiteral(column, value, false);
+            return ShellDb2ComplexValueUtil.toSqlLiteral(column, value, false);
         }
         return ShellDb2DataUtil.parameterizedForSql(column, value);
     }

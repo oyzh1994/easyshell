@@ -27,9 +27,9 @@ import java.util.Set;
 /**
  * Db2对象/集合类型与JSON结构互转。
  */
-public final class Db2ComplexValueUtil {
+public final class ShellDb2ComplexValueUtil {
 
-    private Db2ComplexValueUtil() {
+    private ShellDb2ComplexValueUtil() {
     }
 
     /**

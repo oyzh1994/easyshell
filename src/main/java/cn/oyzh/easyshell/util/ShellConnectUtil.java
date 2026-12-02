@@ -1,25 +1,15 @@
 package cn.oyzh.easyshell.util;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.rdp.ShellRDPProxyTunnel;
 import cn.oyzh.easyshell.rdp.ShellRDPUtil;
-import cn.oyzh.easyshell.store.ShellSettingStore;
+import cn.oyzh.easyshell.util.driver.ShellDriverExceptionUtil;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
-import com.jediterm.terminal.ui.FXTerminalPanel;
-import javafx.scene.Node;
-import javafx.scene.image.Image;
-import javafx.scene.layout.Background;
-import javafx.scene.layout.BackgroundImage;
-import javafx.scene.layout.BackgroundPosition;
-import javafx.scene.layout.BackgroundRepeat;
-import javafx.scene.layout.BackgroundSize;
 
 /**
  * shell连接工具类
@@ -234,7 +224,7 @@ public class ShellConnectUtil {
                     client.close();
                 }
             } catch (Throwable ex) {
-                if (ShellDBDriverExceptionUtil.isMissingDriver(ex)) {
+                if (ShellDriverExceptionUtil.isMissingDriver(ex)) {
                     return;
                 }
                 ex.printStackTrace();
