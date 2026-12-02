@@ -1,12 +1,8 @@
 package cn.oyzh.easyshell.sqlserver.check;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.easyshell.db.ShellDBCheckControlHelper;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
-import cn.oyzh.fx.plus.tableview.TableViewUtil;
-import cn.oyzh.i18n.I18nHelper;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -23,16 +19,7 @@ public class SqlServerCheckControl extends SqlServerCheck {
      * @return 名称编辑控件
      */
     public ClearableTextField getNameControl() {
-        ClearableTextField textField = new ClearableTextField();
-        textField.setPromptText(I18nHelper.pleaseInputName());
-        if (StringUtil.isEmpty(this.getName())) {
-            this.setName(DBUtil.genCheckName());
-        }
-        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setName(newValue));
-        textField.setText(this.getName());
-        TableViewUtil.rowOnCtrlS(textField);
-        TableViewUtil.selectRowOnMouseClicked(textField);
-        return textField;
+        return ShellDBCheckControlHelper.nameControl(this);
     }
 
     /**
@@ -41,13 +28,7 @@ public class SqlServerCheckControl extends SqlServerCheck {
      * @return 子语句编辑控件
      */
     public ClearableTextField getClauseControl() {
-        ClearableTextField textField = new ClearableTextField();
-        textField.setPromptText(I18nHelper.pleaseInputName());
-        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setClause(newValue));
-        textField.setText(this.getClause());
-        TableViewUtil.rowOnCtrlS(textField);
-        TableViewUtil.selectRowOnMouseClicked(textField);
-        return textField;
+        return ShellDBCheckControlHelper.clauseControl(this);
     }
 
     /**
@@ -57,9 +38,7 @@ public class SqlServerCheckControl extends SqlServerCheck {
      * @return 检查约束编辑控件
      */
     public static SqlServerCheckControl of(SqlServerCheck check) {
-        SqlServerCheckControl control = new SqlServerCheckControl();
-        control.copy(check);
-        return control;
+        return ShellDBCheckControlHelper.of(check, SqlServerCheckControl::new);
     }
 
     /**
@@ -69,10 +48,6 @@ public class SqlServerCheckControl extends SqlServerCheck {
      * @return 检查约束编辑控件列表
      */
     public static List<SqlServerCheckControl> of(List<SqlServerCheck> checks) {
-        List<SqlServerCheckControl> controls = new ArrayList<>();
-        for (SqlServerCheck check : checks) {
-            controls.add(of(check));
-        }
-        return controls;
+        return ShellDBCheckControlHelper.of(checks, SqlServerCheckControl::new);
     }
 }

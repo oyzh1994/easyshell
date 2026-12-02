@@ -1,175 +1,120 @@
 package cn.oyzh.easyshell.h2.column;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
+import cn.oyzh.easyshell.db.ShellDBColumnControlHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
-import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.i18n.I18nHelper;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
- * H2 表设计字段控制组件。
+ * H2 表设计字段控制组件
  *
  * @since 2026-11-02
  */
 public class H2ColumnControl extends H2Column {
 
+    /**
+     * 创建名称编辑控件
+     *
+     * @return 名称编辑控件
+     */
     public ClearableTextField getNameControl() {
-        ClearableTextField field = new ClearableTextField();
-        field.setPromptText(I18nHelper.pleaseInputName());
-        field.setText(this.getName());
-        field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setName(newValue);
-            this.setChanged(true);
-        });
-        TableViewUtil.rowOnCtrlS(field);
-        TableViewUtil.selectRowOnMouseClicked(field);
-        return field;
-    }
-
-    public DBFiledTypeComboBox getTypeControl() {
-        DBFiledTypeComboBox comboBox = new DBFiledTypeComboBox();
-        comboBox.setDialect(DBDialect.H2);
-        comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.setType(newValue);
-            this.setChanged(true);
-        });
-        String type = StringUtil.blankToDefault(this.getType(), "CHARACTER VARYING").toUpperCase();
-        comboBox.setIgnoreChanged(true);
-        try {
-            if (StringUtil.isBlank(this.getType())) {
-                this.setType(type);
-            }
-            if (comboBox.getItems().stream().noneMatch(item -> StringUtil.equalsIgnoreCase(item, type))) {
-                comboBox.getItems().add(0, type);
-            }
-            comboBox.selectFirstIfNull(type);
-        } finally {
-            comboBox.setIgnoreChanged(false);
-        }
-        TableViewUtil.rowOnCtrlS(comboBox);
-        TableViewUtil.selectRowOnMouseClicked(comboBox);
-        return comboBox;
-    }
-
-    public NumberTextField getSizeControl() {
-        NumberTextField field = new NumberTextField();
-        field.setPromptText(I18nHelper.pleaseInputContent());
-        field.setFlexWidth("100% - 12");
-        if (this.getSize() != null) {
-            field.setValue(this.getSize());
-        }
-        field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setSize(field.getIntValue());
-            this.setChanged(true);
-        });
-        TableViewUtil.rowOnCtrlS(field);
-        TableViewUtil.selectRowOnMouseClicked(field);
-        return field;
+        return ShellDBColumnControlHelper.nameControl(this, true);
     }
 
     /**
-     * 创建注释编辑控件。
+     * 创建注释编辑控件
      *
      * @return 注释编辑控件
      */
     public ClearableTextField getCommentControl() {
-        ClearableTextField field = new ClearableTextField();
-        field.setPromptText(I18nHelper.pleaseInputComment());
-        field.setFlexWidth("100% - 12");
-        field.setText(this.getComment());
-        field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setComment(newValue);
-            this.setChanged(true);
-        });
-        TableViewUtil.rowOnCtrlS(field);
-        TableViewUtil.selectRowOnMouseClicked(field);
-        return field;
+        return ShellDBColumnControlHelper.commentControl(this, true);
     }
 
     /**
-     * 创建小数位编辑控件。
+     * 创建长度编辑控件
+     *
+     * @return 长度编辑控件
+     */
+    public NumberTextField getSizeControl() {
+        return ShellDBColumnControlHelper.sizeControl(this, I18nHelper.pleaseInputContent(), false, true);
+    }
+
+    /**
+     * 创建小数位编辑控件
      *
      * @return 小数位编辑控件
      */
     public NumberTextField getDigitsControl() {
-        NumberTextField field = new NumberTextField();
-        field.setFlexWidth("100% - 12");
-        if (this.getDigits() != null) {
-            field.setValue(this.getDigits());
-        }
-        field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setDigits(field.getIntValue());
-            this.setChanged(true);
-        });
-        TableViewUtil.rowOnCtrlS(field);
-        TableViewUtil.selectRowOnMouseClicked(field);
-        return field;
+        return ShellDBColumnControlHelper.digitsControl(this, I18nHelper.pleaseInputContent(), true, true);
     }
 
-    public FXCheckBox getPrimaryKeyControl() {
-        FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(this.isPrimaryKey());
-        checkBox.selectedChanged((observable, oldValue, newValue) -> {
-            this.setPrimaryKey(newValue);
-            this.setChanged(true);
-        });
-        TableViewUtil.rowOnCtrlS(checkBox);
-        TableViewUtil.selectRowOnMouseClicked(checkBox);
-        return checkBox;
+    /**
+     * 创建类型选择控件
+     *
+     * @return 类型选择控件
+     */
+    public DBFiledTypeComboBox getTypeControl() {
+        return ShellDBColumnControlHelper.typeControl(this, DBDialect.H2, "CHARACTER VARYING", true);
     }
 
+    /**
+     * 创建是否可为空选择控件
+     *
+     * @return 是否可为空选择控件
+     */
     public FXCheckBox getNullableControl() {
-        FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(this.isNullable());
-        checkBox.selectedChanged((observable, oldValue, newValue) -> {
-            this.setNullable(newValue);
-            this.setChanged(true);
-        });
-        this.primaryKeyProperty().addListener((observable, oldValue, newValue) -> {
-            if (newValue) {
-                checkBox.setSelected(false);
-            }
-        });
-        TableViewUtil.rowOnCtrlS(checkBox);
-        TableViewUtil.selectRowOnMouseClicked(checkBox);
-        return checkBox;
+        return ShellDBColumnControlHelper.nullableControl(this, true);
     }
 
+    /**
+     * 创建主键选择控件
+     *
+     * @return 主键选择控件
+     */
+    public FXCheckBox getPrimaryKeyControl() {
+        return ShellDBColumnControlHelper.primaryKeyControl(this, true);
+    }
+
+    /**
+     * 创建唯一选择控件
+     *
+     * @return 唯一选择控件
+     */
     public FXCheckBox getUniqueControl() {
-        FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(this.isUnique());
-        checkBox.selectedChanged((observable, oldValue, newValue) -> {
-            this.setUnique(newValue);
-            this.setChanged(true);
-        });
-        TableViewUtil.rowOnCtrlS(checkBox);
-        TableViewUtil.selectRowOnMouseClicked(checkBox);
-        return checkBox;
+        return ShellDBColumnControlHelper.uniqueControl(this, this::isUnique, this::setUnique, true);
     }
 
+    /**
+     * 将字段转换为字段编辑控件
+     *
+     * @param column 字段
+     * @return 字段编辑控件
+     */
     public static H2ColumnControl of(H2Column column) {
-        H2ColumnControl control = new H2ColumnControl();
-        control.copy(column);
-        return control;
+        return ShellDBColumnControlHelper.of(column, H2ColumnControl::new);
     }
 
+    /**
+     * 将字段列表转换为字段编辑控件列表
+     *
+     * @param columns 字段列表
+     * @return 字段编辑控件列表
+     */
     public static List<H2ColumnControl> of(List<H2Column> columns) {
-        List<H2ColumnControl> controls = new ArrayList<>();
-        if (columns != null) {
-            for (H2Column column : columns) {
-                controls.add(of(column));
-            }
-        }
-        return controls;
+        return ShellDBColumnControlHelper.of(columns, H2ColumnControl::new);
     }
 
+    /**
+     * 字段是否无效
+     *
+     * @return 是否无效
+     */
     public boolean isInvalid() {
         return StringUtil.isBlank(this.getName()) || StringUtil.isBlank(this.getType());
     }

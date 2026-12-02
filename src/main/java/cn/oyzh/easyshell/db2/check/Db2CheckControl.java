@@ -1,12 +1,8 @@
 package cn.oyzh.easyshell.db2.check;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.easyshell.db.ShellDBCheckControlHelper;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
-import cn.oyzh.fx.plus.tableview.TableViewUtil;
-import cn.oyzh.i18n.I18nHelper;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -23,16 +19,7 @@ public class Db2CheckControl extends Db2Check {
      * @return 名称编辑控件
      */
     public ClearableTextField getNameControl() {
-        ClearableTextField textField = new ClearableTextField();
-        textField.setPromptText(I18nHelper.pleaseInputName());
-        if (StringUtil.isEmpty(this.getName())) {
-            this.setName(DBUtil.genCheckName());
-        }
-        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setName(newValue));
-        textField.setText(this.getName());
-        TableViewUtil.rowOnCtrlS(textField);
-        TableViewUtil.selectRowOnMouseClicked(textField);
-        return textField;
+        return ShellDBCheckControlHelper.nameControl(this);
     }
 
     /**
@@ -41,13 +28,7 @@ public class Db2CheckControl extends Db2Check {
      * @return 子语句编辑控件
      */
     public ClearableTextField getClauseControl() {
-        ClearableTextField textField = new ClearableTextField();
-        textField.setPromptText(I18nHelper.pleaseInputName());
-        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setClause(newValue));
-        textField.setText(this.getClause());
-        TableViewUtil.rowOnCtrlS(textField);
-        TableViewUtil.selectRowOnMouseClicked(textField);
-        return textField;
+        return ShellDBCheckControlHelper.clauseControl(this);
     }
 
     /**
@@ -57,9 +38,7 @@ public class Db2CheckControl extends Db2Check {
      * @return 检查约束编辑控件
      */
     public static Db2CheckControl of(Db2Check check) {
-        Db2CheckControl control = new Db2CheckControl();
-        control.copy(check);
-        return control;
+        return ShellDBCheckControlHelper.of(check, Db2CheckControl::new);
     }
 
     /**
@@ -69,10 +48,6 @@ public class Db2CheckControl extends Db2Check {
      * @return 检查约束编辑控件列表
      */
     public static List<Db2CheckControl> of(List<Db2Check> checks) {
-        List<Db2CheckControl> controls = new ArrayList<>();
-        for (Db2Check check : checks) {
-            controls.add(of(check));
-        }
-        return controls;
+        return ShellDBCheckControlHelper.of(checks, Db2CheckControl::new);
     }
 }

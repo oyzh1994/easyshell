@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.h2.index;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 import cn.oyzh.easyshell.fx.h2.table.ShellH2IndexFieldTextFiled;
 import cn.oyzh.easyshell.fx.h2.table.ShellH2IndexTypeComboBox;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
-import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -176,16 +176,13 @@ public class H2IndexControl extends H2Index {
                 ? value : value.substring(0, end);
     }
 
+    /**
+     * 创建唯一选择控件
+     *
+     * @return 唯一选择控件
+     */
     public FXCheckBox getUniqueControl() {
-        FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(this.isUnique());
-        checkBox.selectedChanged((observable, oldValue, newValue) -> {
-            this.setUnique(newValue);
-            this.setChanged(true);
-        });
-        TableViewUtil.rowOnCtrlS(checkBox);
-        TableViewUtil.selectRowOnMouseClicked(checkBox);
-        return checkBox;
+        return ShellDBIndexControlHelper.uniqueControl(this, true);
     }
 
     public ShellH2IndexTypeComboBox getTypeControl() {
@@ -200,18 +197,13 @@ public class H2IndexControl extends H2Index {
         return comboBox;
     }
 
+    /**
+     * 创建定义编辑控件
+     *
+     * @return 定义编辑控件
+     */
     public EditorEnlargeTextFiled getDefinitionControl() {
-        EditorEnlargeTextFiled field = new EditorEnlargeTextFiled();
-        field.setFormatType(EditorFormatType.SQL);
-        field.setPromptText(I18nHelper.pleaseInputContent());
-        field.setText(this.getDefinition());
-        field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setDefinition(newValue);
-            this.setChanged(true);
-        });
-        TableViewUtil.rowOnCtrlS(field);
-        TableViewUtil.selectRowOnMouseClicked(field);
-        return field;
+        return ShellDBIndexControlHelper.definitionControl(this, true);
     }
 
     public String getColumnDefinition() {
@@ -397,19 +389,23 @@ public class H2IndexControl extends H2Index {
         return -1;
     }
 
+    /**
+     * 将索引转换为索引编辑控件
+     *
+     * @param index 索引
+     * @return 索引编辑控件
+     */
     public static H2IndexControl of(H2Index index) {
-        H2IndexControl control = new H2IndexControl();
-        control.copy(index);
-        return control;
+        return ShellDBIndexControlHelper.of(index, H2IndexControl::new);
     }
 
-    public static List<H2IndexControl> of(List<H2Index> indexes) {
-        List<H2IndexControl> controls = new ArrayList<>();
-        if (indexes != null) {
-            for (H2Index index : indexes) {
-                controls.add(of(index));
-            }
-        }
-        return controls;
+    /**
+     * 将索引列表转换为索引编辑控件列表
+     *
+     * @param indices 索引列表
+     * @return 索引编辑控件列表
+     */
+    public static List<H2IndexControl> of(List<H2Index> indices) {
+        return ShellDBIndexControlHelper.of(indices, H2IndexControl::new);
     }
 }

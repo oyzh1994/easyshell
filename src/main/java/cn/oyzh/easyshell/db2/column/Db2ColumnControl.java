@@ -1,15 +1,12 @@
 package cn.oyzh.easyshell.db2.column;
 
-import cn.oyzh.easyshell.db2.column.Db2Column;
+import cn.oyzh.easyshell.db.ShellDBColumnControlHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
-import cn.oyzh.fx.plus.tableview.TableViewUtil;
-import cn.oyzh.i18n.I18nHelper;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -26,13 +23,7 @@ public class Db2ColumnControl extends Db2Column {
      * @return 名称编辑控件
      */
     public ClearableTextField getNameControl() {
-        ClearableTextField textField = new ClearableTextField();
-        textField.setPromptText(I18nHelper.pleaseInputName());
-        textField.setText(this.getName());
-        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setName(newValue));
-        TableViewUtil.rowOnCtrlS(textField);
-        TableViewUtil.selectRowOnMouseClicked(textField);
-        return textField;
+        return ShellDBColumnControlHelper.nameControl(this);
     }
 
     /**
@@ -41,14 +32,7 @@ public class Db2ColumnControl extends Db2Column {
      * @return 注释编辑控件
      */
     public ClearableTextField getCommentControl() {
-        ClearableTextField textField = new ClearableTextField();
-        textField.setPromptText(I18nHelper.pleaseInputComment());
-        textField.setFlexWidth("100% - 12");
-        textField.setText(this.getComment());
-        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setComment(newValue));
-        TableViewUtil.rowOnCtrlS(textField);
-        TableViewUtil.selectRowOnMouseClicked(textField);
-        return textField;
+        return ShellDBColumnControlHelper.commentControl(this);
     }
 
     /**
@@ -57,19 +41,7 @@ public class Db2ColumnControl extends Db2Column {
      * @return 长度编辑控件
      */
     public NumberTextField getSizeControl() {
-        NumberTextField textField = new NumberTextField();
-        textField.setFlexWidth("100% - 12");
-        TableViewUtil.rowOnCtrlS(textField);
-        if (this.getSize() != null) {
-            textField.setValue(this.getSize());
-        } else if (this.supportSize() && this.isCreated() && this.suggestSize() != null) {
-            Integer suggestSize = this.suggestSize();
-            textField.setValue(suggestSize);
-            this.setSize(suggestSize);
-        }
-        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setSize(textField.getIntValue()));
-        TableViewUtil.selectRowOnMouseClicked(textField);
-        return textField;
+        return ShellDBColumnControlHelper.sizeControl(this);
     }
 
     /**
@@ -78,13 +50,7 @@ public class Db2ColumnControl extends Db2Column {
      * @return 小数位编辑控件
      */
     public NumberTextField getDigitsControl() {
-        NumberTextField textField = new NumberTextField();
-        textField.setFlexWidth("100% - 12");
-        textField.setValue(this.getDigits());
-        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setDigits(textField.getIntValue()));
-        TableViewUtil.rowOnCtrlS(textField);
-        TableViewUtil.selectRowOnMouseClicked(textField);
-        return textField;
+        return ShellDBColumnControlHelper.digitsControl(this);
     }
 
     /**
@@ -93,18 +59,7 @@ public class Db2ColumnControl extends Db2Column {
      * @return 类型选择控件
      */
     public DBFiledTypeComboBox getTypeControl() {
-        DBFiledTypeComboBox comboBox = new DBFiledTypeComboBox();
-        comboBox.setDialect(DBDialect.DB2);
-        comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.setType(newValue);
-            if (this.isCreated() && this.getSize() == null && this.supportSize()) {
-                this.setSize(this.suggestSize());
-            }
-        });
-        comboBox.selectFirstIfNull(this.getType());
-        TableViewUtil.rowOnCtrlS(comboBox);
-        TableViewUtil.selectRowOnMouseClicked(comboBox);
-        return comboBox;
+        return ShellDBColumnControlHelper.typeControl(this, DBDialect.DB2);
     }
 
     /**
@@ -113,18 +68,7 @@ public class Db2ColumnControl extends Db2Column {
      * @return 是否可为空选择控件
      */
     public FXCheckBox getNullableControl() {
-        FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(this.isNullable());
-        checkBox.selectedChanged((observable, oldValue, newValue) -> this.setNullable(newValue));
-        // 监听主键值变化
-        this.primaryKeyProperty().addListener((observable, oldValue, newValue) -> {
-            if (newValue) {
-                checkBox.setSelected(false);
-            }
-        });
-        TableViewUtil.rowOnCtrlS(checkBox);
-        TableViewUtil.selectRowOnMouseClicked(checkBox);
-        return checkBox;
+        return ShellDBColumnControlHelper.nullableControl(this);
     }
 
     /**
@@ -133,14 +77,7 @@ public class Db2ColumnControl extends Db2Column {
      * @return 主键选择控件
      */
     public FXCheckBox getPrimaryKeyControl() {
-        FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(this.isPrimaryKey());
-        checkBox.selectedChanged((observable, oldValue, newValue) -> {
-            this.setPrimaryKey(newValue);
-        });
-        TableViewUtil.rowOnCtrlS(checkBox);
-        TableViewUtil.selectRowOnMouseClicked(checkBox);
-        return checkBox;
+        return ShellDBColumnControlHelper.primaryKeyControl(this);
     }
 
     // public ConfigurationSVGGlyph getConfigControl() {
@@ -162,9 +99,7 @@ public class Db2ColumnControl extends Db2Column {
      * @return 字段编辑控件
      */
     public static Db2ColumnControl of(Db2Column column) {
-        Db2ColumnControl control = new Db2ColumnControl();
-        control.copy(column);
-        return control;
+        return ShellDBColumnControlHelper.of(column, Db2ColumnControl::new);
     }
 
     /**
@@ -174,10 +109,6 @@ public class Db2ColumnControl extends Db2Column {
      * @return 字段编辑控件列表
      */
     public static List<Db2ColumnControl> of(List<Db2Column> columns) {
-        List<Db2ColumnControl> controls = new ArrayList<>();
-        for (Db2Column column : columns) {
-            controls.add(of(column));
-        }
-        return controls;
+        return ShellDBColumnControlHelper.of(columns, Db2ColumnControl::new);
     }
 }

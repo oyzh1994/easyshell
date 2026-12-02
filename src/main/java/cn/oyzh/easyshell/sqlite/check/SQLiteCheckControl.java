@@ -1,10 +1,9 @@
 package cn.oyzh.easyshell.sqlite.check;
 
+import cn.oyzh.easyshell.db.ShellDBCheckControlHelper;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
-import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import cn.oyzh.i18n.I18nHelper;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -14,45 +13,41 @@ import java.util.List;
  */
 public class SQLiteCheckControl extends SQLiteCheck {
 
+    /**
+     * 创建名称编辑控件
+     *
+     * @return 名称编辑控件
+     */
     public ClearableTextField getNameControl() {
-        ClearableTextField field = new ClearableTextField();
-        field.setText(this.getName());
-        field.setPromptText(I18nHelper.pleaseInputName());
-        field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setName(newValue);
-            this.setChanged(true);
-        });
-        TableViewUtil.rowOnCtrlS(field);
-        TableViewUtil.selectRowOnMouseClicked(field);
-        return field;
+        return ShellDBCheckControlHelper.nameControl(this, true);
     }
 
+    /**
+     * 创建子语句编辑控件
+     *
+     * @return 子语句编辑控件
+     */
     public ClearableTextField getClauseControl() {
-        ClearableTextField field = new ClearableTextField();
-        field.setText(this.getClause());
-        field.setPromptText(I18nHelper.pleaseInputContent());
-        field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setClause(newValue);
-            this.setChanged(true);
-        });
-        TableViewUtil.rowOnCtrlS(field);
-        TableViewUtil.selectRowOnMouseClicked(field);
-        return field;
+        return ShellDBCheckControlHelper.clauseControl(this, I18nHelper.pleaseInputContent(), true);
     }
 
+    /**
+     * 将检查约束转换为检查约束编辑控件
+     *
+     * @param check 检查约束
+     * @return 检查约束编辑控件
+     */
     public static SQLiteCheckControl of(SQLiteCheck check) {
-        SQLiteCheckControl control = new SQLiteCheckControl();
-        control.copy(check);
-        return control;
+        return ShellDBCheckControlHelper.of(check, SQLiteCheckControl::new);
     }
 
+    /**
+     * 将检查约束列表转换为检查约束编辑控件列表
+     *
+     * @param checks 检查约束列表
+     * @return 检查约束编辑控件列表
+     */
     public static List<SQLiteCheckControl> of(List<SQLiteCheck> checks) {
-        List<SQLiteCheckControl> controls = new ArrayList<>();
-        if (checks != null) {
-            for (SQLiteCheck check : checks) {
-                controls.add(of(check));
-            }
-        }
-        return controls;
+        return ShellDBCheckControlHelper.of(checks, SQLiteCheckControl::new);
     }
 }

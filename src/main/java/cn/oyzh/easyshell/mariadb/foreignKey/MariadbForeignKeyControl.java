@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mariadb.foreignKey;
 
-import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 import cn.oyzh.easyshell.fx.mariadb.ShellMariadbDatabaseComboBox;
 import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbFieldTextFiled;
 import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbForeignKeyPolicyComboBox;
@@ -8,13 +8,8 @@ import cn.oyzh.easyshell.fx.mariadb.table.ShellMariadbTableComboBox;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbSelectColumnParam;
-import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
-import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
-import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.i18n.I18nHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,27 +51,12 @@ public class MariadbForeignKeyControl extends MariadbForeignKey {
     }
 
     /**
-     * 获取名称组件
+     * 创建名称编辑控件
      *
-     * @return 名称组件
+     * @return 名称编辑控件
      */
     public FXTextField getNameControl() {
-        try {
-            ClearableTextField textField = new ClearableTextField();
-            textField.setPromptText(I18nHelper.pleaseInputName());
-            if (StringUtil.isEmpty(this.getName())) {
-                this.setName(DBUtil.genForeignKeyName());
-            }
-            textField.addTextChangeListener((observable, oldValue, newValue) -> this.setName(newValue));
-            textField.setText(this.getName());
-            TableViewUtil.rowOnCtrlS(textField);
-            TableViewUtil.selectRowOnMouseClicked(textField);
-            return textField;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
-        return null;
+        return ShellDBForeignKeyControlHelper.nameControl(this);
     }
 
     /**
@@ -149,22 +129,12 @@ public class MariadbForeignKeyControl extends MariadbForeignKey {
     }
 
     /**
-     * 获取删除策略组件
+     * 创建删除策略选择控件
      *
-     * @return 删除策略组件
+     * @return 删除策略选择控件
      */
     public ShellMariadbForeignKeyPolicyComboBox getDeletePolicyControl() {
-        try {
-            ShellMariadbForeignKeyPolicyComboBox comboBox = new ShellMariadbForeignKeyPolicyComboBox();
-            comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setDeletePolicy(newValue));
-            comboBox.selectFirstIfNull(this.getDeletePolicy());
-            TableViewUtil.rowOnCtrlS(comboBox);
-            TableViewUtil.selectRowOnMouseClicked(comboBox);
-            return comboBox;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-        return null;
+        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellMariadbForeignKeyPolicyComboBox(), this);
     }
 
     /**
@@ -197,22 +167,12 @@ public class MariadbForeignKeyControl extends MariadbForeignKey {
     }
 
     /**
-     * 获取更新策略组件
+     * 创建更新策略选择控件
      *
-     * @return 更新策略组件
+     * @return 更新策略选择控件
      */
     public ShellMariadbForeignKeyPolicyComboBox getUpdatePolicyControl() {
-        try {
-            ShellMariadbForeignKeyPolicyComboBox comboBox = new ShellMariadbForeignKeyPolicyComboBox();
-            comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setUpdatePolicy(newValue));
-            comboBox.selectFirstIfNull(this.getUpdatePolicy());
-            TableViewUtil.rowOnCtrlS(comboBox);
-            TableViewUtil.selectRowOnMouseClicked(comboBox);
-            return comboBox;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-        return null;
+        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellMariadbForeignKeyPolicyComboBox(), this);
     }
 
     @Override
@@ -221,28 +181,22 @@ public class MariadbForeignKeyControl extends MariadbForeignKey {
     }
 
     /**
-     * 根据外键构建组件
+     * 将外键转换为外键编辑控件
      *
      * @param foreignKey 外键
-     * @return 组件
+     * @return 外键编辑控件
      */
     public static MariadbForeignKeyControl of(MariadbForeignKey foreignKey) {
-        MariadbForeignKeyControl control = new MariadbForeignKeyControl();
-        control.copy(foreignKey);
-        return control;
+        return ShellDBForeignKeyControlHelper.of(foreignKey, MariadbForeignKeyControl::new);
     }
 
     /**
-     * 根据外键列表构建组件列表
+     * 将外键列表转换为外键编辑控件列表
      *
      * @param foreignKeys 外键列表
-     * @return 组件列表
+     * @return 外键编辑控件列表
      */
     public static List<MariadbForeignKeyControl> of(List<MariadbForeignKey> foreignKeys) {
-        List<MariadbForeignKeyControl> controls = new ArrayList<>();
-        for (MariadbForeignKey foreignKey : foreignKeys) {
-            controls.add(of(foreignKey));
-        }
-        return controls;
+        return ShellDBForeignKeyControlHelper.of(foreignKeys, MariadbForeignKeyControl::new);
     }
 }

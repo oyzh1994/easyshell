@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite.foreignKey;
 
+import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexFieldTextFiled;
 import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteTableComboBox;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
@@ -8,11 +9,9 @@ import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
-import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.ComboBox;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -21,9 +20,6 @@ import java.util.List;
  * @since 2026-11-02
  */
 public class SQLiteForeignKeyControl extends SQLiteForeignKey {
-
-    private static final List<String> POLICIES = Arrays.asList(
-            "NO ACTION", "RESTRICT", "CASCADE", "SET NULL", "SET DEFAULT");
 
     private List<? extends SQLiteColumn> columnList;
 
@@ -52,17 +48,13 @@ public class SQLiteForeignKeyControl extends SQLiteForeignKey {
         this.refreshReferencedColumns();
     }
 
+    /**
+     * 创建名称编辑控件
+     *
+     * @return 名称编辑控件
+     */
     public ClearableTextField getNameControl() {
-        ClearableTextField field = new ClearableTextField();
-        field.setText(this.getName());
-        field.setPromptText(I18nHelper.pleaseInputName());
-        field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setName(newValue);
-            this.setChanged(true);
-        });
-        TableViewUtil.rowOnCtrlS(field);
-        TableViewUtil.selectRowOnMouseClicked(field);
-        return field;
+        return ShellDBForeignKeyControlHelper.nameControl(this, true);
     }
 
     public ShellSqliteIndexFieldTextFiled getColumnControl() {
@@ -127,39 +119,41 @@ public class SQLiteForeignKeyControl extends SQLiteForeignKey {
         }
     }
 
+    /**
+     * 创建删除策略选择控件
+     *
+     * @return 删除策略选择控件
+     */
     public ComboBox<String> getDeletePolicyControl() {
-        return this.policyControl(this.getDeletePolicy(), this::setDeletePolicy);
+        return ShellDBForeignKeyControlHelper.deletePolicyControl(this);
     }
 
+    /**
+     * 创建更新策略选择控件
+     *
+     * @return 更新策略选择控件
+     */
     public ComboBox<String> getUpdatePolicyControl() {
-        return this.policyControl(this.getUpdatePolicy(), this::setUpdatePolicy);
+        return ShellDBForeignKeyControlHelper.updatePolicyControl(this);
     }
 
-    private ComboBox<String> policyControl(String value, java.util.function.Consumer<String> consumer) {
-        ComboBox<String> comboBox = new ComboBox<>();
-        comboBox.getItems().setAll(POLICIES);
-        comboBox.setValue(StringUtil.blankToDefault(value, "NO ACTION"));
-        comboBox.valueProperty().addListener((observable, oldValue, newValue) -> {
-            consumer.accept(newValue);
-            this.setChanged(true);
-        });
-        TableViewUtil.selectRowOnMouseClicked(comboBox);
-        return comboBox;
-    }
-
+    /**
+     * 将外键转换为外键编辑控件
+     *
+     * @param foreignKey 外键
+     * @return 外键编辑控件
+     */
     public static SQLiteForeignKeyControl of(SQLiteForeignKey foreignKey) {
-        SQLiteForeignKeyControl control = new SQLiteForeignKeyControl();
-        control.copy(foreignKey);
-        return control;
+        return ShellDBForeignKeyControlHelper.of(foreignKey, SQLiteForeignKeyControl::new);
     }
 
+    /**
+     * 将外键列表转换为外键编辑控件列表
+     *
+     * @param foreignKeys 外键列表
+     * @return 外键编辑控件列表
+     */
     public static List<SQLiteForeignKeyControl> of(List<SQLiteForeignKey> foreignKeys) {
-        List<SQLiteForeignKeyControl> controls = new ArrayList<>();
-        if (foreignKeys != null) {
-            for (SQLiteForeignKey foreignKey : foreignKeys) {
-                controls.add(of(foreignKey));
-            }
-        }
-        return controls;
+        return ShellDBForeignKeyControlHelper.of(foreignKeys, SQLiteForeignKeyControl::new);
     }
 }

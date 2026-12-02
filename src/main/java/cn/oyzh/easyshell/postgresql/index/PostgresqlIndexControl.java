@@ -1,15 +1,13 @@
 package cn.oyzh.easyshell.postgresql.index;
 
-import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlIndexFieldTextFiled;
 import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlIndexMethodComboBox;
 //import cn.oyzh.easyshell.fx.postgresql.table.ShellPostgresqlIndexTypeComboBox;
-import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
-import cn.oyzh.i18n.I18nHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -37,21 +35,12 @@ public class PostgresqlIndexControl extends PostgresqlIndex {
     }
 
     /**
-     * 获取名称组件
+     * 创建名称编辑控件
      *
-     * @return 名称组件
+     * @return 名称编辑控件
      */
     public ClearableTextField getNameControl() {
-        ClearableTextField textField = new ClearableTextField();
-        if (StringUtil.isEmpty(this.getName())) {
-            this.setName(DBUtil.genIndexName());
-        }
-        textField.setText(this.getName());
-        textField.setPromptText(I18nHelper.pleaseInputName());
-        textField.addTextChangeListener((observable, oldValue, newValue) -> this.setName(newValue));
-        TableViewUtil.rowOnCtrlS(textField);
-        TableViewUtil.selectRowOnMouseClicked(textField);
-        return textField;
+        return ShellDBIndexControlHelper.nameControl(this);
     }
 
     /**
@@ -73,17 +62,12 @@ public class PostgresqlIndexControl extends PostgresqlIndex {
     }
 
     /**
-     * 获取唯一组件
+     * 创建唯一选择控件
      *
-     * @return 唯一组件
+     * @return 唯一选择控件
      */
     public FXCheckBox getUniqueControl() {
-        FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(this.isUnique());
-        checkBox.selectedChanged((observable, oldValue, newValue) -> this.setUnique(newValue));
-        TableViewUtil.rowOnCtrlS(checkBox);
-        TableViewUtil.selectRowOnMouseClicked(checkBox);
-        return checkBox;
+        return ShellDBIndexControlHelper.uniqueControl(this);
     }
 
     // 索引类型仅剩 NORMAL，BTREE/HASH/GIN/GIST/BRIN/SPGIST 由 methodControl 提供。
@@ -104,42 +88,31 @@ public class PostgresqlIndexControl extends PostgresqlIndex {
     // }
 
     /**
-     * 获取方式组件
+     * 创建方式选择控件
      *
-     * @return 方式组件
+     * @return 方式选择控件
      */
     public ShellPostgresqlIndexMethodComboBox getMethodControl() {
-        ShellPostgresqlIndexMethodComboBox comboBox = new ShellPostgresqlIndexMethodComboBox();
-        comboBox.selectFirstIfNull(this.getMethod());
-        comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setMethod(newValue));
-        TableViewUtil.rowOnCtrlS(comboBox);
-        TableViewUtil.selectRowOnMouseClicked(comboBox);
-        return comboBox;
+        return ShellDBIndexControlHelper.methodControl(new ShellPostgresqlIndexMethodComboBox(), this);
     }
 
     /**
-     * 根据索引构建组件
+     * 将索引转换为索引编辑控件
      *
      * @param index 索引
-     * @return 组件
+     * @return 索引编辑控件
      */
     public static PostgresqlIndexControl of(PostgresqlIndex index) {
-        PostgresqlIndexControl control = new PostgresqlIndexControl();
-        control.copy(index);
-        return control;
+        return ShellDBIndexControlHelper.of(index, PostgresqlIndexControl::new);
     }
 
     /**
-     * 根据索引列表构建组件列表
+     * 将索引列表转换为索引编辑控件列表
      *
      * @param indices 索引列表
-     * @return 组件列表
+     * @return 索引编辑控件列表
      */
     public static List<PostgresqlIndexControl> of(List<PostgresqlIndex> indices) {
-        List<PostgresqlIndexControl> controls = new ArrayList<>();
-        for (PostgresqlIndex index : indices) {
-            controls.add(of(index));
-        }
-        return controls;
+        return ShellDBIndexControlHelper.of(indices, PostgresqlIndexControl::new);
     }
 }

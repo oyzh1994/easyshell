@@ -1,0 +1,185 @@
+package cn.oyzh.easyshell.db;
+
+import cn.oyzh.common.object.ObjectCopier;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.gui.text.field.ClearableTextField;
+import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+import javafx.scene.control.ComboBox;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.tableview.TableViewUtil;
+import cn.oyzh.fx.plus.window.StageManager;
+import cn.oyzh.i18n.I18nHelper;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
+
+/**
+ * 外键编辑控件公共构造器。
+ *
+ * @author oyzh
+ * @since 2026-12-02
+ */
+public class ShellDBForeignKeyControlHelper {
+
+    /**
+     * 外键策略
+     */
+    private static final List<String> POLICIES = List.of(
+            "NO ACTION", "RESTRICT", "CASCADE", "SET NULL", "SET DEFAULT");
+
+    private ShellDBForeignKeyControlHelper() {
+    }
+
+    /**
+     * 构造名称编辑控件（名称为空时自动生成）。
+     *
+     * @param foreignKey 外键
+     * @return 名称编辑控件
+     */
+    public static ClearableTextField nameControl(DBForeignKey foreignKey) {
+        try {
+            ClearableTextField textField = new ClearableTextField();
+            textField.setPromptText(I18nHelper.pleaseInputName());
+            if (StringUtil.isEmpty(foreignKey.getName())) {
+                foreignKey.setName(DBUtil.genForeignKeyName());
+            }
+            textField.addTextChangeListener((observable, oldValue, newValue) -> foreignKey.setName(newValue));
+            textField.setText(foreignKey.getName());
+            TableViewUtil.rowOnCtrlS(textField);
+            TableViewUtil.selectRowOnMouseClicked(textField);
+            return textField;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+        return null;
+    }
+
+    /**
+     * 构造名称编辑控件（不自动生成名称，可标记变更）。
+     *
+     * @param foreignKey  外键
+     * @param markChanged 编辑后是否标记为已变更
+     * @return 名称编辑控件
+     */
+    public static ClearableTextField nameControl(DBForeignKey foreignKey, boolean markChanged) {
+        ClearableTextField textField = new ClearableTextField();
+        textField.setText(foreignKey.getName());
+        textField.setPromptText(I18nHelper.pleaseInputName());
+        textField.addTextChangeListener((observable, oldValue, newValue) -> {
+            foreignKey.setName(newValue);
+            if (markChanged) {
+                foreignKey.setChanged(true);
+            }
+        });
+        TableViewUtil.rowOnCtrlS(textField);
+        TableViewUtil.selectRowOnMouseClicked(textField);
+        return textField;
+    }
+
+    /**
+     * 构造删除策略选择控件。
+     *
+     * @param comboBox   方言提供的策略下拉框
+     * @param foreignKey 外键
+     * @param <C>        下拉框类型
+     * @return 删除策略选择控件
+     */
+    public static <C extends FXComboBox<String>> C deletePolicyControl(C comboBox, DBForeignKey foreignKey) {
+        comboBox.selectedItemChanged((observable, oldValue, newValue) -> foreignKey.setDeletePolicy(newValue));
+        comboBox.selectFirstIfNull(foreignKey.getDeletePolicy());
+        TableViewUtil.rowOnCtrlS(comboBox);
+        TableViewUtil.selectRowOnMouseClicked(comboBox);
+        return comboBox;
+    }
+
+    /**
+     * 构造更新策略选择控件。
+     *
+     * @param comboBox   方言提供的策略下拉框
+     * @param foreignKey 外键
+     * @param <C>        下拉框类型
+     * @return 更新策略选择控件
+     */
+    public static <C extends FXComboBox<String>> C updatePolicyControl(C comboBox, DBForeignKey foreignKey) {
+        comboBox.selectedItemChanged((observable, oldValue, newValue) -> foreignKey.setUpdatePolicy(newValue));
+        comboBox.selectFirstIfNull(foreignKey.getUpdatePolicy());
+        TableViewUtil.rowOnCtrlS(comboBox);
+        TableViewUtil.selectRowOnMouseClicked(comboBox);
+        return comboBox;
+    }
+
+    /**
+     * 构造删除策略选择控件（JavaFX 原生下拉框，用于 H2、SQLite）。
+     *
+     * @param foreignKey 外键
+     * @return 删除策略选择控件
+     */
+    public static ComboBox<String> deletePolicyControl(DBForeignKey foreignKey) {
+        return policyControl(foreignKey.getDeletePolicy(), foreignKey::setDeletePolicy, foreignKey);
+    }
+
+    /**
+     * 构造更新策略选择控件（JavaFX 原生下拉框，用于 H2、SQLite）。
+     *
+     * @param foreignKey 外键
+     * @return 更新策略选择控件
+     */
+    public static ComboBox<String> updatePolicyControl(DBForeignKey foreignKey) {
+        return policyControl(foreignKey.getUpdatePolicy(), foreignKey::setUpdatePolicy, foreignKey);
+    }
+
+    /**
+     * 构造策略选择控件。
+     *
+     * @param value      当前策略
+     * @param setter     策略设置器
+     * @param foreignKey 外键
+     * @return 策略选择控件
+     */
+    private static ComboBox<String> policyControl(String value, Consumer<String> setter, DBForeignKey foreignKey) {
+        ComboBox<String> comboBox = new ComboBox<>();
+        comboBox.getItems().setAll(POLICIES);
+        comboBox.setValue(StringUtil.blankToDefault(value, "NO ACTION"));
+        comboBox.valueProperty().addListener((observable, oldValue, newValue) -> {
+            setter.accept(newValue);
+            foreignKey.setChanged(true);
+        });
+        TableViewUtil.selectRowOnMouseClicked(comboBox);
+        return comboBox;
+    }
+
+    /**
+     * 将外键转换为外键编辑控件。
+     *
+     * @param foreignKey 外键
+     * @param creator    控件创建器
+     * @return 外键编辑控件
+     */
+    public static <M extends DBForeignKey, C extends DBForeignKey & ObjectCopier<M>> C of(M foreignKey, Supplier<C> creator) {
+        C control = creator.get();
+        control.copy(foreignKey);
+        return control;
+    }
+
+    /**
+     * 将外键列表转换为外键编辑控件列表。
+     *
+     * @param foreignKeys 外键列表
+     * @param creator     控件创建器
+     * @return 外键编辑控件列表
+     */
+    public static <M extends DBForeignKey, C extends DBForeignKey & ObjectCopier<M>> List<C> of(List<M> foreignKeys, Supplier<C> creator) {
+        List<C> controls = new ArrayList<>();
+        if (foreignKeys != null) {
+            for (M foreignKey : foreignKeys) {
+                controls.add(of(foreignKey, creator));
+            }
+        }
+        return controls;
+    }
+}

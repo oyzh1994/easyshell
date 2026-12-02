@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.sqlite.index;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDBIndexControlHelper;
 import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexFieldTextFiled;
 //import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexMethodComboBox;
 //import cn.oyzh.easyshell.fx.sqlite.table.ShellSqliteIndexTypeComboBox;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
-import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -66,17 +66,12 @@ public class SQLiteIndexControl extends SQLiteIndex {
     }
 
     /**
-     * 获取唯一组件
+     * 创建唯一选择控件
      *
-     * @return 唯一组件
+     * @return 唯一选择控件
      */
     public FXCheckBox getUniqueControl() {
-        FXCheckBox checkBox = new FXCheckBox();
-        checkBox.setSelected(this.isUnique());
-        checkBox.selectedChanged((observable, oldValue, newValue) -> this.setUnique(newValue));
-        TableViewUtil.rowOnCtrlS(checkBox);
-        TableViewUtil.selectRowOnMouseClicked(checkBox);
-        return checkBox;
+        return ShellDBIndexControlHelper.uniqueControl(this);
     }
 
     public List<String> getColumnNames() {
@@ -215,18 +210,13 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return field;
     }
 
+    /**
+     * 创建定义编辑控件
+     *
+     * @return 定义编辑控件
+     */
     public EditorEnlargeTextFiled getDefinitionControl() {
-        EditorEnlargeTextFiled field = new EditorEnlargeTextFiled();
-        field.setFormatType(EditorFormatType.SQL);
-        field.setPromptText(I18nHelper.pleaseInputContent());
-        field.setText(this.getDefinition());
-        field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setDefinition(newValue);
-            this.setChanged(true);
-        });
-        TableViewUtil.rowOnCtrlS(field);
-        TableViewUtil.selectRowOnMouseClicked(field);
-        return field;
+        return ShellDBIndexControlHelper.definitionControl(this, true);
     }
 
     public String getColumnDefinition() {
@@ -381,19 +371,23 @@ public class SQLiteIndexControl extends SQLiteIndex {
         return -1;
     }
 
+    /**
+     * 将索引转换为索引编辑控件
+     *
+     * @param index 索引
+     * @return 索引编辑控件
+     */
     public static SQLiteIndexControl of(SQLiteIndex index) {
-        SQLiteIndexControl control = new SQLiteIndexControl();
-        control.copy(index);
-        return control;
+        return ShellDBIndexControlHelper.of(index, SQLiteIndexControl::new);
     }
 
-    public static List<SQLiteIndexControl> of(List<SQLiteIndex> indexes) {
-        List<SQLiteIndexControl> controls = new ArrayList<>();
-        if (indexes != null) {
-            for (SQLiteIndex index : indexes) {
-                controls.add(of(index));
-            }
-        }
-        return controls;
+    /**
+     * 将索引列表转换为索引编辑控件列表
+     *
+     * @param indices 索引列表
+     * @return 索引编辑控件列表
+     */
+    public static List<SQLiteIndexControl> of(List<SQLiteIndex> indices) {
+        return ShellDBIndexControlHelper.of(indices, SQLiteIndexControl::new);
     }
 }

@@ -1,15 +1,10 @@
 package cn.oyzh.easyshell.h2.trigger;
 
-import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDBTriggerControlHelper;
 import cn.oyzh.easyshell.fx.h2.table.ShellH2TriggerPolicyComboBox;
-import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.editor.incubator.control.EditorEnlargeTextFiled;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
-import cn.oyzh.fx.plus.tableview.TableViewUtil;
-import cn.oyzh.i18n.I18nHelper;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -20,63 +15,50 @@ import java.util.List;
  */
 public class H2TriggerControl extends H2Trigger {
 
+    /**
+     * 创建名称编辑控件
+     *
+     * @return 名称编辑控件
+     */
     public ClearableTextField getNameControl() {
-        ClearableTextField field = new ClearableTextField();
-        if (StringUtil.isEmpty(this.getName())) {
-            this.setName(DBUtil.genTriggerName());
-        }
-        field.setPromptText(I18nHelper.pleaseInputName());
-        field.setText(this.getName());
-        field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setName(newValue);
-        });
-        TableViewUtil.rowOnCtrlS(field);
-        TableViewUtil.selectRowOnMouseClicked(field);
-        return field;
+        return ShellDBTriggerControlHelper.nameControl(this);
     }
 
     /**
-     * 获取策略组件。
+     * 创建策略选择控件
      *
-     * @return 策略组件
+     * @return 策略选择控件
      */
     public ShellH2TriggerPolicyComboBox getPolicyControl() {
-        ShellH2TriggerPolicyComboBox comboBox = new ShellH2TriggerPolicyComboBox();
-        comboBox.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.setPolicy(newValue);
-        });
-        comboBox.selectFirstIfNull(this.getPolicy());
-        TableViewUtil.rowOnCtrlS(comboBox);
-        TableViewUtil.selectRowOnMouseClicked(comboBox);
-        return comboBox;
+        return ShellDBTriggerControlHelper.policyControl(new ShellH2TriggerPolicyComboBox(), this);
     }
 
+    /**
+     * 创建定义编辑控件
+     *
+     * @return 定义编辑控件
+     */
     public EditorEnlargeTextFiled getDefinitionControl() {
-        EditorEnlargeTextFiled field = new EditorEnlargeTextFiled();
-        field.setFormatType(EditorFormatType.SQL);
-        field.setPromptText(I18nHelper.pleaseInputContent());
-        field.setText(this.getDefinition());
-        field.addTextChangeListener((observable, oldValue, newValue) -> {
-            this.setDefinition(newValue);
-        });
-        TableViewUtil.rowOnCtrlS(field);
-        TableViewUtil.selectRowOnMouseClicked(field);
-        return field;
+        return ShellDBTriggerControlHelper.definitionControl(this);
     }
 
+    /**
+     * 将触发器转换为触发器编辑控件
+     *
+     * @param trigger 触发器
+     * @return 触发器编辑控件
+     */
     public static H2TriggerControl of(H2Trigger trigger) {
-        H2TriggerControl control = new H2TriggerControl();
-        control.copy(trigger);
-        return control;
+        return ShellDBTriggerControlHelper.of(trigger, H2TriggerControl::new);
     }
 
+    /**
+     * 将触发器列表转换为触发器编辑控件列表
+     *
+     * @param triggers 触发器列表
+     * @return 触发器编辑控件列表
+     */
     public static List<H2TriggerControl> of(List<H2Trigger> triggers) {
-        List<H2TriggerControl> controls = new ArrayList<>();
-        if (triggers != null) {
-            for (H2Trigger trigger : triggers) {
-                controls.add(of(trigger));
-            }
-        }
-        return controls;
+        return ShellDBTriggerControlHelper.of(triggers, H2TriggerControl::new);
     }
 }

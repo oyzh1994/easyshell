@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db2.foreignKey;
 
-import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2SelectColumnParam;
@@ -8,13 +8,8 @@ import cn.oyzh.easyshell.fx.db2.ShellDb2SchemaComboBox;
 import cn.oyzh.easyshell.fx.db2.table.ShellDb2FieldTextFiled;
 import cn.oyzh.easyshell.fx.db2.table.ShellDb2ForeignKeyPolicyComboBox;
 import cn.oyzh.easyshell.fx.db2.table.ShellDb2TableComboBox;
-import cn.oyzh.fx.db.util.DBUtil;
-import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.text.field.FXTextField;
-import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
-import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.i18n.I18nHelper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,27 +51,12 @@ public class Db2ForeignKeyControl extends Db2ForeignKey {
     }
 
     /**
-     * 获取名称组件
+     * 创建名称编辑控件
      *
-     * @return 名称组件
+     * @return 名称编辑控件
      */
     public FXTextField getNameControl() {
-        try {
-            ClearableTextField textField = new ClearableTextField();
-            textField.setPromptText(I18nHelper.pleaseInputName());
-            if (StringUtil.isEmpty(this.getName())) {
-                this.setName(DBUtil.genForeignKeyName());
-            }
-            textField.addTextChangeListener((observable, oldValue, newValue) -> this.setName(newValue));
-            textField.setText(this.getName());
-            TableViewUtil.rowOnCtrlS(textField);
-            TableViewUtil.selectRowOnMouseClicked(textField);
-            return textField;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, StageManager.getFrontWindow());
-        }
-        return null;
+        return ShellDBForeignKeyControlHelper.nameControl(this);
     }
 
     /**
@@ -146,22 +126,12 @@ public class Db2ForeignKeyControl extends Db2ForeignKey {
     }
 
     /**
-     * 获取删除策略组件
+     * 创建删除策略选择控件
      *
-     * @return 删除策略组件
+     * @return 删除策略选择控件
      */
     public ShellDb2ForeignKeyPolicyComboBox getDeletePolicyControl() {
-        try {
-            ShellDb2ForeignKeyPolicyComboBox comboBox = new ShellDb2ForeignKeyPolicyComboBox();
-            comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setDeletePolicy(newValue));
-            comboBox.selectFirstIfNull(this.getDeletePolicy());
-            TableViewUtil.rowOnCtrlS(comboBox);
-            TableViewUtil.selectRowOnMouseClicked(comboBox);
-            return comboBox;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-        return null;
+        return ShellDBForeignKeyControlHelper.deletePolicyControl(new ShellDb2ForeignKeyPolicyComboBox(), this);
     }
 
     /**
@@ -194,48 +164,32 @@ public class Db2ForeignKeyControl extends Db2ForeignKey {
     }
 
     /**
-     * 获取更新策略组件
+     * 创建更新策略选择控件
      *
-     * @return 更新策略组件
+     * @return 更新策略选择控件
      */
     public ShellDb2ForeignKeyPolicyComboBox getUpdatePolicyControl() {
-        try {
-            ShellDb2ForeignKeyPolicyComboBox comboBox = new ShellDb2ForeignKeyPolicyComboBox();
-            comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setUpdatePolicy(newValue));
-            comboBox.selectFirstIfNull(this.getUpdatePolicy());
-            TableViewUtil.rowOnCtrlS(comboBox);
-            TableViewUtil.selectRowOnMouseClicked(comboBox);
-            return comboBox;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-        return null;
+        return ShellDBForeignKeyControlHelper.updatePolicyControl(new ShellDb2ForeignKeyPolicyComboBox(), this);
     }
 
     /**
-     * 根据外键构建组件
+     * 将外键转换为外键编辑控件
      *
      * @param foreignKey 外键
-     * @return 组件
+     * @return 外键编辑控件
      */
     public static Db2ForeignKeyControl of(Db2ForeignKey foreignKey) {
-        Db2ForeignKeyControl control = new Db2ForeignKeyControl();
-        control.copy(foreignKey);
-        return control;
+        return ShellDBForeignKeyControlHelper.of(foreignKey, Db2ForeignKeyControl::new);
     }
 
     /**
-     * 根据外键列表构建组件列表
+     * 将外键列表转换为外键编辑控件列表
      *
      * @param foreignKeys 外键列表
-     * @return 组件列表
+     * @return 外键编辑控件列表
      */
     public static List<Db2ForeignKeyControl> of(List<Db2ForeignKey> foreignKeys) {
-        List<Db2ForeignKeyControl> controls = new ArrayList<>();
-        for (Db2ForeignKey foreignKey : foreignKeys) {
-            controls.add(of(foreignKey));
-        }
-        return controls;
+        return ShellDBForeignKeyControlHelper.of(foreignKeys, Db2ForeignKeyControl::new);
     }
 
     @Override
