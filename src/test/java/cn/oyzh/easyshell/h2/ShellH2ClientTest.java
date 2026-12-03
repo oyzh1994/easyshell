@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.h2;
 
 import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.check.H2Check;
 import cn.oyzh.easyshell.h2.column.H2Column;
@@ -23,6 +22,7 @@ import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import org.junit.After;
@@ -298,7 +298,7 @@ public class ShellH2ClientTest {
         target.setDbName("PUBLIC");
         H2AlertTableParam param = new H2AlertTableParam();
         param.setTable(target);
-        param.setColumns(new H2Columns(client.selectColumns("PUBLIC", "T")));
+        param.setColumns(new H2Columns(client.selectColumns(null, "PUBLIC", "T")));
         param.setChecks(DBObjects.of(List.of(check)));
         new cn.oyzh.easyshell.h2.schema.H2SchemaManager(client)
                 .updateTable("T", param);
@@ -331,7 +331,7 @@ public class ShellH2ClientTest {
 
         H2Table loaded = client.selectTable("PUBLIC", "COMMENT_TABLE");
         Assert.assertEquals("table comment", loaded.getComment());
-        List<H2Column> loadedColumns = client.selectColumns("PUBLIC", "COMMENT_TABLE");
+        List<H2Column> loadedColumns = client.selectColumns(null, "PUBLIC", "COMMENT_TABLE");
         Assert.assertEquals("primary id", loadedColumns.stream()
                 .filter(column -> "ID".equals(column.getName()))
                 .findFirst().orElseThrow().getComment());
@@ -389,7 +389,7 @@ public class ShellH2ClientTest {
         manager.createTable(createParam);
 
         H2Table loaded = client.selectTable("PUBLIC", "COLUMN_CHECK");
-        List<H2Column> loadedColumns = client.selectColumns("PUBLIC", "COLUMN_CHECK");
+        List<H2Column> loadedColumns = client.selectColumns(null, "PUBLIC", "COLUMN_CHECK");
         H2Column loadedAmount = loadedColumns.stream()
                 .filter(column -> "AMOUNT".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -405,7 +405,7 @@ public class ShellH2ClientTest {
         alertParam.setTable(target);
         alertParam.setColumns(new H2Columns(loadedColumns));
         manager.updateTable("COLUMN_CHECK", alertParam);
-        H2Column updated = client.selectColumns("PUBLIC", "COLUMN_CHECK").stream()
+        H2Column updated = client.selectColumns(null, "PUBLIC", "COLUMN_CHECK").stream()
                 .filter(column -> "AMOUNT".equals(column.getName()))
                 .findFirst().orElseThrow();
         Assert.assertTrue(updated.getCheck(), updated.getCheck().contains("10"));
@@ -437,7 +437,7 @@ public class ShellH2ClientTest {
         client.executeSqlSimple(legacySql);
         java.sql.Connection connection = client.getConnManager().connection();
         connection.setAutoCommit(true);
-        H2Column column = client.selectColumns("PUBLIC", "t2").getFirst();
+        H2Column column = client.selectColumns(null, "PUBLIC", "t2").getFirst();
         DBRecordData record = new DBRecordData();
         record.put(column, "x");
         H2InsertRecordParam insert = new H2InsertRecordParam();
