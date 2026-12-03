@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.fx.db.DBConnConfig;
+import cn.oyzh.fx.db.conn.DBConnConfig;
 
 /**
  * 将连接上的 JDBC Provider 选择同步到连接配置。

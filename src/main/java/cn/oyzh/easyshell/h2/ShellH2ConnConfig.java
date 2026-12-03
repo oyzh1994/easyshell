@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.h2;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBConnConfig;
+import cn.oyzh.fx.db.conn.DBConnConfig;
 
 import java.nio.file.Path;
 

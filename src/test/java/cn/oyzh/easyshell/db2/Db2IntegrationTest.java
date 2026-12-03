@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.db2;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
-import cn.oyzh.fx.db.DBConnConfig;
+import cn.oyzh.fx.db.conn.DBConnConfig;
 import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;

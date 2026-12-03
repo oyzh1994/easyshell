@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.driver;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.ShellConst;
 import cn.oyzh.easyshell.controller.driver.ShellDriverInstallController;
-import cn.oyzh.fx.db.DBConnManager;
+import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.DBDriverNotFoundException;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.db.driver.JdbcDriverRegistry;

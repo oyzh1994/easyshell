@@ -25,7 +25,7 @@ import cn.oyzh.easyshell.oracle.view.OracleCreateViewParam;
 import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
-import cn.oyzh.fx.db.DBConnConfig;
+import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;

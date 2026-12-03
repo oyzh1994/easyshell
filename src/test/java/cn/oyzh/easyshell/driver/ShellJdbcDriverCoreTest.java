@@ -5,8 +5,8 @@ import com.alibaba.fastjson2.JSONObject;
 
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.fx.db.DBConnConfig;
-import cn.oyzh.fx.db.DBConnManager;
+import cn.oyzh.fx.db.conn.DBConnConfig;
+import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.DBDriverNotFoundException;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverArtifactResolver;

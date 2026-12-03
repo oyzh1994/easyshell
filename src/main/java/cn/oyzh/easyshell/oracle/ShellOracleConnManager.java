@@ -3,8 +3,8 @@ package cn.oyzh.easyshell.oracle;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
-import cn.oyzh.fx.db.DBConnConfig;
-import cn.oyzh.fx.db.DBConnManager;
+import cn.oyzh.fx.db.conn.DBConnConfig;
+import cn.oyzh.fx.db.conn.DBConnManager;
 
 import java.io.IOException;
 import java.net.InetSocketAddress;

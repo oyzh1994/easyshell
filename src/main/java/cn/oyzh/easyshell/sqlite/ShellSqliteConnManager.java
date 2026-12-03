@@ -1,8 +1,7 @@
 package cn.oyzh.easyshell.sqlite;
 
 import cn.oyzh.common.log.JulLog;
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.fx.db.DBConnManager;
+import cn.oyzh.fx.db.conn.DBConnManager;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
