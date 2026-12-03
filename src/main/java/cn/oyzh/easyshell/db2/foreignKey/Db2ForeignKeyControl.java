@@ -150,7 +150,7 @@ public class Db2ForeignKeyControl extends Db2ForeignKey {
                 String dbName = this.getReferencedDatabase();
                 String tableName = this.getReferencedTable();
                 //ShellDb2Client client = CacheHelper.get("db2:dbClient");
-                textField.setColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(dbName, tableName)));
+                textField.setColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(dbName, dbName, tableName)));
                 textField.setSelectedColumns(this.getReferencedColumns());
             };
             this.referencedTableProperty().addListener((observable, oldValue, newValue) -> func.run());

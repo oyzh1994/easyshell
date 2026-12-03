@@ -357,7 +357,7 @@ public class ShellOracleSequenceDesignTabController extends RichTabController {
         OracleSequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            OracleCreateSequenceParam param = new OracleCreateSequenceParam();
+            OracleCreateSequenceParam param = new OracleCreateSequenceParam(null, this.schema());
             param.setSequence(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getSequenceName())) {
@@ -365,7 +365,7 @@ public class ShellOracleSequenceDesignTabController extends RichTabController {
             }
             sql = OracleSequenceCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            OracleAlertSequenceParam param = new OracleAlertSequenceParam();
+            OracleAlertSequenceParam param = new OracleAlertSequenceParam(null, this.schema());
             param.setSequence(temp);
             param.setOriginalSequence(this.sequence);
             param.setSchema(this.schema());

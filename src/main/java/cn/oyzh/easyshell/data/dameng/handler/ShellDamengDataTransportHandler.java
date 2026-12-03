@@ -199,7 +199,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                DamengColumns columns = new DamengColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, tableName)));
+                DamengColumns columns = new DamengColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
                 boolean hasIdentity = columns.hasAutoIncrement() && !StringUtil.containsIgnoreCase(createDefinition, " AUTO_INCREMENT ");
                 if (hasIdentity) {
                     String line0 = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " ON;";
@@ -209,7 +209,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+                        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.sourceSchema);
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);

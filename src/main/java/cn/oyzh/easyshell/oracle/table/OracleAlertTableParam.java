@@ -16,4 +16,13 @@ import cn.oyzh.fx.db.object.DBObjects;
  * @since 2025-11-06
  */
 public class OracleAlertTableParam extends ShellTableAlertParam<OracleTable, OracleColumn, OracleColumns, OracleCheck, DBObjects<OracleCheck>, OracleIndex, DBObjects<OracleIndex>, OracleTrigger, DBObjects<OracleTrigger>, OracleForeignKey, DBObjects<OracleForeignKey>> {
+    /**
+     * 构造参数
+     *
+     * @param table 表
+     */
+    public OracleAlertTableParam(OracleTable table) {
+        super(table);
+    }
+
 }

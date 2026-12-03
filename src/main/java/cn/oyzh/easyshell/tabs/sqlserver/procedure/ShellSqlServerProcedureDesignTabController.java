@@ -300,7 +300,7 @@ public class ShellSqlServerProcedureDesignTabController extends RichTabControlle
         SqlServerProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            SqlServerCreateProcedureParam param = new SqlServerCreateProcedureParam();
+            SqlServerCreateProcedureParam param = new SqlServerCreateProcedureParam(null, this.schema());
             param.setProcedure(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getProcedureName())) {
@@ -308,7 +308,7 @@ public class ShellSqlServerProcedureDesignTabController extends RichTabControlle
             }
             sql = SqlServerProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            SqlServerAlertProcedureParam param = new SqlServerAlertProcedureParam();
+            SqlServerAlertProcedureParam param = new SqlServerAlertProcedureParam(null, this.schema());
             param.setProcedure(temp);
             param.setSchema(this.schema());
             sql = SqlServerProcedureAlertSqlGenerator.generateSqlSingle(param);

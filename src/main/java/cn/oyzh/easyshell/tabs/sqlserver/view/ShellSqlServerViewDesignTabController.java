@@ -327,7 +327,7 @@ public class ShellSqlServerViewDesignTabController extends RichTabController {
         SqlServerView temp = this.tempData();
         String sql;
         if (this.newData) {
-            SqlServerCreateViewParam param = new SqlServerCreateViewParam();
+            SqlServerCreateViewParam param = new SqlServerCreateViewParam(temp);
             param.setView(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getViewName())) {
@@ -335,7 +335,7 @@ public class ShellSqlServerViewDesignTabController extends RichTabController {
             }
             sql = SqlServerViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            SqlServerAlertViewParam param = new SqlServerAlertViewParam();
+            SqlServerAlertViewParam param = new SqlServerAlertViewParam(temp);
             param.setView(temp);
             param.setSchema(this.schema());
             sql = SqlServerViewAlertSqlGenerator.generateSqlSingle(param);

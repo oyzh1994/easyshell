@@ -360,7 +360,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      */
     public SqlServerCreateTableParam createTableParam(SqlServerTable table, SqlServerColumns columns, DBObjects<SqlServerIndex> indexes, DBObjects<SqlServerForeignKey> foreignKeys, DBObjects<SqlServerTrigger> triggers, DBObjects<SqlServerCheck> checks) {
         table.setDbName(this.databaseName());
-        SqlServerCreateTableParam param = new SqlServerCreateTableParam();
+        SqlServerCreateTableParam param = new SqlServerCreateTableParam(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -406,7 +406,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      */
     public SqlServerAlertTableParam alterTableParam(SqlServerTable table, SqlServerColumns columns, DBObjects<SqlServerIndex> indexes, DBObjects<SqlServerForeignKey> foreignKeys, DBObjects<SqlServerTrigger> triggers, DBObjects<SqlServerCheck> checks) {
         table.setDbName(this.databaseName());
-        SqlServerAlertTableParam param = new SqlServerAlertTableParam();
+        SqlServerAlertTableParam param = new SqlServerAlertTableParam(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -541,7 +541,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param function 函数对象
      */
     public void createFunction(SqlServerFunction function) {
-        SqlServerCreateFunctionParam param = new SqlServerCreateFunctionParam();
+        SqlServerCreateFunctionParam param = new SqlServerCreateFunctionParam(this.databaseName(), this.schema());
         param.setFunction(function);
         param.setDbName(this.databaseName());
         param.setSchema(this.schema());
@@ -554,7 +554,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param function 函数对象
      */
     public void alertFunction(SqlServerFunction function) {
-        SqlServerAlertFunctionParam param = new SqlServerAlertFunctionParam();
+        SqlServerAlertFunctionParam param = new SqlServerAlertFunctionParam(this.databaseName(), this.schema());
         param.setFunction(function);
         param.setDbName(this.databaseName());
         param.setSchema(this.schema());
@@ -596,7 +596,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param procedure 过程对象
      */
     public void createProcedure(SqlServerProcedure procedure) {
-        SqlServerCreateProcedureParam param = new SqlServerCreateProcedureParam();
+        SqlServerCreateProcedureParam param = new SqlServerCreateProcedureParam(this.databaseName(), this.schema());
         param.setDbName(this.databaseName());
         param.setSchema(this.schema());
         param.setProcedure(procedure);
@@ -609,7 +609,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param procedure 过程对象
      */
     public void alertProcedure(SqlServerProcedure procedure) {
-        SqlServerAlertProcedureParam param = new SqlServerAlertProcedureParam();
+        SqlServerAlertProcedureParam param = new SqlServerAlertProcedureParam(this.databaseName(), this.schema());
         param.setDbName(this.databaseName());
         param.setSchema(this.schema());
         param.setProcedure(procedure);
@@ -651,7 +651,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param view 视图对象
      */
     public void createView(SqlServerView view) {
-        SqlServerCreateViewParam param = new SqlServerCreateViewParam();
+        SqlServerCreateViewParam param = new SqlServerCreateViewParam(view);
         param.setView(view);
         param.setDbName(this.databaseName());
         param.setSchema(this.schema());
@@ -664,7 +664,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param view 视图对象
      */
     public void alertView(SqlServerView view) {
-        SqlServerAlertViewParam param = new SqlServerAlertViewParam();
+        SqlServerAlertViewParam param = new SqlServerAlertViewParam(view);
         param.setView(view);
         param.setDbName(this.databaseName());
         param.setSchema(this.schema());
@@ -736,7 +736,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 表列列表
      */
     public List<SqlServerColumn> columns(String tableName) {
-        ShellColumnSelectParam param = new ShellColumnSelectParam();
+        ShellColumnSelectParam param = new ShellColumnSelectParam(this.databaseName(), this.schema(), tableName);
         param.setDbName(this.databaseName());
         param.setSchema(this.schema());
         param.setTableName(tableName);
@@ -859,7 +859,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param sequence 序列对象
      */
     public void createSequence(SqlServerSequence sequence) {
-        SqlServerCreateSequenceParam param = new SqlServerCreateSequenceParam();
+        SqlServerCreateSequenceParam param = new SqlServerCreateSequenceParam(this.databaseName(), this.schema());
         param.setSequence(sequence);
         param.setDbName(this.databaseName());
         param.setSchema(this.schema());
@@ -872,7 +872,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param sequence 序列对象
      */
     public void alertSequence(SqlServerSequence sequence) {
-        SqlServerAlertSequenceParam param = new SqlServerAlertSequenceParam();
+        SqlServerAlertSequenceParam param = new SqlServerAlertSequenceParam(this.databaseName(), this.schema());
         param.setSequence(sequence);
         param.setDbName(this.databaseName());
         param.setSchema(this.schema());

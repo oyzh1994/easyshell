@@ -140,7 +140,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+                            ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName, null);
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

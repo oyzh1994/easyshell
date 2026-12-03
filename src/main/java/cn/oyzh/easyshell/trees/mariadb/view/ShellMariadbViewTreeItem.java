@@ -196,7 +196,7 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
      * @return 分页结果
      */
     public Paging<MariadbRecord> recordPage(long pageNo, long limit, List<MariadbRecordFilter> filters, List<MariadbColumn> columns) {
-        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -228,7 +228,7 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
      * @return 受影响行数
      */
     public int insertRecord(DBRecordData recordData, MariadbRecordPrimaryKey primaryKey) {
-        MariadbInsertRecordParam param = new MariadbInsertRecordParam();
+        MariadbInsertRecordParam param = new MariadbInsertRecordParam(this.dbName(), null);
         param.setRecord(recordData);
         param.setDbName(this.dbName());
         param.setPrimaryKey(primaryKey);
@@ -243,7 +243,7 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
      * @return 受影响行数
      */
     public int deleteRecord(DBRecordData recordData) {
-        MariadbDeleteRecordParam param = new MariadbDeleteRecordParam();
+        MariadbDeleteRecordParam param = new MariadbDeleteRecordParam(this.dbName(), null);
         param.setRecord(recordData);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
@@ -257,7 +257,7 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
      * @return 受影响行数
      */
     public int deleteRecord(MariadbRecordPrimaryKey primaryKey) {
-        MariadbDeleteRecordParam param = new MariadbDeleteRecordParam();
+        MariadbDeleteRecordParam param = new MariadbDeleteRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -271,7 +271,7 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
      * @return 视图记录
      */
     public MariadbRecord selectRecord(MariadbRecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -286,7 +286,7 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
      * @return 受影响行数
      */
     public int updateRecord(DBRecordData recordData, MariadbRecordPrimaryKey primaryKey) {
-        MariadbUpdateRecordParam param = new MariadbUpdateRecordParam();
+        MariadbUpdateRecordParam param = new MariadbUpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -302,7 +302,7 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
      * @return 受影响行数
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        MariadbUpdateRecordParam param = new MariadbUpdateRecordParam();
+        MariadbUpdateRecordParam param = new MariadbUpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setUpdateRecord(recordData);

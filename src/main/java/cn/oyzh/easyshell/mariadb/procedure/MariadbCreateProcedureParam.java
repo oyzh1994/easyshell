@@ -9,4 +9,14 @@ import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
  * @since 2026-10-09
  */
 public class MariadbCreateProcedureParam extends ShellProcedureCreateParam<MariadbProcedure> {
+    /**
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
+     */
+    public MariadbCreateProcedureParam(String dbName, String schema) {
+        super(dbName, schema);
+    }
+
 }

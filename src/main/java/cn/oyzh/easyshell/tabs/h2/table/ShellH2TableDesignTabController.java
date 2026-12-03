@@ -698,7 +698,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * @return 创建表参数
      */
     private H2CreateTableParam buildCreateParam(String name) {
-        H2CreateTableParam param = new H2CreateTableParam();
+        H2CreateTableParam param = new H2CreateTableParam(this.buildTable(name));
         param.setTable(this.buildTable(name));
         param.setColumns(this.buildColumns());
         param.setChecks(this.buildChecks());
@@ -713,7 +713,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * @return 修改表参数
      */
     private H2AlertTableParam buildAlertParam(String name) {
-        H2AlertTableParam param = new H2AlertTableParam();
+        H2AlertTableParam param = new H2AlertTableParam(this.buildTable(name));
         param.setTable(this.buildTable(name));
         param.setComment(this.tableComment.getTextTrim());
         param.setColumns(this.buildColumns());

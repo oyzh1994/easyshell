@@ -19,7 +19,7 @@ public class SqlServerFunctionSqlGenerator extends DBSqlGenerator {
      * @param function 函数
      */
     private void _generate(SqlServerFunction function) {
-        SqlServerCreateFunctionParam param = new SqlServerCreateFunctionParam();
+        SqlServerCreateFunctionParam param = new SqlServerCreateFunctionParam(null, function.getSchema());
         param.setSchema(function.getSchema());
         param.setFunction(function);
         this.sqlBuilder.append(SqlServerFunctionCreateSqlGenerator.generateSqlSingle(param));

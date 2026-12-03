@@ -374,7 +374,7 @@ public class OracleProtocolTest {
         name.setSize(255);
         name.setNullable(false);
 
-        OracleCreateTableParam param = new OracleCreateTableParam();
+        OracleCreateTableParam param = new OracleCreateTableParam(table);
         param.setTable(table);
         param.setColumns(new OracleColumns(List.of(id, name)));
         param.setTriggers(new DBObjects<>());
@@ -401,7 +401,7 @@ public class OracleProtocolTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
 
-        OracleCreateTableParam param = new OracleCreateTableParam();
+        OracleCreateTableParam param = new OracleCreateTableParam(table);
         param.setTable(table);
         param.setColumns(new OracleColumns(List.of(id)));
         param.setTriggers(new DBObjects<>());
@@ -433,7 +433,7 @@ public class OracleProtocolTest {
         doubled.setGenerated(true);
         doubled.setGeneratedExpression("\"AMOUNT\" * 2");
 
-        OracleCreateTableParam createParam = new OracleCreateTableParam();
+        OracleCreateTableParam createParam = new OracleCreateTableParam(table);
         createParam.setTable(table);
         createParam.setColumns(new OracleColumns(List.of(amount, doubled)));
         String createSql = String.join("\n",
@@ -443,7 +443,7 @@ public class OracleProtocolTest {
         assertFalse(createSql.contains("\"DOUBLED\" NUMBER(20,2) DEFAULT"));
 
         doubled.setGeneratedExpression("\"AMOUNT\" * 3");
-        OracleAlertTableParam alertParam = new OracleAlertTableParam();
+        OracleAlertTableParam alertParam = new OracleAlertTableParam(table);
         alertParam.setTable(table);
         alertParam.setColumns(new OracleColumns(List.of(amount, doubled)));
         String alertSql = OracleTableAlertSqlGenerator.generateSqlSingle(alertParam);
@@ -508,7 +508,7 @@ public class OracleProtocolTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
 
-        OracleCreateTableParam param = new OracleCreateTableParam();
+        OracleCreateTableParam param = new OracleCreateTableParam(table);
         param.setTable(table);
         param.setColumns(new OracleColumns(List.of(text, id)));
         param.setTriggers(new DBObjects<>());
@@ -542,7 +542,7 @@ public class OracleProtocolTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
 
-        OracleAlertTableParam param = new OracleAlertTableParam();
+        OracleAlertTableParam param = new OracleAlertTableParam(table);
         param.setTable(table);
         param.setColumns(new OracleColumns(List.of(id)));
 
@@ -572,7 +572,7 @@ public class OracleProtocolTest {
         doubled.setGenerated(true);
         doubled.setGeneratedExpression("\"AMOUNT\" * 2");
 
-        OracleAlertTableParam param = new OracleAlertTableParam();
+        OracleAlertTableParam param = new OracleAlertTableParam(table);
         param.setTable(table);
         param.setColumns(new OracleColumns(List.of(amount, doubled)));
 
@@ -607,7 +607,7 @@ public class OracleProtocolTest {
         id.setAutoIncrement(true);
         id.setName("USER_ID");
 
-        OracleAlertTableParam param = new OracleAlertTableParam();
+        OracleAlertTableParam param = new OracleAlertTableParam(table);
         param.setTable(table);
         param.setColumns(new OracleColumns(List.of(id)));
         param.setTriggers(new DBObjects<>());
@@ -632,7 +632,7 @@ public class OracleProtocolTest {
         username.setComment("old comment");
         username.setComment("new comment");
 
-        OracleAlertTableParam param = new OracleAlertTableParam();
+        OracleAlertTableParam param = new OracleAlertTableParam(table);
         param.setTable(table);
         param.setColumns(new OracleColumns(List.of(username)));
 
@@ -652,7 +652,7 @@ public class OracleProtocolTest {
         username.setNullable(false);
         username.setSize(128);
 
-        OracleAlertTableParam param = new OracleAlertTableParam();
+        OracleAlertTableParam param = new OracleAlertTableParam(table);
         param.setTable(table);
         param.setColumns(new OracleColumns(List.of(username)));
 
@@ -677,7 +677,7 @@ public class OracleProtocolTest {
         id.setAutoIncrementTriggerName("CUSTOM_ID_TRG");
         id.setName("USER_ID");
 
-        OracleAlertTableParam param = new OracleAlertTableParam();
+        OracleAlertTableParam param = new OracleAlertTableParam(table);
         param.setTable(table);
         param.setColumns(new OracleColumns(List.of(id)));
         param.setTriggers(new DBObjects<>());
@@ -699,7 +699,7 @@ public class OracleProtocolTest {
         sequence.setMinVal(BigInteger.ONE);
         sequence.setCurrentVal(BigInteger.ONE);
 
-        OracleCreateSequenceParam sequenceParam = new OracleCreateSequenceParam();
+        OracleCreateSequenceParam sequenceParam = new OracleCreateSequenceParam(null, null);
         sequenceParam.setSequence(sequence);
         String sequenceDdl = OracleSequenceCreateSqlGenerator.generateSqlSingle(sequenceParam);
         assertTrue(sequenceDdl.startsWith("CREATE SEQUENCE \"APP\".\"USER_ID_SEQ\""));
@@ -713,7 +713,7 @@ public class OracleProtocolTest {
         view.setSecurityType("CURRENT_USER");
         view.setUpdatable(false);
 
-        OracleCreateViewParam viewParam = new OracleCreateViewParam();
+        OracleCreateViewParam viewParam = new OracleCreateViewParam(view);
         viewParam.setView(view);
         String viewDdl = OracleViewCreateSqlGenerator.generateSqlSingle(viewParam);
         assertTrue(viewDdl.contains("CREATE VIEW \"APP\".\"ACTIVE_USERS\"\nBEQUEATH CURRENT_USER AS"));

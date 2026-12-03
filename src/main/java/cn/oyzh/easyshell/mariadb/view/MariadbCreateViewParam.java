@@ -9,4 +9,13 @@ import cn.oyzh.fx.db.param.ShellViewCreateParam;
  * @since 2026-10-09
  */
 public class MariadbCreateViewParam extends ShellViewCreateParam<MariadbView> {
+    /**
+     * 构造参数
+     *
+     * @param view 视图
+     */
+    public MariadbCreateViewParam(MariadbView view) {
+        super(view);
+    }
+
 }

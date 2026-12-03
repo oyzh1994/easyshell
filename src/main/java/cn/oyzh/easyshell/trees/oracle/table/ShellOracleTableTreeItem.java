@@ -242,7 +242,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 分页数据
      */
     public Paging<OracleRecord> recordPage(long pageNo, long limit, List<OracleRecordFilter> filters, List<OracleColumn> columns) {
-        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.dbName());
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -262,7 +262,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 列列表
      */
     public List<OracleColumn> columns() {
-        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.tableName()));
+        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.dbName(), this.tableName()));
     }
 
     /**
@@ -355,7 +355,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 影响行数
      */
     public int insertRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
-        OracleInsertRecordParam param = new OracleInsertRecordParam();
+        OracleInsertRecordParam param = new OracleInsertRecordParam(null, this.dbName());
         param.setRecord(recordData);
         param.setSchema(this.dbName());
         param.setPrimaryKey(primaryKey);
@@ -370,7 +370,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 影响行数
      */
     public int deleteRecord(DBRecordData recordData) {
-        OracleDeleteRecordParam param = new OracleDeleteRecordParam();
+        OracleDeleteRecordParam param = new OracleDeleteRecordParam(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
@@ -384,7 +384,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 影响行数
      */
     public int deleteRecord(OracleRecordPrimaryKey primaryKey) {
-        OracleDeleteRecordParam param = new OracleDeleteRecordParam();
+        OracleDeleteRecordParam param = new OracleDeleteRecordParam(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -398,7 +398,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 记录
      */
     public OracleRecord selectRecord(OracleRecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -413,7 +413,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 影响行数
      */
     public int updateRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
-        OracleUpdateRecordParam param = new OracleUpdateRecordParam();
+        OracleUpdateRecordParam param = new OracleUpdateRecordParam(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -429,7 +429,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 影响行数
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        OracleUpdateRecordParam param = new OracleUpdateRecordParam();
+        OracleUpdateRecordParam param = new OracleUpdateRecordParam(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);

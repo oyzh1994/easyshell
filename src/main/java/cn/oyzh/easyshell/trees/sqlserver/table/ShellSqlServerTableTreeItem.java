@@ -254,7 +254,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 分页数据
      */
     public Paging<SqlServerRecord> recordPage(long pageNo, long limit, List<SqlServerRecordFilter> filters, List<SqlServerColumn> columns) {
-        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.databaseName(), this.dbName());
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -368,7 +368,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 影响行数
      */
     public int insertRecord(DBRecordData recordData, SqlServerRecordPrimaryKey primaryKey) {
-        SqlServerInsertRecordParam param = new SqlServerInsertRecordParam();
+        SqlServerInsertRecordParam param = new SqlServerInsertRecordParam(this.databaseName(), this.dbName());
         param.setRecord(recordData);
         param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
@@ -384,7 +384,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 影响行数
      */
     public int deleteRecord(DBRecordData recordData) {
-        SqlServerDeleteRecordParam param = new SqlServerDeleteRecordParam();
+        SqlServerDeleteRecordParam param = new SqlServerDeleteRecordParam(this.databaseName(), this.dbName());
         param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
@@ -399,7 +399,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 影响行数
      */
     public int deleteRecord(SqlServerRecordPrimaryKey primaryKey) {
-        SqlServerDeleteRecordParam param = new SqlServerDeleteRecordParam();
+        SqlServerDeleteRecordParam param = new SqlServerDeleteRecordParam(this.databaseName(), this.dbName());
         param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
@@ -414,7 +414,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 记录
      */
     public SqlServerRecord selectRecord(SqlServerRecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.databaseName(), this.dbName());
         param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
@@ -430,7 +430,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 影响行数
      */
     public int updateRecord(DBRecordData recordData, SqlServerRecordPrimaryKey primaryKey) {
-        SqlServerUpdateRecordParam param = new SqlServerUpdateRecordParam();
+        SqlServerUpdateRecordParam param = new SqlServerUpdateRecordParam(this.databaseName(), this.dbName());
         param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
@@ -447,7 +447,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 影响行数
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        SqlServerUpdateRecordParam param = new SqlServerUpdateRecordParam();
+        SqlServerUpdateRecordParam param = new SqlServerUpdateRecordParam(this.databaseName(), this.dbName());
         param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());

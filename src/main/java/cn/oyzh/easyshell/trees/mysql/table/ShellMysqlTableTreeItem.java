@@ -216,7 +216,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
     @Override
     public void loadChild() {
         try {
-            ShellTableSelectParam param = new ShellTableSelectParam();
+            ShellTableSelectParam param = new ShellTableSelectParam(this.dbName(), null);
             param.setFull(true);
             param.setDbName(this.dbName());
             param.setTableName(this.tableName());
@@ -239,7 +239,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      * @return 分页结果
      */
     public Paging<MysqlRecord> recordPage(long pageNo, long limit, List<MysqlRecordFilter> filters, List<MysqlColumn> columns) {
-        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -268,7 +268,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      * @return 表列列表
      */
     public List<MysqlColumn> columns() {
-        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.tableName()));
+        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.dbName(), this.tableName()));
     }
 
     /**
@@ -361,7 +361,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      * @return 受影响行数
      */
     public int insertRecord(DBRecordData recordData, MysqlRecordPrimaryKey primaryKey) {
-        MysqlInsertRecordParam param = new MysqlInsertRecordParam();
+        MysqlInsertRecordParam param = new MysqlInsertRecordParam(this.dbName(), null);
         param.setRecord(recordData);
         param.setDbName(this.dbName());
         param.setPrimaryKey(primaryKey);
@@ -376,7 +376,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      * @return 受影响行数
      */
     public int deleteRecord(DBRecordData recordData) {
-        MysqlDeleteRecordParam param = new MysqlDeleteRecordParam();
+        MysqlDeleteRecordParam param = new MysqlDeleteRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
@@ -390,7 +390,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      * @return 受影响行数
      */
     public int deleteRecord(MysqlRecordPrimaryKey primaryKey) {
-        MysqlDeleteRecordParam param = new MysqlDeleteRecordParam();
+        MysqlDeleteRecordParam param = new MysqlDeleteRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -404,7 +404,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      * @return 表记录
      */
     public MysqlRecord selectRecord(MysqlRecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -419,7 +419,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      * @return 受影响行数
      */
     public int updateRecord(DBRecordData recordData, MysqlRecordPrimaryKey primaryKey) {
-        MysqlUpdateRecordParam param = new MysqlUpdateRecordParam();
+        MysqlUpdateRecordParam param = new MysqlUpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -435,7 +435,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      * @return 受影响行数
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        MysqlUpdateRecordParam param = new MysqlUpdateRecordParam();
+        MysqlUpdateRecordParam param = new MysqlUpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);

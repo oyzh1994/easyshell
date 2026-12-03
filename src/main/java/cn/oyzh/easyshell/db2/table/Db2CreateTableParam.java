@@ -16,4 +16,13 @@ import cn.oyzh.fx.db.object.DBObjects;
  * @since 2026-09-02
  */
 public class Db2CreateTableParam extends ShellTableCreateParam<Db2Table, Db2Column, Db2Columns, Db2Check, DBObjects<Db2Check>, Db2Index, DBObjects<Db2Index>, Db2Trigger, DBObjects<Db2Trigger>, Db2ForeignKey, DBObjects<Db2ForeignKey>> {
+    /**
+     * 构造参数
+     *
+     * @param table 表
+     */
+    public Db2CreateTableParam(Db2Table table) {
+        super(table);
+    }
+
 }

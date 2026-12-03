@@ -11,9 +11,12 @@ import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 public class H2UpdateRecordParam extends ShellRecordUpdateParam<H2RecordPrimaryKey> {
 
     /**
-     * 构造更新参数
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
      */
-    public H2UpdateRecordParam() {
-        this.setDbName("main");
+    public H2UpdateRecordParam(String dbName, String schema) {
+        super(dbName, schema);
     }
 }

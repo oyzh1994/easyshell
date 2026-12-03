@@ -96,7 +96,7 @@ public class ShellMongoDataTransportHandler extends DBDataTransportHandler<Mongo
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>();
+                        ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>(this.sourceDatabase, null);
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setCollectionName(tableName);

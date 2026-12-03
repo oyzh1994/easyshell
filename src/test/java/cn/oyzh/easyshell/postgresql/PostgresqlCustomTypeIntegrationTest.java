@@ -140,7 +140,7 @@ public class PostgresqlCustomTypeIntegrationTest {
     }
 
     private static ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> selectParamFor(String schema, String table) {
-        ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, schema);
         param.setSchema(schema);
         param.setTableName(table);
         param.setStart(0L);

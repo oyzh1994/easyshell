@@ -11,9 +11,12 @@ import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 public class H2DeleteRecordParam extends ShellRecordDeleteParam<H2RecordPrimaryKey> {
 
     /**
-     * 构造删除参数
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
      */
-    public H2DeleteRecordParam() {
-        this.setDbName("main");
+    public H2DeleteRecordParam(String dbName, String schema) {
+        super(dbName, schema);
     }
 }

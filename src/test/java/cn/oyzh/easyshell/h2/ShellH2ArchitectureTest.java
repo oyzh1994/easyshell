@@ -428,7 +428,7 @@ public class ShellH2ArchitectureTest {
                 assertTrue(viewId.isPrimaryKey());
                 assertTrue(titleUpper.isGenerated());
 
-                ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> page = new ShellRecordSelectParam<>();
+                ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> page = new ShellRecordSelectParam<>("PUBLIC", null);
                 page.setDbName("PUBLIC");
                 page.setTableName("VIEW_EDIT_SIMPLE");
                 page.setColumns(viewColumns);

@@ -168,7 +168,7 @@ public class SqlServerDesignUiTest {
         id.setNullable(false);
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
-        SqlServerCreateTableParam param = new SqlServerCreateTableParam();
+        SqlServerCreateTableParam param = new SqlServerCreateTableParam(table);
         param.setTable(table);
         param.setColumns(new SqlServerColumns(List.of(id)));
         String sql = new SqlServerTableCreateSqlGenerator().generateSingle(param);
@@ -194,7 +194,7 @@ public class SqlServerDesignUiTest {
         trigger.setPolicy("AFTER INSERT");
         trigger.setDefinition("BEGIN INSERT INTO [LOG] ([VALUE]) VALUES ('a'); END;;");
 
-        SqlServerCreateTableParam createParam = new SqlServerCreateTableParam();
+        SqlServerCreateTableParam createParam = new SqlServerCreateTableParam(table);
         createParam.setTable(table);
         createParam.setColumns(new SqlServerColumns(List.of()));
         createParam.setTriggers(DBObjects.of(List.of(trigger)));
@@ -203,7 +203,7 @@ public class SqlServerDesignUiTest {
         assertFalse(createSql.contains("END;;"));
 
         trigger.setChanged(true);
-        SqlServerAlertTableParam alertParam = new SqlServerAlertTableParam();
+        SqlServerAlertTableParam alertParam = new SqlServerAlertTableParam(table);
         alertParam.setTable(table);
         alertParam.setTriggers(DBObjects.of(List.of(trigger)));
         String alertSql = new SqlServerTableAlertSqlGenerator().generateSingle(alertParam);
@@ -227,7 +227,7 @@ public class SqlServerDesignUiTest {
         view.setName("v1");
         view.setSchema("demo2");
         view.setDefinition("CREATE VIEW [demo2].[v1] AS SELECT * FROM t_log;");
-        SqlServerAlertViewParam param = new SqlServerAlertViewParam();
+        SqlServerAlertViewParam param = new SqlServerAlertViewParam(view);
         param.setSchema("demo2");
         param.setView(view);
         String sql = SqlServerViewAlertSqlGenerator.generateSqlSingle(param);
@@ -263,7 +263,7 @@ public class SqlServerDesignUiTest {
         returnParam.setType("INT");
         function.setReturnParam(returnParam);
         function.setDefinition("RETURN @first + @second + @third;");
-        SqlServerCreateFunctionParam param = new SqlServerCreateFunctionParam();
+        SqlServerCreateFunctionParam param = new SqlServerCreateFunctionParam(null, "dbo");
         param.setSchema("dbo");
         param.setFunction(function);
         String sql = SqlServerFunctionCreateSqlGenerator.generateSqlSingle(param);
@@ -280,7 +280,7 @@ public class SqlServerDesignUiTest {
                     RETURN @first + @second + @third;
                 END;
                 """);
-        SqlServerAlertFunctionParam alertParam = new SqlServerAlertFunctionParam();
+        SqlServerAlertFunctionParam alertParam = new SqlServerAlertFunctionParam(null, "dbo");
         alertParam.setSchema("dbo");
         alertParam.setFunction(function);
         String alertSql = SqlServerFunctionAlertSqlGenerator.generateSqlSingle(alertParam);
@@ -328,7 +328,7 @@ public class SqlServerDesignUiTest {
                 END;
                 END;
                 """);
-        SqlServerAlertProcedureParam param = new SqlServerAlertProcedureParam();
+        SqlServerAlertProcedureParam param = new SqlServerAlertProcedureParam(null, "demo2");
         param.setSchema("demo2");
         param.setProcedure(procedure);
         String sql = SqlServerProcedureAlertSqlGenerator.generateSqlSingle(param);
@@ -354,7 +354,7 @@ public class SqlServerDesignUiTest {
         SqlServerSequence sequence = new SqlServerSequence();
         sequence.setName("SEQ_DEFAULT");
         sequence.setSchema("dbo");
-        SqlServerCreateSequenceParam param = new SqlServerCreateSequenceParam();
+        SqlServerCreateSequenceParam param = new SqlServerCreateSequenceParam(null, "dbo");
         param.setSchema("dbo");
         param.setSequence(sequence);
         String sql = SqlServerSequenceCreateSqlGenerator.generateSqlSingle(param);
@@ -723,7 +723,7 @@ public class SqlServerDesignUiTest {
                         )
                         """);
                 SqlServerColumns columns = new SqlServerColumns(client.selectColumns(
-                        new ShellColumnSelectParam("EASYSHELL_SRC", table)));
+                        new ShellColumnSelectParam("EASYSHELL_SRC", "EASYSHELL_SRC", table)));
                 SqlServerRecord record = new SqlServerRecord(columns);
                 for (SqlServerColumn column : columns) {
                     record.putValue(column, null);
@@ -747,14 +747,14 @@ public class SqlServerDesignUiTest {
 
                 SqlServerRecordPrimaryKey primaryKey = new SqlServerRecordPrimaryKey();
                 primaryKey.init(columns.column("ID"), record);
-                SqlServerInsertRecordParam param = new SqlServerInsertRecordParam();
+                SqlServerInsertRecordParam param = new SqlServerInsertRecordParam(null, "EASYSHELL_SRC");
                 param.setSchema("EASYSHELL_SRC");
                 param.setTableName(table);
                 param.setRecord(data);
                 param.setPrimaryKey(primaryKey);
                 assertEquals(1, client.insertRecord(param));
 
-                ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
+                ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(null, "EASYSHELL_SRC");
                 selectParam.setSchema("EASYSHELL_SRC");
                 selectParam.setTableName(table);
                 SqlServerRecord selected = client.selectRecords(selectParam).getFirst();

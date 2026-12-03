@@ -140,7 +140,7 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+                            ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.schema);
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

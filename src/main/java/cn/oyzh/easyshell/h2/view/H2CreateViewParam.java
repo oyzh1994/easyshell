@@ -12,18 +12,10 @@ public class H2CreateViewParam extends ShellViewCreateParam<H2View> {
 
     /**
      * 构造创建参数
-     */
-    public H2CreateViewParam() {
-        this.setDbName("main");
-    }
-
-    /**
-     * 构造创建参数
      *
      * @param view 视图
      */
     public H2CreateViewParam(H2View view) {
         super(view);
-        this.setDbName("main");
     }
 }

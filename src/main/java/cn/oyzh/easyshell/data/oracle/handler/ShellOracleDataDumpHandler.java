@@ -201,7 +201,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception            异常
      */
     protected void dumpTable() throws Exception {
-        ShellTableSelectParam selectTableParam = new ShellTableSelectParam();
+        ShellTableSelectParam selectTableParam = new ShellTableSelectParam(null, this.schema);
         selectTableParam.setFull(true);
         selectTableParam.setSchema(this.schema);
         this.message("select tables");
@@ -250,7 +250,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
         this.message("Dumping Table " + table.getName());
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTable, createDefinition));
         // 查询字段
-        OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, table.getName())));
+        OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, table.getName())));
         // 设置字段注释
         for (OracleColumn column : columns) {
             String tableComment = """
@@ -308,7 +308,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+                ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.schema);
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);

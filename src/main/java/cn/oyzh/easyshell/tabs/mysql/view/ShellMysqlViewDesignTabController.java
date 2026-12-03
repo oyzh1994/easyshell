@@ -370,7 +370,7 @@ public class ShellMysqlViewDesignTabController extends RichTabController {
         MysqlView temp = this.tempData();
         String sql;
         if (this.newData) {
-            MysqlCreateViewParam param = new MysqlCreateViewParam();
+            MysqlCreateViewParam param = new MysqlCreateViewParam(temp);
             param.setView(temp);
             param.setDbName(this.dbName());
             if (StringUtil.isBlank(param.getViewName())) {
@@ -378,7 +378,7 @@ public class ShellMysqlViewDesignTabController extends RichTabController {
             }
             sql = MysqlViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            MysqlAlertViewParam param = new MysqlAlertViewParam();
+            MysqlAlertViewParam param = new MysqlAlertViewParam(temp);
             param.setView(temp);
             param.setDbName(this.dbName());
             sql = MysqlViewAlertSqlGenerator.generateSqlSingle(param);

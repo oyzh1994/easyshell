@@ -242,7 +242,7 @@ public class Db2TableDesignClientIntegrationTest {
             Db2Table alteredTable = client.selectTable(SCHEMA, tableName);
             alteredTable.setComment("columns updated");
             List<Db2Column> allColumns = new ArrayList<>(client.selectColumns(
-                    new ShellColumnSelectParam(SCHEMA, tableName)));
+                    new ShellColumnSelectParam(SCHEMA, SCHEMA, tableName)));
             Db2Column loadedName = findColumn(allColumns, "name");
             loadedName.setSize(40);
             loadedName.setComment("name updated");
@@ -307,7 +307,7 @@ public class Db2TableDesignClientIntegrationTest {
             client.createTable(createParam(table, List.of(id, code, payload)));
 
             List<Db2Column> allColumns = new ArrayList<>(client.selectColumns(
-                    new ShellColumnSelectParam(SCHEMA, tableName)));
+                    new ShellColumnSelectParam(SCHEMA, SCHEMA, tableName)));
             Db2Column loadedId = findColumn(allColumns, "id");
             Db2Column loadedCode = findColumn(allColumns, "code");
             loadedId.setPrimaryKey(false);
@@ -579,7 +579,7 @@ public class Db2TableDesignClientIntegrationTest {
             changedTriggers.add(trigger("trg_design_au2", "AFTER UPDATE",
                     insertLog(log, "AU2")));
 
-            Db2AlertTableParam param = new Db2AlertTableParam();
+            Db2AlertTableParam param = new Db2AlertTableParam(client.selectTable(SCHEMA, source));
             param.setTable(client.selectTable(SCHEMA, source));
             param.setTriggers(new DBObjects<>(changedTriggers));
             client.alertTable(param);
@@ -618,7 +618,7 @@ public class Db2TableDesignClientIntegrationTest {
             Db2Table alteredTable = client.selectTable(SCHEMA, tableName);
             alteredTable.setComment("must roll back");
             List<Db2Column> allColumns = new ArrayList<>(client.selectColumns(
-                    new ShellColumnSelectParam(SCHEMA, tableName)));
+                    new ShellColumnSelectParam(SCHEMA, SCHEMA, tableName)));
             Db2Column note = column("note", "VARCHAR", 100, true, null);
             note.setCreated(true);
             allColumns.add(note);
@@ -723,14 +723,14 @@ public class Db2TableDesignClientIntegrationTest {
             column.setSchema(table.getSchema());
             column.setTableName(table.getName());
         }
-        Db2CreateTableParam param = new Db2CreateTableParam();
+        Db2CreateTableParam param = new Db2CreateTableParam(table);
         param.setTable(table);
         param.setColumns(new Db2Columns(columns));
         return param;
     }
 
     private static Db2AlertTableParam alterParam(Db2Table table, List<Db2Column> columns) {
-        Db2AlertTableParam param = new Db2AlertTableParam();
+        Db2AlertTableParam param = new Db2AlertTableParam(table);
         param.setTable(table);
         param.setColumns(new Db2Columns(columns));
         param.setPrimaryKeys(client.selectePrimaryKeys(SCHEMA, table.getName()));
@@ -753,7 +753,7 @@ public class Db2TableDesignClientIntegrationTest {
 
     private static Db2Columns columns(String tableName) {
         return new Db2Columns(client.selectColumns(
-                new ShellColumnSelectParam(SCHEMA, tableName)));
+                new ShellColumnSelectParam(SCHEMA, SCHEMA, tableName)));
     }
 
     private static Db2Column findColumn(List<Db2Column> columns, String name) {

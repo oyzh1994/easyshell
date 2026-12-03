@@ -41,7 +41,7 @@ public class PostgresqlSerialAutoIncrementTest {
     public void createsSerialWithoutIdentityOrDefaultClause() {
         PostgresqlColumn id = column("id", "INTEGER", true, "SERIAL");
         PostgresqlColumns columns = columns(id);
-        PostgresqlCreateTableParam param = new PostgresqlCreateTableParam();
+        PostgresqlCreateTableParam param = new PostgresqlCreateTableParam(table());
         param.setTable(table());
         param.setColumns(columns);
 
@@ -154,7 +154,7 @@ public class PostgresqlSerialAutoIncrementTest {
     }
 
     private static PostgresqlAlertTableParam alertParam(PostgresqlColumns columns) {
-        PostgresqlAlertTableParam param = new PostgresqlAlertTableParam();
+        PostgresqlAlertTableParam param = new PostgresqlAlertTableParam(table());
         param.setTable(table());
         param.setColumns(columns);
         return param;

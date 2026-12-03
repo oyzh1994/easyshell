@@ -237,7 +237,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+                        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.sourceDbName, this.sourceSchema);
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);

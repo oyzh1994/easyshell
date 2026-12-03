@@ -90,7 +90,7 @@ public class ShellMariadbDataImportHandler extends DBDataImportHandler<String> {
             }
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 // 获取数据库表字段
-                MariadbColumns dbColumns = new MariadbColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, tableName)));
+                MariadbColumns dbColumns = new MariadbColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.dbName, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();

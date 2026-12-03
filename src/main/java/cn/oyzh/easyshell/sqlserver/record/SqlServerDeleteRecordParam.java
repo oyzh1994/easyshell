@@ -9,4 +9,14 @@ import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
  * @since 2026-09-02
  */
 public class SqlServerDeleteRecordParam extends ShellRecordDeleteParam<SqlServerRecordPrimaryKey> {
+    /**
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
+     */
+    public SqlServerDeleteRecordParam(String dbName, String schema) {
+        super(dbName, schema);
+    }
+
 }

@@ -178,7 +178,7 @@ public class MariadbComplexDataIntegrationTest {
 
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(queryResult.getPrimaryKey(), record);
-        MariadbInsertRecordParam param = new MariadbInsertRecordParam();
+        MariadbInsertRecordParam param = new MariadbInsertRecordParam(queryResult.dbName(), null);
         param.setDbName(queryResult.dbName());
         param.setTableName(queryResult.tableName());
         param.setRecord(record.getRecordData());
@@ -213,7 +213,7 @@ public class MariadbComplexDataIntegrationTest {
         MariadbColumn idColumn = editable.getColumns().column("id");
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(idColumn, editable);
-        MariadbUpdateRecordParam updateParam = new MariadbUpdateRecordParam();
+        MariadbUpdateRecordParam updateParam = new MariadbUpdateRecordParam(SOURCE_DB, null);
         updateParam.setDbName(SOURCE_DB);
         updateParam.setTableName(TABLE);
         updateParam.setRecord(editable.getOriginalRecordData());
@@ -241,7 +241,7 @@ public class MariadbComplexDataIntegrationTest {
 
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(record.getColumns().column("id"), record);
-        MariadbUpdateRecordParam updateParam = new MariadbUpdateRecordParam();
+        MariadbUpdateRecordParam updateParam = new MariadbUpdateRecordParam(SOURCE_DB, null);
         updateParam.setDbName(SOURCE_DB);
         updateParam.setTableName(TABLE);
         updateParam.setRecord(record.getOriginalRecordData());
@@ -313,7 +313,7 @@ public class MariadbComplexDataIntegrationTest {
     }
 
     private static void export(String database, String format, Path file) throws Exception {
-        List<MariadbColumn> columns = sourceClient.selectColumns(new ShellColumnSelectParam(database, TABLE));
+        List<MariadbColumn> columns = sourceClient.selectColumns(new ShellColumnSelectParam(database, database, TABLE));
         ShellDBDataExportTable table = new ShellDBDataExportTable();
         table.setName(TABLE);
         table.setFilePath(file.toString());
@@ -344,7 +344,7 @@ public class MariadbComplexDataIntegrationTest {
     }
 
     private static MariadbRecord insertSeed(ShellMariadbClient client, String database, String tableName) {
-        List<MariadbColumn> columns = client.selectColumns(new ShellColumnSelectParam(database, tableName));
+        List<MariadbColumn> columns = client.selectColumns(new ShellColumnSelectParam(database, database, tableName));
         MariadbColumn virtual = columns.stream()
                 .filter(column -> "c_virtual".equals(column.getName()))
                 .findFirst()
@@ -376,7 +376,7 @@ public class MariadbComplexDataIntegrationTest {
 
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(new MariadbColumns(columns).column("id"), record);
-        MariadbInsertRecordParam param = new MariadbInsertRecordParam();
+        MariadbInsertRecordParam param = new MariadbInsertRecordParam(database, null);
         param.setDbName(database);
         param.setTableName(tableName);
         param.setRecord(record.getRecordData());
@@ -388,7 +388,7 @@ public class MariadbComplexDataIntegrationTest {
 
     private static MariadbRecord loadSingle(ShellMariadbClient client, String database, String tableName, long id) {
         ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = selectParam(database, tableName);
-        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, tableName)));
+        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, database, tableName)));
         List<MariadbRecord> records = client.selectRecords(param);
         return records.stream()
                 .filter(record -> Objects.equals(((Number) record.getValue("id")).longValue(), id))
@@ -397,7 +397,7 @@ public class MariadbComplexDataIntegrationTest {
     }
 
     private static ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam(String database, String tableName) {
-        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>(database, null);
         param.setDbName(database);
         param.setTableName(tableName);
         param.setStart(0L);

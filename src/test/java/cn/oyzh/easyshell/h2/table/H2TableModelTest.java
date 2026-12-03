@@ -35,7 +35,7 @@ public class H2TableModelTest {
         H2Table table = new H2Table("ITEM");
         table.setDbName("PUBLIC");
 
-        H2CreateTableParam param = new H2CreateTableParam();
+        H2CreateTableParam param = new H2CreateTableParam(table);
         param.setTable(table);
         param.setColumns(new cn.oyzh.easyshell.h2.column.H2Columns(List.of(id)));
         param.setChecks(DBObjects.of(List.of(check)));

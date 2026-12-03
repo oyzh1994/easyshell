@@ -144,7 +144,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      */
     public Paging<SQLiteRecord> recordPage(long pageNo, long limit, List<SQLiteRecordFilter> filters,
                                            List<SQLiteColumn> columns) {
-        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setReadonly(true);
         param.setFilters(filters);
@@ -177,7 +177,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 受影响行数
      */
     public int insertRecord(DBRecordData recordData, SQLiteRecordPrimaryKey primaryKey) {
-        SQLiteInsertRecordParam param = new SQLiteInsertRecordParam();
+        SQLiteInsertRecordParam param = new SQLiteInsertRecordParam(this.dbName(), null);
         param.setRecord(recordData);
         param.setDbName(this.dbName());
         param.setPrimaryKey(primaryKey);
@@ -192,7 +192,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 受影响行数
      */
     public int deleteRecord(DBRecordData recordData) {
-        SQLiteDeleteRecordParam param = new SQLiteDeleteRecordParam();
+        SQLiteDeleteRecordParam param = new SQLiteDeleteRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setRecord(recordData);
@@ -206,7 +206,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 受影响行数
      */
     public int deleteRecord(SQLiteRecordPrimaryKey primaryKey) {
-        SQLiteDeleteRecordParam param = new SQLiteDeleteRecordParam();
+        SQLiteDeleteRecordParam param = new SQLiteDeleteRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -220,7 +220,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 视图记录
      */
     public SQLiteRecord selectRecord(SQLiteRecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setColumns(this.columns());
@@ -237,7 +237,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 受影响行数
      */
     public int updateRecord(DBRecordData recordData, SQLiteRecordPrimaryKey primaryKey) {
-        SQLiteUpdateRecordParam param = new SQLiteUpdateRecordParam();
+        SQLiteUpdateRecordParam param = new SQLiteUpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -253,7 +253,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 受影响行数
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        SQLiteUpdateRecordParam param = new SQLiteUpdateRecordParam();
+        SQLiteUpdateRecordParam param = new SQLiteUpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setUpdateRecord(recordData);

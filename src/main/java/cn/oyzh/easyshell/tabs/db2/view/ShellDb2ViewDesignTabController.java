@@ -354,7 +354,7 @@ public class ShellDb2ViewDesignTabController extends RichTabController {
         Db2View temp = this.tempData();
         String sql;
         if (this.newData) {
-            Db2CreateViewParam param = new Db2CreateViewParam();
+            Db2CreateViewParam param = new Db2CreateViewParam(temp);
             param.setView(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getViewName())) {
@@ -362,7 +362,7 @@ public class ShellDb2ViewDesignTabController extends RichTabController {
             }
             sql = Db2ViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            Db2AlertViewParam param = new Db2AlertViewParam();
+            Db2AlertViewParam param = new Db2AlertViewParam(temp);
             param.setView(temp);
             param.setSchema(this.schema());
             sql = Db2ViewAlertSqlGenerator.generateSqlSingle(param);

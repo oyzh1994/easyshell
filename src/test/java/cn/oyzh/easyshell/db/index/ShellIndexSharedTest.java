@@ -393,15 +393,13 @@ public class ShellIndexSharedTest {
 
     @Test
     public void selectIndexParamBean() {
-        ShellIndexSelectParam param = new ShellIndexSelectParam("SCOPE", "IDX_NAME");
+        ShellIndexSelectParam param = new ShellIndexSelectParam("SCOPE", "SCOPE", "IDX_NAME");
         assertEquals("SCOPE", param.getScope());
         assertEquals("IDX_NAME", param.getIndexName());
-        ShellIndexSelectParam all = new ShellIndexSelectParam("SCOPE");
+        ShellIndexSelectParam all = new ShellIndexSelectParam("SCOPE", "SCOPE", null);
         assertEquals("SCOPE", all.getScope());
         assertNull(all.getIndexName());
-        ShellIndexSelectParam bean = new ShellIndexSelectParam();
-        bean.setScope("DB");
-        bean.setIndexName("IDX");
+        ShellIndexSelectParam bean = new ShellIndexSelectParam("DB", null, "IDX");
         assertEquals("DB", bean.getScope());
         assertEquals("IDX", bean.getIndexName());
     }

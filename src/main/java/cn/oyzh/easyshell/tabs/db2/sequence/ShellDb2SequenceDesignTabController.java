@@ -357,7 +357,7 @@ public class ShellDb2SequenceDesignTabController extends RichTabController {
         Db2Sequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            Db2CreateSequenceParam param = new Db2CreateSequenceParam();
+            Db2CreateSequenceParam param = new Db2CreateSequenceParam(null, this.schema());
             param.setSequence(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getSequenceName())) {
@@ -365,7 +365,7 @@ public class ShellDb2SequenceDesignTabController extends RichTabController {
             }
             sql = Db2SequenceCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            Db2AlertSequenceParam param = new Db2AlertSequenceParam();
+            Db2AlertSequenceParam param = new Db2AlertSequenceParam(null, this.schema());
             param.setSequence(temp);
             param.setOriginalSequence(this.sequence);
             param.setSchema(this.schema());

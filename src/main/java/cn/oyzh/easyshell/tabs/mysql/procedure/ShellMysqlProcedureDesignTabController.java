@@ -333,7 +333,7 @@ public class ShellMysqlProcedureDesignTabController extends RichTabController {
         MysqlProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            MysqlCreateProcedureParam param = new MysqlCreateProcedureParam();
+            MysqlCreateProcedureParam param = new MysqlCreateProcedureParam(this.dbName(), null);
             param.setProcedure(temp);
             param.setDbName(this.dbName());
             if (StringUtil.isBlank(param.getProcedureName())) {
@@ -341,7 +341,7 @@ public class ShellMysqlProcedureDesignTabController extends RichTabController {
             }
             sql = MysqlProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            MysqlAlertProcedureParam param = new MysqlAlertProcedureParam();
+            MysqlAlertProcedureParam param = new MysqlAlertProcedureParam(this.dbItem.dbName(), null);
             param.setProcedure(temp);
             param.setDbName(this.dbItem.dbName());
             sql = MysqlProcedureAlertSqlGenerator.generateSqlSingle(param);

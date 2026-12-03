@@ -232,7 +232,7 @@ public class OracleDockerIntegrationTest {
             }
 
             client = openShellClient(schema, password);
-            ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
+            ShellColumnSelectParam columnParam = new ShellColumnSelectParam(null, schema, tableName);
             columnParam.setSchema(schema);
             columnParam.setTableName(tableName);
             List<OracleColumn> columns = client.selectColumns(columnParam);
@@ -281,7 +281,7 @@ public class OracleDockerIntegrationTest {
 
             OracleRecordPrimaryKey primaryKey = new OracleRecordPrimaryKey();
             primaryKey.init(id, record);
-            OracleInsertRecordParam insertParam = new OracleInsertRecordParam();
+            OracleInsertRecordParam insertParam = new OracleInsertRecordParam(null, schema);
             insertParam.setSchema(schema);
             insertParam.setTableName(tableName);
             insertParam.setRecord(record.getRecordData());
@@ -315,7 +315,7 @@ public class OracleDockerIntegrationTest {
             emptyXmlRecord.putValue(plain, "empty-xml");
             OracleRecordPrimaryKey emptyXmlPrimaryKey = new OracleRecordPrimaryKey();
             emptyXmlPrimaryKey.init(id, emptyXmlRecord);
-            OracleInsertRecordParam emptyXmlParam = new OracleInsertRecordParam();
+            OracleInsertRecordParam emptyXmlParam = new OracleInsertRecordParam(null, schema);
             emptyXmlParam.setSchema(schema);
             emptyXmlParam.setTableName(tableName);
             emptyXmlParam.setRecord(emptyXmlRecord.getRecordData());
@@ -398,7 +398,7 @@ public class OracleDockerIntegrationTest {
             }
 
             client = openShellClient(schema, password);
-            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, schema);
             param.setSchema(schema);
             param.setTableName(tableName);
             param.setReadonly(true);
@@ -468,14 +468,14 @@ public class OracleDockerIntegrationTest {
             record.getProperty("C_TS_TZ").setChanged(true);
             OracleRecordPrimaryKey primaryKey = new OracleRecordPrimaryKey();
             primaryKey.init(primaryKeyColumn, record);
-            OracleUpdateRecordParam updateParam = new OracleUpdateRecordParam();
+            OracleUpdateRecordParam updateParam = new OracleUpdateRecordParam(null, queryResult.schema());
             updateParam.setSchema(queryResult.schema());
             updateParam.setTableName(queryResult.tableName());
             updateParam.setUpdateRecord(record.getChangedRecordData());
             updateParam.setPrimaryKey(primaryKey);
             assertEquals(1, client.updateRecord(updateParam));
 
-            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
+            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(null, queryResult.schema());
             selectParam.setSchema(queryResult.schema());
             selectParam.setTableName(queryResult.tableName());
             selectParam.setPrimaryKey(primaryKey);
@@ -512,7 +512,7 @@ public class OracleDockerIntegrationTest {
             }
 
             client = openShellClient(schema, password);
-            ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
+            ShellColumnSelectParam columnParam = new ShellColumnSelectParam(null, schema, tableName);
             columnParam.setSchema(schema);
             columnParam.setTableName(tableName);
             OracleColumns columns = new OracleColumns(client.selectColumns(columnParam));
@@ -520,7 +520,7 @@ public class OracleDockerIntegrationTest {
             record.putValue("ID", 1);
             record.putValue("C_OBJECT", null);
 
-            OracleInsertRecordParam insertParam = new OracleInsertRecordParam();
+            OracleInsertRecordParam insertParam = new OracleInsertRecordParam(null, schema);
             insertParam.setSchema(schema);
             insertParam.setTableName(tableName);
             insertParam.setRecord(record.getRecordData());
@@ -584,7 +584,7 @@ public class OracleDockerIntegrationTest {
             assertFalse(record.getProperty("C_XML").isReadonly());
             OracleRecordPrimaryKey primaryKey = new OracleRecordPrimaryKey();
             primaryKey.init(primaryKeyColumn, record);
-            OracleInsertRecordParam insertParam = new OracleInsertRecordParam();
+            OracleInsertRecordParam insertParam = new OracleInsertRecordParam(null, queryResult.schema());
             insertParam.setSchema(queryResult.schema());
             insertParam.setTableName(queryResult.tableName());
             insertParam.setRecord(record.getRecordData());
@@ -592,7 +592,7 @@ public class OracleDockerIntegrationTest {
             assertEquals(1, client.insertRecord(insertParam));
             assertNotNull(primaryKey.getReturnData());
 
-            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
+            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(null, queryResult.schema());
             selectParam.setSchema(queryResult.schema());
             selectParam.setTableName(queryResult.tableName());
             selectParam.setPrimaryKey(primaryKey);
@@ -632,7 +632,7 @@ public class OracleDockerIntegrationTest {
             }
 
             client = openShellClient(schema, password);
-            ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
+            ShellColumnSelectParam columnParam = new ShellColumnSelectParam(null, schema, tableName);
             columnParam.setSchema(schema);
             columnParam.setTableName(tableName);
             List<OracleColumn> columns = client.selectColumns(columnParam);
@@ -661,13 +661,13 @@ public class OracleDockerIntegrationTest {
             record.putValue(varray, "[1,2,3]");
             record.putValue(nestedTable, "[\"tag1\",\"tag2\"]");
             record.putValue(anyData, "ignored");
-            OracleInsertRecordParam insertParam = new OracleInsertRecordParam();
+            OracleInsertRecordParam insertParam = new OracleInsertRecordParam(null, schema);
             insertParam.setSchema(schema);
             insertParam.setTableName(tableName);
             insertParam.setRecord(record.getRecordData());
             assertEquals(1, client.insertRecord(insertParam));
 
-            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
+            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(null, schema);
             selectParam.setSchema(schema);
             selectParam.setTableName(tableName);
             selectParam.setColumns(columns);
@@ -707,7 +707,7 @@ public class OracleDockerIntegrationTest {
             emptyRecord.putValue(varray, "");
             emptyRecord.putValue(nestedTable, "");
             emptyRecord.putValue(anyData, "ignored");
-            OracleInsertRecordParam emptyParam = new OracleInsertRecordParam();
+            OracleInsertRecordParam emptyParam = new OracleInsertRecordParam(null, schema);
             emptyParam.setSchema(schema);
             emptyParam.setTableName(tableName);
             emptyParam.setRecord(emptyRecord.getRecordData());
@@ -786,7 +786,7 @@ public class OracleDockerIntegrationTest {
             assertTrue(messages.stream().noneMatch(message -> message != null && message.contains("ORA-")));
             assertTrue(targetClient.existObject(targetSchema, "T_ADDR", "TYPE"));
             assertTrue(targetClient.existObject(targetSchema, tableName, "TABLE"));
-            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, targetSchema);
             param.setSchema(targetSchema);
             param.setTableName(tableName);
             param.setReadonly(true);
@@ -978,7 +978,7 @@ public class OracleDockerIntegrationTest {
             assertForeignKeyPolicyRoundTrip(client);
             assertMetadataReloadStability(client);
 
-            ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
+            ShellColumnSelectParam columnParam = new ShellColumnSelectParam(null, "DEMO", "USERS");
             columnParam.setSchema("DEMO");
             columnParam.setTableName("USERS");
             List<OracleColumn> columns = client.selectColumns(columnParam);
@@ -1036,7 +1036,7 @@ public class OracleDockerIntegrationTest {
                             && !view.getDefinition().isBlank()
                             && !view.getCreateDefinition().isBlank()));
 
-            ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
+            ShellColumnSelectParam columnParam = new ShellColumnSelectParam(null, "DEMO", "USERS");
             columnParam.setSchema("DEMO");
             columnParam.setTableName("USERS");
             assertFalse(client.selectColumns(columnParam).isEmpty());
@@ -1065,7 +1065,7 @@ public class OracleDockerIntegrationTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
 
-        OracleCreateTableParam createParam = new OracleCreateTableParam();
+        OracleCreateTableParam createParam = new OracleCreateTableParam(table);
         createParam.setTable(table);
         createParam.setColumns(new OracleColumns(List.of(text, id)));
         createParam.setTriggers(new DBObjects<>());
@@ -1073,7 +1073,7 @@ public class OracleDockerIntegrationTest {
             dropGeneratedAutoIncrementObjects(client, tableName);
             client.createTable(createParam);
 
-            ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
+            ShellColumnSelectParam columnParam = new ShellColumnSelectParam(null, "DEMO", tableName);
             columnParam.setSchema("DEMO");
             columnParam.setTableName(tableName);
             List<OracleColumn> createdColumns = client.selectColumns(columnParam);
@@ -1108,7 +1108,7 @@ public class OracleDockerIntegrationTest {
             generatedRecord.putValue(createdText, "generated-key");
             OracleRecordPrimaryKey generatedPrimaryKey = new OracleRecordPrimaryKey();
             generatedPrimaryKey.init(createdId, generatedRecord);
-            OracleInsertRecordParam insertParam = new OracleInsertRecordParam();
+            OracleInsertRecordParam insertParam = new OracleInsertRecordParam(null, "DEMO");
             insertParam.setSchema("DEMO");
             insertParam.setTableName(tableName);
             insertParam.setRecord(generatedRecord.getRecordData());
@@ -1123,7 +1123,7 @@ public class OracleDockerIntegrationTest {
             }
             OracleRecordPrimaryKey defaultKeyPrimaryKey = new OracleRecordPrimaryKey();
             defaultKeyPrimaryKey.init(createdId, defaultKeyRecord);
-            OracleInsertRecordParam defaultKeyParam = new OracleInsertRecordParam();
+            OracleInsertRecordParam defaultKeyParam = new OracleInsertRecordParam(null, "DEMO");
             defaultKeyParam.setSchema("DEMO");
             defaultKeyParam.setTableName(tableName);
             defaultKeyParam.setRecord(defaultKeyRecord.getRecordData());
@@ -1139,7 +1139,7 @@ public class OracleDockerIntegrationTest {
             createdAt.setNullable(true);
             createdAt.setCreated(true);
 
-            OracleAlertTableParam alertParam = new OracleAlertTableParam();
+            OracleAlertTableParam alertParam = new OracleAlertTableParam(table);
             alertParam.setTable(table);
             alertParam.setColumns(new OracleColumns(List.of(createdText, createdId, createdAt)));
             OracleCheck check = new OracleCheck();
@@ -1209,7 +1209,7 @@ public class OracleDockerIntegrationTest {
         foreignKey.setDeletePolicy("RESTRICT");
         foreignKey.setUpdatePolicy("RESTRICT");
 
-        OracleCreateTableParam createParam = new OracleCreateTableParam();
+        OracleCreateTableParam createParam = new OracleCreateTableParam(childTable);
         createParam.setTable(childTable);
         createParam.setColumns(new OracleColumns(List.of(parentId)));
         createParam.setForeignKeys(new DBObjects<>(List.of(foreignKey)));
@@ -1275,11 +1275,11 @@ public class OracleDockerIntegrationTest {
 
     private static void alertForeignKeyPolicy(ShellOracleClient client, OracleTable table,
                                               OracleForeignKey foreignKey) throws Exception {
-        ShellColumnSelectParam columnParam = new ShellColumnSelectParam();
+        ShellColumnSelectParam columnParam = new ShellColumnSelectParam(null, table.getSchema(), table.getName());
         columnParam.setSchema(table.getSchema());
         columnParam.setTableName(table.getName());
 
-        OracleAlertTableParam alertParam = new OracleAlertTableParam();
+        OracleAlertTableParam alertParam = new OracleAlertTableParam(table);
         alertParam.setTable(table);
         alertParam.setColumns(new OracleColumns(client.selectColumns(columnParam)));
         alertParam.setForeignKeys(new DBObjects<>(List.of(foreignKey)));
@@ -1352,12 +1352,12 @@ public class OracleDockerIntegrationTest {
         sequence.setCycle(false);
         sequence.setOrder(false);
 
-        OracleCreateSequenceParam createParam = new OracleCreateSequenceParam();
+        OracleCreateSequenceParam createParam = new OracleCreateSequenceParam(null, schema);
         createParam.setSchema(schema);
         createParam.setSequence(original);
         client.createSequence(createParam);
         try {
-            OracleAlertSequenceParam alertParam = new OracleAlertSequenceParam();
+            OracleAlertSequenceParam alertParam = new OracleAlertSequenceParam(null, schema);
             alertParam.setSchema(schema);
             alertParam.setSequence(sequence);
             client.alertSequence(alertParam);
@@ -1550,7 +1550,7 @@ public class OracleDockerIntegrationTest {
 
             assertTrue(messages.stream().noneMatch(message -> message != null && message.contains("ORA-")));
             assertTrue(client.existObject(schema, tableName, "TABLE"));
-            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, schema);
             param.setSchema(schema);
             param.setTableName(tableName);
             param.setReadonly(true);
@@ -1673,7 +1673,7 @@ public class OracleDockerIntegrationTest {
         view.setSecurityType("CURRENT_USER");
         view.setComment("EASYSHELL_VIEW_COMMENT");
         view.setUpdatable(false);
-        OracleCreateViewParam param = new OracleCreateViewParam();
+        OracleCreateViewParam param = new OracleCreateViewParam(view);
         param.setSchema("DEMO");
         param.setView(view);
         client.createView(param);
@@ -1692,7 +1692,7 @@ public class OracleDockerIntegrationTest {
             view.setSecurityType("DEFINER");
             view.setComment("EASYSHELL_VIEW_COMMENT_UPDATED");
             view.setUpdatable(false);
-            OracleAlertViewParam alertParam = new OracleAlertViewParam();
+            OracleAlertViewParam alertParam = new OracleAlertViewParam(view);
             alertParam.setSchema("DEMO");
             alertParam.setView(view);
             client.alertView(alertParam);
@@ -1760,7 +1760,7 @@ public class OracleDockerIntegrationTest {
         OracleRoutineParam initialReturnParam = new OracleRoutineParam();
         initialReturnParam.setType("NUMBER");
         function.setReturnParam(initialReturnParam);
-        OracleCreateFunctionParam createParam = new OracleCreateFunctionParam();
+        OracleCreateFunctionParam createParam = new OracleCreateFunctionParam(null, schema);
         createParam.setSchema(schema);
         createParam.setFunction(function);
         client.createFunction(createParam);
@@ -1774,7 +1774,7 @@ public class OracleDockerIntegrationTest {
             editedReturnParam.setType("NUMBER");
             function.setReturnParam(editedReturnParam);
             function.setDefinition("BEGIN\n    p_out_value := 1;\n    RETURN 2;\nEND;");
-            OracleAlertFunctionParam alertParam = new OracleAlertFunctionParam();
+            OracleAlertFunctionParam alertParam = new OracleAlertFunctionParam(null, schema);
             alertParam.setSchema(schema);
             alertParam.setFunction(function);
             client.alertFunction(alertParam);
@@ -1812,7 +1812,7 @@ public class OracleDockerIntegrationTest {
         returnParam.setType("NUMBER");
         function.setReturnParam(returnParam);
         function.setDefinition("BEGIN\n    p_out_value := 1;\n    p_inout_value := p_in_value;\n    RETURN 2;\nEND;");
-        OracleCreateFunctionParam param = new OracleCreateFunctionParam();
+        OracleCreateFunctionParam param = new OracleCreateFunctionParam(null, schema);
         param.setSchema(schema);
         param.setFunction(function);
         client.createFunction(param);
@@ -1851,7 +1851,7 @@ public class OracleDockerIntegrationTest {
         function.setReturnParam(returnParam);
         function.setSecurityType("CURRENT_USER");
         function.setDefinition("BEGIN\n    p_out_value := 1;\n    RETURN 2;\nEND;");
-        OracleCreateFunctionParam createParam = new OracleCreateFunctionParam();
+        OracleCreateFunctionParam createParam = new OracleCreateFunctionParam(null, schema);
         createParam.setSchema(schema);
         createParam.setFunction(function);
         client.createFunction(createParam);
@@ -1862,7 +1862,7 @@ public class OracleDockerIntegrationTest {
             assertEquals("NUMBER", created.getReturnType());
 
             function.setSecurityType("DEFINER");
-            OracleAlertFunctionParam alertParam = new OracleAlertFunctionParam();
+            OracleAlertFunctionParam alertParam = new OracleAlertFunctionParam(null, schema);
             alertParam.setSchema(schema);
             alertParam.setFunction(function);
             client.alertFunction(alertParam);
@@ -1971,7 +1971,7 @@ public class OracleDockerIntegrationTest {
             extreme.setIncrementBy(BigInteger.ONE);
             extreme.setCycle(false);
             extreme.setOrder(false);
-            OracleCreateSequenceParam createParam = new OracleCreateSequenceParam();
+            OracleCreateSequenceParam createParam = new OracleCreateSequenceParam(null, "SYSTEM");
             createParam.setSchema("SYSTEM");
             createParam.setSequence(extreme);
             client.createSequence(createParam);

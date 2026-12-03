@@ -12,18 +12,10 @@ public class SQLiteCreateViewParam extends ShellViewCreateParam<SQLiteView> {
 
     /**
      * 构造创建参数
-     */
-    public SQLiteCreateViewParam() {
-        this.setDbName("main");
-    }
-
-    /**
-     * 构造创建参数
      *
      * @param view 视图
      */
     public SQLiteCreateViewParam(SQLiteView view) {
         super(view);
-        this.setDbName("main");
     }
 }

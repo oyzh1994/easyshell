@@ -41,7 +41,7 @@ public class SQLiteGeneratorSqlTest {
         String createSql = SQLiteTableCreateSqlGenerator.generateSqlSingle(createParam);
         assertEquals(1, count(createSql, "CREATE TABLE"));
 
-        SQLiteAlertTableParam alertParam = new SQLiteAlertTableParam();
+        SQLiteAlertTableParam alertParam = new SQLiteAlertTableParam(createParam.getTable());
         alertParam.setTable(createParam.getTable());
         alertParam.setColumns(createParam.getColumns());
         List<String> alertSqlList = SQLiteTableAlertSqlGenerator.generateSql(alertParam);
@@ -87,7 +87,7 @@ public class SQLiteGeneratorSqlTest {
         table.setName("person");
         table.setConstraints("CHECK (age > 5)");
 
-        SQLiteAlertTableParam alertParam = new SQLiteAlertTableParam();
+        SQLiteAlertTableParam alertParam = new SQLiteAlertTableParam(table);
         alertParam.setTable(table);
         alertParam.setColumns(new SQLiteColumns(List.of(renamed)));
         String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(alertParam);
@@ -134,12 +134,12 @@ public class SQLiteGeneratorSqlTest {
         function.setKind(SQLiteFunction.KIND_TABLE_VIEW);
         function.setDefinition("SELECT 1 AS value");
 
-        SQLiteCreateFunctionParam createParam = new SQLiteCreateFunctionParam();
+        SQLiteCreateFunctionParam createParam = new SQLiteCreateFunctionParam(null, null);
         createParam.setFunction(function);
         assertEquals("CREATE VIEW \"simple_view\" AS\nSELECT 1 AS value;",
                 SQLiteFunctionCreateSqlGenerator.generateSqlSingle(createParam));
 
-        SQLiteAlertFunctionParam alertParam = new SQLiteAlertFunctionParam();
+        SQLiteAlertFunctionParam alertParam = new SQLiteAlertFunctionParam(null, null);
         alertParam.setFunction(function);
         List<String> alertSqlList = SQLiteFunctionAlertSqlGenerator.generateSql(alertParam);
         assertEquals(2, alertSqlList.size());
@@ -161,7 +161,7 @@ public class SQLiteGeneratorSqlTest {
         function.setExpression(" price * 2 ");
         function.setGeneratedStorage("invalid");
 
-        SQLiteCreateFunctionParam param = new SQLiteCreateFunctionParam();
+        SQLiteCreateFunctionParam param = new SQLiteCreateFunctionParam(null, null);
         param.setFunction(function);
         assertEquals("ALTER TABLE \" raw_table \" ADD COLUMN \" raw_name \" REAL "
                         + "GENERATED ALWAYS AS ( price * 2 ) invalid;",
@@ -180,7 +180,7 @@ public class SQLiteGeneratorSqlTest {
         id.setPrimaryKey(true);
 
         SQLiteTable table = new SQLiteTable("sample");
-        SQLiteCreateTableParam param = new SQLiteCreateTableParam();
+        SQLiteCreateTableParam param = new SQLiteCreateTableParam(table);
         param.setTable(table);
         param.setColumns(new SQLiteColumns(List.of(id)));
         return param;

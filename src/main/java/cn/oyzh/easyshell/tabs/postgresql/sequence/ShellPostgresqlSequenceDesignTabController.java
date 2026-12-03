@@ -357,7 +357,7 @@ public class ShellPostgresqlSequenceDesignTabController extends RichTabControlle
         PostgresqlSequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            PostgresqlCreateSequenceParam param = new PostgresqlCreateSequenceParam();
+            PostgresqlCreateSequenceParam param = new PostgresqlCreateSequenceParam(null, this.schema());
             param.setSequence(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getSequenceName())) {
@@ -365,7 +365,7 @@ public class ShellPostgresqlSequenceDesignTabController extends RichTabControlle
             }
             sql = PostgresqlSequenceCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            PostgresqlAlertSequenceParam param = new PostgresqlAlertSequenceParam();
+            PostgresqlAlertSequenceParam param = new PostgresqlAlertSequenceParam(null, this.schema());
             param.setSequence(temp);
             param.setSchema(this.schema());
             sql = PostgresqlSequenceAlertSqlGenerator.generateSqlSingle(param);

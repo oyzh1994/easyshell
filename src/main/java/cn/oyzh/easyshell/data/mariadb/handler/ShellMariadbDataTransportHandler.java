@@ -138,13 +138,13 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                List<MariadbColumn> columns = this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, tableName));
+                List<MariadbColumn> columns = this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, this.sourceDatabase, tableName));
                 MariadbColumns dbColumns = new MariadbColumns(columns);
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+                        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.sourceDatabase, null);
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);

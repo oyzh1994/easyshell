@@ -645,7 +645,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public DBObjects<MariadbTrigger> selectTriggers(String database, String schema, String tableName) {
         String dbName = this.scopeOf(database, schema);
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam(dbName, null, null);
         param.setFull(true);
         param.setDbName(dbName);
         param.setTableName(tableName);
@@ -933,7 +933,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public MariadbEvent selectEvent(String database, String schema, String eventName) {
         String dbName = this.scopeOf(database, schema);
-        ShellEventSelectParam param = new ShellEventSelectParam();
+        ShellEventSelectParam param = new ShellEventSelectParam(dbName, null, eventName);
         param.setFull(true);
         param.setDbName(dbName);
         param.setEventName(eventName);
@@ -963,7 +963,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public MariadbEvent selectEventSimple(String database, String schema, String eventName) {
         String dbName = this.scopeOf(database, schema);
-        ShellEventSelectParam param = new ShellEventSelectParam();
+        ShellEventSelectParam param = new ShellEventSelectParam(dbName, null, eventName);
         param.setFull(false);
         param.setDbName(dbName);
         param.setEventName(eventName);
@@ -1056,7 +1056,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public List<MariadbEvent> selectEvents(String database, String schema) {
         String dbName = this.scopeOf(database, schema);
-        ShellEventSelectParam param = new ShellEventSelectParam();
+        ShellEventSelectParam param = new ShellEventSelectParam(dbName, null, null);
         param.setFull(true);
         param.setDbName(dbName);
         return this.selectEvents(param);
@@ -1083,7 +1083,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public List<MariadbEvent> selectEventsSimple(String database, String schema) {
         String dbName = this.scopeOf(database, schema);
-        ShellEventSelectParam param = new ShellEventSelectParam();
+        ShellEventSelectParam param = new ShellEventSelectParam(dbName, null, null);
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectEvents(param);
@@ -1249,7 +1249,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public List<MariadbTable> selectTablesSimple(String database, String schema) {
         String dbName = this.scopeOf(database, schema);
-        ShellTableSelectParam param = new ShellTableSelectParam();
+        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectTables(param);
@@ -2020,7 +2020,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public MariadbTable selectTableSimple(String database, String schema, String tableName) {
         String dbName = this.scopeOf(database, schema);
-        ShellTableSelectParam param = new ShellTableSelectParam();
+        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
         param.setFull(false);
         param.setDbName(dbName);
         param.setTableName(tableName);
@@ -2155,7 +2155,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public MariadbView selectViewSimple(String database, String schema, String viewName) {
         String dbName = this.scopeOf(database, schema);
-        ShellViewSelectParam param = new ShellViewSelectParam();
+        ShellViewSelectParam param = new ShellViewSelectParam(dbName, null, viewName);
         param.setFull(false);
         param.setDbName(dbName);
         param.setViewName(viewName);
@@ -2259,7 +2259,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public List<MariadbView> selectViewsSimple(String database, String schema) {
         String dbName = this.scopeOf(database, schema);
-        ShellViewSelectParam param = new ShellViewSelectParam();
+        ShellViewSelectParam param = new ShellViewSelectParam(dbName, null, null);
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectViews(param);
@@ -2595,7 +2595,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public String selectIndexDefinition(String database, String schema, String indexName) {
         String dbName = this.scopeOf(database, schema);
         try {
-            List<MariadbIndex> indexes = this.selectIndexes(new ShellIndexSelectParam(dbName, indexName));
+            List<MariadbIndex> indexes = this.selectIndexes(new ShellIndexSelectParam(dbName, dbName, indexName));
             if (CollectionUtil.isEmpty(indexes)) {
                 return null;
             }
@@ -2696,7 +2696,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     @Override
     public void dropIndex(String database, String schema, String indexName) {
-        ShellIndexSelectParam indexParam = new ShellIndexSelectParam();
+        ShellIndexSelectParam indexParam = new ShellIndexSelectParam(database, schema, null);
         this.applyScope(indexParam, database, schema);
         String tableName = this.<MariadbIndex>selectIndexes(indexParam).stream()
                 .filter(index -> StringUtil.equalsIgnoreCase(index.getName(), indexName))
@@ -2732,7 +2732,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public boolean existTrigger(String database, String schema, String triggerName) {
         String scope = this.scopeOf(database, schema);
-        return !this.selectTriggers(new ShellTriggerSelectParam(scope, triggerName)).isEmpty();
+        return !this.selectTriggers(new ShellTriggerSelectParam(scope, scope, triggerName)).isEmpty();
     }
 
     /**
@@ -2757,30 +2757,35 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param sqlList SQL列表
      */
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
-        String dbName = this.scopeOf(database, schema);
-        if (CollectionUtil.isEmpty(sqlList)) {
-            return;
+//        if (CollectionUtil.isEmpty(sqlList)) {
+//            return;
+//        }
+//        Connection connection = null;
+//        try {
+//            connection = this.connection(database, schema);
+//            connection.setAutoCommit(false);
+//            Statement statement = connection.createStatement();
+//            for (String sql : sqlList) {
+//                if (StringUtil.isBlank(sql)) {
+//                    continue;
+//                }
+//                String execSql = ShellIndexHelper.stripTerminator(sql);
+//                this.printSql(execSql);
+//                statement.execute(execSql);
+//            }
+//            connection.commit();
+//            IOUtil.close(statement);
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//            DBUtil.rollback(connection);
+//            throw new ShellException(ex);
+//        }
+        List<String> list = new ArrayList<>();
+        for (String sql : sqlList) {
+            String execSql = ShellIndexHelper.stripTerminator(sql);
+            list.add(execSql);
         }
-        Connection connection = null;
-        try {
-            connection = this.connection(database, schema);
-            connection.setAutoCommit(false);
-            Statement statement = connection.createStatement();
-            for (String sql : sqlList) {
-                if (StringUtil.isBlank(sql)) {
-                    continue;
-                }
-                String execSql = ShellIndexHelper.stripTerminator(sql);
-                this.printSql(execSql);
-                statement.execute(execSql);
-            }
-            connection.commit();
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            DBUtil.rollback(connection);
-            throw new ShellException(ex);
-        }
+        DBClient.super.executeIndexSql(database, schema, list);
     }
 
     /**
@@ -3039,7 +3044,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         //            ex.printStackTrace();
         //            throw new ShellException(ex);
         //        }
-        ShellColumnSelectParam param = new ShellColumnSelectParam();
+        ShellColumnSelectParam param = new ShellColumnSelectParam(dbName, null, viewName);
         param.setDbName(dbName);
         param.setTableName(viewName);
         List<MariadbColumn> columns = this.selectColumns(param);
@@ -3921,7 +3926,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public MariadbFunction selectFunctionSimple(String database, String schema, String functionName) {
         String dbName = this.scopeOf(database, schema);
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam(dbName, null, functionName);
         param.setFull(false);
         param.setDbName(dbName);
         param.setFunctionName(functionName);
@@ -3997,7 +4002,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public List<MariadbFunction> selectFunctionsSimple(String database, String schema) {
         String dbName = this.scopeOf(database, schema);
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam(dbName, null, null);
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectFunctions(param);
@@ -4073,7 +4078,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public MariadbProcedure selectProcedureSimple(String database, String schema, String produceName) {
         String dbName = this.scopeOf(database, schema);
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
+        ShellProcedureSelectParam param = new ShellProcedureSelectParam(dbName, null, produceName);
         param.setFull(false);
         param.setDbName(dbName);
         param.setProcedureName(produceName);
@@ -4150,7 +4155,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public List<MariadbProcedure> selectProceduresSimple(String database, String schema) {
         String dbName = this.scopeOf(database, schema);
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
+        ShellProcedureSelectParam param = new ShellProcedureSelectParam(dbName, null, null);
         param.setFull(false);
         param.setDbName(dbName);
         return this.selectProcedures(param);
@@ -4559,7 +4564,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             table.setName(newTableName);
 
             // 克隆表结构的检查、外键、触发器
-            MariadbAlertTableParam alertTableParam = new MariadbAlertTableParam();
+            MariadbAlertTableParam alertTableParam = new MariadbAlertTableParam(table);
             alertTableParam.setTable(table);
             alertTableParam.setChecks(DBObjects.of(checks));
             alertTableParam.setTriggers(DBObjects.of(triggers));

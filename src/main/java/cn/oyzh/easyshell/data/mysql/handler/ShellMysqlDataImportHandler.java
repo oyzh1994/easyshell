@@ -90,7 +90,7 @@ public class ShellMysqlDataImportHandler extends DBDataImportHandler<String> {
             }
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 // 获取数据库表字段
-                MysqlColumns dbColumns = new MysqlColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, tableName)));
+                MysqlColumns dbColumns = new MysqlColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.dbName, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();

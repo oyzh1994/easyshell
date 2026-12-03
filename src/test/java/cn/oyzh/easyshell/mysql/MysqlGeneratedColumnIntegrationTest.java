@@ -89,7 +89,7 @@ public class MysqlGeneratedColumnIntegrationTest {
         stored.normalizeGeneratedAttributes();
 
         MysqlTable table = table(tableName);
-        MysqlCreateTableParam param = new MysqlCreateTableParam();
+        MysqlCreateTableParam param = new MysqlCreateTableParam(table);
         param.setTable(table);
         param.setColumns(new MysqlColumns(List.of(id, source, virtual, stored)));
         String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
@@ -197,7 +197,7 @@ public class MysqlGeneratedColumnIntegrationTest {
         record.putValue("source", "alpha");
         MysqlRecordPrimaryKey primaryKey = new MysqlRecordPrimaryKey();
         primaryKey.init(new MysqlColumns(columns).column("id"), record);
-        MysqlInsertRecordParam param = new MysqlInsertRecordParam();
+        MysqlInsertRecordParam param = new MysqlInsertRecordParam(DATABASE, null);
         param.setDbName(DATABASE);
         param.setTableName(tableName);
         param.setRecord(record.getRecordData());
@@ -208,7 +208,7 @@ public class MysqlGeneratedColumnIntegrationTest {
     }
 
     private static void assertGeneratedValues(String tableName) {
-        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(DATABASE, null);
         param.setDbName(DATABASE);
         param.setTableName(tableName);
         param.setStart(0L);
@@ -226,7 +226,7 @@ public class MysqlGeneratedColumnIntegrationTest {
         List<MysqlColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
                 ? column : candidate);
-        MysqlAlertTableParam param = new MysqlAlertTableParam();
+        MysqlAlertTableParam param = new MysqlAlertTableParam(table(tableName));
         param.setTable(table(tableName));
         param.setColumns(new MysqlColumns(columns));
         client.alertTable(param);
@@ -240,7 +240,7 @@ public class MysqlGeneratedColumnIntegrationTest {
     }
 
     private static List<MysqlColumn> selectColumns(String tableName) {
-        return client.selectColumns(new ShellColumnSelectParam(DATABASE, tableName));
+        return client.selectColumns(new ShellColumnSelectParam(DATABASE, DATABASE, tableName));
     }
 
     private static MysqlTable table(String tableName) {

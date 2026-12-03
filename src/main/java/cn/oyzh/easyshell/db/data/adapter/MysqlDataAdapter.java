@@ -80,7 +80,7 @@ public class MysqlDataAdapter implements ShellDataAdapter {
 
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
-        return ((ShellMysqlClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName));
+        return ((ShellMysqlClient) client).selectColumns(new ShellColumnSelectParam(dbName, dbName, objectName));
     }
 
     @Override

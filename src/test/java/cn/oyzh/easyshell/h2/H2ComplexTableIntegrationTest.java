@@ -278,7 +278,7 @@ public class H2ComplexTableIntegrationTest {
         remark.setCreated(true);
         editColumns.add(remark);
         H2Table target = new H2Table("DEMO_COMPLEX_EDIT");
-        H2AlertTableParam param = new H2AlertTableParam();
+        H2AlertTableParam param = new H2AlertTableParam(target);
         param.setTable(target);
         param.setColumns(new H2Columns(editColumns));
         param.getTable().setOriginalName("DEMO_COMPLEX_EDIT");
@@ -327,7 +327,7 @@ public class H2ComplexTableIntegrationTest {
         changed.put(titleColumn, "Edited through query");
         H2RecordPrimaryKey primaryKey = new H2RecordPrimaryKey();
         primaryKey.init(result.getPrimaryKey(), record);
-        H2UpdateRecordParam update = new H2UpdateRecordParam();
+        H2UpdateRecordParam update = new H2UpdateRecordParam("main", null);
         update.setTableName(result.tableName());
         update.setPrimaryKey(primaryKey);
         update.setUpdateRecord(changed);
@@ -354,7 +354,7 @@ public class H2ComplexTableIntegrationTest {
                 data.put(column, null);
             }
         }
-        H2InsertRecordParam insert = new H2InsertRecordParam();
+        H2InsertRecordParam insert = new H2InsertRecordParam("main", null);
         insert.setTableName("DEMO_COMPLEX_EDIT");
         insert.setRecord(data);
         Assert.assertEquals(1, this.client.insertRecord(insert));
@@ -391,7 +391,7 @@ public class H2ComplexTableIntegrationTest {
         H2RecordPrimaryKey primaryKey = new H2RecordPrimaryKey();
         primaryKey.setColumnName("ID");
         primaryKey.setOriginalData(1L);
-        H2UpdateRecordParam update = new H2UpdateRecordParam();
+        H2UpdateRecordParam update = new H2UpdateRecordParam("main", null);
         update.setTableName("DEMO_COMPLEX_EDIT");
         update.setPrimaryKey(primaryKey);
         update.setUpdateRecord(changed);

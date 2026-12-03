@@ -357,7 +357,7 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
         DamengSequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            DamengCreateSequenceParam param = new DamengCreateSequenceParam();
+            DamengCreateSequenceParam param = new DamengCreateSequenceParam(null, this.schema());
             param.setSequence(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getSequenceName())) {
@@ -365,7 +365,7 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
             }
             sql = DamengSequenceCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            DamengAlertSequenceParam param = new DamengAlertSequenceParam();
+            DamengAlertSequenceParam param = new DamengAlertSequenceParam(null, this.schema());
             param.setSequence(temp);
             param.setSchema(this.schema());
             sql = DamengSequenceAlertSqlGenerator.generateSqlSingle(param);

@@ -416,7 +416,7 @@ public class ShellMariadbFunctionDesignTabController extends RichTabController {
         MariadbFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            MariadbCreateFunctionParam param = new MariadbCreateFunctionParam();
+            MariadbCreateFunctionParam param = new MariadbCreateFunctionParam(this.dbItem.dbName(), null);
             param.setFunction(temp);
             param.setDbName(this.dbItem.dbName());
             if (StringUtil.isBlank(param.getFunctionName())) {
@@ -424,7 +424,7 @@ public class ShellMariadbFunctionDesignTabController extends RichTabController {
             }
             sql = MariadbFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            MariadbAlertFunctionParam param = new MariadbAlertFunctionParam();
+            MariadbAlertFunctionParam param = new MariadbAlertFunctionParam(this.dbItem.dbName(), null);
             param.setFunction(temp);
             param.setDbName(this.dbItem.dbName());
             sql = MariadbFunctionAlertSqlGenerator.generateSqlSingle(param);

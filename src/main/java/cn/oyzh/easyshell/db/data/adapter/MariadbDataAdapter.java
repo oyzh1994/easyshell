@@ -79,7 +79,7 @@ public class MariadbDataAdapter implements ShellDataAdapter {
 
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
-        return ((ShellMariadbClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName));
+        return ((ShellMariadbClient) client).selectColumns(new ShellColumnSelectParam(dbName, dbName, objectName));
     }
 
     @Override

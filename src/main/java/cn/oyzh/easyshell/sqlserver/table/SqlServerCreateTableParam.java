@@ -16,4 +16,13 @@ import cn.oyzh.fx.db.object.DBObjects;
  * @since 2026-09-02
  */
 public class SqlServerCreateTableParam extends ShellTableCreateParam<SqlServerTable, SqlServerColumn, SqlServerColumns, SqlServerCheck, DBObjects<SqlServerCheck>, SqlServerIndex, DBObjects<SqlServerIndex>, SqlServerTrigger, DBObjects<SqlServerTrigger>, SqlServerForeignKey, DBObjects<SqlServerForeignKey>> {
+    /**
+     * 构造参数
+     *
+     * @param table 表
+     */
+    public SqlServerCreateTableParam(SqlServerTable table) {
+        super(table);
+    }
+
 }

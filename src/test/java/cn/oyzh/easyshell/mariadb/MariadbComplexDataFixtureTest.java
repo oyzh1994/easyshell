@@ -118,13 +118,13 @@ public class MariadbComplexDataFixtureTest {
             client.executeSqlSimple(TARGET_DB, "CREATE TABLE `" + TABLE
                     + "` LIKE `" + SOURCE_DB + "`.`" + TABLE + "`");
 
-            List<MariadbColumn> columns = client.selectColumns(new ShellColumnSelectParam(SOURCE_DB, TABLE));
+            List<MariadbColumn> columns = client.selectColumns(new ShellColumnSelectParam(SOURCE_DB, SOURCE_DB, TABLE));
             MariadbColumns mariadbColumns = new MariadbColumns(columns);
             for (int i = 1; i <= 10; i++) {
                 insertRow(client, mariadbColumns, i);
             }
 
-            ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
+            ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(SOURCE_DB, null);
             selectParam.setDbName(SOURCE_DB);
             selectParam.setTableName(TABLE);
             selectParam.setColumns(columns);
@@ -146,10 +146,10 @@ public class MariadbComplexDataFixtureTest {
 
     private static List<MariadbRecord> selectRecords(ShellMariadbClient client,
                                                    String database, String table) {
-        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>(database, null);
         param.setDbName(database);
         param.setTableName(table);
-        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, table)));
+        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, database, table)));
         return client.selectRecords(param);
     }
 
@@ -159,7 +159,7 @@ public class MariadbComplexDataFixtureTest {
 
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(columns.column("id"), record);
-        MariadbInsertRecordParam param = new MariadbInsertRecordParam();
+        MariadbInsertRecordParam param = new MariadbInsertRecordParam(SOURCE_DB, null);
         param.setDbName(SOURCE_DB);
         param.setTableName(TABLE);
         param.setRecord(record.getRecordData());

@@ -266,7 +266,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      * @return 索引查询参数
      */
     protected ShellIndexSelectParam indexSelectParam() {
-        ShellIndexSelectParam param = new ShellIndexSelectParam();
+        ShellIndexSelectParam param = new ShellIndexSelectParam(this.scopeDatabase(), this.indexScope(), null);
         this.client().applyScope(param, this.scopeDatabase(), this.indexScope());
         return param;
     }
@@ -341,7 +341,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      * @return 触发器查询参数
      */
     protected ShellTriggerSelectParam triggerSelectParam() {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam(this.scopeDatabase(), this.triggerScope(), null);
         param.setFull(true);
         this.client().applyScope(param, this.scopeDatabase(), this.triggerScope());
         return param;

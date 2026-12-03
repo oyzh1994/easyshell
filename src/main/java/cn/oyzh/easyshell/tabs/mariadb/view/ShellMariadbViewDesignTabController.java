@@ -370,7 +370,7 @@ public class ShellMariadbViewDesignTabController extends RichTabController {
         MariadbView temp = this.tempData();
         String sql;
         if (this.newData) {
-            MariadbCreateViewParam param = new MariadbCreateViewParam();
+            MariadbCreateViewParam param = new MariadbCreateViewParam(temp);
             param.setView(temp);
             param.setDbName(this.dbName());
             if (StringUtil.isBlank(param.getViewName())) {
@@ -378,7 +378,7 @@ public class ShellMariadbViewDesignTabController extends RichTabController {
             }
             sql = MariadbViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            MariadbAlertViewParam param = new MariadbAlertViewParam();
+            MariadbAlertViewParam param = new MariadbAlertViewParam(temp);
             param.setView(temp);
             param.setDbName(this.dbName());
             sql = MariadbViewAlertSqlGenerator.generateSqlSingle(param);

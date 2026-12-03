@@ -475,7 +475,7 @@ public class ShellOracleFunctionDesignTabController extends RichTabController {
         OracleFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            OracleCreateFunctionParam param = new OracleCreateFunctionParam();
+            OracleCreateFunctionParam param = new OracleCreateFunctionParam(null, this.schema());
             param.setFunction(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getFunctionName())) {
@@ -483,7 +483,7 @@ public class ShellOracleFunctionDesignTabController extends RichTabController {
             }
             sql = OracleFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            OracleAlertFunctionParam param = new OracleAlertFunctionParam();
+            OracleAlertFunctionParam param = new OracleAlertFunctionParam(null, this.schema());
             param.setFunction(temp);
             param.setSchema(this.schema());
             sql = OracleFunctionAlertSqlGenerator.generateSqlSingle(param);

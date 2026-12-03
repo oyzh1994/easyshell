@@ -475,7 +475,7 @@ public class ShellDb2FunctionDesignTabController extends RichTabController {
         Db2Function temp = this.tempData();
         String sql;
         if (this.newData) {
-            Db2CreateFunctionParam param = new Db2CreateFunctionParam();
+            Db2CreateFunctionParam param = new Db2CreateFunctionParam(null, this.schema());
             param.setFunction(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getFunctionName())) {
@@ -483,7 +483,7 @@ public class ShellDb2FunctionDesignTabController extends RichTabController {
             }
             sql = Db2FunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            Db2AlertFunctionParam param = new Db2AlertFunctionParam();
+            Db2AlertFunctionParam param = new Db2AlertFunctionParam(null, this.schema());
             param.setFunction(temp);
             param.setSchema(this.schema());
             sql = Db2FunctionAlertSqlGenerator.generateSqlSingle(param);

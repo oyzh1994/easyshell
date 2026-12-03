@@ -11,9 +11,12 @@ import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 public class SQLiteDeleteRecordParam extends ShellRecordDeleteParam<SQLiteRecordPrimaryKey> {
 
     /**
-     * 构造删除参数
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
      */
-    public SQLiteDeleteRecordParam() {
-        this.setDbName("main");
+    public SQLiteDeleteRecordParam(String dbName, String schema) {
+        super(dbName, schema);
     }
 }

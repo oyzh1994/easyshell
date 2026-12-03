@@ -108,7 +108,7 @@ public class DamengComplexDataFixtureTest {
             createUdtObjects(client, TARGET_SCHEMA, UDT_TABLE, null);
 
             List<DamengColumn> columns = client.selectColumns(
-                    new ShellColumnSelectParam(SOURCE_SCHEMA, TABLE));
+                    new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, TABLE));
             for (int i = 1; i <= 10; i++) {
                 DamengRecord record = new DamengRecord(columns);
                 values(i).forEach(record::putValue);
@@ -117,7 +117,7 @@ public class DamengComplexDataFixtureTest {
                         .filter(column -> "ID".equals(column.getName()))
                         .findFirst()
                         .orElseThrow(), record);
-                DamengInsertRecordParam param = new DamengInsertRecordParam();
+                DamengInsertRecordParam param = new DamengInsertRecordParam(null, SOURCE_SCHEMA);
                 param.setSchema(SOURCE_SCHEMA);
                 param.setTableName(TABLE);
                 param.setRecord(record.getRecordData());
@@ -147,7 +147,7 @@ public class DamengComplexDataFixtureTest {
 
     private static void insertUdtRows(ShellDamengClient client) {
         List<DamengColumn> columns = client.selectColumns(
-                new ShellColumnSelectParam(SOURCE_SCHEMA, UDT_TABLE));
+                new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, UDT_TABLE));
         for (int i = 1; i <= 10; i++) {
             DamengRecord record = new DamengRecord(columns);
             record.putValue("ADDRESS_VALUE", "ADDRESS_T('Street " + i + "'," + (10000 + i) + ")");
@@ -158,7 +158,7 @@ public class DamengComplexDataFixtureTest {
                     .filter(column -> "ID".equals(column.getName()))
                     .findFirst()
                     .orElseThrow(), record);
-            DamengInsertRecordParam param = new DamengInsertRecordParam();
+            DamengInsertRecordParam param = new DamengInsertRecordParam(null, SOURCE_SCHEMA);
             param.setSchema(SOURCE_SCHEMA);
             param.setTableName(UDT_TABLE);
             param.setRecord(record.getRecordData());

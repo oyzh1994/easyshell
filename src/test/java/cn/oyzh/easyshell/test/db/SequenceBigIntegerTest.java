@@ -184,37 +184,37 @@ public class SequenceBigIntegerTest {
     }
 
     private static OracleCreateSequenceParam createParam(OracleSequence sequence) {
-        OracleCreateSequenceParam param = new OracleCreateSequenceParam();
+        OracleCreateSequenceParam param = new OracleCreateSequenceParam(null, null);
         param.setSequence(sequence);
         return param;
     }
 
     private static OracleAlertSequenceParam alertParam(OracleSequence sequence) {
-        OracleAlertSequenceParam param = new OracleAlertSequenceParam();
+        OracleAlertSequenceParam param = new OracleAlertSequenceParam(null, null);
         param.setSequence(sequence);
         return param;
     }
 
     private static DamengCreateSequenceParam createParam(DamengSequence sequence) {
-        DamengCreateSequenceParam param = new DamengCreateSequenceParam();
+        DamengCreateSequenceParam param = new DamengCreateSequenceParam(null, null);
         param.setSequence(sequence);
         return param;
     }
 
     private static DamengAlertSequenceParam alertParam(DamengSequence sequence) {
-        DamengAlertSequenceParam param = new DamengAlertSequenceParam();
+        DamengAlertSequenceParam param = new DamengAlertSequenceParam(null, null);
         param.setSequence(sequence);
         return param;
     }
 
     private static PostgresqlCreateSequenceParam createParam(PostgresqlSequence sequence) {
-        PostgresqlCreateSequenceParam param = new PostgresqlCreateSequenceParam();
+        PostgresqlCreateSequenceParam param = new PostgresqlCreateSequenceParam(null, null);
         param.setSequence(sequence);
         return param;
     }
 
     private static PostgresqlAlertSequenceParam alertParam(PostgresqlSequence sequence) {
-        PostgresqlAlertSequenceParam param = new PostgresqlAlertSequenceParam();
+        PostgresqlAlertSequenceParam param = new PostgresqlAlertSequenceParam(null, null);
         param.setSequence(sequence);
         return param;
     }

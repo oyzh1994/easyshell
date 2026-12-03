@@ -120,7 +120,7 @@ public class MariadbClientIntegrationTest {
         MariadbTable table = client.selectTable(DB_NAME, "items");
         assertNotNull(table);
         assertEquals("items", table.getName());
-        List<MariadbColumn> columns = client.selectColumns(new ShellColumnSelectParam(DB_NAME, "items"));
+        List<MariadbColumn> columns = client.selectColumns(new ShellColumnSelectParam(DB_NAME, DB_NAME, "items"));
         assertEquals(2, columns.size());
         List<MariadbIndex> indexes = client.selectIndexes(DB_NAME, "items");
         assertTrue(indexes.stream().anyMatch(index -> "uk_items_name".equals(index.getName())));
@@ -131,7 +131,7 @@ public class MariadbClientIntegrationTest {
         inserted.putValue("name", "integration");
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(idColumn, inserted);
-        MariadbInsertRecordParam insertParam = new MariadbInsertRecordParam();
+        MariadbInsertRecordParam insertParam = new MariadbInsertRecordParam(DB_NAME, null);
         insertParam.setDbName(DB_NAME);
         insertParam.setTableName("items");
         insertParam.setRecord(inserted.getRecordData());
@@ -139,7 +139,7 @@ public class MariadbClientIntegrationTest {
         assertEquals(1, client.insertRecord(insertParam));
         assertNotNull(primaryKey.getReturnData());
 
-        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(DB_NAME, null);
         selectParam.setDbName(DB_NAME);
         selectParam.setTableName("items");
         selectParam.setStart(0L);
@@ -154,7 +154,7 @@ public class MariadbClientIntegrationTest {
         updateRecord.getProperty("name").setChanged(true);
         primaryKey.setData(primaryKey.getReturnData());
         primaryKey.setOriginalData(primaryKey.getReturnData());
-        MariadbUpdateRecordParam updateParam = new MariadbUpdateRecordParam();
+        MariadbUpdateRecordParam updateParam = new MariadbUpdateRecordParam(DB_NAME, null);
         updateParam.setDbName(DB_NAME);
         updateParam.setTableName("items");
         updateParam.setRecord(updateRecord.getOriginalRecordData());
@@ -166,7 +166,7 @@ public class MariadbClientIntegrationTest {
 
         MariadbView view = view("mariadb_it_view");
         view.setDefinition("SELECT `id`, `name` FROM `items`");
-        MariadbCreateViewParam viewParam = new MariadbCreateViewParam();
+        MariadbCreateViewParam viewParam = new MariadbCreateViewParam(view);
         viewParam.setDbName(DB_NAME);
         viewParam.setView(view);
         client.createView(viewParam);
@@ -179,7 +179,7 @@ public class MariadbClientIntegrationTest {
         MariadbRoutineParam returnParam = new MariadbRoutineParam();
         returnParam.setType("INT");
         function.setReturnParam(returnParam);
-        MariadbCreateFunctionParam functionParam = new MariadbCreateFunctionParam();
+        MariadbCreateFunctionParam functionParam = new MariadbCreateFunctionParam(DB_NAME, null);
         functionParam.setDbName(DB_NAME);
         functionParam.setFunction(function);
         client.createFunction(functionParam);
@@ -188,7 +188,7 @@ public class MariadbClientIntegrationTest {
         MariadbProcedure procedure = procedure("mariadb_it_procedure");
         procedure.setDefinition("BEGIN SELECT 42 AS answer; END");
         procedure.setCharacteristic("DETERMINISTIC");
-        MariadbCreateProcedureParam procedureParam = new MariadbCreateProcedureParam();
+        MariadbCreateProcedureParam procedureParam = new MariadbCreateProcedureParam(DB_NAME, null);
         procedureParam.setDbName(DB_NAME);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
@@ -213,7 +213,7 @@ public class MariadbClientIntegrationTest {
         assertNotNull(client.explainSql(DB_NAME, "SELECT * FROM `items`"));
 
         primaryKey.setData(primaryKey.getReturnData());
-        MariadbDeleteRecordParam deleteParam = new MariadbDeleteRecordParam();
+        MariadbDeleteRecordParam deleteParam = new MariadbDeleteRecordParam(DB_NAME, null);
         deleteParam.setDbName(DB_NAME);
         deleteParam.setTableName("items");
         deleteParam.setPrimaryKey(primaryKey);

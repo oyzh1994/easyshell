@@ -354,7 +354,7 @@ public class ShellDamengViewDesignTabController extends RichTabController {
         DamengView temp = this.tempData();
         String sql;
         if (this.newData) {
-            DamengCreateViewParam param = new DamengCreateViewParam();
+            DamengCreateViewParam param = new DamengCreateViewParam(temp);
             param.setView(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getViewName())) {
@@ -362,7 +362,7 @@ public class ShellDamengViewDesignTabController extends RichTabController {
             }
             sql = DamengViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            DamengAlertViewParam param = new DamengAlertViewParam();
+            DamengAlertViewParam param = new DamengAlertViewParam(temp);
             param.setView(temp);
             param.setSchema(this.schema());
             sql = DamengViewAlertSqlGenerator.generateSqlSingle(param);

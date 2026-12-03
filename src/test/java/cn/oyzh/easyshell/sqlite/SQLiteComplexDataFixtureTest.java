@@ -117,7 +117,7 @@ public class SQLiteComplexDataFixtureTest {
         values.forEach(record::putValue);
         SQLiteRecordPrimaryKey primaryKey = new SQLiteRecordPrimaryKey();
         primaryKey.init(record.getColumns().column("id"), record);
-        SQLiteInsertRecordParam param = new SQLiteInsertRecordParam();
+        SQLiteInsertRecordParam param = new SQLiteInsertRecordParam("main", null);
         param.setTableName(table);
         param.setRecord(record.getRecordData());
         param.setPrimaryKey(primaryKey);

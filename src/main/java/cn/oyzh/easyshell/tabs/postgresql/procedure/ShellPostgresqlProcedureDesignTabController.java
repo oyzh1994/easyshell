@@ -324,7 +324,7 @@ public class ShellPostgresqlProcedureDesignTabController extends RichTabControll
         PostgresqlProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            PostgresqlCreateProcedureParam param = new PostgresqlCreateProcedureParam();
+            PostgresqlCreateProcedureParam param = new PostgresqlCreateProcedureParam(null, this.schema());
             param.setProcedure(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getProcedureName())) {
@@ -332,7 +332,7 @@ public class ShellPostgresqlProcedureDesignTabController extends RichTabControll
             }
             sql = PostgresqlProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            PostgresqlAlertProcedureParam param = new PostgresqlAlertProcedureParam();
+            PostgresqlAlertProcedureParam param = new PostgresqlAlertProcedureParam(null, this.schema());
             param.setProcedure(temp);
             param.setSchema(this.schema());
             sql = PostgresqlProcedureAlertSqlGenerator.generateSqlSingle(param);

@@ -290,7 +290,7 @@ public class ShellMongoCollectionTreeItem extends ShellMongoTreeItem<ShellMongoC
      * @return 分页结果
      */
     public Paging<MongoRecord> recordPage(long pageNo, long limit, List<MongoRecordFilter> filters, MongoColumns columns) throws Exception {
-        ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);

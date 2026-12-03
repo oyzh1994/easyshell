@@ -323,7 +323,7 @@ public class ShellDb2ProcedureDesignTabController extends RichTabController {
         Db2Procedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            Db2CreateProcedureParam param = new Db2CreateProcedureParam();
+            Db2CreateProcedureParam param = new Db2CreateProcedureParam(null, this.schema());
             param.setProcedure(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getProcedureName())) {
@@ -331,7 +331,7 @@ public class ShellDb2ProcedureDesignTabController extends RichTabController {
             }
             sql = Db2ProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            Db2AlertProcedureParam param = new Db2AlertProcedureParam();
+            Db2AlertProcedureParam param = new Db2AlertProcedureParam(null, this.schema());
             param.setProcedure(temp);
             param.setSchema(this.schema());
             sql = Db2ProcedureAlertSqlGenerator.generateSqlSingle(param);

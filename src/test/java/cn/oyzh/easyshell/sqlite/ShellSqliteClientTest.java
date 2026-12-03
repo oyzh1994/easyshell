@@ -228,7 +228,7 @@ public class ShellSqliteClientTest {
                             + "total REAL GENERATED ALWAYS AS (price * 2) VIRTUAL);"
                             + "INSERT INTO item(price) VALUES(12.5);"));
 
-            ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+            ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>("main", null);
             param.setDbName("main");
             param.setTableName("item");
             param.setStart(0L);

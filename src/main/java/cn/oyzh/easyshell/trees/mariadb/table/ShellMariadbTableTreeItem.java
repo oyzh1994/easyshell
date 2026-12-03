@@ -216,7 +216,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
     @Override
     public void loadChild() {
         try {
-            ShellTableSelectParam param = new ShellTableSelectParam();
+            ShellTableSelectParam param = new ShellTableSelectParam(this.dbName(), null);
             param.setFull(true);
             param.setDbName(this.dbName());
             param.setTableName(this.tableName());
@@ -239,7 +239,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      * @return 分页结果
      */
     public Paging<MariadbRecord> recordPage(long pageNo, long limit, List<MariadbRecordFilter> filters, List<MariadbColumn> columns) {
-        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -268,7 +268,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      * @return 表列列表
      */
     public List<MariadbColumn> columns() {
-        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.tableName()));
+        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.dbName(), this.tableName()));
     }
 
     /**
@@ -361,7 +361,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      * @return 受影响行数
      */
     public int insertRecord(DBRecordData recordData, MariadbRecordPrimaryKey primaryKey) {
-        MariadbInsertRecordParam param = new MariadbInsertRecordParam();
+        MariadbInsertRecordParam param = new MariadbInsertRecordParam(this.dbName(), null);
         param.setRecord(recordData);
         param.setDbName(this.dbName());
         param.setPrimaryKey(primaryKey);
@@ -376,7 +376,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      * @return 受影响行数
      */
     public int deleteRecord(DBRecordData recordData) {
-        MariadbDeleteRecordParam param = new MariadbDeleteRecordParam();
+        MariadbDeleteRecordParam param = new MariadbDeleteRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
@@ -390,7 +390,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      * @return 受影响行数
      */
     public int deleteRecord(MariadbRecordPrimaryKey primaryKey) {
-        MariadbDeleteRecordParam param = new MariadbDeleteRecordParam();
+        MariadbDeleteRecordParam param = new MariadbDeleteRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -404,7 +404,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      * @return 表记录
      */
     public MariadbRecord selectRecord(MariadbRecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -419,7 +419,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      * @return 受影响行数
      */
     public int updateRecord(DBRecordData recordData, MariadbRecordPrimaryKey primaryKey) {
-        MariadbUpdateRecordParam param = new MariadbUpdateRecordParam();
+        MariadbUpdateRecordParam param = new MariadbUpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -435,7 +435,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      * @return 受影响行数
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        MariadbUpdateRecordParam param = new MariadbUpdateRecordParam();
+        MariadbUpdateRecordParam param = new MariadbUpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);

@@ -9,4 +9,14 @@ import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
  * @since 2026-09-02
  */
 public class DamengCreateProcedureParam extends ShellProcedureCreateParam<DamengProcedure> {
+    /**
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
+     */
+    public DamengCreateProcedureParam(String dbName, String schema) {
+        super(dbName, schema);
+    }
+
 }

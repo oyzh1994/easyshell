@@ -354,7 +354,7 @@ public class ShellOracleViewDesignTabController extends RichTabController {
         OracleView temp = this.tempData();
         String sql;
         if (this.newData) {
-            OracleCreateViewParam param = new OracleCreateViewParam();
+            OracleCreateViewParam param = new OracleCreateViewParam(temp);
             param.setView(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getViewName())) {
@@ -362,7 +362,7 @@ public class ShellOracleViewDesignTabController extends RichTabController {
             }
             sql = OracleViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            OracleAlertViewParam param = new OracleAlertViewParam();
+            OracleAlertViewParam param = new OracleAlertViewParam(temp);
             param.setView(temp);
             param.setSchema(this.schema());
             sql = OracleViewAlertSqlGenerator.generateSqlSingle(param);

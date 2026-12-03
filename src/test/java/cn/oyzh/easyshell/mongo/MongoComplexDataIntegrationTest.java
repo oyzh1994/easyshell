@@ -880,7 +880,7 @@ public class MongoComplexDataIntegrationTest {
     }
 
     private static ShellRecordSelectParam<MongoColumn, Object> selectParam(String collectionName) {
-        ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>(DB, null);
         param.setDbName(DB);
         param.setCollectionName(collectionName);
         param.setStart(0L);

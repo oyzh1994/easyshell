@@ -16,4 +16,13 @@ import cn.oyzh.fx.db.object.DBObjects;
  * @since 2025-11-06
  */
 public class MysqlCreateTableParam extends ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlColumns, MysqlCheck, DBObjects<MysqlCheck>, MysqlIndex, DBObjects<MysqlIndex>, MysqlTrigger, DBObjects<MysqlTrigger>, MysqlForeignKey, DBObjects<MysqlForeignKey>> {
+    /**
+     * 构造参数
+     *
+     * @param table 表
+     */
+    public MysqlCreateTableParam(MysqlTable table) {
+        super(table);
+    }
+
 }

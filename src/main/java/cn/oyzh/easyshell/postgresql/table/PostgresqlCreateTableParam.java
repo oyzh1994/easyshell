@@ -16,4 +16,13 @@ import cn.oyzh.fx.db.object.DBObjects;
  * @since 2026-09-02
  */
 public class PostgresqlCreateTableParam extends ShellTableCreateParam<PostgresqlTable, PostgresqlColumn, PostgresqlColumns, PostgresqlCheck, DBObjects<PostgresqlCheck>, PostgresqlIndex, DBObjects<PostgresqlIndex>, PostgresqlTrigger, DBObjects<PostgresqlTrigger>, PostgresqlForeignKey, DBObjects<PostgresqlForeignKey>> {
+    /**
+     * 构造参数
+     *
+     * @param table 表
+     */
+    public PostgresqlCreateTableParam(PostgresqlTable table) {
+        super(table);
+    }
+
 }

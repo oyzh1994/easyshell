@@ -382,7 +382,7 @@ public class ShellSqlServerFunctionDesignTabController extends RichTabController
         SqlServerFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            SqlServerCreateFunctionParam param = new SqlServerCreateFunctionParam();
+            SqlServerCreateFunctionParam param = new SqlServerCreateFunctionParam(null, this.schema());
             param.setFunction(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getFunctionName())) {
@@ -390,7 +390,7 @@ public class ShellSqlServerFunctionDesignTabController extends RichTabController
             }
             sql = SqlServerFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            SqlServerAlertFunctionParam param = new SqlServerAlertFunctionParam();
+            SqlServerAlertFunctionParam param = new SqlServerAlertFunctionParam(null, this.schema());
             param.setFunction(temp);
             param.setSchema(this.schema());
             sql = SqlServerFunctionAlertSqlGenerator.generateSqlSingle(param);

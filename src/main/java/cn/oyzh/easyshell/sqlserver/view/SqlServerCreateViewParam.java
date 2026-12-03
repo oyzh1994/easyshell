@@ -9,4 +9,13 @@ import cn.oyzh.fx.db.param.ShellViewCreateParam;
  * @since 2026-09-02
  */
 public class SqlServerCreateViewParam extends ShellViewCreateParam<SqlServerView> {
+    /**
+     * 构造参数
+     *
+     * @param view 视图
+     */
+    public SqlServerCreateViewParam(SqlServerView view) {
+        super(view);
+    }
+
 }

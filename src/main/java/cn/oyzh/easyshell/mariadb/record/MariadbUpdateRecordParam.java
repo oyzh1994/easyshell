@@ -9,4 +9,14 @@ import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
  * @since 2026-10-09
  */
 public class MariadbUpdateRecordParam extends ShellRecordUpdateParam<MariadbRecordPrimaryKey> {
+    /**
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
+     */
+    public MariadbUpdateRecordParam(String dbName, String schema) {
+        super(dbName, schema);
+    }
+
 }

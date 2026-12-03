@@ -102,7 +102,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     public SQLiteColumns columns() {
         // 表结构可能被设计器、终端或 SQL 修改，字段列表必须实时读取，避免记录页继续显示旧字段
         this.columns = new SQLiteColumns(this.client().selectColumns(
-                new ShellColumnSelectParam(this.dbName(), this.tableName())));
+                new ShellColumnSelectParam(this.dbName(), this.dbName(), this.tableName())));
         return this.columns;
     }
 
@@ -134,7 +134,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public Paging<SQLiteRecord> recordPage(long pageNo, long limit, List<SQLiteRecordFilter> filters,
                                            List<SQLiteColumn> columns) {
-        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setStart(pageNo * limit);
         param.setFilters(filters);
@@ -166,7 +166,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 受影响行数
      */
     public int insertRecord(DBRecordData recordData, SQLiteRecordPrimaryKey primaryKey) {
-        SQLiteInsertRecordParam param = new SQLiteInsertRecordParam();
+        SQLiteInsertRecordParam param = new SQLiteInsertRecordParam(this.dbName(), null);
         param.setRecord(recordData);
         param.setDbName(this.dbName());
         param.setPrimaryKey(primaryKey);
@@ -181,7 +181,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 受影响行数
      */
     public int deleteRecord(DBRecordData recordData) {
-        SQLiteDeleteRecordParam param = new SQLiteDeleteRecordParam();
+        SQLiteDeleteRecordParam param = new SQLiteDeleteRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
@@ -195,7 +195,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 受影响行数
      */
     public int deleteRecord(SQLiteRecordPrimaryKey primaryKey) {
-        SQLiteDeleteRecordParam param = new SQLiteDeleteRecordParam();
+        SQLiteDeleteRecordParam param = new SQLiteDeleteRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -209,7 +209,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 表记录
      */
     public SQLiteRecord selectRecord(SQLiteRecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setColumns(this.columns());
@@ -225,7 +225,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 受影响行数
      */
     public int updateRecord(DBRecordData recordData, SQLiteRecordPrimaryKey primaryKey) {
-        SQLiteUpdateRecordParam param = new SQLiteUpdateRecordParam();
+        SQLiteUpdateRecordParam param = new SQLiteUpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -241,7 +241,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 受影响行数
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        SQLiteUpdateRecordParam param = new SQLiteUpdateRecordParam();
+        SQLiteUpdateRecordParam param = new SQLiteUpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);

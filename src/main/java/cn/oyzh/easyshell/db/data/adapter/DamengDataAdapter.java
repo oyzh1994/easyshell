@@ -80,7 +80,7 @@ public class DamengDataAdapter implements ShellDataAdapter {
 
     @Override
     public List<? extends DBColumn> columns(Object client, String schema, String objectName) {
-        return ((ShellDamengClient) client).selectColumns(new ShellColumnSelectParam(schema, objectName));
+        return ((ShellDamengClient) client).selectColumns(new ShellColumnSelectParam(schema, schema, objectName));
     }
 
     @Override

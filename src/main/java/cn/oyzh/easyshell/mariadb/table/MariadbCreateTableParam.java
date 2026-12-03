@@ -16,4 +16,13 @@ import cn.oyzh.fx.db.object.DBObjects;
  * @since 2026-10-09
  */
 public class MariadbCreateTableParam extends ShellTableCreateParam<MariadbTable, MariadbColumn, MariadbColumns, MariadbCheck, DBObjects<MariadbCheck>, MariadbIndex, DBObjects<MariadbIndex>, MariadbTrigger, DBObjects<MariadbTrigger>, MariadbForeignKey, DBObjects<MariadbForeignKey>> {
+    /**
+     * 构造参数
+     *
+     * @param table 表
+     */
+    public MariadbCreateTableParam(MariadbTable table) {
+        super(table);
+    }
+
 }

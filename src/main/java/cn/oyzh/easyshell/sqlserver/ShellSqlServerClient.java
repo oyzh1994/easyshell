@@ -634,7 +634,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public List<SqlServerTrigger> selectTriggers(String database, String schema, String tableName) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam(database, schema, null);
         param.setFull(true);
         param.setDbName(database);
         param.setSchema(schema);
@@ -860,7 +860,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public List<SqlServerSequence> selectSequences(String database, String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam();
+        ShellSequenceSelectParam param = new ShellSequenceSelectParam(null, schema, null);
         param.setFull(true);
         param.setSchema(schema);
         return this.selectSequences(param);
@@ -1105,7 +1105,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //    }
 
     public List<SqlServerTable> selectTablesSimple(String database, String schema) {
-        ShellTableSelectParam param = new ShellTableSelectParam();
+        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
         param.setFull(false);
         param.setSchema(schema);
         return this.selectTables(param);
@@ -3037,7 +3037,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public SqlServerTable selectTableSimple(String database, String schema, String tableName) {
-        ShellTableSelectParam param = new ShellTableSelectParam();
+        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
         param.setFull(false);
         param.setSchema(schema);
         param.setTableName(tableName);
@@ -3102,7 +3102,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public SqlServerView selectViewSimple(String database, String schema, String viewName) {
-        ShellViewSelectParam param = new ShellViewSelectParam();
+        ShellViewSelectParam param = new ShellViewSelectParam(null, schema, viewName);
         param.setFull(false);
         param.setSchema(schema);
         param.setViewName(viewName);
@@ -3177,7 +3177,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public List<SqlServerView> selectViewsSimple(String database, String schema) {
-        ShellViewSelectParam param = new ShellViewSelectParam();
+        ShellViewSelectParam param = new ShellViewSelectParam(null, schema, null);
         param.setFull(false);
         param.setSchema(schema);
         return this.selectViews(param);
@@ -3674,7 +3674,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public boolean existTrigger(String database, String scope, String triggerName) {
-        return !this.selectTriggers(new ShellTriggerSelectParam(scope, triggerName)).isEmpty();
+        return !this.selectTriggers(new ShellTriggerSelectParam(scope, scope, triggerName)).isEmpty();
     }
 
     public void dropTrigger(String database, String scope, String triggerName, String tableName) {
@@ -3732,7 +3732,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public boolean existType(String database, String scope, String typeName) {
-        return !this.selectTypes(new ShellTypeSelectParam(scope, typeName)).isEmpty();
+        return !this.selectTypes(new ShellTypeSelectParam(scope, scope, typeName)).isEmpty();
     }
 
     public void dropType(String database, String scope, String typeName, String objectType) {
@@ -3741,29 +3741,35 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
-        if (CollectionUtil.isEmpty(sqlList)) {
-            return;
+//        if (CollectionUtil.isEmpty(sqlList)) {
+//            return;
+//        }
+//        Connection connection = null;
+//        try {
+//            connection = this.getConnManager().connection(database, null);
+//            connection.setAutoCommit(false);
+//            Statement statement = connection.createStatement();
+//            for (String sql : sqlList) {
+//                if (StringUtil.isBlank(sql)) {
+//                    continue;
+//                }
+//                String execSql = ShellIndexHelper.stripTerminator(sql);
+//                this.printSql(execSql);
+//                statement.execute(execSql);
+//            }
+//            connection.commit();
+//            IOUtil.close(statement);
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//            DBUtil.rollback(connection);
+//            throw new ShellException(ex);
+//        }
+        List<String> list = new ArrayList<>();
+        for (String sql : sqlList) {
+            String execSql = ShellIndexHelper.stripTerminator(sql);
+            list.add(execSql);
         }
-        Connection connection = null;
-        try {
-            connection = this.getConnManager().connection(database, null);
-            connection.setAutoCommit(false);
-            Statement statement = connection.createStatement();
-            for (String sql : sqlList) {
-                if (StringUtil.isBlank(sql)) {
-                    continue;
-                }
-                String execSql = ShellIndexHelper.stripTerminator(sql);
-                this.printSql(execSql);
-                statement.execute(execSql);
-            }
-            connection.commit();
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            DBUtil.rollback(connection);
-            throw new ShellException(ex);
-        }
+        DBClient.super.executeIndexSql(database, null, list);
     }
 
 //    /**
@@ -4748,7 +4754,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 .map(column -> column.replace("[", "").replace("]", ""))
                 .map(column -> column.toUpperCase(java.util.Locale.ROOT))
                 .collect(java.util.stream.Collectors.toSet());
-        return this.selectColumns(new ShellColumnSelectParam(schema, tableName)).stream()
+        return this.selectColumns(new ShellColumnSelectParam(schema, schema, tableName)).stream()
                 .filter(DBColumn::isAutoIncrement)
                 .map(column -> column.getName().toUpperCase(java.util.Locale.ROOT))
                 .anyMatch(insertColumns::contains);
@@ -4760,7 +4766,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public List<SqlServerFunction> selectFunctionsSimple(String database, String schema) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, null);
         param.setFull(false);
         param.setSchema(schema);
         return this.selectFunctions(param);
@@ -4850,7 +4856,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public List<SqlServerProcedure> selectProceduresSimple(String database, String schema) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
+        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, null);
         param.setFull(false);
         param.setSchema(schema);
         return this.selectProcedures(param);
@@ -4940,7 +4946,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public SqlServerProcedure selectProcedureSimple(String database, String schema, String procedureName) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
+        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, procedureName);
         param.setFull(false);
         param.setSchema(schema);
         param.setProcedureName(procedureName);
@@ -5107,7 +5113,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public SqlServerFunction selectFunctionSimple(String database, String schema, String functionName) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, functionName);
         param.setFull(false);
         param.setSchema(schema);
         param.setFunctionName(functionName);
@@ -5392,7 +5398,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 statement.execute(definition);
                 if (includeRecord) {
                     SqlServerColumns columns = new SqlServerColumns(
-                            this.selectColumns(new ShellColumnSelectParam(schema, tableName)));
+                            this.selectColumns(new ShellColumnSelectParam(schema, schema, tableName)));
                     List<SqlServerColumn> insertColumns = columns.sortOfPosition().stream()
                             .filter(column -> !column.isGenerated())
                             .toList();
@@ -5876,7 +5882,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<SqlServerSequence> selectSequencesSimple(String database, String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam();
+        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
         param.setFull(false);
         param.setSchema(schema);
         param.setDbName(database);

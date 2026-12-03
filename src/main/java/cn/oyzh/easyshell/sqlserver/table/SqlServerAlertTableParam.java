@@ -16,4 +16,13 @@ import cn.oyzh.fx.db.object.DBObjects;
  * @since 2025-11-06
  */
 public class SqlServerAlertTableParam extends ShellTableAlertParam<SqlServerTable, SqlServerColumn, SqlServerColumns, SqlServerCheck, DBObjects<SqlServerCheck>, SqlServerIndex, DBObjects<SqlServerIndex>, SqlServerTrigger, DBObjects<SqlServerTrigger>, SqlServerForeignKey, DBObjects<SqlServerForeignKey>> {
+    /**
+     * 构造参数
+     *
+     * @param table 表
+     */
+    public SqlServerAlertTableParam(SqlServerTable table) {
+        super(table);
+    }
+
 }

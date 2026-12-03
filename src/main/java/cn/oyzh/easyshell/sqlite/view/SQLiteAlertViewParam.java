@@ -12,18 +12,10 @@ public class SQLiteAlertViewParam extends ShellViewAlertParam<SQLiteView> {
 
     /**
      * 构造修改参数
-     */
-    public SQLiteAlertViewParam() {
-        this.setDbName("main");
-    }
-
-    /**
-     * 构造修改参数
      *
      * @param view 视图
      */
     public SQLiteAlertViewParam(SQLiteView view) {
         super(view);
-        this.setDbName("main");
     }
 }

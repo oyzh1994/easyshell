@@ -19,7 +19,7 @@ public class SqlServerProcedureSqlGenerator extends DBSqlGenerator {
      * @param procedure 存储过程
      */
     private void _generate(SqlServerProcedure procedure) {
-        SqlServerCreateProcedureParam param = new SqlServerCreateProcedureParam();
+        SqlServerCreateProcedureParam param = new SqlServerCreateProcedureParam(null, procedure.getSchema());
         param.setSchema(procedure.getSchema());
         param.setProcedure(procedure);
         this.sqlBuilder.append(SqlServerProcedureCreateSqlGenerator.generateSqlSingle(param));

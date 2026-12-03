@@ -9,4 +9,14 @@ import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
  * @since 2026-09-02
  */
 public class Db2AlertProcedureParam extends ShellProcedureAlertParam<Db2Procedure> {
+    /**
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
+     */
+    public Db2AlertProcedureParam(String dbName, String schema) {
+        super(dbName, schema);
+    }
+
 }

@@ -78,7 +78,7 @@ public class DamengGeneratedColumnIntegrationTest {
         generated.setGeneratedExpression("CONCAT(\"SOURCE\", '-generated')");
         generated.normalizeGeneratedAttributes();
 
-        DamengCreateTableParam param = new DamengCreateTableParam();
+        DamengCreateTableParam param = new DamengCreateTableParam(table(tableName));
         param.setTable(table(tableName));
         param.setColumns(new DamengColumns(List.of(id, source, generated)));
         client.createTable(param);
@@ -94,7 +94,7 @@ public class DamengGeneratedColumnIntegrationTest {
         record.putValue("SOURCE", "alpha");
         record.putValue("GENERATED_VALUE", "ignored");
         assertTrue(record.getProperty("GENERATED_VALUE").isReadonly());
-        DamengInsertRecordParam insertParam = new DamengInsertRecordParam();
+        DamengInsertRecordParam insertParam = new DamengInsertRecordParam(null, SCHEMA);
         insertParam.setSchema(SCHEMA);
         insertParam.setTableName(tableName);
         insertParam.setRecord(record.getRecordData());
@@ -139,7 +139,7 @@ public class DamengGeneratedColumnIntegrationTest {
     }
 
     private static List<DamengRecord> selectRecords(String tableName) {
-        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
         param.setTableName(tableName);
         param.setStart(0L);
@@ -151,7 +151,7 @@ public class DamengGeneratedColumnIntegrationTest {
         List<DamengColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
                 ? column : candidate);
-        DamengAlertTableParam param = new DamengAlertTableParam();
+        DamengAlertTableParam param = new DamengAlertTableParam(table(tableName));
         param.setTable(table(tableName));
         param.setColumns(new DamengColumns(columns));
         client.alertTable(param);
@@ -165,7 +165,7 @@ public class DamengGeneratedColumnIntegrationTest {
     }
 
     private static List<DamengColumn> selectColumns(String tableName) {
-        return client.selectColumns(new ShellColumnSelectParam(SCHEMA, tableName));
+        return client.selectColumns(new ShellColumnSelectParam(SCHEMA, SCHEMA, tableName));
     }
 
     private static DamengTable table(String tableName) {

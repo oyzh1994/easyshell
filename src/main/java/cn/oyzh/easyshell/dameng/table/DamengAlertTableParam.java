@@ -16,4 +16,13 @@ import cn.oyzh.fx.db.object.DBObjects;
  * @since 2025-11-06
  */
 public class DamengAlertTableParam extends ShellTableAlertParam<DamengTable, DamengColumn, DamengColumns, DamengCheck, DBObjects<DamengCheck>, DamengIndex, DBObjects<DamengIndex>, DamengTrigger, DBObjects<DamengTrigger>, DamengForeignKey, DBObjects<DamengForeignKey>> {
+    /**
+     * 构造参数
+     *
+     * @param table 表
+     */
+    public DamengAlertTableParam(DamengTable table) {
+        super(table);
+    }
+
 }

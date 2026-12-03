@@ -341,7 +341,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 创建表参数
      */
     public DamengCreateTableParam createTableParam(DamengTable table, DamengColumns columns, DBObjects<DamengIndex> indexes, DBObjects<DamengForeignKey> foreignKeys, DBObjects<DamengTrigger> triggers, DBObjects<DamengCheck> checks) {
-        DamengCreateTableParam param = new DamengCreateTableParam();
+        DamengCreateTableParam param = new DamengCreateTableParam(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -386,7 +386,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 修改表参数
      */
     public DamengAlertTableParam alterTableParam(DamengTable table, DamengColumns columns, DBObjects<DamengIndex> indexes, DBObjects<DamengForeignKey> foreignKeys, DBObjects<DamengTrigger> triggers, DBObjects<DamengCheck> checks) {
-        DamengAlertTableParam param = new DamengAlertTableParam();
+        DamengAlertTableParam param = new DamengAlertTableParam(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -521,7 +521,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param function 函数对象
      */
     public void createFunction(DamengFunction function) {
-        DamengCreateFunctionParam param = new DamengCreateFunctionParam();
+        DamengCreateFunctionParam param = new DamengCreateFunctionParam(null, this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
         this.client().createFunction(param);
@@ -533,7 +533,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param function 函数对象
      */
     public void alertFunction(DamengFunction function) {
-        DamengAlertFunctionParam param = new DamengAlertFunctionParam();
+        DamengAlertFunctionParam param = new DamengAlertFunctionParam(null, this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
         this.client().alertFunction(param);
@@ -574,7 +574,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param procedure 过程对象
      */
     public void createProcedure(DamengProcedure procedure) {
-        DamengCreateProcedureParam param = new DamengCreateProcedureParam();
+        DamengCreateProcedureParam param = new DamengCreateProcedureParam(null, this.schema());
         param.setSchema(this.schema());
         param.setProcedure(procedure);
         this.client().createProcedure(param);
@@ -586,7 +586,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param procedure 过程对象
      */
     public void alertProcedure(DamengProcedure procedure) {
-        DamengAlertProcedureParam param = new DamengAlertProcedureParam();
+        DamengAlertProcedureParam param = new DamengAlertProcedureParam(null, this.schema());
         param.setSchema(this.schema());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
@@ -627,7 +627,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param view 视图对象
      */
     public void createView(DamengView view) {
-        DamengCreateViewParam param = new DamengCreateViewParam();
+        DamengCreateViewParam param = new DamengCreateViewParam(view);
         param.setView(view);
         param.setSchema(this.schema());
         this.client().createView(param);
@@ -639,7 +639,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param view 视图对象
      */
     public void alertView(DamengView view) {
-        DamengAlertViewParam param = new DamengAlertViewParam();
+        DamengAlertViewParam param = new DamengAlertViewParam(view);
         param.setView(view);
         param.setSchema(this.schema());
         this.client().alertView(param);
@@ -710,7 +710,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表列列表
      */
     public List<DamengColumn> columns(String tableName) {
-        ShellColumnSelectParam param = new ShellColumnSelectParam();
+        ShellColumnSelectParam param = new ShellColumnSelectParam(null, this.schema(), tableName);
         param.setSchema(this.schema());
         param.setTableName(tableName);
         return this.client().selectColumns(param);
@@ -832,7 +832,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param sequence 序列对象
      */
     public void createSequence(DamengSequence sequence) {
-        DamengCreateSequenceParam param = new DamengCreateSequenceParam();
+        DamengCreateSequenceParam param = new DamengCreateSequenceParam(null, this.schema());
         param.setSequence(sequence);
         param.setSchema(this.schema());
         this.client().createSequence(param);
@@ -844,7 +844,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param sequence 序列对象
      */
     public void alertSequence(DamengSequence sequence) {
-        DamengAlertSequenceParam param = new DamengAlertSequenceParam();
+        DamengAlertSequenceParam param = new DamengAlertSequenceParam(null, this.schema());
         param.setSequence(sequence);
         param.setSchema(this.schema());
         this.client().alertSequence(param);

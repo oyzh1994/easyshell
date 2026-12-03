@@ -138,13 +138,13 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                List<MysqlColumn> columns = this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, tableName));
+                List<MysqlColumn> columns = this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, this.sourceDatabase, tableName));
                 MysqlColumns dbColumns = new MysqlColumns(columns);
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+                        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.sourceDatabase, null);
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);

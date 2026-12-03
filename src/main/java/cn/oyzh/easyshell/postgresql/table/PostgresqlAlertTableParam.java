@@ -16,4 +16,13 @@ import cn.oyzh.fx.db.object.DBObjects;
  * @since 2025-11-06
  */
 public class PostgresqlAlertTableParam extends ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlColumns, PostgresqlCheck, DBObjects<PostgresqlCheck>, PostgresqlIndex, DBObjects<PostgresqlIndex>, PostgresqlTrigger, DBObjects<PostgresqlTrigger>, PostgresqlForeignKey, DBObjects<PostgresqlForeignKey>> {
+    /**
+     * 构造参数
+     *
+     * @param table 表
+     */
+    public PostgresqlAlertTableParam(PostgresqlTable table) {
+        super(table);
+    }
+
 }

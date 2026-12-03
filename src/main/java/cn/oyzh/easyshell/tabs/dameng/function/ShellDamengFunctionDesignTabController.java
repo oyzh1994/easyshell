@@ -442,7 +442,7 @@ public class ShellDamengFunctionDesignTabController extends RichTabController {
         DamengFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            DamengCreateFunctionParam param = new DamengCreateFunctionParam();
+            DamengCreateFunctionParam param = new DamengCreateFunctionParam(null, this.schema());
             param.setFunction(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getFunctionName())) {
@@ -450,7 +450,7 @@ public class ShellDamengFunctionDesignTabController extends RichTabController {
             }
             sql = DamengFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            DamengAlertFunctionParam param = new DamengAlertFunctionParam();
+            DamengAlertFunctionParam param = new DamengAlertFunctionParam(null, this.schema());
             param.setFunction(temp);
             param.setSchema(this.schema());
             sql = DamengFunctionAlertSqlGenerator.generateSqlSingle(param);

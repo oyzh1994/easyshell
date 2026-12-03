@@ -343,7 +343,7 @@ public class ShellPostgresqlViewDesignTabController extends RichTabController {
         PostgresqlView temp = this.tempData();
         String sql;
         if (this.newData) {
-            PostgresqlCreateViewParam param = new PostgresqlCreateViewParam();
+            PostgresqlCreateViewParam param = new PostgresqlCreateViewParam(temp);
             param.setView(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getViewName())) {
@@ -351,7 +351,7 @@ public class ShellPostgresqlViewDesignTabController extends RichTabController {
             }
             sql = PostgresqlViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            PostgresqlAlertViewParam param = new PostgresqlAlertViewParam();
+            PostgresqlAlertViewParam param = new PostgresqlAlertViewParam(temp);
             param.setView(temp);
             param.setSchema(this.schema());
             sql = PostgresqlViewAlertSqlGenerator.generateSqlSingle(param);

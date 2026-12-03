@@ -19,7 +19,7 @@ public class PostgresqlFunctionSqlGenerator extends DBSqlGenerator {
      * @param function 函数
      */
     private void _generate(PostgresqlFunction function) {
-        PostgresqlCreateFunctionParam param = new PostgresqlCreateFunctionParam();
+        PostgresqlCreateFunctionParam param = new PostgresqlCreateFunctionParam(null, function.getSchema());
         param.setSchema(function.getSchema());
         param.setFunction(function);
         this.sqlBuilder.append(PostgresqlFunctionCreateSqlGenerator.generateSqlSingle(param));

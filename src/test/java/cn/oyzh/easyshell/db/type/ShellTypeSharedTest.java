@@ -349,15 +349,13 @@ public class ShellTypeSharedTest {
 
     @Test
     public void selectTypeParamBean() {
-        ShellTypeSelectParam param = new ShellTypeSelectParam("SCOPE", "T_ADDRESS");
+        ShellTypeSelectParam param = new ShellTypeSelectParam("SCOPE", "SCOPE", "T_ADDRESS");
         assertEquals("SCOPE", param.getScope());
         assertEquals("T_ADDRESS", param.getTypeName());
-        ShellTypeSelectParam all = new ShellTypeSelectParam("SCOPE");
+        ShellTypeSelectParam all = new ShellTypeSelectParam("SCOPE", "SCOPE", null);
         assertEquals("SCOPE", all.getScope());
         assertNull(all.getTypeName());
-        ShellTypeSelectParam bean = new ShellTypeSelectParam();
-        bean.setScope("PUBLIC");
-        bean.setTypeName("MOOD");
+        ShellTypeSelectParam bean = new ShellTypeSelectParam("PUBLIC", null, "MOOD");
         assertEquals("PUBLIC", bean.getScope());
         assertEquals("MOOD", bean.getTypeName());
     }

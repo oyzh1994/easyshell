@@ -152,7 +152,7 @@ public class ShellSqlServerDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+                            ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName, this.schema);
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

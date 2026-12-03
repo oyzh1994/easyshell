@@ -323,7 +323,7 @@ public class ShellDamengProcedureDesignTabController extends RichTabController {
         DamengProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            DamengCreateProcedureParam param = new DamengCreateProcedureParam();
+            DamengCreateProcedureParam param = new DamengCreateProcedureParam(null, this.schema());
             param.setProcedure(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getProcedureName())) {
@@ -331,7 +331,7 @@ public class ShellDamengProcedureDesignTabController extends RichTabController {
             }
             sql = DamengProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            DamengAlertProcedureParam param = new DamengAlertProcedureParam();
+            DamengAlertProcedureParam param = new DamengAlertProcedureParam(null, this.schema());
             param.setProcedure(temp);
             param.setSchema(this.schema());
             sql = DamengProcedureAlertSqlGenerator.generateSqlSingle(param);

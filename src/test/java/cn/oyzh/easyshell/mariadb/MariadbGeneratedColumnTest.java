@@ -41,7 +41,7 @@ public class MariadbGeneratedColumnTest {
         stored.setGeneratedExpression("CONCAT(`name`, '-s')");
         stored.setGeneratedStorage("STORED");
 
-        MariadbCreateTableParam param = new MariadbCreateTableParam();
+        MariadbCreateTableParam param = new MariadbCreateTableParam(table());
         param.setTable(table());
         param.setColumns(new MariadbColumns(List.of(name, virtual, stored)));
         String sql = MariadbTableCreateSqlGenerator.generateSqlSingle(param);
@@ -61,7 +61,7 @@ public class MariadbGeneratedColumnTest {
         generated.setGeneratedExpression("UPPER(`name`)");
         generated.setGeneratedStorage("VIRTUAL");
 
-        MariadbAlertTableParam param = new MariadbAlertTableParam();
+        MariadbAlertTableParam param = new MariadbAlertTableParam(table());
         param.setTable(table());
         param.setColumns(new MariadbColumns(List.of(generated)));
         String sql = MariadbTableAlertSqlGenerator.generateSqlSingle(param);

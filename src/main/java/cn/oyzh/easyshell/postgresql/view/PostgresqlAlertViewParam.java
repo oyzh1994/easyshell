@@ -9,4 +9,13 @@ import cn.oyzh.fx.db.param.ShellViewAlertParam;
  * @since 2026-09-02
  */
 public class PostgresqlAlertViewParam extends ShellViewAlertParam<PostgresqlView> {
+    /**
+     * 构造参数
+     *
+     * @param view 视图
+     */
+    public PostgresqlAlertViewParam(PostgresqlView view) {
+        super(view);
+    }
+
 }

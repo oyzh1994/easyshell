@@ -178,7 +178,7 @@ public class MysqlComplexDataIntegrationTest {
 
         MysqlRecordPrimaryKey primaryKey = new MysqlRecordPrimaryKey();
         primaryKey.init(queryResult.getPrimaryKey(), record);
-        MysqlInsertRecordParam param = new MysqlInsertRecordParam();
+        MysqlInsertRecordParam param = new MysqlInsertRecordParam(queryResult.dbName(), null);
         param.setDbName(queryResult.dbName());
         param.setTableName(queryResult.tableName());
         param.setRecord(record.getRecordData());
@@ -213,7 +213,7 @@ public class MysqlComplexDataIntegrationTest {
         MysqlColumn idColumn = editable.getColumns().column("id");
         MysqlRecordPrimaryKey primaryKey = new MysqlRecordPrimaryKey();
         primaryKey.init(idColumn, editable);
-        MysqlUpdateRecordParam updateParam = new MysqlUpdateRecordParam();
+        MysqlUpdateRecordParam updateParam = new MysqlUpdateRecordParam(SOURCE_DB, null);
         updateParam.setDbName(SOURCE_DB);
         updateParam.setTableName(TABLE);
         updateParam.setRecord(editable.getOriginalRecordData());
@@ -241,7 +241,7 @@ public class MysqlComplexDataIntegrationTest {
 
         MysqlRecordPrimaryKey primaryKey = new MysqlRecordPrimaryKey();
         primaryKey.init(record.getColumns().column("id"), record);
-        MysqlUpdateRecordParam updateParam = new MysqlUpdateRecordParam();
+        MysqlUpdateRecordParam updateParam = new MysqlUpdateRecordParam(SOURCE_DB, null);
         updateParam.setDbName(SOURCE_DB);
         updateParam.setTableName(TABLE);
         updateParam.setRecord(record.getOriginalRecordData());
@@ -313,7 +313,7 @@ public class MysqlComplexDataIntegrationTest {
     }
 
     private static void export(String database, String format, Path file) throws Exception {
-        List<MysqlColumn> columns = sourceClient.selectColumns(new ShellColumnSelectParam(database, TABLE));
+        List<MysqlColumn> columns = sourceClient.selectColumns(new ShellColumnSelectParam(database, database, TABLE));
         ShellDBDataExportTable table = new ShellDBDataExportTable();
         table.setName(TABLE);
         table.setFilePath(file.toString());
@@ -344,7 +344,7 @@ public class MysqlComplexDataIntegrationTest {
     }
 
     private static MysqlRecord insertSeed(ShellMysqlClient client, String database, String tableName) {
-        List<MysqlColumn> columns = client.selectColumns(new ShellColumnSelectParam(database, tableName));
+        List<MysqlColumn> columns = client.selectColumns(new ShellColumnSelectParam(database, database, tableName));
         MysqlColumn virtual = columns.stream()
                 .filter(column -> "c_virtual".equals(column.getName()))
                 .findFirst()
@@ -376,7 +376,7 @@ public class MysqlComplexDataIntegrationTest {
 
         MysqlRecordPrimaryKey primaryKey = new MysqlRecordPrimaryKey();
         primaryKey.init(new MysqlColumns(columns).column("id"), record);
-        MysqlInsertRecordParam param = new MysqlInsertRecordParam();
+        MysqlInsertRecordParam param = new MysqlInsertRecordParam(database, null);
         param.setDbName(database);
         param.setTableName(tableName);
         param.setRecord(record.getRecordData());
@@ -388,7 +388,7 @@ public class MysqlComplexDataIntegrationTest {
 
     private static MysqlRecord loadSingle(ShellMysqlClient client, String database, String tableName, long id) {
         ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = selectParam(database, tableName);
-        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, tableName)));
+        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, database, tableName)));
         List<MysqlRecord> records = client.selectRecords(param);
         return records.stream()
                 .filter(record -> Objects.equals(((Number) record.getValue("id")).longValue(), id))
@@ -397,7 +397,7 @@ public class MysqlComplexDataIntegrationTest {
     }
 
     private static ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam(String database, String tableName) {
-        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(database, null);
         param.setDbName(database);
         param.setTableName(tableName);
         param.setStart(0L);

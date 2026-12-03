@@ -224,7 +224,7 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 分页数据
      */
     public Paging<OracleRecord> recordPage(long pageNo, long limit, List<OracleRecordFilter> filters, List<OracleColumn> columns) {
-        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.dbName());
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -257,7 +257,7 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 影响行数
      */
     public int insertRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
-        OracleInsertRecordParam param = new OracleInsertRecordParam();
+        OracleInsertRecordParam param = new OracleInsertRecordParam(null, this.dbName());
         param.setRecord(recordData);
         param.setSchema(this.dbName());
         param.setPrimaryKey(primaryKey);
@@ -272,7 +272,7 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 影响行数
      */
     public int deleteRecord(DBRecordData recordData) {
-        OracleDeleteRecordParam param = new OracleDeleteRecordParam();
+        OracleDeleteRecordParam param = new OracleDeleteRecordParam(null, this.dbName());
         param.setRecord(recordData);
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
@@ -286,7 +286,7 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 影响行数
      */
     public int deleteRecord(OracleRecordPrimaryKey primaryKey) {
-        OracleDeleteRecordParam param = new OracleDeleteRecordParam();
+        OracleDeleteRecordParam param = new OracleDeleteRecordParam(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -300,7 +300,7 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 记录
      */
     public OracleRecord selectRecord(OracleRecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -315,7 +315,7 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 影响行数
      */
     public int updateRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
-        OracleUpdateRecordParam param = new OracleUpdateRecordParam();
+        OracleUpdateRecordParam param = new OracleUpdateRecordParam(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -331,7 +331,7 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 影响行数
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        OracleUpdateRecordParam param = new OracleUpdateRecordParam();
+        OracleUpdateRecordParam param = new OracleUpdateRecordParam(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setUpdateRecord(recordData);

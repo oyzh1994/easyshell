@@ -149,7 +149,7 @@ public class ShellMongoDataDumpHandler extends DBDataDumpHandler {
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>();
+                ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>(this.dbName, null);
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setDbName(this.dbName);

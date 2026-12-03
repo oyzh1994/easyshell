@@ -323,7 +323,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 创建表参数
      */
     public MariadbCreateTableParam createTableParam(MariadbTable table, MariadbColumns columns, DBObjects<MariadbIndex> indexes, DBObjects<MariadbForeignKey> foreignKeys, DBObjects<MariadbTrigger> triggers, DBObjects<MariadbCheck> checks) {
-        MariadbCreateTableParam param = new MariadbCreateTableParam();
+        MariadbCreateTableParam param = new MariadbCreateTableParam(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -368,7 +368,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 修改表参数
      */
     public MariadbAlertTableParam alterTableParam(MariadbTable table, MariadbColumns columns, DBObjects<MariadbIndex> indexes, DBObjects<MariadbForeignKey> foreignKeys, DBObjects<MariadbTrigger> triggers, DBObjects<MariadbCheck> checks) {
-        MariadbAlertTableParam param = new MariadbAlertTableParam();
+        MariadbAlertTableParam param = new MariadbAlertTableParam(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -502,7 +502,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param function 函数对象
      */
     public void createFunction(MariadbFunction function) {
-        MariadbCreateFunctionParam param = new MariadbCreateFunctionParam();
+        MariadbCreateFunctionParam param = new MariadbCreateFunctionParam(this.dbName(), null);
         param.setFunction(function);
         param.setDbName(this.dbName());
         this.client().createFunction(param);
@@ -514,7 +514,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param function 函数对象
      */
     public void alertFunction(MariadbFunction function) {
-        MariadbAlertFunctionParam param = new MariadbAlertFunctionParam();
+        MariadbAlertFunctionParam param = new MariadbAlertFunctionParam(this.dbName(), null);
         param.setFunction(function);
         param.setDbName(this.dbName());
         this.client().alertFunction(param);
@@ -555,7 +555,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param procedure 过程对象
      */
     public void createProcedure(MariadbProcedure procedure) {
-        MariadbCreateProcedureParam param = new MariadbCreateProcedureParam();
+        MariadbCreateProcedureParam param = new MariadbCreateProcedureParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().createProcedure(param);
@@ -567,7 +567,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param procedure 过程对象
      */
     public void alertProcedure(MariadbProcedure procedure) {
-        MariadbAlertProcedureParam param = new MariadbAlertProcedureParam();
+        MariadbAlertProcedureParam param = new MariadbAlertProcedureParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
@@ -608,7 +608,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param view 视图对象
      */
     public void createView(MariadbView view) {
-        MariadbCreateViewParam param = new MariadbCreateViewParam();
+        MariadbCreateViewParam param = new MariadbCreateViewParam(view);
         param.setView(view);
         param.setDbName(this.dbName());
         this.client().createView(param);
@@ -620,7 +620,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param view 视图对象
      */
     public void alertView(MariadbView view) {
-        MariadbAlertViewParam param = new MariadbAlertViewParam();
+        MariadbAlertViewParam param = new MariadbAlertViewParam(view);
         param.setView(view);
         param.setDbName(this.dbName());
         this.client().alertView(param);
@@ -728,7 +728,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 表列列表
      */
     public List<MariadbColumn> columns(String tableName) {
-        ShellColumnSelectParam param = new ShellColumnSelectParam();
+        ShellColumnSelectParam param = new ShellColumnSelectParam(this.dbName(), null, tableName);
         param.setDbName(this.dbName());
         param.setTableName(tableName);
         return this.client().selectColumns(param);

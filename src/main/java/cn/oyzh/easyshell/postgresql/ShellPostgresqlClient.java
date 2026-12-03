@@ -698,7 +698,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 触发器列表
      */
     public List<PostgresqlTrigger> selectTriggers(String database, String schema, String tableName) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam(database, schema, null);
         param.setFull(true);
         param.setDbName(database);
         param.setSchema(schema);
@@ -939,7 +939,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 序列列表
      */
     public List<PostgresqlSequence> selectSequences(String database, String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam();
+        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
         param.setFull(true);
         param.setDbName(database);
         param.setSchema(schema);
@@ -1346,7 +1346,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 表列表
      */
     public List<PostgresqlTable> selectTablesSimple(String database, String schema) {
-        ShellTableSelectParam param = new ShellTableSelectParam();
+        ShellTableSelectParam param = new ShellTableSelectParam(database, schema);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -3534,7 +3534,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 表对象
      */
     public PostgresqlTable selectTableSimple(String database, String schema, String tableName) {
-        ShellTableSelectParam param = new ShellTableSelectParam();
+        ShellTableSelectParam param = new ShellTableSelectParam(database, schema);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -3613,7 +3613,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 视图对象
      */
     public PostgresqlView selectViewSimple(String database, String schema, String viewName) {
-        ShellViewSelectParam param = new ShellViewSelectParam();
+        ShellViewSelectParam param = new ShellViewSelectParam(database, schema, viewName);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -3711,7 +3711,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 视图列表
      */
     public List<PostgresqlView> selectViewsSimple(String database, String schema) {
-        ShellViewSelectParam param = new ShellViewSelectParam();
+        ShellViewSelectParam param = new ShellViewSelectParam(database, schema, null);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -4274,7 +4274,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existTrigger(String database, String scope, String triggerName) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam(scope, triggerName);
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam(scope, scope, triggerName);
         param.setDbName(database);
         return !this.selectTriggers(param).isEmpty();
     }
@@ -4289,7 +4289,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     public void dropTrigger(String database, String scope, String triggerName, String tableName) {
         if (StringUtil.isBlank(tableName)) {
-            ShellTriggerSelectParam param = new ShellTriggerSelectParam(scope, triggerName);
+            ShellTriggerSelectParam param = new ShellTriggerSelectParam(scope, scope, triggerName);
             param.setDbName(database);
             for (PostgresqlTrigger trigger : this.selectTriggers(param)) {
                 tableName = trigger.getTableName();
@@ -4376,7 +4376,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existType(String database, String scope, String typeName) {
-        ShellTypeSelectParam param = new ShellTypeSelectParam(scope, typeName);
+        ShellTypeSelectParam param = new ShellTypeSelectParam(scope, scope, typeName);
         param.setDbName(database);
         return !this.selectTypes(param).isEmpty();
     }
@@ -4403,29 +4403,35 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param database 库名称
      */
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
-        if (CollectionUtil.isEmpty(sqlList)) {
-            return;
+//        if (CollectionUtil.isEmpty(sqlList)) {
+//            return;
+//        }
+//        Connection connection = null;
+//        try {
+//            connection = this.getConnManager().connection(database, null);
+//            connection.setAutoCommit(false);
+//            Statement statement = connection.createStatement();
+//            for (String sql : sqlList) {
+//                if (StringUtil.isBlank(sql)) {
+//                    continue;
+//                }
+//                String execSql = ShellIndexHelper.stripTerminator(sql);
+//                this.printSql(execSql);
+//                statement.execute(execSql);
+//            }
+//            connection.commit();
+//            IOUtil.close(statement);
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//            DBUtil.rollback(connection);
+//            throw new ShellException(ex);
+//        }
+        List<String> list = new ArrayList<>();
+        for (String sql : sqlList) {
+            String execSql = ShellIndexHelper.stripTerminator(sql);
+            list.add(execSql);
         }
-        Connection connection = null;
-        try {
-            connection = this.getConnManager().connection(database, null);
-            connection.setAutoCommit(false);
-            Statement statement = connection.createStatement();
-            for (String sql : sqlList) {
-                if (StringUtil.isBlank(sql)) {
-                    continue;
-                }
-                String execSql = ShellIndexHelper.stripTerminator(sql);
-                this.printSql(execSql);
-                statement.execute(execSql);
-            }
-            connection.commit();
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            DBUtil.rollback(connection);
-            throw new ShellException(ex);
-        }
+        DBClient.super.executeIndexSql(database, null, list);
     }
 
     //    /**
@@ -5611,7 +5617,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 函数列表
      */
     public List<PostgresqlFunction> selectFunctionsSimple(String database, String schema) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam(database, schema, null);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -5725,7 +5731,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 存储过程列表
      */
     public List<PostgresqlProcedure> selectProceduresSimple(String database, String schema) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
+        ShellProcedureSelectParam param = new ShellProcedureSelectParam(database, schema, null);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -5827,7 +5833,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 存储过程对象
      */
     public PostgresqlProcedure selectProcedureSimple(String database, String schema, String procedureName) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
+        ShellProcedureSelectParam param = new ShellProcedureSelectParam(database, schema, procedureName);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -6015,7 +6021,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 函数对象
      */
     public PostgresqlFunction selectFunctionSimple(String database, String schema, String functionName) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam(database, schema, functionName);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -6383,7 +6389,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     private void cloneSerialSequences(Statement statement, String schema,
                                       String sourceTable, String targetTable) throws Exception {
-        ShellColumnSelectParam param = new ShellColumnSelectParam();
+        ShellColumnSelectParam param = new ShellColumnSelectParam(null, schema, sourceTable);
         param.setSchema(schema);
         param.setTableName(sourceTable);
         List<PostgresqlColumn> columns = this.selectColumns(param);
@@ -6956,7 +6962,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<PostgresqlSequence> selectSequencesSimple(String database, String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam();
+        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);

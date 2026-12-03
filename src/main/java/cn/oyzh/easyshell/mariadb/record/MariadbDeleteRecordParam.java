@@ -9,4 +9,14 @@ import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
  * @since 2026-10-09
  */
 public class MariadbDeleteRecordParam extends ShellRecordDeleteParam<MariadbRecordPrimaryKey> {
+    /**
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
+     */
+    public MariadbDeleteRecordParam(String dbName, String schema) {
+        super(dbName, schema);
+    }
+
 }

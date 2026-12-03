@@ -19,7 +19,7 @@ public class PostgresqlProcedureSqlGenerator extends DBSqlGenerator {
      * @param procedure 存储过程
      */
     private void _generate(PostgresqlProcedure procedure) {
-        PostgresqlCreateProcedureParam param = new PostgresqlCreateProcedureParam();
+        PostgresqlCreateProcedureParam param = new PostgresqlCreateProcedureParam(null, procedure.getSchema());
         param.setSchema(procedure.getSchema());
         param.setProcedure(procedure);
         this.sqlBuilder.append(PostgresqlProcedureCreateSqlGenerator.generateSqlSingle(param));

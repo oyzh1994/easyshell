@@ -1,11 +1,5 @@
 package cn.oyzh.easyshell.oracle;
 
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
-import cn.oyzh.fx.db.param.DBCheckSelectParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
-import cn.oyzh.fx.db.DBView;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -71,22 +65,28 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.fx.db.param.ShellTypeSelectParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -630,7 +630,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     public List<OracleSequence> selectSequences(String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam();
+        ShellSequenceSelectParam param = new ShellSequenceSelectParam(null, schema, null);
         param.setFull(true);
         param.setSchema(schema);
         return this.selectSequences(param);
@@ -2048,7 +2048,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         for (Map.Entry<DBColumn, Object> entry : entries) {
             data.put(entry.getKey(), entry.getValue());
         }
-        OracleUpdateRecordParam subParam = new OracleUpdateRecordParam();
+        OracleUpdateRecordParam subParam = new OracleUpdateRecordParam(null, param.getSchema());
         subParam.setSchema(param.getSchema());
         subParam.setTableName(param.getTableName());
         subParam.setRecord(param.getRecord());
@@ -2236,7 +2236,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public OracleTable selectTableSimple(String database, String schema, String tableName) {
         schema = this.scopeOf(database, schema);
-        ShellTableSelectParam param = new ShellTableSelectParam();
+        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
         param.setFull(false);
         param.setSchema(schema);
         param.setTableName(tableName);
@@ -2309,7 +2309,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public OracleView selectViewSimple(String database, String schema, String viewName) {
         schema = this.scopeOf(database, schema);
-        ShellViewSelectParam param = new ShellViewSelectParam();
+        ShellViewSelectParam param = new ShellViewSelectParam(null, schema, viewName);
         param.setFull(false);
         param.setSchema(schema);
         param.setViewName(viewName);
@@ -2405,7 +2405,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public List<OracleView> selectViewsSimple(String database, String schema) {
         schema = this.scopeOf(database, schema);
-        ShellViewSelectParam param = new ShellViewSelectParam();
+        ShellViewSelectParam param = new ShellViewSelectParam(null, schema, null);
         param.setFull(false);
         param.setSchema(schema);
         return this.selectViews(param);
@@ -2849,7 +2849,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @return 索引
      */
     public OracleIndex selectIndex(String schema, String indexName) {
-        List<OracleIndex> indexes = this.selectIndexes(new ShellIndexSelectParam(schema, indexName));
+        List<OracleIndex> indexes = this.selectIndexes(new ShellIndexSelectParam(schema, schema, indexName));
         return indexes.isEmpty() ? null : indexes.getFirst();
     }
 
@@ -2941,7 +2941,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public boolean existTrigger(String database, String schema, String triggerName) {
         String scope = this.scopeOf(database, schema);
-        return !this.selectTriggers(new ShellTriggerSelectParam(scope, triggerName)).isEmpty();
+        return !this.selectTriggers(new ShellTriggerSelectParam(scope, scope, triggerName)).isEmpty();
     }
 
     /**
@@ -3029,55 +3029,48 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public boolean existType(String database, String schema, String typeName) {
         String scope = this.scopeOf(database, schema);
-        return !this.selectTypes(new ShellTypeSelectParam(scope, typeName)).isEmpty();
+        return !this.selectTypes(new ShellTypeSelectParam(scope, scope, typeName)).isEmpty();
     }
 
-    /**
-     * 删除类型
-     *
-     * @param database   库名称
-     * @param schema     模式名称
-     * @param typeName   类型名称
-     * @param objectType 对象类型
-     */
+    @Override
     public void dropType(String database, String schema, String typeName, String objectType) {
         String scope = this.scopeOf(database, schema);
         String sql = "DROP TYPE " + DBUtil.wrap(scope, typeName, DBDialect.ORACLE) + " FORCE";
         this.executeTypeSql(scope, List.of(sql));
     }
 
-    /**
-     * 执行索引相关SQL
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param sqlList  SQL列表
-     */
+    @Override
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
-        schema = this.scopeOf(database, schema);
-        if (CollectionUtil.isEmpty(sqlList)) {
-            return;
+        //        schema = this.scopeOf(database, schema);
+        //        if (CollectionUtil.isEmpty(sqlList)) {
+        //            return;
+        //        }
+        //        Connection connection = null;
+        //        try {
+        //            connection = this.connection(database, schema);
+        //            connection.setAutoCommit(false);
+        //            Statement statement = connection.createStatement();
+        //            for (String sql : sqlList) {
+        //                if (StringUtil.isBlank(sql)) {
+        //                    continue;
+        //                }
+        //                String executableSql = this.stripStatementTerminator(sql);
+        //                this.printSql(executableSql);
+        //                statement.executeUpdate(executableSql);
+        //            }
+        //            connection.commit();
+        //            IOUtil.close(statement);
+        //        } catch (Exception ex) {
+        //            ex.printStackTrace();
+        //            DBUtil.rollback(connection);
+        //            throw new ShellException(ex);
+        //        }
+        List<String> list = new ArrayList<>();
+        for (String sql : sqlList) {
+            String execSql = this.stripStatementTerminator(sql);
+            list.add(execSql);
         }
-        Connection connection = null;
-        try {
-            connection = this.connection(database, schema);
-            connection.setAutoCommit(false);
-            Statement statement = connection.createStatement();
-            for (String sql : sqlList) {
-                if (StringUtil.isBlank(sql)) {
-                    continue;
-                }
-                String executableSql = this.stripStatementTerminator(sql);
-                this.printSql(executableSql);
-                statement.executeUpdate(executableSql);
-            }
-            connection.commit();
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            DBUtil.rollback(connection);
-            throw new ShellException(ex);
-        }
+        DBClient.super.executeIndexSql(database, schema, list);
     }
 
     /**
@@ -3140,17 +3133,17 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 查询检查约束列表
-//     *
-//     * @param schema    模式名称
-//     * @param tableName 表名称
-//     * @return 检查约束列表
-//     */
-//    public List<OracleCheck> selectChecks(String schema, String tableName) {
-//        return this.selectChecks(null, schema, tableName);
-//    }
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 查询检查约束列表
+    //     *
+    //     * @param schema    模式名称
+    //     * @param tableName 表名称
+    //     * @return 检查约束列表
+    //     */
+    //    public List<OracleCheck> selectChecks(String schema, String tableName) {
+    //        return this.selectChecks(null, schema, tableName);
+    //    }
 
 
     /**
@@ -3712,7 +3705,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // 查询
             OracleView view = this.selectView(schema, oldViewName);
             view.setName(newViewName);
-            OracleCreateViewParam param = new OracleCreateViewParam();
+            OracleCreateViewParam param = new OracleCreateViewParam(view);
             param.setSchema(schema);
             param.setView(view);
             // 创建新的
@@ -4241,7 +4234,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public List<OracleFunction> selectFunctionsSimple(String database, String schema) {
         schema = this.scopeOf(database, schema);
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, null);
         param.setFull(false);
         param.setSchema(schema);
         return this.selectFunctions(param);
@@ -4349,7 +4342,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public List<OracleProcedure> selectProceduresSimple(String database, String schema) {
         schema = this.scopeOf(database, schema);
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
+        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, null);
         param.setFull(false);
         param.setSchema(schema);
         return this.selectProcedures(param);
@@ -4452,7 +4445,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @return 存储过程对象
      */
     public OracleProcedure selectProcedureSimple(String schema, String procedureName) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
+        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, procedureName);
         param.setFull(false);
         param.setSchema(schema);
         param.setProcedureName(procedureName);
@@ -4626,7 +4619,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @return 函数对象
      */
     public OracleFunction selectFunctionSimple(String schema, String functionName) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
+        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, functionName);
         param.setFull(false);
         param.setSchema(schema);
         param.setFunctionName(functionName);
@@ -4953,7 +4946,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             table.setName(newTableName);
 
             // 克隆表结构的检查、外键、触发器
-            OracleAlertTableParam alertTableParam = new OracleAlertTableParam();
+            OracleAlertTableParam alertTableParam = new OracleAlertTableParam(table);
             alertTableParam.setTable(table);
             alertTableParam.setChecks(DBObjects.of(filterConstraintsAlreadyInTableSql(checks, sql)));
             alertTableParam.setTriggers(DBObjects.of(triggers));
@@ -4962,7 +4955,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // 克隆数据
             if (includeRecord) {
                 // 查询字段列表
-                ShellColumnSelectParam param = new ShellColumnSelectParam();
+                ShellColumnSelectParam param = new ShellColumnSelectParam(null, schema, newTableName);
                 param.setSchema(schema);
                 param.setTableName(newTableName);
                 OracleColumns columns = new OracleColumns(this.selectColumns(param));
@@ -5037,7 +5030,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     private void copyTableRecordsWithLong(String schema, String tableName, String newTableName,
                                           List<OracleColumn> copyColumns) {
-        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(null, schema);
         selectParam.setSchema(schema);
         selectParam.setTableName(tableName);
         selectParam.setColumns(copyColumns);
@@ -5061,7 +5054,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                     for (OracleColumn column : copyColumns) {
                         data.put(column, record.getValue(column.getName()));
                     }
-                    OracleInsertRecordParam insertParam = new OracleInsertRecordParam();
+                    OracleInsertRecordParam insertParam = new OracleInsertRecordParam(null, schema);
                     insertParam.setSchema(schema);
                     insertParam.setTableName(newTableName);
                     insertParam.setRecord(data);
@@ -5545,7 +5538,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<OracleSequence> selectSequencesSimple(String database, String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam();
+        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
         param.setFull(false);
         param.setSchema(schema);
         param.setDbName(database);

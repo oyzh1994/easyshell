@@ -74,7 +74,7 @@ public class DBIndexUniquePropertyTest {
         index.type("FULLTEXT", 0);
         index.addColumn("name", 0);
 
-        MysqlCreateTableParam param = new MysqlCreateTableParam();
+        MysqlCreateTableParam param = new MysqlCreateTableParam(table);
         param.setTable(table);
         param.setColumns(new MysqlColumns(List.of(column)));
         param.setIndexes(new DBObjects<>(List.of(index)));
@@ -139,7 +139,7 @@ public class DBIndexUniquePropertyTest {
         bitmap.setCreated(true);
         bitmap.addColumn("STATUS");
 
-        DamengCreateTableParam param = new DamengCreateTableParam();
+        DamengCreateTableParam param = new DamengCreateTableParam(table);
         param.setTable(table);
         param.setColumns(new DamengColumns(List.of(column)));
         param.setIndexes(new DBObjects<>(List.of(bitmap)));

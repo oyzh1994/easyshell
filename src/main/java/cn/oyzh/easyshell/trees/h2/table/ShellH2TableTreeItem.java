@@ -104,7 +104,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
     public H2Columns columns() {
         // 表结构可能被设计器、终端或 SQL 修改，字段列表必须实时读取，避免记录页继续显示旧字段
         this.columns = new H2Columns(this.client().selectColumns(
-                new ShellColumnSelectParam(this.dbName(), this.tableName())));
+                new ShellColumnSelectParam(this.dbName(), this.dbName(), this.tableName())));
         return this.columns;
     }
 
@@ -136,7 +136,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
      */
     public Paging<H2Record> recordPage(long pageNo, long limit, List<H2RecordFilter> filters,
                                        List<H2Column> columns) {
-        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setStart(pageNo * limit);
         param.setFilters(filters);
@@ -168,7 +168,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
      * @return 受影响行数
      */
     public int insertRecord(DBRecordData recordData, H2RecordPrimaryKey primaryKey) {
-        H2InsertRecordParam param = new H2InsertRecordParam();
+        H2InsertRecordParam param = new H2InsertRecordParam(this.dbName(), null);
         param.setRecord(recordData);
         param.setDbName(this.dbName());
         param.setPrimaryKey(primaryKey);
@@ -183,7 +183,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
      * @return 受影响行数
      */
     public int deleteRecord(DBRecordData recordData) {
-        H2DeleteRecordParam param = new H2DeleteRecordParam();
+        H2DeleteRecordParam param = new H2DeleteRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
@@ -197,7 +197,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
      * @return 受影响行数
      */
     public int deleteRecord(H2RecordPrimaryKey primaryKey) {
-        H2DeleteRecordParam param = new H2DeleteRecordParam();
+        H2DeleteRecordParam param = new H2DeleteRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -211,7 +211,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
      * @return 表记录
      */
     public H2Record selectRecord(H2RecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setColumns(this.columns());
@@ -227,7 +227,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
      * @return 受影响行数
      */
     public int updateRecord(DBRecordData recordData, H2RecordPrimaryKey primaryKey) {
-        H2UpdateRecordParam param = new H2UpdateRecordParam();
+        H2UpdateRecordParam param = new H2UpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -243,7 +243,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
      * @return 受影响行数
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        H2UpdateRecordParam param = new H2UpdateRecordParam();
+        H2UpdateRecordParam param = new H2UpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);

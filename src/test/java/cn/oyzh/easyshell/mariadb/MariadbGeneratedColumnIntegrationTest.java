@@ -89,7 +89,7 @@ public class MariadbGeneratedColumnIntegrationTest {
         stored.normalizeGeneratedAttributes();
 
         MariadbTable table = table(tableName);
-        MariadbCreateTableParam param = new MariadbCreateTableParam();
+        MariadbCreateTableParam param = new MariadbCreateTableParam(table);
         param.setTable(table);
         param.setColumns(new MariadbColumns(List.of(id, source, virtual, stored)));
         String sql = MariadbTableCreateSqlGenerator.generateSqlSingle(param);
@@ -198,7 +198,7 @@ public class MariadbGeneratedColumnIntegrationTest {
         record.putValue("source", "alpha");
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(new MariadbColumns(columns).column("id"), record);
-        MariadbInsertRecordParam param = new MariadbInsertRecordParam();
+        MariadbInsertRecordParam param = new MariadbInsertRecordParam(DATABASE, null);
         param.setDbName(DATABASE);
         param.setTableName(tableName);
         param.setRecord(record.getRecordData());
@@ -209,7 +209,7 @@ public class MariadbGeneratedColumnIntegrationTest {
     }
 
     private static void assertGeneratedValues(String tableName) {
-        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>(DATABASE, null);
         param.setDbName(DATABASE);
         param.setTableName(tableName);
         param.setStart(0L);
@@ -227,7 +227,7 @@ public class MariadbGeneratedColumnIntegrationTest {
         List<MariadbColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
                 ? column : candidate);
-        MariadbAlertTableParam param = new MariadbAlertTableParam();
+        MariadbAlertTableParam param = new MariadbAlertTableParam(table(tableName));
         param.setTable(table(tableName));
         param.setColumns(new MariadbColumns(columns));
         client.alertTable(param);
@@ -241,7 +241,7 @@ public class MariadbGeneratedColumnIntegrationTest {
     }
 
     private static List<MariadbColumn> selectColumns(String tableName) {
-        return client.selectColumns(new ShellColumnSelectParam(DATABASE, tableName));
+        return client.selectColumns(new ShellColumnSelectParam(DATABASE, DATABASE, tableName));
     }
 
     private static MariadbTable table(String tableName) {

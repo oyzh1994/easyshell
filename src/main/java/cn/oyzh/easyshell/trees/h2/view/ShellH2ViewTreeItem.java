@@ -168,7 +168,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public Paging<H2Record> recordPage(long pageNo, long limit, List<H2RecordFilter> filters,
                                        List<H2Column> columns) {
-        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setReadonly(!this.isUpdatable());
         param.setFilters(filters);
@@ -203,7 +203,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
     public int insertRecord(DBRecordData recordData, H2RecordPrimaryKey primaryKey) {
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
         H2RecordPrimaryKey sourcePrimaryKey = this.mapPrimaryKey(primaryKey, mapping);
-        H2InsertRecordParam param = new H2InsertRecordParam();
+        H2InsertRecordParam param = new H2InsertRecordParam(this.dbName(), null);
         param.setRecord(this.mapRecordData(recordData, mapping));
         param.setDbName(this.dbName());
         param.setPrimaryKey(sourcePrimaryKey);
@@ -223,7 +223,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public int deleteRecord(DBRecordData recordData) {
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        H2DeleteRecordParam param = new H2DeleteRecordParam();
+        H2DeleteRecordParam param = new H2DeleteRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(mapping.getTableName());
         param.setRecord(this.mapRecordData(recordData, mapping));
@@ -238,7 +238,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public int deleteRecord(H2RecordPrimaryKey primaryKey) {
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        H2DeleteRecordParam param = new H2DeleteRecordParam();
+        H2DeleteRecordParam param = new H2DeleteRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(mapping.getTableName());
         param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));
@@ -253,7 +253,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public H2Record selectRecord(H2RecordPrimaryKey primaryKey) {
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(mapping.getTableName());
         param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));
@@ -269,7 +269,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public int updateRecord(DBRecordData recordData, H2RecordPrimaryKey primaryKey) {
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        H2UpdateRecordParam param = new H2UpdateRecordParam();
+        H2UpdateRecordParam param = new H2UpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(mapping.getTableName());
         param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));
@@ -286,7 +286,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        H2UpdateRecordParam param = new H2UpdateRecordParam();
+        H2UpdateRecordParam param = new H2UpdateRecordParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(mapping.getTableName());
         param.setUpdateRecord(this.mapRecordData(recordData, mapping));

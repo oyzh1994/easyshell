@@ -323,7 +323,7 @@ public class ShellOracleProcedureDesignTabController extends RichTabController {
         OracleProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            OracleCreateProcedureParam param = new OracleCreateProcedureParam();
+            OracleCreateProcedureParam param = new OracleCreateProcedureParam(null, this.schema());
             param.setProcedure(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getProcedureName())) {
@@ -331,7 +331,7 @@ public class ShellOracleProcedureDesignTabController extends RichTabController {
             }
             sql = OracleProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            OracleAlertProcedureParam param = new OracleAlertProcedureParam();
+            OracleAlertProcedureParam param = new OracleAlertProcedureParam(null, this.schema());
             param.setProcedure(temp);
             param.setSchema(this.schema());
             sql = OracleProcedureAlertSqlGenerator.generateSqlSingle(param);

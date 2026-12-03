@@ -9,4 +9,14 @@ import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
  * @since 2024-09-14
  */
 public class SqlServerAlertSequenceParam extends ShellSequenceAlertParam<SqlServerSequence> {
+    /**
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
+     */
+    public SqlServerAlertSequenceParam(String dbName, String schema) {
+        super(dbName, schema);
+    }
+
 }

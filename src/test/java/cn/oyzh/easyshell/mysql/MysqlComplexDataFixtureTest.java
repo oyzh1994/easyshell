@@ -118,13 +118,13 @@ public class MysqlComplexDataFixtureTest {
             client.executeSqlSimple(TARGET_DB, "CREATE TABLE `" + TABLE
                     + "` LIKE `" + SOURCE_DB + "`.`" + TABLE + "`");
 
-            List<MysqlColumn> columns = client.selectColumns(new ShellColumnSelectParam(SOURCE_DB, TABLE));
+            List<MysqlColumn> columns = client.selectColumns(new ShellColumnSelectParam(SOURCE_DB, SOURCE_DB, TABLE));
             MysqlColumns mysqlColumns = new MysqlColumns(columns);
             for (int i = 1; i <= 10; i++) {
                 insertRow(client, mysqlColumns, i);
             }
 
-            ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
+            ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(SOURCE_DB, null);
             selectParam.setDbName(SOURCE_DB);
             selectParam.setTableName(TABLE);
             selectParam.setColumns(columns);
@@ -146,10 +146,10 @@ public class MysqlComplexDataFixtureTest {
 
     private static List<MysqlRecord> selectRecords(ShellMysqlClient client,
                                                    String database, String table) {
-        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(database, null);
         param.setDbName(database);
         param.setTableName(table);
-        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, table)));
+        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, database, table)));
         return client.selectRecords(param);
     }
 
@@ -159,7 +159,7 @@ public class MysqlComplexDataFixtureTest {
 
         MysqlRecordPrimaryKey primaryKey = new MysqlRecordPrimaryKey();
         primaryKey.init(columns.column("id"), record);
-        MysqlInsertRecordParam param = new MysqlInsertRecordParam();
+        MysqlInsertRecordParam param = new MysqlInsertRecordParam(SOURCE_DB, null);
         param.setDbName(SOURCE_DB);
         param.setTableName(TABLE);
         param.setRecord(record.getRecordData());

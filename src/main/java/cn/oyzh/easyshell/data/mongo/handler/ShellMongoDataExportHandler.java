@@ -131,7 +131,7 @@ public class ShellMongoDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>();
+                            ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>(this.dbName, null);
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

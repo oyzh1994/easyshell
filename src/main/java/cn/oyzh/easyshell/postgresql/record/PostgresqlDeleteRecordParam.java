@@ -9,4 +9,14 @@ import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
  * @since 2026-09-02
  */
 public class PostgresqlDeleteRecordParam extends ShellRecordDeleteParam<PostgresqlRecordPrimaryKey> {
+    /**
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
+     */
+    public PostgresqlDeleteRecordParam(String dbName, String schema) {
+        super(dbName, schema);
+    }
+
 }

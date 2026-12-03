@@ -267,7 +267,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      */
     public void alterView(H2View view, String originalName) {
         view.setOriginalName(originalName);
-        H2AlertViewParam param = new H2AlertViewParam();
+        H2AlertViewParam param = new H2AlertViewParam(view);
         param.setView(view);
         this.alterView(param);
     }

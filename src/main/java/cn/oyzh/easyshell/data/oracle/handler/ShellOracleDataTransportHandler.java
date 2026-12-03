@@ -168,7 +168,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
         for (DBDataTransportObject table : this.tables) {
             try {
                 List<OracleColumn> columns = this.sourceClient.selectColumns(
-                        new ShellColumnSelectParam(this.sourceSchema, table.getName()));
+                        new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, table.getName()));
                 for (OracleColumn column : columns) {
                     if (column.isObjectType() || column.isCollectionType()) {
                         return true;
@@ -256,14 +256,14 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                OracleColumns columns = new OracleColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, tableName)));
+                OracleColumns columns = new OracleColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
                 OracleColumns targetColumns = new OracleColumns(this.targetClient.selectColumns(
-                        new ShellColumnSelectParam(this.targetSchema, tableName)));
+                        new ShellColumnSelectParam(this.targetSchema, this.targetSchema, tableName)));
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+                        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.sourceSchema);
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);
@@ -311,7 +311,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
                 data.put(column, sourceRecord.getValue(column.getName()));
             }
         }
-        OracleInsertRecordParam param = new OracleInsertRecordParam();
+        OracleInsertRecordParam param = new OracleInsertRecordParam(null, this.targetSchema);
         param.setSchema(this.targetSchema);
         param.setTableName(tableName);
         param.setRecord(data);

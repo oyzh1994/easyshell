@@ -75,7 +75,7 @@ public class MysqlTableCreateLengthTest {
         table.setDbName("demo");
         table.setName("length_test");
 
-        MysqlCreateTableParam param = new MysqlCreateTableParam();
+        MysqlCreateTableParam param = new MysqlCreateTableParam(table);
         param.setTable(table);
         param.setColumns(new MysqlColumns(List.of(columns)));
         return param;

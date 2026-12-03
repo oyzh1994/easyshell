@@ -197,7 +197,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception            异常
      */
     protected void dumpTable() throws Exception {
-        ShellTableSelectParam selectTableParam = new ShellTableSelectParam();
+        ShellTableSelectParam selectTableParam = new ShellTableSelectParam(null, this.schema);
         selectTableParam.setFull(true);
         selectTableParam.setSchema(this.schema);
         this.message("select tables");
@@ -247,7 +247,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
         this.message("Dumping Table " + table.getName());
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTable, createDefinition));
         // 查询字段
-        DamengColumns columns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, table.getName())));
+        DamengColumns columns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, table.getName())));
         // 设置字段注释
         for (DamengColumn column : columns) {
             String tableComment = """
@@ -303,7 +303,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+                ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.schema);
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);

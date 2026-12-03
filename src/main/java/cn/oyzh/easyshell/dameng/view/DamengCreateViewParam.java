@@ -9,4 +9,13 @@ import cn.oyzh.fx.db.param.ShellViewCreateParam;
  * @since 2026-09-02
  */
 public class DamengCreateViewParam extends ShellViewCreateParam<DamengView> {
+    /**
+     * 构造参数
+     *
+     * @param view 视图
+     */
+    public DamengCreateViewParam(DamengView view) {
+        super(view);
+    }
+
 }

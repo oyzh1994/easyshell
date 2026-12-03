@@ -333,7 +333,7 @@ public class ShellMariadbProcedureDesignTabController extends RichTabController 
         MariadbProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            MariadbCreateProcedureParam param = new MariadbCreateProcedureParam();
+            MariadbCreateProcedureParam param = new MariadbCreateProcedureParam(this.dbName(), null);
             param.setProcedure(temp);
             param.setDbName(this.dbName());
             if (StringUtil.isBlank(param.getProcedureName())) {
@@ -341,7 +341,7 @@ public class ShellMariadbProcedureDesignTabController extends RichTabController 
             }
             sql = MariadbProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            MariadbAlertProcedureParam param = new MariadbAlertProcedureParam();
+            MariadbAlertProcedureParam param = new MariadbAlertProcedureParam(this.dbItem.dbName(), null);
             param.setProcedure(temp);
             param.setDbName(this.dbItem.dbName());
             sql = MariadbProcedureAlertSqlGenerator.generateSqlSingle(param);

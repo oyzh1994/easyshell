@@ -57,7 +57,7 @@ public class Db2DdlSyntaxTest {
         sequence.setCycle(false);
         sequence.setOrder(false);
 
-        Db2CreateSequenceParam param = new Db2CreateSequenceParam();
+        Db2CreateSequenceParam param = new Db2CreateSequenceParam(null, null);
         param.setSequence(sequence);
         String sql = Db2SequenceCreateSqlGenerator.generateSqlSingle(param);
 
@@ -314,7 +314,7 @@ public class Db2DdlSyntaxTest {
         ab.setGenerated(true);
         ab.setGeneratedExpression("concat(a,b)");
 
-        Db2CreateTableParam param = new Db2CreateTableParam();
+        Db2CreateTableParam param = new Db2CreateTableParam(table);
         param.setTable(table);
         param.setColumns(new Db2Columns(List.of(id, a, b, ab)));
         String sql = Db2TableCreateSqlGenerator.generateSqlSingle(param);
@@ -335,7 +335,7 @@ public class Db2DdlSyntaxTest {
         view.setSecurityType("DEFINER");
         view.setDefinition("SELECT * FROM \"DEMO\".\"T2\" WITH READ ONLY");
 
-        Db2CreateViewParam createParam = new Db2CreateViewParam();
+        Db2CreateViewParam createParam = new Db2CreateViewParam(view);
         createParam.setSchema("DEMO");
         createParam.setView(view);
         String createSql = Db2ViewCreateSqlGenerator.generateSqlSingle(createParam);
@@ -343,7 +343,7 @@ public class Db2DdlSyntaxTest {
         assertFalse(createSql, createSql.contains("BEQUEATH"));
         assertFalse(createSql, createSql.contains("WITH READ ONLY"));
 
-        Db2AlertViewParam alertParam = new Db2AlertViewParam();
+        Db2AlertViewParam alertParam = new Db2AlertViewParam(view);
         alertParam.setSchema("DEMO");
         alertParam.setView(view);
         String alertSql = Db2ViewAlertSqlGenerator.generateSqlSingle(alertParam);
@@ -368,7 +368,7 @@ public class Db2DdlSyntaxTest {
         createId.setAutoIncrementType("SEQUENCE_TRIGGER");
         createId.setNullable(false);
 
-        Db2CreateTableParam createParam = new Db2CreateTableParam();
+        Db2CreateTableParam createParam = new Db2CreateTableParam(table);
         createParam.setTable(table);
         createParam.setColumns(new Db2Columns(List.of(createId)));
         String createSql = Db2TableCreateSqlGenerator.generateSqlSingle(createParam);
@@ -384,7 +384,7 @@ public class Db2DdlSyntaxTest {
         alterId.initStatus();
         alterId.setAutoIncrement(true);
 
-        Db2AlertTableParam alterParam = new Db2AlertTableParam();
+        Db2AlertTableParam alterParam = new Db2AlertTableParam(table);
         alterParam.setTable(table);
         alterParam.setColumns(new Db2Columns(List.of(alterId)));
         List<String> alterSql = Db2TableAlertSqlGenerator.generateSql(alterParam);
@@ -426,7 +426,7 @@ public class Db2DdlSyntaxTest {
                 new DBIndexColumn("id"),
                 new DBIndexColumn("name")));
 
-        Db2AlertTableParam param = new Db2AlertTableParam();
+        Db2AlertTableParam param = new Db2AlertTableParam(table);
         param.setTable(table);
         param.setColumns(new Db2Columns(List.of(id, name)));
         param.setIndexes(new DBObjects<>(List.of(nameIndex, uniqueIndex)));

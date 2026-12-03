@@ -323,7 +323,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @return 创建表参数
      */
     public MysqlCreateTableParam createTableParam(MysqlTable table, MysqlColumns columns, DBObjects<MysqlIndex> indexes, DBObjects<MysqlForeignKey> foreignKeys, DBObjects<MysqlTrigger> triggers, DBObjects<MysqlCheck> checks) {
-        MysqlCreateTableParam param = new MysqlCreateTableParam();
+        MysqlCreateTableParam param = new MysqlCreateTableParam(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -368,7 +368,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @return 修改表参数
      */
     public MysqlAlertTableParam alterTableParam(MysqlTable table, MysqlColumns columns, DBObjects<MysqlIndex> indexes, DBObjects<MysqlForeignKey> foreignKeys, DBObjects<MysqlTrigger> triggers, DBObjects<MysqlCheck> checks) {
-        MysqlAlertTableParam param = new MysqlAlertTableParam();
+        MysqlAlertTableParam param = new MysqlAlertTableParam(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -502,7 +502,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param function 函数对象
      */
     public void createFunction(MysqlFunction function) {
-        MysqlCreateFunctionParam param = new MysqlCreateFunctionParam();
+        MysqlCreateFunctionParam param = new MysqlCreateFunctionParam(this.dbName(), null);
         param.setFunction(function);
         param.setDbName(this.dbName());
         this.client().createFunction(param);
@@ -514,7 +514,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param function 函数对象
      */
     public void alertFunction(MysqlFunction function) {
-        MysqlAlertFunctionParam param = new MysqlAlertFunctionParam();
+        MysqlAlertFunctionParam param = new MysqlAlertFunctionParam(this.dbName(), null);
         param.setFunction(function);
         param.setDbName(this.dbName());
         this.client().alertFunction(param);
@@ -555,7 +555,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param procedure 过程对象
      */
     public void createProcedure(MysqlProcedure procedure) {
-        MysqlCreateProcedureParam param = new MysqlCreateProcedureParam();
+        MysqlCreateProcedureParam param = new MysqlCreateProcedureParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().createProcedure(param);
@@ -567,7 +567,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param procedure 过程对象
      */
     public void alertProcedure(MysqlProcedure procedure) {
-        MysqlAlertProcedureParam param = new MysqlAlertProcedureParam();
+        MysqlAlertProcedureParam param = new MysqlAlertProcedureParam(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
@@ -608,7 +608,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param view 视图对象
      */
     public void createView(MysqlView view) {
-        MysqlCreateViewParam param = new MysqlCreateViewParam();
+        MysqlCreateViewParam param = new MysqlCreateViewParam(view);
         param.setView(view);
         param.setDbName(this.dbName());
         this.client().createView(param);
@@ -620,7 +620,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param view 视图对象
      */
     public void alertView(MysqlView view) {
-        MysqlAlertViewParam param = new MysqlAlertViewParam();
+        MysqlAlertViewParam param = new MysqlAlertViewParam(view);
         param.setView(view);
         param.setDbName(this.dbName());
         this.client().alertView(param);
@@ -728,7 +728,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @return 表列列表
      */
     public List<MysqlColumn> columns(String tableName) {
-        ShellColumnSelectParam param = new ShellColumnSelectParam();
+        ShellColumnSelectParam param = new ShellColumnSelectParam(this.dbName(), null, tableName);
         param.setDbName(this.dbName());
         param.setTableName(tableName);
         return this.client().selectColumns(param);

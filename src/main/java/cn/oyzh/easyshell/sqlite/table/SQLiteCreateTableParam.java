@@ -19,4 +19,13 @@ import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKeys;
  * @since 2026-11-02
  */
 public class SQLiteCreateTableParam extends ShellTableCreateParam<SQLiteTable, SQLiteColumn, SQLiteColumns, SQLiteCheck, SQLiteChecks, SQLiteIndex, SQLiteIndexes, SQLiteTrigger, SQLiteTriggers, SQLiteForeignKey, SQLiteForeignKeys> {
+    /**
+     * 构造参数
+     *
+     * @param table 表
+     */
+    public SQLiteCreateTableParam(SQLiteTable table) {
+        super(table);
+    }
+
 }

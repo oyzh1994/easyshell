@@ -11,9 +11,12 @@ import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 public class SQLiteUpdateRecordParam extends ShellRecordUpdateParam<SQLiteRecordPrimaryKey> {
 
     /**
-     * 构造更新参数
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
      */
-    public SQLiteUpdateRecordParam() {
-        this.setDbName("main");
+    public SQLiteUpdateRecordParam(String dbName, String schema) {
+        super(dbName, schema);
     }
 }

@@ -16,4 +16,13 @@ import cn.oyzh.fx.db.object.DBObjects;
  * @since 2026-09-02
  */
 public class DamengCreateTableParam extends ShellTableCreateParam<DamengTable, DamengColumn, DamengColumns, DamengCheck, DBObjects<DamengCheck>, DamengIndex, DBObjects<DamengIndex>, DamengTrigger, DBObjects<DamengTrigger>, DamengForeignKey, DBObjects<DamengForeignKey>> {
+    /**
+     * 构造参数
+     *
+     * @param table 表
+     */
+    public DamengCreateTableParam(DamengTable table) {
+        super(table);
+    }
+
 }

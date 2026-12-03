@@ -353,7 +353,7 @@ public class ShellSqlServerSequenceDesignTabController extends RichTabController
         SqlServerSequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            SqlServerCreateSequenceParam param = new SqlServerCreateSequenceParam();
+            SqlServerCreateSequenceParam param = new SqlServerCreateSequenceParam(null, this.schema());
             param.setSequence(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getSequenceName())) {
@@ -361,7 +361,7 @@ public class ShellSqlServerSequenceDesignTabController extends RichTabController
             }
             sql = SqlServerSequenceCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            SqlServerAlertSequenceParam param = new SqlServerAlertSequenceParam();
+            SqlServerAlertSequenceParam param = new SqlServerAlertSequenceParam(null, this.schema());
             param.setSequence(temp);
             param.setSchema(this.schema());
             sql = SqlServerSequenceAlertSqlGenerator.generateSqlSingle(param);

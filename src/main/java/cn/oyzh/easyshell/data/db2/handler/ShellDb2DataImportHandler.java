@@ -96,13 +96,13 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
             if (this.config.isCopyMode()) {
                 this.dbClient.clearTable(this.schema, tableName);
             }
-            Db2Columns columns = new Db2Columns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), tableName)));
+            Db2Columns columns = new Db2Columns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), file.getScope(), tableName)));
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {
                     return;
                 }
                 // 获取数据库表字段
-                Db2Columns dbColumns = new Db2Columns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, tableName)));
+                Db2Columns dbColumns = new Db2Columns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -218,7 +218,7 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
                             column, record.getValue(column.getName()));
                     data.put(column, value);
                 }
-                Db2InsertRecordParam param = new Db2InsertRecordParam();
+                Db2InsertRecordParam param = new Db2InsertRecordParam(null, this.schema);
                 param.setSchema(this.schema);
                 param.setTableName(columns.tableName());
                 param.setRecord(data);

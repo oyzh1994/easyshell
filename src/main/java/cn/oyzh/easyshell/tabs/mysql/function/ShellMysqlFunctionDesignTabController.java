@@ -416,7 +416,7 @@ public class ShellMysqlFunctionDesignTabController extends RichTabController {
         MysqlFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            MysqlCreateFunctionParam param = new MysqlCreateFunctionParam();
+            MysqlCreateFunctionParam param = new MysqlCreateFunctionParam(this.dbItem.dbName(), null);
             param.setFunction(temp);
             param.setDbName(this.dbItem.dbName());
             if (StringUtil.isBlank(param.getFunctionName())) {
@@ -424,7 +424,7 @@ public class ShellMysqlFunctionDesignTabController extends RichTabController {
             }
             sql = MysqlFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            MysqlAlertFunctionParam param = new MysqlAlertFunctionParam();
+            MysqlAlertFunctionParam param = new MysqlAlertFunctionParam(this.dbItem.dbName(), null);
             param.setFunction(temp);
             param.setDbName(this.dbItem.dbName());
             sql = MysqlFunctionAlertSqlGenerator.generateSqlSingle(param);

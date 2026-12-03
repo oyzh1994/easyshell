@@ -243,7 +243,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 分页数据
      */
     public Paging<Db2Record> recordPage(long pageNo, long limit, List<Db2RecordFilter> filters, List<Db2Column> columns) {
-        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.dbName());
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -263,7 +263,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 列列表
      */
     public List<Db2Column> columns() {
-        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.tableName()));
+        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.dbName(), this.tableName()));
     }
 
     /**
@@ -356,7 +356,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 影响行数
      */
     public int insertRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
-        Db2InsertRecordParam param = new Db2InsertRecordParam();
+        Db2InsertRecordParam param = new Db2InsertRecordParam(null, this.dbName());
         param.setRecord(recordData);
         param.setSchema(this.dbName());
         param.setPrimaryKey(primaryKey);
@@ -371,7 +371,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 影响行数
      */
     public int deleteRecord(DBRecordData recordData) {
-        Db2DeleteRecordParam param = new Db2DeleteRecordParam();
+        Db2DeleteRecordParam param = new Db2DeleteRecordParam(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
@@ -385,7 +385,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 影响行数
      */
     public int deleteRecord(Db2RecordPrimaryKey primaryKey) {
-        Db2DeleteRecordParam param = new Db2DeleteRecordParam();
+        Db2DeleteRecordParam param = new Db2DeleteRecordParam(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -399,7 +399,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 记录
      */
     public Db2Record selectRecord(Db2RecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -414,7 +414,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 影响行数
      */
     public int updateRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
-        Db2UpdateRecordParam param = new Db2UpdateRecordParam();
+        Db2UpdateRecordParam param = new Db2UpdateRecordParam(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -430,7 +430,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 影响行数
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        Db2UpdateRecordParam param = new Db2UpdateRecordParam();
+        Db2UpdateRecordParam param = new Db2UpdateRecordParam(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);

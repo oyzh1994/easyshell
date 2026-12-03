@@ -9,4 +9,13 @@ import cn.oyzh.fx.db.param.ShellViewAlertParam;
  * @since 2026-08-28
  */
 public class MysqlAlertViewParam extends ShellViewAlertParam<MysqlView> {
+    /**
+     * 构造参数
+     *
+     * @param view 视图
+     */
+    public MysqlAlertViewParam(MysqlView view) {
+        super(view);
+    }
+
 }

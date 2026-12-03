@@ -89,7 +89,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
             if (this.config.isCopyMode()) {
                 this.dbClient.clearTable(this.schema, tableName);
             }
-            DamengColumns columns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), tableName)));
+            DamengColumns columns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), file.getScope(), tableName)));
             if (columns.isIdentityAutoIncrementType()) {
                 String line = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " ON;";
                 this.addInsert(line);
@@ -99,7 +99,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
                     return;
                 }
                 // 获取数据库表字段
-                DamengColumns dbColumns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, tableName)));
+                DamengColumns dbColumns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();

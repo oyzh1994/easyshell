@@ -9,4 +9,13 @@ import cn.oyzh.fx.db.param.ShellViewAlertParam;
  * @since 2026-09-02
  */
 public class OracleAlertViewParam extends ShellViewAlertParam<OracleView> {
+    /**
+     * 构造参数
+     *
+     * @param view 视图
+     */
+    public OracleAlertViewParam(OracleView view) {
+        super(view);
+    }
+
 }

@@ -16,4 +16,13 @@ import cn.oyzh.fx.db.object.DBObjects;
  * @since 2026-09-02
  */
 public class OracleCreateTableParam extends ShellTableCreateParam<OracleTable, OracleColumn, OracleColumns, OracleCheck, DBObjects<OracleCheck>, OracleIndex, DBObjects<OracleIndex>, OracleTrigger, DBObjects<OracleTrigger>, OracleForeignKey, DBObjects<OracleForeignKey>> {
+    /**
+     * 构造参数
+     *
+     * @param table 表
+     */
+    public OracleCreateTableParam(OracleTable table) {
+        super(table);
+    }
+
 }

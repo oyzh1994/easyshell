@@ -9,4 +9,14 @@ import cn.oyzh.fx.db.param.ShellRecordInsertParam;
  * @since 2025-11-06
  */
 public class MysqlInsertRecordParam extends ShellRecordInsertParam<MysqlRecordPrimaryKey> {
+    /**
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
+     */
+    public MysqlInsertRecordParam(String dbName, String schema) {
+        super(dbName, schema);
+    }
+
 }

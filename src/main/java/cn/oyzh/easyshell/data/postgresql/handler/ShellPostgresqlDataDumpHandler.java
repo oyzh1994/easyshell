@@ -204,7 +204,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception            异常
      */
     protected void dumpTable() throws Exception {
-        ShellTableSelectParam selectTableParam = new ShellTableSelectParam();
+        ShellTableSelectParam selectTableParam = new ShellTableSelectParam(this.dbName, this.schema);
         selectTableParam.setFull(true);
         selectTableParam.setDbName(this.dbName);
         selectTableParam.setSchema(this.schema);
@@ -339,7 +339,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+                ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName, this.schema);
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);
@@ -477,7 +477,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
      * @return 触发器列表
      */
     protected List<PostgresqlTrigger> selectTriggers() {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam(this.dbName, this.schema, null);
         param.setFull(true);
         this.dbClient.applyScope(param, this.dbName, this.schema);
         return this.dbClient.selectTriggers(param);

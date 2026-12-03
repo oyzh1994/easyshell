@@ -9,4 +9,14 @@ import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
  * @since 2026-08-28
  */
 public class MysqlCreateProcedureParam extends ShellProcedureCreateParam<MysqlProcedure> {
+    /**
+     * 构造参数
+     *
+     * @param dbName 库名称
+     * @param schema 模式名称
+     */
+    public MysqlCreateProcedureParam(String dbName, String schema) {
+        super(dbName, schema);
+    }
+
 }

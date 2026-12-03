@@ -186,7 +186,7 @@ public class ShellMongoBucketTreeItem extends ShellMongoTreeItem<ShellMongoBucke
      * @return 分页结果
      */
     public Paging<MongoBucketFile> recordPage(long pageNo, long limit, List<MongoRecordFilter> filters, MongoColumns columns) throws Exception {
-        ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>();
+        ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);

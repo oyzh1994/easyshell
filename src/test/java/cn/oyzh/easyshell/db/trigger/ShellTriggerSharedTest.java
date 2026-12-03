@@ -353,15 +353,13 @@ public class ShellTriggerSharedTest {
 
     @Test
     public void selectTriggerParamBean() {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam("SCOPE", "TRG_NAME");
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam("SCOPE", "SCOPE", "TRG_NAME");
         assertEquals("SCOPE", param.getScope());
         assertEquals("TRG_NAME", param.getTriggerName());
-        ShellTriggerSelectParam all = new ShellTriggerSelectParam("SCOPE");
+        ShellTriggerSelectParam all = new ShellTriggerSelectParam("SCOPE", "SCOPE", null);
         assertEquals("SCOPE", all.getScope());
         assertNull(all.getTriggerName());
-        ShellTriggerSelectParam bean = new ShellTriggerSelectParam();
-        bean.setScope("DB");
-        bean.setTriggerName("TRG");
+        ShellTriggerSelectParam bean = new ShellTriggerSelectParam("DB", null, "TRG");
         assertEquals("DB", bean.getScope());
         assertEquals("TRG", bean.getTriggerName());
     }

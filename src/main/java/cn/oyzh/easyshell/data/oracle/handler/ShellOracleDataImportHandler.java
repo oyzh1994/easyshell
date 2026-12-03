@@ -96,13 +96,13 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
             if (this.config.isCopyMode()) {
                 this.dbClient.clearTable(this.schema, tableName);
             }
-            OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), tableName)));
+            OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), file.getScope(), tableName)));
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {
                     return;
                 }
                 // 获取数据库表字段
-                OracleColumns dbColumns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, tableName)));
+                OracleColumns dbColumns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -218,7 +218,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
                             column, record.getValue(column.getName()));
                     data.put(column, value);
                 }
-                OracleInsertRecordParam param = new OracleInsertRecordParam();
+                OracleInsertRecordParam param = new OracleInsertRecordParam(null, this.schema);
                 param.setSchema(this.schema);
                 param.setTableName(columns.tableName());
                 param.setRecord(data);

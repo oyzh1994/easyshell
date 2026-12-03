@@ -473,7 +473,7 @@ public class ShellPostgresqlFunctionDesignTabController extends RichTabControlle
         PostgresqlFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            PostgresqlCreateFunctionParam param = new PostgresqlCreateFunctionParam();
+            PostgresqlCreateFunctionParam param = new PostgresqlCreateFunctionParam(null, this.schema());
             param.setFunction(temp);
             param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getFunctionName())) {
@@ -481,7 +481,7 @@ public class ShellPostgresqlFunctionDesignTabController extends RichTabControlle
             }
             sql = PostgresqlFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            PostgresqlAlertFunctionParam param = new PostgresqlAlertFunctionParam();
+            PostgresqlAlertFunctionParam param = new PostgresqlAlertFunctionParam(null, this.schema());
             param.setFunction(temp);
             param.setSchema(this.schema());
             sql = PostgresqlFunctionAlertSqlGenerator.generateSqlSingle(param);
