@@ -6,15 +6,6 @@ import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellEventSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
-import cn.oyzh.fx.db.param.ShellIndexSelectParam;
-import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellTableSelectParam;
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
-import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
@@ -74,6 +65,15 @@ import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellEventSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
+import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -2988,8 +2988,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 return;
             }
             Matcher matcher = Pattern.compile(
-                    "(?is)\\b(?:FROM|JOIN)\\s+((?:`(?:``|[^`])+`|[A-Za-z0-9_$]+)"
-                            + "(?:\\s*\\.\\s*(?:`(?:``|[^`])+`|[A-Za-z0-9_$]+))?)")
+                            "(?is)\\b(?:FROM|JOIN)\\s+((?:`(?:``|[^`])+`|[A-Za-z0-9_$]+)"
+                                    + "(?:\\s*\\.\\s*(?:`(?:``|[^`])+`|[A-Za-z0-9_$]+))?)")
                     .matcher(definition);
             Map<String, String> tableRefs = new LinkedHashMap<>();
             while (matcher.find()) {
@@ -4287,16 +4287,10 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return character;
     }
 
-    /**
-     * 判断表是否存在主键
-     *
-     * @param dbName    数据库名称
-     * @param tableName 表名称
-     * @return 是否存在主键
-     */
-    public boolean existPrimaryKey(String dbName, String tableName) {
+    @Override
+    public boolean existPrimaryKey(String dbName, String schema, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection(dbName);
+            Connection connection = this.getConnManager().connection(dbName, schema);
             String sql = "SHOW INDEX FROM "
                     + DBUtil.wrap(dbName, tableName, this.dialect())
                     + " WHERE Key_name = 'PRIMARY'";

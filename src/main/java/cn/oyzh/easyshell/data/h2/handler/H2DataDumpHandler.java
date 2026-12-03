@@ -1,13 +1,13 @@
 package cn.oyzh.easyshell.data.h2.handler;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.record.H2RecordSqlGenerator;
 import cn.oyzh.easyshell.h2.schema.H2SchemaObject;
 import cn.oyzh.easyshell.h2.table.H2Table;
-import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
 
@@ -195,7 +195,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
     }
 
     private void dumpRecords(String tableName) throws Exception {
-        List<H2Column> columns = this.client.selectColumns(this.schema, tableName).stream()
+        List<H2Column> columns = this.client.selectColumns(this.dbName, this.schema, tableName).stream()
                 .filter(column -> !column.isGenerated())
                 .toList();
         if (columns.isEmpty()) {

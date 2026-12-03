@@ -4,7 +4,6 @@ import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -25,6 +24,8 @@ import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -322,7 +323,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
             return null;
         }
         List<H2Column> sourceColumns = this.client().selectColumns(
-                this.dbName(), mapping.getTableName());
+                this.dbName(), this.schemaItem().schema(), mapping.getTableName());
         DBRecordData result = new DBRecordData();
         for (var entry : recordData.entrySet()) {
             String sourceName = mapping.sourceColumn(entry.getKey().getName());
@@ -360,7 +361,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
                         this.dbName(), mapping.getTableName()).stream()
                 .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), sourceName))
                 .findFirst()
-                .map(H2Column::isAutoIncrement)
+                .map(DBColumn::isAutoIncrement)
                 .orElse(false));
         return result;
     }

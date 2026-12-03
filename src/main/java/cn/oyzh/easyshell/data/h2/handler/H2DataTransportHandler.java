@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.data.h2.handler;
 
 import cn.oyzh.easyshell.data.h2.util.H2SqlSchemaRewriter;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.h2.ShellH2ConnConfig;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
@@ -8,8 +10,6 @@ import cn.oyzh.easyshell.h2.generator.record.H2RecordSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.schema.H2SchemaObject;
 import cn.oyzh.easyshell.h2.table.H2Table;
-import cn.oyzh.easyshell.h2.ShellH2ConnConfig;
-import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
@@ -108,7 +108,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         if (source == null) {
             throw new IllegalArgumentException("Source H2 table does not exist: " + sourceTableName);
         }
-        List<H2Column> columns = this.sourceClient.selectColumns(sourceSchema, sourceTableName);
+        List<H2Column> columns = this.sourceClient.selectColumns(this.sourceDatabase, sourceSchema, sourceTableName);
         this.targetClient.executeSqlSimple("DROP TABLE IF EXISTS "
                 + H2GeneratorUtil.qualified(targetSchema, targetTableName));
         String definition = this.sourceClient.showCreate(sourceSchema, sourceTableName);

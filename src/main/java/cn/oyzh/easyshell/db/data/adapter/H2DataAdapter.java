@@ -1,11 +1,7 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
-import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.schema.H2Schema;
-import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
-import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportColumn;
+import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
 import cn.oyzh.easyshell.data.h2.handler.H2DataDumpHandler;
 import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
@@ -19,8 +15,13 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
+import cn.oyzh.easyshell.h2.ShellH2Client;
+import cn.oyzh.easyshell.h2.column.H2Column;
+import cn.oyzh.easyshell.h2.schema.H2Schema;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DataDumpHandler;
@@ -28,7 +29,9 @@ import cn.oyzh.fx.db.data.handler.DataExportHandler;
 import cn.oyzh.fx.db.data.handler.DataImportHandler;
 import cn.oyzh.fx.db.data.handler.DataRunFileHandler;
 import cn.oyzh.fx.db.data.handler.DataTransportHandler;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.plus.controls.combo.FXComboBox;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -79,9 +82,10 @@ public class H2DataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
+    public List<? extends DBColumn> columns(Object client, String scope, String objectName) {
         List<H2DataExportColumn> list = new ArrayList<>();
-        for (H2Column column : ((ShellH2Client) client).selectColumns(dbName, objectName)) {
+        DBScope dbScope = DBUtil.parseScope(scope);
+        for (H2Column column : ((ShellH2Client) client).selectColumns(dbScope.getDbName(), dbScope.getSchema(), objectName)) {
             H2DataExportColumn exportColumn = new H2DataExportColumn();
             exportColumn.copy(column);
             list.add(exportColumn);

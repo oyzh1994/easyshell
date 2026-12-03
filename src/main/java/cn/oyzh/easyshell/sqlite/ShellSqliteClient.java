@@ -1766,30 +1766,24 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), viewName));
     }
 
-    /**
-     * 查询主键字段名称
-     *
-     * @param dbName    数据库名称
-     * @param tableName 表名称
-     * @return 主键字段名称
-     */
-    public List<String> selectPrimaryKeys(String dbName, String tableName) {
+    @Override
+    public List<String> selectPrimaryKeys(String dbName,String schema, String tableName) {
         return this.selectColumns(tableName).stream()
                 .filter(SQLiteColumn::isPrimaryKey)
                 .map(SQLiteColumn::getName)
                 .toList();
     }
 
-    /**
-     * 是否存在主键
-     *
-     * @param dbName    数据库名称
-     * @param tableName 表名称
-     * @return 是否存在
-     */
-    public boolean existPrimaryKey(String dbName, String tableName) {
-        return !this.selectPrimaryKeys(dbName, tableName).isEmpty();
-    }
+//    /**
+//     * 是否存在主键
+//     *
+//     * @param dbName    数据库名称
+//     * @param tableName 表名称
+//     * @return 是否存在
+//     */
+//    public boolean existPrimaryKey(String dbName, String tableName) {
+//        return !this.selectPrimaryKeys(dbName, tableName).isEmpty();
+//    }
 
     @Override
     public String selectClientCharacter() {

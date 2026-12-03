@@ -4,12 +4,6 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellIndexSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellTableSelectParam;
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
-import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
@@ -59,6 +53,12 @@ import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.sql.DBBaseSqlParser;
@@ -968,7 +968,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                             view.setDefinition(this.viewDefinition(schema, viewName));
                             this.loadViewColumns(view, schema);
                             this.applyViewUpdateMapping(view, this.resolveViewUpdateMapping(
-                                    connection, schema, viewName, view.columns()));
+                                    connection, param.getDbName(), schema, viewName, view.columns()));
                         }
                         views.add(view);
                     }
@@ -1112,7 +1112,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         try {
             String schema = this.schema(dbName);
             Connection connection = this.getConnManager().connection();
-            return this.resolveViewUpdateMapping(connection, schema, viewName, viewColumns);
+            return this.resolveViewUpdateMapping(connection, dbName, schema, viewName, viewColumns);
         } catch (Exception ex) {
             JulLog.debug("Resolve h2 view update mapping failed: {}", ex.getMessage());
             return null;
@@ -1477,12 +1477,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return this.selectIndexes(dbName, tableName);
     }
 
-    /**
-     * 查询索引列表（数据库级别，包含所属表名称）
-     *
-     * @param param 查询参数，包含数据库名称与索引名称
-     * @return 索引列表
-     */
     @Override
     public List<H2Index> selectSchemaIndexes(String dbName) {
         return this.selectSchemaIndexes(new ShellIndexSelectParam(dbName));
@@ -1852,7 +1846,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         param.setTableName(this.canonicalObjectName(schema, param.getTableName()));
         List<H2Column> columns = param.getColumns();
         if (columns == null || columns.isEmpty()) {
-            columns = this.selectColumns(schema, param.getTableName());
+            columns = this.selectColumns(param.getDbName(), schema, param.getTableName());
             param.setColumns(columns);
         }
         StringBuilder builder = new StringBuilder("SELECT * FROM ")
@@ -1952,7 +1946,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         String schema = this.schema(param.getDbName());
         List<H2Column> columns = param.getColumns();
         if (columns == null || columns.isEmpty()) {
-            columns = this.selectColumns(schema, param.getTableName());
+            columns = this.selectColumns(param.getDbName(), schema, param.getTableName());
             param.setColumns(columns);
         }
         StringBuilder builder = new StringBuilder("SELECT * FROM ")
@@ -2278,18 +2272,14 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 字段列表
      */
     public List<H2Column> selectColumns(String objectName) {
-        return this.selectColumns(this.schema(), objectName);
+        return this.selectColumns(null, this.schema(), objectName);
     }
 
-    /**
-     * 查询指定模式中对象的字段。
-     *
-     * @param dbName     模式名称
-     * @param objectName 表或视图名称
-     * @return 字段列表
-     */
-    public List<H2Column> selectColumns(String dbName, String objectName) {
-        String schema = this.schema(dbName);
+    @Override
+    public List<H2Column> selectColumns(String dbName, String schema, String objectName) {
+        if (schema == null) {
+            schema = this.schema(dbName);
+        }
         objectName = this.canonicalObjectName(schema, objectName);
         String sql = """
                 SELECT
@@ -2307,7 +2297,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 """;
         List<H2Column> columns = new ArrayList<>();
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(dbName, schema);
             List<String> primaryKeys = this.selectPrimaryKeys(connection, schema, objectName);
             if (primaryKeys.isEmpty() && this.isView(connection, schema, objectName)) {
                 primaryKeys = this.inferViewPrimaryKeys(connection, schema, objectName);
@@ -2493,7 +2483,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * 解析单表、纯字段投影视图到基表的字段映射。
      * 只有完整映射且包含基表主键的视图才允许写回。
      */
-    private H2ViewUpdateMapping resolveViewUpdateMapping(Connection connection, String schema,
+    private H2ViewUpdateMapping resolveViewUpdateMapping(Connection connection, String dbName, String schema,
                                                          String viewName, DBColumns<?> viewColumns) {
         if (viewColumns == null || viewColumns.isEmpty()) {
             return null;
@@ -2529,7 +2519,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         if (sourceTable == null) {
             return null;
         }
-        List<H2Column> sourceColumns = this.selectColumns(schema, sourceTable.getName());
+        List<H2Column> sourceColumns = this.selectColumns(dbName, schema, sourceTable.getName());
         List<String> sourcePrimaryKeys = this.selectPrimaryKeys(
                 connection, schema, sourceTable.getName());
         // 当前记录编辑器按单主键定位，复合主键视图保持只读以避免误更新多行。
@@ -2696,7 +2686,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     public List<H2Column> selectColumns(ShellColumnSelectParam param) {
         String schema = this.schema(param.getDbName());
         String tableName = param.getTableName();
-        List<H2Column> columns = this.selectColumns(schema, tableName);
+        List<H2Column> columns = this.selectColumns(param.getDbName(), schema, tableName);
         for (H2Column column : columns) {
             column.setDbName(schema);
             column.setTableName(tableName);
@@ -2744,7 +2734,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 return scriptDefinition;
             }
             return H2TableCreateSqlGenerator.createTable(
-                    table.getName(), this.selectColumns(schema, objectName), null);
+                    table.getName(), this.selectColumns(dbName, schema, objectName), null);
         }
         H2View view = this.selectViewSimple(schema, objectName);
         if (view != null) {
@@ -2979,30 +2969,24 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), viewName));
     }
 
-    /**
-     * 查询主键字段名称
-     *
-     * @param dbName    数据库名称
-     * @param tableName 表名称
-     * @return 主键字段名称
-     */
-    public List<String> selectPrimaryKeys(String dbName, String tableName) {
+    @Override
+    public List<String> selectPrimaryKeys(String dbName, String schema, String tableName) {
         return this.selectColumns(dbName, tableName).stream()
-                .filter(H2Column::isPrimaryKey)
-                .map(H2Column::getName)
+                .filter(DBColumn::isPrimaryKey)
+                .map(DBColumn::getName)
                 .toList();
     }
 
-    /**
-     * 是否存在主键
-     *
-     * @param dbName    数据库名称
-     * @param tableName 表名称
-     * @return 是否存在
-     */
-    public boolean existPrimaryKey(String dbName, String tableName) {
-        return !this.selectPrimaryKeys(dbName, tableName).isEmpty();
-    }
+    //    /**
+    //     * 是否存在主键
+    //     *
+    //     * @param dbName    数据库名称
+    //     * @param tableName 表名称
+    //     * @return 是否存在
+    //     */
+    //    public boolean existPrimaryKey(String dbName,String schema, String tableName) {
+    //        return !this.selectPrimaryKeys(dbName, tableName).isEmpty();
+    //    }
 
     /**
      * 创建表
@@ -3062,13 +3046,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         this.renameTable(this.schema(), oldName, newName);
     }
 
-    /**
-     * 重命名表。
-     *
-     * @param dbName  库名称
-     * @param oldName 原表名
-     * @param newName 新表名
-     */
+    @Override
     public void renameTable(String dbName, String oldName, String newName) {
         String schema = this.schema(dbName);
         oldName = this.requireExistingObject(schema, oldName, "table");
