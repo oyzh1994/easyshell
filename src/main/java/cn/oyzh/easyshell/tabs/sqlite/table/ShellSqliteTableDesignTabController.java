@@ -264,14 +264,14 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
 
     private List<SQLiteIndexControl> loadIndexes() {
         return SQLiteIndexControl.of(this.client
-                .selectIndexes(this.dbItem.dbName(), this.originalName).stream()
+                .<SQLiteIndex>selectIndexes(this.dbItem.dbName(), this.originalName).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }
 
     private List<SQLiteTriggerControl> loadTriggers() {
         return SQLiteTriggerControl.of(new ArrayList<>(this.client
-                .selectTriggers(this.dbItem.dbName(), this.originalName)).stream()
+                .<SQLiteTrigger>selectTriggers(this.dbItem.dbName(), this.originalName)).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }

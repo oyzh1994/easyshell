@@ -1,20 +1,16 @@
 package cn.oyzh.easyshell.db2;
 
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.DBView;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
-import cn.oyzh.fx.db.param.ShellIndexSelectParam;
-import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
-import cn.oyzh.fx.db.param.ShellTableSelectParam;
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
-import cn.oyzh.fx.db.param.ShellTypeSelectParam;
-import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.db2.check.Db2Check;
@@ -73,13 +69,26 @@ import cn.oyzh.easyshell.util.db2.ShellDb2ComplexValueUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.conn.DBConnConfig;
-import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.conn.DBConnConfig;
+import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
+import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.ShellTypeSelectParam;
+import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.sql.DBDb2Pagination;
@@ -369,67 +378,51 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //        return this.getState() == ShellConnState.CONNECTING;
     //    }
 
+    /**
+     * 获取表数量
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 表数量
+     */
     @Override
-    public int tableSize(String schema) {
-        int size = 0;
-        try {
-            Connection connection = this.getConnManager().connection(schema);
-            String sql = "SELECT COUNT(*) FROM SYSCAT.TABLES WHERE TABSCHEMA = ? AND TYPE = 'T'";
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, schema);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            if (resultSet.next()) {
-                size = resultSet.getInt(1);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        return size;
+    public int tableSize(String database, String schema) {
+        String owner = this.scopeOf(database, schema);
+        return this.count(database, owner,
+                "SELECT COUNT(*) FROM SYSCAT.TABLES WHERE TABSCHEMA = ? AND TYPE = 'T'", owner);
     }
 
+    /**
+     * 获取视图数量
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 视图数量
+     */
     @Override
-    public int viewSize(String schema) {
-        int size = 0;
-        try {
-            Connection connection = this.getConnManager().connection(schema);
-            String sql = "SELECT COUNT(*) FROM SYSCAT.VIEWS WHERE VIEWSCHEMA = ?";
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, schema);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            if (resultSet.next()) {
-                size = resultSet.getInt(1);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        return size;
+    public int viewSize(String database, String schema) {
+        String owner = this.scopeOf(database, schema);
+        return this.count(database, owner,
+                "SELECT COUNT(*) FROM SYSCAT.VIEWS WHERE VIEWSCHEMA = ?", owner);
     }
 
     /**
      * 执行SQL语句
      *
-     * @param schema 模式名称
-     * @param sql    SQL语句
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sql      SQL语句
      * @return 执行结果
      */
-    public DBQueryResults<ShellDb2ExecuteResult> executeSql(String schema, String sql) {
+    public DBQueryResults<ShellDb2ExecuteResult> executeSql(String database, String schema, String sql) {
+        schema = this.scopeOf(database, schema);
         DBQueryResults<ShellDb2ExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
         try {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.DB2);
             List<String> list = parser.parseSql();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(database, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
@@ -468,6 +461,19 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 单作用域入口，按方言归属到库或模式。
+     * 执行SQL语句
+     *
+     * @param schema 模式名称
+     * @param sql    SQL语句
+     * @return 执行结果
+     */
+    public DBQueryResults<ShellDb2ExecuteResult> executeSql(String schema, String sql) {
+        return this.executeSql(null, schema, sql);
+    }
+
+
+    /**
      * 执行SQL语句
      *
      * @param sql SQL语句
@@ -477,71 +483,60 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return this.executeSql(null, sql);
     }
 
-    @Override
-    public int insertBatch(String schema, List<String> sqlList) {
+    public int insertBatch(String database, String schema, List<String> sqlList) {
+        schema = this.scopeOf(database, schema);
         return this.insertBatch(schema, sqlList, false);
     }
 
-    @Override
-    public int procedureSize(String schema) {
-        int size = 0;
-        try {
-            Connection connection = this.getConnManager().connection(schema);
-            String sql = """
-                    SELECT
-                        COUNT(*)
-                    FROM
-                        SYSCAT.ROUTINES
-                    WHERE
-                        ROUTINESCHEMA = ?
-                    AND
-                        ROUTINETYPE = 'P'
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, schema);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            if (resultSet.next()) {
-                size = resultSet.getInt(1);
-            }
-            IOUtil.close(resultSet);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        return size;
+    public int insertBatch(String schema, List<String> sqlList) {
+        return this.insertBatch(null, schema, sqlList);
     }
 
+
+    /**
+     * 获取存储过程数量
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 存储过程数量
+     */
     @Override
-    public int functionSize(String schema) {
-        int size = 0;
-        try {
-            Connection connection = this.getConnManager().connection(schema);
-            String sql = """
-                    SELECT
-                        COUNT(*)
-                    FROM
-                        SYSCAT.ROUTINES
-                    WHERE
-                        ROUTINESCHEMA = ?
-                    AND
-                        ROUTINETYPE = 'F'
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, schema);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            if (resultSet.next()) {
-                size = resultSet.getInt(1);
-            }
-            IOUtil.close(resultSet);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        return size;
+    public int procedureSize(String database, String schema) {
+        String owner = this.scopeOf(database, schema);
+        String sql = """
+                SELECT
+                    COUNT(*)
+                FROM
+                    SYSCAT.ROUTINES
+                WHERE
+                    ROUTINESCHEMA = ?
+                AND
+                    ROUTINETYPE = 'P'
+                """;
+        return this.count(database, owner, sql, owner);
+    }
+
+    /**
+     * 获取函数数量
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 函数数量
+     */
+    @Override
+    public int functionSize(String database, String schema) {
+        String owner = this.scopeOf(database, schema);
+        String sql = """
+                SELECT
+                    COUNT(*)
+                FROM
+                    SYSCAT.ROUTINES
+                WHERE
+                    ROUTINESCHEMA = ?
+                AND
+                    ROUTINETYPE = 'F'
+                """;
+        return this.count(database, owner, sql, owner);
     }
 
     /**
@@ -561,7 +556,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             if (function == null || StringUtil.isBlank(function.getReturnType())) {
                 throw new ShellException("Db2 function return type is required");
             }
-            Connection connection = this.getConnManager().connection(param.getSchema());
+            Connection connection = this.connection(null, param.getSchema());
             Statement statement = connection.createStatement();
             String sql = Db2FunctionAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -575,19 +570,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询触发器列表
-     *
-     * @param schema 模式
-     * @return 触发器列表
-     */
-    public List<Db2Trigger> selectTriggers(String schema) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectTriggers(param);
-    }
-
-    /**
      * 查询触发器列表(简要信息)
      *
      * @param schema 模式
@@ -597,21 +579,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         ShellTriggerSelectParam param = new ShellTriggerSelectParam();
         param.setFull(false);
         param.setSchema(schema);
-        return this.selectTriggers(param);
-    }
-
-    /**
-     * 查询触发器列表
-     *
-     * @param schema    模式
-     * @param tableName 表
-     * @return 触发器列表
-     */
-    public List<Db2Trigger> selectTriggers(String schema, String tableName) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setTableName(tableName);
         return this.selectTriggers(param);
     }
 
@@ -654,7 +621,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //                            A.OWNER = ?
     //                    """;
     //            this.printSql(sql);
-    //            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+    //            PreparedStatement statement = this.connection(null, schema).prepareStatement(sql);
     //            statement.setString(1, schema);
     //            ResultSet resultSet = statement.executeQuery();
     //            List<Db2Trigger> list = new ArrayList<>();
@@ -709,7 +676,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             //                    """;
             String schema = param.getSchema();
             PreparedStatement statement;
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String actionStatementColumn = param.isFull()
                     ? "A.TEXT AS ACTION_STATEMENT"
                     : "NULL AS ACTION_STATEMENT";
@@ -799,7 +766,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             PreparedStatement statement;
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT
                         SEQSCHEMA AS SEQUENCE_OWNER,
@@ -857,7 +824,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public List<Db2TypeDefinition> selectTypes(String schema) {
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             List<Db2TypeDefinition> list = new ArrayList<>();
             // DB2没有Oracle的对象类型/集合类型，这里展示用户定义的DISTINCT/STRUCTURED类型
             String sql = """
@@ -1020,7 +987,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //    try {
     //        String sql = "DROP EVENT " + DBUtil.wrap(event.getschema(), event.getName(), DBDialect.DB2);
     //        this.printSql(sql);
-    //        Statement statement = this.getConnManager().connection(schema).createStatement();
+    //        Statement statement = this.connection(null, schema).createStatement();
     //        statement.executeUpdate(sql);
     //        IOUtil.close(statement);
     //    } catch (Exception ex) {
@@ -1033,7 +1000,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //        try {
     //            String sql = Db2EventCreateSqlGenerator.generateSql(event);
     //            this.printSql(sql);
-    //            Statement statement = this.getConnManager().connection(schema).createStatement();
+    //            Statement statement = this.connection(null, schema).createStatement();
     //            statement.executeUpdate(sql);
     //            IOUtil.close(statement);
     //        } catch (Exception ex) {
@@ -1046,7 +1013,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //        try {
     //            String sql = EventAlertSqlGenerator.generateSql(event);
     //            this.printSql(sql);
-    //            Statement statement = this.getConnManager().connection(schema).createStatement();
+    //            Statement statement = this.connection(null, schema).createStatement();
     //            statement.executeUpdate(sql);
     //            IOUtil.close(statement);
     //        } catch (Exception ex) {
@@ -1234,25 +1201,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //    }
 
     /**
-     * 查询表列表(完整信息)
-     *
-     * @param schema 模式名称
-     * @return 表列表
-     */
-    public List<Db2Table> selectTables(String schema) {
-        ShellTableSelectParam param = new ShellTableSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectTables(param);
-    }
-
-    /**
      * 查询表列表(简要信息)
      *
-     * @param schema 模式名称
+     * @param database 库名称
+     * @param schema   模式名称
      * @return 表列表
      */
-    public List<Db2Table> selectTablesSimple(String schema) {
+    public List<Db2Table> selectTablesSimple(String database, String schema) {
+        schema = this.scopeOf(database, schema);
         ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(false);
         param.setSchema(schema);
@@ -1269,7 +1225,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             List<Db2Table> tables = new ArrayList<>();
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT
                         T.TABNAME AS TABLE_NAME,
@@ -1318,7 +1274,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //    public List<Db2Table> selectTablesSimple(String schema) {
     //        try {
     //            List<Db2Table> tables = new ArrayList<>();
-    //            Connection connection = this.getConnManager().connection(schema);
+    //            Connection connection = this.connection(null, schema);
     //            String sql = """
     //                        SELECT
     //                            T.TABLE_NAME, T.TABLESPACE_NAME AS "TABLE_SPACE"
@@ -1405,7 +1361,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     AND
                         C.HIDDEN <> 'A'
                     """;
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, tableName);
@@ -1595,9 +1551,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录列表
      */
-    public List<Db2Record> selectRecords(ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param) {
+    public List<Db2Record> selectRecords(ShellRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = (ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey>) p;
         try {
-            Connection connection = this.getConnManager().connection(param.getSchema());
+            Connection connection = this.connection(null, param.getSchema());
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), DBDialect.DB2));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
@@ -1663,10 +1621,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录总数
      */
-    public long selectRecordCount(ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param) {
+    public long selectRecordCount(ShellRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = (ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey>) p;
         long count = 0;
         try {
-            Connection connection = this.getConnManager().connection(param.getSchema());
+            Connection connection = this.connection(null, param.getSchema());
             StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ");
             builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), DBDialect.DB2));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
@@ -1695,7 +1655,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 新增参数
      * @return 受影响的行数
      */
-    public int insertRecord(Db2InsertRecordParam param) {
+    public int insertRecord(ShellRecordInsertParam<?> p) {
+        @SuppressWarnings("unchecked")
+        Db2InsertRecordParam param = (Db2InsertRecordParam) p;
         if (param == null || param.getRecord() == null) {
             return 0;
         }
@@ -1722,7 +1684,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             StringUtil.deleteLast(builder);
             builder.append(")");
-            Connection connection = this.getConnManager().connection(param.getSchema());
+            Connection connection = this.connection(null, param.getSchema());
             String insertSql = builder.toString();
             // 普通值与 LOB/复杂值统一走 PreparedStatement + GeneratedKeys。
             // DB2 不支持 Oracle 风格的 BEGIN INSERT ... RETURNING ... INTO ?; END;。
@@ -2271,12 +2233,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 删除参数
      * @return 受影响的行数
      */
-    public int deleteRecord(Db2DeleteRecordParam param) {
+    public int deleteRecord(ShellRecordDeleteParam<?> p) {
+        @SuppressWarnings("unchecked")
+        Db2DeleteRecordParam param = (Db2DeleteRecordParam) p;
         try {
             int updateCount;
             String schema = param.getSchema();
             String tableName = param.getTableName();
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             StringBuilder builder = new StringBuilder();
             builder.append("DELETE FROM ")
                     .append(DBUtil.wrap(schema, tableName, DBDialect.DB2))
@@ -2331,7 +2295,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 修改参数
      * @return 受影响的行数
      */
-    public int updateRecord(Db2UpdateRecordParam param) {
+    public int updateRecord(ShellRecordUpdateParam<?> p) {
+        @SuppressWarnings("unchecked")
+        Db2UpdateRecordParam param = (Db2UpdateRecordParam) p;
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -2349,7 +2315,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             builder.deleteCharAt(builder.length() - 1);
             builder.append(" WHERE ");
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             if (this.requiresSplitUpdate(setEntries)) {
                 return this.updateRecordSplit(connection, param, setEntries);
             }
@@ -2466,13 +2432,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 查询建表语句
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      * @return 建表语句
      */
-    public String showCreateTable(String schema, String tableName) {
+    public String showCreateTable(String database, String schema, String tableName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getTableDefinition(connection, schema, tableName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -2483,13 +2451,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 查询建视图语句
      *
+     * @param database 库名称
      * @param schema   模式名称
      * @param viewName 视图名称
      * @return 建视图语句
      */
-    public String showCreateView(String schema, String viewName) {
+    public String showCreateView(String database, String schema, String viewName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getViewDefinition(connection, schema, viewName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -2500,13 +2470,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 查询建函数语句
      *
+     * @param database     库名称
      * @param schema       模式名称
      * @param functionName 函数名称
      * @return 建函数语句
      */
-    public String showCreateFunction(String schema, String functionName) {
+    public String showCreateFunction(String database, String schema, String functionName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getFunctionDefinition(connection, schema, functionName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -2517,7 +2489,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public String showCreateSequence(String database, String schema, String sequenceName) {
         try {
-            Connection connection = this.getConnManager().connection(database, schema);
+            Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getSequenceDefinition(connection, schema, sequenceName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -2528,13 +2500,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 查询建过程语句
      *
+     * @param database      库名称
      * @param schema        模式名称
      * @param procedureName 过程名称
      * @return 建过程语句
      */
-    public String showCreateProcedure(String schema, String procedureName) {
+    public String showCreateProcedure(String database, String schema, String procedureName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getProcedureDefinition(connection, schema, procedureName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -2545,13 +2519,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 查询建触发器语句
      *
+     * @param database    库名称
      * @param schema      模式名称
      * @param triggerName 触发器名称
      * @return 建触发器语句
      */
-    public String showCreateTrigger(String schema, String triggerName) {
+    public String showCreateTrigger(String database, String schema, String triggerName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getTriggerDefinition(connection, schema, triggerName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -2656,12 +2632,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return database;
     }
 
-    /**
-     * 库是否存在
-     *
-     * @param name 库名称
-     * @return 是否存在
-     */
+    @Override
     public boolean existDatabase(String name) {
         return StringUtil.isNotBlank(name) && StringUtil.equalsIgnoreCase(name, this.currentDatabase());
     }
@@ -2717,17 +2688,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<Db2Schema> selectSchemas() {
+    public List<Db2Schema> selectSchemas(String database) {
         try {
-            Statement statement = this.getConnManager().connection().createStatement();
-            // 查询当前用户有权限访问的schema：优先显示有对象的schema，也包含当前用户自己的schema
-            //            String sql = """
-            //                    SELECT DISTINCT OWNER FROM ALL_OBJECTS
-            //                    UNION
-            //                    SELECT USERNAME FROM ALL_USERS
-            //                    ORDER BY 1
-            //                    """;
-
+            Statement statement = this.getConnManager().connection(database).createStatement();
             List<Db2Schema> list = new ArrayList<>();
             // 全量返回，包含 SYSIBM/SYSCAT/SYSFUN 等系统模式与用户模式，
             // 与 Oracle 直接列出 ALL_USERS 的做法保持一致，不隐藏任何默认模式
@@ -2769,28 +2732,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询表信息(完整信息)
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表对象
-     */
-    public Db2Table selectTable(String schema, String tableName) {
-        ShellTableSelectParam param = new ShellTableSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
-
-    /**
      * 查询表信息(简要信息)
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      * @return 表对象
      */
-    public Db2Table selectTableSimple(String schema, String tableName) {
+    public Db2Table selectTableSimple(String database, String schema, String tableName) {
+        schema = this.scopeOf(database, schema);
         ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(false);
         param.setSchema(schema);
@@ -2811,7 +2761,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             Db2Table table = new Db2Table();
             table.setSchema(schema);
             table.setName(tableName);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT
                         T.REMARKS AS "TABLE_COMMENT",
@@ -2851,28 +2801,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询视图信息(完整信息)
-     *
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 视图对象
-     */
-    public Db2View selectView(String schema, String viewName) {
-        ShellViewSelectParam param = new ShellViewSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setViewName(viewName);
-        return this.selectView(param);
-    }
-
-    /**
      * 查询视图信息(简要信息)
      *
+     * @param database 库名称
      * @param schema   模式名称
      * @param viewName 视图名称
      * @return 视图对象
      */
-    public Db2View selectViewSimple(String schema, String viewName) {
+    public Db2View selectViewSimple(String database, String schema, String viewName) {
+        schema = this.scopeOf(database, schema);
         ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(false);
         param.setSchema(schema);
@@ -2911,7 +2848,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         V.VIEWNAME = ?
                     """.formatted(definitionColumn);
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, viewName);
@@ -2954,25 +2891,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询视图列表(完整信息)
-     *
-     * @param schema 模式名称
-     * @return 视图列表
-     */
-    public List<Db2View> selectViews(String schema) {
-        ShellViewSelectParam param = new ShellViewSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectViews(param);
-    }
-
-    /**
      * 查询视图列表(简要信息)
      *
-     * @param schema 模式名称
+     * @param database 库名称
+     * @param schema   模式名称
      * @return 视图列表
      */
-    public List<Db2View> selectViewsSimple(String schema) {
+    public List<Db2View> selectViewsSimple(String database, String schema) {
+        schema = this.scopeOf(database, schema);
         ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(false);
         param.setSchema(schema);
@@ -3009,7 +2935,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     """.formatted(definitionColumn);
 
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             ResultSet resultSet = statement.executeQuery();
@@ -3058,10 +2984,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @param view 视图
      */
-    public void dropView(Db2View view) {
+    public void dropView(DBView p) {
+        Db2View view = (Db2View) p;
         try {
             String sql = "DROP VIEW " + DBUtil.wrap(view.getSchema(), view.getName(), DBDialect.DB2);
-            Statement statement = this.getConnManager().connection(view.getSchema()).createStatement();
+            Statement statement = this.connection(null, view.getSchema()).createStatement();
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -3074,15 +3001,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 判断视图是否存在
      *
+     * @param database 库名称
      * @param schema   模式名称
      * @param viewName 视图名称
      * @return 存在返回true，否则返回false
      */
-    public boolean existView(String schema, String viewName) {
+    public boolean existView(String database, String schema, String viewName) {
+        schema = this.scopeOf(database, schema);
         boolean result;
         try {
             String sql = "SELECT COUNT(*) FROM SYSCAT.VIEWS WHERE VIEWSCHEMA = ? AND VIEWNAME = ?";
-            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, viewName);
             ResultSet resultSet = statement.executeQuery();
@@ -3119,7 +3048,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 case "VIEW" -> sql = "SELECT COUNT(*) FROM SYSCAT.VIEWS WHERE VIEWSCHEMA = ? AND VIEWNAME = ?";
                 default -> sql = "SELECT COUNT(*) FROM SYSCAT.TABLES WHERE TABSCHEMA = ? AND TABNAME = ?";
             }
-            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+            PreparedStatement statement = this.connection(null, schema).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, objectName);
             ResultSet resultSet = statement.executeQuery();
@@ -3141,7 +3070,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public String describeUserTablespaces(String schema) {
         // DB2用户没有Oracle式的默认/临时表空间属性，返回当前授权ID
         String sql = "VALUES CURRENT USER";
-        try (PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+        try (PreparedStatement statement = this.connection(null, schema).prepareStatement(sql);
              ResultSet resultSet = statement.executeQuery()) {
             if (resultSet.next()) {
                 return resultSet.getString(1);
@@ -3157,7 +3086,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createView(Db2CreateViewParam param) {
+    public void createView(ShellViewCreateParam<?> p) {
+        Db2CreateViewParam param = (Db2CreateViewParam) p;
         Connection connection = null;
         try {
             List<String> sqlList = Db2ViewCreateSqlGenerator.generateSql(param);
@@ -3166,7 +3096,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 return;
             }
             String schema = param.getSchema();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {
@@ -3196,7 +3126,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertView(Db2AlertViewParam param) {
+    public void alertView(ShellViewAlertParam<?> p) {
+        Db2AlertViewParam param = (Db2AlertViewParam) p;
         Connection connection = null;
         try {
             List<String> sqlList = Db2ViewAlertSqlGenerator.generateSql(param);
@@ -3205,7 +3136,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 return;
             }
             String schema = param.getSchema();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {
@@ -3269,7 +3200,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      */
     public List<Db2Index> indexes(String schema, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT
                         I.INDNAME AS "Key_name",
@@ -3339,17 +3270,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @return 索引列表
      */
     @Override
-    public List<Db2Index> selectSchemaIndexes(String schema) {
-        return this.selectSchemaIndexes(new ShellIndexSelectParam(schema));
-    }
-
-    /**
-     * 查询索引列表(模式级别，不包含主键、唯一约束、LOB、域索引以及函数索引)
-     *
-     * @param param 查询参数
-     * @return 索引列表
-     */
-    public List<Db2Index> selectSchemaIndexes(ShellIndexSelectParam param) {
+    public List<Db2Index> selectIndexes(ShellIndexSelectParam param) {
         try {
             String schema = param.getScope();
             StringBuilder sql = new StringBuilder("""
@@ -3380,7 +3301,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             sql.append(" ORDER BY I.TABNAME, I.INDNAME, C.COLSEQ");
             this.printSql(sql.toString());
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql.toString());
             int paramIndex = 1;
             statement.setString(paramIndex++, schema);
@@ -3424,22 +3345,24 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @return 索引
      */
     public Db2Index selectIndex(String schema, String indexName) {
-        List<Db2Index> indexes = this.selectSchemaIndexes(new ShellIndexSelectParam(schema, indexName));
+        List<Db2Index> indexes = this.selectIndexes(new ShellIndexSelectParam(schema, indexName));
         return indexes.isEmpty() ? null : indexes.getFirst();
     }
 
     /**
      * 判断索引是否存在
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param indexName 索引名称
      * @return 是否存在
      */
-    public boolean existIndex(String schema, String indexName) {
+    public boolean existIndex(String database, String schema, String indexName) {
+        schema = this.scopeOf(database, schema);
         try {
             String sql = "SELECT COUNT(1) FROM SYSCAT.INDEXES WHERE INDSCHEMA = ? AND INDNAME = ?";
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, indexName);
@@ -3459,13 +3382,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 查询索引定义
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param indexName 索引名称
      * @return 索引定义
      */
-    public String selectIndexDefinition(String schema, String indexName) {
+    public String selectIndexDefinition(String database, String schema, String indexName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             return ShellDb2Helper.getIndexDefinition(connection, schema, indexName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -3478,108 +3403,61 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @param index 索引
      */
+    @Override
+    public void dropIndex(String database, String schema, String indexName) {
+        String sql = "DROP INDEX " + DBUtil.wrap(database, schema, indexName, DBDialect.DB2);
+        this.executeIndexSql(database, schema, List.of(sql));
+    }
+
     public void dropIndex(Db2Index index) {
         String sql = "DROP INDEX " + DBUtil.wrap(index.getSchema(), index.getName(), DBDialect.DB2);
         this.executeIndexSql(index.getSchema(), Collections.singletonList(sql));
     }
 
     /**
-     * 查询触发器列表（模式/数据库级别，包含所属表名称）
-     *
-     * @param param 查询参数
-     * @return 触发器列表
-     */
-    @Override
-    public List<Db2Trigger> selectSchemaTriggers(String scope) {
-        return this.selectSchemaTriggers(new ShellTriggerSelectParam(scope));
-    }
-
-    /**
-     * 查询触发器列表（模式/数据库级别，包含所属表名称）
-     *
-     * @param param 查询参数
-     * @return 触发器列表
-     */
-    public List<Db2Trigger> selectSchemaTriggers(ShellTriggerSelectParam param) {
-        ShellTriggerSelectParam selectParam = new ShellTriggerSelectParam();
-        selectParam.setSchema(param.getScope());
-        selectParam.setTriggerName(param.getTriggerName());
-        // 树节点仅需要名称与所属表，不查询完整定义
-        List<Db2Trigger> triggers = this.selectTriggers(selectParam);
-        String triggerName = param.getTriggerName();
-        if (StringUtil.isNotBlank(triggerName)) {
-            return triggers.stream()
-                    .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName))
-                    .toList();
-        }
-        return triggers;
-    }
-
-    /**
      * 查询触发器定义
      *
-     * @param scope       模式/数据库名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param triggerName 触发器名称
      * @return 触发器定义
      */
-    public String selectTriggerDefinition(String scope, String triggerName) {
+    public String selectTriggerDefinition(String database, String schema, String triggerName) {
+        String scope = this.scopeOf(database, schema);
         return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(scope, triggerName));
     }
 
     /**
      * 判断触发器是否存在
      *
-     * @param scope       模式/数据库名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param triggerName 触发器名称
      * @return 是否存在
      */
-    public boolean existTrigger(String scope, String triggerName) {
-        return !this.selectSchemaTriggers(new ShellTriggerSelectParam(scope, triggerName)).isEmpty();
+    public boolean existTrigger(String database, String schema, String triggerName) {
+        String scope = this.scopeOf(database, schema);
+        return !this.selectTriggers(new ShellTriggerSelectParam(scope, triggerName)).isEmpty();
     }
 
     /**
      * 删除触发器
      *
-     * @param scope       模式/数据库名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param triggerName 触发器名称
      * @param tableName   所属表名称
      */
-    public void dropTrigger(String scope, String triggerName, String tableName) {
+    public void dropTrigger(String database, String schema, String triggerName, String tableName) {
+        String scope = this.scopeOf(database, schema);
         String sql = "DROP TRIGGER " + DBUtil.wrap(scope, triggerName, DBDialect.DB2);
         this.executeTriggerSql(scope, List.of(sql));
     }
 
-    /**
-     * 执行触发器相关SQL
-     *
-     * @param scope   模式/数据库名称
-     * @param sqlList SQL列表
-     */
-    public void executeTriggerSql(String scope, List<String> sqlList) {
-        // 复用与索引一致的通用DDL执行逻辑
-        this.executeIndexSql(scope, sqlList);
-    }
-
-    /**
-     * 查询类型列表（模式级别，仅名称与对象类型，不查询完整定义）
-     *
-     * @param param 查询参数
-     * @return 类型列表
-     */
     @Override
-    public List<Db2TypeDefinition> selectSchemaTypes(String scope) {
-        return this.selectSchemaTypes(new ShellTypeSelectParam(scope));
-    }
-
-    /**
-     * 查询类型列表（模式级别，仅名称与对象类型，不查询完整定义）
-     *
-     * @param param 查询参数
-     * @return 类型列表
-     */
-    public List<Db2TypeDefinition> selectSchemaTypes(ShellTypeSelectParam param) {
+    public List<Db2TypeDefinition> selectTypes(ShellTypeSelectParam param) {
         try {
-            Connection connection = this.getConnManager().connection(param.getScope());
+            Connection connection = this.connection(null, param.getScope());
             String sql = """
                     SELECT TYPENAME AS TYPE_NAME, METATYPE AS TYPECODE
                     FROM SYSCAT.DATATYPES
@@ -3615,11 +3493,13 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 查询类型定义
      *
-     * @param scope    模式名称
+     * @param database 库名称
+     * @param schema   模式名称
      * @param typeName 类型名称
      * @return 类型定义
      */
-    public String selectTypeDefinition(String scope, String typeName) {
+    public String selectTypeDefinition(String database, String schema, String typeName) {
+        String scope = this.scopeOf(database, schema);
         // 复用已有的完整类型查询，避免重复拼装DDL
         for (Db2TypeDefinition type : this.selectTypes(scope)) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
@@ -3637,22 +3517,26 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 判断类型是否存在
      *
-     * @param scope    模式名称
+     * @param database 库名称
+     * @param schema   模式名称
      * @param typeName 类型名称
      * @return 是否存在
      */
-    public boolean existType(String scope, String typeName) {
-        return !this.selectSchemaTypes(new ShellTypeSelectParam(scope, typeName)).isEmpty();
+    public boolean existType(String database, String schema, String typeName) {
+        String scope = this.scopeOf(database, schema);
+        return !this.selectTypes(new ShellTypeSelectParam(scope, typeName)).isEmpty();
     }
 
     /**
      * 删除类型
      *
-     * @param scope      模式名称
+     * @param database   库名称
+     * @param schema     模式名称
      * @param typeName   类型名称
      * @param objectType 对象类型
      */
-    public void dropType(String scope, String typeName, String objectType) {
+    public void dropType(String database, String schema, String typeName, String objectType) {
+        String scope = this.scopeOf(database, schema);
         String sql = "DROP TYPE " + DBUtil.wrap(scope, typeName, DBDialect.DB2);
         this.executeTypeSql(scope, List.of(sql));
     }
@@ -3719,30 +3603,21 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 执行类型相关SQL
-     *
-     * @param scope   模式名称
-     * @param sqlList SQL列表
-     */
-    public void executeTypeSql(String scope, List<String> sqlList) {
-        // 复用与索引一致的通用DDL执行逻辑
-        this.executeIndexSql(scope, sqlList);
-    }
-
-    /**
      * 执行索引相关SQL
      *
-     * @param schema  模式名称
-     * @param sqlList SQL列表
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sqlList  SQL列表
      */
-    public void executeIndexSql(String schema, List<String> sqlList) {
+    public void executeIndexSql(String database, String schema, List<String> sqlList) {
+        schema = this.scopeOf(database, schema);
         if (CollectionUtil.isEmpty(sqlList)) {
             return;
         }
         Connection connection = null;
         boolean autoCommit = true;
         try {
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(database, schema);
             autoCommit = connection.getAutoCommit();
             // DB2/JCC 对部分手动事务中的索引 DDL 执行 commit 后仍可能回滚。
             // 索引、触发器和类型 DDL 使用明确的自动提交边界执行。
@@ -3789,11 +3664,16 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 查询检查约束列表
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      * @return 检查约束列表
      */
-    public List<Db2Check> selectChecks(String schema, String tableName) {
+    public List<Db2Check> selectChecks(DBCheckSelectParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String tableName = param.getTableName();
+        schema = this.scopeOf(database, schema);
         if (!this.isSupportCheckFeature()) {
             return null;
         }
@@ -3812,7 +3692,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         TABNAME = ?
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, tableName);
             ResultSet resultSet = statement.executeQuery();
@@ -3837,13 +3717,20 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询有外键的表
-     *
-     * @param schema 模式
-     * @return 结果
-     */
-    public List<String> selectForeignKeyTables(String schema) {
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 查询检查约束列表
+//     *
+//     * @param schema    模式名称
+//     * @param tableName 表名称
+//     * @return 检查约束列表
+//     */
+//    public List<Db2Check> selectChecks(String schema, String tableName) {
+//        return this.selectChecks(null, schema, tableName);
+//    }
+
+    @Override
+    public List<String> selectForeignKeyTables(String database,String schema) {
         try {
             String sql = """
                     SELECT
@@ -3856,7 +3743,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         TABNAME
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
             statement.setString(1, schema);
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
@@ -3876,11 +3763,16 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 查询外键列表
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      * @return 外键列表
      */
-    public List<Db2ForeignKey> selectForeignKeys(String schema, String tableName) {
+    public List<Db2ForeignKey> selectForeignKeys(DBForeignKeySelectParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String tableName = param.getTableName();
+        schema = this.scopeOf(database, schema);
         try {
             String sql = """
                     SELECT
@@ -3921,7 +3813,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         K.COLSEQ
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, tableName);
             ResultSet resultSet = statement.executeQuery();
@@ -3959,11 +3851,13 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 查询视图字段列表
      *
+     * @param database 库名称
      * @param schema   模式名称
      * @param viewName 视图名称
      * @return 字段列表
      */
-    public List<Db2Column> viewColumns(String schema, String viewName) {
+    public List<Db2Column> viewColumns(String database, String schema, String viewName) {
+        schema = this.scopeOf(database, schema);
         try {
             Db2Columns columns = new Db2Columns();
             String sql = """
@@ -4010,7 +3904,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     AND
                         C.HIDDEN <> 'A'
                     """;
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, viewName);
@@ -4072,6 +3966,19 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
+
+    /**
+     * 单作用域入口，按方言归属到库或模式。
+     * 查询视图字段列表
+     *
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @return 字段列表
+     */
+    public List<Db2Column> viewColumns(String schema, String viewName) {
+        return this.viewColumns(null, schema, viewName);
+    }
+
 
     /**
      * DB2 目录不把基表的主键和生成列属性复制到视图列。
@@ -4167,7 +4074,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public List<Db2Record> viewRecords(String schema, String viewName, Long start, Long limit,
                                        List<Db2RecordFilter> filters, List<Db2Column> columns) {
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(schema, viewName, DBDialect.DB2));
             String filterCondition = DBUtil.buildCondition(filters);
@@ -4242,11 +4149,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(Db2CreateTableParam param) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
+        Db2CreateTableParam param = (Db2CreateTableParam) p;
         Connection connection = null;
         try {
             String schema = param.schema();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             Statement statement = connection.createStatement();
             List<String> sqlList = Db2TableCreateSqlGenerator.generateSql(param, this.supportsIdentity());
             connection.setAutoCommit(false);
@@ -4278,7 +4186,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 return;
             }
             String schema = param.getSchema();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {
@@ -4303,7 +4211,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //        boolean result;
     //        try {
     //            String sql = "SELECT COUNT(*) FROM ALL_TABLES WHERE OWNER = ? AND TABLE_NAME = ?";
-    //            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+    //            PreparedStatement statement = this.connection(null, schema).prepareStatement(sql);
     //            statement.setString(1, schema);
     //            statement.setString(2, tableName);
     //            ResultSet resultSet = statement.executeQuery();
@@ -4320,16 +4228,18 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 重命名表
      *
+     * @param database     库名称
      * @param schema       模式名称
      * @param oldTableName 原表名称
      * @param newTableName 新表名称
      */
-    public void renameTable(String schema, String oldTableName, String newTableName) {
+    public void renameTable(String database, String schema, String oldTableName, String newTableName) {
+        schema = this.scopeOf(database, schema);
         Connection connection = null;
         try {
             String sql = "RENAME TABLE " + DBUtil.wrap(schema, oldTableName, DBDialect.DB2)
                     + " TO " + DBUtil.wrap(newTableName, DBDialect.DB2);
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(database, schema);
             Statement statement = connection.createStatement();
             this.printSql(sql);
             statement.execute(sql);
@@ -4354,7 +4264,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         Connection connection = null;
         boolean autoCommit = true;
         try {
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
 
@@ -4490,7 +4400,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         dependentViews.forEach(view -> names.add(
                 view.getName().toUpperCase(java.util.Locale.ROOT)));
         List<Db2Trigger> result = new ArrayList<>();
-        for (Db2Trigger trigger : this.selectTriggers(schema)) {
+        for (Db2Trigger trigger : this.<Db2Trigger>selectTriggers(schema)) {
             String definition = StringUtil.blankToDefault(trigger.getCreateDefinition(), "");
             boolean dependent = names.contains(
                     StringUtil.blankToDefault(trigger.getTableName(), "")
@@ -4534,7 +4444,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     private List<Db2OwnedForeignKey> ownedForeignKeys(String schema, String tableName) {
-        return this.selectForeignKeys(schema, tableName).stream()
+        return this.<Db2ForeignKey>selectForeignKeys(schema, tableName).stream()
                 .map(foreignKey -> new Db2OwnedForeignKey(tableName, foreignKey))
                 .toList();
     }
@@ -4542,7 +4452,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     private List<Db2OwnedForeignKey> inboundForeignKeys(String schema, String tableName) {
         List<Db2OwnedForeignKey> result = new ArrayList<>();
         for (String childTable : this.selectForeignKeyTables(schema)) {
-            for (Db2ForeignKey foreignKey : this.selectForeignKeys(schema, childTable)) {
+            for (Db2ForeignKey foreignKey : this.<Db2ForeignKey>selectForeignKeys(schema, childTable)) {
                 if (StringUtil.equalsIgnoreCase(foreignKey.getReferencedDatabase(), schema)
                         && StringUtil.equalsIgnoreCase(
                         foreignKey.getReferencedTable(), tableName)) {
@@ -4612,11 +4522,13 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 重命名视图
      *
+     * @param database    库名称
      * @param schema      模式名称
      * @param oldViewName 原视图名称
      * @param newViewName 新视图名称
      */
-    public void renameView(String schema, String oldViewName, String newViewName) {
+    public void renameView(String database, String schema, String oldViewName, String newViewName) {
+        schema = this.scopeOf(database, schema);
         try {
             // 查询
             Db2View view = this.selectView(schema, oldViewName);
@@ -4636,7 +4548,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         //try {
         //String sql = "ALTER VIEW " + DBUtil.wrap(schema, oldViewName, DBDialect.DB2)
         //        + " RENAME TO " + DBUtil.wrap(schema, newViewName, DBDialect.DB2);
-        //Connection connection = this.getConnManager().connection(schema);
+        //Connection connection = this.connection(database, schema);
         //Statement statement = connection.createStatement();
         //this.printSql(sql);
         //statement.execute(sql);
@@ -4648,13 +4560,28 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 单作用域入口，按方言归属到库或模式。
+     * 重命名视图
+     *
+     * @param schema      模式名称
+     * @param oldViewName 原视图名称
+     * @param newViewName 新视图名称
+     */
+    public void renameView(String schema, String oldViewName, String newViewName) {
+        this.renameView(null, schema, oldViewName, newViewName);
+    }
+
+
+    /**
      * 重命名函数
      *
-     * @param schema          库名称
+     * @param database        库名称
+     * @param schema          模式名称
      * @param oldFunctionName 函数名称
      * @param newFunctionName 新函数名称
      */
-    public void renameFunction(String schema, String oldFunctionName, String newFunctionName) {
+    public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
+        schema = this.scopeOf(database, schema);
         try {
             this.cloneFunction(schema, oldFunctionName, newFunctionName);
             Db2Function function = new Db2Function();
@@ -4668,13 +4595,28 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 单作用域入口，按方言归属到库或模式。
+     * 重命名函数
+     *
+     * @param schema          库名称
+     * @param oldFunctionName 函数名称
+     * @param newFunctionName 新函数名称
+     */
+    public void renameFunction(String schema, String oldFunctionName, String newFunctionName) {
+        this.renameFunction(null, schema, oldFunctionName, newFunctionName);
+    }
+
+
+    /**
      * 重命名过程
      *
-     * @param schema           库名称
+     * @param database         库名称
+     * @param schema           模式名称
      * @param oldProcedureName 过程名称
      * @param newProcedureName 新过程名称
      */
-    public void renameProcedure(String schema, String oldProcedureName, String newProcedureName) {
+    public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
+        schema = this.scopeOf(database, schema);
         try {
             this.cloneProcedure(schema, oldProcedureName, newProcedureName);
             Db2Procedure procedure = new Db2Procedure();
@@ -4688,14 +4630,29 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 单作用域入口，按方言归属到库或模式。
+     * 重命名过程
+     *
+     * @param schema           库名称
+     * @param oldProcedureName 过程名称
+     * @param newProcedureName 新过程名称
+     */
+    public void renameProcedure(String schema, String oldProcedureName, String newProcedureName) {
+        this.renameProcedure(null, schema, oldProcedureName, newProcedureName);
+    }
+
+
+    /**
      * 清空表数据
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      */
-    public void clearTable(String schema, String tableName) {
+    public void clearTable(String database, String schema, String tableName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Statement statement = this.getConnManager().connection(schema).createStatement();
+            Statement statement = this.connection(database, schema).createStatement();
             String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, DBDialect.DB2);
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -4709,12 +4666,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 截断表
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      */
-    public void truncateTable(String schema, String tableName) {
+    public void truncateTable(String database, String schema, String tableName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Statement statement = this.getConnManager().connection(schema).createStatement();
+            Statement statement = this.connection(database, schema).createStatement();
             String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, DBDialect.DB2)
                     + " IMMEDIATE";
             this.printSql(sql);
@@ -4729,12 +4688,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 删除表
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      */
-    public void dropTable(String schema, String tableName) {
+    public void dropTable(String database, String schema, String tableName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Statement statement = this.getConnManager().connection(schema).createStatement();
+            Statement statement = this.connection(database, schema).createStatement();
             String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, DBDialect.DB2);
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -5018,7 +4979,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.DB2);
             List<String> list = parser.parseSql();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
@@ -5086,7 +5047,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.DB2);
             String execSql = parser.parseSingleSql();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             Statement statement = connection.createStatement();
             try {
                 long startTime = System.nanoTime();
@@ -5119,31 +5080,16 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 单作用域入口，按方言归属到库或模式。
      * 简单执行SQL
      *
      * @param schema 模式名称
      * @param sql    SQL语句
      */
     public void executeSqlSimple(String schema, String sql) {
-        Connection connection = null;
-        try {
-            String executableSql = this.stripStatementTerminator(sql);
-            this.printSql(executableSql);
-            connection = this.getConnManager().connection(schema);
-            connection.setAutoCommit(false);
-            Statement statement = connection.createStatement();
-            statement.execute(executableSql);
-            connection.commit();
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            if (!ShellDb2Helper.isIgnorableDropError(sql, ex)) {
-                JulLog.warn("sql:\n{}", sql);
-                ex.printStackTrace();
-            }
-            DBUtil.rollback(connection);
-            throw new ShellException(ex);
-        }
+        this.executeSqlSimple(null, schema, sql);
     }
+
 
     /**
      * 批量插入
@@ -5157,7 +5103,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         Connection connection = null;
         int result = 0;
         try {
-            connection = newConnection ? this.getConnManager().newConnection(schema) : this.getConnManager().connection(schema);
+            connection = newConnection ? this.getConnManager().newConnection(schema) : this.connection(null, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {
@@ -5190,25 +5136,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询函数列表
-     *
-     * @param schema 模式名称
-     * @return 函数列表
-     */
-    public List<Db2Function> selectFunctions(String schema) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectFunctions(param);
-    }
-
-    /**
      * 查询函数列表(简要信息)
      *
-     * @param schema 模式名称
+     * @param database 库名称
+     * @param schema   模式名称
      * @return 函数列表
      */
-    public List<Db2Function> selectFunctionsSimple(String schema) {
+    public List<Db2Function> selectFunctionsSimple(String database, String schema) {
+        schema = this.scopeOf(database, schema);
         ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(false);
         param.setSchema(schema);
@@ -5242,7 +5177,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         R.ROUTINETYPE = 'F'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             // 执行SQL查询并获取结果集
@@ -5304,25 +5239,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询存储过程列表
-     *
-     * @param schema 模式名称
-     * @return 存储过程列表
-     */
-    public List<Db2Procedure> selectProcedures(String schema) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectProcedures(param);
-    }
-
-    /**
      * 查询存储过程列表(简要信息)
      *
-     * @param schema 模式名称
+     * @param database 库名称
+     * @param schema   模式名称
      * @return 存储过程列表
      */
-    public List<Db2Procedure> selectProceduresSimple(String schema) {
+    public List<Db2Procedure> selectProceduresSimple(String database, String schema) {
+        schema = this.scopeOf(database, schema);
         ShellProcedureSelectParam param = new ShellProcedureSelectParam();
         param.setFull(false);
         param.setSchema(schema);
@@ -5356,7 +5280,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         R.ROUTINETYPE = 'P'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             // 执行SQL查询并获取结果集
@@ -5418,21 +5342,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询存储过程信息(完整信息)
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 存储过程对象
-     */
-    public Db2Procedure selectProcedure(String schema, String procedureName) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setProcedureName(procedureName);
-        return this.selectProcedure(param);
-    }
-
-    /**
      * 查询存储过程信息(简要信息)
      *
      * @param schema        模式名称
@@ -5475,7 +5384,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         R.ROUTINETYPE = 'P'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, produceName);
@@ -5542,7 +5451,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             String sql = "DROP PROCEDURE " + DBUtil.wrap(routine.getSchema(), routine.getName(), DBDialect.DB2);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(routine.getSchema()).createStatement();
+            Statement statement = this.connection(null, routine.getSchema()).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -5560,7 +5469,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             String sql = Db2ProcedureCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(param.getSchema()).createStatement();
+            Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -5578,7 +5487,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             String sql = Db2ProcedureAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(param.getSchema()).createStatement();
+            Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -5596,28 +5505,13 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             String sql = "DROP FUNCTION " + DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.DB2);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(function.getSchema()).createStatement();
+            Statement statement = this.connection(null, function.getSchema()).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询函数信息(完整信息)
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
-    public Db2Function selectFunction(String schema, String functionName) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setFunctionName(functionName);
-        return this.selectFunction(param);
     }
 
     /**
@@ -5663,7 +5557,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         R.ROUTINETYPE = 'F'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, functionName);
@@ -5735,7 +5629,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             String sql = Db2FunctionCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(param.getSchema());
+            Connection connection = this.connection(null, param.getSchema());
             Statement statement = connection.createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -5756,7 +5650,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             Db2RecordPrimaryKey primaryKey = param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(schema, tableName, DBDialect.DB2))
@@ -5800,7 +5694,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      */
     public boolean existAutoIncrement(String schema, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             boolean exist = false;
             //            if (this.isDbaRole()) {
             //                // String sql = "SELECT COUNT(*) FROM ALL_CONSTRAINTS WHERE OWNER = ? AND TABLE_NAME = ? AND CONSTRAINT_TYPE = 'P'";
@@ -5857,7 +5751,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      */
     public List<String> selectePrimaryKeys(String schema, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = "SELECT CONSTNAME AS CONSTRAINT_NAME FROM SYSCAT.TABCONST"
                     + " WHERE TABSCHEMA = ? AND TABNAME = ? AND TYPE = 'P'";
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -5939,7 +5833,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
 
         try {
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             // 克隆基本的表结构
             //            String sql = "CREATE TABLE " + DBUtil.wrap(schema, newTableName, DBDialect.DB2);
             //            if (!includeRecord) {
@@ -6352,7 +6246,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             sql = ShellDb2Helper.renameRoutineDefinition(sql, "FUNCTION", functionName, newFunctionName);
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -6377,7 +6271,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             sql = ShellDb2Helper.renameRoutineDefinition(sql, "PROCEDURE", procedureName, newProcedureName);
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -6398,7 +6292,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      */
     public List<Db2RoutineParam> listRoutineParam(String schema, String routineName, String routineType) throws Exception {
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             boolean function = routineType != null && routineType.toUpperCase().startsWith("F");
             // SYSCAT.ROUTINEPARMS 没有 Oracle 的 MODE、ROUTINETYPE 列：
             // 例程类型通过关联 SYSCAT.ROUTINES 的 ROUTINETYPE 过滤，
@@ -6645,7 +6539,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             String sql = Db2SequenceCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(param.getSchema()).createStatement();
+            Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -6657,7 +6551,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public int sequenceSize(String schema) {
         int size = 0;
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -6698,7 +6592,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, DBDialect.DB2), "SEQUENCE " + DBUtil.wrap(newSequenceName, DBDialect.DB2));
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, DBDialect.DB2), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, DBDialect.DB2));
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(database, schema);
+            Connection connection = this.connection(database, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -6711,7 +6605,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public Db2Sequence selectSequence(String schema, String sequenceName) {
         try {
             PreparedStatement statement;
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT
                         SEQSCHEMA AS SEQUENCE_OWNER,
@@ -6797,7 +6691,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
             }
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {

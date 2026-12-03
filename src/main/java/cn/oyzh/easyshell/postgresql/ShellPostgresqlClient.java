@@ -1,21 +1,16 @@
 package cn.oyzh.easyshell.postgresql;
 
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.DBView;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
-import cn.oyzh.fx.db.param.ShellIndexSelectParam;
-import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
-import cn.oyzh.fx.db.param.ShellTableSelectParam;
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
-import cn.oyzh.fx.db.param.ShellTypeSelectParam;
-import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -74,15 +69,29 @@ import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.conn.DBConnConfig;
-import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.conn.DBConnConfig;
+import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
+import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.ShellTypeSelectParam;
+import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -358,10 +367,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public int tableSize(String schema) {
-        return this.tableSize(null, schema);
-    }
-
     /**
      * 库级重载（指定库）
      *
@@ -401,10 +406,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public int viewSize(String schema) {
-        return this.viewSize(null, schema);
-    }
-
     /**
      * 库级重载（指定库）
      *
@@ -574,10 +575,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public int procedureSize(String schema) {
-        return this.procedureSize(null, schema);
-    }
-
     /**
      * 库级重载（指定库）
      *
@@ -616,10 +613,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public int functionSize(String schema) {
-        return this.functionSize(null, schema);
-    }
-
     /**
      * 库级重载（指定库）
      *
@@ -694,30 +687,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 }
             }
         }
-    }
-
-    /**
-     * 查询触发器列表
-     *
-     * @param schema 模式
-     * @return 触发器列表
-     */
-    public List<PostgresqlTrigger> selectTriggers(String schema) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectTriggers(param);
-    }
-
-    /**
-     * 查询触发器列表
-     *
-     * @param schema    模式
-     * @param tableName 表
-     * @return 触发器列表
-     */
-    public List<PostgresqlTrigger> selectTriggers(String schema, String tableName) {
-        return this.selectTriggers(null, schema, tableName);
     }
 
     /**
@@ -1370,41 +1339,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //    }
 
     /**
-     * 查询表列表(完整信息)
-     *
-     * @param schema 模式名称
-     * @return 表列表
-     */
-    public List<PostgresqlTable> selectTables(String schema) {
-        return this.selectTables(null, schema);
-    }
-
-    /**
-     * 查询表列表
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 表列表
-     */
-    public List<PostgresqlTable> selectTables(String database, String schema) {
-        ShellTableSelectParam param = new ShellTableSelectParam();
-        param.setFull(true);
-        param.setDbName(database);
-        param.setSchema(schema);
-        return this.selectTables(param);
-    }
-
-    /**
-     * 查询表列表(简要信息)
-     *
-     * @param schema 模式名称
-     * @return 表列表
-     */
-    public List<PostgresqlTable> selectTablesSimple(String schema) {
-        return this.selectTablesSimple(null, schema);
-    }
-
-    /**
      * 查询表列表(简要信息)
      *
      * @param database 库名称
@@ -1898,7 +1832,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录列表
      */
-    public List<PostgresqlRecord> selectRecords(ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param) {
+    public List<PostgresqlRecord> selectRecords(ShellRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = (ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey>) p;
         String database = param.getDbName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
@@ -1949,7 +1885,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录总数
      */
-    public long selectRecordCount(ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param) {
+    public long selectRecordCount(ShellRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = (ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey>) p;
         String database = param.getDbName();
         long count = 0;
         try {
@@ -1982,7 +1920,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 新增参数
      * @return 受影响的行数
      */
-    public int insertRecord(PostgresqlInsertRecordParam param) {
+    public int insertRecord(ShellRecordInsertParam<?> p) {
+        @SuppressWarnings("unchecked")
+        PostgresqlInsertRecordParam param = (PostgresqlInsertRecordParam) p;
         if (param == null || param.getRecord() == null) {
             return 0;
         }
@@ -2111,7 +2051,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 删除参数
      * @return 受影响的行数
      */
-    public int deleteRecord(PostgresqlDeleteRecordParam param) {
+    public int deleteRecord(ShellRecordDeleteParam<?> p) {
+        @SuppressWarnings("unchecked")
+        PostgresqlDeleteRecordParam param = (PostgresqlDeleteRecordParam) p;
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -2173,7 +2115,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 修改参数
      * @return 受影响的行数
      */
-    public int updateRecord(PostgresqlUpdateRecordParam param) {
+    public int updateRecord(ShellRecordUpdateParam<?> p) {
+        @SuppressWarnings("unchecked")
+        PostgresqlUpdateRecordParam param = (PostgresqlUpdateRecordParam) p;
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -2309,10 +2253,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<PostgresqlTypeDefinition> selectTypes(String schema) {
-        return this.selectTypes(null, schema);
-    }
-
     /**
      * 库级重载（指定库）
      *
@@ -2635,17 +2575,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     private record PostgresqlTypeAttribute(String name, String type, boolean notNull) {
-    }
-
-    /**
-     * 查询建表语句
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 建表语句
-     */
-    public String showCreateTable(String schema, String tableName) {
-        return this.showCreateTable(null, schema, tableName);
     }
 
     /**
@@ -2983,17 +2912,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param schema   模式名称
      * @param viewName 视图名称
-     * @return 建视图语句
-     */
-    public String showCreateView(String schema, String viewName) {
-        return this.showCreateView(null, schema, viewName);
-    }
-
-    /**
-     * 查询建视图语句
-     *
-     * @param schema   模式名称
-     * @param viewName 视图名称
      * @param database 库名称
      * @return 建视图语句
      */
@@ -3051,17 +2969,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询建函数语句
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 建函数语句
-     */
-    public String showCreateFunction(String schema, String functionName) {
-        return this.showCreateFunction(null, schema, functionName);
     }
 
     /**
@@ -3177,17 +3084,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param schema        模式名称
      * @param procedureName 过程名称
-     * @return 建过程语句
-     */
-    public String showCreateProcedure(String schema, String procedureName) {
-        return this.showCreateProcedure(null, schema, procedureName);
-    }
-
-    /**
-     * 查询建过程语句
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
      * @param database      库名称
      * @return 建过程语句
      */
@@ -3227,17 +3123,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询建触发器语句
-     *
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @return 建触发器语句
-     */
-    public String showCreateTrigger(String schema, String triggerName) {
-        return this.showCreateTrigger(null, schema, triggerName);
     }
 
     /**
@@ -3318,11 +3203,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
-    }
-
-    @Override
-    public List<PostgresqlSchema> selectSchemas() {
-        return this.selectSchemas(null);
     }
 
     /**
@@ -3646,45 +3526,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询表信息(完整信息)
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表对象
-     */
-    public PostgresqlTable selectTable(String schema, String tableName) {
-        return this.selectTable(null, schema, tableName);
-    }
-
-    /**
-     * 查询表信息(完整信息)
-     *
-     * @param database  数据库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表对象
-     */
-    public PostgresqlTable selectTable(String database, String schema, String tableName) {
-        ShellTableSelectParam param = new ShellTableSelectParam();
-        param.setFull(true);
-        param.setDbName(database);
-        param.setSchema(schema);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
-
-    /**
-     * 查询表信息(简要信息)
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表对象
-     */
-    public PostgresqlTable selectTableSimple(String schema, String tableName) {
-        return this.selectTableSimple(null, schema, tableName);
-    }
-
-    /**
      * 查询表信息(简要信息)
      *
      * @param database  数据库名称
@@ -3761,45 +3602,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询视图信息(完整信息)
-     *
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 视图对象
-     */
-    public PostgresqlView selectView(String schema, String viewName) {
-        return this.selectView(null, schema, viewName);
-    }
-
-    /**
-     * 查询视图信息(完整信息)
-     *
-     * @param database 数据库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 视图对象
-     */
-    public PostgresqlView selectView(String database, String schema, String viewName) {
-        ShellViewSelectParam param = new ShellViewSelectParam();
-        param.setFull(true);
-        param.setDbName(database);
-        param.setSchema(schema);
-        param.setViewName(viewName);
-        return this.selectView(param);
-    }
-
-    /**
-     * 查询视图信息(简要信息)
-     *
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 视图对象
-     */
-    public PostgresqlView selectViewSimple(String schema, String viewName) {
-        return this.selectViewSimple(null, schema, viewName);
     }
 
     /**
@@ -3899,41 +3701,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询视图列表(完整信息)
-     *
-     * @param schema 模式名称
-     * @return 视图列表
-     */
-    public List<PostgresqlView> selectViews(String schema) {
-        return this.selectViews(null, schema);
-    }
-
-    /**
-     * 查询视图列表(完整信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 视图列表
-     */
-    public List<PostgresqlView> selectViews(String database, String schema) {
-        ShellViewSelectParam param = new ShellViewSelectParam();
-        param.setFull(true);
-        param.setDbName(database);
-        param.setSchema(schema);
-        return this.selectViews(param);
-    }
-
-    /**
-     * 查询视图列表(简要信息)
-     *
-     * @param schema 模式名称
-     * @return 视图列表
-     */
-    public List<PostgresqlView> selectViewsSimple(String schema) {
-        return this.selectViewsSimple(null, schema);
     }
 
     /**
@@ -4044,7 +3811,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param view 视图
      */
-    public void dropView(PostgresqlView view) {
+    public void dropView(DBView p) {
+        PostgresqlView view = (PostgresqlView) p;
         if (view == null || StringUtil.isBlank(view.getSchema()) || StringUtil.isBlank(view.getName())) {
             return;
         }
@@ -4059,17 +3827,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 判断视图是否存在
-     *
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 存在返回true，否则返回false
-     */
-    public boolean existView(String schema, String viewName) {
-        return this.existView(null, schema, viewName);
     }
 
     /**
@@ -4115,7 +3872,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createView(PostgresqlCreateViewParam param) {
+    public void createView(ShellViewCreateParam<?> p) {
+        PostgresqlCreateViewParam param = (PostgresqlCreateViewParam) p;
         String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -4159,7 +3917,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertView(PostgresqlAlertViewParam param) {
+    public void alertView(ShellViewAlertParam<?> p) {
+        PostgresqlAlertViewParam param = (PostgresqlAlertViewParam) p;
         String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -4300,31 +4059,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数，包含模式名称与索引名称
      * @return 索引列表
      */
-    @Override
-    public List<PostgresqlIndex> selectSchemaIndexes(String schema) {
-        return this.selectSchemaIndexes(null, schema);
-    }
-
-    /**
-     * 查询索引列表（指定库的模式级别）
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 索引列表
-     */
-    public List<PostgresqlIndex> selectSchemaIndexes(String database, String schema) {
-        ShellIndexSelectParam param = new ShellIndexSelectParam(schema);
-        param.setDbName(database);
-        return this.selectSchemaIndexes(param);
-    }
-
-    /**
-     * 查询索引列表（模式级别，包含所属表名称）
-     *
-     * @param param 查询参数，包含模式名称与索引名称
-     * @return 索引列表
-     */
-    public List<PostgresqlIndex> selectSchemaIndexes(ShellIndexSelectParam param) {
+    public List<PostgresqlIndex> selectIndexes(ShellIndexSelectParam param) {
         String database = param.getDbName();
         String schema = param.getScope();
         String indexName = param.getIndexName();
@@ -4414,17 +4149,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param schema    模式名称
      * @param indexName 索引名称
-     * @return 索引定义
-     */
-    public String selectIndexDefinition(String schema, String indexName) {
-        return this.selectIndexDefinition(null, schema, indexName);
-    }
-
-    /**
-     * 查询索引定义
-     *
-     * @param schema    模式名称
-     * @param indexName 索引名称
      * @param database  库名称
      * @return 索引定义
      */
@@ -4460,17 +4184,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 判断索引是否存在
-     *
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     * @return 是否存在
-     */
-    public boolean existIndex(String schema, String indexName) {
-        return this.existIndex(null, schema, indexName);
     }
 
     /**
@@ -4522,8 +4235,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param indexName 索引名称
      * @param tableName 表名称
      */
-    public void dropIndex(String schema, String indexName, String tableName) {
-        this.dropIndex(null, schema, indexName, tableName);
+    @Override
+    public void dropIndex(String database, String schema, String indexName) {
+        this.dropIndex(database, schema, indexName, null);
     }
 
     /**
@@ -4540,63 +4254,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询触发器列表（模式/数据库级别，包含所属表名称）
-     *
-     * @param param 查询参数
-     * @return 触发器列表
-     */
-    @Override
-    public List<PostgresqlTrigger> selectSchemaTriggers(String scope) {
-        return this.selectSchemaTriggers(null, scope);
-    }
-
-    /**
-     * 查询触发器列表（指定库的模式级别）
-     *
-     * @param database 库名称
-     * @param scope    模式名称
-     * @return 触发器列表
-     */
-    public List<PostgresqlTrigger> selectSchemaTriggers(String database, String scope) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam(scope);
-        param.setDbName(database);
-        return this.selectSchemaTriggers(param);
-    }
-
-    /**
-     * 查询触发器列表（模式/数据库级别，包含所属表名称）
-     *
-     * @param param 查询参数
-     * @return 触发器列表
-     */
-    public List<PostgresqlTrigger> selectSchemaTriggers(ShellTriggerSelectParam param) {
-        ShellTriggerSelectParam selectParam = new ShellTriggerSelectParam();
-        selectParam.setSchema(param.getScope());
-        selectParam.setDbName(param.getDbName());
-        selectParam.setTriggerName(param.getTriggerName());
-        // 树节点仅需要名称与所属表，不查询完整定义
-        List<PostgresqlTrigger> triggers = this.selectTriggers(selectParam);
-        String triggerName = param.getTriggerName();
-        if (StringUtil.isNotBlank(triggerName)) {
-            return triggers.stream()
-                    .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName))
-                    .toList();
-        }
-        return triggers;
-    }
-
-    /**
-     * 查询触发器定义
-     *
-     * @param scope       模式/数据库名称
-     * @param triggerName 触发器名称
-     * @return 触发器定义
-     */
-    public String selectTriggerDefinition(String scope, String triggerName) {
-        return this.selectTriggerDefinition(null, scope, triggerName);
-    }
-
-    /**
      * 查询触发器定义（指定库）
      *
      * @param database    库名称
@@ -4606,17 +4263,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     public String selectTriggerDefinition(String database, String scope, String triggerName) {
         return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(database, scope, triggerName));
-    }
-
-    /**
-     * 判断触发器是否存在
-     *
-     * @param scope       模式/数据库名称
-     * @param triggerName 触发器名称
-     * @return 是否存在
-     */
-    public boolean existTrigger(String scope, String triggerName) {
-        return this.existTrigger(null, scope, triggerName);
     }
 
     /**
@@ -4630,18 +4276,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public boolean existTrigger(String database, String scope, String triggerName) {
         ShellTriggerSelectParam param = new ShellTriggerSelectParam(scope, triggerName);
         param.setDbName(database);
-        return !this.selectSchemaTriggers(param).isEmpty();
-    }
-
-    /**
-     * 删除触发器
-     *
-     * @param scope       模式/数据库名称
-     * @param triggerName 触发器名称
-     * @param tableName   所属表名称
-     */
-    public void dropTrigger(String scope, String triggerName, String tableName) {
-        this.dropTrigger(null, scope, triggerName, tableName);
+        return !this.selectTriggers(param).isEmpty();
     }
 
     /**
@@ -4656,7 +4291,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(tableName)) {
             ShellTriggerSelectParam param = new ShellTriggerSelectParam(scope, triggerName);
             param.setDbName(database);
-            for (PostgresqlTrigger trigger : this.selectSchemaTriggers(param)) {
+            for (PostgresqlTrigger trigger : this.selectTriggers(param)) {
                 tableName = trigger.getTableName();
                 break;
             }
@@ -4666,59 +4301,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         this.executeTriggerSql(database, scope, List.of(sql));
     }
 
-    /**
-     * 执行触发器相关SQL
-     *
-     * @param scope   模式/数据库名称
-     * @param sqlList SQL列表
-     */
-    public void executeTriggerSql(String scope, List<String> sqlList) {
-        this.executeTriggerSql(null, scope, sqlList);
-    }
-
-    /**
-     * 执行触发器相关SQL（指定库）
-     *
-     * @param database 库名称
-     * @param scope    模式名称
-     * @param sqlList  SQL列表
-     */
-    public void executeTriggerSql(String database, String scope, List<String> sqlList) {
-        // 复用与索引一致的通用DDL执行逻辑
-        this.executeIndexSql(database, scope, sqlList);
-    }
-
-    /**
-     * 查询类型列表（模式级别，仅名称与对象类型，不查询完整定义）
-     *
-     * @param param 查询参数
-     * @return 类型列表
-     */
     @Override
-    public List<PostgresqlTypeDefinition> selectSchemaTypes(String scope) {
-        return this.selectSchemaTypes(null, scope);
-    }
-
-    /**
-     * 查询类型列表（指定库的模式级别）
-     *
-     * @param database 库名称
-     * @param scope    模式名称
-     * @return 类型列表
-     */
-    public List<PostgresqlTypeDefinition> selectSchemaTypes(String database, String scope) {
-        ShellTypeSelectParam param = new ShellTypeSelectParam(scope);
-        param.setDbName(database);
-        return this.selectSchemaTypes(param);
-    }
-
-    /**
-     * 查询类型列表（模式级别，仅名称与对象类型，不查询完整定义）
-     *
-     * @param param 查询参数
-     * @return 类型列表
-     */
-    public List<PostgresqlTypeDefinition> selectSchemaTypes(ShellTypeSelectParam param) {
+    public List<PostgresqlTypeDefinition> selectTypes(ShellTypeSelectParam param) {
         String database = param.getDbName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
@@ -4766,17 +4350,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询类型定义
-     *
-     * @param scope    模式名称
-     * @param typeName 类型名称
-     * @return 类型定义
-     */
-    public String selectTypeDefinition(String scope, String typeName) {
-        return this.selectTypeDefinition(null, scope, typeName);
-    }
-
-    /**
      * 查询类型定义（指定库）
      *
      * @param database 库名称
@@ -4795,17 +4368,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 判断类型是否存在
-     *
-     * @param scope    模式名称
-     * @param typeName 类型名称
-     * @return 是否存在
-     */
-    public boolean existType(String scope, String typeName) {
-        return this.existType(null, scope, typeName);
-    }
-
-    /**
      * 判断类型是否存在（指定库）
      *
      * @param database 库名称
@@ -4816,18 +4378,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public boolean existType(String database, String scope, String typeName) {
         ShellTypeSelectParam param = new ShellTypeSelectParam(scope, typeName);
         param.setDbName(database);
-        return !this.selectSchemaTypes(param).isEmpty();
-    }
-
-    /**
-     * 删除类型
-     *
-     * @param scope      模式名称
-     * @param typeName   类型名称
-     * @param objectType 对象类型
-     */
-    public void dropType(String scope, String typeName, String objectType) {
-        this.dropType(null, scope, typeName, objectType);
+        return !this.selectTypes(param).isEmpty();
     }
 
     /**
@@ -4842,38 +4393,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String keyword = StringUtil.equalsIgnoreCase(objectType, PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN) ? "DOMAIN" : "TYPE";
         String sql = "DROP " + keyword + " " + DBUtil.wrap(scope, typeName, DBDialect.POSTGRESQL);
         this.executeTypeSql(database, scope, List.of(sql));
-    }
-
-    /**
-     * 执行类型相关SQL
-     *
-     * @param scope   模式名称
-     * @param sqlList SQL列表
-     */
-    public void executeTypeSql(String scope, List<String> sqlList) {
-        this.executeTypeSql(null, scope, sqlList);
-    }
-
-    /**
-     * 执行类型相关SQL（指定库）
-     *
-     * @param database 库名称
-     * @param scope    模式名称
-     * @param sqlList  SQL列表
-     */
-    public void executeTypeSql(String database, String scope, List<String> sqlList) {
-        // 复用与索引一致的通用DDL执行逻辑
-        this.executeIndexSql(database, scope, sqlList);
-    }
-
-    /**
-     * 执行索引相关SQL
-     *
-     * @param schema  模式名称
-     * @param sqlList SQL列表
-     */
-    public void executeIndexSql(String schema, List<String> sqlList) {
-        this.executeIndexSql(null, schema, sqlList);
     }
 
     /**
@@ -4909,26 +4428,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询检查约束列表
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 检查约束列表
-     */
-    public List<PostgresqlCheck> selectChecks(String schema, String tableName) {
-        return this.selectChecks(null, schema, tableName);
-    }
+    //    /**
+    //     * 查询检查约束列表
+    //     *
+    //     * @param schema    模式名称
+    //     * @param tableName 表名称
+    //     * @return 检查约束列表
+    //     */
+    //    public List<PostgresqlCheck> selectChecks(String schema, String tableName) {
+    //        return this.selectChecks(null, schema, tableName);
+    //    }
 
-    /**
-     * 查询检查约束列表
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @param database  库名称
-     * @return 检查约束列表
-     */
-    public List<PostgresqlCheck> selectChecks(String database, String schema, String tableName) {
+    @Override
+    public List<PostgresqlCheck> selectChecks(DBCheckSelectParam param) {
         if (!this.isSupportCheckFeature()) {
             return null;
         }
@@ -4955,9 +4467,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         CON.CONNAME
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
-            statement.setString(1, schema);
-            statement.setString(2, tableName);
+
+            String scope=this.scopeOf(param);
+            PreparedStatement statement = this.connection(param).prepareStatement(sql);
+            statement.setString(1, scope);
+            statement.setString(2, param.getTableName());
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             List<PostgresqlCheck> checks = new ArrayList<>();
@@ -4974,9 +4488,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 }
                 check.setName(name);
                 check.setClause(clause);
-                check.setSchema(schema);
-                check.setDbName(database);
-                check.setTableName(tableName);
+                check.setSchema(scope);
+                check.setDbName(param.getDbName());
+                check.setTableName(param.getTableName());
                 checks.add(check);
             }
             IOUtil.close(resultSet);
@@ -4988,15 +4502,15 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询有外键的表
-     *
-     * @param schema 模式
-     * @return 结果
-     */
-    public List<String> selectForeignKeyTables(String schema) {
-        return this.selectForeignKeyTables(null, schema);
-    }
+//    /**
+//     * 查询有外键的表
+//     *
+//     * @param schema 模式
+//     * @return 结果
+//     */
+//    public List<String> selectForeignKeyTables(String schema) {
+//        return this.selectForeignKeyTables(null, schema);
+//    }
 
     /**
      * 查询有外键的表
@@ -5046,21 +4560,13 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param schema    模式名称
      * @param tableName 表名称
-     * @return 外键列表
-     */
-    public List<PostgresqlForeignKey> selectForeignKeys(String schema, String tableName) {
-        return this.selectForeignKeys(null, schema, tableName);
-    }
-
-    /**
-     * 查询外键列表
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
      * @param database  库名称
      * @return 外键列表
      */
-    public List<PostgresqlForeignKey> selectForeignKeys(String database, String schema, String tableName) {
+    public List<PostgresqlForeignKey> selectForeignKeys(DBForeignKeySelectParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String tableName = param.getTableName();
         try {
             String sql = """
                     SELECT
@@ -5355,7 +4861,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(PostgresqlCreateTableParam param) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
+        PostgresqlCreateTableParam param = (PostgresqlCreateTableParam) p;
         String database = param.dbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -5450,17 +4957,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //        }
     //        return result;
     //    }
-
-    /**
-     * 重命名表
-     *
-     * @param schema       模式名称
-     * @param oldTableName 原表名称
-     * @param newTableName 新表名称
-     */
-    public void renameTable(String schema, String oldTableName, String newTableName) {
-        this.renameTable(null, schema, oldTableName, newTableName);
-    }
 
     /**
      * 重命名表
@@ -5656,16 +5152,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param schema    模式名称
      * @param tableName 表名称
-     */
-    public void clearTable(String schema, String tableName) {
-        this.clearTable(null, schema, tableName);
-    }
-
-    /**
-     * 清空表数据
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
      * @param database  库名称
      */
     public void clearTable(String database, String schema, String tableName) {
@@ -5686,16 +5172,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param schema    模式名称
      * @param tableName 表名称
-     */
-    public void truncateTable(String schema, String tableName) {
-        this.truncateTable(null, schema, tableName);
-    }
-
-    /**
-     * 截断表
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
      * @param database  库名称
      */
     public void truncateTable(String database, String schema, String tableName) {
@@ -5709,16 +5185,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 删除表
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     */
-    public void dropTable(String schema, String tableName) {
-        this.dropTable(null, schema, tableName);
     }
 
     /**
@@ -6138,41 +5604,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询函数列表
-     *
-     * @param schema 模式名称
-     * @return 函数列表
-     */
-    public List<PostgresqlFunction> selectFunctions(String schema) {
-        return this.selectFunctions(null, schema);
-    }
-
-    /**
-     * 查询函数列表
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 函数列表
-     */
-    public List<PostgresqlFunction> selectFunctions(String database, String schema) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
-        param.setFull(true);
-        param.setDbName(database);
-        param.setSchema(schema);
-        return this.selectFunctions(param);
-    }
-
-    /**
-     * 查询函数列表(简要信息)
-     *
-     * @param schema 模式名称
-     * @return 函数列表
-     */
-    public List<PostgresqlFunction> selectFunctionsSimple(String schema) {
-        return this.selectFunctionsSimple(null, schema);
-    }
-
-    /**
      * 查询函数列表(简要信息)
      *
      * @param database 库名称
@@ -6287,41 +5718,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询存储过程列表
-     *
-     * @param schema 模式名称
-     * @return 存储过程列表
-     */
-    public List<PostgresqlProcedure> selectProcedures(String schema) {
-        return this.selectProcedures(null, schema);
-    }
-
-    /**
-     * 查询存储过程列表
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 存储过程列表
-     */
-    public List<PostgresqlProcedure> selectProcedures(String database, String schema) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
-        param.setFull(true);
-        param.setDbName(database);
-        param.setSchema(schema);
-        return this.selectProcedures(param);
-    }
-
-    /**
-     * 查询存储过程列表(简要信息)
-     *
-     * @param schema 模式名称
-     * @return 存储过程列表
-     */
-    public List<PostgresqlProcedure> selectProceduresSimple(String schema) {
-        return this.selectProceduresSimple(null, schema);
-    }
-
-    /**
      * 查询存储过程列表(简要信息)
      *
      * @param database 库名称
@@ -6420,45 +5816,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询存储过程信息(完整信息)
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 存储过程对象
-     */
-    public PostgresqlProcedure selectProcedure(String schema, String procedureName) {
-        return this.selectProcedure(null, schema, procedureName);
-    }
-
-    /**
-     * 查询存储过程信息(完整信息)
-     *
-     * @param database      数据库名称
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 存储过程对象
-     */
-    public PostgresqlProcedure selectProcedure(String database, String schema, String procedureName) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
-        param.setFull(true);
-        param.setDbName(database);
-        param.setSchema(schema);
-        param.setProcedureName(procedureName);
-        return this.selectProcedure(param);
-    }
-
-    /**
-     * 查询存储过程信息(简要信息)
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 存储过程对象
-     */
-    public PostgresqlProcedure selectProcedureSimple(String schema, String procedureName) {
-        return this.selectProcedureSimple(null, schema, procedureName);
     }
 
     /**
@@ -6647,45 +6004,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询函数信息(完整信息)
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
-    public PostgresqlFunction selectFunction(String schema, String functionName) {
-        return this.selectFunction(null, schema, functionName);
-    }
-
-    /**
-     * 查询函数信息(完整信息)
-     *
-     * @param database     数据库名称
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
-    public PostgresqlFunction selectFunction(String database, String schema, String functionName) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
-        param.setFull(true);
-        param.setDbName(database);
-        param.setSchema(schema);
-        param.setFunctionName(functionName);
-        return this.selectFunction(param);
-    }
-
-    /**
-     * 查询函数信息(简要信息)
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
-    public PostgresqlFunction selectFunctionSimple(String schema, String functionName) {
-        return this.selectFunctionSimple(null, schema, functionName);
     }
 
     /**

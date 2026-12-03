@@ -908,7 +908,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectSchemaTypes(this.databaseName(), this.typeScope());
+        return this.client().selectTypes(this.databaseName(), this.typeScope());
     }
 
     @Override

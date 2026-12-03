@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.h2.routine;
 
+import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.DBProcedure;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.fx.db.DBName;
 
@@ -9,7 +11,7 @@ import cn.oyzh.fx.db.DBName;
  * @author oyzh
  * @since 2026-11-28
  */
-public class H2Routine implements DBName, ObjectCopier<H2Routine> {
+public class H2Routine implements DBFunction, DBProcedure, DBName, ObjectCopier<H2Routine> {
 
     private String schema;
 

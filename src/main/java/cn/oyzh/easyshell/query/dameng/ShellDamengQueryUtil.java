@@ -277,7 +277,7 @@ public class ShellDamengQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<DamengSequence> sequences = (List<DamengSequence>) client.selectSequencesSimple(INDEX.currentScope());
+                List<DamengSequence> sequences = client.<DamengSequence>selectSequencesSimple(INDEX.currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -304,7 +304,7 @@ public class ShellDamengQueryUtil {
             List<DamengView> views = client.selectViewsSimple(schema);
             List<DamengFunction> functions = client.selectFunctionsSimple(schema);
             List<DamengProcedure> procedures = client.selectProceduresSimple(schema);
-            List<DamengSequence> sequences = (List<DamengSequence>) client.selectSequencesSimple(schema);
+            List<DamengSequence> sequences = client.<DamengSequence>selectSequencesSimple(schema);
             if (!isAvailable(client)) {
                 return;
             }

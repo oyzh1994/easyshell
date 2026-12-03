@@ -299,12 +299,12 @@ public class ShellTypeSharedTest {
                 cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class,
                 cn.oyzh.easyshell.dameng.ShellDamengClient.class
         );
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("selectSchemaTypes", String.class));
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("selectTypes", String.class));
         for (Class<?> client : clients) {
             assertNotNull(client.getSimpleName(),
-                    client.getDeclaredMethod("selectSchemaTypes", String.class));
+                    client.getMethod("selectTypes", String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getDeclaredMethod("selectSchemaTypes", ShellTypeSelectParam.class));
+                    client.getDeclaredMethod("selectTypes", ShellTypeSelectParam.class));
             assertNotNull(client.getSimpleName(),
                     client.getMethod("selectTypeDefinition", String.class, String.class));
             assertNotNull(client.getSimpleName(),

@@ -38,7 +38,7 @@ public final class ShellH2ViewFactory {
 
     public static void exportData(ShellH2Client client, String dbName, String tableName,
                                   int exportMode, H2DataExportTable exportTable) {
-        ShellDataViewFactory.exportData(client, client.schema(dbName), tableName, exportMode, exportTable);
+        ShellDataViewFactory.exportData(client, client.schemaName(dbName), tableName, exportMode, exportTable);
     }
 
     public static void importData(ShellH2Client client) {

@@ -35,6 +35,14 @@ import java.util.List;
  */
 public class H2DesignAndDataTest {
 
+    static {
+        // 单个测试类运行时不会经过应用启动流程，需手动初始化 JDBC Provider
+        try {
+            Class.forName("cn.oyzh.easyshell.driver.ShellJdbcDriverContext");
+        } catch (ClassNotFoundException ignored) {
+        }
+    }
+
     private Path tempDir;
 
     @Before

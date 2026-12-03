@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mysql.function;
 
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.mysql.routine.MysqlRoutineParam;
@@ -14,7 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MysqlFunction extends MysqlRoutineSchema implements ObjectCopier<MysqlFunction> {
+public class MysqlFunction extends MysqlRoutineSchema implements DBFunction, ObjectCopier<MysqlFunction> {
 
     /**
      * 返回参数

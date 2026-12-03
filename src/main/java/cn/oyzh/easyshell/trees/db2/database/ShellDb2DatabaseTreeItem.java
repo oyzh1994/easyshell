@@ -110,7 +110,7 @@ public class ShellDb2DatabaseTreeItem extends ShellDBTreeItem<ShellDBScopeTreeIt
      */
     protected List<TreeItem<?>> createSchemaNodes() {
         List<TreeItem<?>> list = new ArrayList<>();
-        for (Db2Schema schema : this.client().selectSchemas()) {
+        for (Db2Schema schema : this.client().<Db2Schema>selectSchemas()) {
             list.add(new ShellDb2SchemaTreeItem(schema, this.getTreeView()));
         }
         return list;

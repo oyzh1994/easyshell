@@ -266,13 +266,13 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     }
 
     private List<H2IndexControl> loadIndexes() {
-        return H2IndexControl.of(this.client.selectIndexes(this.table.getDbName(), this.originalName).stream()
+        return H2IndexControl.of(this.client.<H2Index>selectIndexes(this.table.getDbName(), this.originalName).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }
 
     private List<H2TriggerControl> loadTriggers() {
-        return H2TriggerControl.of(new ArrayList<>(this.client.selectTriggers(this.table.getDbName(), this.originalName)).stream()
+        return H2TriggerControl.of(new ArrayList<>(this.client.<H2Trigger>selectTriggers(this.table.getDbName(), null, this.originalName)).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }

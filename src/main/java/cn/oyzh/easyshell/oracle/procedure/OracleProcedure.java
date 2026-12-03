@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.oracle.procedure;
 
+import cn.oyzh.fx.db.DBProcedure;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.oracle.routine.OracleRoutineSchema;
 
@@ -9,7 +10,7 @@ import cn.oyzh.easyshell.oracle.routine.OracleRoutineSchema;
  * @author oyzh
  * @since 2026-09-02
  */
-public class OracleProcedure extends OracleRoutineSchema implements ObjectCopier<OracleProcedure> {
+public class OracleProcedure extends OracleRoutineSchema implements DBProcedure, ObjectCopier<OracleProcedure> {
 
     @Override
     public void copy(OracleProcedure procedure) {

@@ -894,7 +894,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectSchemaTypes(this.typeScope());
+        return this.client().selectTypes(this.typeScope());
     }
 
     @Override

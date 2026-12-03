@@ -770,9 +770,9 @@ public final class ShellQueryTargets {
         if (source instanceof ShellH2RootTreeItem item) {
             TargetBuilder target = builder(item, DBDialect.H2, item.connectName(), item.dbName());
             target.editor(ShellH2QueryEditor::new)
-                    .executor(sql -> item.executeSql(item.client().schema(target.schema()), sql))
-                    .explainer(sql -> item.explainSql(item.client().schema(target.schema()), sql))
-                    .singleExecutor(sql -> item.executeSingleSql(item.client().schema(target.schema()), sql))
+                    .executor(sql -> item.executeSql(item.client().schemaName(target.schema()), sql))
+                    .explainer(sql -> item.explainSql(item.client().schemaName(target.schema()), sql))
+                    .singleExecutor(sql -> item.executeSingleSql(item.client().schemaName(target.schema()), sql))
                     .infoId(() -> item.info().getId())
                     .save(query -> {
                         query.setDbName(item.dbName());
@@ -858,7 +858,7 @@ public final class ShellQueryTargets {
                             }
                             return values;
                         }).toList());
-                        ShellH2ViewFactory.exportData(item.client(), item.client().schema(target.schema()), null, 1, exportTable);
+                        ShellH2ViewFactory.exportData(item.client(), item.client().schemaName(target.schema()), null, 1, exportTable);
                     });
             return target;
         }

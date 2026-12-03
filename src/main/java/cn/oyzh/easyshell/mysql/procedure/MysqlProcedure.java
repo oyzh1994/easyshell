@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mysql.procedure;
 
+import cn.oyzh.fx.db.DBProcedure;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.mysql.routine.MysqlRoutineSchema;
 
@@ -9,7 +10,7 @@ import cn.oyzh.easyshell.mysql.routine.MysqlRoutineSchema;
  * @author oyzh
  * @since 2025-11-06
  */
-public class MysqlProcedure extends MysqlRoutineSchema implements ObjectCopier<MysqlProcedure> {
+public class MysqlProcedure extends MysqlRoutineSchema implements DBProcedure, ObjectCopier<MysqlProcedure> {
 
     @Override
     public void copy(MysqlProcedure procedure) {

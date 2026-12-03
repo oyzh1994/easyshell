@@ -145,7 +145,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
 
     @Override
     public void dropIndex(String indexName, String tableName) {
-        this.client().dropIndex(this.schema(), indexName, tableName);
+        this.client().dropIndex(null, this.schema(), indexName);
     }
 
     @Override

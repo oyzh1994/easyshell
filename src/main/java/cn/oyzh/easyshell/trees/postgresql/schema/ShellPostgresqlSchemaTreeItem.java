@@ -906,7 +906,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectSchemaTypes(this.databaseName(), this.typeScope());
+        return this.client().selectTypes(this.databaseName(), this.typeScope());
     }
 
     @Override

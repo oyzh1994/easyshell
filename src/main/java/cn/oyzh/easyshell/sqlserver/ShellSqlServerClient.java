@@ -1,21 +1,16 @@
 package cn.oyzh.easyshell.sqlserver;
 
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.DBView;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
-import cn.oyzh.fx.db.param.ShellIndexSelectParam;
-import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
-import cn.oyzh.fx.db.param.ShellTableSelectParam;
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
-import cn.oyzh.fx.db.param.ShellTypeSelectParam;
-import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -51,12 +46,9 @@ import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerAlertProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerCreateProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerDeleteRecordParam;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerInsertRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordFilter;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerUpdateRecordParam;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerAlertSequenceParam;
@@ -75,15 +67,29 @@ import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerUtil;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.conn.DBConnConfig;
-import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.conn.DBConnConfig;
+import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
+import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.ShellTypeSelectParam;
+import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -345,10 +351,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public int tableSize(String schema) {
-        return this.tableSize(null, schema);
-    }
-
     public int tableSize(String database, String schema) {
         int size = 0;
         try {
@@ -377,10 +379,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public int viewSize(String schema) {
-        return this.viewSize(null, schema);
-    }
-
     public int viewSize(String database, String schema) {
         int size = 0;
         try {
@@ -545,10 +543,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public int procedureSize(String schema) {
-        return this.procedureSize(null, schema);
-    }
-
     public int procedureSize(String database, String schema) {
         int size = 0;
         try {
@@ -576,10 +570,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public int functionSize(String schema) {
-        return this.functionSize(null, schema);
-    }
-
     public int functionSize(String database, String schema) {
         int size = 0;
         try {
@@ -641,27 +631,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 }
             }
         }
-    }
-
-    /**
-     * 查询触发器列表
-     *
-     * @param schema 模式
-     * @return 触发器列表
-     */
-    public List<SqlServerTrigger> selectTriggers(String schema) {
-        return this.selectTriggers(null, schema, null);
-    }
-
-    /**
-     * 查询触发器列表
-     *
-     * @param schema    模式
-     * @param tableName 表
-     * @return 触发器列表
-     */
-    public List<SqlServerTrigger> selectTriggers(String schema, String tableName) {
-        return this.selectTriggers(null, schema, tableName);
     }
 
     public List<SqlServerTrigger> selectTriggers(String database, String schema, String tableName) {
@@ -1023,143 +992,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return product;
     }
 
-    //public void dropEvent(String schema, SqlServerEvent event) {
-    //    try {
-    //        String sql = "DROP EVENT " + DBUtil.wrap(event.getschema(), event.getName(), DBDialect.SQLSERVER);
-    //        this.printSql(sql);
-    //        Statement statement = this.getConnManager().connection(schema).createStatement();
-    //        statement.executeUpdate(sql);
-    //        IOUtil.close(statement);
-    //    } catch (Exception ex) {
-    //        ex.printStackTrace();
-    //        throw new ShellException(ex);
-    //    }
-    //}
-
-    //    public void createEvent(String schema, SqlServerEvent event) {
-    //        try {
-    //            String sql = SqlServerEventCreateSqlGenerator.generateSql(event);
-    //            this.printSql(sql);
-    //            Statement statement = this.getConnManager().connection(schema).createStatement();
-    //            statement.executeUpdate(sql);
-    //            IOUtil.close(statement);
-    //        } catch (Exception ex) {
-    //            ex.printStackTrace();
-    //            throw new ShellException(ex);
-    //        }
-    //    }
-    //
-    //    public void alertEvent(String schema, SqlServerEvent event) {
-    //        try {
-    //            String sql = EventAlertSqlGenerator.generateSql(event);
-    //            this.printSql(sql);
-    //            Statement statement = this.getConnManager().connection(schema).createStatement();
-    //            statement.executeUpdate(sql);
-    //            IOUtil.close(statement);
-    //        } catch (Exception ex) {
-    //            ex.printStackTrace();
-    //            throw new ShellException(ex);
-    //        }
-    //    }
-
-    //    public SqlServerEvent selectEvent(String schema, String eventName) {
-    //        try {
-    //            Connection connection = this.functionConnection(schema, null);
-    //            String sql = """
-    //                    SELECT
-    //                        t1.ENABLED AS STATUS,
-    //                        t1.JOB_ACTION AS ACTION,
-    //                        t1.SCHEDULE_EXPR AS EXPR,
-    //                    FROM
-    //                        USER_SCHEDULER_JOBS t1
-    //                    WHERE
-    //                        t1.JOB_NAME = ?
-    //                    """;
-    //            this.printSql(sql);
-    //            PreparedStatement statement = connection.prepareStatement(sql);
-    //            statement.setString(1, eventName);
-    //            ResultSet resultSet = statement.executeQuery();
-    //            DBUtil.printMetaData(resultSet);
-    //            SqlServerEvent event = new SqlServerEvent();
-    //            while (resultSet.next()) {
-    //                String expr = resultSet.getString("EXPR");
-    //                String status = resultSet.getString("STATUS");
-    //                String action = resultSet.getString("ACTION");
-    //                event.setName(eventName);
-    //                event.setStatus("TRUE".equalsIgnoreCase(status) ? "ENABLE" : "DISABLE");
-    //                SqlServerHelper.parseJobExpr(expr, event);
-    //                SqlServerHelper.parseJobAction(action, event);
-    //            }
-    //            IOUtil.close(resultSet);
-    //            return event;
-    //        } catch (Exception ex) {
-    //            ex.printStackTrace();
-    //            throw new ShellException(ex);
-    //        }
-    //    }
-
-    //    public Integer eventSize(String schema) {
-    //        int size = 0;
-    //        try {
-    //            Connection connection = this.functionConnection(schema, null);
-    //            String sql = """
-    //                    SELECT
-    //                        COUNT(*)
-    //                    FROM
-    //                        USER_SCHEDULER_JOBS
-    //                    """;
-    //            this.printSql(sql);
-    //            PreparedStatement statement = connection.prepareStatement(sql);
-    //            ResultSet resultSet = statement.executeQuery();
-    //            DBUtil.printMetaData(resultSet);
-    //            if (resultSet.next()) {
-    //                size = resultSet.getInt(1);
-    //            }
-    //            IOUtil.close(resultSet);
-    //        } catch (Exception ex) {
-    //            ex.printStackTrace();
-    //            throw new ShellException(ex);
-    //        }
-    //        return size;
-    //    }
-
-    //    public List<SqlServerEvent> events(String schema) {
-    //        try {
-    //            Connection connection = this.functionConnection(schema, null);
-    //            String sql = """
-    //                    SELECT
-    //                        t1.JOB_NAME AS NAME,
-    //                        t1.ENABLED AS STATUS,
-    //                        t1.JOB_ACTION AS ACTION,
-    //                        t1.REPEAT_INTERVAL AS EXPR
-    //                    FROM
-    //                        USER_SCHEDULER_JOBS t1
-    //                    """;
-    //            this.printSql(sql);
-    //            PreparedStatement statement = connection.prepareStatement(sql);
-    //            ResultSet resultSet = statement.executeQuery();
-    //            DBUtil.printMetaData(resultSet);
-    //            List<SqlServerEvent> list = new ArrayList<>();
-    //            while (resultSet.next()) {
-    //                String name = resultSet.getString("NAME");
-    //                String expr = resultSet.getString("EXPR");
-    //                String status = resultSet.getString("STATUS");
-    //                String action = resultSet.getString("ACTION");
-    //                SqlServerEvent event = new SqlServerEvent();
-    //                event.setName(name);
-    //                event.setStatus("TRUE".equalsIgnoreCase(status) ? "ENABLE" : "DISABLE");
-    //                SqlServerHelper.parseJobExpr(expr, event);
-    //                SqlServerHelper.parseJobAction(action, event);
-    //                list.add(event);
-    //            }
-    //            IOUtil.close(resultSet);
-    //            return list;
-    //        } catch (Exception ex) {
-    //            ex.printStackTrace();
-    //            throw new ShellException(ex);
-    //        }
-    //    }
-
     @Override
     public boolean isSupportFeature(DBFeature feature) {
         try {
@@ -1272,33 +1104,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        return this.isSupportFeature(DBFeature.EVENT);
     //    }
 
-    /**
-     * 查询表列表(完整信息)
-     *
-     * @param schema 模式名称
-     * @return 表列表
-     */
-    public List<SqlServerTable> selectTables(String schema) {
-        return this.selectTables(null, schema);
-    }
-
-    public List<SqlServerTable> selectTables(String database, String schema) {
-        ShellTableSelectParam param = new ShellTableSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectTables(param);
-    }
-
-    /**
-     * 查询表列表(简要信息)
-     *
-     * @param schema 模式名称
-     * @return 表列表
-     */
-    public List<SqlServerTable> selectTablesSimple(String schema) {
-        return this.selectTablesSimple(null, schema);
-    }
-
     public List<SqlServerTable> selectTablesSimple(String database, String schema) {
         ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(false);
@@ -1375,41 +1180,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    //    public List<SqlServerTable> selectTablesSimple(String schema) {
-    //        try {
-    //            List<SqlServerTable> tables = new ArrayList<>();
-    //            Connection connection = this.getConnManager().connection(schema);
-    //            String sql = """
-    //                        SELECT
-    //                            T.TABLE_NAME, T.TABLESPACE_NAME AS "TABLE_SPACE"
-    //                        FROM
-    //                            ALL_TABLES T
-    //                        WHERE
-    //                            T.OWNER = ?
-    //                    """;
-    //            this.printSql(sql);
-    //            PreparedStatement statement = connection.prepareStatement(sql);
-    //            statement.setString(1, schema);
-    //            ResultSet resultSet = statement.executeQuery();
-    //            DBUtil.printMetaData(resultSet);
-    //            while (resultSet.next()) {
-    //                SqlServerTable table = new SqlServerTable();
-    //                String tableName = resultSet.getString("TABLE_NAME");
-    //                String tableSpace = resultSet.getString("TABLE_SPACE");
-    //                table.setschema(schema);
-    //                table.setName(tableName);
-    //                table.setTableSpace(tableSpace);
-    //                tables.add(table);
-    //            }
-    //            IOUtil.close(resultSet);
-    //            IOUtil.close(statement);
-    //            return tables;
-    //        } catch (Exception ex) {
-    //            ex.printStackTrace();
-    //            throw new ShellException(ex);
-    //        }
-    //    }
-
     /**
      * 查询字段列表
      *
@@ -1421,46 +1191,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             String tableName = param.getTableName();
             SqlServerColumns columns = new SqlServerColumns();
-            String sql;
-            //            if (this.isDbaRole()) {
-            //                sql = """
-            //                        SELECT
-            //                            C.COLUMN_ID AS "POSITION",
-            //                            C.COLUMN_NAME AS "Field",
-            //                            C.DATA_SCALE AS "DATA_SCALE",
-            //                            C.DATA_LENGTH AS "DATA_LENGTH",
-            //                            CASE WHEN C.NULLABLE='Y' THEN 'YES' ELSE 'NO' END AS "Null",
-            //                            C.DATA_TYPE AS "Type",
-            //                            CC.COMMENT$ AS "Comment",
-            //                            C.DATA_DEFAULT AS "Default",
-            //                            CASE WHEN CONS.COLUMN_NAME IS NOT NULL THEN 'PRI' ELSE '' END AS "Key"
-            //                        FROM
-            //                            ALL_TAB_COLUMNS C
-            //                        LEFT JOIN
-            //                            SYS.SYSCOLUMNCOMMENTS CC
-            //                        ON
-            //                            C.OWNER = CC.SCHNAME
-            //                        AND
-            //                            C.TABLE_NAME = CC.TVNAME
-            //                        AND
-            //                            C.COLUMN_NAME = CC.COLNAME
-            //                        LEFT JOIN
-            //                            ALL_CONS_COLUMNS CONS
-            //                        ON
-            //                            C.OWNER = CONS.OWNER
-            //                        AND
-            //                            C.TABLE_NAME = CONS.TABLE_NAME
-            //                        AND
-            //                            C.COLUMN_NAME = CONS.COLUMN_NAME
-            //                        AND
-            //                            EXISTS (SELECT 1 FROM ALL_CONSTRAINTS AC WHERE AC.OWNER=CONS.OWNER AND AC.CONSTRAINT_NAME=CONS.CONSTRAINT_NAME AND AC.CONSTRAINT_TYPE='P')
-            //                        WHERE
-            //                            C.OWNER = ?
-            //                        AND
-            //                            C.TABLE_NAME = ?
-            //                        """;
-            //            } else {
-            sql = """
+            String sql = """
                     SELECT
                         C.NAME AS "Field",
                         TY.NAME +
@@ -1508,7 +1239,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     WHERE S.NAME = ? AND TB.NAME = ?
                     ORDER BY C.COLUMN_ID
                     """;
-            //            }
             Connection connection = this.getConnManager().connection(param.getDbName(), null);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
@@ -1613,86 +1343,15 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 初始化自动递增
-     *
-     * @param connection 连接
-     * @param schema     模式
-     * @param name       名称
-     * @param columns    字段列表
-     * @throws SQLException 异常
-     */
-    private void initAutoIncrement(Connection connection, String schema, String name, SqlServerColumns columns, boolean isView) throws SQLException {
-        if (isView) {
-            this.initViewAutoIncrement(connection, schema, name, columns);
-            return;
-        }
-        String sql = """
-                SELECT C.NAME AS "COLUMN_NAME", C.IS_IDENTITY AS "IDENTITY"
-                FROM SYS.COLUMNS C
-                JOIN SYS.TABLES T ON T.OBJECT_ID = C.OBJECT_ID
-                JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = T.SCHEMA_ID
-                WHERE S.NAME = ? AND T.NAME = ?
-                """;
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, schema);
-        statement.setString(2, name);
-        ResultSet resultSet = statement.executeQuery();
-        DBUtil.printMetaData(resultSet);
-        while (resultSet.next()) {
-            String columnName = resultSet.getString("COLUMN_NAME");
-            String identity = resultSet.getString("IDENTITY");
-            boolean autoIncrement = resultSet.getBoolean("IDENTITY");
-            SqlServerColumn column = columns.column(columnName);
-            if (column != null && autoIncrement) {
-                column.setAutoIncrement(true);
-                if (!isView && StringUtil.isBlank(column.getAutoIncrementType())) {
-                    column.setAutoIncrementType("IDENTITY");
-                }
-            }
-        }
-        IOUtil.close(resultSet);
-        IOUtil.close(statement);
-    }
-
-    /**
-     * 初始化视图自动递增字段
-     * 视图自身不保留基表IDENTITY信息，需要从视图依赖的基表列中查找
-     *
-     * @param connection 连接
-     * @param schema     模式
-     * @param viewName   视图名称
-     * @param columns    视图字段列表
-     * @throws SQLException 异常
-     */
-    private void initViewAutoIncrement(Connection connection, String schema, String viewName, SqlServerColumns columns) throws SQLException {
-        String sql = """
-                SELECT DISTINCT C.NAME AS "COLUMN_NAME"
-                FROM SYS.COLUMNS C
-                JOIN SYS.VIEWS V ON V.OBJECT_ID = C.OBJECT_ID
-                JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = V.SCHEMA_ID
-                WHERE S.NAME = ? AND V.NAME = ? AND C.IS_IDENTITY = 1
-                """;
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, schema);
-        statement.setString(2, viewName);
-        ResultSet resultSet = statement.executeQuery();
-        while (resultSet.next()) {
-            SqlServerColumn column = columns.column(resultSet.getString("COLUMN_NAME"));
-            if (column != null) {
-                column.setAutoIncrement(true);
-            }
-        }
-        IOUtil.close(resultSet);
-        IOUtil.close(statement);
-    }
-
-    /**
      * 查询记录列表
      *
      * @param param 查询参数
      * @return 记录列表
      */
-    public List<SqlServerRecord> selectRecords(ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param) {
+    @Override
+    public List<SqlServerRecord> selectRecords(ShellRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = (ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey>) p;
         try {
             Connection connection = this.getConnManager().connection(param.getDbName(), null);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
@@ -1716,7 +1375,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             List<SqlServerRecord> records = new ArrayList<>();
             List<SqlServerColumn> columns;
             if (param.getColumns() != null) {
-                columns = param.getColumns();
+                columns = param.columns();
             } else {
                 columns = ShellSqlServerHelper.parseColumns(resultSet);
             }
@@ -1743,7 +1402,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录总数
      */
-    public long selectRecordCount(ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param) {
+    public long selectRecordCount(ShellRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = (ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey>) p;
         long count = 0;
         try {
             Connection connection = this.getConnManager().connection(param.getDbName(), null);
@@ -1769,13 +1430,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return count;
     }
 
-    /**
-     * 新增记录
-     *
-     * @param param 新增参数
-     * @return 受影响的行数
-     */
-    public int insertRecord(SqlServerInsertRecordParam param) {
+    @Override
+    public int insertRecord(ShellRecordInsertParam<?> param) {
         if (param == null || param.getRecord() == null) {
             return 0;
         }
@@ -1790,7 +1446,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 }
                 insertValues.add(entry);
             }
-            SqlServerRecordPrimaryKey primaryKey = param.getPrimaryKey();
+            SqlServerRecordPrimaryKey primaryKey = param.primaryKey();
             StringBuilder builder = new StringBuilder("INSERT INTO ").append(tableName);
             if (insertValues.isEmpty()) {
                 builder.append(" DEFAULT VALUES");
@@ -1822,9 +1478,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             if (primaryKey != null) {
                 // 正常主键
                 if (primaryKey.shouldReturnData()) {
-                    if (newId == null) {
-                        newId = this.getGeneratedKeys(statement);
-                    }
+                    newId = this.getGeneratedKeys(statement);
                 } else if (primaryKey.getColumn() != null && primaryKey.getColumn().isDefaultValueSequence()) {
                     // 处理序列值
                     newId = this.getSequenceCurrVal(statement, primaryKey.getColumn());
@@ -1874,13 +1528,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-    /**
-     * 删除记录
-     *
-     * @param param 删除参数
-     * @return 受影响的行数
-     */
-    public int deleteRecord(SqlServerDeleteRecordParam param) {
+    @Override
+    public int deleteRecord(ShellRecordDeleteParam<?> param) {
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -1918,7 +1567,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 }
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
-                SqlServerRecordPrimaryKey primaryKey = param.getPrimaryKey();
+                SqlServerRecordPrimaryKey primaryKey = param.primaryKey();
                 builder.append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.SQLSERVER))
                         .append(" = ?");
                 String sql = builder.toString();
@@ -1935,13 +1584,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改记录
-     *
-     * @param param 修改参数
-     * @return 受影响的行数
-     */
-    public int updateRecord(SqlServerUpdateRecordParam param) {
+    @Override
+    public int updateRecord(ShellRecordUpdateParam<?> param) {
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -2008,7 +1652,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 updateCount = DBUtil.executeUpdate(statement);
                 IOUtil.close(statement);
             } else {
-                SqlServerRecordPrimaryKey primaryKey = param.getPrimaryKey();
+                SqlServerRecordPrimaryKey primaryKey = param.primaryKey();
                 builder.append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.SQLSERVER)).append(" = ?");
                 String sql = builder.toString();
                 DBUtil.printInfo(sql, recordData);
@@ -2124,10 +1768,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<SqlServerTypeDefinition> selectTypes(String schema) {
-        return this.selectTypes(null, schema);
-    }
-
     public List<SqlServerTypeDefinition> selectTypes(String database, String schema) {
         try {
             Connection connection = this.getConnManager().connection(database, null);
@@ -2369,14 +2009,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return switch (type) {
             case "VARCHAR", "CHAR", "VARBINARY", "BINARY" ->
                     baseType + "(" + (maxLength == -1 ? "MAX" : maxLength) + ")";
-            case "NVARCHAR", "NCHAR" ->
-                    baseType + "(" + (maxLength == -1 ? "MAX" : maxLength / 2) + ")";
-            case "DECIMAL", "NUMERIC" ->
-                    baseType + "(" + precision + "," + scale + ")";
-            case "DATETIME2", "DATETIMEOFFSET", "TIME" ->
-                    baseType + "(" + scale + ")";
-            case "FLOAT" ->
-                    precision == 53 ? baseType : baseType + "(" + precision + ")";
+            case "NVARCHAR", "NCHAR" -> baseType + "(" + (maxLength == -1 ? "MAX" : maxLength / 2) + ")";
+            case "DECIMAL", "NUMERIC" -> baseType + "(" + precision + "," + scale + ")";
+            case "DATETIME2", "DATETIMEOFFSET", "TIME" -> baseType + "(" + scale + ")";
+            case "FLOAT" -> precision == 53 ? baseType : baseType + "(" + precision + ")";
             default -> baseType;
         };
     }
@@ -2389,17 +2025,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     private record SqlServerTableTypeKey(String name, String type, List<String> columns) {
-    }
-
-    /**
-     * 查询建表语句
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 建表语句
-     */
-    public String showCreateTable(String schema, String tableName) {
-        return this.showCreateTable(null, schema, tableName);
     }
 
     public String showCreateTable(String database, String schema, String tableName) {
@@ -2531,19 +2156,19 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                         DBUtil.wrap(column, DBDialect.SQLSERVER)).collect(java.util.stream.Collectors.joining(","))
                         + ")");
             }
-            for (SqlServerForeignKey foreignKey : this.selectForeignKeys(database, schema, tableName)) {
+            for (SqlServerForeignKey foreignKey : this.<SqlServerForeignKey>selectForeignKeys(database, schema, tableName)) {
                 StringBuilder builder = new StringBuilder("  CONSTRAINT ")
                         .append(DBUtil.wrap(foreignKey.getName(), DBDialect.SQLSERVER))
                         .append(" FOREIGN KEY (")
                         .append(foreignKey.getColumns().stream().map(column ->
-                                DBUtil.wrap(column, DBDialect.SQLSERVER))
+                                        DBUtil.wrap(column, DBDialect.SQLSERVER))
                                 .collect(java.util.stream.Collectors.joining(",")))
                         .append(") REFERENCES ")
                         .append(DBUtil.wrap(foreignKey.getReferencedDatabase(),
                                 foreignKey.getReferencedTable(), DBDialect.SQLSERVER))
                         .append(" (")
                         .append(foreignKey.getReferencedColumns().stream().map(column ->
-                                DBUtil.wrap(column, DBDialect.SQLSERVER))
+                                        DBUtil.wrap(column, DBDialect.SQLSERVER))
                                 .collect(java.util.stream.Collectors.joining(",")))
                         .append(")");
                 if (StringUtil.isNotBlank(foreignKey.getDeletePolicy())) {
@@ -2551,7 +2176,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 }
                 definitions.add(builder.toString());
             }
-            for (SqlServerCheck check : this.selectChecks(database, schema, tableName)) {
+            for (SqlServerCheck check : this.<SqlServerCheck>selectChecks(database, schema, tableName)) {
                 if (StringUtil.isNotBlank(check.getClause())) {
                     definitions.add("  CONSTRAINT " + DBUtil.wrap(check.getName(), DBDialect.SQLSERVER)
                             + " CHECK (" + check.getClause() + ")");
@@ -2578,7 +2203,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 result.append("INDEX ").append(DBUtil.wrap(index.getName(), DBDialect.SQLSERVER))
                         .append(" ON ").append(fullName).append(" (")
                         .append(index.getColumns().stream().map(column ->
-                                DBUtil.wrap(column.getColumnName(), DBDialect.SQLSERVER))
+                                        DBUtil.wrap(column.getColumnName(), DBDialect.SQLSERVER))
                                 .collect(java.util.stream.Collectors.joining(",")))
                         .append(");");
             }
@@ -2931,30 +2556,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询建视图语句
-     *
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 建视图语句
-     */
-    public String showCreateView(String schema, String viewName) {
-        return this.showCreateView(null, schema, viewName);
-    }
-
     public String showCreateView(String database, String schema, String viewName) {
         return this.moduleDefinition("V", schema, viewName);
-    }
-
-    /**
-     * 查询建函数语句
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 建函数语句
-     */
-    public String showCreateFunction(String schema, String functionName) {
-        return this.showCreateFunction(null, schema, functionName);
     }
 
     public String showCreateFunction(String database, String schema, String functionName) {
@@ -3019,30 +2622,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询建过程语句
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 建过程语句
-     */
-    public String showCreateProcedure(String schema, String procedureName) {
-        return this.showCreateProcedure(null, schema, procedureName);
-    }
-
     public String showCreateProcedure(String database, String schema, String procedureName) {
         return this.moduleDefinition("P", schema, procedureName);
-    }
-
-    /**
-     * 查询建触发器语句
-     *
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @return 建触发器语句
-     */
-    public String showCreateTrigger(String schema, String triggerName) {
-        return this.showCreateTrigger(null, schema, triggerName);
     }
 
     public String showCreateTrigger(String database, String schema, String triggerName) {
@@ -3157,12 +2738,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return list;
     }
 
-    /**
-     * 查询数据库信息
-     *
-     * @param name 数据库名称
-     * @return 数据库对象
-     */
+    @Override
     public SqlServerDatabase database(String name) {
         SqlServerDatabase database = new SqlServerDatabase();
         database.setName(name);
@@ -3198,6 +2774,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param name 数据库名称
      * @return 是否存在
      */
+    @Override
     public boolean existDatabase(String name) {
         if (StringUtil.isBlank(name)) {
             return false;
@@ -3340,11 +2917,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return StringUtil.isBlank(database) ? "master" : database;
     }
 
-    @Override
-    public List<SqlServerSchema> selectSchemas() {
-        return this.selectSchemas(null);
-    }
-
     /**
      * 查询指定库下的模式列表
      *
@@ -3464,36 +3036,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询表信息(完整信息)
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表对象
-     */
-    public SqlServerTable selectTable(String schema, String tableName) {
-        return this.selectTable(null, schema, tableName);
-    }
-
-    public SqlServerTable selectTable(String database, String schema, String tableName) {
-        ShellTableSelectParam param = new ShellTableSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
-
-    /**
-     * 查询表信息(简要信息)
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表对象
-     */
-    public SqlServerTable selectTableSimple(String schema, String tableName) {
-        return this.selectTableSimple(null, schema, tableName);
-    }
-
     public SqlServerTable selectTableSimple(String database, String schema, String tableName) {
         ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(false);
@@ -3557,36 +3099,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询视图信息(完整信息)
-     *
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 视图对象
-     */
-    public SqlServerView selectView(String schema, String viewName) {
-        return this.selectView(null, schema, viewName);
-    }
-
-    public SqlServerView selectView(String database, String schema, String viewName) {
-        ShellViewSelectParam param = new ShellViewSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setViewName(viewName);
-        return this.selectView(param);
-    }
-
-    /**
-     * 查询视图信息(简要信息)
-     *
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 视图对象
-     */
-    public SqlServerView selectViewSimple(String schema, String viewName) {
-        return this.selectViewSimple(null, schema, viewName);
     }
 
     public SqlServerView selectViewSimple(String database, String schema, String viewName) {
@@ -3662,33 +3174,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询视图列表(完整信息)
-     *
-     * @param schema 模式名称
-     * @return 视图列表
-     */
-    public List<SqlServerView> selectViews(String schema) {
-        return this.selectViews(null, schema);
-    }
-
-    public List<SqlServerView> selectViews(String database, String schema) {
-        ShellViewSelectParam param = new ShellViewSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectViews(param);
-    }
-
-    /**
-     * 查询视图列表(简要信息)
-     *
-     * @param schema 模式名称
-     * @return 视图列表
-     */
-    public List<SqlServerView> selectViewsSimple(String schema) {
-        return this.selectViewsSimple(null, schema);
     }
 
     public List<SqlServerView> selectViewsSimple(String database, String schema) {
@@ -3787,7 +3272,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param view 视图
      */
-    public void dropView(SqlServerView view) {
+    public void dropView(DBView p) {
+        SqlServerView view = (SqlServerView) p;
         if (view == null || StringUtil.isBlank(view.getSchema()) || StringUtil.isBlank(view.getName())) {
             return;
         }
@@ -3801,17 +3287,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 判断视图是否存在
-     *
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 存在返回true，否则返回false
-     */
-    public boolean existView(String schema, String viewName) {
-        return this.existView(null, schema, viewName);
     }
 
     public boolean existView(String database, String schema, String viewName) {
@@ -3841,7 +3316,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createView(SqlServerCreateViewParam param) {
+    public void createView(ShellViewCreateParam<?> p) {
+        SqlServerCreateViewParam param = (SqlServerCreateViewParam) p;
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -3884,7 +3360,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertView(SqlServerAlertViewParam param) {
+    public void alertView(ShellViewAlertParam<?> p) {
+        SqlServerAlertViewParam param = (SqlServerAlertViewParam) p;
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -3996,21 +3473,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @return 索引列表
      */
     @Override
-    public List<SqlServerIndex> selectSchemaIndexes(String schema) {
-        return this.selectSchemaIndexes(null, schema);
-    }
-
-    public List<SqlServerIndex> selectSchemaIndexes(String database, String schema) {
-        return this.selectSchemaIndexes(new ShellIndexSelectParam(schema));
-    }
-
-    /**
-     * 查询索引列表（模式级别，包含所属表名称）
-     *
-     * @param param 查询参数，包含模式名称与索引名称
-     * @return 索引列表
-     */
-    public List<SqlServerIndex> selectSchemaIndexes(ShellIndexSelectParam param) {
+    public List<SqlServerIndex> selectIndexes(ShellIndexSelectParam param) {
         String schema = param.getScope();
         String indexName = param.getIndexName();
         try {
@@ -4072,17 +3535,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询索引定义
-     *
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     * @return 索引定义
-     */
-    public String selectIndexDefinition(String schema, String indexName) {
-        return this.selectIndexDefinition(null, schema, indexName);
     }
 
     public String selectIndexDefinition(String database, String schema, String indexName) {
@@ -4172,17 +3624,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断索引是否存在
-     *
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     * @return 是否存在
-     */
-    public boolean existIndex(String schema, String indexName) {
-        return this.existIndex(null, schema, indexName);
-    }
-
     public boolean existIndex(String database, String schema, String indexName) {
         try {
             String sql = """
@@ -4217,8 +3658,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param indexName 索引名称
      * @param tableName 表名称
      */
-    public void dropIndex(String schema, String indexName, String tableName) {
-        this.dropIndex(null, schema, indexName, tableName);
+    @Override
+    public void dropIndex(String database, String schema, String indexName) {
+        this.dropIndex(database, schema, indexName, null);
     }
 
     public void dropIndex(String database, String schema, String indexName, String tableName) {
@@ -4227,81 +3669,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         this.executeIndexSql(database, schema, List.of(sql));
     }
 
-    /**
-     * 查询触发器列表（模式/数据库级别，包含所属表名称）
-     *
-     * @param param 查询参数
-     * @return 触发器列表
-     */
-    @Override
-    public List<SqlServerTrigger> selectSchemaTriggers(String scope) {
-        return this.selectSchemaTriggers(null, scope);
-    }
-
-    public List<SqlServerTrigger> selectSchemaTriggers(String database, String scope) {
-        return this.selectSchemaTriggers(new ShellTriggerSelectParam(scope));
-    }
-
-    /**
-     * 查询触发器列表（模式/数据库级别，包含所属表名称）
-     *
-     * @param param 查询参数
-     * @return 触发器列表
-     */
-    public List<SqlServerTrigger> selectSchemaTriggers(ShellTriggerSelectParam param) {
-        ShellTriggerSelectParam selectParam = new ShellTriggerSelectParam();
-        selectParam.setSchema(param.getScope());
-        selectParam.setTriggerName(param.getTriggerName());
-        // 树节点仅需要名称与所属表，不查询完整定义
-        List<SqlServerTrigger> triggers = this.selectTriggers(selectParam);
-        String triggerName = param.getTriggerName();
-        if (StringUtil.isNotBlank(triggerName)) {
-            return triggers.stream()
-                    .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName))
-                    .toList();
-        }
-        return triggers;
-    }
-
-    /**
-     * 查询触发器定义
-     *
-     * @param scope       模式/数据库名称
-     * @param triggerName 触发器名称
-     * @return 触发器定义
-     */
-    public String selectTriggerDefinition(String scope, String triggerName) {
-        return this.selectTriggerDefinition(null, scope, triggerName);
-    }
-
     public String selectTriggerDefinition(String database, String scope, String triggerName) {
         return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(database, scope, triggerName));
     }
 
-    /**
-     * 判断触发器是否存在
-     *
-     * @param scope       模式/数据库名称
-     * @param triggerName 触发器名称
-     * @return 是否存在
-     */
-    public boolean existTrigger(String scope, String triggerName) {
-        return this.existTrigger(null, scope, triggerName);
-    }
-
     public boolean existTrigger(String database, String scope, String triggerName) {
-        return !this.selectSchemaTriggers(new ShellTriggerSelectParam(scope, triggerName)).isEmpty();
-    }
-
-    /**
-     * 删除触发器
-     *
-     * @param scope       模式/数据库名称
-     * @param triggerName 触发器名称
-     * @param tableName   所属表名称
-     */
-    public void dropTrigger(String scope, String triggerName, String tableName) {
-        this.dropTrigger(null, scope, triggerName, tableName);
+        return !this.selectTriggers(new ShellTriggerSelectParam(scope, triggerName)).isEmpty();
     }
 
     public void dropTrigger(String database, String scope, String triggerName, String tableName) {
@@ -4309,43 +3682,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         this.executeTriggerSql(database, scope, List.of(sql));
     }
 
-    /**
-     * 执行触发器相关SQL
-     *
-     * @param scope   模式/数据库名称
-     * @param sqlList SQL列表
-     */
-    public void executeTriggerSql(String scope, List<String> sqlList) {
-        this.executeTriggerSql(null, scope, sqlList);
-    }
-
-    public void executeTriggerSql(String database, String scope, List<String> sqlList) {
-        // 复用与索引一致的通用DDL执行逻辑
-        this.executeIndexSql(database, scope, sqlList);
-    }
-
-    /**
-     * 查询类型列表（模式级别，仅名称与对象类型，不查询完整定义）
-     *
-     * @param param 查询参数
-     * @return 类型列表
-     */
     @Override
-    public List<SqlServerTypeDefinition> selectSchemaTypes(String scope) {
-        return this.selectSchemaTypes(null, scope);
-    }
-
-    public List<SqlServerTypeDefinition> selectSchemaTypes(String database, String scope) {
-        return this.selectSchemaTypes(new ShellTypeSelectParam(scope));
-    }
-
-    /**
-     * 查询类型列表（模式级别，仅名称与对象类型，不查询完整定义）
-     *
-     * @param param 查询参数
-     * @return 类型列表
-     */
-    public List<SqlServerTypeDefinition> selectSchemaTypes(ShellTypeSelectParam param) {
+    public List<SqlServerTypeDefinition> selectTypes(ShellTypeSelectParam param) {
         try {
             Connection connection = this.getConnManager().connection(param.getDbName(), null);
             String sql = """
@@ -4383,17 +3721,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询类型定义
-     *
-     * @param scope    模式名称
-     * @param typeName 类型名称
-     * @return 类型定义
-     */
-    public String selectTypeDefinition(String scope, String typeName) {
-        return this.selectTypeDefinition(null, scope, typeName);
-    }
-
     public String selectTypeDefinition(String database, String scope, String typeName) {
         // 复用已有的完整类型查询，避免重复拼装DDL
         for (SqlServerTypeDefinition type : this.selectTypes(database, scope)) {
@@ -4404,60 +3731,13 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return null;
     }
 
-    /**
-     * 判断类型是否存在
-     *
-     * @param scope    模式名称
-     * @param typeName 类型名称
-     * @return 是否存在
-     */
-    public boolean existType(String scope, String typeName) {
-        return this.existType(null, scope, typeName);
-    }
-
     public boolean existType(String database, String scope, String typeName) {
-        return !this.selectSchemaTypes(new ShellTypeSelectParam(scope, typeName)).isEmpty();
-    }
-
-    /**
-     * 删除类型
-     *
-     * @param scope      模式名称
-     * @param typeName   类型名称
-     * @param objectType 对象类型
-     */
-    public void dropType(String scope, String typeName, String objectType) {
-        this.dropType(null, scope, typeName, objectType);
+        return !this.selectTypes(new ShellTypeSelectParam(scope, typeName)).isEmpty();
     }
 
     public void dropType(String database, String scope, String typeName, String objectType) {
         String sql = "DROP TYPE " + DBUtil.wrap(scope, typeName, DBDialect.SQLSERVER);
         this.executeTypeSql(database, scope, List.of(sql));
-    }
-
-    /**
-     * 执行类型相关SQL
-     *
-     * @param scope   模式名称
-     * @param sqlList SQL列表
-     */
-    public void executeTypeSql(String scope, List<String> sqlList) {
-        this.executeTypeSql(null, scope, sqlList);
-    }
-
-    public void executeTypeSql(String database, String scope, List<String> sqlList) {
-        // 复用与索引一致的通用DDL执行逻辑
-        this.executeIndexSql(database, scope, sqlList);
-    }
-
-    /**
-     * 执行索引相关SQL
-     *
-     * @param schema  模式名称
-     * @param sqlList SQL列表
-     */
-    public void executeIndexSql(String schema, List<String> sqlList) {
-        this.executeIndexSql(null, schema, sqlList);
     }
 
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
@@ -4486,18 +3766,22 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询检查约束列表
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 检查约束列表
-     */
-    public List<SqlServerCheck> selectChecks(String schema, String tableName) {
-        return this.selectChecks(null, schema, tableName);
-    }
+//    /**
+//     * 查询检查约束列表
+//     *
+//     * @param schema    模式名称
+//     * @param tableName 表名称
+//     * @return 检查约束列表
+//     */
+//    public List<SqlServerCheck> selectChecks(String schema, String tableName) {
+//        return this.selectChecks(null, schema, tableName);
+//    }
 
-    public List<SqlServerCheck> selectChecks(String database, String schema, String tableName) {
+    @Override
+    public List<SqlServerCheck> selectChecks(DBCheckSelectParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String tableName = param.getTableName();
         if (!this.isSupportCheckFeature()) {
             return null;
         }
@@ -4542,15 +3826,15 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询有外键的表
-     *
-     * @param schema 模式
-     * @return 结果
-     */
-    public List<String> selectForeignKeyTables(String schema) {
-        return this.selectForeignKeyTables(null, schema);
-    }
+//    /**
+//     * 查询有外键的表
+//     *
+//     * @param schema 模式
+//     * @return 结果
+//     */
+//    public List<String> selectForeignKeyTables(String schema) {
+//        return this.selectForeignKeyTables(null, schema);
+//    }
 
     public List<String> selectForeignKeyTables(String database, String schema) {
         try {
@@ -4580,18 +3864,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询外键列表
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 外键列表
-     */
-    public List<SqlServerForeignKey> selectForeignKeys(String schema, String tableName) {
-        return this.selectForeignKeys(null, schema, tableName);
-    }
-
-    public List<SqlServerForeignKey> selectForeignKeys(String database, String schema, String tableName) {
+    public List<SqlServerForeignKey> selectForeignKeys(DBForeignKeySelectParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String tableName = param.getTableName();
         try {
             String sql = """
                     SELECT
@@ -4894,7 +4170,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(SqlServerCreateTableParam param) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
+        SqlServerCreateTableParam param = (SqlServerCreateTableParam) p;
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -4988,17 +4265,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        return result;
     //    }
 
-    /**
-     * 重命名表
-     *
-     * @param schema       模式名称
-     * @param oldTableName 原表名称
-     * @param newTableName 新表名称
-     */
-    public void renameTable(String schema, String oldTableName, String newTableName) {
-        this.renameTable(null, schema, oldTableName, newTableName);
-    }
-
     public void renameTable(String database, String schema, String oldTableName, String newTableName) {
         try {
             this.renameObject(schema, oldTableName, newTableName);
@@ -5068,16 +4334,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 清空表数据
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     */
-    public void clearTable(String schema, String tableName) {
-        this.clearTable(null, schema, tableName);
-    }
-
     public void clearTable(String database, String schema, String tableName) {
         try {
             Statement statement = this.getConnManager().connection(database, null).createStatement();
@@ -5089,16 +4345,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 截断表
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     */
-    public void truncateTable(String schema, String tableName) {
-        this.truncateTable(null, schema, tableName);
     }
 
     public void truncateTable(String database, String schema, String tableName) {
@@ -5117,16 +4363,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 删除表
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     */
-    public void dropTable(String schema, String tableName) {
-        this.dropTable(null, schema, tableName);
     }
 
     public void dropTable(String database, String schema, String tableName) {
@@ -5418,8 +4654,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     /**
      * 批量插入
      *
-     * @param schema   模式名称
-     * @param sqlList  SQL列表
+     * @param schema        模式名称
+     * @param sqlList       SQL列表
      * @param newConnection 是否使用新连接
      * @return 受影响的行数
      */
@@ -5523,33 +4759,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return DBDialect.SQLSERVER;
     }
 
-    /**
-     * 查询函数列表
-     *
-     * @param schema 模式名称
-     * @return 函数列表
-     */
-    public List<SqlServerFunction> selectFunctions(String schema) {
-        return this.selectFunctions(null, schema);
-    }
-
-    public List<SqlServerFunction> selectFunctions(String database, String schema) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectFunctions(param);
-    }
-
-    /**
-     * 查询函数列表(简要信息)
-     *
-     * @param schema 模式名称
-     * @return 函数列表
-     */
-    public List<SqlServerFunction> selectFunctionsSimple(String schema) {
-        return this.selectFunctionsSimple(null, schema);
-    }
-
     public List<SqlServerFunction> selectFunctionsSimple(String database, String schema) {
         ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(false);
@@ -5640,33 +4849,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询存储过程列表
-     *
-     * @param schema 模式名称
-     * @return 存储过程列表
-     */
-    public List<SqlServerProcedure> selectProcedures(String schema) {
-        return this.selectProcedures(null, schema);
-    }
-
-    public List<SqlServerProcedure> selectProcedures(String database, String schema) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectProcedures(param);
-    }
-
-    /**
-     * 查询存储过程列表(简要信息)
-     *
-     * @param schema 模式名称
-     * @return 存储过程列表
-     */
-    public List<SqlServerProcedure> selectProceduresSimple(String schema) {
-        return this.selectProceduresSimple(null, schema);
-    }
-
     public List<SqlServerProcedure> selectProceduresSimple(String database, String schema) {
         ShellProcedureSelectParam param = new ShellProcedureSelectParam();
         param.setFull(false);
@@ -5755,36 +4937,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询存储过程信息(完整信息)
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 存储过程对象
-     */
-    public SqlServerProcedure selectProcedure(String schema, String procedureName) {
-        return this.selectProcedure(null, schema, procedureName);
-    }
-
-    public SqlServerProcedure selectProcedure(String database, String schema, String procedureName) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setProcedureName(procedureName);
-        return this.selectProcedure(param);
-    }
-
-    /**
-     * 查询存储过程信息(简要信息)
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 存储过程对象
-     */
-    public SqlServerProcedure selectProcedureSimple(String schema, String procedureName) {
-        return this.selectProcedureSimple(null, schema, procedureName);
     }
 
     public SqlServerProcedure selectProcedureSimple(String database, String schema, String procedureName) {
@@ -5952,36 +5104,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询函数信息(完整信息)
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
-    public SqlServerFunction selectFunction(String schema, String functionName) {
-        return this.selectFunction(null, schema, functionName);
-    }
-
-    public SqlServerFunction selectFunction(String database, String schema, String functionName) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setFunctionName(functionName);
-        return this.selectFunction(param);
-    }
-
-    /**
-     * 查询函数信息(简要信息)
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
-    public SqlServerFunction selectFunctionSimple(String schema, String functionName) {
-        return this.selectFunctionSimple(null, schema, functionName);
     }
 
     public SqlServerFunction selectFunctionSimple(String database, String schema, String functionName) {

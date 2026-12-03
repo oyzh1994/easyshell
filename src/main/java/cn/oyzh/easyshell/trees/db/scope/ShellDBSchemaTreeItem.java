@@ -13,6 +13,8 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -254,11 +256,19 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 
     @Override
     public List<? extends DBIndex> selectIndexes() {
-        String database = this.scopeDatabase();
-        if (database == null) {
-            return this.client().selectSchemaIndexes(this.indexScope());
-        }
-        return this.client().selectSchemaIndexes(database, this.indexScope());
+        return this.client().selectIndexes(this.indexSelectParam());
+    }
+
+    /**
+     * 构造索引查询参数
+     * <p>库级方言只写库，模式级方言只写模式，双层方言两者都写，避免两参重载的语义歧义。
+     *
+     * @return 索引查询参数
+     */
+    protected ShellIndexSelectParam indexSelectParam() {
+        ShellIndexSelectParam param = new ShellIndexSelectParam();
+        this.client().applyScope(param, this.scopeDatabase(), this.indexScope());
+        return param;
     }
 
     @Override
@@ -322,11 +332,19 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 
     @Override
     public List<? extends DBTrigger> selectTriggers() {
-        String database = this.scopeDatabase();
-        if (database == null) {
-            return this.client().selectSchemaTriggers(this.triggerScope());
-        }
-        return this.client().selectSchemaTriggers(database, this.triggerScope());
+        return this.client().selectTriggers(this.triggerSelectParam());
+    }
+
+    /**
+     * 构造触发器查询参数
+     *
+     * @return 触发器查询参数
+     */
+    protected ShellTriggerSelectParam triggerSelectParam() {
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
+        param.setFull(true);
+        this.client().applyScope(param, this.scopeDatabase(), this.triggerScope());
+        return param;
     }
 
     @Override

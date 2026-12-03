@@ -32,7 +32,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
         super(DBDialect.H2);
         this.dbName = dbName;
         this.client = client;
-        this.schema = client.schema(dbName);
+        this.schema = client.schemaName(dbName);
     }
 
     @Override
@@ -67,7 +67,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
     private void dumpDatabase() throws Exception {
         this.fileWriter.writeLine("CREATE SCHEMA IF NOT EXISTS "
                 + H2GeneratorUtil.quote(this.schema) + ";");
-        for (H2Table table : this.client.selectTablesSimple(this.schema)) {
+        for (H2Table table : this.client.<H2Table>selectTablesSimple(this.schema)) {
             this.checkInterrupt();
             try {
                 this.dumpTable(table.getName(), false);
@@ -75,7 +75,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (H2Index index : this.client.selectSchemaIndexes(this.schema)) {
+        for (H2Index index : this.client.<H2Index>selectIndexes(this.schema)) {
             if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }
@@ -87,7 +87,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (H2View view : this.client.selectViewsSimple(this.schema)) {
+        for (H2View view : this.client.<H2View>selectViewsSimple(this.schema)) {
             this.checkInterrupt();
             try {
                 // 视图 DDL 由 VIEW_DEFINITION 重建
@@ -101,7 +101,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (H2Trigger trigger : this.client.selectSchemaTriggers(this.schema)) {
+        for (H2Trigger trigger : this.client.<H2Trigger>selectTriggers(this.schema)) {
             if (StringUtil.isBlank(trigger.getDefinition())) {
                 continue;
             }
@@ -164,7 +164,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     private void dumpTableIndexes(String tableName) throws Exception {
-        for (H2Index index : this.client.selectIndexes(this.schema, tableName)) {
+        for (H2Index index : this.client.<H2Index>selectIndexes(this.schema, tableName)) {
             if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }
@@ -181,7 +181,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     private void dumpTableTriggers(String tableName) throws Exception {
-        for (H2Trigger trigger : this.client.selectTriggers(this.schema, tableName)) {
+        for (H2Trigger trigger : this.client.<H2Trigger>selectTriggers(null, this.schema, tableName)) {
             if (StringUtil.isBlank(trigger.getDefinition())) {
                 continue;
             }

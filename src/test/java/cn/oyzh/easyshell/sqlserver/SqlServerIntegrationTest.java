@@ -168,7 +168,7 @@ public class SqlServerIntegrationTest {
                 )
                 """);
         assertTrue(client.tableSize(SOURCE_SCHEMA) >= 1);
-        assertTrue(client.selectSchemas().stream()
+        assertTrue(client.<SqlServerSchema>selectSchemas().stream()
                 .anyMatch(schema -> SOURCE_SCHEMA.equals(schema.getName())));
         assertNotNull(client.selectTable(SOURCE_SCHEMA, table));
         var plan = client.explainSql(SOURCE_SCHEMA, "SELECT * FROM [EASYSHELL_SRC].["
@@ -319,7 +319,7 @@ public class SqlServerIntegrationTest {
 
     @Test
     public void clientShowsBuiltInSchemasAndDropsEmptySchema() {
-        Map<String, SqlServerSchema> schemas = client.selectSchemas().stream()
+        Map<String, SqlServerSchema> schemas = client.<SqlServerSchema>selectSchemas().stream()
                 .collect(Collectors.toMap(SqlServerSchema::getName, schema -> schema));
         assertTrue(schemas.containsKey("dbo"));
         assertTrue(schemas.containsKey("guest"));
@@ -419,7 +419,7 @@ public class SqlServerIntegrationTest {
         functionParam.setSchema(SOURCE_SCHEMA);
         functionParam.setFunction(function);
         client.createFunction(functionParam);
-        assertNotNull(client.selectFunction(SOURCE_SCHEMA, functionName));
+        assertNotNull(client.<SqlServerFunction>selectFunction(SOURCE_SCHEMA, functionName));
         var functionResults = client.executeSql(SOURCE_SCHEMA,
                 "SELECT [EASYSHELL_SRC].[" + functionName + "]() AS [answer]");
         assertTrue(functionResults.isSuccess());
@@ -434,7 +434,7 @@ public class SqlServerIntegrationTest {
         procedureParam.setSchema(SOURCE_SCHEMA);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
-        assertNotNull(client.selectProcedure(SOURCE_SCHEMA, procedureName));
+        assertNotNull(client.<SqlServerProcedure>selectProcedure(SOURCE_SCHEMA, procedureName));
 
         SqlServerView selectedView = client.selectView(SOURCE_SCHEMA, viewName);
         assertFalse(selectedView.getDefinition().stripLeading().toUpperCase()
@@ -448,7 +448,7 @@ public class SqlServerIntegrationTest {
         assertEquals(1, client.viewRecords(SOURCE_SCHEMA, viewName, 0L, 10L, null).size());
         assertEquals("新视图注释", client.selectView(SOURCE_SCHEMA, viewName).getComment());
 
-        SqlServerFunction selectedFunction = client.selectFunction(SOURCE_SCHEMA, functionName);
+        SqlServerFunction selectedFunction = client.<SqlServerFunction>selectFunction(SOURCE_SCHEMA, functionName);
         assertFalse(selectedFunction.getDefinition().stripLeading().toUpperCase()
                 .startsWith("CREATE"));
         selectedFunction.setDefinition("RETURN 43;");
@@ -461,7 +461,7 @@ public class SqlServerIntegrationTest {
         assertEquals(43, ((Number) updatedFunctionResults.getResults().getFirst()
                 .getRecords().getFirst().getValue("answer")).intValue());
 
-        SqlServerProcedure selectedProcedure = client.selectProcedure(SOURCE_SCHEMA, procedureName);
+        SqlServerProcedure selectedProcedure = client.<SqlServerProcedure>selectProcedure(SOURCE_SCHEMA, procedureName);
         assertFalse(selectedProcedure.getDefinition().stripLeading().toUpperCase()
                 .startsWith("CREATE"));
         assertEquals("CALLER", selectedProcedure.getSecurityType());
@@ -471,9 +471,9 @@ public class SqlServerIntegrationTest {
         alertProcedureParam.setSchema(SOURCE_SCHEMA);
         alertProcedureParam.setProcedure(selectedProcedure);
         client.alertProcedure(alertProcedureParam);
-        assertTrue(client.selectProcedure(SOURCE_SCHEMA, procedureName)
+        assertTrue(client.<SqlServerProcedure>selectProcedure(SOURCE_SCHEMA, procedureName)
                 .getDefinition().contains("43"));
-        assertEquals("SELF", client.selectProcedure(SOURCE_SCHEMA, procedureName).getSecurityType());
+        assertEquals("SELF", client.<SqlServerProcedure>selectProcedure(SOURCE_SCHEMA, procedureName).getSecurityType());
 
         SqlServerSequence sequence = new SqlServerSequence();
         sequence.setName(sequenceName);
@@ -531,7 +531,7 @@ public class SqlServerIntegrationTest {
         functionCreate.setSchema(SOURCE_SCHEMA);
         functionCreate.setFunction(function);
         client.createFunction(functionCreate);
-        SqlServerFunction selectedFunction = client.selectFunction(SOURCE_SCHEMA, functionName);
+        SqlServerFunction selectedFunction = client.<SqlServerFunction>selectFunction(SOURCE_SCHEMA, functionName);
         assertEquals("CALLER", selectedFunction.getSecurityType());
         assertTrue(selectedFunction.getParams().stream()
                 .allMatch(param -> "IN".equals(param.getMode())));
@@ -540,7 +540,7 @@ public class SqlServerIntegrationTest {
         functionAlert.setSchema(SOURCE_SCHEMA);
         functionAlert.setFunction(selectedFunction);
         client.alertFunction(functionAlert);
-        assertEquals("SELF", client.selectFunction(SOURCE_SCHEMA, functionName).getSecurityType());
+        assertEquals("SELF", client.<SqlServerFunction>selectFunction(SOURCE_SCHEMA, functionName).getSecurityType());
         var functionResults = client.executeSql(SOURCE_SCHEMA,
                 "SELECT [EASYSHELL_SRC].[" + functionName + "](1,2,3) AS [answer]");
         assertEquals(6, ((Number) functionResults.getResults().getFirst()
@@ -565,7 +565,7 @@ public class SqlServerIntegrationTest {
         procedureCreate.setSchema(SOURCE_SCHEMA);
         procedureCreate.setProcedure(procedure);
         client.createProcedure(procedureCreate);
-        SqlServerProcedure selectedProcedure = client.selectProcedure(SOURCE_SCHEMA, procedureName);
+        SqlServerProcedure selectedProcedure = client.<SqlServerProcedure>selectProcedure(SOURCE_SCHEMA, procedureName);
         assertEquals("OUT", selectedProcedure.getParams().stream()
                 .filter(param -> "result".equals(param.getName()))
                 .findFirst().orElseThrow().getMode());
@@ -604,7 +604,7 @@ public class SqlServerIntegrationTest {
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
         client.cloneProcedure(SOURCE_SCHEMA, procedureName, procedureClone);
-        assertEquals("SELF", client.selectProcedure(SOURCE_SCHEMA, procedureClone).getSecurityType());
+        assertEquals("SELF", client.<SqlServerProcedure>selectProcedure(SOURCE_SCHEMA, procedureClone).getSecurityType());
 
         SqlServerFunction function = new SqlServerFunction();
         function.setName(functionName);
@@ -1213,7 +1213,7 @@ public class SqlServerIntegrationTest {
                 + tableName + "] ([NAME],[AMOUNT]) VALUES (N'trigger',1)");
         assertEquals(1, client.selectRecordCount(selectParamFor(SOURCE_SCHEMA, triggerLog)));
         assertEquals(1, client.selectTriggers(SOURCE_SCHEMA, tableName).size());
-        SqlServerTrigger createdTrigger = client.selectTriggers(SOURCE_SCHEMA, tableName).getFirst();
+        SqlServerTrigger createdTrigger = client.<SqlServerTrigger>selectTriggers(SOURCE_SCHEMA, tableName).getFirst();
         assertFalse(createdTrigger.getDefinition().contains("END;;"));
         createdTrigger.setDefinition("BEGIN INSERT INTO [EASYSHELL_SRC].[" + triggerLog
                 + "] ([SOURCE_ID]) SELECT [ID] FROM inserted; END;;");

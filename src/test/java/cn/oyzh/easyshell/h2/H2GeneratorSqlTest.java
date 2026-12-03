@@ -301,4 +301,30 @@ public class H2GeneratorSqlTest {
         assertTrue(sql, sql.contains("NULL"));
         assertFalse(sql, sql.contains("JSON ''"));
     }
+
+    @Test
+    public void testReplaceCreateObjectNameKeepsNoSchemaPrefix() {
+        // 定义语句由元数据重建时会带「模式.」限定名，替换对象名时必须丢弃模式前缀
+        assertEquals("CREATE INDEX \"IDX_X\" ON \"PUBLIC\".\"T1\" (\"A\");",
+                H2GeneratorUtil.replaceCreateObjectName(
+                        "CREATE INDEX \"PUBLIC\".\"IDX_A\" ON \"PUBLIC\".\"T1\" (\"A\");", "IDX_X"));
+        // 未限定名保持原行为
+        assertEquals("CREATE INDEX \"IDX_X\" ON \"T1\" (\"A\");",
+                H2GeneratorUtil.replaceCreateObjectName("CREATE INDEX IDX_A ON \"T1\" (\"A\");", "IDX_X"));
+        // 反引号限定名
+        assertEquals("CREATE UNIQUE INDEX \"IDX_X\" ON `T1` (`A`);",
+                H2GeneratorUtil.replaceCreateObjectName(
+                        "CREATE UNIQUE INDEX `PUBLIC`.`IDX_A` ON `T1` (`A`);", "IDX_X"));
+    }
+
+    @Test
+    public void testReplaceTableReferenceWithSchemaPrefix() {
+        assertEquals("CREATE INDEX \"PUBLIC\".\"IDX_X\" ON \"PUBLIC\".\"DST\" (\"A\");",
+                H2GeneratorUtil.replaceTableReference(
+                        "CREATE INDEX \"PUBLIC\".\"IDX_X\" ON \"PUBLIC\".\"SRC\" (\"A\");", "SRC", "DST"));
+        assertEquals("SELECT * FROM PUBLIC.DST", 
+                H2GeneratorUtil.replaceTableReference("SELECT * FROM PUBLIC.SRC", "SRC", "DST"));
+        assertEquals("SELECT * FROM \"DST\"", 
+                H2GeneratorUtil.replaceTableReference("SELECT * FROM \"SRC\"", "SRC", "DST"));
+    }
 }

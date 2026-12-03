@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlserver.procedure;
 
+import cn.oyzh.fx.db.DBProcedure;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineSchema;
 
@@ -9,7 +10,7 @@ import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineSchema;
  * @author oyzh
  * @since 2026-09-02
  */
-public class SqlServerProcedure extends SqlServerRoutineSchema implements ObjectCopier<SqlServerProcedure> {
+public class SqlServerProcedure extends SqlServerRoutineSchema implements DBProcedure, ObjectCopier<SqlServerProcedure> {
 
     @Override
     public void copy(SqlServerProcedure procedure) {

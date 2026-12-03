@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
@@ -92,7 +93,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
             if (this.dumpType == 1) {
                 // 先缓存视图和触发器定义，再执行对象DROP与CREATE
                 this.views = this.dbClient.selectViews(this.dbName, this.schema);
-                this.triggers = this.dbClient.selectTriggers(this.dbName, this.schema);
+                this.triggers = this.selectTriggers();
                 try {
                     this.dumpType();
                 } catch (Exception ex) {
@@ -463,12 +464,24 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
     }
 
     /**
+     * 查询当前库、模式下的全部触发器
+     *
+     * @return 触发器列表
+     */
+    protected List<SqlServerTrigger> selectTriggers() {
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
+        param.setFull(true);
+        this.dbClient.applyScope(param, this.dbName, this.schema);
+        return this.dbClient.selectTriggers(param);
+    }
+
+    /**
      * 转储触发器
      *
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<SqlServerTrigger> triggers = this.triggers != null ? this.triggers : this.dbClient.selectTriggers(this.dbName, this.schema);
+        List<SqlServerTrigger> triggers = this.triggers != null ? this.triggers : this.selectTriggers();
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (SqlServerTrigger trigger : triggers) {
                 try {

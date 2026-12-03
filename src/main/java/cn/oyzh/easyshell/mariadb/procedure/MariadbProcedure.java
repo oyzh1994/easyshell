@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mariadb.procedure;
 
+import cn.oyzh.fx.db.DBProcedure;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineSchema;
 
@@ -9,7 +10,7 @@ import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineSchema;
  * @author oyzh
  * @since 2026-10-09
  */
-public class MariadbProcedure extends MariadbRoutineSchema implements ObjectCopier<MariadbProcedure> {
+public class MariadbProcedure extends MariadbRoutineSchema implements DBProcedure, ObjectCopier<MariadbProcedure> {
 
     @Override
     public void copy(MariadbProcedure procedure) {

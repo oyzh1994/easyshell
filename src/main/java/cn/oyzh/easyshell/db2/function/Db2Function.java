@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db2.function;
 
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.db2.routine.Db2RoutineParam;
@@ -14,7 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class Db2Function extends Db2RoutineSchema implements ObjectCopier<Db2Function> {
+public class Db2Function extends Db2RoutineSchema implements DBFunction, ObjectCopier<Db2Function> {
 
     /**
      * 返回参数

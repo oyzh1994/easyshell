@@ -29,7 +29,7 @@ public class H2DataExportHandler extends DBDataExportHandler {
         super(DBDialect.H2);
         this.dbName = dbName;
         this.client = client;
-        this.schema = client.schema(dbName);
+        this.schema = client.schemaName(dbName);
         this.config = new DBDataExportConfig();
         this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");
     }

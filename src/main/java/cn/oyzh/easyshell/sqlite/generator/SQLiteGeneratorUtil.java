@@ -299,6 +299,8 @@ public final class SQLiteGeneratorUtil {
         Pattern pattern = Pattern.compile(
                 "(?is)^(\\s*CREATE\\s+(?:TEMP(?:ORARY)?\\s+)?(?:UNIQUE\\s+)?"
                         + "(?:TABLE|INDEX|VIEW|TRIGGER)\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?)"
+                        // 可选的「库/模式.」限定前缀，替换时一并丢弃，避免把限定名误当成对象名
+                        + "(?:(?:\\\"(?:[^\\\"]|\\\"\\\")*\\\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|[^\\s.(]+)\\s*\\.\\s*)?"
                         + "(\\\"(?:[^\\\"]|\\\"\\\")*\\\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|[^\\s(]+)");
         Matcher matcher = pattern.matcher(sql);
         if (!matcher.find()) {

@@ -1,0 +1,184 @@
+package cn.oyzh.easyshell.db;
+
+import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBConnectionScope;
+import cn.oyzh.fx.db.DBDialect;
+import org.junit.Test;
+
+import java.lang.reflect.Method;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * 数据库客户端三级模型架构测试
+ * <p>
+ * 校验 {@link DBClient} 与各数据库客户端统一采用「库 + 模式」双入参，
+ * 并保留仅单作用域的兼容入口；同时校验方言声明的层级与连接划分。
+ *
+ * @author oyzh
+ * @since 2026-12-03
+ */
+public class DBClientScopeArchitectureTest {
+
+    /**
+     * 全部数据库客户端实现类
+     */
+    private static final List<Class<?>> CLIENTS = List.of(
+            cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
+            cn.oyzh.easyshell.mariadb.ShellMariadbClient.class,
+            cn.oyzh.easyshell.oracle.ShellOracleClient.class,
+            cn.oyzh.easyshell.dameng.ShellDamengClient.class,
+            cn.oyzh.easyshell.db2.ShellDb2Client.class,
+            cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
+            cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class,
+            cn.oyzh.easyshell.h2.ShellH2Client.class,
+            cn.oyzh.easyshell.sqlite.ShellSqliteClient.class
+    );
+
+    /**
+     * 双入参必须存在的作用域级方法
+     */
+    private static final String[] SCOPE_METHODS = {
+            "tableSize", "viewSize", "functionSize", "procedureSize",
+            "selectTables", "selectTablesSimple",
+            "selectViews", "selectViewsSimple",
+            "selectIndexes", "selectTriggers"
+    };
+
+    /**
+     * 方言层方法：必须由各客户端实现（DBClient 只保留模版与单参折算）
+     */
+    private static final String[] DIALECT_METHODS = {
+            "selectTables", "selectViews", "selectIndexes", "selectTriggers"
+    };
+
+    @Test
+    public void testClientDeclaresDatabaseAndSchemaOverloads() {
+        for (Class<?> client : CLIENTS) {
+            // 双入参与单入参都必须可调用（实现可位于 DBClient 模版层）
+            for (String name : SCOPE_METHODS) {
+                assertNotNull(client.getSimpleName() + " 缺少 " + name + "(database, schema)",
+                        this.findMethodRecursive(client, name, String.class, String.class));
+                assertNotNull(client.getSimpleName() + " 缺少单作用域 " + name + "(scope)",
+                        this.findMethodRecursive(client, name, String.class));
+            }
+        }
+    }
+
+    @Test
+    public void testClientDeclaresDialectParamMethods() {
+        for (Class<?> client : CLIENTS) {
+            for (String name : DIALECT_METHODS) {
+                Method method = this.findParamMethod(client, name);
+                assertNotNull(client.getSimpleName() + " 缺少方言层 " + name + "(SelectParam)", method);
+                assertTrue(client.getSimpleName() + " 的 " + name
+                        + "(SelectParam) 应声明在客户端中", method.getDeclaringClass() == client);
+            }
+        }
+    }
+
+    @Test
+    public void testClientDeclaresObjectLevelOverloads() {
+        for (Class<?> client : CLIENTS) {
+            assertNotNull(client.getSimpleName() + " 缺少 selectTable(database, schema, tableName)",
+                    this.findMethodRecursive(client, "selectTable", String.class, String.class, String.class));
+            assertNotNull(client.getSimpleName() + " 缺少 showCreateTable(database, schema, tableName)",
+                    this.findMethod(client, "showCreateTable", String.class, String.class, String.class));
+            assertNotNull(client.getSimpleName() + " 缺少 renameTable(database, schema, old, new)",
+                    this.findMethod(client, "renameTable", String.class, String.class,
+                            String.class, String.class));
+            assertNotNull(client.getSimpleName() + " 缺少 clearTable(database, schema, table)",
+                    this.findMethod(client, "clearTable", String.class, String.class, String.class));
+        }
+    }
+
+    @Test
+    public void testDbClientDeclaresPairs() {
+        assertNotNull(this.findMethod(DBClient.class, "selectTables", String.class));
+        assertNotNull(this.findMethod(DBClient.class, "selectTables", String.class, String.class));
+        assertNotNull(this.findMethod(DBClient.class, "selectColumns", String.class, String.class));
+        assertNotNull(this.findMethod(DBClient.class, "selectColumns", String.class, String.class, String.class));
+        assertNotNull(this.findMethod(DBClient.class, "connection", String.class));
+        assertNotNull(this.findMethod(DBClient.class, "connection", String.class, String.class));
+    }
+
+    @Test
+    public void testDialectCapabilities() {
+        // 库层级
+        assertTrue(DBDialect.MYSQL.supportDatabase());
+        assertTrue(DBDialect.SQLITE.supportDatabase());
+        assertTrue(DBDialect.POSTGRESQL.supportDatabase());
+        // 模式层级
+        assertTrue(DBDialect.ORACLE.supportSchema());
+        assertTrue(DBDialect.H2.supportSchema());
+        assertTrue(DBDialect.POSTGRESQL.supportSchema());
+        // 连接划分
+        assertEquals(DBConnectionScope.DATABASE, DBDialect.MYSQL.connectionScope());
+        assertEquals(DBConnectionScope.SCHEMA, DBDialect.ORACLE.connectionScope());
+        assertEquals(DBConnectionScope.DATABASE_SCHEMA, DBDialect.POSTGRESQL.connectionScope());
+        assertEquals(DBConnectionScope.SINGLE, DBDialect.H2.connectionScope());
+        // 单作用域归属
+        assertEquals("db", DBDialect.MYSQL.scopeLevel().database("db"));
+        assertNotNull(DBDialect.ORACLE.scopeLevel().schema("SCOTT"));
+        assertEquals("SCOTT", DBDialect.ORACLE.scopeLevel().schema("SCOTT"));
+    }
+
+    /**
+     * 查找方法，只匹配声明类型为 {@code String} 的入参
+     *
+     * @param type   类型
+     * @param name   方法名
+     * @param params 入参类型
+     * @return 方法，未找到返回 null
+     */
+    private Method findMethod(Class<?> type, String name, Class<?>... params) {
+        try {
+            return type.getDeclaredMethod(name, params);
+        } catch (NoSuchMethodException ex) {
+            return null;
+        }
+    }
+
+    /**
+     * 查找方法，包含接口中的默认实现
+     *
+     * @param type   类型
+     * @param name   方法名
+     * @param params 入参类型
+     * @return 方法，未找到返回 null
+     */
+    private Method findMethodRecursive(Class<?> type, String name, Class<?>... params) {
+        Method method = this.findMethod(type, name, params);
+        if (method != null) {
+            return method;
+        }
+        for (Class<?> iface : type.getInterfaces()) {
+            method = this.findMethodRecursive(iface, name, params);
+            if (method != null) {
+                return method;
+            }
+        }
+        Class<?> superType = type.getSuperclass();
+        return superType == null ? null : this.findMethodRecursive(superType, name, params);
+    }
+
+    /**
+     * 查找唯一入参为查询参数对象的方法
+     *
+     * @param type 类型
+     * @param name 方法名
+     * @return 方法，未找到返回 null
+     */
+    private Method findParamMethod(Class<?> type, String name) {
+        for (Method method : type.getDeclaredMethods()) {
+            if (method.getName().equals(name) && method.getParameterCount() == 1
+                    && method.getParameterTypes()[0].getSimpleName().endsWith("SelectParam")) {
+                return method;
+            }
+        }
+        return null;
+    }
+}

@@ -723,7 +723,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表索引列表
      */
     public List<DamengIndex> indexes(String tableName) {
-        return this.client().indexes(this.schema(), tableName);
+        return this.client().selectIndexes(this.schema(), tableName);
     }
 
     /**
@@ -857,7 +857,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 
     @Override
     public void dropIndex(String indexName, String tableName) {
-        this.client().dropIndex(this.schema(), indexName, tableName);
+        this.client().dropIndex(null, this.schema(), indexName);
     }
 
     @Override
@@ -879,7 +879,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectSchemaTypes(this.typeScope());
+        return this.client().selectTypes(this.typeScope());
     }
 
     @Override

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mariadb.function;
 
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
@@ -14,7 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2026-10-09
  */
-public class MariadbFunction extends MariadbRoutineSchema implements ObjectCopier<MariadbFunction> {
+public class MariadbFunction extends MariadbRoutineSchema implements DBFunction, ObjectCopier<MariadbFunction> {
 
     /**
      * 返回参数

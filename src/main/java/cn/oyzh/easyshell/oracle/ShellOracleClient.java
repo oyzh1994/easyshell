@@ -1,20 +1,16 @@
 package cn.oyzh.easyshell.oracle;
 
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.DBView;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
-import cn.oyzh.fx.db.param.ShellIndexSelectParam;
-import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
-import cn.oyzh.fx.db.param.ShellTableSelectParam;
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
-import cn.oyzh.fx.db.param.ShellTypeSelectParam;
-import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -72,13 +68,26 @@ import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.conn.DBConnConfig;
-import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.conn.DBConnConfig;
+import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
+import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.ShellTypeSelectParam;
+import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.sql.DBOraclePagination;
@@ -352,67 +361,51 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     //        return this.getState() == ShellConnState.CONNECTING;
     //    }
 
+    /**
+     * 获取表数量
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 表数量
+     */
     @Override
-    public int tableSize(String schema) {
-        int size = 0;
-        try {
-            Connection connection = this.getConnManager().connection(schema);
-            String sql = "SELECT COUNT(*) FROM ALL_TABLES WHERE OWNER = ? AND NVL(NESTED, 'NO') = 'NO'";
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, schema);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            if (resultSet.next()) {
-                size = resultSet.getInt(1);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        return size;
+    public int tableSize(String database, String schema) {
+        String owner = this.scopeOf(database, schema);
+        String sql = "SELECT COUNT(*) FROM ALL_TABLES WHERE OWNER = ? AND NVL(NESTED, 'NO') = 'NO'";
+        return this.count(database, owner, sql, owner);
     }
 
+    /**
+     * 获取视图数量
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 视图数量
+     */
     @Override
-    public int viewSize(String schema) {
-        int size = 0;
-        try {
-            Connection connection = this.getConnManager().connection(schema);
-            String sql = "SELECT COUNT(*) FROM ALL_VIEWS WHERE OWNER = ?";
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, schema);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            if (resultSet.next()) {
-                size = resultSet.getInt(1);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        return size;
+    public int viewSize(String database, String schema) {
+        String owner = this.scopeOf(database, schema);
+        String sql = "SELECT COUNT(*) FROM ALL_VIEWS WHERE OWNER = ?";
+        return this.count(database, owner, sql, owner);
     }
 
     /**
      * 执行SQL语句
      *
-     * @param schema 模式名称
-     * @param sql    SQL语句
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sql      SQL语句
      * @return 执行结果
      */
-    public DBQueryResults<ShellOracleExecuteResult> executeSql(String schema, String sql) {
+    public DBQueryResults<ShellOracleExecuteResult> executeSql(String database, String schema, String sql) {
+        schema = this.scopeOf(database, schema);
         DBQueryResults<ShellOracleExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
         try {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.ORACLE);
             List<String> list = parser.parseSql();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(database, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
@@ -450,6 +443,19 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 单作用域入口，按方言归属到库或模式。
+     * 执行SQL语句
+     *
+     * @param schema 模式名称
+     * @param sql    SQL语句
+     * @return 执行结果
+     */
+    public DBQueryResults<ShellOracleExecuteResult> executeSql(String schema, String sql) {
+        return this.executeSql(null, schema, sql);
+    }
+
+
+    /**
      * 执行SQL语句
      *
      * @param sql SQL语句
@@ -459,71 +465,60 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return this.executeSql(null, sql);
     }
 
-    @Override
-    public int insertBatch(String schema, List<String> sqlList) {
+    public int insertBatch(String database, String schema, List<String> sqlList) {
+        schema = this.scopeOf(database, schema);
         return this.insertBatch(schema, sqlList, false);
     }
 
-    @Override
-    public int procedureSize(String schema) {
-        int size = 0;
-        try {
-            Connection connection = this.getConnManager().connection(schema);
-            String sql = """
-                    SELECT
-                        COUNT(*)
-                    FROM
-                        ALL_OBJECTS
-                    WHERE
-                        OWNER = ?
-                    AND
-                        OBJECT_TYPE = 'PROCEDURE'
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, schema);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            if (resultSet.next()) {
-                size = resultSet.getInt(1);
-            }
-            IOUtil.close(resultSet);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        return size;
+    public int insertBatch(String schema, List<String> sqlList) {
+        return this.insertBatch(null, schema, sqlList);
     }
 
+
+    /**
+     * 获取存储过程数量
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 存储过程数量
+     */
     @Override
-    public int functionSize(String schema) {
-        int size = 0;
-        try {
-            Connection connection = this.getConnManager().connection(schema);
-            String sql = """
-                    SELECT
-                        COUNT(*)
-                    FROM
-                        ALL_OBJECTS
-                    WHERE
-                        OWNER = ?
-                    AND
-                        OBJECT_TYPE = 'FUNCTION'
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, schema);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            if (resultSet.next()) {
-                size = resultSet.getInt(1);
-            }
-            IOUtil.close(resultSet);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        return size;
+    public int procedureSize(String database, String schema) {
+        String owner = this.scopeOf(database, schema);
+        String sql = """
+                SELECT
+                    COUNT(*)
+                FROM
+                    ALL_OBJECTS
+                WHERE
+                    OWNER = ?
+                AND
+                    OBJECT_TYPE = 'PROCEDURE'
+                """;
+        return this.count(database, owner, sql, owner);
+    }
+
+    /**
+     * 获取函数数量
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 函数数量
+     */
+    @Override
+    public int functionSize(String database, String schema) {
+        String owner = this.scopeOf(database, schema);
+        String sql = """
+                SELECT
+                    COUNT(*)
+                FROM
+                    ALL_OBJECTS
+                WHERE
+                    OWNER = ?
+                AND
+                    OBJECT_TYPE = 'FUNCTION'
+                """;
+        return this.count(database, owner, sql, owner);
     }
 
     /**
@@ -535,7 +530,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             OracleFunction function = param.getFunction();
             if (function != null && StringUtil.isBlank(function.getReturnType())) {
-                OracleFunction original = this.selectFunction(param.getSchema(), function.getName());
+                OracleFunction original = (OracleFunction) this.selectFunction(param.getDbName(), param.getSchema(), function.getName());
                 if (original != null && StringUtil.isNotBlank(original.getReturnType())) {
                     function.setReturnParam(original.getReturnParam());
                 }
@@ -543,7 +538,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             if (function == null || StringUtil.isBlank(function.getReturnType())) {
                 throw new ShellException("Oracle function return type is required");
             }
-            Connection connection = this.getConnManager().connection(param.getSchema());
+            Connection connection = this.connection(null, param.getSchema());
             Statement statement = connection.createStatement();
             String sql = OracleFunctionAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -556,142 +551,12 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询触发器列表
-     *
-     * @param schema 模式
-     * @return 触发器列表
-     */
-    public List<OracleTrigger> selectTriggers(String schema) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectTriggers(param);
-    }
-
-    /**
-     * 查询触发器列表(简要信息)
-     *
-     * @param schema 模式
-     * @return 触发器列表
-     */
-    public List<OracleTrigger> selectTriggersSimple(String schema) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectTriggers(param);
-    }
-
-    /**
-     * 查询触发器列表
-     *
-     * @param schema    模式
-     * @param tableName 表
-     * @return 触发器列表
-     */
-    public List<OracleTrigger> selectTriggers(String schema, String tableName) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setTableName(tableName);
-        return this.selectTriggers(param);
-    }
-
-    //    /**
-    //     * 查询触发器列表
-    //     *
-    //     * @param param 参数
-    //     * @return 触发器列表
-    //     */
-    //    public List<OracleTrigger> selectTriggers(ShellTriggerSelectParam param) {
-    //        try {
-    //            //            String sql = """
-    //            //                        SELECT
-    //            //                            a.TRIGGER_NAME, a.TRIGGERING_EVENT AS EVENT_MANIPULATION, a.TRIGGERING_TYPE AS TRIGGER_TYPE, a.TABLE_NAME AS EVENT_OBJECT_TABLE , dt.TRIGGER_BODY ACTION_STATEMENT
-    //            //                        FROM
-    //            //                            ALL_TRIGGERS a
-    //            //                        LEFT JOIN
-    //            //                            DBA_TRIGGERS dt
-    //            //                        ON
-    //            //                            dt.OWNER = a.OWNER
-    //            //                        AND
-    //            //                            dt.TABLE_NAME = a.TABLE_NAME
-    //            //                        AND
-    //            //                            dt.TRIGGER_NAME = a.TRIGGER_NAME
-    //            //                        WHERE
-    //            //                            A.OWNER = ?
-    //            //                    """;
-    //            String schema = param.getSchema();
-    //            String sql = """
-    //                        SELECT
-    //                            A.TRIGGER_NAME,
-    //                            A.TRIGGERING_TYPE AS TRIGGER_TYPE,
-    //                            A.TABLE_NAME AS EVENT_OBJECT_TABLE,
-    //                            A.TRIGGER_BODY AS ACTION_STATEMENT,
-    //                            A.TRIGGERING_EVENT AS EVENT_MANIPULATION,
-    //                            DBMS_METADATA.GET_DDL('TRIGGER', A.TRIGGER_NAME, A.OWNER) AS DLL
-    //                        FROM
-    //                            ALL_TRIGGERS A
-    //                        WHERE
-    //                            A.OWNER = ?
-    //                    """;
-    //            this.printSql(sql);
-    //            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
-    //            statement.setString(1, schema);
-    //            ResultSet resultSet = statement.executeQuery();
-    //            List<OracleTrigger> list = new ArrayList<>();
-    //            while (resultSet.next()) {
-    //                OracleTrigger trigger = new OracleTrigger();
-    //                String name = resultSet.getString("TRIGGER_NAME");
-    //                String type = resultSet.getString("TRIGGER_TYPE");
-    //                String createDefinition = resultSet.getString("DLL");
-    //                String definition = resultSet.getString("ACTION_STATEMENT");
-    //                String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
-    //                String manipulation = resultSet.getString("EVENT_MANIPULATION");
-    //                trigger.setName(name);
-    //                trigger.setTableName(tableName);
-    //                trigger.setCreateDefinition(createDefinition);
-    //                trigger.setDefinition(ShellOracleHelper.fixTiggerDefinition(definition));
-    //                trigger.setPolicy(type.contains("BEFORE") ? "BEFORE" : "AFTER", manipulation);
-    //                list.add(trigger);
-    //            }
-    //            IOUtil.close(resultSet);
-    //            IOUtil.close(statement);
-    //            return list;
-    //        } catch (Exception ex) {
-    //            throw new ShellException(ex);
-    //        }
-    //    }
-
-    /**
-     * 查询触发器列表
-     *
-     * @param param 查询参数
-     * @return 触发器列表
-     */
+    @Override
     public DBObjects<OracleTrigger> selectTriggers(ShellTriggerSelectParam param) {
         try {
-            //            String sql = """
-            //                        SELECT
-            //                            a.TRIGGER_NAME, a.TRIGGERING_EVENT AS EVENT_MANIPULATION, a.TRIGGERING_TYPE AS TRIGGER_TYPE, a.TABLE_NAME AS EVENT_OBJECT_TABLE , dt.TRIGGER_BODY ACTION_STATEMENT
-            //                        FROM
-            //                            ALL_TRIGGERS a
-            //                        LEFT JOIN
-            //                            DBA_TRIGGERS dt
-            //                        ON
-            //                            dt.OWNER = a.OWNER
-            //                        AND
-            //                            dt.TABLE_NAME = a.TABLE_NAME
-            //                        AND
-            //                            dt.TRIGGER_NAME = a.TRIGGER_NAME
-            //                        WHERE
-            //                            a.OWNER = ?
-            //                        AND
-            //                            a.TABLE_NAME = ?
-            //                    """;
             String schema = param.getSchema();
             PreparedStatement statement;
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String actionStatementColumn = param.isFull()
                     ? "A.TRIGGER_BODY AS ACTION_STATEMENT"
                     : "NULL AS ACTION_STATEMENT";
@@ -781,7 +646,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             PreparedStatement statement;
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT
                         SEQUENCE_OWNER,
@@ -839,7 +704,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     @Override
     public List<OracleTypeDefinition> selectTypes(String schema) {
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             List<OracleTypeDefinition> list = new ArrayList<>();
             String sql = """
                     SELECT TYPE_NAME, TYPECODE
@@ -1027,143 +892,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return product;
     }
 
-    //public void dropEvent(String schema, OracleEvent event) {
-    //    try {
-    //        String sql = "DROP EVENT " + DBUtil.wrap(event.getschema(), event.getName(), DBDialect.ORACLE);
-    //        this.printSql(sql);
-    //        Statement statement = this.getConnManager().connection(schema).createStatement();
-    //        statement.executeUpdate(sql);
-    //        IOUtil.close(statement);
-    //    } catch (Exception ex) {
-    //        ex.printStackTrace();
-    //        throw new ShellException(ex);
-    //    }
-    //}
-
-    //    public void createEvent(String schema, OracleEvent event) {
-    //        try {
-    //            String sql = OracleEventCreateSqlGenerator.generateSql(event);
-    //            this.printSql(sql);
-    //            Statement statement = this.getConnManager().connection(schema).createStatement();
-    //            statement.executeUpdate(sql);
-    //            IOUtil.close(statement);
-    //        } catch (Exception ex) {
-    //            ex.printStackTrace();
-    //            throw new ShellException(ex);
-    //        }
-    //    }
-    //
-    //    public void alertEvent(String schema, OracleEvent event) {
-    //        try {
-    //            String sql = EventAlertSqlGenerator.generateSql(event);
-    //            this.printSql(sql);
-    //            Statement statement = this.getConnManager().connection(schema).createStatement();
-    //            statement.executeUpdate(sql);
-    //            IOUtil.close(statement);
-    //        } catch (Exception ex) {
-    //            ex.printStackTrace();
-    //            throw new ShellException(ex);
-    //        }
-    //    }
-
-    //    public OracleEvent selectEvent(String schema, String eventName) {
-    //        try {
-    //            Connection connection = this.connection(schema, null);
-    //            String sql = """
-    //                    SELECT
-    //                        t1.ENABLED AS STATUS,
-    //                        t1.JOB_ACTION AS ACTION,
-    //                        t1.SCHEDULE_EXPR AS EXPR,
-    //                    FROM
-    //                        USER_SCHEDULER_JOBS t1
-    //                    WHERE
-    //                        t1.JOB_NAME = ?
-    //                    """;
-    //            this.printSql(sql);
-    //            PreparedStatement statement = connection.prepareStatement(sql);
-    //            statement.setString(1, eventName);
-    //            ResultSet resultSet = statement.executeQuery();
-    //            DBUtil.printMetaData(resultSet);
-    //            OracleEvent event = new OracleEvent();
-    //            while (resultSet.next()) {
-    //                String expr = resultSet.getString("EXPR");
-    //                String status = resultSet.getString("STATUS");
-    //                String action = resultSet.getString("ACTION");
-    //                event.setName(eventName);
-    //                event.setStatus("TRUE".equalsIgnoreCase(status) ? "ENABLE" : "DISABLE");
-    //                OracleHelper.parseJobExpr(expr, event);
-    //                OracleHelper.parseJobAction(action, event);
-    //            }
-    //            IOUtil.close(resultSet);
-    //            return event;
-    //        } catch (Exception ex) {
-    //            ex.printStackTrace();
-    //            throw new ShellException(ex);
-    //        }
-    //    }
-
-    //    public Integer eventSize(String schema) {
-    //        int size = 0;
-    //        try {
-    //            Connection connection = this.connection(schema, null);
-    //            String sql = """
-    //                    SELECT
-    //                        COUNT(*)
-    //                    FROM
-    //                        USER_SCHEDULER_JOBS
-    //                    """;
-    //            this.printSql(sql);
-    //            PreparedStatement statement = connection.prepareStatement(sql);
-    //            ResultSet resultSet = statement.executeQuery();
-    //            DBUtil.printMetaData(resultSet);
-    //            if (resultSet.next()) {
-    //                size = resultSet.getInt(1);
-    //            }
-    //            IOUtil.close(resultSet);
-    //        } catch (Exception ex) {
-    //            ex.printStackTrace();
-    //            throw new ShellException(ex);
-    //        }
-    //        return size;
-    //    }
-
-    //    public List<OracleEvent> events(String schema) {
-    //        try {
-    //            Connection connection = this.connection(schema, null);
-    //            String sql = """
-    //                    SELECT
-    //                        t1.JOB_NAME AS NAME,
-    //                        t1.ENABLED AS STATUS,
-    //                        t1.JOB_ACTION AS ACTION,
-    //                        t1.REPEAT_INTERVAL AS EXPR
-    //                    FROM
-    //                        USER_SCHEDULER_JOBS t1
-    //                    """;
-    //            this.printSql(sql);
-    //            PreparedStatement statement = connection.prepareStatement(sql);
-    //            ResultSet resultSet = statement.executeQuery();
-    //            DBUtil.printMetaData(resultSet);
-    //            List<OracleEvent> list = new ArrayList<>();
-    //            while (resultSet.next()) {
-    //                String name = resultSet.getString("NAME");
-    //                String expr = resultSet.getString("EXPR");
-    //                String status = resultSet.getString("STATUS");
-    //                String action = resultSet.getString("ACTION");
-    //                OracleEvent event = new OracleEvent();
-    //                event.setName(name);
-    //                event.setStatus("TRUE".equalsIgnoreCase(status) ? "ENABLE" : "DISABLE");
-    //                OracleHelper.parseJobExpr(expr, event);
-    //                OracleHelper.parseJobAction(action, event);
-    //                list.add(event);
-    //            }
-    //            IOUtil.close(resultSet);
-    //            return list;
-    //        } catch (Exception ex) {
-    //            ex.printStackTrace();
-    //            throw new ShellException(ex);
-    //        }
-    //    }
-
     @Override
     public boolean isSupportFeature(DBFeature feature) {
         try {
@@ -1241,32 +969,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     //    }
 
     /**
-     * 查询表列表(完整信息)
-     *
-     * @param schema 模式名称
-     * @return 表列表
-     */
-    public List<OracleTable> selectTables(String schema) {
-        ShellTableSelectParam param = new ShellTableSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectTables(param);
-    }
-
-    /**
-     * 查询表列表(简要信息)
-     *
-     * @param schema 模式名称
-     * @return 表列表
-     */
-    public List<OracleTable> selectTablesSimple(String schema) {
-        ShellTableSelectParam param = new ShellTableSelectParam();
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectTables(param);
-    }
-
-    /**
      * 查询表列表
      *
      * @param param 查询参数
@@ -1276,7 +978,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             List<OracleTable> tables = new ArrayList<>();
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT 
                         T.TABLE_NAME,
@@ -1327,41 +1029,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
-
-    //    public List<OracleTable> selectTablesSimple(String schema) {
-    //        try {
-    //            List<OracleTable> tables = new ArrayList<>();
-    //            Connection connection = this.getConnManager().connection(schema);
-    //            String sql = """
-    //                        SELECT
-    //                            T.TABLE_NAME, T.TABLESPACE_NAME AS "TABLE_SPACE"
-    //                        FROM
-    //                            ALL_TABLES T
-    //                        WHERE
-    //                            T.OWNER = ?
-    //                    """;
-    //            this.printSql(sql);
-    //            PreparedStatement statement = connection.prepareStatement(sql);
-    //            statement.setString(1, schema);
-    //            ResultSet resultSet = statement.executeQuery();
-    //            DBUtil.printMetaData(resultSet);
-    //            while (resultSet.next()) {
-    //                OracleTable table = new OracleTable();
-    //                String tableName = resultSet.getString("TABLE_NAME");
-    //                String tableSpace = resultSet.getString("TABLE_SPACE");
-    //                table.setschema(schema);
-    //                table.setName(tableName);
-    //                table.setTableSpace(tableSpace);
-    //                tables.add(table);
-    //            }
-    //            IOUtil.close(resultSet);
-    //            IOUtil.close(statement);
-    //            return tables;
-    //        } catch (Exception ex) {
-    //            ex.printStackTrace();
-    //            throw new ShellException(ex);
-    //        }
-    //    }
 
     /**
      * 查询字段列表
@@ -1424,7 +1091,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                     AND
                         C.HIDDEN_COLUMN = 'NO'
                     """;
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, tableName);
@@ -1590,15 +1257,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return ShellSequenceUtil.getBigInteger(resultSet, column);
     }
 
-    /**
-     * 查询记录列表
-     *
-     * @param param 查询参数
-     * @return 记录列表
-     */
-    public List<OracleRecord> selectRecords(ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param) {
+    @Override
+    public List<OracleRecord> selectRecords(ShellRecordSelectParam<?, ?> param) {
         try {
-            Connection connection = this.getConnManager().connection(param.getSchema());
+            Connection connection = this.connection(null, param.getSchema());
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), DBDialect.ORACLE));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
@@ -1616,7 +1278,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             List<OracleRecord> records = new ArrayList<>();
             List<OracleColumn> columns;
             if (param.getColumns() != null) {
-                columns = param.getColumns();
+                columns = param.columns();
             } else {
                 columns = ShellOracleHelper.parseColumns(resultSet);
             }
@@ -1651,16 +1313,12 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询记录总数
-     *
-     * @param param 查询参数
-     * @return 记录总数
-     */
-    public long selectRecordCount(ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param) {
+
+    @Override
+    public long selectRecordCount(ShellRecordSelectParam<?, ?> param) {
         long count = 0;
         try {
-            Connection connection = this.getConnManager().connection(param.getSchema());
+            Connection connection = this.connection(null, param.getSchema());
             StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ");
             builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), DBDialect.ORACLE));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
@@ -1689,7 +1347,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 新增参数
      * @return 受影响的行数
      */
-    public int insertRecord(OracleInsertRecordParam param) {
+    public int insertRecord(ShellRecordInsertParam<?> p) {
+        @SuppressWarnings("unchecked")
+        OracleInsertRecordParam param = (OracleInsertRecordParam) p;
         if (param == null || param.getRecord() == null) {
             return 0;
         }
@@ -1719,7 +1379,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             StringUtil.deleteLast(builder);
             builder.append(")");
-            Connection connection = this.getConnManager().connection(param.getSchema());
+            Connection connection = this.connection(null, param.getSchema());
             String insertSql = builder.toString();
             if (directLobInsert) {
                 return this.insertRecordDirect(connection, insertSql, insertColumns, recordData, primaryKey,
@@ -2205,12 +1865,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 删除参数
      * @return 受影响的行数
      */
-    public int deleteRecord(OracleDeleteRecordParam param) {
+    public int deleteRecord(ShellRecordDeleteParam<?> p) {
+        @SuppressWarnings("unchecked")
+        OracleDeleteRecordParam param = (OracleDeleteRecordParam) p;
         try {
             int updateCount;
             String schema = param.getSchema();
             String tableName = param.getTableName();
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             StringBuilder builder = new StringBuilder();
             builder.append("DELETE FROM ")
                     .append(DBUtil.wrap(schema, tableName, DBDialect.ORACLE))
@@ -2265,7 +1927,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 修改参数
      * @return 受影响的行数
      */
-    public int updateRecord(OracleUpdateRecordParam param) {
+    public int updateRecord(ShellRecordUpdateParam<?> p) {
+        @SuppressWarnings("unchecked")
+        OracleUpdateRecordParam param = (OracleUpdateRecordParam) p;
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -2283,7 +1947,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             builder.deleteCharAt(builder.length() - 1);
             builder.append(" WHERE ");
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             if (this.requiresSplitUpdate(setEntries)) {
                 return this.updateRecordSplit(connection, param, setEntries);
             }
@@ -2400,13 +2064,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询建表语句
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      * @return 建表语句
      */
-    public String showCreateTable(String schema, String tableName) {
+    public String showCreateTable(String database, String schema, String tableName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getTableDefinition(connection, schema, tableName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -2417,13 +2083,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询建视图语句
      *
+     * @param database 库名称
      * @param schema   模式名称
      * @param viewName 视图名称
      * @return 建视图语句
      */
-    public String showCreateView(String schema, String viewName) {
+    public String showCreateView(String database, String schema, String viewName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getViewDefinition(connection, schema, viewName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -2434,13 +2102,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询建函数语句
      *
+     * @param database     库名称
      * @param schema       模式名称
      * @param functionName 函数名称
      * @return 建函数语句
      */
-    public String showCreateFunction(String schema, String functionName) {
+    public String showCreateFunction(String database, String schema, String functionName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getFunctionDefinition(connection, schema, functionName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -2451,7 +2121,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     @Override
     public String showCreateSequence(String database, String schema, String sequenceName) {
         try {
-            Connection connection = this.getConnManager().connection(database, schema);
+            Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getSequenceDefinition(connection, schema, sequenceName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -2462,13 +2132,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询建过程语句
      *
+     * @param database      库名称
      * @param schema        模式名称
      * @param procedureName 过程名称
      * @return 建过程语句
      */
-    public String showCreateProcedure(String schema, String procedureName) {
+    public String showCreateProcedure(String database, String schema, String procedureName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getProcedureDefinition(connection, schema, procedureName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -2479,13 +2151,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询建触发器语句
      *
+     * @param database    库名称
      * @param schema      模式名称
      * @param triggerName 触发器名称
      * @return 建触发器语句
      */
-    public String showCreateTrigger(String schema, String triggerName) {
+    public String showCreateTrigger(String database, String schema, String triggerName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getTriggerDefinition(connection, schema, triggerName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -2517,9 +2191,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<OracleSchema> selectSchemas() {
+    public List<OracleSchema> selectSchemas(String database) {
         try {
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database).createStatement();
             List<OracleSchema> list = new ArrayList<>();
             String sql = "SELECT USERNAME AS SCHEMA_NAME FROM ALL_USERS ORDER BY USERNAME";
             this.printSql(sql);
@@ -2540,12 +2214,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询模式信息
-     *
-     * @param schema 模式名称
-     * @return 模式对象
-     */
+    @Override
     public OracleSchema schema(String schema) {
         try {
             OracleSchema dbSchema = new OracleSchema();
@@ -2558,28 +2227,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询表信息(完整信息)
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表对象
-     */
-    public OracleTable selectTable(String schema, String tableName) {
-        ShellTableSelectParam param = new ShellTableSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
-
-    /**
      * 查询表信息(简要信息)
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      * @return 表对象
      */
-    public OracleTable selectTableSimple(String schema, String tableName) {
+    public OracleTable selectTableSimple(String database, String schema, String tableName) {
+        schema = this.scopeOf(database, schema);
         ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(false);
         param.setSchema(schema);
@@ -2600,7 +2256,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             OracleTable table = new OracleTable();
             table.setSchema(schema);
             table.setName(tableName);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT 
                         C.COMMENTS AS "TABLE_COMMENT",
@@ -2644,28 +2300,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询视图信息(完整信息)
-     *
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 视图对象
-     */
-    public OracleView selectView(String schema, String viewName) {
-        ShellViewSelectParam param = new ShellViewSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setViewName(viewName);
-        return this.selectView(param);
-    }
-
-    /**
      * 查询视图信息(简要信息)
      *
+     * @param database 库名称
      * @param schema   模式名称
      * @param viewName 视图名称
      * @return 视图对象
      */
-    public OracleView selectViewSimple(String schema, String viewName) {
+    public OracleView selectViewSimple(String database, String schema, String viewName) {
+        schema = this.scopeOf(database, schema);
         ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(false);
         param.setSchema(schema);
@@ -2708,7 +2351,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         V.VIEW_NAME = ?
                     """.formatted(definitionColumn, securityTypeColumn);
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, viewName);
@@ -2754,25 +2397,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询视图列表(完整信息)
-     *
-     * @param schema 模式名称
-     * @return 视图列表
-     */
-    public List<OracleView> selectViews(String schema) {
-        ShellViewSelectParam param = new ShellViewSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectViews(param);
-    }
-
-    /**
      * 查询视图列表(简要信息)
      *
-     * @param schema 模式名称
+     * @param database 库名称
+     * @param schema   模式名称
      * @return 视图列表
      */
-    public List<OracleView> selectViewsSimple(String schema) {
+    public List<OracleView> selectViewsSimple(String database, String schema) {
+        schema = this.scopeOf(database, schema);
         ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(false);
         param.setSchema(schema);
@@ -2813,7 +2445,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                     """.formatted(definitionColumn, securityTypeColumn);
 
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             ResultSet resultSet = statement.executeQuery();
@@ -2866,10 +2498,11 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param view 视图
      */
-    public void dropView(OracleView view) {
+    public void dropView(DBView p) {
+        OracleView view = (OracleView) p;
         try {
             String sql = "DROP VIEW " + DBUtil.wrap(view.getSchema(), view.getName(), DBDialect.ORACLE);
-            Statement statement = this.getConnManager().connection(view.getSchema()).createStatement();
+            Statement statement = this.connection(null, view.getSchema()).createStatement();
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -2882,15 +2515,17 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 判断视图是否存在
      *
+     * @param database 库名称
      * @param schema   模式名称
      * @param viewName 视图名称
      * @return 存在返回true，否则返回false
      */
-    public boolean existView(String schema, String viewName) {
+    public boolean existView(String database, String schema, String viewName) {
+        schema = this.scopeOf(database, schema);
         boolean result;
         try {
             String sql = "SELECT COUNT(*) FROM ALL_VIEWS WHERE OWNER = ? AND VIEW_NAME = ?";
-            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, viewName);
             ResultSet resultSet = statement.executeQuery();
@@ -2915,7 +2550,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         boolean result;
         try {
             String sql = "SELECT COUNT(*) FROM ALL_OBJECTS WHERE OWNER = ? AND OBJECT_NAME = ? AND OBJECT_TYPE = ?";
-            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+            PreparedStatement statement = this.connection(null, schema).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, objectName);
             statement.setString(3, objectType);
@@ -2937,7 +2572,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public String describeUserTablespaces(String schema) {
         String sql = "SELECT USERNAME, DEFAULT_TABLESPACE, TEMPORARY_TABLESPACE FROM USER_USERS";
-        try (PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+        try (PreparedStatement statement = this.connection(null, schema).prepareStatement(sql);
              ResultSet resultSet = statement.executeQuery()) {
             if (resultSet.next()) {
                 return resultSet.getString(1)
@@ -2955,7 +2590,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createView(OracleCreateViewParam param) {
+    public void createView(ShellViewCreateParam<?> p) {
+        OracleCreateViewParam param = (OracleCreateViewParam) p;
         Connection connection = null;
         try {
             List<String> sqlList = OracleViewCreateSqlGenerator.generateSql(param, this.supportsBequeath());
@@ -2964,7 +2600,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 return;
             }
             String schema = param.getSchema();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {
@@ -2989,7 +2625,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertView(OracleAlertViewParam param) {
+    public void alertView(ShellViewAlertParam<?> p) {
+        OracleAlertViewParam param = (OracleAlertViewParam) p;
         Connection connection = null;
         try {
             List<String> sqlList = OracleViewAlertSqlGenerator.generateSql(param, this.supportsBequeath());
@@ -2998,7 +2635,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 return;
             }
             String schema = param.getSchema();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {
@@ -3055,7 +2692,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public List<OracleIndex> indexes(String schema, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT
                         I.INDEX_NAME AS "Key_name",
@@ -3129,17 +2766,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @return 索引列表
      */
     @Override
-    public List<OracleIndex> selectSchemaIndexes(String schema) {
-        return this.selectSchemaIndexes(new ShellIndexSelectParam(schema));
-    }
-
-    /**
-     * 查询索引列表(模式级别，不包含主键、唯一约束、LOB、域索引以及函数索引)
-     *
-     * @param param 查询参数
-     * @return 索引列表
-     */
-    public List<OracleIndex> selectSchemaIndexes(ShellIndexSelectParam param) {
+    public List<OracleIndex> selectIndexes(ShellIndexSelectParam param) {
         try {
             String schema = param.getScope();
             StringBuilder sql = new StringBuilder("""
@@ -3178,7 +2805,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             sql.append(" ORDER BY I.TABLE_NAME, I.INDEX_NAME, C.COLUMN_POSITION");
             this.printSql(sql.toString());
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql.toString());
             int paramIndex = 1;
             statement.setString(paramIndex++, schema);
@@ -3222,22 +2849,24 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @return 索引
      */
     public OracleIndex selectIndex(String schema, String indexName) {
-        List<OracleIndex> indexes = this.selectSchemaIndexes(new ShellIndexSelectParam(schema, indexName));
+        List<OracleIndex> indexes = this.selectIndexes(new ShellIndexSelectParam(schema, indexName));
         return indexes.isEmpty() ? null : indexes.getFirst();
     }
 
     /**
      * 判断索引是否存在
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param indexName 索引名称
      * @return 是否存在
      */
-    public boolean existIndex(String schema, String indexName) {
+    public boolean existIndex(String database, String schema, String indexName) {
+        schema = this.scopeOf(database, schema);
         try {
             String sql = "SELECT COUNT(1) FROM ALL_INDEXES WHERE OWNER = ? AND INDEX_NAME = ?";
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, indexName);
@@ -3257,13 +2886,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询索引定义
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param indexName 索引名称
      * @return 索引定义
      */
-    public String selectIndexDefinition(String schema, String indexName) {
+    public String selectIndexDefinition(String database, String schema, String indexName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getIndexDefinition(connection, schema, indexName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -3276,108 +2907,61 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param index 索引
      */
+    @Override
+    public void dropIndex(String database, String schema, String indexName) {
+        String sql = "DROP INDEX " + DBUtil.wrap(database, schema, indexName, DBDialect.ORACLE);
+        this.executeIndexSql(database, schema, List.of(sql));
+    }
+
     public void dropIndex(OracleIndex index) {
         String sql = "DROP INDEX " + DBUtil.wrap(index.getSchema(), index.getName(), DBDialect.ORACLE);
         this.executeIndexSql(index.getSchema(), Collections.singletonList(sql));
     }
 
     /**
-     * 查询触发器列表（模式/数据库级别，包含所属表名称）
-     *
-     * @param param 查询参数
-     * @return 触发器列表
-     */
-    @Override
-    public List<OracleTrigger> selectSchemaTriggers(String scope) {
-        return this.selectSchemaTriggers(new ShellTriggerSelectParam(scope));
-    }
-
-    /**
-     * 查询触发器列表（模式/数据库级别，包含所属表名称）
-     *
-     * @param param 查询参数
-     * @return 触发器列表
-     */
-    public List<OracleTrigger> selectSchemaTriggers(ShellTriggerSelectParam param) {
-        ShellTriggerSelectParam selectParam = new ShellTriggerSelectParam();
-        selectParam.setSchema(param.getScope());
-        selectParam.setTriggerName(param.getTriggerName());
-        // 树节点仅需要名称与所属表，不查询完整定义
-        List<OracleTrigger> triggers = this.selectTriggers(selectParam);
-        String triggerName = param.getTriggerName();
-        if (StringUtil.isNotBlank(triggerName)) {
-            return triggers.stream()
-                    .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName))
-                    .toList();
-        }
-        return triggers;
-    }
-
-    /**
      * 查询触发器定义
      *
-     * @param scope       模式/数据库名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param triggerName 触发器名称
      * @return 触发器定义
      */
-    public String selectTriggerDefinition(String scope, String triggerName) {
+    public String selectTriggerDefinition(String database, String schema, String triggerName) {
+        String scope = this.scopeOf(database, schema);
         return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(scope, triggerName));
     }
 
     /**
      * 判断触发器是否存在
      *
-     * @param scope       模式/数据库名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param triggerName 触发器名称
      * @return 是否存在
      */
-    public boolean existTrigger(String scope, String triggerName) {
-        return !this.selectSchemaTriggers(new ShellTriggerSelectParam(scope, triggerName)).isEmpty();
+    public boolean existTrigger(String database, String schema, String triggerName) {
+        String scope = this.scopeOf(database, schema);
+        return !this.selectTriggers(new ShellTriggerSelectParam(scope, triggerName)).isEmpty();
     }
 
     /**
      * 删除触发器
      *
-     * @param scope       模式/数据库名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param triggerName 触发器名称
      * @param tableName   所属表名称
      */
-    public void dropTrigger(String scope, String triggerName, String tableName) {
+    public void dropTrigger(String database, String schema, String triggerName, String tableName) {
+        String scope = this.scopeOf(database, schema);
         String sql = "DROP TRIGGER " + DBUtil.wrap(scope, triggerName, DBDialect.ORACLE);
         this.executeTriggerSql(scope, List.of(sql));
     }
 
-    /**
-     * 执行触发器相关SQL
-     *
-     * @param scope   模式/数据库名称
-     * @param sqlList SQL列表
-     */
-    public void executeTriggerSql(String scope, List<String> sqlList) {
-        // 复用与索引一致的通用DDL执行逻辑
-        this.executeIndexSql(scope, sqlList);
-    }
-
-    /**
-     * 查询类型列表（模式级别，仅名称与对象类型，不查询完整定义）
-     *
-     * @param param 查询参数
-     * @return 类型列表
-     */
     @Override
-    public List<OracleTypeDefinition> selectSchemaTypes(String scope) {
-        return this.selectSchemaTypes(new ShellTypeSelectParam(scope));
-    }
-
-    /**
-     * 查询类型列表（模式级别，仅名称与对象类型，不查询完整定义）
-     *
-     * @param param 查询参数
-     * @return 类型列表
-     */
-    public List<OracleTypeDefinition> selectSchemaTypes(ShellTypeSelectParam param) {
+    public List<OracleTypeDefinition> selectTypes(ShellTypeSelectParam param) {
         try {
-            Connection connection = this.getConnManager().connection(param.getScope());
+            Connection connection = this.connection(null, param.getScope());
             String sql = """
                     SELECT TYPE_NAME, TYPECODE
                     FROM ALL_TYPES
@@ -3414,11 +2998,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询类型定义
      *
-     * @param scope    模式名称
+     * @param database 库名称
+     * @param schema   模式名称
      * @param typeName 类型名称
      * @return 类型定义
      */
-    public String selectTypeDefinition(String scope, String typeName) {
+    public String selectTypeDefinition(String database, String schema, String typeName) {
+        String scope = this.scopeOf(database, schema);
         // 复用已有的完整类型查询，避免重复拼装DDL
         for (OracleTypeDefinition type : this.selectTypes(scope)) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
@@ -3436,50 +3022,45 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 判断类型是否存在
      *
-     * @param scope    模式名称
+     * @param database 库名称
+     * @param schema   模式名称
      * @param typeName 类型名称
      * @return 是否存在
      */
-    public boolean existType(String scope, String typeName) {
-        return !this.selectSchemaTypes(new ShellTypeSelectParam(scope, typeName)).isEmpty();
+    public boolean existType(String database, String schema, String typeName) {
+        String scope = this.scopeOf(database, schema);
+        return !this.selectTypes(new ShellTypeSelectParam(scope, typeName)).isEmpty();
     }
 
     /**
      * 删除类型
      *
-     * @param scope      模式名称
+     * @param database   库名称
+     * @param schema     模式名称
      * @param typeName   类型名称
      * @param objectType 对象类型
      */
-    public void dropType(String scope, String typeName, String objectType) {
+    public void dropType(String database, String schema, String typeName, String objectType) {
+        String scope = this.scopeOf(database, schema);
         String sql = "DROP TYPE " + DBUtil.wrap(scope, typeName, DBDialect.ORACLE) + " FORCE";
         this.executeTypeSql(scope, List.of(sql));
     }
 
     /**
-     * 执行类型相关SQL
-     *
-     * @param scope   模式名称
-     * @param sqlList SQL列表
-     */
-    public void executeTypeSql(String scope, List<String> sqlList) {
-        // 复用与索引一致的通用DDL执行逻辑
-        this.executeIndexSql(scope, sqlList);
-    }
-
-    /**
      * 执行索引相关SQL
      *
-     * @param schema  模式名称
-     * @param sqlList SQL列表
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sqlList  SQL列表
      */
-    public void executeIndexSql(String schema, List<String> sqlList) {
+    public void executeIndexSql(String database, String schema, List<String> sqlList) {
+        schema = this.scopeOf(database, schema);
         if (CollectionUtil.isEmpty(sqlList)) {
             return;
         }
         Connection connection = null;
         try {
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(database, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {
@@ -3502,11 +3083,16 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询检查约束列表
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      * @return 检查约束列表
      */
-    public List<OracleCheck> selectChecks(String schema, String tableName) {
+    public List<OracleCheck> selectChecks(DBCheckSelectParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String tableName = param.getTableName();
+        schema = this.scopeOf(database, schema);
         if (!this.isSupportCheckFeature()) {
             return null;
         }
@@ -3529,7 +3115,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         TABLE_NAME = ?
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, tableName);
             ResultSet resultSet = statement.executeQuery();
@@ -3553,6 +3139,19 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
+
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 查询检查约束列表
+//     *
+//     * @param schema    模式名称
+//     * @param tableName 表名称
+//     * @return 检查约束列表
+//     */
+//    public List<OracleCheck> selectChecks(String schema, String tableName) {
+//        return this.selectChecks(null, schema, tableName);
+//    }
+
 
     /**
      * 查询有外键的表
@@ -3595,7 +3194,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         AC.TABLE_NAME
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+            PreparedStatement statement = this.connection(null, schema).prepareStatement(sql);
             statement.setString(1, schema);
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
@@ -3615,11 +3214,16 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询外键列表
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      * @return 外键列表
      */
-    public List<OracleForeignKey> selectForeignKeys(String schema, String tableName) {
+    public List<OracleForeignKey> selectForeignKeys(DBForeignKeySelectParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String tableName = param.getTableName();
+        schema = this.scopeOf(database, schema);
         try {
             String sql = """
                     SELECT
@@ -3663,7 +3267,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         ACC.POSITION
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, tableName);
             ResultSet resultSet = statement.executeQuery();
@@ -3701,11 +3305,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询视图字段列表
      *
+     * @param database 库名称
      * @param schema   模式名称
      * @param viewName 视图名称
      * @return 字段列表
      */
-    public List<OracleColumn> viewColumns(String schema, String viewName) {
+    public List<OracleColumn> viewColumns(String database, String schema, String viewName) {
+        schema = this.scopeOf(database, schema);
         try {
             OracleColumns columns = new OracleColumns();
             String sql = """
@@ -3758,7 +3364,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                     AND
                         C.HIDDEN_COLUMN = 'NO'
                     """;
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, viewName);
@@ -3810,6 +3416,19 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
+
+    /**
+     * 单作用域入口，按方言归属到库或模式。
+     * 查询视图字段列表
+     *
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @return 字段列表
+     */
+    public List<OracleColumn> viewColumns(String schema, String viewName) {
+        return this.viewColumns(null, schema, viewName);
+    }
+
 
     private void initViewGeneratedColumns(Connection connection, String schema, String viewName,
                                           OracleColumns columns) throws SQLException {
@@ -3914,7 +3533,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public List<OracleRecord> viewRecords(String schema, String viewName, Long start, Long limit,
                                           List<OracleRecordFilter> filters, List<OracleColumn> columns) {
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(schema, viewName, DBDialect.ORACLE));
             String filterCondition = DBUtil.buildCondition(filters);
@@ -3979,11 +3598,12 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(OracleCreateTableParam param) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
+        OracleCreateTableParam param = (OracleCreateTableParam) p;
         Connection connection = null;
         try {
             String schema = param.schema();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             Statement statement = connection.createStatement();
             List<String> sqlList = OracleTableCreateSqlGenerator.generateSql(param, this.supportsIdentity());
             connection.setAutoCommit(false);
@@ -4015,7 +3635,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 return;
             }
             String schema = param.getSchema();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {
@@ -4040,7 +3660,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     //        boolean result;
     //        try {
     //            String sql = "SELECT COUNT(*) FROM ALL_TABLES WHERE OWNER = ? AND TABLE_NAME = ?";
-    //            PreparedStatement statement = this.getConnManager().connection(schema).prepareStatement(sql);
+    //            PreparedStatement statement = this.connection(null, schema).prepareStatement(sql);
     //            statement.setString(1, schema);
     //            statement.setString(2, tableName);
     //            ResultSet resultSet = statement.executeQuery();
@@ -4057,15 +3677,17 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 重命名表
      *
+     * @param database     库名称
      * @param schema       模式名称
      * @param oldTableName 原表名称
      * @param newTableName 新表名称
      */
-    public void renameTable(String schema, String oldTableName, String newTableName) {
+    public void renameTable(String database, String schema, String oldTableName, String newTableName) {
+        schema = this.scopeOf(database, schema);
         try {
             String sql = "ALTER TABLE " + DBUtil.wrap(schema, oldTableName, DBDialect.ORACLE)
                     + " RENAME TO " + DBUtil.wrap(newTableName, DBDialect.ORACLE);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(database, schema);
             Statement statement = connection.createStatement();
             this.printSql(sql);
             statement.execute(sql);
@@ -4079,11 +3701,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 重命名视图
      *
+     * @param database    库名称
      * @param schema      模式名称
      * @param oldViewName 原视图名称
      * @param newViewName 新视图名称
      */
-    public void renameView(String schema, String oldViewName, String newViewName) {
+    public void renameView(String database, String schema, String oldViewName, String newViewName) {
+        schema = this.scopeOf(database, schema);
         try {
             // 查询
             OracleView view = this.selectView(schema, oldViewName);
@@ -4103,7 +3727,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         //try {
         //String sql = "ALTER VIEW " + DBUtil.wrap(schema, oldViewName, DBDialect.ORACLE)
         //        + " RENAME TO " + DBUtil.wrap(schema, newViewName, DBDialect.ORACLE);
-        //Connection connection = this.getConnManager().connection(schema);
+        //Connection connection = this.connection(database, schema);
         //Statement statement = connection.createStatement();
         //this.printSql(sql);
         //statement.execute(sql);
@@ -4115,13 +3739,28 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 单作用域入口，按方言归属到库或模式。
+     * 重命名视图
+     *
+     * @param schema      模式名称
+     * @param oldViewName 原视图名称
+     * @param newViewName 新视图名称
+     */
+    public void renameView(String schema, String oldViewName, String newViewName) {
+        this.renameView(null, schema, oldViewName, newViewName);
+    }
+
+
+    /**
      * 重命名函数
      *
-     * @param schema          库名称
+     * @param database        库名称
+     * @param schema          模式名称
      * @param oldFunctionName 函数名称
      * @param newFunctionName 新函数名称
      */
-    public void renameFunction(String schema, String oldFunctionName, String newFunctionName) {
+    public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
+        schema = this.scopeOf(database, schema);
         try {
             this.cloneFunction(schema, oldFunctionName, newFunctionName);
             OracleFunction function = new OracleFunction();
@@ -4135,13 +3774,28 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 单作用域入口，按方言归属到库或模式。
+     * 重命名函数
+     *
+     * @param schema          库名称
+     * @param oldFunctionName 函数名称
+     * @param newFunctionName 新函数名称
+     */
+    public void renameFunction(String schema, String oldFunctionName, String newFunctionName) {
+        this.renameFunction(null, schema, oldFunctionName, newFunctionName);
+    }
+
+
+    /**
      * 重命名过程
      *
-     * @param schema           库名称
+     * @param database         库名称
+     * @param schema           模式名称
      * @param oldProcedureName 过程名称
      * @param newProcedureName 新过程名称
      */
-    public void renameProcedure(String schema, String oldProcedureName, String newProcedureName) {
+    public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
+        schema = this.scopeOf(database, schema);
         try {
             this.cloneProcedure(schema, oldProcedureName, newProcedureName);
             OracleProcedure procedure = new OracleProcedure();
@@ -4155,14 +3809,29 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 单作用域入口，按方言归属到库或模式。
+     * 重命名过程
+     *
+     * @param schema           库名称
+     * @param oldProcedureName 过程名称
+     * @param newProcedureName 新过程名称
+     */
+    public void renameProcedure(String schema, String oldProcedureName, String newProcedureName) {
+        this.renameProcedure(null, schema, oldProcedureName, newProcedureName);
+    }
+
+
+    /**
      * 清空表数据
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      */
-    public void clearTable(String schema, String tableName) {
+    public void clearTable(String database, String schema, String tableName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Statement statement = this.getConnManager().connection(schema).createStatement();
+            Statement statement = this.connection(database, schema).createStatement();
             String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, DBDialect.ORACLE);
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -4176,12 +3845,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 截断表
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      */
-    public void truncateTable(String schema, String tableName) {
+    public void truncateTable(String database, String schema, String tableName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Statement statement = this.getConnManager().connection(schema).createStatement();
+            Statement statement = this.connection(database, schema).createStatement();
             String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, DBDialect.ORACLE);
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -4195,12 +3866,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 删除表
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      */
-    public void dropTable(String schema, String tableName) {
+    public void dropTable(String database, String schema, String tableName) {
+        schema = this.scopeOf(database, schema);
         try {
-            Statement statement = this.getConnManager().connection(schema).createStatement();
+            Statement statement = this.connection(database, schema).createStatement();
             String sql = "DROP TABLE " + DBUtil.wrap(schema, tableName, DBDialect.ORACLE);
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -4392,7 +4065,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.ORACLE);
             List<String> list = parser.parseSql();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
@@ -4442,7 +4115,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.ORACLE);
             String execSql = parser.parseSingleSql();
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             Statement statement = connection.createStatement();
             try {
                 long startTime = System.nanoTime();
@@ -4477,15 +4150,17 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 简单执行SQL
      *
-     * @param schema 模式名称
-     * @param sql    SQL语句
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sql      SQL语句
      */
-    public void executeSqlSimple(String schema, String sql) {
+    public void executeSqlSimple(String database, String schema, String sql) {
+        schema = this.scopeOf(database, schema);
         Connection connection = null;
         try {
             String executableSql = this.stripStatementTerminator(sql);
             this.printSql(executableSql);
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(database, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             statement.execute(executableSql);
@@ -4502,6 +4177,18 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 单作用域入口，按方言归属到库或模式。
+     * 简单执行SQL
+     *
+     * @param schema 模式名称
+     * @param sql    SQL语句
+     */
+    public void executeSqlSimple(String schema, String sql) {
+        this.executeSqlSimple(null, schema, sql);
+    }
+
+
+    /**
      * 批量插入
      *
      * @param schema        模式名称
@@ -4513,7 +4200,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         Connection connection = null;
         int result = 0;
         try {
-            connection = newConnection ? this.getConnManager().newConnection(schema) : this.getConnManager().connection(schema);
+            connection = newConnection ? this.getConnManager().newConnection(schema) : this.connection(null, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {
@@ -4546,25 +4233,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询函数列表
-     *
-     * @param schema 模式名称
-     * @return 函数列表
-     */
-    public List<OracleFunction> selectFunctions(String schema) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectFunctions(param);
-    }
-
-    /**
      * 查询函数列表(简要信息)
      *
-     * @param schema 模式名称
+     * @param database 库名称
+     * @param schema   模式名称
      * @return 函数列表
      */
-    public List<OracleFunction> selectFunctionsSimple(String schema) {
+    public List<OracleFunction> selectFunctionsSimple(String database, String schema) {
+        schema = this.scopeOf(database, schema);
         ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(false);
         param.setSchema(schema);
@@ -4603,7 +4279,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         O.OBJECT_TYPE = 'FUNCTION'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             // 执行SQL查询并获取结果集
@@ -4665,25 +4341,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询存储过程列表
-     *
-     * @param schema 模式名称
-     * @return 存储过程列表
-     */
-    public List<OracleProcedure> selectProcedures(String schema) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectProcedures(param);
-    }
-
-    /**
      * 查询存储过程列表(简要信息)
      *
-     * @param schema 模式名称
+     * @param database 库名称
+     * @param schema   模式名称
      * @return 存储过程列表
      */
-    public List<OracleProcedure> selectProceduresSimple(String schema) {
+    public List<OracleProcedure> selectProceduresSimple(String database, String schema) {
+        schema = this.scopeOf(database, schema);
         ShellProcedureSelectParam param = new ShellProcedureSelectParam();
         param.setFull(false);
         param.setSchema(schema);
@@ -4718,7 +4383,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         O.OBJECT_TYPE = 'PROCEDURE'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             // 执行SQL查询并获取结果集
@@ -4780,21 +4445,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询存储过程信息(完整信息)
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 存储过程对象
-     */
-    public OracleProcedure selectProcedure(String schema, String procedureName) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setProcedureName(procedureName);
-        return this.selectProcedure(param);
-    }
-
-    /**
      * 查询存储过程信息(简要信息)
      *
      * @param schema        模式名称
@@ -4838,7 +4488,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         O.OBJECT_TYPE = 'PROCEDURE'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, produceName);
@@ -4905,7 +4555,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             String sql = "DROP PROCEDURE " + DBUtil.wrap(routine.getSchema(), routine.getName(), DBDialect.ORACLE);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(routine.getSchema()).createStatement();
+            Statement statement = this.connection(null, routine.getSchema()).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -4923,7 +4573,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             String sql = OracleProcedureCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(param.getSchema()).createStatement();
+            Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -4941,7 +4591,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             String sql = OracleProcedureAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(param.getSchema()).createStatement();
+            Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -4959,28 +4609,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             String sql = "DROP FUNCTION " + DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.ORACLE);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(function.getSchema()).createStatement();
+            Statement statement = this.connection(null, function.getSchema()).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询函数信息(完整信息)
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
-    public OracleFunction selectFunction(String schema, String functionName) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam();
-        param.setFull(true);
-        param.setSchema(schema);
-        param.setFunctionName(functionName);
-        return this.selectFunction(param);
     }
 
     /**
@@ -5027,7 +4662,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         O.OBJECT_TYPE = 'FUNCTION'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, functionName);
@@ -5099,7 +4734,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             String sql = OracleFunctionCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(param.getSchema());
+            Connection connection = this.connection(null, param.getSchema());
             Statement statement = connection.createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -5120,7 +4755,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             OracleRecordPrimaryKey primaryKey = param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(schema, tableName, DBDialect.ORACLE))
@@ -5163,7 +4798,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public boolean existAutoIncrement(String schema, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             boolean exist = false;
             //            if (this.isDbaRole()) {
             //                // String sql = "SELECT COUNT(*) FROM ALL_CONSTRAINTS WHERE OWNER = ? AND TABLE_NAME = ? AND CONSTRAINT_TYPE = 'P'";
@@ -5220,7 +4855,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public List<String> selectePrimaryKeys(String schema, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = "SELECT *  FROM ALL_CONSTRAINTS WHERE OWNER = ? AND TABLE_NAME = ? AND CONSTRAINT_TYPE = 'P'";
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.setString(1, schema);
@@ -5295,7 +4930,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
 
         try {
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             // 克隆基本的表结构
             //            String sql = "CREATE TABLE " + DBUtil.wrap(schema, newTableName, DBDialect.ORACLE);
             //            if (!includeRecord) {
@@ -5602,7 +5237,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             sql = sql.replace("VIEW " + DBUtil.wrap(viewName, DBDialect.ORACLE), "VIEW " + DBUtil.wrap(newViewName, DBDialect.ORACLE));
             sql = sql.replace("VIEW " + DBUtil.wrap(schema, viewName, DBDialect.ORACLE), "VIEW " + DBUtil.wrap(schema, newViewName, DBDialect.ORACLE));
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -5627,7 +5262,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             sql = ShellOracleHelper.renameRoutineDefinition(sql, "FUNCTION", functionName, newFunctionName);
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -5652,7 +5287,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             sql = ShellOracleHelper.renameRoutineDefinition(sql, "PROCEDURE", procedureName, newProcedureName);
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -5673,7 +5308,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public List<OracleRoutineParam> listRoutineParam(String schema, String routineName, String routineType) throws Exception {
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT
                     	A.POSITION,
@@ -5869,7 +5504,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             String sql = OracleSequenceCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection(param.getSchema()).createStatement();
+            Statement statement = this.connection(null, param.getSchema()).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -5881,7 +5516,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public int sequenceSize(String schema) {
         int size = 0;
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -5924,7 +5559,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, DBDialect.ORACLE), "SEQUENCE " + DBUtil.wrap(newSequenceName, DBDialect.ORACLE));
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, DBDialect.ORACLE), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, DBDialect.ORACLE));
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(database, schema);
+            Connection connection = this.connection(database, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -5937,7 +5572,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public OracleSequence selectSequence(String schema, String sequenceName) {
         try {
             PreparedStatement statement;
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.connection(null, schema);
             String sql = """
                     SELECT
                         SEQUENCE_OWNER,
@@ -6023,7 +5658,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
             }
-            connection = this.getConnManager().connection(schema);
+            connection = this.connection(null, schema);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {

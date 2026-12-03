@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.dameng.function;
 
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
@@ -14,7 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class DamengFunction extends DamengRoutineSchema implements ObjectCopier<DamengFunction> {
+public class DamengFunction extends DamengRoutineSchema implements DBFunction, ObjectCopier<DamengFunction> {
 
     /**
      * 返回参数

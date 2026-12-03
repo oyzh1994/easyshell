@@ -34,7 +34,7 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
     public H2DataImportHandler(ShellH2Client client, String dbName) {
         super(DBDialect.H2);
         this.dbName = dbName;
-        this.schema = client.schema(dbName);
+        this.schema = client.schemaName(dbName);
         this.client = client;
         this.config = new DBDataImportConfig();
         this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");

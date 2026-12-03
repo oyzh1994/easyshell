@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
@@ -92,7 +93,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
             if (this.dumpType == 1) {
                 // 表使用 CASCADE 删除，会级联删除视图和触发器，必须先缓存它们的定义
                 this.views = this.dbClient.selectViews(this.dbName, this.schema);
-                this.triggers = this.dbClient.selectTriggers(this.dbName, this.schema);
+                this.triggers = this.selectTriggers();
                 try {
                     this.dumpType();
                 } catch (Exception ex) {
@@ -471,12 +472,24 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
     }
 
     /**
+     * 查询当前库、模式下的全部触发器
+     *
+     * @return 触发器列表
+     */
+    protected List<PostgresqlTrigger> selectTriggers() {
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam();
+        param.setFull(true);
+        this.dbClient.applyScope(param, this.dbName, this.schema);
+        return this.dbClient.selectTriggers(param);
+    }
+
+    /**
      * 转储触发器
      *
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<PostgresqlTrigger> triggers = this.triggers != null ? this.triggers : this.dbClient.selectTriggers(this.dbName, this.schema);
+        List<PostgresqlTrigger> triggers = this.triggers != null ? this.triggers : this.selectTriggers();
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (PostgresqlTrigger trigger : triggers) {
                 try {

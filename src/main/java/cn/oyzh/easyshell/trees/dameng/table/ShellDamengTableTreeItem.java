@@ -272,7 +272,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 索引列表
      */
     public List<DamengIndex> indexes() {
-        return this.client().indexes(this.dbName(), this.tableName());
+        return this.client().selectIndexes(this.dbName(), this.tableName());
     }
 
     /**

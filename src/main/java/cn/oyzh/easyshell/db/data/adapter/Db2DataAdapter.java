@@ -52,7 +52,7 @@ public class Db2DataAdapter implements ShellDataAdapter {
     @Override
     public List<String> scopes(Object client) {
         List<String> list = new ArrayList<>();
-        for (Db2Schema schema : ((ShellDb2Client) client).selectSchemas()) {
+        for (Db2Schema schema : ((ShellDb2Client) client).<Db2Schema>selectSchemas()) {
             list.add(schema.getName());
         }
         return list;

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.db2.procedure;
 
+import cn.oyzh.fx.db.DBProcedure;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.db2.routine.Db2RoutineSchema;
 
@@ -9,7 +10,7 @@ import cn.oyzh.easyshell.db2.routine.Db2RoutineSchema;
  * @author oyzh
  * @since 2026-09-02
  */
-public class Db2Procedure extends Db2RoutineSchema implements ObjectCopier<Db2Procedure> {
+public class Db2Procedure extends Db2RoutineSchema implements DBProcedure, ObjectCopier<Db2Procedure> {
 
     @Override
     public void copy(Db2Procedure procedure) {

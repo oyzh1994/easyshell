@@ -120,7 +120,7 @@ public class PostgresqlDataAdapter implements ShellDataAdapter {
         }
         // 兜底：无法列出库时，沿用当前连接的模式列表
         if (list.isEmpty()) {
-            for (PostgresqlSchema schema : dbClient.selectSchemas()) {
+            for (PostgresqlSchema schema : dbClient.<PostgresqlSchema>selectSchemas()) {
                 list.add(schema.getName());
             }
         }

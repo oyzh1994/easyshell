@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.postgresql.function;
 
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
@@ -14,7 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class PostgresqlFunction extends PostgresqlRoutineSchema implements ObjectCopier<PostgresqlFunction> {
+public class PostgresqlFunction extends PostgresqlRoutineSchema implements DBFunction, ObjectCopier<PostgresqlFunction> {
 
     /**
      * 返回参数

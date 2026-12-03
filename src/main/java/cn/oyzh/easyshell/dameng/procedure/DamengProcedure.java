@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.dameng.procedure;
 
+import cn.oyzh.fx.db.DBProcedure;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.dameng.routine.DamengRoutineSchema;
 
@@ -9,7 +10,7 @@ import cn.oyzh.easyshell.dameng.routine.DamengRoutineSchema;
  * @author oyzh
  * @since 2026-09-02
  */
-public class DamengProcedure extends DamengRoutineSchema implements ObjectCopier<DamengProcedure> {
+public class DamengProcedure extends DamengRoutineSchema implements DBProcedure, ObjectCopier<DamengProcedure> {
 
     @Override
     public void copy(DamengProcedure procedure) {

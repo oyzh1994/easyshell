@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite.function;
 
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.fx.db.DBName;
@@ -12,7 +13,7 @@ import cn.oyzh.fx.db.DBName;
  *
  * @since 2026-11-02
  */
-public class SQLiteFunction implements DBName {
+public class SQLiteFunction implements DBFunction, DBName {
 
     public static final String KIND_BUILTIN = "BUILTIN";
 

@@ -242,7 +242,7 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     @Override
     public List<? extends DBIndex> selectIndexes() {
-        return this.client().selectSchemaIndexes(this.indexScope());
+        return this.client().selectIndexes(this.indexScope());
     }
 
     @Override
@@ -293,7 +293,7 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     @Override
     public List<? extends DBTrigger> selectTriggers() {
-        return this.client().selectSchemaTriggers(this.triggerScope());
+        return this.client().selectTriggers(this.triggerScope());
     }
 
     @Override

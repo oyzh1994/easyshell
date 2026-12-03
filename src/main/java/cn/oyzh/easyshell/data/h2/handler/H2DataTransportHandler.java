@@ -51,8 +51,8 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         this.message("Transport Starting");
         this.foreignKeyScripts.clear();
         if (this.sameDatabase()
-                && this.sourceClient.schema(this.sourceDatabase)
-                .equalsIgnoreCase(this.targetClient.schema(this.targetDatabase))) {
+                && this.sourceClient.schemaName(this.sourceDatabase)
+                .equalsIgnoreCase(this.targetClient.schemaName(this.targetDatabase))) {
             throw new IllegalArgumentException("Source and target H2 schemas must be different");
         }
         if (this.tables != null) {
@@ -102,8 +102,8 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
     }
 
     private void transportTable(String tableName) throws Exception {
-        String sourceSchema = this.sourceClient.schema(this.sourceDatabase);
-        String targetSchema = this.targetClient.schema(this.targetDatabase);
+        String sourceSchema = this.sourceClient.schemaName(this.sourceDatabase);
+        String targetSchema = this.targetClient.schemaName(this.targetDatabase);
         String sourceTableName = this.sourceClient.canonicalObjectName(sourceSchema, tableName);
         String targetTableName = this.targetClient.canonicalObjectName(targetSchema, tableName);
         H2Table source = this.sourceClient.selectTable(sourceSchema, sourceTableName);
@@ -154,14 +154,14 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
 
     private void transportForeignKeys() throws Exception {
         for (String sql : this.foreignKeyScripts) {
-            this.targetClient.executeSqlSimple(this.targetClient.schema(this.targetDatabase), sql);
+            this.targetClient.executeSqlSimple(this.targetClient.schemaName(this.targetDatabase), sql);
         }
         this.foreignKeyScripts.clear();
     }
 
     private void transportView(String viewName) throws Exception {
-        String sourceSchema = this.sourceClient.schema(this.sourceDatabase);
-        String targetSchema = this.targetClient.schema(this.targetDatabase);
+        String sourceSchema = this.sourceClient.schemaName(this.sourceDatabase);
+        String targetSchema = this.targetClient.schemaName(this.targetDatabase);
         String sourceViewName = this.sourceClient.canonicalObjectName(sourceSchema, viewName);
         String targetViewName = this.targetClient.canonicalObjectName(targetSchema, viewName);
         String definition = this.sourceClient.viewDefinition(sourceSchema, sourceViewName);
@@ -176,8 +176,8 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
     }
 
     private void transportDeferredDependencies() throws Exception {
-        String sourceSchema = this.sourceClient.schema(this.sourceDatabase);
-        String targetSchema = this.targetClient.schema(this.targetDatabase);
+        String sourceSchema = this.sourceClient.schemaName(this.sourceDatabase);
+        String targetSchema = this.targetClient.schemaName(this.targetDatabase);
         for (String tableName : this.tablesWithDependencies) {
             this.checkInterrupt();
             try {
@@ -208,13 +208,13 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
     private void transportDependencies(String sourceSchema, String targetSchema,
                                        String objectName, String type) {
         if (StringUtil.equalsIgnoreCase(type, "index")) {
-            for (H2Index index : this.sourceClient.selectIndexes(sourceSchema, objectName)) {
+            for (H2Index index : this.sourceClient.<H2Index>selectIndexes(sourceSchema, objectName)) {
                 this.transportDependency(sourceSchema, targetSchema, "INDEX",
                         index.getName(), index.getDefinition());
             }
             return;
         }
-        for (H2Trigger trigger : this.sourceClient.selectTriggers(sourceSchema, objectName)) {
+        for (H2Trigger trigger : this.sourceClient.<H2Trigger>selectTriggers(null, sourceSchema, objectName)) {
             this.transportDependency(sourceSchema, targetSchema, "TRIGGER",
                     trigger.getName(), trigger.getDefinition());
         }

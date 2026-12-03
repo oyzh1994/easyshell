@@ -124,7 +124,7 @@ public class SqlServerDataAdapter implements ShellDataAdapter {
         }
         // 兜底：无法列出库时，沿用当前连接的模式列表
         if (list.isEmpty()) {
-            for (SqlServerSchema schema : dbClient.selectSchemas()) {
+            for (SqlServerSchema schema : dbClient.<SqlServerSchema>selectSchemas()) {
                 if (SYSTEM_SCHEMAS.contains(schema.getName())) {
                     continue;
                 }

@@ -42,6 +42,14 @@ import java.util.List;
  */
 public class ShellH2ClientTest {
 
+    static {
+        // 单个测试类运行时不会经过应用启动流程，需手动初始化 JDBC Provider
+        try {
+            Class.forName("cn.oyzh.easyshell.driver.ShellJdbcDriverContext");
+        } catch (ClassNotFoundException ignored) {
+        }
+    }
+
     private Path tempDir;
 
     @Before
@@ -86,12 +94,12 @@ public class ShellH2ClientTest {
         Assert.assertTrue(schemas.toString(), schemas.contains("S1"));
         Assert.assertTrue(schemas.toString(), schemas.contains("INFORMATION_SCHEMA"));
 
-        Assert.assertEquals(List.of("T1"), client.selectTablesSimple("S1").stream()
+        Assert.assertEquals(List.of("T1"), client.<H2Table>selectTablesSimple("S1").stream()
                 .map(H2Table::getName).toList());
-        Assert.assertEquals(List.of("V1"), client.selectViewsSimple("S1").stream()
+        Assert.assertEquals(List.of("V1"), client.<H2View>selectViewsSimple("S1").stream()
                 .map(H2View::getName).toList());
         Assert.assertEquals(2, client.selectColumns("S1", "T1").size());
-        Assert.assertEquals(List.of("SEQ1"), client.selectSequences("S1").stream()
+        Assert.assertEquals(List.of("SEQ1"), client.<H2Sequence>selectSequences("S1").stream()
                 .map(sequence -> sequence.getName()).toList());
         Assert.assertEquals(List.of("F_SQRT"), client.selectFunctions("S1").stream()
                 .map(routine -> routine.getName()).toList());
@@ -146,7 +154,7 @@ public class ShellH2ClientTest {
             external.setExternalName("java.lang.Math.sqrt");
             client.createFunction(external);
             Assert.assertEquals("java.lang.Math.sqrt",
-                    client.selectFunction("APP", "F_SQRT").getExternalName());
+                    client.<H2Routine>selectFunction("APP", "F_SQRT").getExternalName());
 
             client.dropFunction("APP", "F_PLUS");
             Assert.assertNull(client.selectFunction("APP", "F_PLUS"));
@@ -170,15 +178,15 @@ public class ShellH2ClientTest {
             H2Routine created = client.createRoutine(procedure);
             Assert.assertNotNull(created);
             Assert.assertTrue(created.isProcedure());
-            Assert.assertNotNull(client.selectProcedure("APP", "P_ECHO"));
+            Assert.assertNotNull(client.<H2Routine>selectProcedure("APP", "P_ECHO"));
 
             procedure.setDefinition("void echo(String value) { System.out.print(value); }");
             client.alterRoutine("P_ECHO", procedure);
-            Assert.assertTrue(client.selectProcedure("APP", "P_ECHO")
+            Assert.assertTrue(client.<H2Routine>selectProcedure("APP", "P_ECHO")
                     .getDefinition().contains("System.out.print"));
 
             client.renameFunction("APP", "P_ECHO", "P_PRINT");
-            Assert.assertNull(client.selectProcedure("APP", "P_ECHO"));
+            Assert.assertNull(client.<H2Routine>selectProcedure("APP", "P_ECHO"));
             Assert.assertNotNull(client.selectProcedure("APP", "P_PRINT"));
             client.dropFunction("APP", "P_PRINT");
         } finally {
@@ -274,7 +282,7 @@ public class ShellH2ClientTest {
         client.executeSqlSimple("CREATE TABLE T1(ID INT, NAME VARCHAR(20))");
         client.executeSqlSimple("CREATE UNIQUE HASH INDEX IDX_HASH ON T1(ID)");
 
-        H2Index index = client.selectIndexes("PUBLIC", "T1").stream()
+        H2Index index = client.<H2Index>selectIndexes("PUBLIC", "T1").stream()
                 .filter(item -> "IDX_HASH".equalsIgnoreCase(item.getName()))
                 .findFirst().orElseThrow();
         Assert.assertTrue(index.isUnique());
@@ -291,7 +299,7 @@ public class ShellH2ClientTest {
         client.start(5);
         client.executeSqlSimple("CREATE TABLE T(ID INT PRIMARY KEY, "
                 + "AMOUNT NUMERIC(10,2), CONSTRAINT CK_AMOUNT CHECK(AMOUNT >= 0))");
-        H2Check check = client.selectChecks("PUBLIC", "T").getFirst();
+        H2Check check = client.<H2Check>selectChecks("PUBLIC", "T").getFirst();
         check.setDeleted(true);
 
         H2Table target = new H2Table("T");
@@ -303,7 +311,7 @@ public class ShellH2ClientTest {
         param.getTable().setOriginalName("T");
         client.alertTable(param);
 
-        Assert.assertTrue(client.selectChecks("PUBLIC", "T").isEmpty());
+        Assert.assertTrue(client.<H2Check>selectChecks("PUBLIC", "T").isEmpty());
         client.close();
     }
 
@@ -445,7 +453,7 @@ public class ShellH2ClientTest {
         insert.setRecord(record);
         Assert.assertEquals(1, client.insertRecord(insert));
         Assert.assertEquals(1, client.selectRowCount("\"t1\""));
-        H2Trigger loaded = client.selectTriggers("PUBLIC", "t2").getFirst();
+        H2Trigger loaded = client.<H2Trigger>selectTriggers(null, "PUBLIC", "t2").getFirst();
         Assert.assertFalse("DDL=" + loaded.getCreateDefinition()
                 + "\ndefinition=" + loaded.getDefinition(), loaded.isInvalid());
         Assert.assertEquals("BEFORE INSERT", loaded.getPolicy());
@@ -613,7 +621,7 @@ public class ShellH2ClientTest {
         amount.setSize(12);
         amount.setDigits(3);
 
-        H2Check check = client.selectChecks(client.defaultDatabaseName(), "t").getFirst();
+        H2Check check = client.<H2Check>selectChecks(client.defaultDatabaseName(), "t").getFirst();
         check.setClause("amount >= 10");
         check.setChanged(true);
 

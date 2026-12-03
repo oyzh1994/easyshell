@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlserver.function;
 
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
@@ -14,7 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class SqlServerFunction extends SqlServerRoutineSchema implements ObjectCopier<SqlServerFunction> {
+public class SqlServerFunction extends SqlServerRoutineSchema implements DBFunction, ObjectCopier<SqlServerFunction> {
 
     /**
      * 返回参数

@@ -52,7 +52,7 @@ public class DamengDataAdapter implements ShellDataAdapter {
     @Override
     public List<String> scopes(Object client) {
         List<String> list = new ArrayList<>();
-        for (DamengSchema schema : ((ShellDamengClient) client).selectSchemas()) {
+        for (DamengSchema schema : ((ShellDamengClient) client).<DamengSchema>selectSchemas()) {
             list.add(schema.getName());
         }
         return list;

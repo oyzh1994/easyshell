@@ -52,7 +52,7 @@ public class OracleDataAdapter implements ShellDataAdapter {
     @Override
     public List<String> scopes(Object client) {
         List<String> list = new ArrayList<>();
-        for (OracleSchema schema : ((ShellOracleClient) client).selectSchemas()) {
+        for (OracleSchema schema : ((ShellOracleClient) client).<OracleSchema>selectSchemas()) {
             list.add(schema.getName());
         }
         return list;

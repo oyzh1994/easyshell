@@ -108,7 +108,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                             connection.setAutoCommit(true);
                         }
                     }
-                    for (Db2Trigger trigger : client.selectTriggers(SCHEMA)) {
+                    for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(SCHEMA)) {
                         client.dropTrigger(SCHEMA, trigger.getName(), trigger.getTableName());
                     }
                     client.dropSchema(SCHEMA);

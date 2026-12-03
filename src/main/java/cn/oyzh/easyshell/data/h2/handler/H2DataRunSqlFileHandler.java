@@ -32,7 +32,7 @@ public class H2DataRunSqlFileHandler extends DBDataRunFileHandler<String> {
         super(DBDialect.H2);
         this.dbName = dbName;
         this.client = client;
-        this.schema = client.schema(dbName);
+        this.schema = client.schemaName(dbName);
     }
 
     @Override

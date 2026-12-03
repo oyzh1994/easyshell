@@ -65,6 +65,14 @@ import static org.junit.Assert.fail;
  */
 public class SQLiteDesignAndDataTest {
 
+    static {
+        // 单个测试类运行时不会经过应用启动流程，需手动初始化 JDBC Provider
+        try {
+            Class.forName("cn.oyzh.easyshell.driver.ShellJdbcDriverContext");
+        } catch (ClassNotFoundException ignored) {
+        }
+    }
+
     private static final DBCondition CONTAINS = DBContainsCondition.of(DBDialect.SQLITE);
     private static final DBCondition NOT_CONTAINS = DBNotContainsCondition.of(DBDialect.SQLITE);
     private static final DBCondition NULL = DBNullCondition.of(DBDialect.SQLITE);
@@ -204,7 +212,7 @@ public class SQLiteDesignAndDataTest {
             assertNotNull(client.selectTable("T_FILE_COLLECT1"));
             assertNull(client.selectTable("T_FILE_COLLECT"));
             assertNotNull(client.showCreate("func5"));
-            assertTrue(client.selectSchemaTriggers("main").stream()
+            assertTrue(client.selectTriggers("main").stream()
                     .anyMatch(item -> "trg_func5".equals(item.getName())));
         } finally {
             client.close();

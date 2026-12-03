@@ -257,7 +257,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
 
     @Override
     public List<? extends DBIndex> selectIndexes() {
-        return this.client().selectSchemaIndexes(this.dbName());
+        return this.client().selectIndexes(this.dbName());
     }
 
     @Override
@@ -277,7 +277,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
 
     @Override
     public void dropIndex(String indexName, String tableName) {
-        this.client().dropIndex(this.dbName(), indexName, tableName);
+        this.client().dropIndex(this.dbName(), null, indexName);
     }
 
     @Override
@@ -305,7 +305,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
 
     @Override
     public List<? extends DBTrigger> selectTriggers() {
-        return this.client().selectSchemaTriggers(this.dbName());
+        return this.client().selectTriggers(this.dbName());
     }
 
     @Override

@@ -57,7 +57,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
     }
 
     private void dumpDatabase() throws Exception {
-        for (SQLiteTable table : this.client.selectTables(this.dbName)) {
+        for (SQLiteTable table : this.client.<SQLiteTable>selectTables(this.dbName)) {
             this.checkInterrupt();
             try {
                 this.dumpTable(table.getName(), false);
@@ -65,7 +65,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (SQLiteIndex index : this.client.selectSchemaIndexes(this.dbName)) {
+        for (SQLiteIndex index : this.client.<SQLiteIndex>selectIndexes(this.dbName)) {
             if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }
@@ -77,7 +77,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (SQLiteView view : this.client.selectViewsSimple(this.dbName)) {
+        for (SQLiteView view : this.client.<SQLiteView>selectViewsSimple(this.dbName)) {
             this.checkInterrupt();
             try {
                 String definition = this.client.showCreate(view.getName());
@@ -90,7 +90,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (SQLiteTrigger trigger : this.client.selectTriggers(this.dbName)) {
+        for (SQLiteTrigger trigger : this.client.<SQLiteTrigger>selectTriggers(this.dbName)) {
             if (StringUtil.isBlank(trigger.getCreateDefinition())) {
                 continue;
             }
@@ -132,7 +132,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     private void dumpTableIndexes(String tableName) throws Exception {
-        for (SQLiteIndex index : this.client.selectIndexes(this.dbName, tableName)) {
+        for (SQLiteIndex index : this.client.<SQLiteIndex>selectIndexes(this.dbName, tableName)) {
             if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }
@@ -149,7 +149,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     private void dumpTableTriggers(String tableName) throws Exception {
-        for (SQLiteTrigger trigger : this.client.selectTriggers(this.dbName, tableName)) {
+        for (SQLiteTrigger trigger : this.client.<SQLiteTrigger>selectTriggers(this.dbName, tableName)) {
             if (StringUtil.isBlank(trigger.getCreateDefinition())) {
                 continue;
             }

@@ -57,7 +57,7 @@ public class H2DataAdapter implements ShellDataAdapter {
     @Override
     public List<String> scopes(Object client) {
         List<String> list = new ArrayList<>();
-        for (H2Schema schema : ((ShellH2Client) client).selectSchemas()) {
+        for (H2Schema schema : ((ShellH2Client) client).<H2Schema>selectSchemas()) {
             list.add(schema.getName());
         }
         return list;

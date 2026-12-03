@@ -849,7 +849,7 @@ public class Db2ComplexTypeClientIntegrationTest {
                     connection.setAutoCommit(true);
                 }
             }
-            for (Db2Trigger trigger : client.selectTriggers(schema)) {
+            for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(schema)) {
                 client.dropTrigger(schema, trigger.getName(), trigger.getTableName());
             }
             if (client.existSchema(schema)) {

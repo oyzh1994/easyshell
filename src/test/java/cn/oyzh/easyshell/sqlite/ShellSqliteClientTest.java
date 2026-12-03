@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.exception.ShellException;
@@ -42,6 +43,14 @@ import static org.junit.Assert.fail;
  * @since 2026-11-02
  */
 public class ShellSqliteClientTest {
+
+    static {
+        // 单个测试类运行时不会经过应用启动流程，需手动初始化 JDBC Provider
+        try {
+            Class.forName("cn.oyzh.easyshell.driver.ShellJdbcDriverContext");
+        } catch (ClassNotFoundException ignored) {
+        }
+    }
 
     private Path workDirectory;
 
@@ -464,7 +473,7 @@ public class ShellSqliteClientTest {
         assertEquals(0, client.selectRowCount("renamed_empty"));
         client.cloneTable("renamed", "renamed_copy", true);
         assertEquals(1, client.selectRowCount("renamed_copy"));
-        assertEquals(1, client.selectSchemaIndexes("main").stream()
+        assertEquals(1, client.<SQLiteIndex>selectIndexes("main").stream()
                 .filter(index -> "renamed_copy".equalsIgnoreCase(index.getTableName()))
                 .count());
 

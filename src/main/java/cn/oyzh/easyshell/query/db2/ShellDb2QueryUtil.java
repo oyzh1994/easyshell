@@ -277,7 +277,7 @@ public class ShellDb2QueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<Db2Sequence> sequences = (List<Db2Sequence>) client.selectSequencesSimple(INDEX.currentScope());
+                List<Db2Sequence> sequences = client.<Db2Sequence>selectSequencesSimple(INDEX.currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -304,7 +304,7 @@ public class ShellDb2QueryUtil {
             List<Db2View> views = client.selectViewsSimple(schema);
             List<Db2Function> functions = client.selectFunctionsSimple(schema);
             List<Db2Procedure> procedures = client.selectProceduresSimple(schema);
-            List<Db2Sequence> sequences = (List<Db2Sequence>) client.selectSequencesSimple(schema);
+            List<Db2Sequence> sequences = client.<Db2Sequence>selectSequencesSimple(schema);
             if (!isAvailable(client)) {
                 return;
             }

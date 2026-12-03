@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.oracle.function;
 
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
@@ -14,7 +15,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class OracleFunction extends OracleRoutineSchema implements ObjectCopier<OracleFunction> {
+public class OracleFunction extends OracleRoutineSchema implements DBFunction, ObjectCopier<OracleFunction> {
 
     /**
      * 返回参数
