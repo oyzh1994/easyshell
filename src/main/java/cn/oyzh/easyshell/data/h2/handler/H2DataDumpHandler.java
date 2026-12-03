@@ -6,8 +6,10 @@ import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.record.H2RecordSqlGenerator;
-import cn.oyzh.easyshell.h2.schema.H2SchemaObject;
+import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.table.H2Table;
+import cn.oyzh.easyshell.h2.trigger.H2Trigger;
+import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
 
@@ -65,31 +67,31 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
     private void dumpDatabase() throws Exception {
         this.fileWriter.writeLine("CREATE SCHEMA IF NOT EXISTS "
                 + H2GeneratorUtil.quote(this.schema) + ";");
-        for (H2SchemaObject object : this.client.selectSchemaObjectsIn(this.schema, "table")) {
+        for (H2Table table : this.client.selectTablesSimple(this.schema)) {
             this.checkInterrupt();
             try {
-                this.dumpTable(object.getName(), false);
+                this.dumpTable(table.getName(), false);
             } catch (Exception ex) {
                 this.handleDumpError(ex);
             }
         }
-        for (H2SchemaObject object : this.client.selectSchemaObjectsIn(this.schema, "index")) {
-            if (object.getSql() == null) {
+        for (H2Index index : this.client.selectSchemaIndexes(this.schema)) {
+            if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }
             this.checkInterrupt();
             try {
-                this.writeSql(object.getSql());
+                this.writeSql(index.getDefinition());
                 this.processedIncr();
             } catch (Exception ex) {
                 this.handleDumpError(ex);
             }
         }
-        for (H2SchemaObject object : this.client.selectSchemaObjectsIn(this.schema, "view")) {
+        for (H2View view : this.client.selectViewsSimple(this.schema)) {
             this.checkInterrupt();
             try {
-                // 视图 DDL 由 VIEW_DEFINITION 重建，schema 对象不携带 sql
-                String sql = this.viewDdl(object.getName());
+                // 视图 DDL 由 VIEW_DEFINITION 重建
+                String sql = this.viewDdl(view.getName());
                 if (sql == null) {
                     continue;
                 }
@@ -99,13 +101,13 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (H2SchemaObject object : this.client.selectSchemaObjectsIn(this.schema, "trigger")) {
-            if (object.getSql() == null) {
+        for (H2Trigger trigger : this.client.selectSchemaTriggers(this.schema)) {
+            if (StringUtil.isBlank(trigger.getDefinition())) {
                 continue;
             }
             this.checkInterrupt();
             try {
-                this.writeSql(object.getSql());
+                this.writeSql(trigger.getDefinition());
                 this.processedIncr();
             } catch (Exception ex) {
                 this.handleDumpError(ex);
@@ -142,8 +144,8 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
             this.dumpRecords(tableName);
         }
         if (writeDependencies) {
-            this.dumpTableDependencies(tableName, "index");
-            this.dumpTableDependencies(tableName, "trigger");
+            this.dumpTableIndexes(tableName);
+            this.dumpTableTriggers(tableName);
         }
     }
 
@@ -155,14 +157,37 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
         this.foreignKeyScripts.clear();
     }
 
-    private void dumpTableDependencies(String tableName, String type) throws Exception {
-        for (H2SchemaObject object : this.client.selectSchemaObjectsIn(this.schema, type)) {
-            if (StringUtil.equalsIgnoreCase(object.getTableName(), tableName)
-                    && StringUtil.isNotBlank(object.getSql())) {
-                this.checkInterrupt();
-                this.writeSql(object.getSql());
-                this.processedIncr();
+    /**
+     * 转储指定表的索引
+     *
+     * @param tableName 表名称
+     * @throws Exception 异常
+     */
+    private void dumpTableIndexes(String tableName) throws Exception {
+        for (H2Index index : this.client.selectIndexes(this.schema, tableName)) {
+            if (StringUtil.isBlank(index.getDefinition())) {
+                continue;
             }
+            this.checkInterrupt();
+            this.writeSql(index.getDefinition());
+            this.processedIncr();
+        }
+    }
+
+    /**
+     * 转储指定表的触发器
+     *
+     * @param tableName 表名称
+     * @throws Exception 异常
+     */
+    private void dumpTableTriggers(String tableName) throws Exception {
+        for (H2Trigger trigger : this.client.selectTriggers(this.schema, tableName)) {
+            if (StringUtil.isBlank(trigger.getDefinition())) {
+                continue;
+            }
+            this.checkInterrupt();
+            this.writeSql(trigger.getDefinition());
+            this.processedIncr();
         }
     }
 

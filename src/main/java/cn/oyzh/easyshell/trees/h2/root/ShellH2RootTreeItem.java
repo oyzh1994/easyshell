@@ -4,14 +4,10 @@ import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db.index.ShellIndexTarget;
-import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.schema.H2Schema;
 import cn.oyzh.easyshell.h2.table.H2Table;
-import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.tabs.h2.ShellH2TabPane;
@@ -21,11 +17,7 @@ import cn.oyzh.easyshell.trees.h2.query.ShellH2QueriesTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TablesTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewsTreeItem;
-import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
-import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
-import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.plus.window.StageAdapter;
@@ -42,7 +34,7 @@ import java.util.ArrayList;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellH2Client> implements ShellDBScopeItem, ShellIndexTarget, ShellTriggerTarget {
+public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellH2Client> implements ShellDBScopeItem {
 
     /**
      * 构造H2树根节点
@@ -64,6 +56,18 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
     public String dbName() {
         ShellH2Client client = this.client();
         return client == null ? null : client.schema();
+    }
+
+    /**
+     * 获取作用域名称
+     * <p>
+     * 根节点即连接默认模式，避免沿父链查找。
+     *
+     * @return 作用域名称
+     */
+    @Override
+    public String scopeName() {
+        return this.dbName();
     }
 
     @Override
@@ -462,104 +466,5 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
         }
         return null;
     }
-
-    // ===== 连接级索引能力 =====
-
-    @Override
-    public String indexScope() {
-        return this.dbName();
-    }
-
-    @Override
-    public List<? extends DBIndex> selectIndexes() {
-        return this.client().selectSchemaIndexes(this.dbName());
-    }
-
-    @Override
-    public String selectIndexDefinition(String indexName) {
-        return this.client().selectIndexDefinition(this.dbName(), indexName);
-    }
-
-    @Override
-    public void executeIndexSql(List<String> sqlList) {
-        this.client().executeIndexSql(this.dbName(), sqlList);
-    }
-
-    @Override
-    public boolean existIndex(String indexName) {
-        return this.client().existIndex(this.dbName(), indexName);
-    }
-
-    @Override
-    public void dropIndex(String indexName, String tableName) {
-        this.client().dropIndex(this.dbName(), indexName, tableName);
-    }
-
-    @Override
-    public DBIndex newIndex() {
-        return new H2Index();
-    }
-
-    @Override
-    public void reloadIndexes() {
-        ShellIndexesTreeItem typeChild = this.child(ShellIndexesTreeItem.class);
-        if (typeChild == null) {
-            return;
-        }
-        if (typeChild.isLoaded()) {
-            typeChild.reloadChild();
-        } else {
-            typeChild.refresh();
-        }
-    }
-
-    // ===== 连接级触发器能力 =====
-
-    @Override
-    public String triggerScope() {
-        return this.indexScope();
-    }
-
-    @Override
-    public List<? extends DBTrigger> selectTriggers() {
-        return this.client().selectSchemaTriggers(this.dbName());
-    }
-
-    @Override
-    public String selectTriggerDefinition(String triggerName) {
-        return this.client().selectTriggerDefinition(this.dbName(), triggerName);
-    }
-
-    @Override
-    public void executeTriggerSql(List<String> sqlList) {
-        this.client().executeTriggerSql(this.dbName(), sqlList);
-    }
-
-    @Override
-    public boolean existTrigger(String triggerName) {
-        return this.client().existTrigger(this.dbName(), triggerName);
-    }
-
-    @Override
-    public void dropTrigger(String triggerName, String tableName) {
-        this.client().dropTrigger(this.dbName(), triggerName, tableName);
-    }
-
-    @Override
-    public DBTrigger newTrigger() {
-        return new H2Trigger();
-    }
-
-    @Override
-    public void reloadTriggers() {
-        ShellTriggersTreeItem typeChild = this.child(ShellTriggersTreeItem.class);
-        if (typeChild == null) {
-            return;
-        }
-        if (typeChild.isLoaded()) {
-            typeChild.reloadChild();
-        } else {
-            typeChild.refresh();
-        }
-    }
 }
+

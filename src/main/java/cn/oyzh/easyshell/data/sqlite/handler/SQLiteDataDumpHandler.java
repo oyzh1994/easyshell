@@ -3,8 +3,10 @@ package cn.oyzh.easyshell.data.sqlite.handler;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.generator.record.SQLiteRecordSqlGenerator;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaObject;
+import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
+import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
+import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
@@ -55,42 +57,46 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
     }
 
     private void dumpDatabase() throws Exception {
-        for (SQLiteSchemaObject object : this.client.selectSchemaObjects("table")) {
+        for (SQLiteTable table : this.client.selectTables(this.dbName)) {
             this.checkInterrupt();
             try {
-                this.dumpTable(object.getName(), false);
+                this.dumpTable(table.getName(), false);
             } catch (Exception ex) {
                 this.handleDumpError(ex);
             }
         }
-        for (SQLiteSchemaObject object : this.client.selectSchemaObjects("index")) {
-            if (object.getSql() == null) {
+        for (SQLiteIndex index : this.client.selectSchemaIndexes(this.dbName)) {
+            if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }
             this.checkInterrupt();
             try {
-                this.fileWriter.writeLine(object.getSql() + ";");
+                this.fileWriter.writeLine(index.getDefinition() + ";");
                 this.processedIncr();
             } catch (Exception ex) {
                 this.handleDumpError(ex);
             }
         }
-        for (SQLiteSchemaObject object : this.client.selectSchemaObjects("view")) {
+        for (SQLiteView view : this.client.selectViewsSimple(this.dbName)) {
             this.checkInterrupt();
             try {
-                this.fileWriter.writeLine(object.getSql() + ";");
+                String definition = this.client.showCreate(view.getName());
+                if (StringUtil.isBlank(definition)) {
+                    continue;
+                }
+                this.fileWriter.writeLine(definition + ";");
                 this.processedIncr();
             } catch (Exception ex) {
                 this.handleDumpError(ex);
             }
         }
-        for (SQLiteSchemaObject object : this.client.selectSchemaObjects("trigger")) {
-            if (object.getSql() == null) {
+        for (SQLiteTrigger trigger : this.client.selectTriggers(this.dbName)) {
+            if (StringUtil.isBlank(trigger.getCreateDefinition())) {
                 continue;
             }
             this.checkInterrupt();
             try {
-                this.fileWriter.writeLine(object.getSql() + ";");
+                this.fileWriter.writeLine(trigger.getCreateDefinition() + ";");
                 this.processedIncr();
             } catch (Exception ex) {
                 this.handleDumpError(ex);
@@ -114,19 +120,42 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
             this.dumpRecords(tableName);
         }
         if (writeDependencies) {
-            this.dumpTableDependencies(tableName, "index");
-            this.dumpTableDependencies(tableName, "trigger");
+            this.dumpTableIndexes(tableName);
+            this.dumpTableTriggers(tableName);
         }
     }
 
-    private void dumpTableDependencies(String tableName, String type) throws Exception {
-        for (SQLiteSchemaObject object : this.client.selectSchemaObjects(type)) {
-            if (StringUtil.equalsIgnoreCase(object.getTableName(), tableName)
-                    && StringUtil.isNotBlank(object.getSql())) {
-                this.checkInterrupt();
-                this.fileWriter.writeLine(object.getSql() + ";");
-                this.processedIncr();
+    /**
+     * 转储指定表的索引
+     *
+     * @param tableName 表名称
+     * @throws Exception 异常
+     */
+    private void dumpTableIndexes(String tableName) throws Exception {
+        for (SQLiteIndex index : this.client.selectIndexes(this.dbName, tableName)) {
+            if (StringUtil.isBlank(index.getDefinition())) {
+                continue;
             }
+            this.checkInterrupt();
+            this.fileWriter.writeLine(index.getDefinition() + ";");
+            this.processedIncr();
+        }
+    }
+
+    /**
+     * 转储指定表的触发器
+     *
+     * @param tableName 表名称
+     * @throws Exception 异常
+     */
+    private void dumpTableTriggers(String tableName) throws Exception {
+        for (SQLiteTrigger trigger : this.client.selectTriggers(this.dbName, tableName)) {
+            if (StringUtil.isBlank(trigger.getCreateDefinition())) {
+                continue;
+            }
+            this.checkInterrupt();
+            this.fileWriter.writeLine(trigger.getCreateDefinition() + ";");
+            this.processedIncr();
         }
     }
 

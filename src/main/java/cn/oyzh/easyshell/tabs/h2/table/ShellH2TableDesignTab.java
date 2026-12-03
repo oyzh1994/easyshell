@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.tabs.h2.table;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.tabs.h2.ShellH2BaseTab;
-import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
+import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.EditSVGGlyph;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
@@ -71,9 +71,9 @@ public class ShellH2TableDesignTab extends ShellH2BaseTab {
      * 初始化
      *
      * @param table  表对象
-     * @param dbItem 数据库树节点
+     * @param dbItem 模式节点
      */
-    public void init(H2Table table, ShellH2RootTreeItem dbItem) {
+    public void init(H2Table table, ShellH2SchemaTreeItem dbItem) {
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 this.controller().init(table, dbItem);
@@ -108,7 +108,7 @@ public class ShellH2TableDesignTab extends ShellH2BaseTab {
     }
 
     @Override
-    public ShellH2RootTreeItem dbItem() {
+    public ShellH2SchemaTreeItem dbItem() {
         return this.controller().getDbItem();
     }
 }

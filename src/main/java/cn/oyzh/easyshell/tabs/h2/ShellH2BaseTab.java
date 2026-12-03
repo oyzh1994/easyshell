@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.h2;
 
 import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.gui.tabs.RichTab;
 
 /**
@@ -14,10 +14,12 @@ public abstract class ShellH2BaseTab extends RichTab {
 
     /**
      * 获取数据库树节点
+     * <p>
+     * 根节点与模式节点都可能是标签页的归属节点，统一按基类返回。
      *
      * @return 数据库树节点
      */
-    public abstract ShellH2RootTreeItem dbItem();
+    public abstract ShellDBTreeItem<?, ShellH2Client> dbItem();
 
     /**
      * 获取H2客户端

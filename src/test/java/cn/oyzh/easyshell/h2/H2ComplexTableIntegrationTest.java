@@ -12,9 +12,9 @@ import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.record.H2InsertRecordParam;
 import cn.oyzh.easyshell.h2.record.H2UpdateRecordParam;
-import cn.oyzh.easyshell.h2.schema.H2SchemaManager;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.table.H2AlertTableParam;
+import cn.oyzh.easyshell.h2.view.H2AlertViewParam;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
@@ -238,8 +238,7 @@ public class H2ComplexTableIntegrationTest {
         Assert.assertTrue(csvText.contains("priority"));
         Assert.assertTrue(csvText.contains("X'0102030405'"));
 
-        new H2SchemaManager(this.client).cloneTable(
-                "DEMO_COMPLEX_EDIT", "DEMO_COMPLEX_COPY", false);
+        this.client.cloneTable("DEMO_COMPLEX_EDIT", "DEMO_COMPLEX_COPY", false);
         H2DataImportFile importFile = new H2DataImportFile();
         importFile.setFile(csv.toFile());
         importFile.setTargetTableName("DEMO_COMPLEX_COPY");
@@ -282,7 +281,8 @@ public class H2ComplexTableIntegrationTest {
         H2AlertTableParam param = new H2AlertTableParam();
         param.setTable(target);
         param.setColumns(new H2Columns(editColumns));
-        new H2SchemaManager(this.client).updateTable("DEMO_COMPLEX_EDIT", param);
+        param.getTable().setOriginalName("DEMO_COMPLEX_EDIT");
+        this.client.alertTable(param);
         List<H2Column> updated = this.client.selectColumns("DEMO_COMPLEX_EDIT");
         Assert.assertTrue(updated.stream().anyMatch(column -> "HEADLINE".equals(column.getName())));
         Assert.assertTrue(updated.stream().anyMatch(column -> "EDIT_REMARK".equals(column.getName())));
@@ -301,7 +301,10 @@ public class H2ComplexTableIntegrationTest {
                 FROM DEMO_COMPLEX_EDIT E
                 JOIN DEMO_DEPARTMENT D ON D.ID = E.DEPARTMENT_ID
                 """);
-        new H2SchemaManager(this.client).saveView("DEMO_V_COMPLEX_DEPARTMENT", view);
+        view.setOriginalName("DEMO_V_COMPLEX_DEPARTMENT");
+        H2AlertViewParam viewParam = new H2AlertViewParam(view);
+        viewParam.setDbName("PUBLIC");
+        this.client.alertView(viewParam);
         Assert.assertTrue(this.client.viewDefinition("DEMO_V_COMPLEX_DEPARTMENT")
                 .contains("VERSION"));
 

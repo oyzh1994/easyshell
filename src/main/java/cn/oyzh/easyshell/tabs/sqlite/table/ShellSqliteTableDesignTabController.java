@@ -13,8 +13,6 @@ import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndexControl;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaManager;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaObject;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTriggerControl;
@@ -265,22 +263,17 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
     }
 
     private List<SQLiteIndexControl> loadIndexes() {
-        return SQLiteIndexControl.of(this.loadSchemaObjects("index").stream()
-                .map(SQLiteIndex::of)
+        return SQLiteIndexControl.of(this.client
+                .selectIndexes(this.dbItem.dbName(), this.originalName).stream()
+                .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }
 
     private List<SQLiteTriggerControl> loadTriggers() {
-        return SQLiteTriggerControl.of(this.loadSchemaObjects("trigger").stream()
-                .map(SQLiteTrigger::of)
+        return SQLiteTriggerControl.of(new ArrayList<>(this.client
+                .selectTriggers(this.dbItem.dbName(), this.originalName)).stream()
+                .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
-    }
-
-    private List<SQLiteSchemaObject> loadSchemaObjects(String type) {
-        return this.client.selectSchemaObjects(type).stream()
-                .filter(item -> StringUtil.equalsIgnoreCase(item.getTableName(), this.originalName))
-                .filter(item -> StringUtil.isNotBlank(item.getSql()))
-                .toList();
     }
 
     /**
@@ -643,13 +636,12 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
             }
             String targetName = this.tableName;
             SQLiteTable target = this.buildTable(targetName);
-            SQLiteSchemaManager manager = new SQLiteSchemaManager(this.client);
             if (this.newData) {
-                manager.createTable(target);
+                this.client.createTable(target);
             } else {
                 this.dropChangedIndexes();
                 this.dropChangedTriggers();
-                manager.updateTable(previousName, target);
+                this.client.updateTable(previousName, target);
             }
             this.createChangedIndexes(previousName, targetName);
             this.createChangedTriggers(previousName, targetName);

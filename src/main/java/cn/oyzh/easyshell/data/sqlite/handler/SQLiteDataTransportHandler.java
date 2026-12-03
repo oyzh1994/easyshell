@@ -1,10 +1,12 @@
 package cn.oyzh.easyshell.data.sqlite.handler;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.generator.record.SQLiteRecordSqlGenerator;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaObject;
+import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
+import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
@@ -144,14 +146,40 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
         }
     }
 
+    /**
+     * 传输指定表的依赖对象（索引或触发器）
+     *
+     * @param objectName 表或视图名称
+     * @param type       依赖类型，index 或 trigger
+     */
     private void transportDependencies(String objectName, String type) {
-        for (SQLiteSchemaObject object : this.sourceClient.selectSchemaObjects(type)) {
-            if (objectName.equalsIgnoreCase(object.getTableName()) && object.getSql() != null) {
-                this.targetClient.executeSqlSimple("DROP " + object.getType().toUpperCase()
-                        + " IF EXISTS " + SQLiteGeneratorUtil.quote(object.getName()));
-                this.targetClient.executeSqlSimple(object.getSql());
+        if ("index".equalsIgnoreCase(type)) {
+            for (SQLiteIndex index : this.sourceClient.selectIndexes(
+                    this.sourceDatabase, objectName)) {
+                this.transportDependency("INDEX", index.getName(), index.getDefinition());
             }
+            return;
         }
+        for (SQLiteTrigger trigger : this.sourceClient.selectTriggers(
+                this.sourceDatabase, objectName)) {
+            this.transportDependency("TRIGGER", trigger.getName(), trigger.getCreateDefinition());
+        }
+    }
+
+    /**
+     * 传输单个依赖对象
+     *
+     * @param type 对象类型
+     * @param name 对象名称
+     * @param sql  对象定义
+     */
+    private void transportDependency(String type, String name, String sql) {
+        if (StringUtil.isBlank(sql)) {
+            return;
+        }
+        this.targetClient.executeSqlSimple("DROP " + type + " IF EXISTS "
+                + SQLiteGeneratorUtil.quote(name));
+        this.targetClient.executeSqlSimple(sql);
     }
 
     private void handleTransportError(Exception ex) throws Exception {

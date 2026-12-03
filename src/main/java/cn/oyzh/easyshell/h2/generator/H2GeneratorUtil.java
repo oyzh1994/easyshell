@@ -5,6 +5,8 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * H2 SQL 生成基础工具。
@@ -277,5 +279,69 @@ public final class H2GeneratorUtil {
         if (StringUtil.isBlank(name)) {
             throw new IllegalArgumentException("H2 object name is empty");
         }
+    }
+
+    /**
+     * 替换 CREATE TABLE/INDEX/VIEW/TRIGGER 后的对象名称，保留其余 DDL。
+     *
+     * @param sql        原 DDL
+     * @param targetName 目标名称
+     * @return 新 DDL
+     */
+    public static String replaceCreateObjectName(String sql, String targetName) {
+        if (StringUtil.isBlank(sql)) {
+            return sql;
+        }
+        Pattern pattern = Pattern.compile(
+                "(?is)^(\\s*CREATE\\s+(?:TEMP(?:ORARY)?\\s+)?(?:UNIQUE\\s+)?"
+                        + "(?:TABLE|INDEX|VIEW|TRIGGER)\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?)"
+                        + "(\\\"(?:[^\\\"]|\\\"\\\")*\\\"|`(?:[^`]|``)*`|[^\\s(]+)");
+        Matcher matcher = pattern.matcher(sql);
+        if (!matcher.find()) {
+            return sql;
+        }
+        return matcher.group(1) + quote(targetName) + sql.substring(matcher.end());
+    }
+
+    /**
+     * 替换 SQL 中引用指定表的标识符（FROM/JOIN/UPDATE/INTO/ON/TABLE 之后）。
+     *
+     * @param sql     原 SQL
+     * @param oldName 原表名
+     * @param newName 新表名
+     * @return 替换后的 SQL
+     */
+    public static String replaceTableReference(String sql, String oldName, String newName) {
+        if (StringUtil.equals(oldName, newName) || StringUtil.isBlank(sql)) {
+            return sql;
+        }
+        String replacement = Matcher.quoteReplacement(newName);
+        // 引号化表名：ON "old" / FROM "old" 等
+        String result = sql.replaceAll("(?i)(\\b(?:ON|FROM|JOIN|UPDATE|INTO|TABLE)\\s+)\"\\Q"
+                        + oldName + "\\E\"",
+                "$1\"" + replacement + "\"");
+        // 未引号化表名
+        return result.replaceAll("(?i)(\\b(?:ON|FROM|JOIN|UPDATE|INTO|TABLE)\\s+)(?![\"`])\\Q"
+                        + oldName + "\\E(?![\\w])",
+                "$1" + replacement);
+    }
+
+    /**
+     * 判断 SQL 是否引用了指定表。
+     *
+     * @param sql       原 SQL
+     * @param tableName 表名称
+     * @return 是否引用
+     */
+    public static boolean referencesTable(String sql, String tableName) {
+        if (StringUtil.isBlank(sql) || StringUtil.isBlank(tableName)) {
+            return false;
+        }
+        Pattern pattern = Pattern.compile(
+                "(?is)(?:FROM|JOIN|UPDATE|INTO)\\s+"
+                        + "(?:(?:\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[\\w$]+)\\s*\\.\\s*)*"
+                        + "(?:\"\\Q" + tableName + "\\E\"|`\\Q" + tableName + "\\E`|\\Q"
+                        + tableName + "\\E)(?![\\w$])");
+        return pattern.matcher(sql).find();
     }
 }

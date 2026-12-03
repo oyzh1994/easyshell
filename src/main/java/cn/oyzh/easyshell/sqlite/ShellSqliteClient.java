@@ -44,8 +44,6 @@ import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaManager;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaObject;
 import cn.oyzh.easyshell.sqlite.table.SQLiteAlertTableParam;
 import cn.oyzh.easyshell.sqlite.table.SQLiteCreateTableParam;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
@@ -80,12 +78,17 @@ import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 /**
@@ -832,40 +835,89 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询 sqlite_master 通用对象。
+     * 查询 sqlite_master 中指定类型的对象名称。
      *
      * @param types 对象类型
-     * @return 对象列表
+     * @return 对象名称列表
      */
-    public List<SQLiteSchemaObject> selectSchemaObjects(String... types) {
-        List<SQLiteSchemaObject> objects = new ArrayList<>();
+    private List<String> objectNames(String... types) {
+        List<String> names = new ArrayList<>();
         if (types == null || types.length == 0) {
-            return objects;
+            return names;
         }
         String placeholders = String.join(",", java.util.Collections.nCopies(types.length, "?"));
-        String sql = "SELECT name, type, tbl_name, sql FROM sqlite_master WHERE type IN ("
+        String sql = "SELECT name FROM sqlite_master WHERE type IN ("
                 + placeholders + ") AND name NOT LIKE 'sqlite_%' ORDER BY type, name";
         try {
             Connection connection = this.getConnManager().connection();
-            try (java.sql.PreparedStatement statement = connection.prepareStatement(sql)) {
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 for (int index = 0; index < types.length; index++) {
                     statement.setString(index + 1, types[index]);
                 }
                 try (ResultSet resultSet = statement.executeQuery()) {
                     while (resultSet.next()) {
-                        SQLiteSchemaObject object = new SQLiteSchemaObject();
-                        object.setName(resultSet.getString("name"));
-                        object.setType(resultSet.getString("type"));
-                        object.setTableName(resultSet.getString("tbl_name"));
-                        object.setSql(resultSet.getString("sql"));
-                        objects.add(object);
+                        names.add(resultSet.getString("name"));
                     }
                 }
             }
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
-        return objects;
+        return names;
+    }
+
+    /**
+     * 加载索引对象。
+     *
+     * @return 索引列表
+     */
+    private List<SQLiteIndex> loadIndexes() {
+        List<SQLiteIndex> indexes = new ArrayList<>();
+        String sql = "SELECT name, tbl_name, sql FROM sqlite_master"
+                + " WHERE type = 'index' AND name NOT LIKE 'sqlite_%' ORDER BY name";
+        try {
+            Connection connection = this.getConnManager().connection();
+            try (Statement statement = connection.createStatement();
+                 ResultSet resultSet = statement.executeQuery(sql)) {
+                while (resultSet.next()) {
+                    String indexName = resultSet.getString("name");
+                    if (this.isAutoIndex(indexName)) {
+                        continue;
+                    }
+                    SQLiteIndex index = new SQLiteIndex(indexName);
+                    index.setTableName(resultSet.getString("tbl_name"));
+                    index.setDefinition(resultSet.getString("sql"));
+                    indexes.add(index);
+                }
+            }
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+        return indexes;
+    }
+
+    /**
+     * 加载触发器对象。
+     *
+     * @return 触发器列表
+     */
+    private List<SQLiteTrigger> loadTriggers() {
+        List<SQLiteTrigger> triggers = new ArrayList<>();
+        String sql = "SELECT name, tbl_name, sql FROM sqlite_master"
+                + " WHERE type = 'trigger' AND name NOT LIKE 'sqlite_%' ORDER BY name";
+        try {
+            Connection connection = this.getConnManager().connection();
+            try (Statement statement = connection.createStatement();
+                 ResultSet resultSet = statement.executeQuery(sql)) {
+                while (resultSet.next()) {
+                    triggers.add(SQLiteTrigger.of(resultSet.getString("name"),
+                            resultSet.getString("tbl_name"), resultSet.getString("sql")));
+                }
+            }
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+        return triggers;
     }
 
     /**
@@ -876,9 +928,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 索引列表
      */
     public List<SQLiteIndex> selectIndexes(String dbName, String tableName) {
-        return this.selectSchemaObjects("index").stream()
+        return this.loadIndexes().stream()
                 .filter(item -> StringUtil.equalsIgnoreCase(item.getTableName(), tableName))
-                .map(SQLiteIndex::of)
                 .sorted(Comparator.comparing(SQLiteIndex::getName,
                         String.CASE_INSENSITIVE_ORDER))
                 .toList();
@@ -915,11 +966,9 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public List<SQLiteIndex> selectSchemaIndexes(ShellIndexSelectParam param) {
         // SQLite 为单文件数据库，直接在当前连接上查询
         String indexName = param.getIndexName();
-        return this.selectSchemaObjects("index").stream()
-                .filter(item -> !this.isAutoIndex(item.getName()))
+        return this.loadIndexes().stream()
                 .filter(item -> StringUtil.isBlank(indexName)
                         || StringUtil.equalsIgnoreCase(item.getName(), indexName))
-                .map(SQLiteIndex::of)
                 .sorted(Comparator.comparing(SQLiteIndex::getName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
@@ -953,9 +1002,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existIndex(String dbName, String indexName) {
-        return this.selectSchemaObjects("index").stream()
-                .anyMatch(item -> !this.isAutoIndex(item.getName())
-                        && StringUtil.equalsIgnoreCase(item.getName(), indexName));
+        return this.loadIndexes().stream()
+                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName));
     }
 
     /**
@@ -1107,16 +1155,15 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     public DBObjects<SQLiteTrigger> selectTriggers(ShellTriggerSelectParam param) {
         DBObjects<SQLiteTrigger> triggers = new DBObjects<>();
-        for (SQLiteSchemaObject object : this.selectSchemaObjects("trigger")) {
+        for (SQLiteTrigger trigger : this.loadTriggers()) {
             if (StringUtil.isNotBlank(param.getTableName())
-                    && !StringUtil.equalsIgnoreCase(object.getTableName(), param.getTableName())) {
+                    && !StringUtil.equalsIgnoreCase(trigger.getTableName(), param.getTableName())) {
                 continue;
             }
             if (StringUtil.isNotBlank(param.getTriggerName())
-                    && !StringUtil.equalsIgnoreCase(object.getName(), param.getTriggerName())) {
+                    && !StringUtil.equalsIgnoreCase(trigger.getName(), param.getTriggerName())) {
                 continue;
             }
-            SQLiteTrigger trigger = SQLiteTrigger.of(object);
             if (!param.isFull()) {
                 trigger.setDefinition(null);
                 trigger.setOriginalDefinition(null);
@@ -1762,8 +1809,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existView(String dbName, String viewName) {
-        return this.selectSchemaObjects("view").stream()
-                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), viewName));
+        return this.objectNames("view").stream()
+                .anyMatch(item -> StringUtil.equalsIgnoreCase(item, viewName));
     }
 
     @Override
@@ -1788,6 +1835,17 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     @Override
     public String selectClientCharacter() {
         return this.queryString("PRAGMA encoding");
+    }
+
+    /**
+     * 创建表。
+     *
+     * @param table 表定义
+     */
+    public void createTable(SQLiteTable table) {
+        this.executeSqlSimple(SQLiteTableCreateSqlGenerator.createTable(
+                table.getName(), table.getColumns(), table.getConstraints(),
+                table.isWithoutRowid(), table.isStrict()));
     }
 
     /**
@@ -1860,6 +1918,134 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 修改表。SQLite 无完整 ALTER 支持，采用重建表再保留数据、索引、触发器与依赖视图的方式。
+     *
+     * @param originalName 原表名
+     * @param table        新表定义
+     */
+    public void updateTable(String originalName, SQLiteTable table) {
+        if (StringUtil.isBlank(originalName)) {
+            this.createTable(table);
+            return;
+        }
+        SQLiteTable source = this.selectTable(originalName);
+        if (source == null) {
+            throw new IllegalArgumentException("SQLite table does not exist: " + originalName);
+        }
+        List<SQLiteColumn> sourceColumns = this.selectColumns(originalName);
+        Map<String, String> views = this.dependentViews(originalName);
+        List<SQLiteIndex> indexes = this.selectIndexes("main", originalName);
+        Collection<SQLiteTrigger> triggers = this.selectTriggers("main", originalName);
+
+        String temporaryName = "__easyshell_new_" + UUID.randomUUID().toString().replace("-", "");
+        String createTemporary = SQLiteTableCreateSqlGenerator.createTable(
+                temporaryName, table.getColumns(), table.getConstraints(),
+                table.isWithoutRowid(), table.isStrict());
+        List<String> copyTargetColumns = new ArrayList<>();
+        List<String> copySourceColumns = new ArrayList<>();
+        for (SQLiteColumn column : table.getColumns()) {
+            if (column.isGenerated()) {
+                continue;
+            }
+            String sourceName = StringUtil.blankToDefault(column.originalName(), column.getName());
+            boolean matched = sourceColumns.stream()
+                    .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), sourceName));
+            if (!matched) {
+                continue;
+            }
+            copyTargetColumns.add(SQLiteGeneratorUtil.quote(column.getName()));
+            copySourceColumns.add(SQLiteGeneratorUtil.quote(sourceName));
+        }
+        StringBuilder script = new StringBuilder("BEGIN;\n").append(createTemporary).append('\n');
+        if (!copyTargetColumns.isEmpty()) {
+            script.append("INSERT INTO ").append(SQLiteGeneratorUtil.quote(temporaryName))
+                    .append(" (").append(String.join(", ", copyTargetColumns)).append(")\nSELECT ")
+                    .append(String.join(", ", copySourceColumns)).append(" FROM ")
+                    .append(SQLiteGeneratorUtil.quote(originalName)).append(";\n");
+        }
+        views.keySet().forEach(name -> script.append("DROP VIEW IF EXISTS ")
+                .append(SQLiteGeneratorUtil.quote(name)).append(";\n"));
+        script.append("DROP TABLE ").append(SQLiteGeneratorUtil.quote(originalName)).append(";\n");
+        script.append("ALTER TABLE ").append(SQLiteGeneratorUtil.quote(temporaryName))
+                .append(" RENAME TO ").append(SQLiteGeneratorUtil.quote(table.getName())).append(";\n");
+        for (SQLiteIndex index : indexes) {
+            if (StringUtil.isNotBlank(index.getDefinition())) {
+                script.append(SQLiteGeneratorUtil.replaceTableReference(
+                        index.getDefinition(), originalName, table.getName())).append(";\n");
+            }
+        }
+        for (SQLiteTrigger trigger : triggers) {
+            String definition = trigger.getCreateDefinition();
+            if (StringUtil.isNotBlank(definition)) {
+                script.append(SQLiteGeneratorUtil.replaceTableReference(
+                        definition, originalName, table.getName())).append(";\n");
+            }
+        }
+        views.forEach((name, definition) -> script.append(SQLiteGeneratorUtil.replaceTableReference(
+                definition, originalName, table.getName())).append(";\n"));
+        script.append("COMMIT;");
+        this.executeScript(script.toString());
+    }
+
+    /**
+     * 保存视图。SQLite 无 CREATE OR REPLACE，采用卸载依赖后重建的方式。
+     *
+     * @param originalName 原视图名，为空表示新建
+     * @param view         视图定义
+     */
+    public void saveView(String originalName, SQLiteView view) {
+        boolean created = StringUtil.isBlank(originalName);
+        Map<String, String> dependencies = created
+                ? new LinkedHashMap<>() : this.dependentViews(originalName);
+        dependencies.remove(originalName);
+        Map<String, String> triggers = created
+                ? new LinkedHashMap<>() : this.viewTriggers(this.viewNames(originalName, dependencies));
+        StringBuilder script = new StringBuilder("BEGIN;\n");
+        triggers.keySet().forEach(name -> script.append("DROP TRIGGER IF EXISTS ")
+                .append(SQLiteGeneratorUtil.quote(name)).append(";\n"));
+        dependencies.keySet().forEach(name -> script.append("DROP VIEW IF EXISTS ")
+                .append(SQLiteGeneratorUtil.quote(name)).append(";\n"));
+        if (!created) {
+            script.append("DROP VIEW IF EXISTS ")
+                    .append(SQLiteGeneratorUtil.quote(originalName)).append(";\n");
+        }
+        script.append(SQLiteViewCreateSqlGenerator.createView(view.getName(), view.getDefinition()))
+                .append('\n');
+        dependencies.forEach((name, definition) -> script.append(
+                SQLiteGeneratorUtil.replaceTableReference(
+                        definition, originalName, view.getName())).append(";\n"));
+        triggers.forEach((name, definition) -> script.append(
+                SQLiteGeneratorUtil.replaceTableReference(
+                        definition, originalName, view.getName())).append(";\n"));
+        script.append("COMMIT;");
+        this.executeScript(script.toString());
+    }
+
+    /**
+     * 保存函数。SQLite 无服务端持久化函数，按函数种类分别落到视图、生成列或 SQL 表达式。
+     *
+     * @param originalName 原函数名，为空表示新建
+     * @param function     函数定义
+     */
+    public void saveFunction(String originalName, SQLiteFunction function) {
+        SQLiteFunction.validate(function);
+        String kind = StringUtil.blankToDefault(function.getKind(), SQLiteFunction.KIND_SQL_EXPRESSION);
+        if (SQLiteFunction.KIND_TABLE_VIEW.equals(kind)) {
+            SQLiteView view = new SQLiteView();
+            view.setName(function.getName());
+            view.setDefinition(function.getDefinition());
+            this.saveView(originalName, view);
+            return;
+        }
+        String sql = SQLiteFunctionCreateSqlGenerator.createFunction(function);
+        if (SQLiteFunction.KIND_GENERATED_COLUMN.equals(kind)) {
+            this.executeSqlSimple(sql);
+            return;
+        }
+        this.executeSqlSimple("EXPLAIN " + sql);
+    }
+
+    /**
      * 重命名表。
      *
      * @param oldName 原表名
@@ -1868,7 +2054,17 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public void renameTable(String oldName, String newName) {
         this.requireExistingObject(oldName, "table");
         this.requireAvailableName(newName, oldName);
-        new SQLiteSchemaManager(this).renameTable(oldName, newName);
+        String renameSql = "ALTER TABLE " + SQLiteGeneratorUtil.quote(oldName)
+                + " RENAME TO " + SQLiteGeneratorUtil.quote(newName);
+        try {
+            this.executeSqlSimple(renameSql);
+        } catch (ShellException ex) {
+            // SQLite 重命名会解析全部视图，存在失效视图时需临时卸载再恢复
+            if (!this.isBrokenViewRenameError(ex)) {
+                throw ex;
+            }
+            this.renameTableWithBrokenViews(renameSql, ex);
+        }
     }
 
     /**
@@ -1956,7 +2152,45 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param includeRecords 是否复制数据
      */
     public void cloneTable(String sourceName, String targetName, boolean includeRecords) {
-        new SQLiteSchemaManager(this).cloneTable(sourceName, targetName, includeRecords);
+        SQLiteTable source = this.selectTable(sourceName);
+        if (source == null) {
+            throw new IllegalArgumentException("SQLite table does not exist: " + sourceName);
+        }
+        if (StringUtil.isBlank(targetName)) {
+            throw new IllegalArgumentException("SQLite table name is empty");
+        }
+        if (this.selectTable(targetName) != null || this.selectView(targetName) != null) {
+            throw new IllegalArgumentException("SQLite object already exists: " + targetName);
+        }
+        String definition = SQLiteGeneratorUtil.replaceCreateObjectName(
+                source.getDefinition(), targetName);
+        StringBuilder script = new StringBuilder("BEGIN;\n").append(definition).append(";\n");
+        if (includeRecords) {
+            List<String> columns = this.selectColumns(sourceName).stream()
+                    .filter(column -> !column.isGenerated())
+                    .map(column -> SQLiteGeneratorUtil.quote(column.getName()))
+                    .toList();
+            if (!columns.isEmpty()) {
+                String columnSql = String.join(", ", columns);
+                script.append("INSERT INTO ").append(SQLiteGeneratorUtil.quote(targetName))
+                        .append(" (").append(columnSql).append(") SELECT ")
+                        .append(columnSql).append(" FROM ")
+                        .append(SQLiteGeneratorUtil.quote(sourceName)).append(";\n");
+            }
+        }
+        for (SQLiteIndex index : this.selectIndexes("main", sourceName)) {
+            if (StringUtil.isBlank(index.getDefinition())) {
+                continue;
+            }
+            String cloneName = index.getName() + DBUtil.genCloneName();
+            String indexSql = SQLiteGeneratorUtil.replaceCreateObjectName(
+                    index.getDefinition(), cloneName);
+            indexSql = SQLiteGeneratorUtil.replaceTableReference(
+                    indexSql, sourceName, targetName);
+            script.append(indexSql).append(";\n");
+        }
+        script.append("COMMIT;");
+        this.executeScript(script.toString());
     }
 
     /**
@@ -1966,7 +2200,38 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param newName 新视图名
      */
     public void renameView(String oldName, String newName) {
-        new SQLiteSchemaManager(this).renameView(oldName, newName);
+        SQLiteView source = this.selectView(oldName);
+        if (source == null) {
+            throw new IllegalArgumentException("SQLite view does not exist: " + oldName);
+        }
+        if (!StringUtil.equalsIgnoreCase(oldName, newName) && this.selectView(newName) != null) {
+            throw new IllegalArgumentException("SQLite view already exists: " + newName);
+        }
+        if (StringUtil.equals(oldName, newName)) {
+            return;
+        }
+        Map<String, String> dependentViews = this.dependentViews(oldName);
+        dependentViews.remove(oldName);
+        // 被重命名视图自身的触发器同样需要卸载与恢复
+        Set<String> viewNames = new LinkedHashSet<>();
+        viewNames.add(oldName);
+        viewNames.addAll(dependentViews.keySet());
+        Map<String, String> triggers = this.viewTriggers(viewNames);
+        StringBuilder script = new StringBuilder("BEGIN;\n");
+        dependentViews.keySet().forEach(name -> script.append("DROP VIEW IF EXISTS ")
+                .append(SQLiteGeneratorUtil.quote(name)).append(";\n"));
+        triggers.keySet().forEach(name -> script.append("DROP TRIGGER IF EXISTS ")
+                .append(SQLiteGeneratorUtil.quote(name)).append(";\n"));
+        script.append("DROP VIEW IF EXISTS ").append(SQLiteGeneratorUtil.quote(oldName)).append(";\n");
+        script.append(SQLiteViewCreateSqlGenerator.createView(newName, source.getDefinition())).append('\n');
+        dependentViews.forEach((name, definition) -> script.append(
+                SQLiteGeneratorUtil.replaceTableReference(
+                        definition, oldName, newName)).append(";\n"));
+        triggers.forEach((name, definition) -> script.append(
+                SQLiteGeneratorUtil.replaceTableReference(
+                        definition, oldName, newName)).append(";\n"));
+        script.append("COMMIT;");
+        this.executeScript(script.toString());
     }
 
     /**
@@ -2007,15 +2272,23 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param targetName 目标视图名
      */
     public void cloneView(String sourceName, String targetName) {
-        new SQLiteSchemaManager(this).cloneView(sourceName, targetName);
+        SQLiteView source = this.selectView(sourceName);
+        if (source == null) {
+            throw new IllegalArgumentException("SQLite view does not exist: " + sourceName);
+        }
+        if (this.selectView(targetName) != null) {
+            throw new IllegalArgumentException("SQLite view already exists: " + targetName);
+        }
+        this.executeSqlSimple(
+                SQLiteViewCreateSqlGenerator.createView(targetName, source.getDefinition()));
     }
 
     private void requireExistingObject(String name, String type) {
         if (StringUtil.isBlank(name)) {
             throw new IllegalArgumentException("SQLite " + type + " name is empty");
         }
-        boolean exists = this.selectSchemaObjects(type).stream()
-                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name));
+        boolean exists = this.objectNames(type).stream()
+                .anyMatch(item -> StringUtil.equalsIgnoreCase(item, name));
         if (!exists) {
             throw new IllegalArgumentException("SQLite " + type + " does not exist: " + name);
         }
@@ -2028,8 +2301,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         if (StringUtil.equalsIgnoreCase(name, currentName)) {
             return;
         }
-        boolean exists = this.selectSchemaObjects("table", "view").stream()
-                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name));
+        boolean exists = this.objectNames("table", "view").stream()
+                .anyMatch(item -> StringUtil.equalsIgnoreCase(item, name));
         if (exists) {
             throw new IllegalArgumentException("SQLite object already exists: " + name);
         }
@@ -2375,6 +2648,168 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         if (!this.stateListenerRegistered) {
             this.addStateListener(this.stateListener);
             this.stateListenerRegistered = true;
+        }
+    }
+
+    /**
+     * 在存在失效视图时完成表重命名。
+     * <p>
+     * SQLite 重命名表会解析全部视图，库中若有失效视图会阻断重命名；
+     * 此处临时卸载失效视图及其触发器，重命名完成后再按原定义恢复。
+     *
+     * @param renameSql 重命名语句
+     * @param cause     原始异常
+     */
+    private void renameTableWithBrokenViews(String renameSql, ShellException cause) {
+        Map<String, String> brokenViews = this.dependentViews(null).entrySet().stream()
+                .filter(entry -> this.isBrokenView(entry.getKey()))
+                .collect(Collectors.toMap(Map.Entry::getKey, Map.Entry::getValue,
+                        (left, right) -> left, LinkedHashMap::new));
+        if (brokenViews.isEmpty()) {
+            throw cause;
+        }
+        Map<String, String> triggers = this.viewTriggers(brokenViews.keySet());
+        StringBuilder script = new StringBuilder("BEGIN;\n");
+        triggers.keySet().forEach(name -> script.append("DROP TRIGGER IF EXISTS ")
+                .append(SQLiteGeneratorUtil.quote(name)).append(";\n"));
+        brokenViews.keySet().forEach(name -> script.append("DROP VIEW IF EXISTS ")
+                .append(SQLiteGeneratorUtil.quote(name)).append(";\n"));
+        script.append(renameSql).append(";\n");
+        brokenViews.values().forEach(definition -> script.append(definition).append(";\n"));
+        triggers.values().forEach(definition -> script.append(definition).append(";\n"));
+        script.append("COMMIT;");
+        this.executeScript(script.toString());
+    }
+
+    /**
+     * 是否失效视图。
+     *
+     * @param viewName 视图名称
+     * @return 结果
+     */
+    private boolean isBrokenView(String viewName) {
+        try {
+            this.selectColumns(viewName);
+            return false;
+        } catch (Exception ex) {
+            return this.isMissingSchemaReference(ex);
+        }
+    }
+
+    /**
+     * 是否失效视图导致的表重命名错误。
+     *
+     * @param throwable 异常
+     * @return 结果
+     */
+    private boolean isBrokenViewRenameError(Throwable throwable) {
+        return this.errorMessage(throwable).toLowerCase(Locale.ROOT).contains("error in view ");
+    }
+
+    /**
+     * 是否缺少表、字段或函数引用。
+     *
+     * @param throwable 异常
+     * @return 结果
+     */
+    private boolean isMissingSchemaReference(Throwable throwable) {
+        String message = this.errorMessage(throwable).toLowerCase(Locale.ROOT);
+        return message.contains("no such table")
+                || message.contains("no such column")
+                || message.contains("no such function")
+                || message.contains("malformed database schema");
+    }
+
+    /**
+     * 汇总异常链消息。
+     *
+     * @param throwable 异常
+     * @return 消息
+     */
+    private String errorMessage(Throwable throwable) {
+        StringBuilder message = new StringBuilder();
+        Throwable current = throwable;
+        while (current != null) {
+            if (current.getMessage() != null) {
+                message.append(current.getMessage()).append('\n');
+            }
+            current = current.getCause();
+        }
+        return message.toString();
+    }
+
+    /**
+     * 加载视图名称与原始定义。
+     *
+     * @param tableName 引用的表名称，为空表示全部视图
+     * @return 视图名称与创建语句
+     */
+    private Map<String, String> dependentViews(String tableName) {
+        Map<String, String> views = new LinkedHashMap<>();
+        for (SQLiteView view : this.selectViewsSimple("main")) {
+            String definition = this.showCreate(view.getName());
+            if (StringUtil.isBlank(definition)) {
+                continue;
+            }
+            if (StringUtil.isNotBlank(tableName)
+                    && !SQLiteGeneratorUtil.referencesTable(definition, tableName)) {
+                continue;
+            }
+            views.put(view.getName(), definition);
+        }
+        return views;
+    }
+
+    /**
+     * 汇总视图名称集合。
+     *
+     * @param viewName 视图名称
+     * @param views    关联视图
+     * @return 视图名称集合
+     */
+    private Set<String> viewNames(String viewName, Map<String, String> views) {
+        Set<String> names = new LinkedHashSet<>();
+        names.add(viewName);
+        names.addAll(views.keySet());
+        return names;
+    }
+
+    /**
+     * 加载视图上的触发器定义。
+     *
+     * @param viewNames 视图名称集合
+     * @return 触发器名称与创建语句
+     */
+    private Map<String, String> viewTriggers(Collection<String> viewNames) {
+        Map<String, String> triggers = new LinkedHashMap<>();
+        if (viewNames == null || viewNames.isEmpty()) {
+            return triggers;
+        }
+        Set<String> names = new LinkedHashSet<>(viewNames);
+        for (SQLiteTrigger trigger : this.loadTriggers()) {
+            if (names.stream().noneMatch(name ->
+                    StringUtil.equalsIgnoreCase(trigger.getTableName(), name))) {
+                continue;
+            }
+            if (StringUtil.isNotBlank(trigger.getCreateDefinition())) {
+                triggers.put(trigger.getName(), trigger.getCreateDefinition());
+            }
+        }
+        return triggers;
+    }
+
+    /**
+     * 执行脚本，执行期间关闭外键约束。
+     *
+     * @param script 脚本
+     */
+    private void executeScript(String script) {
+        boolean foreignKeys = this.database().isForeignKeys();
+        this.executeSqlSimple("PRAGMA foreign_keys=OFF");
+        try {
+            this.executeSqlSimple(script);
+        } finally {
+            this.executeSqlSimple("PRAGMA foreign_keys=" + (foreignKeys ? "ON" : "OFF"));
         }
     }
 

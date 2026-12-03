@@ -4,7 +4,6 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.trigger.H2TriggerCreateSqlGenerator;
-import cn.oyzh.easyshell.h2.schema.H2SchemaObject;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -236,16 +235,18 @@ public class H2Trigger extends DBObject implements DBTrigger, ObjectCopier<H2Tri
     }
 
     /**
-     * 根据模式对象构造触发器。
+     * 根据元数据构造触发器。
      *
-     * @param object 模式对象
+     * @param name       触发器名称
+     * @param tableName  所属表名称
+     * @param definition 建触发器语句
      * @return 触发器
      */
-    public static H2Trigger of(H2SchemaObject object) {
+    public static H2Trigger of(String name, String tableName, String definition) {
         H2Trigger trigger = new H2Trigger();
-        trigger.setName(object.getName());
-        trigger.setTableName(object.getTableName());
-        String createSql = StringUtil.blankToDefault(object.getSql(), "");
+        trigger.setName(name);
+        trigger.setTableName(tableName);
+        String createSql = StringUtil.blankToDefault(definition, "");
         trigger.setCreateDefinition(createSql);
         trigger.setDefinition(createSql);
         trigger.setDefinition(trigger.triggerBody());

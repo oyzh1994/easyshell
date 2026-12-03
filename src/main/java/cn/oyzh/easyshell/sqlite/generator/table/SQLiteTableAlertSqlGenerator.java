@@ -4,7 +4,6 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaManager;
 import cn.oyzh.easyshell.sqlite.table.SQLiteAlertTableParam;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.fx.db.DBSqlGenerator;
@@ -59,7 +58,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
         if (param.getIndexes() != null) {
             for (SQLiteIndex index : param.getIndexes()) {
                 if (!index.isDeleted() && StringUtil.isNotBlank(index.getDefinition())) {
-                    String definition = SQLiteSchemaManager.replaceTableReference(
+                    String definition = SQLiteGeneratorUtil.replaceTableReference(
                             index.normalizedDefinition(originalName, tableName), originalName, tableName);
                     script.append(definition).append(";\n");
                 }
@@ -68,7 +67,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
         if (param.getTriggers() != null) {
             for (SQLiteTrigger trigger : param.getTriggers()) {
                 if (!trigger.isDeleted() && StringUtil.isNotBlank(trigger.getDefinition())) {
-                    String definition = SQLiteSchemaManager.replaceTableReference(
+                    String definition = SQLiteGeneratorUtil.replaceTableReference(
                             trigger.normalizedDefinition(originalName, tableName), originalName, tableName);
                     script.append(definition).append(";\n");
                 }

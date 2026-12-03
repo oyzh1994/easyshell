@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2.generator.view;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.view.H2AlertViewParam;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.fx.db.DBSqlGenerator;
@@ -22,9 +23,12 @@ public class H2ViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      */
     private void _generate(H2AlertViewParam param) {
+        // 修改视图按原名称卸载，再按新名称重建
+        String originalName = StringUtil.blankToDefault(
+                param.getView().originalName(), param.getView().getName());
         this.sqlBuilder.append("DROP VIEW IF EXISTS ")
                 .append(H2GeneratorUtil.qualified(
-                        param.getView().getDbName(), param.getView().getName()))
+                        param.getView().getDbName(), originalName))
                 .append(";");
         this.sqlList.add(H2ViewCreateSqlGenerator.createView(param.getView()));
     }

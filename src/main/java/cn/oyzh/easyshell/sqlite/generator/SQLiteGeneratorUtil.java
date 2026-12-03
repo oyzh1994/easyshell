@@ -5,6 +5,8 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /**
  * SQLite SQL 生成基础工具。
@@ -266,5 +268,76 @@ public final class SQLiteGeneratorUtil {
         if (StringUtil.isBlank(name)) {
             throw new IllegalArgumentException("SQLite object name is empty");
         }
+    }
+
+    /**
+     * 转换带库限定的对象名称。
+     * <p>SQLite 的 main 库可省略限定，附加库必须限定，否则会落到 main。</p>
+     *
+     * @param dbName 库名称
+     * @param name   对象名称
+     * @return 库限定名称
+     */
+    public static String qualified(String dbName, String name) {
+        if (StringUtil.isBlank(dbName) || StringUtil.equalsIgnoreCase(dbName, "main")) {
+            return quote(name);
+        }
+        return quote(dbName) + "." + quote(name);
+    }
+
+    /**
+     * 替换 CREATE TABLE/INDEX/VIEW/TRIGGER 后的对象名称，保留其余 DDL。
+     *
+     * @param sql        原 DDL
+     * @param targetName 目标名称
+     * @return 新 DDL
+     */
+    public static String replaceCreateObjectName(String sql, String targetName) {
+        if (StringUtil.isBlank(sql)) {
+            return sql;
+        }
+        Pattern pattern = Pattern.compile(
+                "(?is)^(\\s*CREATE\\s+(?:TEMP(?:ORARY)?\\s+)?(?:UNIQUE\\s+)?"
+                        + "(?:TABLE|INDEX|VIEW|TRIGGER)\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?)"
+                        + "(\\\"(?:[^\\\"]|\\\"\\\")*\\\"|`(?:[^`]|``)*`|\\[[^\\]]*\\]|[^\\s(]+)");
+        Matcher matcher = pattern.matcher(sql);
+        if (!matcher.find()) {
+            return sql;
+        }
+        return matcher.group(1) + quote(targetName) + sql.substring(matcher.end());
+    }
+
+    /**
+     * 替换 SQL 中引用指定表的标识符（FROM/JOIN/UPDATE/INTO/ON/TABLE 之后）。
+     *
+     * @param sql     原 SQL
+     * @param oldName 原表名
+     * @param newName 新表名
+     * @return 替换后的 SQL
+     */
+    public static String replaceTableReference(String sql, String oldName, String newName) {
+        if (StringUtil.equals(oldName, newName) || StringUtil.isBlank(sql)) {
+            return sql;
+        }
+        String escaped = Pattern.quote(oldName);
+        return sql.replaceAll("(?i)(\\b(?:ON|FROM|JOIN|UPDATE|INTO|TABLE)\\s+(?:[\\[\"`]?))"
+                        + escaped + "([\\]\"`]?)(?![\\w])",
+                "$1" + Matcher.quoteReplacement(newName) + "$2");
+    }
+
+    /**
+     * 判断 SQL 是否引用了指定表。
+     *
+     * @param sql       原 SQL
+     * @param tableName 表名称
+     * @return 是否引用
+     */
+    public static boolean referencesTable(String sql, String tableName) {
+        if (StringUtil.isBlank(sql) || StringUtil.isBlank(tableName)) {
+            return false;
+        }
+        Pattern pattern = Pattern.compile(
+                "(?i)(?:FROM|JOIN|UPDATE|INTO)\\s+(?:[\\[\"`]?)" + Pattern.quote(tableName) + "(?:[\\]\"`]?)\\b");
+        return pattern.matcher(sql).find();
     }
 }

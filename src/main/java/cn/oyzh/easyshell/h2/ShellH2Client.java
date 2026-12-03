@@ -29,8 +29,6 @@ import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.record.H2UpdateRecordParam;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
 import cn.oyzh.easyshell.h2.schema.H2Schema;
-import cn.oyzh.easyshell.h2.schema.H2SchemaManager;
-import cn.oyzh.easyshell.h2.schema.H2SchemaObject;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.h2.table.H2AlertTableParam;
 import cn.oyzh.easyshell.h2.table.H2CreateTableParam;
@@ -84,6 +82,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -1151,121 +1150,37 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询 INFORMATION_SCHEMA 通用对象。
-     * 支持类型：table、view、index、trigger。
+     * 加载指定模式中的索引。
      *
-     * @param types 对象类型
-     * @return 对象列表
+     * @param schema 模式名称
+     * @return 索引列表
      */
-    public List<H2SchemaObject> selectSchemaObjects(String... types) {
-        return this.selectSchemaObjectsIn(this.schema(), types);
-    }
-
-    /**
-     * 查询指定模式中的通用对象。
-     *
-     * @param dbName 模式名称
-     * @param types  对象类型
-     * @return 对象列表
-     */
-    public List<H2SchemaObject> selectSchemaObjectsIn(String dbName, String... types) {
-        List<H2SchemaObject> objects = new ArrayList<>();
-        if (types == null || types.length == 0) {
-            return objects;
-        }
-        String schema = this.schema(dbName);
-        try {
-            Connection connection = this.getConnManager().connection();
-            List<String> typeList = List.of(types);
-            if (typeList.contains("table") || typeList.contains("view")) {
-                this.loadTableLikeObjects(connection, schema, typeList, objects);
-            }
-            if (typeList.contains("index")) {
-                this.loadIndexObjects(connection, schema, objects);
-            }
-            if (typeList.contains("trigger")) {
-                this.loadTriggerObjects(connection, schema, objects);
-            }
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-        return objects;
-    }
-
-    /**
-     * 加载表与视图对象。
-     *
-     * @param connection 连接
-     * @param typeList   类型列表
-     * @param objects    结果集合
-     */
-    private void loadTableLikeObjects(Connection connection, String schema,
-                                      List<String> typeList, List<H2SchemaObject> objects) {
-        List<String> tableTypes = new ArrayList<>();
-        if (typeList.contains("table")) {
-            tableTypes.add("BASE TABLE");
-        }
-        if (typeList.contains("view")) {
-            tableTypes.add("VIEW");
-        }
-        String placeholders = String.join(",", Collections.nCopies(tableTypes.size(), "?"));
-        String sql = "SELECT TABLE_NAME, TABLE_TYPE, REMARKS FROM INFORMATION_SCHEMA.TABLES"
-                + " WHERE TABLE_SCHEMA = ? AND TABLE_TYPE IN (" + placeholders + ") ORDER BY TABLE_NAME";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, schema);
-            for (int index = 0; index < tableTypes.size(); index++) {
-                statement.setString(index + 2, tableTypes.get(index));
-            }
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    H2SchemaObject object = new H2SchemaObject();
-                    String type = "VIEW".equalsIgnoreCase(resultSet.getString("TABLE_TYPE"))
-                            ? "view" : "table";
-                    object.setName(resultSet.getString("TABLE_NAME"));
-                    object.setType(type);
-                    object.setTableName(resultSet.getString("TABLE_NAME"));
-                    object.setRemark(resultSet.getString("REMARKS"));
-                    objects.add(object);
-                }
-            }
-        } catch (Exception ex) {
-            JulLog.warn("Load h2 table objects failed: {}", ex.getMessage());
-        }
-    }
-
-    /**
-     * 加载索引对象（排除主键等自动生成的索引）。
-     *
-     * @param connection 连接
-     * @param objects    结果集合
-     */
-    private void loadIndexObjects(Connection connection, String schema, List<H2SchemaObject> objects) {
+    private List<H2Index> loadIndexes(String schema) {
+        List<H2Index> indexes = new ArrayList<>();
         // INFORMATION_SCHEMA.INDEXES 无定义列，定义由 DatabaseMetaData 按需构建；
         // IS_GENERATED=TRUE 标记主键等自动生成的索引，直接在查询中排除
         String sql = "SELECT INDEX_NAME, TABLE_NAME, INDEX_TYPE_NAME FROM INFORMATION_SCHEMA.INDEXES"
                 + " WHERE INDEX_SCHEMA = ? AND IS_GENERATED = FALSE ORDER BY INDEX_NAME";
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+        try (PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql)) {
             statement.setString(1, schema);
             try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     String indexName = resultSet.getString("INDEX_NAME");
-                    String tableName = resultSet.getString("TABLE_NAME");
-                    String indexType = resultSet.getString("INDEX_TYPE_NAME");
                     if (this.isAutoIndex(indexName)) {
                         continue;
                     }
-                    H2SchemaObject object = new H2SchemaObject();
-                    object.setName(indexName);
-                    object.setType("index");
-                    object.setTableName(tableName);
-                    object.setSql(this.buildIndexDefinition(
-                            schema, indexName, tableName, indexType));
-                    objects.add(object);
+                    H2Index index = new H2Index();
+                    index.setName(indexName);
+                    index.setTableName(resultSet.getString("TABLE_NAME"));
+                    index.setDefinition(this.buildIndexDefinition(schema, indexName,
+                            index.getTableName(), resultSet.getString("INDEX_TYPE_NAME")));
+                    indexes.add(index);
                 }
             }
         } catch (Exception ex) {
-            JulLog.warn("Load h2 index objects failed: {}", ex.getMessage());
+            JulLog.warn("Load h2 indexes failed: {}", ex.getMessage());
         }
+        return indexes;
     }
 
     /**
@@ -1294,13 +1209,13 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 加载触发器对象。
+     * 加载指定模式中的触发器。
      *
-     * @param connection 连接
-     * @param objects    结果集合
+     * @param schema 模式名称
+     * @return 触发器列表
      */
-    private void loadTriggerObjects(Connection connection, String schema, List<H2SchemaObject> objects) {
-        Map<String, String> scriptedDefinitions = this.scriptTriggerDefinitions(connection);
+    private List<H2Trigger> loadTriggers(String schema) {
+        List<H2Trigger> triggers = new ArrayList<>();
         String sql = """
                 SELECT
                     TRIGGER_NAME, EVENT_OBJECT_TABLE, ACTION_TIMING, EVENT_MANIPULATION, JAVA_CLASS
@@ -1311,31 +1226,31 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 ORDER BY
                     TRIGGER_NAME
                 """;
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, schema);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    String triggerName = resultSet.getString("TRIGGER_NAME");
-                    String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
-                    String timing = resultSet.getString("ACTION_TIMING");
-                    String event = resultSet.getString("EVENT_MANIPULATION");
-                    String javaClass = resultSet.getString("JAVA_CLASS");
-                    H2SchemaObject object = new H2SchemaObject();
-                    object.setName(triggerName);
-                    object.setType("trigger");
-                    object.setTableName(tableName);
-                    String definition = scriptedDefinitions.get(triggerName);
-                    if (StringUtil.isBlank(definition)) {
-                        definition = this.buildTriggerDefinition(
-                                triggerName, tableName, timing, event, javaClass);
+        try {
+            Connection connection = this.getConnManager().connection();
+            Map<String, String> scriptedDefinitions = this.scriptTriggerDefinitions(connection);
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, schema);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    while (resultSet.next()) {
+                        String triggerName = resultSet.getString("TRIGGER_NAME");
+                        String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
+                        String timing = resultSet.getString("ACTION_TIMING");
+                        String event = resultSet.getString("EVENT_MANIPULATION");
+                        String javaClass = resultSet.getString("JAVA_CLASS");
+                        String definition = scriptedDefinitions.get(triggerName);
+                        if (StringUtil.isBlank(definition)) {
+                            definition = this.buildTriggerDefinition(
+                                    triggerName, tableName, timing, event, javaClass);
+                        }
+                        triggers.add(H2Trigger.of(triggerName, tableName, definition));
                     }
-                    object.setSql(definition);
-                    objects.add(object);
                 }
             }
         } catch (Exception ex) {
-            JulLog.warn("Load h2 trigger objects failed: {}", ex.getMessage());
+            JulLog.warn("Load h2 triggers failed: {}", ex.getMessage());
         }
+        return triggers;
     }
 
     /**
@@ -1458,9 +1373,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 索引列表
      */
     public List<H2Index> selectIndexes(String dbName, String tableName) {
-        return this.selectSchemaObjectsIn(dbName, "index").stream()
+        return this.loadIndexes(this.schema(dbName)).stream()
                 .filter(item -> StringUtil.equalsIgnoreCase(item.getTableName(), tableName))
-                .map(H2Index::of)
                 .sorted(Comparator.comparing(H2Index::getName,
                         String.CASE_INSENSITIVE_ORDER))
                 .toList();
@@ -1490,10 +1404,9 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     public List<H2Index> selectSchemaIndexes(ShellIndexSelectParam param) {
         String indexName = param.getIndexName();
-        return this.selectSchemaObjectsIn(param.getScope(), "index").stream()
+        return this.loadIndexes(this.schema(param.getScope())).stream()
                 .filter(item -> StringUtil.isBlank(indexName)
                         || StringUtil.equalsIgnoreCase(item.getName(), indexName))
-                .map(H2Index::of)
                 .sorted(Comparator.comparing(H2Index::getName, String.CASE_INSENSITIVE_ORDER))
                 .toList();
     }
@@ -1517,7 +1430,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existIndex(String dbName, String indexName) {
-        return this.selectSchemaObjectsIn(dbName, "index").stream()
+        return this.loadIndexes(this.schema(dbName)).stream()
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName));
     }
 
@@ -1654,16 +1567,15 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     public DBObjects<H2Trigger> selectTriggers(ShellTriggerSelectParam param) {
         DBObjects<H2Trigger> triggers = new DBObjects<>();
-        for (H2SchemaObject object : this.selectSchemaObjectsIn(param.getDbName(), "trigger")) {
+        for (H2Trigger trigger : this.loadTriggers(this.schema(param.getDbName()))) {
             if (StringUtil.isNotBlank(param.getTableName())
-                    && !StringUtil.equalsIgnoreCase(object.getTableName(), param.getTableName())) {
+                    && !StringUtil.equalsIgnoreCase(trigger.getTableName(), param.getTableName())) {
                 continue;
             }
             if (StringUtil.isNotBlank(param.getTriggerName())
-                    && !StringUtil.equalsIgnoreCase(object.getName(), param.getTriggerName())) {
+                    && !StringUtil.equalsIgnoreCase(trigger.getName(), param.getTriggerName())) {
                 continue;
             }
-            H2Trigger trigger = H2Trigger.of(object);
             if (!param.isFull()) {
                 trigger.setDefinition(null);
                 trigger.setOriginalDefinition(null);
@@ -2742,14 +2654,14 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             return StringUtil.isBlank(definition)
                     ? null : H2ViewCreateSqlGenerator.createView(view.getName(), definition);
         }
-        for (H2SchemaObject object : this.selectSchemaObjectsIn(schema, "index")) {
-            if (StringUtil.equalsIgnoreCase(object.getName(), objectName)) {
-                return object.getSql();
+        for (H2Index index : this.loadIndexes(schema)) {
+            if (StringUtil.equalsIgnoreCase(index.getName(), objectName)) {
+                return index.getDefinition();
             }
         }
-        for (H2SchemaObject object : this.selectSchemaObjectsIn(schema, "trigger")) {
-            if (StringUtil.equalsIgnoreCase(object.getName(), objectName)) {
-                return object.getSql();
+        for (H2Trigger trigger : this.loadTriggers(schema)) {
+            if (StringUtil.equalsIgnoreCase(trigger.getName(), objectName)) {
+                return trigger.getDefinition();
             }
         }
         return null;
@@ -2965,7 +2877,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existView(String dbName, String viewName) {
-        return this.selectSchemaObjects("view").stream()
+        return this.selectViewsSimple(dbName).stream()
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), viewName));
     }
 
@@ -3008,14 +2920,140 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     /**
      * 修改表。H2 支持标准 ALTER TABLE，使用 ALTER 序列更新。
      *
+     * <p>H2 不允许修改被视图引用的表结构，因此先卸载依赖视图，执行完 ALTER 后按原定义恢复；
+     * 失败时同样恢复视图，保证结构不被破坏。</p>
+     *
      * @param param 参数
      */
-    public void alertTable(H2AlertTableParam param) {
-        String sql = H2TableAlertSqlGenerator.generateSqlSingle(param);
-        if (StringUtil.isBlank(sql)) {
+    public void alertTable(H2AlertTableParam input) {
+        H2Table target = input.getTable();
+        String schema = this.schema(target.getDbName());
+        String originalName = target.originalName();
+        // 无原始名称视为新建
+        if (StringUtil.isBlank(originalName)) {
+            H2CreateTableParam createParam = new H2CreateTableParam();
+            createParam.setTable(target);
+            createParam.setColumns(input.getColumns());
+            createParam.setChecks(input.getChecks());
+            createParam.setForeignKeys(input.getForeignKeys());
+            this.createTable(createParam);
             return;
         }
-        this.executeSqlSimple(sql);
+        H2Table source = this.selectTable(schema, originalName);
+        if (source == null) {
+            throw new IllegalArgumentException("H2 table does not exist: " + originalName);
+        }
+        // 生成器以源表对象承载原状、以参数承载目标状，此处按该契约组装
+        H2AlertTableParam param = new H2AlertTableParam();
+        param.setTable(source);
+        param.setTableName(target.getName());
+        param.setComment(target.getComment());
+        param.setColumns(input.getColumns());
+        // 未提供的元数据按库中现状补全，索引与触发器不参与 ALTER
+        param.setChecks(input.getChecks() == null
+                ? DBObjects.of(this.selectChecks(schema, originalName)) : input.getChecks());
+        param.setForeignKeys(input.getForeignKeys() == null
+                ? DBObjects.of(this.selectForeignKeys(schema, originalName)) : input.getForeignKeys());
+        param.setIndexes(input.getIndexes() == null
+                ? DBObjects.of(this.selectIndexes(schema, originalName)) : input.getIndexes());
+        param.setTriggers(input.getTriggers() == null
+                ? DBObjects.of(this.selectTriggers(schema, originalName)) : input.getTriggers());
+        Map<String, H2View> savedViews = this.loadReferencedViews(schema, originalName);
+        for (H2View view : savedViews.values()) {
+            this.executeSqlSimple("DROP VIEW IF EXISTS "
+                    + H2GeneratorUtil.qualified(schema, view.getName()) + " CASCADE");
+        }
+        try {
+            String sql = H2TableAlertSqlGenerator.generateSqlSingle(param);
+            if (StringUtil.isNotBlank(sql)) {
+                this.executeSqlSimple(sql);
+            }
+        } catch (Exception ex) {
+            this.restoreViews(schema, savedViews, originalName, target.getName(), param.getColumns());
+            throw new ShellException(ex);
+        }
+        this.restoreViews(schema, savedViews, originalName, target.getName(), param.getColumns());
+    }
+
+    /**
+     * 加载引用指定表的视图。
+     *
+     * @param schema     模式名称
+     * @param tableName  表名称
+     * @return 视图名称与视图
+     */
+    private Map<String, H2View> loadReferencedViews(String schema, String tableName) {
+        Map<String, H2View> result = new LinkedHashMap<>();
+        for (H2View view : this.selectViews(schema)) {
+            if (view != null && StringUtil.isNotBlank(view.getDefinition())
+                    && H2GeneratorUtil.referencesTable(view.getDefinition(), tableName)) {
+                result.put(view.getName(), view);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 恢复依赖视图。列改名与表改名都会反映到视图定义中。
+     *
+     * @param schema        模式名称
+     * @param savedViews    视图集合
+     * @param oldTableName  原表名称
+     * @param newTableName  新表名称
+     * @param targetColumns 目标字段集合
+     */
+    private void restoreViews(String schema, Map<String, H2View> savedViews,
+                              String oldTableName, String newTableName,
+                              List<H2Column> targetColumns) {
+        if (savedViews.isEmpty()) {
+            return;
+        }
+        Set<String> existing = this.selectViewsSimple(schema).stream()
+                .map(H2View::getName)
+                .collect(Collectors.toSet());
+        Map<String, String> columnRenames = new LinkedHashMap<>();
+        if (targetColumns != null) {
+            for (H2Column column : targetColumns) {
+                String original = StringUtil.blankToDefault(column.originalName(), column.getName());
+                if (StringUtil.isNotBlank(original)
+                        && !StringUtil.equals(original, column.getName())) {
+                    columnRenames.put(original, column.getName());
+                }
+            }
+        }
+        List<H2View> pending = savedViews.entrySet().stream()
+                .filter(entry -> !existing.contains(entry.getKey()))
+                .map(Map.Entry::getValue)
+                .toList();
+        for (H2View view : pending) {
+            String definition = H2GeneratorUtil.replaceColumnReferences(
+                    view.getDefinition(), columnRenames);
+            view.setDefinition(H2GeneratorUtil.replaceTableReference(
+                    definition, oldTableName, newTableName));
+        }
+        List<H2View> failed = pending;
+        while (!failed.isEmpty()) {
+            List<H2View> retry = new ArrayList<>();
+            Exception firstError = null;
+            for (H2View view : failed) {
+                try {
+                    this.executeSqlSimple(H2ViewCreateSqlGenerator.createView(
+                            schema, view.getName(), view.getDefinition()));
+                } catch (Exception ex) {
+                    retry.add(view);
+                    if (firstError == null) {
+                        firstError = ex;
+                    }
+                }
+            }
+            if (retry.size() == failed.size()) {
+                if (firstError != null) {
+                    throw new ShellException(firstError);
+                }
+                return;
+            }
+            failed = retry;
+        }
     }
 
     /**
@@ -3126,8 +3164,60 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param includeRecords 是否复制数据
      */
     public void cloneTable(String sourceName, String targetName, boolean includeRecords) {
-        sourceName = this.requireExistingObject(this.schema(), sourceName, "table");
-        new H2SchemaManager(this).cloneTable(sourceName, targetName, includeRecords);
+        String schema = this.schema();
+        sourceName = this.requireExistingObject(schema, sourceName, "table");
+        if (StringUtil.isBlank(targetName)) {
+            throw new IllegalArgumentException("H2 table name is empty");
+        }
+        if (this.selectTable(schema, targetName) != null || this.selectView(schema, targetName) != null) {
+            throw new IllegalArgumentException("H2 object already exists: " + targetName);
+        }
+        String createSql = this.showCreate(schema, sourceName);
+        List<H2Column> tableColumns = this.selectColumns(null, schema, sourceName);
+        List<String> constraints = new ArrayList<>();
+        String baseConstraints = H2ColumnDefinitionParser.baseTableConstraints(createSql);
+        if (StringUtil.isNotBlank(baseConstraints)) {
+            constraints.add(H2ColumnDefinitionParser.withoutConstraintNames(baseConstraints));
+        }
+        List<H2ForeignKey> foreignKeys = H2ColumnDefinitionParser.foreignKeys(createSql);
+        if (foreignKeys != null) {
+            foreignKeys.stream()
+                    .filter(item -> item != null && !item.isInvalid())
+                    .map(item -> H2ColumnDefinitionParser.withoutConstraintName(item.toConstraintSql()))
+                    .forEach(constraints::add);
+        }
+        List<H2Check> checks = H2ColumnDefinitionParser.checks(createSql);
+        if (checks != null) {
+            checks.stream()
+                    .filter(item -> item != null && !item.isInvalid())
+                    .map(item -> H2ColumnDefinitionParser.withoutConstraintName(item.toConstraintSql()))
+                    .forEach(constraints::add);
+        }
+        StringBuilder script = new StringBuilder(H2TableCreateSqlGenerator.createTable(
+                targetName, tableColumns, String.join(",\n", constraints))).append('\n');
+        if (includeRecords) {
+            List<String> columns = tableColumns.stream()
+                    .filter(column -> !column.isGenerated())
+                    .map(column -> H2GeneratorUtil.quote(column.getName()))
+                    .toList();
+            if (!columns.isEmpty()) {
+                String columnSql = String.join(", ", columns);
+                script.append("INSERT INTO ").append(H2GeneratorUtil.quote(targetName))
+                        .append(" (").append(columnSql).append(") SELECT ")
+                        .append(columnSql).append(" FROM ")
+                        .append(H2GeneratorUtil.quote(sourceName)).append(";\n");
+            }
+        }
+        for (H2Index index : this.selectIndexes(schema, sourceName)) {
+            if (index.isInvalid()) {
+                continue;
+            }
+            String cloneName = index.getName() + DBUtil.genCloneName();
+            String indexSql = H2GeneratorUtil.replaceCreateObjectName(index.getDefinition(), cloneName);
+            indexSql = H2GeneratorUtil.replaceTableReference(indexSql, sourceName, targetName);
+            script.append(indexSql).append(";\n");
+        }
+        this.executeSqlSimple(script.toString());
     }
 
     /**
@@ -3184,16 +3274,34 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param targetName 目标视图名
      */
     public void cloneView(String sourceName, String targetName) {
-        sourceName = this.requireExistingObject(this.schema(), sourceName, "view");
-        new H2SchemaManager(this).cloneView(sourceName, targetName);
+        String schema = this.schema();
+        sourceName = this.requireExistingObject(schema, sourceName, "view");
+        H2View source = this.selectView(schema, sourceName);
+        if (this.selectView(schema, targetName) != null) {
+            throw new IllegalArgumentException("H2 view already exists: " + targetName);
+        }
+        if (source == null || StringUtil.isBlank(source.getDefinition())) {
+            throw new IllegalArgumentException("H2 view definition is unavailable: " + sourceName);
+        }
+        this.executeSqlSimple(H2ViewCreateSqlGenerator.createView(
+                schema, targetName, source.getDefinition()));
     }
 
     private String requireExistingObject(String schema, String name, String type) {
         if (StringUtil.isBlank(name)) {
             throw new IllegalArgumentException("H2 " + type + " name is empty");
         }
-        boolean exists = this.selectSchemaObjectsIn(schema, type).stream()
-                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name));
+        boolean exists = switch (type) {
+            case "table" -> this.selectTablesSimple(schema).stream()
+                    .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name));
+            case "view" -> this.selectViewsSimple(schema).stream()
+                    .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name));
+            case "index" -> this.loadIndexes(schema).stream()
+                    .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name));
+            case "trigger" -> this.loadTriggers(schema).stream()
+                    .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name));
+            default -> false;
+        };
         if (!exists) {
             throw new IllegalArgumentException("H2 " + type + " does not exist: " + name);
         }
@@ -3207,7 +3315,9 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         if (StringUtil.equalsIgnoreCase(name, currentName)) {
             return;
         }
-        boolean exists = this.selectSchemaObjectsIn(schema, "table", "view").stream()
+        boolean exists = this.selectTablesSimple(schema).stream()
+                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name))
+                || this.selectViewsSimple(schema).stream()
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name));
         if (exists) {
             throw new IllegalArgumentException("H2 object already exists: " + name);

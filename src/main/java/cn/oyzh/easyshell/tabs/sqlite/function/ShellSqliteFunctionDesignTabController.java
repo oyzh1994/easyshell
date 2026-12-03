@@ -8,7 +8,6 @@ import cn.oyzh.easyshell.fx.sqlite.SQLiteTableSelectTextField;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionCreateSqlGenerator;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaManager;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
@@ -224,7 +223,7 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
             }
             SQLiteFunction target = this.buildFunction(targetName);
             String previousName = this.originalName;
-            new SQLiteSchemaManager(this.client).saveFunction(previousName, target);
+            this.client.saveFunction(previousName, target);
             this.function = target;
             this.originalName = targetName;
             this.functionName = targetName;

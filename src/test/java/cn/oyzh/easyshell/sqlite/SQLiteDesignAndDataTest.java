@@ -24,7 +24,6 @@ import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndexControl;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaManager;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTriggerControl;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
@@ -205,7 +204,7 @@ public class SQLiteDesignAndDataTest {
             assertNotNull(client.selectTable("T_FILE_COLLECT1"));
             assertNull(client.selectTable("T_FILE_COLLECT"));
             assertNotNull(client.showCreate("func5"));
-            assertTrue(client.selectSchemaObjects("trigger").stream()
+            assertTrue(client.selectSchemaTriggers("main").stream()
                     .anyMatch(item -> "trg_func5".equals(item.getName())));
         } finally {
             client.close();
@@ -229,7 +228,7 @@ public class SQLiteDesignAndDataTest {
             assertNull(view.getColumns());
 
             view.setDefinition("SELECT id, name FROM view_source");
-            new SQLiteSchemaManager(client).saveView("broken_view", view);
+            client.saveView("broken_view", view);
 
             assertEquals(2, client.selectColumns("broken_view").size());
             assertTrue(client.showCreate("broken_view").contains("view_source"));
@@ -314,13 +313,12 @@ public class SQLiteDesignAndDataTest {
             table.setName("person");
             table.setColumns(List.of(id, name, price, quantity, amount));
             table.setConstraints("CHECK (price >= 0)");
-            SQLiteSchemaManager manager = new SQLiteSchemaManager(client);
-            manager.createTable(table);
+            client.createTable(table);
             client.executeSqlSimple("INSERT INTO person (name, price, quantity) VALUES ('Ada', 2, 3)");
 
             SQLiteColumn note = this.column("note", "TEXT", false, false, false);
             table.setColumns(new ArrayList<>(List.of(id, name, price, quantity, amount, note)));
-            manager.updateTable("person", table);
+            client.updateTable("person", table);
             assertEquals(1, client.selectRowCount("person"));
             assertNotNull(client.selectColumns("person").stream()
                     .filter(column -> "amount".equals(column.getName())).findFirst().orElse(null));
@@ -328,19 +326,19 @@ public class SQLiteDesignAndDataTest {
             SQLiteView view = new SQLiteView();
             view.setName("person_view");
             view.setDefinition("SELECT name, amount FROM person");
-            manager.saveView(null, view);
+            client.saveView(null, view);
             assertNotNull(client.selectView("person_view"));
 
             SQLiteView dependent = new SQLiteView();
             dependent.setName("person_view_dependent");
             dependent.setDefinition("SELECT * FROM person_view");
-            manager.saveView(null, dependent);
+            client.saveView(null, dependent);
             client.executeSqlSimple("CREATE TRIGGER person_dependent_insert INSTEAD OF INSERT ON "
                     + "person_view_dependent BEGIN SELECT NEW.name; END");
             SQLiteView renamed = new SQLiteView();
             renamed.setName("person_renamed");
             renamed.setDefinition("SELECT name, amount FROM person");
-            manager.saveView("person_view", renamed);
+            client.saveView("person_view", renamed);
             assertNotNull(client.selectView("person_renamed"));
             assertTrue(client.showCreate("person_view_dependent").contains("person_renamed"));
             assertTrue(client.showCreate("person_dependent_insert").contains("ON person_view_dependent"));
@@ -349,7 +347,7 @@ public class SQLiteDesignAndDataTest {
             function.setKind(SQLiteFunction.KIND_TABLE_VIEW);
             function.setName("person_function");
             function.setDefinition("SELECT name FROM person");
-            manager.saveFunction(null, function);
+            client.saveFunction(null, function);
             assertNotNull(client.selectView("person_function"));
 
             function.setKind(SQLiteFunction.KIND_GENERATED_COLUMN);
@@ -357,7 +355,7 @@ public class SQLiteDesignAndDataTest {
             function.setTargetTable("person");
             function.setReturnType("REAL");
             function.setExpression("price * 0.9");
-            manager.saveFunction(null, function);
+            client.saveFunction(null, function);
             assertTrue(client.selectColumns("person").stream()
                     .anyMatch(column -> "discount".equals(column.getName())));
         } finally {
@@ -564,7 +562,7 @@ public class SQLiteDesignAndDataTest {
             table.setColumns(columns);
             table.setConstraints("CHECK (age > 5)");
 
-            new SQLiteSchemaManager(client).updateTable("aa", table);
+            client.updateTable("aa", table);
 
             String ddl = client.showCreate("aa");
             assertTrue(ddl.contains("\"aget\" TEXT CHECK (\"aget\" > 5)"));
@@ -598,7 +596,7 @@ public class SQLiteDesignAndDataTest {
             foreignKey.setReferencedColumns(List.of("id", "a"));
             table.setConstraints(foreignKey.toConstraintSql());
 
-            new SQLiteSchemaManager(client).updateTable("test2", table);
+            client.updateTable("test2", table);
 
             List<SQLiteColumn> columns = client.selectColumns("test2");
             assertEquals("value", String.valueOf(client.selectRecords("test2", columns, 0, 10)
@@ -619,7 +617,7 @@ public class SQLiteDesignAndDataTest {
             SQLiteView view = new SQLiteView();
             view.setName("item_view");
             view.setDefinition("SELECT id FROM item");
-            new SQLiteSchemaManager(client).saveView(null, view);
+            client.saveView(null, view);
             assertFalse(client.database().isForeignKeys());
         } finally {
             client.close();

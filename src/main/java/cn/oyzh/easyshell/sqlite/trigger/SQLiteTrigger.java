@@ -4,7 +4,6 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.generator.trigger.SQLiteTriggerCreateSqlGenerator;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaObject;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -126,16 +125,18 @@ public class SQLiteTrigger extends DBObject implements DBTrigger, ObjectCopier<S
     }
 
     /**
-     * 根据模式对象构造触发器。
+     * 根据元数据构造触发器。
      *
-     * @param object 模式对象
+     * @param name       触发器名称
+     * @param tableName  所属表名称
+     * @param definition 建触发器语句
      * @return 触发器
      */
-    public static SQLiteTrigger of(SQLiteSchemaObject object) {
+    public static SQLiteTrigger of(String name, String tableName, String definition) {
         SQLiteTrigger trigger = new SQLiteTrigger();
-        trigger.setName(object.getName());
-        trigger.setTableName(object.getTableName());
-        String createSql = StringUtil.blankToDefault(object.getSql(), "");
+        trigger.setName(name);
+        trigger.setTableName(tableName);
+        String createSql = StringUtil.blankToDefault(definition, "");
         trigger.setCreateDefinition(createSql);
         trigger.setDefinition(triggerBody(createSql));
         Matcher matcher = POLICY.matcher(createSql);

@@ -5,10 +5,10 @@ import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
-import cn.oyzh.easyshell.h2.schema.H2SchemaManager;
+import cn.oyzh.easyshell.h2.view.H2CreateViewParam;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.h2.ShellH2Client;
-import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
+import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
@@ -41,7 +41,7 @@ public class ShellH2ViewDesignTabController extends RichTabController {
 
     private ShellH2Client client;
 
-    private ShellH2RootTreeItem dbItem;
+    private ShellH2SchemaTreeItem dbItem;
 
     private String originalName;
 
@@ -55,9 +55,9 @@ public class ShellH2ViewDesignTabController extends RichTabController {
      * 初始化
      *
      * @param view   视图对象
-     * @param dbItem 数据库树节点
+     * @param dbItem 模式节点
      */
-    public void init(H2View view, ShellH2RootTreeItem dbItem) {
+    public void init(H2View view, ShellH2SchemaTreeItem dbItem) {
         this.dbItem = dbItem;
         this.client = dbItem.client();
         this.schema = view == null || StringUtil.isBlank(view.getDbName())
@@ -113,7 +113,13 @@ public class ShellH2ViewDesignTabController extends RichTabController {
             }
             H2View view = this.buildView(targetName);
             String previousName = this.originalName;
-            new H2SchemaManager(this.client).saveView(this.schema, previousName, view);
+            if (StringUtil.isBlank(previousName)) {
+                H2CreateViewParam param = new H2CreateViewParam(view);
+                param.setDbName(this.schema);
+                this.dbItem.createView(param);
+            } else {
+                this.dbItem.alterView(view, previousName);
+            }
             this.originalName = targetName;
             this.pendingName = targetName;
             this.unsaved = false;
@@ -190,11 +196,11 @@ public class ShellH2ViewDesignTabController extends RichTabController {
     }
 
     /**
-     * 获取数据库树节点
+     * 获取模式节点
      *
-     * @return 数据库树节点
+     * @return 模式节点
      */
-    public ShellH2RootTreeItem getDbItem() {
+    public ShellH2SchemaTreeItem getDbItem() {
         return this.dbItem;
     }
 }

@@ -15,7 +15,6 @@ import cn.oyzh.easyshell.sqlite.record.SQLiteInsertRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaManager;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
@@ -274,7 +273,6 @@ public class SQLiteComplexDataIntegrationTest {
     public void designsVirtualAndStoredGeneratedColumns() {
         insertSeed(this.sourceClient, seedValues(1));
         insertSeed(this.sourceClient, seedValues(2));
-        SQLiteSchemaManager manager = new SQLiteSchemaManager(this.sourceClient);
 
         SQLiteTable table = this.sourceClient.selectTable(TABLE);
         table.setColumns(this.sourceClient.selectColumns(TABLE));
@@ -285,7 +283,7 @@ public class SQLiteComplexDataIntegrationTest {
         any.setGeneratedExpression("lower(c_varchar)");
         any.setGeneratedStorage("VIRTUAL");
         any.normalizeGeneratedAttributes();
-        manager.updateTable(TABLE, table);
+        this.sourceClient.updateTable(TABLE, table);
         assertGeneratedColumn("c_any", "VIRTUAL", "lower(c_varchar)");
         assertGeneratedValues(loadSingle(this.sourceClient, 1L),
                 "ALPHA-VALUE-1", "Alpha-Value-1-stored");
@@ -300,7 +298,7 @@ public class SQLiteComplexDataIntegrationTest {
                 .orElseThrow();
         any.setGeneratedExpression("upper(c_varchar) || ':stored'");
         any.setGeneratedStorage("STORED");
-        manager.updateTable(TABLE, table);
+        this.sourceClient.updateTable(TABLE, table);
         assertGeneratedColumn("c_any", "STORED", "upper(c_varchar) || ':stored'");
         assertEquals("ALPHA-VALUE-1:stored",
                 loadSingle(this.sourceClient, 1L).getValue("c_any"));
@@ -313,7 +311,7 @@ public class SQLiteComplexDataIntegrationTest {
                 .orElseThrow();
         any.setGenerated(false);
         any.normalizeGeneratedAttributes();
-        manager.updateTable(TABLE, table);
+        this.sourceClient.updateTable(TABLE, table);
         SQLiteColumn normal = this.sourceClient.selectColumns(TABLE).stream()
                 .filter(column -> "c_any".equals(column.getName()))
                 .findFirst()

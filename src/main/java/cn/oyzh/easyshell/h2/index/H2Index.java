@@ -3,8 +3,6 @@ package cn.oyzh.easyshell.h2.index;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
-import cn.oyzh.easyshell.h2.schema.H2SchemaManager;
-import cn.oyzh.easyshell.h2.schema.H2SchemaObject;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -70,11 +68,11 @@ public class H2Index extends DBObject implements DBIndex, ObjectCopier<H2Index> 
      * @return 归一化后的定义语句
      */
     public String normalizedDefinition(String previousTable, String targetTable) {
-        String sql = H2SchemaManager.replaceCreateObjectName(
+        String sql = H2GeneratorUtil.replaceCreateObjectName(
                 StringUtil.blankToDefault(this.getDefinition(), "").trim(), this.getName());
         String oldTable = StringUtil.blankToDefault(this.getTableName(), previousTable);
         if (StringUtil.isNotBlank(oldTable) && StringUtil.isNotBlank(targetTable)) {
-            sql = H2SchemaManager.replaceTableReference(sql, oldTable, targetTable);
+            sql = H2GeneratorUtil.replaceTableReference(sql, oldTable, targetTable);
         }
         return sql;
     }
@@ -87,14 +85,6 @@ public class H2Index extends DBObject implements DBIndex, ObjectCopier<H2Index> 
         this.copyIndex(index);
         this.setOriginalName(index.originalName());
         this.setOriginalDefinition(index.getOriginalDefinition());
-    }
-
-    public static H2Index of(H2SchemaObject object) {
-        H2Index index = new H2Index();
-        index.setName(object.getName());
-        index.setDefinition(object.getSql());
-        index.setTableName(object.getTableName());
-        return index;
     }
 
     public static H2Index newIndex(String tableName, String columnName) {

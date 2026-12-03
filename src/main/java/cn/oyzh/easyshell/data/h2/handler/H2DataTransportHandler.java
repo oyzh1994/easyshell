@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.h2.handler;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.h2.util.H2SqlSchemaRewriter;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.ShellH2ConnConfig;
@@ -8,8 +9,9 @@ import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.record.H2RecordSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
-import cn.oyzh.easyshell.h2.schema.H2SchemaObject;
+import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.table.H2Table;
+import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
@@ -195,21 +197,52 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         }
     }
 
+    /**
+     * 传输指定表的依赖对象（索引或触发器）
+     *
+     * @param sourceSchema 来源模式
+     * @param targetSchema 目标模式
+     * @param objectName   表或视图名称
+     * @param type         依赖类型，index 或 trigger
+     */
     private void transportDependencies(String sourceSchema, String targetSchema,
                                        String objectName, String type) {
-        for (H2SchemaObject object : this.sourceClient.selectSchemaObjectsIn(sourceSchema, type)) {
-            if (objectName.equalsIgnoreCase(object.getTableName()) && object.getSql() != null) {
-                this.targetClient.executeSqlSimple(targetSchema,
-                        "DROP " + object.getType().toUpperCase() + " IF EXISTS "
-                                + H2GeneratorUtil.qualified(targetSchema, object.getName()));
-                String dependencySource = H2SqlSchemaRewriter.firstQualifiedSchema(object.getSql());
-                if (dependencySource == null) {
-                    dependencySource = sourceSchema;
-                }
-                this.targetClient.executeSqlSimple(targetSchema,
-                        this.requalifySchema(object.getSql(), dependencySource, targetSchema));
+        if (StringUtil.equalsIgnoreCase(type, "index")) {
+            for (H2Index index : this.sourceClient.selectIndexes(sourceSchema, objectName)) {
+                this.transportDependency(sourceSchema, targetSchema, "INDEX",
+                        index.getName(), index.getDefinition());
             }
+            return;
         }
+        for (H2Trigger trigger : this.sourceClient.selectTriggers(sourceSchema, objectName)) {
+            this.transportDependency(sourceSchema, targetSchema, "TRIGGER",
+                    trigger.getName(), trigger.getDefinition());
+        }
+    }
+
+    /**
+     * 传输单个依赖对象
+     *
+     * @param sourceSchema 来源模式
+     * @param targetSchema 目标模式
+     * @param type         对象类型
+     * @param name         对象名称
+     * @param sql          对象定义
+     */
+    private void transportDependency(String sourceSchema, String targetSchema,
+                                     String type, String name, String sql) {
+        if (StringUtil.isBlank(sql)) {
+            return;
+        }
+        this.targetClient.executeSqlSimple(targetSchema,
+                "DROP " + type + " IF EXISTS "
+                        + H2GeneratorUtil.qualified(targetSchema, name));
+        String dependencySource = H2SqlSchemaRewriter.firstQualifiedSchema(sql);
+        if (dependencySource == null) {
+            dependencySource = sourceSchema;
+        }
+        this.targetClient.executeSqlSimple(targetSchema,
+                this.requalifySchema(sql, dependencySource, targetSchema));
     }
 
     /**

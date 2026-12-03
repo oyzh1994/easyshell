@@ -117,7 +117,8 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
     public String scopeName() {
         RichTreeItem<?> item = this;
         while (item != null) {
-            if (item instanceof ShellDBScopeItem owner) {
+            // 自身即作用域节点时由子类覆写提供名称，此处跳过以避免递归调用
+            if (item != this && item instanceof ShellDBScopeItem owner) {
                 String scope = owner.scopeName();
                 if (scope != null) {
                     return scope;

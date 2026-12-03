@@ -3,8 +3,6 @@ package cn.oyzh.easyshell.sqlite.index;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaManager;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaObject;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -70,11 +68,11 @@ public class SQLiteIndex extends DBObject implements DBIndex, ObjectCopier<SQLit
      * @return 归一化后的定义语句
      */
     public String normalizedDefinition(String previousTable, String targetTable) {
-        String sql = SQLiteSchemaManager.replaceCreateObjectName(
+        String sql = SQLiteGeneratorUtil.replaceCreateObjectName(
                 StringUtil.blankToDefault(this.getDefinition(), "").trim(), this.getName());
         String oldTable = StringUtil.blankToDefault(this.getTableName(), previousTable);
         if (StringUtil.isNotBlank(oldTable) && StringUtil.isNotBlank(targetTable)) {
-            sql = SQLiteSchemaManager.replaceTableReference(sql, oldTable, targetTable);
+            sql = SQLiteGeneratorUtil.replaceTableReference(sql, oldTable, targetTable);
         }
         return sql;
     }
@@ -87,14 +85,6 @@ public class SQLiteIndex extends DBObject implements DBIndex, ObjectCopier<SQLit
         this.copyIndex(index);
         this.setOriginalName(index.originalName());
         this.setOriginalDefinition(index.getOriginalDefinition());
-    }
-
-    public static SQLiteIndex of(SQLiteSchemaObject object) {
-        SQLiteIndex index = new SQLiteIndex();
-        index.setName(object.getName());
-        index.setDefinition(object.getSql());
-        index.setTableName(object.getTableName());
-        return index;
     }
 
     public static SQLiteIndex newIndex(String tableName, String columnName) {

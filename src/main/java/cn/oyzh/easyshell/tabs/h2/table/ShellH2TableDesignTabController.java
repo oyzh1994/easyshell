@@ -15,14 +15,12 @@ import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.index.H2IndexControl;
-import cn.oyzh.easyshell.h2.schema.H2SchemaManager;
-import cn.oyzh.easyshell.h2.schema.H2SchemaObject;
 import cn.oyzh.easyshell.h2.table.H2AlertTableParam;
 import cn.oyzh.easyshell.h2.table.H2CreateTableParam;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.trigger.H2TriggerControl;
-import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
+import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -121,9 +119,9 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     private ShellH2Client client;
 
     /**
-     * db库节点
+     * 模式节点
      */
-    private ShellH2RootTreeItem dbItem;
+    private ShellH2SchemaTreeItem dbItem;
 
     /**
      * db表
@@ -164,9 +162,9 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * 初始化
      *
      * @param table  表对象
-     * @param dbItem 数据库树节点
+     * @param dbItem 模式节点
      */
-    public void init(H2Table table, ShellH2RootTreeItem dbItem) {
+    public void init(H2Table table, ShellH2SchemaTreeItem dbItem) {
         this.dbItem = dbItem;
         this.client = dbItem.client();
         this.table = table == null ? new H2Table() : table;
@@ -268,22 +266,15 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     }
 
     private List<H2IndexControl> loadIndexes() {
-        return H2IndexControl.of(this.loadSchemaObjects("index").stream()
-                .map(H2Index::of)
+        return H2IndexControl.of(this.client.selectIndexes(this.table.getDbName(), this.originalName).stream()
+                .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }
 
     private List<H2TriggerControl> loadTriggers() {
-        return H2TriggerControl.of(this.loadSchemaObjects("trigger").stream()
-                .map(H2Trigger::of)
+        return H2TriggerControl.of(new ArrayList<>(this.client.selectTriggers(this.table.getDbName(), this.originalName)).stream()
+                .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
-    }
-
-    private List<H2SchemaObject> loadSchemaObjects(String type) {
-        return this.client.selectSchemaObjectsIn(this.table.getDbName(), type).stream()
-                .filter(item -> StringUtil.equalsIgnoreCase(item.getTableName(), this.originalName))
-                .filter(item -> StringUtil.isNotBlank(item.getSql()))
-                .toList();
     }
 
     /**
@@ -645,13 +636,15 @@ public class ShellH2TableDesignTabController extends ParentTabController {
                 this.tableName = this.table.getName();
             }
             String targetName = this.tableName;
-            H2SchemaManager manager = new H2SchemaManager(this.client);
             if (this.newData) {
-                manager.createTable(this.buildCreateParam(targetName));
+                this.dbItem.createTable(this.buildCreateParam(targetName));
             } else {
                 this.dropChangedIndexes();
                 this.dropChangedTriggers();
-                manager.updateTable(previousName, this.buildAlertParam(targetName));
+                H2AlertTableParam param = this.buildAlertParam(targetName);
+                // 以原名称标识待修改对象，供客户端区分新建与修改
+                param.getTable().setOriginalName(previousName);
+                this.dbItem.alterTable(param);
             }
             this.createChangedIndexes(previousName, targetName);
             this.createChangedTriggers(previousName, targetName);
@@ -946,7 +939,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      */
     public String schema() {
         return this.table == null
-                ? (this.dbItem == null ? null : this.dbItem.client().schema())
+                ? (this.dbItem == null ? null : this.dbItem.schema())
                 : this.table.getDbName();
     }
 
@@ -964,11 +957,11 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     }
 
     /**
-     * 获取数据库树节点
+     * 获取模式节点
      *
-     * @return 数据库树节点
+     * @return 模式节点
      */
-    public ShellH2RootTreeItem getDbItem() {
+    public ShellH2SchemaTreeItem getDbItem() {
         return this.dbItem;
     }
 

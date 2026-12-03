@@ -5,7 +5,6 @@ import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewCreateSqlGenerator;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaManager;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
@@ -108,7 +107,7 @@ public class ShellSqliteViewDesignTabController extends RichTabController {
             }
             SQLiteView view = this.buildView(targetName);
             String previousName = this.originalName;
-            new SQLiteSchemaManager(this.client).saveView(previousName, view);
+            this.client.saveView(previousName, view);
             this.originalName = targetName;
             this.pendingName = targetName;
             this.unsaved = false;

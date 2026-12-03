@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerRenamedEvent;
 import cn.oyzh.easyshell.event.db.index.ShellIndexDesignEvent;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDesignEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
@@ -50,6 +51,8 @@ import cn.oyzh.easyshell.trees.h2.ShellH2TreeView;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2FunctionsTreeItem;
 import cn.oyzh.easyshell.trees.h2.function.H2RoutineKind;
 import cn.oyzh.easyshell.trees.h2.function.ShellH2RoutinesTreeItem;
+import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
+import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.h2.sequence.ShellH2SequencesTreeItem;
 import cn.oyzh.easyshell.trees.h2.table.ShellH2TableTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewTreeItem;
@@ -446,8 +449,31 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
         ShellH2TableDesignTab tab = new ShellH2TableDesignTab();
         this.addTab(tab);
-        tab.init(table, this.treeView.root());
+        tab.init(table, this.schemaItem(schema));
         this.select(tab);
+    }
+
+    /**
+     * 获取模式节点
+     * <p>
+     * 设计页的结构变更统一由作用域节点发起，此处确保根节点已加载后再定位。
+     *
+     * @param schema 模式名称
+     * @return 模式节点
+     */
+    public ShellH2SchemaTreeItem schemaItem(String schema) {
+        ShellH2RootTreeItem root = this.treeView.root();
+        if (!root.isLoaded()) {
+            root.loadChild();
+        }
+        ShellH2SchemaTreeItem item = root.schemaGroup(schema);
+        if (item == null) {
+            item = root.schemaGroup(this.getClient().schema());
+        }
+        if (item == null) {
+            throw new ShellException("H2 schema does not exist: " + schema);
+        }
+        return item;
     }
 
     /**
@@ -473,7 +499,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
         }
         ShellH2ViewDesignTab tab = new ShellH2ViewDesignTab();
         this.addTab(tab);
-        tab.init(view, this.treeView.root());
+        tab.init(view, this.schemaItem(schema));
         this.select(tab);
     }
 

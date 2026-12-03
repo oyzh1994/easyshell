@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.sqlite;
 
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaObject;
 import cn.oyzh.easyshell.sqlite.generator.trigger.SQLiteTriggerCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTriggerControl;
@@ -25,13 +24,9 @@ public class SQLiteTriggerControlTest {
 
     @Test
     public void testDefinitionContainsOnlyUserBody() {
-        SQLiteSchemaObject object = new SQLiteSchemaObject();
-        object.setName("before insert");
-        object.setTableName("item");
-        object.setSql("CREATE TRIGGER \"before insert\" AFTER UPDATE ON item "
-                + "BEGIN\n    UPDATE audit SET value = NEW.name;\nEND;");
-
-        SQLiteTrigger trigger = SQLiteTrigger.of(object);
+        SQLiteTrigger trigger = SQLiteTrigger.of("before insert", "item",
+                "CREATE TRIGGER \"before insert\" AFTER UPDATE ON item "
+                        + "BEGIN\n    UPDATE audit SET value = NEW.name;\nEND;");
 
         assertEquals("UPDATE audit SET value = NEW.name", trigger.getDefinition());
         assertEquals("AFTER UPDATE", trigger.getPolicy());

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.sqlite;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.schema.SQLiteSchemaManager;
+import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteUtil;
@@ -173,21 +173,21 @@ public class ShellSqliteUtilTest {
         assertTrue(nullInsert.contains("(\"name\") VALUES (NULL);"));
 
         assertEquals("CREATE TABLE \"copy\" (id INTEGER PRIMARY KEY);",
-                SQLiteSchemaManager.replaceCreateObjectName(
+                SQLiteGeneratorUtil.replaceCreateObjectName(
                         "CREATE TABLE \"origin\" (id INTEGER PRIMARY KEY);", "copy"));
         assertEquals("CREATE UNIQUE INDEX \"copy_idx\" ON \"origin\"(name)",
-                SQLiteSchemaManager.replaceCreateObjectName(
+                SQLiteGeneratorUtil.replaceCreateObjectName(
                         "CREATE UNIQUE INDEX \"origin_idx\" ON \"origin\"(name)", "copy_idx"));
         assertEquals("CREATE TRIGGER IF NOT EXISTS \"copy_trigger\" AFTER INSERT ON \"origin\" "
                         + "BEGIN SELECT 1; END",
-                SQLiteSchemaManager.replaceCreateObjectName(
+                SQLiteGeneratorUtil.replaceCreateObjectName(
                         "CREATE TRIGGER IF NOT EXISTS \"origin_trigger\" AFTER INSERT ON \"origin\" "
                                 + "BEGIN SELECT 1; END", "copy_trigger"));
         assertEquals("SELECT * FROM \"renamed_view_dependent\"",
-                SQLiteSchemaManager.replaceTableReference(
+                SQLiteGeneratorUtil.replaceTableReference(
                         "SELECT * FROM \"renamed_view_dependent\"", "renamed_view", "other_view"));
         assertEquals("SELECT * FROM \"other_view\"",
-                SQLiteSchemaManager.replaceTableReference(
+                SQLiteGeneratorUtil.replaceTableReference(
                         "SELECT * FROM \"renamed_view\"", "renamed_view", "other_view"));
     }
 
