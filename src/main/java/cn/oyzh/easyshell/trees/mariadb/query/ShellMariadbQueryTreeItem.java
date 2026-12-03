@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.mariadb.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -28,20 +27,20 @@ public class ShellMariadbQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjec
         this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
     }
 
-    @Override
-    protected void openQuery() {
-        ShellMariadbEventUtil.queryOpen(this.value(), this.dbItem());
-    }
-
-    @Override
-    protected void onDeleted() {
-        ShellMariadbEventUtil.queryDeleted(this);
-    }
-
-    @Override
-    protected void onRenamed(String oldName) {
-        ShellMariadbEventUtil.queryRenamed(this, oldName);
-    }
+//    @Override
+//    protected void openQuery() {
+//        ShellMariadbEventUtil.queryOpen(this.value(), this.dbItem());
+//    }
+//
+//    @Override
+//    protected void onDeleted() {
+//        ShellMariadbEventUtil.queryDeleted(this);
+//    }
+//
+//    @Override
+//    protected void onRenamed(String oldName) {
+//        ShellMariadbEventUtil.queryRenamed(this, oldName);
+//    }
 
     /**
      * 获取所属数据库节点

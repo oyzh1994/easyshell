@@ -74,6 +74,15 @@ public interface ShellQueryTarget {
     }
 
     /**
+     * 激活查询补全索引作用域
+     * <p>
+     * 查询页打开时按当前「库+模式」作用域加载补全索引，
+     * 避免加载其他库与模式的数据。
+     */
+    default void activateIndex() {
+    }
+
+    /**
      * 获取会话模式（H2 等方言使用），无则返回 null。
      *
      * @return 会话模式

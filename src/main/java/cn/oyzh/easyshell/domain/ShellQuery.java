@@ -52,9 +52,19 @@ public class ShellQuery implements Serializable {
 
     /**
      * 数据库名称
+     * <p>
+     * 三级结构（库+模式）时为数据库名称，两级结构时视为模式/数据库名称。
      */
     @Column
     private String dbName;
+
+    /**
+     * 模式名称
+     * <p>
+     * 三级结构（库+模式）时为模式名称，两级结构时为空。
+     */
+    @Column
+    private String schema;
 
     /** 获取连接id */
     public String getIid() {
@@ -114,6 +124,16 @@ public class ShellQuery implements Serializable {
     /** 设置数据库名称 */
     public void setDbName(String dbName) {
         this.dbName = dbName;
+    }
+
+    /** 获取模式名称 */
+    public String getSchema() {
+        return schema;
+    }
+
+    /** 设置模式名称 */
+    public void setSchema(String schema) {
+        this.schema = schema;
     }
 
     /**

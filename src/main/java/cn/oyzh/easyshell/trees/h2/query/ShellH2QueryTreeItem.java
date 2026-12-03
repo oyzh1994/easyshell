@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.h2.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -37,25 +36,25 @@ public class ShellH2QueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTree
         return this.scopeItem();
     }
 
-    /**
-     * 刷新节点值
-     */
-    public void refreshValue() {
-        this.refresh();
-    }
+//    /**
+//     * 刷新节点值
+//     */
+//    public void refreshValue() {
+//        this.refresh();
+//    }
 
-    @Override
-    protected void openQuery() {
-        ShellH2EventUtil.queryOpen(this.client(), this.value());
-    }
+//    @Override
+//    protected void openQuery() {
+//        ShellDBQueryEventUtil.queryOpen(this.value(), this.schemaItem());
+//    }
 
-    @Override
-    protected void onDeleted() {
-        ShellH2EventUtil.queryDeleted(this.client(), this.value());
-    }
-
-    @Override
-    protected void onRenamed(String oldName) {
-        ShellH2EventUtil.queryRenamed(this.client(), this.value(), oldName);
-    }
+//    @Override
+//    protected void onDeleted() {
+//        ShellH2EventUtil.queryDeleted(this.client(), this.value());
+//    }
+//
+//    @Override
+//    protected void onRenamed(String oldName) {
+//        ShellH2EventUtil.queryRenamed(this.client(), this.value(), oldName);
+//    }
 }

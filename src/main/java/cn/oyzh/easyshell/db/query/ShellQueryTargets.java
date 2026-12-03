@@ -1,20 +1,20 @@
 package cn.oyzh.easyshell.db.query;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
-import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
-import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
-import cn.oyzh.easyshell.db.record.ShellRecordTargets;
-import cn.oyzh.easyshell.db.record.ShellRecordUtil;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.record.DamengDeleteRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.record.DamengUpdateRecordParam;
+import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
+import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
+import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
+import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.db.record.ShellRecordTargets;
+import cn.oyzh.easyshell.db.record.ShellRecordUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.record.Db2DeleteRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
@@ -22,8 +22,6 @@ import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.record.Db2UpdateRecordParam;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
-import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.record.H2DeleteRecordParam;
 import cn.oyzh.easyshell.h2.record.H2InsertRecordParam;
@@ -56,20 +54,33 @@ import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlUpdateRecordParam;
 import cn.oyzh.easyshell.query.ShellQueryEditor;
 import cn.oyzh.easyshell.query.dameng.ShellDamengQueryEditor;
+import cn.oyzh.easyshell.query.dameng.ShellDamengQueryUtil;
 import cn.oyzh.easyshell.query.db2.ShellDb2QueryEditor;
+import cn.oyzh.easyshell.query.db2.ShellDb2QueryUtil;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
+import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryUtil;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
+import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryUtil;
 import cn.oyzh.easyshell.query.oracle.ShellOracleQueryEditor;
+import cn.oyzh.easyshell.query.oracle.ShellOracleQueryUtil;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryEditor;
+import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlQueryUtil;
 import cn.oyzh.easyshell.query.sqlite.ShellSqliteQueryEditor;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryEditor;
+import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.record.SQLiteDeleteRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteInsertRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
+import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.record.SqlServerDeleteRecordParam;
+import cn.oyzh.easyshell.sqlserver.record.SqlServerInsertRecordParam;
+import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
+import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
+import cn.oyzh.easyshell.sqlserver.record.SqlServerUpdateRecordParam;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
@@ -80,12 +91,6 @@ import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerDeleteRecordParam;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerInsertRecordParam;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerUpdateRecordParam;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
@@ -101,7 +106,6 @@ import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.db.record.DBRecordPrimaryKey;
 
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -142,8 +146,11 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.info().getId())
+                    .index(() -> ShellDamengQueryUtil.useScope(item.client(), item.schema()))
                     .save(query -> {
                         query.setDbName(item.schema());
+                        // 两级结构：数据库名称即模式名称，不单独记录模式
+                        query.setSchema(null);
                         query.setIid(item.info().getId());
                         boolean result;
                         // 新增查询
@@ -232,8 +239,11 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.info().getId())
+                    .index(() -> ShellDb2QueryUtil.useScope(item.client(), item.schema()))
                     .save(query -> {
                         query.setDbName(item.schema());
+                        // 两级结构：数据库名称即模式名称，不单独记录模式
+                        query.setSchema(null);
                         query.setIid(item.info().getId());
                         boolean result;
                         if (query.isNew()) {
@@ -318,8 +328,11 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.info().getId())
+                    .index(() -> ShellOracleQueryUtil.useScope(item.client(), item.schema()))
                     .save(query -> {
                         query.setDbName(item.schema());
+                        // 两级结构：数据库名称即模式名称，不单独记录模式
+                        query.setSchema(null);
                         query.setIid(item.info().getId());
                         boolean result;
                         if (query.isNew()) {
@@ -404,8 +417,11 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.info().getId())
+                    .index(() -> ShellPostgresqlQueryUtil.useScope(item.client(),
+                            PostgresqlDataAdapter.scopeName(item.databaseName(), item.schema())))
                     .save(query -> {
-                        query.setDbName(item.schema());
+                        query.setDbName(item.databaseName());
+                        query.setSchema(item.schema());
                         query.setIid(item.info().getId());
                         boolean result;
                         if (query.isNew()) {
@@ -493,8 +509,11 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.info().getId())
+                    .index(() -> ShellSqlServerQueryUtil.useScope(item.client(),
+                            SqlServerDataAdapter.scopeName(item.databaseName(), item.schema())))
                     .save(query -> {
-                        query.setDbName(item.schema());
+                        query.setDbName(item.databaseName());
+                        query.setSchema(item.schema());
                         query.setIid(item.info().getId());
                         boolean result;
                         if (query.isNew()) {
@@ -582,8 +601,11 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.info().getId())
+                    .index(() -> ShellMysqlQueryUtil.useScope(item.client(), item.dbName()))
                     .save(query -> {
                         query.setDbName(item.dbName());
+                        // 两层结构：数据库名称即模式名称，不单独记录模式
+                        query.setSchema(null);
                         query.setIid(item.info().getId());
                         boolean result;
                         if (query.isNew()) {
@@ -666,8 +688,11 @@ public final class ShellQueryTargets {
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
                     .infoId(() -> item.info().getId())
+                    .index(() -> ShellMariadbQueryUtil.useScope(item.client(), item.dbName()))
                     .save(query -> {
                         query.setDbName(item.dbName());
+                        // 两层结构：数据库名称即模式名称，不单独记录模式
+                        query.setSchema(null);
                         query.setIid(item.info().getId());
                         boolean result;
                         if (query.isNew()) {
@@ -750,16 +775,9 @@ public final class ShellQueryTargets {
                     .explainer(sql -> item.explainSql(item.client().schema(target.schema()), sql))
                     .singleExecutor(sql -> item.executeSingleSql(item.client().schema(target.schema()), sql))
                     .infoId(() -> item.info().getId())
-                    .bindQuery(query -> {
-                        if (StringUtil.isBlank(query.getDbName())) {
-                            query.setDbName(item.client().schema());
-                        }
-                        target.query(query);
-                    })
                     .save(query -> {
-                        if (StringUtil.isBlank(query.getDbName())) {
-                            query.setDbName(item.dbName());
-                        }
+                        query.setDbName(item.dbName());
+                        query.setSchema(null);
                         query.setIid(item.info().getId());
                         boolean result;
                         if (query.isNew()) {
@@ -769,9 +787,6 @@ public final class ShellQueryTargets {
                             }
                         } else {
                             result = ShellQueryStore.INSTANCE.update(query);
-                        }
-                        if (result) {
-                            ShellH2EventUtil.queryChanged(item.client(), query);
                         }
                         return result;
                     })
@@ -857,6 +872,7 @@ public final class ShellQueryTargets {
                     .infoId(() -> item.info().getId())
                     .save(query -> {
                         query.setDbName(item.dbName());
+                        query.setSchema(null);
                         query.setIid(item.info().getId());
                         boolean result;
                         if (query.isNew()) {
@@ -866,9 +882,6 @@ public final class ShellQueryTargets {
                             }
                         } else {
                             result = ShellQueryStore.INSTANCE.update(query);
-                        }
-                        if (result) {
-                            ShellSqliteEventUtil.queryChanged(item.client(), query);
                         }
                         return result;
                     })
@@ -1067,7 +1080,7 @@ public final class ShellQueryTargets {
         private Function<String, DBQueryResult> singleExecutor;
         private Supplier<Object> infoIdSupplier;
         private Function<ShellQuery, Boolean> saveOp;
-        private Consumer<ShellQuery> bindQueryOp;
+        private Runnable indexOp;
         private Function<List<? extends DBColumn>, DBRecord> recordOp;
         private BiConsumer<DBRecord, DBQueryResult> insertOp;
         private BiConsumer<DBRecord, DBQueryResult> updateOp;
@@ -1115,8 +1128,8 @@ public final class ShellQueryTargets {
             return this;
         }
 
-        private TargetBuilder bindQuery(Consumer<ShellQuery> bindQueryOp) {
-            this.bindQueryOp = bindQueryOp;
+        private TargetBuilder index(Runnable indexOp) {
+            this.indexOp = indexOp;
             return this;
         }
 
@@ -1177,9 +1190,9 @@ public final class ShellQueryTargets {
         }
 
         @Override
-        public void bindQuery(ShellQuery query) {
-            if (this.bindQueryOp != null) {
-                this.bindQueryOp.accept(query);
+        public void activateIndex() {
+            if (this.indexOp != null) {
+                this.indexOp.run();
             }
         }
 

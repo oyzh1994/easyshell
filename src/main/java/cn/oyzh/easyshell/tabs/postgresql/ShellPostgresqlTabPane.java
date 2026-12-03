@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.postgresql;
 
+import cn.oyzh.easyshell.db.query.ShellQueryTarget;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.common.thread.TaskManager;
 import cn.oyzh.common.util.StringUtil;
@@ -128,6 +129,7 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
     @Override
     public void initNode() {
         super.initNode();
+        this.bindQueryIndexScope();
         this.initHomeTab();
         // 监听tab
         this.getTabs().addListener((ListChangeListener<? super Tab>) (c) -> {
@@ -1240,5 +1242,21 @@ public class ShellPostgresqlTabPane extends RichTabPane implements FXEventListen
             ex.printStackTrace();
         }
         ShellPostgresqlQueryUtil.refreshSequences(this.getClient());
+    }
+
+    /**
+     * 切换标签页时同步查询补全索引作用域
+     * <p>
+     * 补全索引仅加载当前库与模式下的对象，切换到查询页时按其作用域重新激活。
+     */
+    private void bindQueryIndexScope() {
+        this.selectedItemChanged((observable, oldValue, newValue) -> {
+            if (newValue instanceof ShellDBQueryMainTab tab) {
+                ShellQueryTarget target = tab.target();
+                if (target != null) {
+                    target.activateIndex();
+                }
+            }
+        });
     }
 }

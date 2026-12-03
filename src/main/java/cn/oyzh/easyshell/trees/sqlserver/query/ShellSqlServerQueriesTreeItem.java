@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlserver.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
@@ -30,10 +29,34 @@ public class ShellSqlServerQueriesTreeItem extends ShellDBQueryGroupTreeItem<She
         return new ShellSqlServerQueryTreeItem(query, this.getTreeView());
     }
 
+    /**
+     * 获取查询所属的数据库名称
+     * <p>
+     * SqlServer为三级结构，查询按「库+模式」保存与查询。
+     *
+     * @return 数据库名称
+     */
     @Override
-    protected void onAddQuery() {
-        ShellSqlServerEventUtil.queryAdd(this.parent());
+    protected String queryDatabase() {
+        ShellSqlServerSchemaTreeItem parent = this.parent();
+        return parent == null ? null : parent.databaseName();
     }
+
+    /**
+     * 获取查询所属的模式名称
+     *
+     * @return 模式名称
+     */
+    @Override
+    protected String querySchema() {
+        ShellSqlServerSchemaTreeItem parent = this.parent();
+        return parent == null ? null : parent.schema();
+    }
+
+//    @Override
+//    protected void onAddQuery() {
+//        ShellSqlServerEventUtil.queryAdd(this.parent());
+//    }
 
     /**
      * 新增查询子节点

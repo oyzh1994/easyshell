@@ -3,6 +3,8 @@ package cn.oyzh.easyshell.query.postgresql;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
+import cn.oyzh.easyshell.db.query.ShellQueryIndex;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
@@ -12,7 +14,6 @@ import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
@@ -21,9 +22,8 @@ import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
 /**
  * PostgreSQL查询工具类
  * <p>
- * 补全索引以连接的默认库为采集范围：编辑器里的 SQL 默认就在该库执行，
- * 若跨库采集会把当前库不存在的对象也提示出来。库与模式分层的展示由树节点负责，
- * 需要指定库的补全可在后续按 (库, 模式) 缓存。
+ * 补全索引以当前「库+模式」作用域为采集范围：仅加载当前库、当前模式下的对象，
+ * 不再加载其他库与模式的数据。三级结构下不展示库列表，仅展示模式列表。
  *
  * @author oyzh
  * @since 2025-11-06
@@ -31,39 +31,15 @@ import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
 public class ShellPostgresqlQueryUtil {
 
     /**
-     * 模式（PostgreSQL中dbName实际为schema）
+     * 补全索引
+     */
+    private static final ShellQueryIndex<PostgresqlTable, PostgresqlView, PostgresqlFunction,
+            PostgresqlProcedure, PostgresqlSequence, Object> INDEX = new ShellQueryIndex<>();
+
+    /**
+     * 模式列表（当前数据库下）
      */
     private static final List<PostgresqlSchema> DB_SCHEMAS = new CopyOnWriteArrayList<>();
-
-    /**
-     * 表
-     */
-    private static final List<PostgresqlTable> DB_TABLES = new CopyOnWriteArrayList<>();
-
-    /**
-     * 视图
-     */
-    private static final List<PostgresqlView> DB_VIEWS = new CopyOnWriteArrayList<>();
-
-    /**
-     * 函数
-     */
-    private static final List<PostgresqlFunction> DB_FUNCTIONS = new CopyOnWriteArrayList<>();
-
-    /**
-     * 过程
-     */
-    private static final List<PostgresqlProcedure> DB_PROCEDURES = new CopyOnWriteArrayList<>();
-
-    /**
-     * 序列
-     */
-    private static final List<PostgresqlSequence> DB_SEQUENCES = new CopyOnWriteArrayList<>();
-
-    /**
-     * 字段
-     */
-    private static final List<PostgresqlColumn> DB_COLUMNS = new CopyOnWriteArrayList<>();
 
     /**
      * 获取模式列表
@@ -80,7 +56,7 @@ public class ShellPostgresqlQueryUtil {
      * @return 表列表
      */
     public static List<PostgresqlTable> getTables() {
-        return DB_TABLES;
+        return INDEX.tables();
     }
 
     /**
@@ -89,7 +65,7 @@ public class ShellPostgresqlQueryUtil {
      * @return 视图列表
      */
     public static List<PostgresqlView> getViews() {
-        return DB_VIEWS;
+        return INDEX.views();
     }
 
     /**
@@ -98,7 +74,7 @@ public class ShellPostgresqlQueryUtil {
      * @return 函数列表
      */
     public static List<PostgresqlFunction> getFunctions() {
-        return DB_FUNCTIONS;
+        return INDEX.functions();
     }
 
     /**
@@ -107,7 +83,7 @@ public class ShellPostgresqlQueryUtil {
      * @return 存储过程列表
      */
     public static List<PostgresqlProcedure> getProcedures() {
-        return DB_PROCEDURES;
+        return INDEX.procedures();
     }
 
     /**
@@ -116,8 +92,13 @@ public class ShellPostgresqlQueryUtil {
      * @return 序列列表
      */
     public static List<PostgresqlSequence> getSequences() {
-        return DB_SEQUENCES;
+        return INDEX.sequences();
     }
+
+    /**
+     * 字段列表
+     */
+    private static final List<PostgresqlColumn> DB_COLUMNS = new CopyOnWriteArrayList<>();
 
     /**
      * 获取字段列表
@@ -129,25 +110,9 @@ public class ShellPostgresqlQueryUtil {
     }
 
     /**
-     * 是否系统模式
-     * <p>
-     * PostgreSQL的系统信息保存在pg_catalog、information_schema等模式中，
-     * 这些模式下的对象不参与提示。
-     *
-     * @param schema 模式名称
-     * @return 结果
-     */
-    private static boolean isSystemSchema(String schema) {
-        if (schema == null) {
-            return true;
-        }
-        return StringUtil.equalsAnyIgnoreCase(schema, "pg_catalog", "information_schema", "pg_toast")
-                || StringUtil.startWithIgnoreCase(schema, "pg_temp_")
-                || StringUtil.startWithIgnoreCase(schema, "pg_toast_temp_");
-    }
-
-    /**
      * 更新索引
+     * <p>
+     * 以连接默认的「库+模式」作用域加载索引。
      *
      * @param client 客户端
      */
@@ -155,7 +120,28 @@ public class ShellPostgresqlQueryUtil {
         if (!isAvailable(client)) {
             return;
         }
-        ThreadUtil.start(() -> refreshAll(client));
+        String scope = new PostgresqlDataAdapter().defaultScope(client);
+        useScope(client, scope);
+    }
+
+    /**
+     * 切换索引作用域并加载
+     * <p>
+     * 仅加载当前库、当前模式下的对象，已加载过的作用域不会重复加载。
+     *
+     * @param client 客户端
+     * @param scope  作用域名称，格式为「库.模式」
+     */
+    public static void useScope(ShellPostgresqlClient client, String scope) {
+        if (!isAvailable(client)) {
+            return;
+        }
+        ShellQueryIndex.Scope<PostgresqlTable, PostgresqlView, PostgresqlFunction,
+                PostgresqlProcedure, PostgresqlSequence, Object> index = INDEX.use(scope);
+        if (index.isLoaded()) {
+            return;
+        }
+        ThreadUtil.start(() -> loadScope(client, scope, index));
     }
 
     /**
@@ -164,7 +150,13 @@ public class ShellPostgresqlQueryUtil {
      * @param client 客户端
      */
     public static void refreshIndex(ShellPostgresqlClient client) {
-        updateIndex(client);
+        if (!isAvailable(client)) {
+            return;
+        }
+        String scope = INDEX.currentScope();
+        ShellQueryIndex.Scope<PostgresqlTable, PostgresqlView, PostgresqlFunction,
+                PostgresqlProcedure, PostgresqlSequence, Object> index = INDEX.use(scope);
+        ThreadUtil.start(() -> loadScope(client, scope, index));
     }
 
     /**
@@ -178,7 +170,7 @@ public class ShellPostgresqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<PostgresqlSchema> schemas = client.selectSchemas();
+                List<PostgresqlSchema> schemas = client.selectSchemas(PostgresqlDataAdapter.scopeDatabase(INDEX.currentScope()));
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -201,20 +193,14 @@ public class ShellPostgresqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<PostgresqlSchema> schemas = client.selectSchemas();
-                List<PostgresqlTable> tables = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (PostgresqlSchema schema : schemas) {
-                    if (!isSystemSchema(schema.getName())) {
-                        tasks.add(() -> tables.addAll(client.selectTablesSimple(schema.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String scope = INDEX.currentScope();
+                List<PostgresqlTable> tables = client.selectTablesSimple(
+                        PostgresqlDataAdapter.scopeDatabase(scope), scopeSchema(client, scope));
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_TABLES.clear();
-                DB_TABLES.addAll(tables);
+                INDEX.tables().clear();
+                INDEX.tables().addAll(tables);
             } catch (Exception ex) {
                 logRefreshError("Refresh postgresql table query index failed", client, ex);
             }
@@ -232,20 +218,14 @@ public class ShellPostgresqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<PostgresqlSchema> schemas = client.selectSchemas();
-                List<PostgresqlView> views = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (PostgresqlSchema schema : schemas) {
-                    if (!isSystemSchema(schema.getName())) {
-                        tasks.add(() -> views.addAll(client.selectViewsSimple(schema.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String scope = INDEX.currentScope();
+                List<PostgresqlView> views = client.selectViewsSimple(
+                        PostgresqlDataAdapter.scopeDatabase(scope), scopeSchema(client, scope));
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_VIEWS.clear();
-                DB_VIEWS.addAll(views);
+                INDEX.views().clear();
+                INDEX.views().addAll(views);
             } catch (Exception ex) {
                 logRefreshError("Refresh postgresql view query index failed", client, ex);
             }
@@ -263,20 +243,14 @@ public class ShellPostgresqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<PostgresqlSchema> schemas = client.selectSchemas();
-                List<PostgresqlFunction> functions = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (PostgresqlSchema schema : schemas) {
-                    if (!isSystemSchema(schema.getName())) {
-                        tasks.add(() -> functions.addAll(client.selectFunctionsSimple(schema.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String scope = INDEX.currentScope();
+                List<PostgresqlFunction> functions = client.selectFunctionsSimple(
+                        PostgresqlDataAdapter.scopeDatabase(scope), scopeSchema(client, scope));
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_FUNCTIONS.clear();
-                DB_FUNCTIONS.addAll(functions);
+                INDEX.functions().clear();
+                INDEX.functions().addAll(functions);
             } catch (Exception ex) {
                 logRefreshError("Refresh postgresql function query index failed", client, ex);
             }
@@ -294,20 +268,14 @@ public class ShellPostgresqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<PostgresqlSchema> schemas = client.selectSchemas();
-                List<PostgresqlProcedure> procedures = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (PostgresqlSchema schema : schemas) {
-                    if (!isSystemSchema(schema.getName())) {
-                        tasks.add(() -> procedures.addAll(client.selectProceduresSimple(schema.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String scope = INDEX.currentScope();
+                List<PostgresqlProcedure> procedures = client.selectProceduresSimple(
+                        PostgresqlDataAdapter.scopeDatabase(scope), scopeSchema(client, scope));
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_PROCEDURES.clear();
-                DB_PROCEDURES.addAll(procedures);
+                INDEX.procedures().clear();
+                INDEX.procedures().addAll(procedures);
             } catch (Exception ex) {
                 logRefreshError("Refresh postgresql procedure query index failed", client, ex);
             }
@@ -325,79 +293,96 @@ public class ShellPostgresqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<PostgresqlSchema> schemas = client.selectSchemas();
-                List<PostgresqlSequence> sequences = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (PostgresqlSchema schema : schemas) {
-                    if (!isSystemSchema(schema.getName())) {
-                        tasks.add(() -> {
-                            try {
-                                sequences.addAll(client.selectSequencesSimple(schema.getName()));
-                            } catch (Exception ex) {
-                                if (isAvailable(client)) {
-                                    JulLog.warn("Load postgresql sequence query index failed, schema: " + schema.getName(), ex);
-                                }
-                            }
-                        });
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String scope = INDEX.currentScope();
+                List<PostgresqlSequence> sequences = client.selectSequencesSimple(
+                        PostgresqlDataAdapter.scopeDatabase(scope), scopeSchema(client, scope));
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_SEQUENCES.clear();
-                DB_SEQUENCES.addAll(sequences);
+                INDEX.sequences().clear();
+                INDEX.sequences().addAll(sequences);
             } catch (Exception ex) {
                 logRefreshError("Refresh postgresql sequence query index failed", client, ex);
             }
         });
     }
 
-    private static void refreshAll(ShellPostgresqlClient client) {
+    /**
+     * 加载作用域下的索引数据
+     *
+     * @param client 客户端
+     * @param scope  作用域名称，格式为「库.模式」
+     * @param index  作用域索引
+     */
+    private static void loadScope(ShellPostgresqlClient client, String scope,
+                                  ShellQueryIndex.Scope<PostgresqlTable, PostgresqlView, PostgresqlFunction,
+                                          PostgresqlProcedure, PostgresqlSequence, Object> index) {
         try {
-            List<PostgresqlSchema> schemas = client.selectSchemas();
-            List<PostgresqlTable> tables = new CopyOnWriteArrayList<>();
-            List<PostgresqlView> views = new CopyOnWriteArrayList<>();
-            List<PostgresqlFunction> functions = new CopyOnWriteArrayList<>();
-            List<PostgresqlProcedure> procedures = new CopyOnWriteArrayList<>();
-            List<PostgresqlSequence> sequences = new CopyOnWriteArrayList<>();
-            List<Runnable> tasks = new ArrayList<>();
-            for (PostgresqlSchema schema : schemas) {
-                if (!isSystemSchema(schema.getName())) {
-                    tasks.add(() -> tables.addAll(client.selectTablesSimple(schema.getName())));
-                    tasks.add(() -> views.addAll(client.selectViewsSimple(schema.getName())));
-                    tasks.add(() -> functions.addAll(client.selectFunctionsSimple(schema.getName())));
-                    tasks.add(() -> procedures.addAll(client.selectProceduresSimple(schema.getName())));
-                    tasks.add(() -> {
-                        try {
-                            sequences.addAll(client.selectSequencesSimple(schema.getName()));
-                        } catch (Exception ex) {
-                            if (isAvailable(client)) {
-                                JulLog.warn("Load postgresql sequence query index failed, schema: " + schema.getName(), ex);
-                            }
-                        }
-                    });
-                }
-            }
-            ThreadUtil.submit(tasks);
+            String database = PostgresqlDataAdapter.scopeDatabase(scope);
+            String schema = scopeSchema(client, scope);
+            List<PostgresqlTable> tables = client.selectTablesSimple(database, schema);
+            List<PostgresqlView> views = client.selectViewsSimple(database, schema);
+            List<PostgresqlFunction> functions = client.selectFunctionsSimple(database, schema);
+            List<PostgresqlProcedure> procedures = client.selectProceduresSimple(database, schema);
+            List<PostgresqlSequence> sequences = client.selectSequencesSimple(database, schema);
+            List<PostgresqlSchema> schemas = client.selectSchemas(database);
             if (!isAvailable(client)) {
                 return;
             }
+            index.clear();
+            index.tables().addAll(tables);
+            index.views().addAll(views);
+            index.functions().addAll(functions);
+            index.procedures().addAll(procedures);
+            index.sequences().addAll(sequences);
+            index.setLoaded(true);
+            // 模式列表跟随当前库
             DB_SCHEMAS.clear();
             DB_SCHEMAS.addAll(schemas);
-            DB_TABLES.clear();
-            DB_TABLES.addAll(tables);
-            DB_VIEWS.clear();
-            DB_VIEWS.addAll(views);
-            DB_FUNCTIONS.clear();
-            DB_FUNCTIONS.addAll(functions);
-            DB_PROCEDURES.clear();
-            DB_PROCEDURES.addAll(procedures);
-            DB_SEQUENCES.clear();
-            DB_SEQUENCES.addAll(sequences);
         } catch (Exception ex) {
             logRefreshError("Update postgresql query index failed", client, ex);
         }
+    }
+
+    /**
+     * 解析作用域中的模式名称
+     * <p>
+     * 作用域未指定模式时取默认模式，避免加载空模式。
+     *
+     * @param client 客户端
+     * @param scope  作用域名称
+     * @return 模式名称
+     */
+    private static String scopeSchema(ShellPostgresqlClient client, String scope) {
+        String schema = PostgresqlDataAdapter.scopeSchema(scope);
+        if (StringUtil.isBlank(schema)) {
+            return defaultSchema(client, PostgresqlDataAdapter.scopeDatabase(scope));
+        }
+        return schema;
+    }
+
+    /**
+     * 获取默认模式
+     *
+     * @param client   客户端
+     * @param database 数据库名称
+     * @return 模式名称
+     */
+    private static String defaultSchema(ShellPostgresqlClient client, String database) {
+        try {
+            if (client.existSchema(database, "public")) {
+                return "public";
+            }
+            for (PostgresqlSchema schema : client.selectSchemas(database)) {
+                String name = schema.getName();
+                if (name != null && !name.startsWith("pg_") && !"information_schema".equals(name)) {
+                    return name;
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Resolve postgresql default schema failed");
+        }
+        return "public";
     }
 
     private static void logRefreshError(String message, ShellPostgresqlClient client, Exception ex) {

@@ -1,11 +1,9 @@
 package cn.oyzh.easyshell.trees.oracle.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
-import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -28,36 +26,36 @@ public class ShellOracleQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObject
         this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.dbName();
-    }
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.dbName();
+//    }
+//
+//    /**
+//     * 获取所属模式节点
+//     *
+//     * @return 模式节点
+//     */
+//    public ShellOracleSchemaTreeItem dbItem() {
+//        return this.parent().parent();
+//    }
 
-    /**
-     * 获取所属模式节点
-     *
-     * @return 模式节点
-     */
-    public ShellOracleSchemaTreeItem dbItem() {
-        return this.parent().parent();
-    }
+//    @Override
+//    protected void openQuery() {
+//        ShellDBQueryEventUtil.queryOpen(this.value(), this.dbItem());
+//    }
 
-    @Override
-    protected void openQuery() {
-        ShellOracleEventUtil.queryOpen(this.value(), this.dbItem());
-    }
-
-    @Override
-    protected void onDeleted() {
-        ShellOracleEventUtil.queryDeleted(this);
-    }
-
-    @Override
-    protected void onRenamed(String oldName) {
-        ShellOracleEventUtil.queryRenamed(this, oldName);
-    }
+//    @Override
+//    protected void onDeleted() {
+//        ShellOracleEventUtil.queryDeleted(this);
+//    }
+//
+//    @Override
+//    protected void onRenamed(String oldName) {
+//        ShellOracleEventUtil.queryRenamed(this, oldName);
+//    }
 }

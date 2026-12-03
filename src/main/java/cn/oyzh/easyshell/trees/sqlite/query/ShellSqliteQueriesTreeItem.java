@@ -1,8 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlite.query;
 
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
@@ -33,63 +31,63 @@ public class ShellSqliteQueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellS
         return new ShellSqliteQueryTreeItem(query, this.getTreeView());
     }
 
-    @Override
-    protected void onAddQuery() {
-        ShellSqliteEventUtil.queryOpen(this.client(), null);
-    }
+//    @Override
+//    protected void onAddQuery() {
+//        ShellSqliteEventUtil.queryOpen(this.client(), null);
+//    }
 
-    /**
-     * 新增或更新查询子节点
-     *
-     * @param query 查询对象
-     */
-    @Override
-    public void upsertQuery(ShellQuery query) {
-        if (query == null) {
-            return;
-        }
-        for (var child : this.unfilteredChildren()) {
-            if (child instanceof ShellSqliteQueryTreeItem item
-                    && StringUtil.equals(item.value().getUid(), query.getUid())) {
-                // 树节点可能和已打开标签页持有不同的查询实例，需要整体同步，避免重新打开时读到旧内容
-                ShellQuery value = item.value();
-                value.setName(query.getName());
-                value.setContent(query.getContent());
-                value.setIid(query.getIid());
-                value.setDbName(query.getDbName());
-                value.setDbIndex(query.getDbIndex());
-                item.refreshValue();
-                this.doSort();
-                this.clearQuerySize();
-                this.refresh();
-                return;
-            }
-        }
-        this.addQuery(query);
-        this.expend();
-    }
+//    /**
+//     * 新增或更新查询子节点
+//     *
+//     * @param query 查询对象
+//     */
+//    @Override
+//    public void upsertQuery(ShellQuery query) {
+//        if (query == null) {
+//            return;
+//        }
+//        for (var child : this.unfilteredChildren()) {
+//            if (child instanceof ShellSqliteQueryTreeItem item
+//                    && StringUtil.equals(item.value().getUid(), query.getUid())) {
+//                // 树节点可能和已打开标签页持有不同的查询实例，需要整体同步，避免重新打开时读到旧内容
+//                ShellQuery value = item.value();
+//                value.setName(query.getName());
+//                value.setContent(query.getContent());
+//                value.setIid(query.getIid());
+//                value.setDbName(query.getDbName());
+//                value.setDbIndex(query.getDbIndex());
+//                item.refreshValue();
+//                this.doSort();
+//                this.clearQuerySize();
+//                this.refresh();
+//                return;
+//            }
+//        }
+//        this.addQuery(query);
+//        this.expend();
+//    }
 
-    /**
-     * 删除查询子节点
-     *
-     * @param query 查询对象
-     */
-    @Override
-    public void removeQuery(ShellQuery query) {
-        if (query == null) {
-            return;
-        }
-        for (var child : new ArrayList<>(this.unfilteredChildren())) {
-            if (child instanceof ShellSqliteQueryTreeItem item
-                    && StringUtil.equals(item.value().getUid(), query.getUid())) {
-                this.removeChild(item);
-                break;
-            }
-        }
-        this.doFilter();
-        this.clearQuerySize();
-        this.refresh();
-    }
+//    /**
+//     * 删除查询子节点
+//     *
+//     * @param query 查询对象
+//     */
+//    @Override
+//    public void removeQuery(ShellQuery query) {
+//        if (query == null) {
+//            return;
+//        }
+//        for (var child : new ArrayList<>(this.unfilteredChildren())) {
+//            if (child instanceof ShellSqliteQueryTreeItem item
+//                    && StringUtil.equals(item.value().getUid(), query.getUid())) {
+//                this.removeChild(item);
+//                break;
+//            }
+//        }
+//        this.doFilter();
+//        this.clearQuerySize();
+//        this.refresh();
+//    }
 
     /**
      * 获取查询数量

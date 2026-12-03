@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlserver.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -28,14 +27,26 @@ public class ShellSqlServerQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObj
         this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.dbName();
-    }
+//    /**
+//     * 获取模式名称
+//     * <p>
+//     * 优先取查询对象保存的模式名称，历史数据回退到所在节点的作用域名称。
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        String schema = this.value().getSchema();
+//        return schema == null ? this.dbName() : schema;
+//    }
+//
+//    /**
+//     * 获取数据库名称
+//     *
+//     * @return 数据库名称
+//     */
+//    public String database() {
+//        return this.value().getDbName();
+//    }
 
     /**
      * 获取所属模式节点
@@ -46,18 +57,18 @@ public class ShellSqlServerQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObj
         return this.parent().parent();
     }
 
-    @Override
-    protected void openQuery() {
-        ShellSqlServerEventUtil.queryOpen(this.value(), this.dbItem());
-    }
-
-    @Override
-    protected void onDeleted() {
-        ShellSqlServerEventUtil.queryDeleted(this);
-    }
-
-    @Override
-    protected void onRenamed(String oldName) {
-        ShellSqlServerEventUtil.queryRenamed(this, oldName);
-    }
+//    @Override
+//    protected void openQuery() {
+//        ShellSqlServerEventUtil.queryOpen(this.value(), this.dbItem());
+//    }
+//
+//    @Override
+//    protected void onDeleted() {
+//        ShellSqlServerEventUtil.queryDeleted(this);
+//    }
+//
+//    @Override
+//    protected void onRenamed(String oldName) {
+//        ShellSqlServerEventUtil.queryRenamed(this, oldName);
+//    }
 }

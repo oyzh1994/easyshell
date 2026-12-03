@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.oracle.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
@@ -30,10 +29,10 @@ public class ShellOracleQueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellO
         return new ShellOracleQueryTreeItem(query, this.getTreeView());
     }
 
-    @Override
-    protected void onAddQuery() {
-        ShellOracleEventUtil.queryAdd(this.parent());
-    }
+//    @Override
+//    protected void onAddQuery() {
+//        ShellOracleEventUtil.queryAdd(this.parent());
+//    }
 
     /**
      * 新增查询子节点

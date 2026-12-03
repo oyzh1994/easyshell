@@ -7,7 +7,6 @@ import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
-import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.function.ShellPostgresqlFunctionTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.procedure.ShellPostgresqlProcedureTreeItem;
@@ -24,9 +23,6 @@ import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
@@ -279,40 +275,40 @@ public class ShellPostgresqlEventUtil {
         EventUtil.post(event);
     }
 
-    /**
-     * 查询新增事件
-     *
-     * @param item 数据库节点
-     */
-    public static void queryAdd(ShellPostgresqlSchemaTreeItem item) {
-        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
-        event.data(item);
-        EventUtil.post(event);
-    }
-
-    /**
-     * 查询删除事件
-     *
-     * @param item 查询节点
-     */
-    public static void queryDeleted(ShellPostgresqlQueryTreeItem item) {
-        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
-        event.data(item);
-        EventUtil.post(event);
-    }
-
-    /**
-     * 查询打开事件
-     *
-     * @param query 查询
-     * @param item  数据库节点
-     */
-    public static void queryOpen(ShellQuery query, ShellPostgresqlSchemaTreeItem item) {
-        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
-        event.data(query);
-        event.setDbItem(item);
-        EventUtil.post(event);
-    }
+//    /**
+//     * 查询新增事件
+//     *
+//     * @param item 数据库节点
+//     */
+//    public static void queryAdd(ShellPostgresqlSchemaTreeItem item) {
+//        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
+//        event.data(item);
+//        EventUtil.post(event);
+//    }
+//
+//    /**
+//     * 查询删除事件
+//     *
+//     * @param item 查询节点
+//     */
+//    public static void queryDeleted(ShellPostgresqlQueryTreeItem item) {
+//        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
+//        event.data(item);
+//        EventUtil.post(event);
+//    }
+//
+//    /**
+//     * 查询打开事件
+//     *
+//     * @param query 查询
+//     * @param item  数据库节点
+//     */
+//    public static void queryOpen(ShellQuery query, ShellPostgresqlSchemaTreeItem item) {
+//        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
+//        event.data(query);
+//        event.setDbItem(item);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 查询重命名事件

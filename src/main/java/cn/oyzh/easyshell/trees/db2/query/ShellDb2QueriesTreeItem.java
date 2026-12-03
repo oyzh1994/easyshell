@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.db2.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
@@ -30,10 +29,10 @@ public class ShellDb2QueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellDb2C
         return new ShellDb2QueryTreeItem(query, this.getTreeView());
     }
 
-    @Override
-    protected void onAddQuery() {
-        ShellDb2EventUtil.queryAdd(this.parent());
-    }
+//    @Override
+//    protected void onAddQuery() {
+//        ShellDb2EventUtil.queryAdd(this.parent());
+//    }
 
     /**
      * 新增查询子节点

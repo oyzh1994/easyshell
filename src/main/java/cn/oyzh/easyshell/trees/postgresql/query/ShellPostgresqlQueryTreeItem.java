@@ -1,11 +1,9 @@
 package cn.oyzh.easyshell.trees.postgresql.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
-import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -28,36 +26,50 @@ public class ShellPostgresqlQueryTreeItem extends ShellDBQueryTreeItem<ShellDBOb
         this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.dbName();
-    }
+//    /**
+//     * 获取模式名称
+//     * <p>
+//     * 优先取查询对象保存的模式名称，历史数据回退到所在节点的作用域名称。
+//     *
+//     * @return 模式名称
+//     */
+//    @Override
+//    public String schema() {
+//        String schema = this.value().getSchema();
+//        return schema == null ? this.dbName() : schema;
+//    }
+//
+//    /**
+//     * 获取数据库名称
+//     *
+//     * @return 数据库名称
+//     */
+//    @Override
+//    public String database() {
+//        return this.value().getDbName();
+//    }
 
-    /**
-     * 获取所属模式节点
-     *
-     * @return 模式节点
-     */
-    public ShellPostgresqlSchemaTreeItem dbItem() {
-        return this.parent().parent();
-    }
+//    /**
+//     * 获取所属模式节点
+//     *
+//     * @return 模式节点
+//     */
+//    public ShellPostgresqlSchemaTreeItem dbItem() {
+//        return this.parent().parent();
+//    }
 
-    @Override
-    protected void openQuery() {
-        ShellPostgresqlEventUtil.queryOpen(this.value(), this.dbItem());
-    }
+//    @Override
+//    protected void openQuery() {
+//        ShellDBQueryEventUtil.queryOpen(this.value(), this.scopeItem());
+//    }
 
-    @Override
-    protected void onDeleted() {
-        ShellPostgresqlEventUtil.queryDeleted(this);
-    }
-
-    @Override
-    protected void onRenamed(String oldName) {
-        ShellPostgresqlEventUtil.queryRenamed(this, oldName);
-    }
+//    @Override
+//    protected void onDeleted() {
+//        ShellPostgresqlEventUtil.queryDeleted(this);
+//    }
+//
+//    @Override
+//    protected void onRenamed(String oldName) {
+//        ShellPostgresqlEventUtil.queryRenamed(this, oldName);
+//    }
 }

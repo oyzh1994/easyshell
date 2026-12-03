@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.mysql.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
@@ -30,10 +29,10 @@ public class ShellMysqlQueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellMy
         return new ShellMysqlQueryTreeItem(query, this.getTreeView());
     }
 
-    @Override
-    protected void onAddQuery() {
-        ShellMysqlEventUtil.queryAdd(this.parent());
-    }
+//    @Override
+//    protected void onAddQuery() {
+//        ShellMysqlEventUtil.queryAdd(this.parent());
+//    }
 
     /**
      * 新增查询子节点

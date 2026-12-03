@@ -50,6 +50,30 @@ public class ShellQueryStore extends JdbcStandardStore<ShellQuery> {
     }
 
     /**
+     * 根据连接id、数据库名称、模式名称加载列表
+     * <p>
+     * 模式名称为空时按两级结构处理：数据库名称即模式名称，兼容历史数据；
+     * 模式名称非空时按三级结构处理：数据库名称匹配数据库、模式名称匹配模式，
+     * 历史数据不做强制迁移。
+     *
+     * @param iid    连接id
+     * @param dbName 数据库名称
+     * @param schema 模式名称，为空时按两级结构处理
+     * @return 收藏列表
+     */
+    public List<ShellQuery> list(String iid, String dbName, String schema) {
+        SelectParam param = new SelectParam();
+        param.addQueryParam(QueryParam.of("iid", iid));
+        if (StringUtil.isNotBlank(dbName)) {
+            param.addQueryParam(QueryParam.of("dbName", dbName));
+        }
+        if (StringUtil.isNotBlank(schema)) {
+            param.addQueryParam(QueryParam.of("schema", schema));
+        }
+        return super.selectList(param);
+    }
+
+    /**
      * 替换
      *
      * @param model 模型

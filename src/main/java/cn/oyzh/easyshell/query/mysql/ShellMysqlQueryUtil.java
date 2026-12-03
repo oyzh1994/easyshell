@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.query.mysql;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
+import cn.oyzh.easyshell.db.query.ShellQueryIndex;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
@@ -10,16 +11,17 @@ import cn.oyzh.easyshell.mysql.function.MysqlFunction;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
-import cn.oyzh.easyshell.util.mysql.ShellMysqlUtil;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
 
 /**
- * mysql查询工具类
+ * Mysql查询工具类
+ * <p>
+ * 补全索引以当前库为采集范围：仅加载当前库下的对象，不再加载其他库的数据。
+ * 两层结构下展示库列表，不展示模式列表。
  *
  * @author oyzh
  * @since 2025-11-06
@@ -27,39 +29,15 @@ import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
 public class ShellMysqlQueryUtil {
 
     /**
-     * 数据库
+     * 补全索引
+     */
+    private static final ShellQueryIndex<MysqlTable, MysqlView, MysqlFunction,
+            MysqlProcedure, Object, MysqlEvent> INDEX = new ShellQueryIndex<>();
+
+    /**
+     * 数据库列表
      */
     private static final List<MysqlDatabase> DB_DATABASES = new CopyOnWriteArrayList<>();
-
-    /**
-     * 表
-     */
-    private static final List<MysqlTable> DB_TABLES = new CopyOnWriteArrayList<>();
-
-    /**
-     * 视图
-     */
-    private static final List<MysqlView> DB_VIEWS = new CopyOnWriteArrayList<>();
-
-    /**
-     * 函数
-     */
-    private static final List<MysqlFunction> DB_FUNCTIONS = new CopyOnWriteArrayList<>();
-
-    /**
-     * 过程
-     */
-    private static final List<MysqlProcedure> DB_PROCEDURES = new CopyOnWriteArrayList<>();
-
-    /**
-     * 事件
-     */
-    private static final List<MysqlEvent> DB_EVENTS = new CopyOnWriteArrayList<>();
-
-    /**
-     * 字段
-     */
-    private static final List<MysqlColumn> DB_COLUMNS = new CopyOnWriteArrayList<>();
 
     /**
      * 获取数据库列表
@@ -76,7 +54,7 @@ public class ShellMysqlQueryUtil {
      * @return 表列表
      */
     public static List<MysqlTable> getTables() {
-        return DB_TABLES;
+        return INDEX.tables();
     }
 
     /**
@@ -85,7 +63,7 @@ public class ShellMysqlQueryUtil {
      * @return 视图列表
      */
     public static List<MysqlView> getViews() {
-        return DB_VIEWS;
+        return INDEX.views();
     }
 
     /**
@@ -94,7 +72,7 @@ public class ShellMysqlQueryUtil {
      * @return 函数列表
      */
     public static List<MysqlFunction> getFunctions() {
-        return DB_FUNCTIONS;
+        return INDEX.functions();
     }
 
     /**
@@ -103,7 +81,7 @@ public class ShellMysqlQueryUtil {
      * @return 存储过程列表
      */
     public static List<MysqlProcedure> getProcedures() {
-        return DB_PROCEDURES;
+        return INDEX.procedures();
     }
 
     /**
@@ -112,7 +90,7 @@ public class ShellMysqlQueryUtil {
      * @return 事件列表
      */
     public static List<MysqlEvent> getEvents() {
-        return DB_EVENTS;
+        return INDEX.events();
     }
 
     /**
@@ -121,11 +99,13 @@ public class ShellMysqlQueryUtil {
      * @return 字段列表
      */
     public static List<MysqlColumn> getColumns() {
-        return DB_COLUMNS;
+        return List.of();
     }
 
     /**
      * 更新索引
+     * <p>
+     * 以连接配置的数据库作为索引作用域。
      *
      * @param client 客户端
      */
@@ -133,7 +113,28 @@ public class ShellMysqlQueryUtil {
         if (!isAvailable(client)) {
             return;
         }
-        ThreadUtil.start(() -> refreshAll(client));
+        String database = client.getShellConnect() == null ? null : client.getShellConnect().getDatabase();
+        useScope(client, database);
+    }
+
+    /**
+     * 切换索引作用域并加载
+     * <p>
+     * 仅加载当前库下的对象，已加载过的作用域不会重复加载。
+     *
+     * @param client   客户端
+     * @param database 数据库名称
+     */
+    public static void useScope(ShellMysqlClient client, String database) {
+        if (!isAvailable(client)) {
+            return;
+        }
+        ShellQueryIndex.Scope<MysqlTable, MysqlView, MysqlFunction,
+                MysqlProcedure, Object, MysqlEvent> index = INDEX.use(database);
+        if (index.isLoaded()) {
+            return;
+        }
+        ThreadUtil.start(() -> loadScope(client, database, index));
     }
 
     /**
@@ -142,7 +143,13 @@ public class ShellMysqlQueryUtil {
      * @param client 客户端
      */
     public static void refreshIndex(ShellMysqlClient client) {
-        updateIndex(client);
+        if (!isAvailable(client)) {
+            return;
+        }
+        String database = INDEX.currentScope();
+        ShellQueryIndex.Scope<MysqlTable, MysqlView, MysqlFunction,
+                MysqlProcedure, Object, MysqlEvent> index = INDEX.use(database);
+        ThreadUtil.start(() -> loadScope(client, database, index));
     }
 
     /**
@@ -179,20 +186,13 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MysqlDatabase> databases = client.selectDatabases();
-                List<MysqlTable> tables = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (MysqlDatabase database : databases) {
-                    if (!ShellMysqlUtil.isInternalDatabase(database.getName())) {
-                        tasks.add(() -> tables.addAll(client.selectTablesSimple(database.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String database = INDEX.currentScope();
+                List<MysqlTable> tables = client.selectTablesSimple(database);
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_TABLES.clear();
-                DB_TABLES.addAll(tables);
+                INDEX.tables().clear();
+                INDEX.tables().addAll(tables);
             } catch (Exception ex) {
                 logRefreshError("Refresh mysql table query index failed", client, ex);
             }
@@ -210,20 +210,13 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MysqlDatabase> databases = client.selectDatabases();
-                List<MysqlView> views = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (MysqlDatabase database : databases) {
-                    if (!ShellMysqlUtil.isInternalDatabase(database.getName())) {
-                        tasks.add(() -> views.addAll(client.selectViewsSimple(database.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String database = INDEX.currentScope();
+                List<MysqlView> views = client.selectViewsSimple(database);
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_VIEWS.clear();
-                DB_VIEWS.addAll(views);
+                INDEX.views().clear();
+                INDEX.views().addAll(views);
             } catch (Exception ex) {
                 logRefreshError("Refresh mysql view query index failed", client, ex);
             }
@@ -241,20 +234,13 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MysqlDatabase> databases = client.selectDatabases();
-                List<MysqlFunction> functions = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (MysqlDatabase database : databases) {
-                    if (!ShellMysqlUtil.isInternalDatabase(database.getName())) {
-                        tasks.add(() -> functions.addAll(client.selectFunctionsSimple(database.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String database = INDEX.currentScope();
+                List<MysqlFunction> functions = client.selectFunctionsSimple(database);
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_FUNCTIONS.clear();
-                DB_FUNCTIONS.addAll(functions);
+                INDEX.functions().clear();
+                INDEX.functions().addAll(functions);
             } catch (Exception ex) {
                 logRefreshError("Refresh mysql function query index failed", client, ex);
             }
@@ -272,20 +258,13 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MysqlDatabase> databases = client.selectDatabases();
-                List<MysqlProcedure> procedures = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (MysqlDatabase database : databases) {
-                    if (!ShellMysqlUtil.isInternalDatabase(database.getName())) {
-                        tasks.add(() -> procedures.addAll(client.selectProceduresSimple(database.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String database = INDEX.currentScope();
+                List<MysqlProcedure> procedures = client.selectProceduresSimple(database);
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_PROCEDURES.clear();
-                DB_PROCEDURES.addAll(procedures);
+                INDEX.procedures().clear();
+                INDEX.procedures().addAll(procedures);
             } catch (Exception ex) {
                 logRefreshError("Refresh mysql procedure query index failed", client, ex);
             }
@@ -303,60 +282,45 @@ public class ShellMysqlQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MysqlDatabase> databases = client.selectDatabases();
-                List<MysqlEvent> events = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (MysqlDatabase database : databases) {
-                    if (!ShellMysqlUtil.isInternalDatabase(database.getName())) {
-                        tasks.add(() -> events.addAll(client.selectEventsSimple(database.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String database = INDEX.currentScope();
+                List<MysqlEvent> events = client.selectEventsSimple(database);
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_EVENTS.clear();
-                DB_EVENTS.addAll(events);
+                INDEX.events().clear();
+                INDEX.events().addAll(events);
             } catch (Exception ex) {
                 logRefreshError("Refresh mysql event query index failed", client, ex);
             }
         });
     }
 
-    private static void refreshAll(ShellMysqlClient client) {
+    /**
+     * 加载作用域下的索引数据
+     *
+     * @param client   客户端
+     * @param database 数据库名称
+     * @param index    作用域索引
+     */
+    private static void loadScope(ShellMysqlClient client, String database,
+                                  ShellQueryIndex.Scope<MysqlTable, MysqlView, MysqlFunction,
+                                          MysqlProcedure, Object, MysqlEvent> index) {
         try {
-            List<MysqlDatabase> databases = client.selectDatabases();
-            List<MysqlTable> tables = new CopyOnWriteArrayList<>();
-            List<MysqlView> views = new CopyOnWriteArrayList<>();
-            List<MysqlFunction> functions = new CopyOnWriteArrayList<>();
-            List<MysqlProcedure> procedures = new CopyOnWriteArrayList<>();
-            List<MysqlEvent> events = new CopyOnWriteArrayList<>();
-            List<Runnable> tasks = new ArrayList<>();
-            for (MysqlDatabase database : databases) {
-                if (!ShellMysqlUtil.isInternalDatabase(database.getName())) {
-                    tasks.add(() -> tables.addAll(client.selectTablesSimple(database.getName())));
-                    tasks.add(() -> views.addAll(client.selectViewsSimple(database.getName())));
-                    tasks.add(() -> functions.addAll(client.selectFunctionsSimple(database.getName())));
-                    tasks.add(() -> procedures.addAll(client.selectProceduresSimple(database.getName())));
-                    tasks.add(() -> events.addAll(client.selectEventsSimple(database.getName())));
-                }
-            }
-            ThreadUtil.submit(tasks);
+            List<MysqlTable> tables = client.selectTablesSimple(database);
+            List<MysqlView> views = client.selectViewsSimple(database);
+            List<MysqlFunction> functions = client.selectFunctionsSimple(database);
+            List<MysqlProcedure> procedures = client.selectProceduresSimple(database);
+            List<MysqlEvent> events = client.selectEventsSimple(database);
             if (!isAvailable(client)) {
                 return;
             }
-            DB_DATABASES.clear();
-            DB_DATABASES.addAll(databases);
-            DB_TABLES.clear();
-            DB_TABLES.addAll(tables);
-            DB_VIEWS.clear();
-            DB_VIEWS.addAll(views);
-            DB_FUNCTIONS.clear();
-            DB_FUNCTIONS.addAll(functions);
-            DB_PROCEDURES.clear();
-            DB_PROCEDURES.addAll(procedures);
-            DB_EVENTS.clear();
-            DB_EVENTS.addAll(events);
+            index.clear();
+            index.tables().addAll(tables);
+            index.views().addAll(views);
+            index.functions().addAll(functions);
+            index.procedures().addAll(procedures);
+            index.events().addAll(events);
+            index.setLoaded(true);
         } catch (Exception ex) {
             logRefreshError("Update mysql query index failed", client, ex);
         }

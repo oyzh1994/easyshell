@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.dameng.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
@@ -30,10 +29,10 @@ public class ShellDamengQueriesTreeItem extends ShellDBQueryGroupTreeItem<ShellD
         return new ShellDamengQueryTreeItem(query, this.getTreeView());
     }
 
-    @Override
-    protected void onAddQuery() {
-        ShellDamengEventUtil.queryAdd(this.parent());
-    }
+//    @Override
+//    protected void onAddQuery() {
+//        ShellDamengEventUtil.queryAdd(this.parent());
+//    }
 
     /**
      * 新增查询子节点

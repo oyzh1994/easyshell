@@ -6,10 +6,8 @@ import cn.oyzh.easyshell.db2.schema.Db2Schema;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.view.Db2View;
-import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.trees.db2.function.ShellDb2FunctionTreeItem;
 import cn.oyzh.easyshell.trees.db2.procedure.ShellDb2ProcedureTreeItem;
-import cn.oyzh.easyshell.trees.db2.query.ShellDb2QueryTreeItem;
 import cn.oyzh.easyshell.trees.db2.database.ShellDb2DatabaseTreeItem;
 import cn.oyzh.easyshell.db2.database.Db2Database;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -23,10 +21,6 @@ import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
@@ -278,53 +272,53 @@ public class ShellDb2EventUtil {
         EventUtil.post(event);
     }
 
-    /**
-     * 查询新增事件
-     *
-     * @param item 数据库节点
-     */
-    public static void queryAdd(ShellDb2SchemaTreeItem item) {
-        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
-        event.data(item);
-        EventUtil.post(event);
-    }
-
-    /**
-     * 查询删除事件
-     *
-     * @param item 查询节点
-     */
-    public static void queryDeleted(ShellDb2QueryTreeItem item) {
-        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
-        event.data(item);
-        EventUtil.post(event);
-    }
-
-    /**
-     * 查询打开事件
-     *
-     * @param query 查询
-     * @param item  数据库节点
-     */
-    public static void queryOpen(ShellQuery query, ShellDb2SchemaTreeItem item) {
-        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
-        event.data(query);
-        event.setDbItem(item);
-        EventUtil.post(event);
-    }
-
-    /**
-     * 查询重命名事件
-     *
-     * @param item    查询阶段
-     * @param queryName 查询名称
-     */
-    public static void queryRenamed(ShellDb2QueryTreeItem item, String queryName) {
-        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
-        event.data(item);
-        event.setQueryName(queryName);
-        EventUtil.post(event);
-    }
+//    /**
+//     * 查询新增事件
+//     *
+//     * @param item 数据库节点
+//     */
+//    public static void queryAdd(ShellDb2SchemaTreeItem item) {
+//        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
+//        event.data(item);
+//        EventUtil.post(event);
+//    }
+//
+//    /**
+//     * 查询删除事件
+//     *
+//     * @param item 查询节点
+//     */
+//    public static void queryDeleted(ShellDb2QueryTreeItem item) {
+//        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
+//        event.data(item);
+//        EventUtil.post(event);
+//    }
+//
+//    /**
+//     * 查询打开事件
+//     *
+//     * @param query 查询
+//     * @param item  数据库节点
+//     */
+//    public static void queryOpen(ShellQuery query, ShellDb2SchemaTreeItem item) {
+//        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
+//        event.data(query);
+//        event.setDbItem(item);
+//        EventUtil.post(event);
+//    }
+//
+//    /**
+//     * 查询重命名事件
+//     *
+//     * @param item    查询阶段
+//     * @param queryName 查询名称
+//     */
+//    public static void queryRenamed(ShellDb2QueryTreeItem item, String queryName) {
+//        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
+//        event.data(item);
+//        event.setQueryName(queryName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图打开事件

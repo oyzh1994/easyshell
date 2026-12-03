@@ -1,12 +1,7 @@
 package cn.oyzh.easyshell.event.sqlite;
 
-import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.event.sqlite.function.ShellSqliteFunctionChangedEvent;
 import cn.oyzh.easyshell.event.sqlite.function.ShellSqliteFunctionDesignEvent;
-import cn.oyzh.easyshell.event.sqlite.query.ShellSqliteQueryChangedEvent;
-import cn.oyzh.easyshell.event.sqlite.query.ShellSqliteQueryDeletedEvent;
-import cn.oyzh.easyshell.event.sqlite.query.ShellSqliteQueryOpenEvent;
-import cn.oyzh.easyshell.event.sqlite.query.ShellSqliteQueryRenamedEvent;
 import cn.oyzh.easyshell.event.sqlite.table.ShellSqliteTableChangedEvent;
 import cn.oyzh.easyshell.event.sqlite.table.ShellSqliteTableDesignEvent;
 import cn.oyzh.easyshell.event.sqlite.table.ShellSqliteTableOpenEvent;
@@ -87,34 +82,34 @@ public final class ShellSqliteEventUtil {
         EventUtil.post(event);
     }
 
-    public static void queryOpen(ShellSqliteClient client, ShellQuery query) {
-        ShellSqliteQueryOpenEvent event = new ShellSqliteQueryOpenEvent();
-        event.setClient(client);
-        event.data(query == null ? new ShellQuery() : query);
-        EventUtil.post(event);
-    }
-
-    public static void queryChanged(ShellSqliteClient client, ShellQuery query) {
-        ShellSqliteQueryChangedEvent event = new ShellSqliteQueryChangedEvent();
-        event.setClient(client);
-        event.data(query);
-        EventUtil.post(event);
-    }
-
-    public static void queryDeleted(ShellSqliteClient client, ShellQuery query) {
-        ShellSqliteQueryDeletedEvent event = new ShellSqliteQueryDeletedEvent();
-        event.setClient(client);
-        event.data(query);
-        EventUtil.post(event);
-    }
-
-    public static void queryRenamed(ShellSqliteClient client, ShellQuery query, String oldName) {
-        ShellSqliteQueryRenamedEvent event = new ShellSqliteQueryRenamedEvent();
-        event.setClient(client);
-        event.setOldName(oldName);
-        event.data(query);
-        EventUtil.post(event);
-    }
+//    public static void queryOpen(ShellSqliteClient client, ShellQuery query) {
+//        ShellSqliteQueryOpenEvent event = new ShellSqliteQueryOpenEvent();
+//        event.setClient(client);
+//        event.data(query == null ? new ShellQuery() : query);
+//        EventUtil.post(event);
+//    }
+//
+//    public static void queryChanged(ShellSqliteClient client, ShellQuery query) {
+//        ShellSqliteQueryChangedEvent event = new ShellSqliteQueryChangedEvent();
+//        event.setClient(client);
+//        event.data(query);
+//        EventUtil.post(event);
+//    }
+//
+//    public static void queryDeleted(ShellSqliteClient client, ShellQuery query) {
+//        ShellSqliteQueryDeletedEvent event = new ShellSqliteQueryDeletedEvent();
+//        event.setClient(client);
+//        event.data(query);
+//        EventUtil.post(event);
+//    }
+//
+//    public static void queryRenamed(ShellSqliteClient client, ShellQuery query, String oldName) {
+//        ShellSqliteQueryRenamedEvent event = new ShellSqliteQueryRenamedEvent();
+//        event.setClient(client);
+//        event.setOldName(oldName);
+//        event.data(query);
+//        EventUtil.post(event);
+//    }
 
     public static void terminalOpen(ShellSqliteClient client) {
         ShellSqliteTerminalOpenEvent event = new ShellSqliteTerminalOpenEvent();

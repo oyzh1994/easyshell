@@ -6,10 +6,8 @@ import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.view.DamengView;
-import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.trees.dameng.function.ShellDamengFunctionTreeItem;
 import cn.oyzh.easyshell.trees.dameng.procedure.ShellDamengProcedureTreeItem;
-import cn.oyzh.easyshell.trees.dameng.query.ShellDamengQueryTreeItem;
 import cn.oyzh.easyshell.trees.dameng.root.ShellDamengRootTreeItem;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.easyshell.trees.dameng.sequence.ShellDamengSequenceTreeItem;
@@ -21,10 +19,6 @@ import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
@@ -228,53 +222,53 @@ public class ShellDamengEventUtil {
         EventUtil.post(event);
     }
 
-    /**
-     * 查询新增事件
-     *
-     * @param item 数据库节点
-     */
-    public static void queryAdd(ShellDamengSchemaTreeItem item) {
-        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
-        event.data(item);
-        EventUtil.post(event);
-    }
-
-    /**
-     * 查询删除事件
-     *
-     * @param item 查询节点
-     */
-    public static void queryDeleted(ShellDamengQueryTreeItem item) {
-        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
-        event.data(item);
-        EventUtil.post(event);
-    }
-
-    /**
-     * 查询打开事件
-     *
-     * @param query 查询
-     * @param item  数据库节点
-     */
-    public static void queryOpen(ShellQuery query, ShellDamengSchemaTreeItem item) {
-        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
-        event.data(query);
-        event.setDbItem(item);
-        EventUtil.post(event);
-    }
-
-    /**
-     * 查询重命名事件
-     *
-     * @param item    查询阶段
-     * @param queryName 查询名称
-     */
-    public static void queryRenamed(ShellDamengQueryTreeItem item, String queryName) {
-        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
-        event.data(item);
-        event.setQueryName(queryName);
-        EventUtil.post(event);
-    }
+//    /**
+//     * 查询新增事件
+//     *
+//     * @param item 数据库节点
+//     */
+//    public static void queryAdd(ShellDamengSchemaTreeItem item) {
+//        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
+//        event.data(item);
+//        EventUtil.post(event);
+//    }
+//
+//    /**
+//     * 查询删除事件
+//     *
+//     * @param item 查询节点
+//     */
+//    public static void queryDeleted(ShellDamengQueryTreeItem item) {
+//        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
+//        event.data(item);
+//        EventUtil.post(event);
+//    }
+//
+//    /**
+//     * 查询打开事件
+//     *
+//     * @param query 查询
+//     * @param item  数据库节点
+//     */
+//    public static void queryOpen(ShellQuery query, ShellDamengSchemaTreeItem item) {
+//        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
+//        event.data(query);
+//        event.setDbItem(item);
+//        EventUtil.post(event);
+//    }
+//
+//    /**
+//     * 查询重命名事件
+//     *
+//     * @param item    查询阶段
+//     * @param queryName 查询名称
+//     */
+//    public static void queryRenamed(ShellDamengQueryTreeItem item, String queryName) {
+//        ShellDBQueryRenamedEvent event = new ShellDBQueryRenamedEvent();
+//        event.data(item);
+//        event.setQueryName(queryName);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 视图打开事件

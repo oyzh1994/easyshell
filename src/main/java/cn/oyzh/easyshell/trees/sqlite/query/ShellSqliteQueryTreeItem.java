@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlite.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -28,25 +27,25 @@ public class ShellSqliteQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObject
         this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
     }
 
-    /**
-     * 刷新节点值
-     */
-    public void refreshValue() {
-        this.refresh();
-    }
+//    /**
+//     * 刷新节点值
+//     */
+//    public void refreshValue() {
+//        this.refresh();
+//    }
+//
+//    @Override
+//    protected void openQuery() {
+//        ShellDBQueryEventUtil.queryOpen(this.value(), this.scopeItem());
+//    }
 
-    @Override
-    protected void openQuery() {
-        ShellSqliteEventUtil.queryOpen(this.client(), this.value());
-    }
-
-    @Override
-    protected void onDeleted() {
-        ShellSqliteEventUtil.queryDeleted(this.client(), this.value());
-    }
-
-    @Override
-    protected void onRenamed(String oldName) {
-        ShellSqliteEventUtil.queryRenamed(this.client(), this.value(), oldName);
-    }
+//    @Override
+//    protected void onDeleted() {
+//        ShellSqliteEventUtil.queryDeleted(this.client(), this.value());
+//    }
+//
+//    @Override
+//    protected void onRenamed(String oldName) {
+//        ShellSqliteEventUtil.queryRenamed(this.client(), this.value(), oldName);
+//    }
 }

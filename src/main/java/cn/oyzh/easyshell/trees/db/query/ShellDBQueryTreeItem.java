@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.trees.db.query;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -114,7 +115,9 @@ public abstract class ShellDBQueryTreeItem<V extends RichTreeItemValue, C extend
     /**
      * 删除后回调
      */
-    protected abstract void onDeleted();
+    protected void onDeleted() {
+        ShellDBQueryEventUtil.queryDeleted(this);
+    }
 
     @Override
     public void rename() {
@@ -144,7 +147,9 @@ public abstract class ShellDBQueryTreeItem<V extends RichTreeItemValue, C extend
      *
      * @param oldName 原名称
      */
-    protected abstract void onRenamed(String oldName);
+    protected void onRenamed(String oldName) {
+        ShellDBQueryEventUtil.queryRenamed(this, oldName);
+    }
 
     @Override
     public void onPrimaryDoubleClick() {
@@ -154,10 +159,33 @@ public abstract class ShellDBQueryTreeItem<V extends RichTreeItemValue, C extend
     /**
      * 打开查询
      */
-    protected abstract void openQuery();
-
-    @Override
-    public boolean itemVisible() {
-        return this.isVisible();
+    protected void openQuery() {
+        ShellDBQueryEventUtil.queryOpen(this.value(), this.scopeItem());
     }
+
+    /**
+     * 获取模式名称
+     * <p>
+     * 优先取查询对象保存的模式名称，历史数据回退到所在节点的作用域名称。
+     *
+     * @return 模式名称
+     */
+    public String schema() {
+        String schema = this.value().getSchema();
+        return schema == null ? this.dbName() : schema;
+    }
+
+    /**
+     * 获取数据库名称
+     *
+     * @return 数据库名称
+     */
+    public String database() {
+        return this.value().getDbName();
+    }
+
+    //    @Override
+    //    public boolean itemVisible() {
+    //        return this.isVisible();
+    //    }
 }

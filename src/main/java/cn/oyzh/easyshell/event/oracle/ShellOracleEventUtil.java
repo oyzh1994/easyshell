@@ -6,7 +6,6 @@ import cn.oyzh.easyshell.oracle.schema.OracleSchema;
 import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.view.OracleView;
-import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.trees.oracle.function.ShellOracleFunctionTreeItem;
 import cn.oyzh.easyshell.trees.oracle.procedure.ShellOracleProcedureTreeItem;
 import cn.oyzh.easyshell.trees.oracle.query.ShellOracleQueryTreeItem;
@@ -21,9 +20,6 @@ import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
@@ -228,40 +224,40 @@ public class ShellOracleEventUtil {
         EventUtil.post(event);
     }
 
-    /**
-     * 查询新增事件
-     *
-     * @param item 数据库节点
-     */
-    public static void queryAdd(ShellOracleSchemaTreeItem item) {
-        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
-        event.data(item);
-        EventUtil.post(event);
-    }
-
-    /**
-     * 查询删除事件
-     *
-     * @param item 查询节点
-     */
-    public static void queryDeleted(ShellOracleQueryTreeItem item) {
-        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
-        event.data(item);
-        EventUtil.post(event);
-    }
-
-    /**
-     * 查询打开事件
-     *
-     * @param query 查询
-     * @param item  数据库节点
-     */
-    public static void queryOpen(ShellQuery query, ShellOracleSchemaTreeItem item) {
-        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
-        event.data(query);
-        event.setDbItem(item);
-        EventUtil.post(event);
-    }
+//    /**
+//     * 查询新增事件
+//     *
+//     * @param item 数据库节点
+//     */
+//    public static void queryAdd(ShellOracleSchemaTreeItem item) {
+//        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
+//        event.data(item);
+//        EventUtil.post(event);
+//    }
+//
+//    /**
+//     * 查询删除事件
+//     *
+//     * @param item 查询节点
+//     */
+//    public static void queryDeleted(ShellOracleQueryTreeItem item) {
+//        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
+//        event.data(item);
+//        EventUtil.post(event);
+//    }
+//
+//    /**
+//     * 查询打开事件
+//     *
+//     * @param query 查询
+//     * @param item  数据库节点
+//     */
+//    public static void queryOpen(ShellQuery query, ShellOracleSchemaTreeItem item) {
+//        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
+//        event.data(query);
+//        event.setDbItem(item);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 查询重命名事件

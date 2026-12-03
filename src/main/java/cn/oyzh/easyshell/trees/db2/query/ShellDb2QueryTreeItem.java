@@ -1,11 +1,9 @@
 package cn.oyzh.easyshell.trees.db2.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
-import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.gui.svg.glyph.QuerySVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 
@@ -28,36 +26,36 @@ public class ShellDb2QueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectTre
         this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.dbName();
-    }
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.dbName();
+//    }
+//
+//    /**
+//     * 获取所属模式节点
+//     *
+//     * @return 模式节点
+//     */
+//    public ShellDb2SchemaTreeItem dbItem() {
+//        return this.parent().parent();
+//    }
 
-    /**
-     * 获取所属模式节点
-     *
-     * @return 模式节点
-     */
-    public ShellDb2SchemaTreeItem dbItem() {
-        return this.parent().parent();
-    }
+//    @Override
+//    protected void openQuery() {
+//        ShellDBQueryEventUtil.queryOpen(this.value(), this.dbItem());
+//    }
 
-    @Override
-    protected void openQuery() {
-        ShellDb2EventUtil.queryOpen(this.value(), this.dbItem());
-    }
-
-    @Override
-    protected void onDeleted() {
-        ShellDb2EventUtil.queryDeleted(this);
-    }
-
-    @Override
-    protected void onRenamed(String oldName) {
-        ShellDb2EventUtil.queryRenamed(this, oldName);
-    }
+//    @Override
+//    protected void onDeleted() {
+//        ShellDb2EventUtil.queryDeleted(this);
+//    }
+//
+//    @Override
+//    protected void onRenamed(String oldName) {
+//        ShellDb2EventUtil.queryRenamed(this, oldName);
+//    }
 }

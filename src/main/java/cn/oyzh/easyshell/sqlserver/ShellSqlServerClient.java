@@ -3405,7 +3405,19 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @return 表和视图等对象索引项
      */
     public List<ShellSqlServerQueryObject> selectQueryObjects() {
-        String sql = """
+        return this.selectQueryObjects(this.shellConnect.getDatabase(), null);
+    }
+
+    /**
+     * 一次查询指定库、模式下的查询补全对象。
+     * 使用独立连接，避免后台建立索引时阻塞数据库树使用的连接。
+     *
+     * @param database 数据库名称，为空时使用当前连接的库
+     * @param schema   模式名称，为空时查询该库下全部模式
+     * @return 表和视图等对象索引项
+     */
+    public List<ShellSqlServerQueryObject> selectQueryObjects(String database, String schema) {
+        StringBuilder sql = new StringBuilder("""
                 SELECT S.NAME AS SCHEMA_NAME, O.NAME AS OBJECT_NAME, O.TYPE AS OBJECT_TYPE
                 FROM SYS.OBJECTS O
                 JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = O.SCHEMA_ID
@@ -3417,22 +3429,29 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                       'db_datareader', 'db_datawriter', 'db_ddladmin',
                       'db_denydatareader', 'db_denydatawriter', 'db_securityadmin'
                   )
-                ORDER BY S.NAME, O.NAME, O.TYPE
-                """;
-        this.printSql(sql);
-        try (Connection connection = this.getConnManager()
-                .newConnection(this.shellConnect.getDatabase());
-             PreparedStatement statement = connection.prepareStatement(sql);
-             ResultSet resultSet = statement.executeQuery()) {
-            List<ShellSqlServerQueryObject> objects = new ArrayList<>();
-            while (resultSet.next()) {
-                objects.add(new ShellSqlServerQueryObject(
-                        resultSet.getString("SCHEMA_NAME"),
-                        resultSet.getString("OBJECT_NAME"),
-                        resultSet.getString("OBJECT_TYPE").strip()
-                ));
+                """);
+        if (StringUtil.isNotBlank(schema)) {
+            sql.append(" AND S.NAME = ?");
+        }
+        sql.append(" ORDER BY S.NAME, O.NAME, O.TYPE");
+        this.printSql(sql.toString());
+        try (Connection connection = this.getConnManager().newConnection(database);
+             PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+            if (StringUtil.isNotBlank(schema)) {
+                statement.setString(1, schema);
             }
-            return objects;
+            try (ResultSet resultSet = statement.executeQuery()) {
+                List<ShellSqlServerQueryObject> objects = new ArrayList<>();
+                while (resultSet.next()) {
+                    objects.add(new ShellSqlServerQueryObject(
+                            database,
+                            resultSet.getString("SCHEMA_NAME"),
+                            resultSet.getString("OBJECT_NAME"),
+                            resultSet.getString("OBJECT_TYPE").strip()
+                    ));
+                }
+                return objects;
+            }
         } catch (Exception ex) {
             throw new ShellException(ex);
         }

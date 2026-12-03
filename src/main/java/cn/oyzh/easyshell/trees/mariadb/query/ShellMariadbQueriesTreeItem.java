@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.mariadb.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryGroupTreeItem;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
@@ -30,10 +29,10 @@ public class ShellMariadbQueriesTreeItem extends ShellDBQueryGroupTreeItem<Shell
         return new ShellMariadbQueryTreeItem(query, this.getTreeView());
     }
 
-    @Override
-    protected void onAddQuery() {
-        ShellMariadbEventUtil.queryAdd(this.parent());
-    }
+//    @Override
+//    protected void onAddQuery() {
+//        ShellMariadbEventUtil.queryAdd(this.parent());
+//    }
 
     /**
      * 新增查询子节点

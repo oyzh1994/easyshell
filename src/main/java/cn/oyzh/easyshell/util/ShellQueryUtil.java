@@ -30,6 +30,7 @@ public final class ShellQueryUtil {
         query.setContent(source.getContent());
         query.setDbIndex(source.getDbIndex());
         query.setDbName(source.getDbName());
+        query.setSchema(source.getSchema());
         return query;
     }
 }

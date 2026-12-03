@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.query.mariadb;
 
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
+import cn.oyzh.easyshell.db.query.ShellQueryIndex;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
@@ -10,56 +11,33 @@ import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
-import cn.oyzh.easyshell.util.mariadb.ShellMariadbUtil;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
 
 /**
- * MariaDB查询工具类
+ * Mariadb查询工具类
+ * <p>
+ * 补全索引以当前库为采集范围：仅加载当前库下的对象，不再加载其他库的数据。
+ * 两层结构下展示库列表，不展示模式列表。
  *
  * @author oyzh
- * @since 2026-10-09
+ * @since 2025-11-06
  */
 public class ShellMariadbQueryUtil {
 
     /**
-     * 数据库
+     * 补全索引
+     */
+    private static final ShellQueryIndex<MariadbTable, MariadbView, MariadbFunction,
+            MariadbProcedure, Object, MariadbEvent> INDEX = new ShellQueryIndex<>();
+
+    /**
+     * 数据库列表
      */
     private static final List<MariadbDatabase> DB_DATABASES = new CopyOnWriteArrayList<>();
-
-    /**
-     * 表
-     */
-    private static final List<MariadbTable> DB_TABLES = new CopyOnWriteArrayList<>();
-
-    /**
-     * 视图
-     */
-    private static final List<MariadbView> DB_VIEWS = new CopyOnWriteArrayList<>();
-
-    /**
-     * 函数
-     */
-    private static final List<MariadbFunction> DB_FUNCTIONS = new CopyOnWriteArrayList<>();
-
-    /**
-     * 过程
-     */
-    private static final List<MariadbProcedure> DB_PROCEDURES = new CopyOnWriteArrayList<>();
-
-    /**
-     * 事件
-     */
-    private static final List<MariadbEvent> DB_EVENTS = new CopyOnWriteArrayList<>();
-
-    /**
-     * 字段
-     */
-    private static final List<MariadbColumn> DB_COLUMNS = new CopyOnWriteArrayList<>();
 
     /**
      * 获取数据库列表
@@ -76,7 +54,7 @@ public class ShellMariadbQueryUtil {
      * @return 表列表
      */
     public static List<MariadbTable> getTables() {
-        return DB_TABLES;
+        return INDEX.tables();
     }
 
     /**
@@ -85,7 +63,7 @@ public class ShellMariadbQueryUtil {
      * @return 视图列表
      */
     public static List<MariadbView> getViews() {
-        return DB_VIEWS;
+        return INDEX.views();
     }
 
     /**
@@ -94,7 +72,7 @@ public class ShellMariadbQueryUtil {
      * @return 函数列表
      */
     public static List<MariadbFunction> getFunctions() {
-        return DB_FUNCTIONS;
+        return INDEX.functions();
     }
 
     /**
@@ -103,7 +81,7 @@ public class ShellMariadbQueryUtil {
      * @return 存储过程列表
      */
     public static List<MariadbProcedure> getProcedures() {
-        return DB_PROCEDURES;
+        return INDEX.procedures();
     }
 
     /**
@@ -112,7 +90,7 @@ public class ShellMariadbQueryUtil {
      * @return 事件列表
      */
     public static List<MariadbEvent> getEvents() {
-        return DB_EVENTS;
+        return INDEX.events();
     }
 
     /**
@@ -121,11 +99,13 @@ public class ShellMariadbQueryUtil {
      * @return 字段列表
      */
     public static List<MariadbColumn> getColumns() {
-        return DB_COLUMNS;
+        return List.of();
     }
 
     /**
      * 更新索引
+     * <p>
+     * 以连接配置的数据库作为索引作用域。
      *
      * @param client 客户端
      */
@@ -133,7 +113,28 @@ public class ShellMariadbQueryUtil {
         if (!isAvailable(client)) {
             return;
         }
-        ThreadUtil.start(() -> refreshAll(client));
+        String database = client.getShellConnect() == null ? null : client.getShellConnect().getDatabase();
+        useScope(client, database);
+    }
+
+    /**
+     * 切换索引作用域并加载
+     * <p>
+     * 仅加载当前库下的对象，已加载过的作用域不会重复加载。
+     *
+     * @param client   客户端
+     * @param database 数据库名称
+     */
+    public static void useScope(ShellMariadbClient client, String database) {
+        if (!isAvailable(client)) {
+            return;
+        }
+        ShellQueryIndex.Scope<MariadbTable, MariadbView, MariadbFunction,
+                MariadbProcedure, Object, MariadbEvent> index = INDEX.use(database);
+        if (index.isLoaded()) {
+            return;
+        }
+        ThreadUtil.start(() -> loadScope(client, database, index));
     }
 
     /**
@@ -142,7 +143,13 @@ public class ShellMariadbQueryUtil {
      * @param client 客户端
      */
     public static void refreshIndex(ShellMariadbClient client) {
-        updateIndex(client);
+        if (!isAvailable(client)) {
+            return;
+        }
+        String database = INDEX.currentScope();
+        ShellQueryIndex.Scope<MariadbTable, MariadbView, MariadbFunction,
+                MariadbProcedure, Object, MariadbEvent> index = INDEX.use(database);
+        ThreadUtil.start(() -> loadScope(client, database, index));
     }
 
     /**
@@ -179,20 +186,13 @@ public class ShellMariadbQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MariadbDatabase> databases = client.selectDatabases();
-                List<MariadbTable> tables = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (MariadbDatabase database : databases) {
-                    if (!ShellMariadbUtil.isInternalDatabase(database.getName())) {
-                        tasks.add(() -> tables.addAll(client.selectTablesSimple(database.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String database = INDEX.currentScope();
+                List<MariadbTable> tables = client.selectTablesSimple(database);
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_TABLES.clear();
-                DB_TABLES.addAll(tables);
+                INDEX.tables().clear();
+                INDEX.tables().addAll(tables);
             } catch (Exception ex) {
                 logRefreshError("Refresh mariadb table query index failed", client, ex);
             }
@@ -210,20 +210,13 @@ public class ShellMariadbQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MariadbDatabase> databases = client.selectDatabases();
-                List<MariadbView> views = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (MariadbDatabase database : databases) {
-                    if (!ShellMariadbUtil.isInternalDatabase(database.getName())) {
-                        tasks.add(() -> views.addAll(client.selectViewsSimple(database.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String database = INDEX.currentScope();
+                List<MariadbView> views = client.selectViewsSimple(database);
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_VIEWS.clear();
-                DB_VIEWS.addAll(views);
+                INDEX.views().clear();
+                INDEX.views().addAll(views);
             } catch (Exception ex) {
                 logRefreshError("Refresh mariadb view query index failed", client, ex);
             }
@@ -241,20 +234,13 @@ public class ShellMariadbQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MariadbDatabase> databases = client.selectDatabases();
-                List<MariadbFunction> functions = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (MariadbDatabase database : databases) {
-                    if (!ShellMariadbUtil.isInternalDatabase(database.getName())) {
-                        tasks.add(() -> functions.addAll(client.selectFunctionsSimple(database.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String database = INDEX.currentScope();
+                List<MariadbFunction> functions = client.selectFunctionsSimple(database);
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_FUNCTIONS.clear();
-                DB_FUNCTIONS.addAll(functions);
+                INDEX.functions().clear();
+                INDEX.functions().addAll(functions);
             } catch (Exception ex) {
                 logRefreshError("Refresh mariadb function query index failed", client, ex);
             }
@@ -272,20 +258,13 @@ public class ShellMariadbQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MariadbDatabase> databases = client.selectDatabases();
-                List<MariadbProcedure> procedures = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (MariadbDatabase database : databases) {
-                    if (!ShellMariadbUtil.isInternalDatabase(database.getName())) {
-                        tasks.add(() -> procedures.addAll(client.selectProceduresSimple(database.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String database = INDEX.currentScope();
+                List<MariadbProcedure> procedures = client.selectProceduresSimple(database);
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_PROCEDURES.clear();
-                DB_PROCEDURES.addAll(procedures);
+                INDEX.procedures().clear();
+                INDEX.procedures().addAll(procedures);
             } catch (Exception ex) {
                 logRefreshError("Refresh mariadb procedure query index failed", client, ex);
             }
@@ -303,60 +282,45 @@ public class ShellMariadbQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<MariadbDatabase> databases = client.selectDatabases();
-                List<MariadbEvent> events = new CopyOnWriteArrayList<>();
-                List<Runnable> tasks = new ArrayList<>();
-                for (MariadbDatabase database : databases) {
-                    if (!ShellMariadbUtil.isInternalDatabase(database.getName())) {
-                        tasks.add(() -> events.addAll(client.selectEventsSimple(database.getName())));
-                    }
-                }
-                ThreadUtil.submit(tasks);
+                String database = INDEX.currentScope();
+                List<MariadbEvent> events = client.selectEventsSimple(database);
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_EVENTS.clear();
-                DB_EVENTS.addAll(events);
+                INDEX.events().clear();
+                INDEX.events().addAll(events);
             } catch (Exception ex) {
                 logRefreshError("Refresh mariadb event query index failed", client, ex);
             }
         });
     }
 
-    private static void refreshAll(ShellMariadbClient client) {
+    /**
+     * 加载作用域下的索引数据
+     *
+     * @param client   客户端
+     * @param database 数据库名称
+     * @param index    作用域索引
+     */
+    private static void loadScope(ShellMariadbClient client, String database,
+                                  ShellQueryIndex.Scope<MariadbTable, MariadbView, MariadbFunction,
+                                          MariadbProcedure, Object, MariadbEvent> index) {
         try {
-            List<MariadbDatabase> databases = client.selectDatabases();
-            List<MariadbTable> tables = new CopyOnWriteArrayList<>();
-            List<MariadbView> views = new CopyOnWriteArrayList<>();
-            List<MariadbFunction> functions = new CopyOnWriteArrayList<>();
-            List<MariadbProcedure> procedures = new CopyOnWriteArrayList<>();
-            List<MariadbEvent> events = new CopyOnWriteArrayList<>();
-            List<Runnable> tasks = new ArrayList<>();
-            for (MariadbDatabase database : databases) {
-                if (!ShellMariadbUtil.isInternalDatabase(database.getName())) {
-                    tasks.add(() -> tables.addAll(client.selectTablesSimple(database.getName())));
-                    tasks.add(() -> views.addAll(client.selectViewsSimple(database.getName())));
-                    tasks.add(() -> functions.addAll(client.selectFunctionsSimple(database.getName())));
-                    tasks.add(() -> procedures.addAll(client.selectProceduresSimple(database.getName())));
-                    tasks.add(() -> events.addAll(client.selectEventsSimple(database.getName())));
-                }
-            }
-            ThreadUtil.submit(tasks);
+            List<MariadbTable> tables = client.selectTablesSimple(database);
+            List<MariadbView> views = client.selectViewsSimple(database);
+            List<MariadbFunction> functions = client.selectFunctionsSimple(database);
+            List<MariadbProcedure> procedures = client.selectProceduresSimple(database);
+            List<MariadbEvent> events = client.selectEventsSimple(database);
             if (!isAvailable(client)) {
                 return;
             }
-            DB_DATABASES.clear();
-            DB_DATABASES.addAll(databases);
-            DB_TABLES.clear();
-            DB_TABLES.addAll(tables);
-            DB_VIEWS.clear();
-            DB_VIEWS.addAll(views);
-            DB_FUNCTIONS.clear();
-            DB_FUNCTIONS.addAll(functions);
-            DB_PROCEDURES.clear();
-            DB_PROCEDURES.addAll(procedures);
-            DB_EVENTS.clear();
-            DB_EVENTS.addAll(events);
+            index.clear();
+            index.tables().addAll(tables);
+            index.views().addAll(views);
+            index.functions().addAll(functions);
+            index.procedures().addAll(procedures);
+            index.events().addAll(events);
+            index.setLoaded(true);
         } catch (Exception ex) {
             logRefreshError("Update mariadb query index failed", client, ex);
         }

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.event.mysql;
 
-import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.mysql.function.MysqlFunction;
@@ -24,9 +23,6 @@ import cn.oyzh.easyshell.event.db.function.ShellDBFunctionRenamedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDesignEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryAddEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryDeletedEvent;
-import cn.oyzh.easyshell.event.db.query.ShellDBQueryOpenEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
@@ -243,40 +239,40 @@ public class ShellMysqlEventUtil {
         EventUtil.post(event);
     }
 
-    /**
-     * 查询新增事件
-     *
-     * @param item 数据库节点
-     */
-    public static void queryAdd(ShellMysqlDatabaseTreeItem item) {
-        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
-        event.data(item);
-        EventUtil.post(event);
-    }
-
-    /**
-     * 查询删除事件
-     *
-     * @param item 查询节点
-     */
-    public static void queryDeleted(ShellMysqlQueryTreeItem item) {
-        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
-        event.data(item);
-        EventUtil.post(event);
-    }
-
-    /**
-     * 查询打开事件
-     *
-     * @param query 查询
-     * @param item  数据库节点
-     */
-    public static void queryOpen(ShellQuery query, ShellMysqlDatabaseTreeItem item) {
-        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
-        event.data(query);
-        event.setDbItem(item);
-        EventUtil.post(event);
-    }
+//    /**
+//     * 查询新增事件
+//     *
+//     * @param item 数据库节点
+//     */
+//    public static void queryAdd(ShellMysqlDatabaseTreeItem item) {
+//        ShellDBQueryAddEvent event = new ShellDBQueryAddEvent();
+//        event.data(item);
+//        EventUtil.post(event);
+//    }
+//
+//    /**
+//     * 查询删除事件
+//     *
+//     * @param item 查询节点
+//     */
+//    public static void queryDeleted(ShellMysqlQueryTreeItem item) {
+//        ShellDBQueryDeletedEvent event = new ShellDBQueryDeletedEvent();
+//        event.data(item);
+//        EventUtil.post(event);
+//    }
+//
+//    /**
+//     * 查询打开事件
+//     *
+//     * @param query 查询
+//     * @param item  数据库节点
+//     */
+//    public static void queryOpen(ShellQuery query, ShellMysqlDatabaseTreeItem item) {
+//        ShellDBQueryOpenEvent event = new ShellDBQueryOpenEvent();
+//        event.data(query);
+//        event.setDbItem(item);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 查询重命名事件

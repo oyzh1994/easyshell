@@ -1,10 +1,5 @@
 package cn.oyzh.easyshell.event.h2;
 
-import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.h2.query.ShellH2QueryChangedEvent;
-import cn.oyzh.easyshell.event.h2.query.ShellH2QueryDeletedEvent;
-import cn.oyzh.easyshell.event.h2.query.ShellH2QueryOpenEvent;
-import cn.oyzh.easyshell.event.h2.query.ShellH2QueryRenamedEvent;
 import cn.oyzh.easyshell.event.h2.table.ShellH2TableChangedEvent;
 import cn.oyzh.easyshell.event.h2.table.ShellH2TableDesignEvent;
 import cn.oyzh.easyshell.event.h2.table.ShellH2TableOpenEvent;
@@ -101,34 +96,34 @@ public final class ShellH2EventUtil {
         EventUtil.post(event);
     }
 
-    public static void queryOpen(ShellH2Client client, ShellQuery query) {
-        ShellH2QueryOpenEvent event = new ShellH2QueryOpenEvent();
-        event.setClient(client);
-        event.data(query == null ? new ShellQuery() : query);
-        EventUtil.post(event);
-    }
-
-    public static void queryChanged(ShellH2Client client, ShellQuery query) {
-        ShellH2QueryChangedEvent event = new ShellH2QueryChangedEvent();
-        event.setClient(client);
-        event.data(query);
-        EventUtil.post(event);
-    }
-
-    public static void queryDeleted(ShellH2Client client, ShellQuery query) {
-        ShellH2QueryDeletedEvent event = new ShellH2QueryDeletedEvent();
-        event.setClient(client);
-        event.data(query);
-        EventUtil.post(event);
-    }
-
-    public static void queryRenamed(ShellH2Client client, ShellQuery query, String oldName) {
-        ShellH2QueryRenamedEvent event = new ShellH2QueryRenamedEvent();
-        event.setClient(client);
-        event.setOldName(oldName);
-        event.data(query);
-        EventUtil.post(event);
-    }
+//    public static void queryOpen(ShellH2Client client, ShellQuery query) {
+//        ShellH2QueryOpenEvent event = new ShellH2QueryOpenEvent();
+//        event.setClient(client);
+//        event.data(query == null ? new ShellQuery() : query);
+//        EventUtil.post(event);
+//    }
+//
+//    public static void queryChanged(ShellH2Client client, ShellQuery query) {
+//        ShellH2QueryChangedEvent event = new ShellH2QueryChangedEvent();
+//        event.setClient(client);
+//        event.data(query);
+//        EventUtil.post(event);
+//    }
+//
+//    public static void queryDeleted(ShellH2Client client, ShellQuery query) {
+//        ShellH2QueryDeletedEvent event = new ShellH2QueryDeletedEvent();
+//        event.setClient(client);
+//        event.data(query);
+//        EventUtil.post(event);
+//    }
+//
+//    public static void queryRenamed(ShellH2Client client, ShellQuery query, String oldName) {
+//        ShellH2QueryRenamedEvent event = new ShellH2QueryRenamedEvent();
+//        event.setClient(client);
+//        event.setOldName(oldName);
+//        event.data(query);
+//        EventUtil.post(event);
+//    }
 
     public static void terminalOpen(ShellH2Client client) {
         terminalOpen(client, client.schema());

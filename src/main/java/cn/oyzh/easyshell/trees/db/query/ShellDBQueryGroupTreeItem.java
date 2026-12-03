@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.trees.db.query;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.easyshell.domain.ShellQuery;
+import cn.oyzh.easyshell.event.db.query.ShellDBQueryEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.store.ShellQueryStore;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
@@ -60,11 +61,37 @@ public abstract class ShellDBQueryGroupTreeItem<C extends ShellBaseClient & DBCl
 
     /**
      * 加载查询列表
+     * <p>
+     * 三级结构按「库+模式」查询，两级结构按数据库名称（即模式名称）查询。
      *
      * @return 查询列表
      */
     protected List<ShellQuery> loadQueries() {
-        return ShellQueryStore.INSTANCE.list(this.info().getId(), this.dbName());
+        return ShellQueryStore.INSTANCE.list(this.info().getId(), this.queryDatabase(), this.querySchema());
+    }
+
+    /**
+     * 获取查询所属的数据库名称
+     * <p>
+     * 默认取上级作用域节点的作用域名称，两级结构下即为模式名称（或库名称）。
+     *
+     * @return 数据库名称
+     */
+    protected String queryDatabase() {
+        P parent = this.parent();
+        return parent == null ? null : parent.dbName();
+    }
+
+    /**
+     * 获取查询所属的模式名称
+     * <p>
+     * 默认返回 null，表示该数据库为两级结构，数据库名称即模式名称；
+     * 三级结构的方言需要覆写此方法。
+     *
+     * @return 模式名称
+     */
+    protected String querySchema() {
+        return null;
     }
 
     /**
@@ -78,7 +105,9 @@ public abstract class ShellDBQueryGroupTreeItem<C extends ShellBaseClient & DBCl
     /**
      * 新增查询入口
      */
-    protected abstract void onAddQuery();
+    protected  void onAddQuery(){
+        ShellDBQueryEventUtil.queryAdd(this.parent());
+    }
 
     @Override
     public void loadChild() {

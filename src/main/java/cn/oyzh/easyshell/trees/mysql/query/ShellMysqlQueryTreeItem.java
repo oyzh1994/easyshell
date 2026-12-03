@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.mysql.query;
 
 import cn.oyzh.easyshell.domain.ShellQuery;
-import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.trees.db.query.ShellDBQueryTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -28,20 +27,20 @@ public class ShellMysqlQueryTreeItem extends ShellDBQueryTreeItem<ShellDBObjectT
         this.setValue(new ShellDBObjectTreeItemValue(this, this::queryName, QuerySVGGlyph::new));
     }
 
-    @Override
-    protected void openQuery() {
-        ShellMysqlEventUtil.queryOpen(this.value(), this.dbItem());
-    }
-
-    @Override
-    protected void onDeleted() {
-        ShellMysqlEventUtil.queryDeleted(this);
-    }
-
-    @Override
-    protected void onRenamed(String oldName) {
-        ShellMysqlEventUtil.queryRenamed(this, oldName);
-    }
+//    @Override
+//    protected void openQuery() {
+//        ShellMysqlEventUtil.queryOpen(this.value(), this.dbItem());
+//    }
+//
+//    @Override
+//    protected void onDeleted() {
+//        ShellMysqlEventUtil.queryDeleted(this);
+//    }
+//
+//    @Override
+//    protected void onRenamed(String oldName) {
+//        ShellMysqlEventUtil.queryRenamed(this, oldName);
+//    }
 
     /**
      * 获取所属数据库节点

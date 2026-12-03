@@ -3,6 +3,8 @@ package cn.oyzh.easyshell.query.sqlserver;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.thread.ThreadUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
+import cn.oyzh.easyshell.db.query.ShellQueryIndex;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
@@ -19,6 +21,9 @@ import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
 
 /**
  * SqlServer查询工具类
+ * <p>
+ * 补全索引以当前「库+模式」作用域为采集范围：仅加载当前库、当前模式下的对象，
+ * 不再加载其他库与模式的数据。三级结构下不展示库列表，仅展示模式列表。
  *
  * @author oyzh
  * @since 2025-11-06
@@ -26,39 +31,15 @@ import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
 public class ShellSqlServerQueryUtil {
 
     /**
-     * 模式（SqlServer中dbName实际为schema）
+     * 补全索引
+     */
+    private static final ShellQueryIndex<SqlServerTable, SqlServerView, SqlServerFunction,
+            SqlServerProcedure, SqlServerSequence, Object> INDEX = new ShellQueryIndex<>();
+
+    /**
+     * 模式列表（当前数据库下）
      */
     private static final List<SqlServerSchema> DB_SCHEMAS = new CopyOnWriteArrayList<>();
-
-    /**
-     * 表
-     */
-    private static final List<SqlServerTable> DB_TABLES = new CopyOnWriteArrayList<>();
-
-    /**
-     * 视图
-     */
-    private static final List<SqlServerView> DB_VIEWS = new CopyOnWriteArrayList<>();
-
-    /**
-     * 函数
-     */
-    private static final List<SqlServerFunction> DB_FUNCTIONS = new CopyOnWriteArrayList<>();
-
-    /**
-     * 过程
-     */
-    private static final List<SqlServerProcedure> DB_PROCEDURES = new CopyOnWriteArrayList<>();
-
-    /**
-     * 序列
-     */
-    private static final List<SqlServerSequence> DB_SEQUENCES = new CopyOnWriteArrayList<>();
-
-    /**
-     * 字段
-     */
-    private static final List<SqlServerColumn> DB_COLUMNS = new CopyOnWriteArrayList<>();
 
     /**
      * 获取模式列表
@@ -75,7 +56,7 @@ public class ShellSqlServerQueryUtil {
      * @return 表列表
      */
     public static List<SqlServerTable> getTables() {
-        return DB_TABLES;
+        return INDEX.tables();
     }
 
     /**
@@ -84,7 +65,7 @@ public class ShellSqlServerQueryUtil {
      * @return 视图列表
      */
     public static List<SqlServerView> getViews() {
-        return DB_VIEWS;
+        return INDEX.views();
     }
 
     /**
@@ -93,7 +74,7 @@ public class ShellSqlServerQueryUtil {
      * @return 函数列表
      */
     public static List<SqlServerFunction> getFunctions() {
-        return DB_FUNCTIONS;
+        return INDEX.functions();
     }
 
     /**
@@ -102,7 +83,7 @@ public class ShellSqlServerQueryUtil {
      * @return 存储过程列表
      */
     public static List<SqlServerProcedure> getProcedures() {
-        return DB_PROCEDURES;
+        return INDEX.procedures();
     }
 
     /**
@@ -111,8 +92,13 @@ public class ShellSqlServerQueryUtil {
      * @return 序列列表
      */
     public static List<SqlServerSequence> getSequences() {
-        return DB_SEQUENCES;
+        return INDEX.sequences();
     }
+
+    /**
+     * 字段列表
+     */
+    private static final List<SqlServerColumn> DB_COLUMNS = new CopyOnWriteArrayList<>();
 
     /**
      * 获取字段列表
@@ -125,6 +111,8 @@ public class ShellSqlServerQueryUtil {
 
     /**
      * 更新索引
+     * <p>
+     * 以连接默认的「库+模式」作用域加载索引。
      *
      * @param client 客户端
      */
@@ -132,7 +120,28 @@ public class ShellSqlServerQueryUtil {
         if (!isAvailable(client)) {
             return;
         }
-        ThreadUtil.start(() -> refreshAll(client));
+        String scope = new SqlServerDataAdapter().defaultScope(client);
+        useScope(client, scope);
+    }
+
+    /**
+     * 切换索引作用域并加载
+     * <p>
+     * 仅加载当前库、当前模式下的对象，已加载过的作用域不会重复加载。
+     *
+     * @param client 客户端
+     * @param scope  作用域名称，格式为「库.模式」
+     */
+    public static void useScope(ShellSqlServerClient client, String scope) {
+        if (!isAvailable(client)) {
+            return;
+        }
+        ShellQueryIndex.Scope<SqlServerTable, SqlServerView, SqlServerFunction,
+                SqlServerProcedure, SqlServerSequence, Object> index = INDEX.use(scope);
+        if (index.isLoaded()) {
+            return;
+        }
+        ThreadUtil.start(() -> loadScope(client, scope, index));
     }
 
     /**
@@ -141,7 +150,13 @@ public class ShellSqlServerQueryUtil {
      * @param client 客户端
      */
     public static void refreshIndex(ShellSqlServerClient client) {
-        updateIndex(client);
+        if (!isAvailable(client)) {
+            return;
+        }
+        String scope = INDEX.currentScope();
+        ShellQueryIndex.Scope<SqlServerTable, SqlServerView, SqlServerFunction,
+                SqlServerProcedure, SqlServerSequence, Object> index = INDEX.use(scope);
+        ThreadUtil.start(() -> loadScope(client, scope, index));
     }
 
     /**
@@ -155,7 +170,8 @@ public class ShellSqlServerQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<SqlServerSchema> schemas = client.selectSchemas();
+                String database = SqlServerDataAdapter.scopeDatabase(INDEX.currentScope());
+                List<SqlServerSchema> schemas = client.selectSchemas(database);
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -178,8 +194,10 @@ public class ShellSqlServerQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
+                String database = SqlServerDataAdapter.scopeDatabase(INDEX.currentScope());
+                String schema = scopeSchema(client, INDEX.currentScope());
                 List<SqlServerTable> tables = new CopyOnWriteArrayList<>();
-                for (ShellSqlServerQueryObject object : client.selectQueryObjects()) {
+                for (ShellSqlServerQueryObject object : client.selectQueryObjects(database, schema)) {
                     if ("U".equals(object.type())) {
                         tables.add(toTable(object));
                     }
@@ -187,8 +205,8 @@ public class ShellSqlServerQueryUtil {
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_TABLES.clear();
-                DB_TABLES.addAll(tables);
+                INDEX.tables().clear();
+                INDEX.tables().addAll(tables);
             } catch (Exception ex) {
                 logRefreshError("Refresh sqlserver table query index failed", client, ex);
             }
@@ -206,8 +224,10 @@ public class ShellSqlServerQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
+                String database = SqlServerDataAdapter.scopeDatabase(INDEX.currentScope());
+                String schema = scopeSchema(client, INDEX.currentScope());
                 List<SqlServerView> views = new CopyOnWriteArrayList<>();
-                for (ShellSqlServerQueryObject object : client.selectQueryObjects()) {
+                for (ShellSqlServerQueryObject object : client.selectQueryObjects(database, schema)) {
                     if ("V".equals(object.type())) {
                         views.add(toView(object));
                     }
@@ -215,8 +235,8 @@ public class ShellSqlServerQueryUtil {
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_VIEWS.clear();
-                DB_VIEWS.addAll(views);
+                INDEX.views().clear();
+                INDEX.views().addAll(views);
             } catch (Exception ex) {
                 logRefreshError("Refresh sqlserver view query index failed", client, ex);
             }
@@ -234,8 +254,10 @@ public class ShellSqlServerQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
+                String database = SqlServerDataAdapter.scopeDatabase(INDEX.currentScope());
+                String schema = scopeSchema(client, INDEX.currentScope());
                 List<SqlServerFunction> functions = new CopyOnWriteArrayList<>();
-                for (ShellSqlServerQueryObject object : client.selectQueryObjects()) {
+                for (ShellSqlServerQueryObject object : client.selectQueryObjects(database, schema)) {
                     switch (object.type()) {
                         case "FN", "IF", "TF", "FS", "FT", "AF" -> functions.add(toFunction(object));
                         default -> {
@@ -245,8 +267,8 @@ public class ShellSqlServerQueryUtil {
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_FUNCTIONS.clear();
-                DB_FUNCTIONS.addAll(functions);
+                INDEX.functions().clear();
+                INDEX.functions().addAll(functions);
             } catch (Exception ex) {
                 logRefreshError("Refresh sqlserver function query index failed", client, ex);
             }
@@ -264,8 +286,10 @@ public class ShellSqlServerQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
+                String database = SqlServerDataAdapter.scopeDatabase(INDEX.currentScope());
+                String schema = scopeSchema(client, INDEX.currentScope());
                 List<SqlServerProcedure> procedures = new CopyOnWriteArrayList<>();
-                for (ShellSqlServerQueryObject object : client.selectQueryObjects()) {
+                for (ShellSqlServerQueryObject object : client.selectQueryObjects(database, schema)) {
                     if ("P".equals(object.type())) {
                         procedures.add(toProcedure(object));
                     }
@@ -273,8 +297,8 @@ public class ShellSqlServerQueryUtil {
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_PROCEDURES.clear();
-                DB_PROCEDURES.addAll(procedures);
+                INDEX.procedures().clear();
+                INDEX.procedures().addAll(procedures);
             } catch (Exception ex) {
                 logRefreshError("Refresh sqlserver procedure query index failed", client, ex);
             }
@@ -292,45 +316,38 @@ public class ShellSqlServerQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<SqlServerSchema> schemas = client.selectSchemas();
-                List<SqlServerSequence> sequences = new CopyOnWriteArrayList<>();
-                for (SqlServerSchema schema : schemas) {
-                    if (!isSystemSchema(schema.getName())) {
-                        try {
-                            sequences.addAll(client.selectSequencesSimple(schema.getName()));
-                        } catch (Exception ex) {
-                            if (isAvailable(client)) {
-                                JulLog.warn("Load sqlserver sequence query index failed, schema: " + schema.getName(), ex);
-                            }
-                        }
-                    }
-                }
+                String database = SqlServerDataAdapter.scopeDatabase(INDEX.currentScope());
+                String schema = scopeSchema(client, INDEX.currentScope());
+                List<SqlServerSequence> sequences = client.selectSequencesSimple(database, schema);
                 if (!isAvailable(client)) {
                     return;
                 }
-                DB_SEQUENCES.clear();
-                DB_SEQUENCES.addAll(sequences);
+                INDEX.sequences().clear();
+                INDEX.sequences().addAll(sequences);
             } catch (Exception ex) {
                 logRefreshError("Refresh sqlserver sequence query index failed", client, ex);
             }
         });
     }
 
-    private static boolean isSystemSchema(String schema) {
-        return StringUtil.equalsAnyIgnoreCase(schema, "sys", "INFORMATION_SCHEMA", "guest",
-                "db_owner", "db_accessadmin", "db_backupoperator", "db_datareader", "db_datawriter",
-                "db_ddladmin", "db_denydatareader", "db_denydatawriter", "db_securityadmin");
-    }
-
-    private static void refreshAll(ShellSqlServerClient client) {
+    /**
+     * 加载作用域下的索引数据
+     *
+     * @param client 客户端
+     * @param scope  作用域名称，格式为「库.模式」
+     * @param index  作用域索引
+     */
+    private static void loadScope(ShellSqlServerClient client, String scope,
+                                  ShellQueryIndex.Scope<SqlServerTable, SqlServerView, SqlServerFunction,
+                                          SqlServerProcedure, SqlServerSequence, Object> index) {
         try {
-            List<SqlServerSchema> schemas = client.selectSchemas();
+            String database = SqlServerDataAdapter.scopeDatabase(scope);
+            String schema = scopeSchema(client, scope);
             List<SqlServerTable> tables = new CopyOnWriteArrayList<>();
             List<SqlServerView> views = new CopyOnWriteArrayList<>();
             List<SqlServerFunction> functions = new CopyOnWriteArrayList<>();
             List<SqlServerProcedure> procedures = new CopyOnWriteArrayList<>();
-            List<SqlServerSequence> sequences = new CopyOnWriteArrayList<>();
-            for (ShellSqlServerQueryObject object : client.selectQueryObjects()) {
+            for (ShellSqlServerQueryObject object : client.selectQueryObjects(database, schema)) {
                 switch (object.type()) {
                     case "U" -> tables.add(toTable(object));
                     case "V" -> views.add(toView(object));
@@ -340,32 +357,21 @@ public class ShellSqlServerQueryUtil {
                     }
                 }
             }
-            for (SqlServerSchema schema : schemas) {
-                if (!isSystemSchema(schema.getName())) {
-                    try {
-                        sequences.addAll(client.selectSequencesSimple(schema.getName()));
-                    } catch (Exception ex) {
-                        if (isAvailable(client)) {
-                            JulLog.warn("Load sqlserver sequence query index failed, schema: " + schema.getName(), ex);
-                        }
-                    }
-                }
-            }
+            List<SqlServerSequence> sequences = client.selectSequencesSimple(database, schema);
+            List<SqlServerSchema> schemas = client.selectSchemas(database);
             if (!isAvailable(client)) {
                 return;
             }
+            index.clear();
+            index.tables().addAll(tables);
+            index.views().addAll(views);
+            index.functions().addAll(functions);
+            index.procedures().addAll(procedures);
+            index.sequences().addAll(sequences);
+            index.setLoaded(true);
+            // 模式列表跟随当前库
             DB_SCHEMAS.clear();
             DB_SCHEMAS.addAll(schemas);
-            DB_TABLES.clear();
-            DB_TABLES.addAll(tables);
-            DB_VIEWS.clear();
-            DB_VIEWS.addAll(views);
-            DB_FUNCTIONS.clear();
-            DB_FUNCTIONS.addAll(functions);
-            DB_PROCEDURES.clear();
-            DB_PROCEDURES.addAll(procedures);
-            DB_SEQUENCES.clear();
-            DB_SEQUENCES.addAll(sequences);
         } catch (Exception ex) {
             logRefreshError("Update sqlserver query index failed", client, ex);
         }
@@ -397,6 +403,43 @@ public class ShellSqlServerQueryUtil {
         procedure.setSchema(object.schema());
         procedure.setName(object.name());
         return procedure;
+    }
+
+    /**
+     * 解析作用域中的模式名称
+     * <p>
+     * 作用域未指定模式时取默认模式，避免加载空模式。
+     *
+     * @param client 客户端
+     * @param scope  作用域名称
+     * @return 模式名称
+     */
+    private static String scopeSchema(ShellSqlServerClient client, String scope) {
+        String schema = SqlServerDataAdapter.scopeSchema(scope);
+        if (StringUtil.isBlank(schema)) {
+            return defaultSchema(client, SqlServerDataAdapter.scopeDatabase(scope));
+        }
+        return schema;
+    }
+
+    /**
+     * 获取默认模式
+     *
+     * @param client   客户端
+     * @param database 数据库名称
+     * @return 模式名称
+     */
+    private static String defaultSchema(ShellSqlServerClient client, String database) {
+        try {
+            for (SqlServerSchema schema : client.selectSchemas(database)) {
+                if ("dbo".equalsIgnoreCase(schema.getName())) {
+                    return schema.getName();
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.debug("Resolve sqlserver default schema failed");
+        }
+        return "dbo";
     }
 
     private static void logRefreshError(String message, ShellSqlServerClient client, Exception ex) {
