@@ -402,8 +402,8 @@ public class OracleComplexDataIntegrationTest {
         handler.setContinueWithErrors(false);
         handler.setSourceClient(this.sourceClient);
         handler.setTargetClient(this.targetClient);
-        handler.setSourceDatabase(this.sourceSchema);
-        handler.setTargetDatabase(this.targetSchema);
+        handler.setSourceSchema(this.sourceSchema);
+        handler.setTargetSchema(this.targetSchema);
         handler.setSelectLimit(1);
         handler.setInsertLimit(1);
         handler.setDataType(0);
@@ -932,7 +932,7 @@ public class OracleComplexDataIntegrationTest {
     private void importTable(ShellOracleClient client, String schema, String tableName,
                              String format, Path file) throws Exception {
         ShellDataImportFile importFile = new ShellDataImportFile();
-        importFile.setDbName(schema);
+        importFile.setScope(schema);
         importFile.setClient(client);
         importFile.setFile(file.toFile());
         importFile.setTargetTableName(tableName);

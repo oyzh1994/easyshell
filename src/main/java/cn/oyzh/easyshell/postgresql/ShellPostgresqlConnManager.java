@@ -20,20 +20,33 @@ import java.util.Properties;
  */
 public class ShellPostgresqlConnManager extends DBConnManager {
 
+    /**
+     * 获取配置的默认库名称
+     *
+     * @return 库名称
+     */
+    public String defaultDatabase() {
+        if (this.config != null && StringUtil.isNotBlank(this.config.getDatabase())) {
+            return this.config.getDatabase();
+        }
+        return "postgres";
+    }
+
+    /**
+     * 执行模式连接
+     * <p>
+     * 模式依附于库，此处使用配置中的默认库建立连接，再设置模式（search_path）。
+     *
+     * @param schema 模式名称
+     * @return 结果
+     * @throws Exception 异常
+     */
     @Override
     public Connection connection(String schema) throws Exception {
         if (StringUtil.isBlank(schema)) {
             return super.connection();
         }
-        Connection connection = super.getConnection(schema);
-        if (!this.isValid(connection)) {
-            connection = this.initConnection(null, this.config.getUser(), this.config.getPassword());
-            connection.setSchema(schema);
-            this.addConnection(schema, connection);
-            JulLog.info("initConnection for schema {}", schema);
-        }
-        connection.setAutoCommit(true);
-        return connection;
+        return super.connection(null, schema);
     }
 
     @Override

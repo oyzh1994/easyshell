@@ -61,10 +61,23 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
      * 构造 Postgresql数据转储处理器
      *
      * @param dbClient 数据库客户端
-     * @param dbName   数据库名称
+     * @param schema   模式名称
      */
-    public ShellPostgresqlDataDumpHandler(ShellPostgresqlClient dbClient, String dbName) {
-        super(dbName, DBDialect.POSTGRESQL);
+    public ShellPostgresqlDataDumpHandler(ShellPostgresqlClient dbClient, String schema) {
+        this(dbClient, null, schema);
+    }
+
+    /**
+     * 构造 Postgresql数据转储处理器
+     *
+     * @param dbClient 数据库客户端
+     * @param database 库名称
+     * @param schema   模式名称
+     */
+    public ShellPostgresqlDataDumpHandler(ShellPostgresqlClient dbClient, String database, String schema) {
+        super(DBDialect.POSTGRESQL);
+        this.schema = schema;
+        this.dbName = database;
         this.dbClient = dbClient;
     }
 
@@ -78,8 +91,8 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
             this.writeHeader();
             if (this.dumpType == 1) {
                 // 表使用 CASCADE 删除，会级联删除视图和触发器，必须先缓存它们的定义
-                this.views = this.dbClient.selectViews(this.dbName);
-                this.triggers = this.dbClient.selectTriggers(this.dbName);
+                this.views = this.dbClient.selectViews(this.dbName, this.schema);
+                this.triggers = this.dbClient.selectTriggers(this.dbName, this.schema);
                 try {
                     this.dumpType();
                 } catch (Exception ex) {
@@ -118,7 +131,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
             } else if (this.dumpType == 2) {
                 try {
                     this.dumpType();
-                    PostgresqlTable table = this.dbClient.selectTable(this.dbName, this.tableName);
+                    PostgresqlTable table = this.dbClient.selectTable(this.dbName, this.schema, this.tableName);
                     this.dumpTable(table);
                     this.processedIncr();
                 } catch (Exception ex) {
@@ -158,7 +171,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
         header += "\n";
         header += " Source Host : " + this.dbClient.getShellConnect().getHost();
         header += "\n";
-        header += " Source Schema : " + this.dbName;
+        header += " Source Schema : " + this.schema;
         header += "\n\n";
         header += " Target Server Type : " + this.dbClient.dialect().name();
         header += "\n";
@@ -192,7 +205,8 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
     protected void dumpTable() throws Exception {
         ShellTableSelectParam selectTableParam = new ShellTableSelectParam();
         selectTableParam.setFull(true);
-        selectTableParam.setSchema(this.dbName);
+        selectTableParam.setDbName(this.dbName);
+        selectTableParam.setSchema(this.schema);
         this.message("select tables");
         List<PostgresqlTable> tables = this.dbClient.selectTables(selectTableParam);
         if (CollectionUtil.isNotEmpty(tables)) {
@@ -223,7 +237,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpType() throws Exception {
-        List<PostgresqlTypeDefinition> types = this.dbClient.selectTypes(this.dbName);
+        List<PostgresqlTypeDefinition> types = this.dbClient.selectTypes(this.dbName, this.schema);
         if (CollectionUtil.isNotEmpty(types)) {
             this.message("Dumping custom types");
             this.fileWriter.appendLines(List.of(
@@ -237,7 +251,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
                 String keyword = PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN.equals(type.getObjectType())
                         ? "DOMAIN" : "TYPE";
                 this.fileWriter.appendLine("DROP " + keyword + " IF EXISTS "
-                        + DBUtil.wrap(this.dbName, type.getName(), DBDialect.POSTGRESQL) + " CASCADE;");
+                        + DBUtil.wrap(this.schema, type.getName(), DBDialect.POSTGRESQL) + " CASCADE;");
             }
             for (PostgresqlTypeDefinition type : types) {
                 String createDefinition = type.getCreateDefinition();
@@ -260,7 +274,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
         String line1 = "-- ----------------------------";
         String line2 = "-- Table structure for " + table.getName();
         String line3 = "-- ----------------------------";
-        String dropTable = "DROP TABLE IF EXISTS " + DBUtil.wrap(this.dbName, table.getName(), DBDialect.POSTGRESQL) + " CASCADE;";
+        String dropTable = "DROP TABLE IF EXISTS " + DBUtil.wrap(this.schema, table.getName(), DBDialect.POSTGRESQL) + " CASCADE;";
         String createDefinition = table.getCreateDefinition();
         if (!createDefinition.endsWith(";")) {
             createDefinition += ";";
@@ -268,13 +282,13 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
         this.message("Dumping Table " + table.getName());
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTable, createDefinition));
         // 查询字段
-        PostgresqlColumns columns = new PostgresqlColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, table.getName())));
+        PostgresqlColumns columns = new PostgresqlColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.schema, table.getName())));
         // 设置字段注释
         for (PostgresqlColumn column : columns) {
             String tableComment = """
                     COMMENT ON COLUMN "$1"."$2"."$3" IS $4;
                     """;
-            tableComment = tableComment.replace("$1", this.dbName);
+            tableComment = tableComment.replace("$1", this.schema);
             tableComment = tableComment.replace("$2", column.getTableName());
             tableComment = tableComment.replace("$3", column.getName());
             if (StringUtil.isNotBlank(column.getComment())) {
@@ -288,7 +302,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
         String tableComment = """
                 COMMENT ON TABLE "$1"."$2" IS $3;
                 """;
-        tableComment = tableComment.replace("$1", this.dbName);
+        tableComment = tableComment.replace("$1", this.schema);
         tableComment = tableComment.replace("$2", table.getName());
         if (StringUtil.isNotBlank(table.getComment())) {
             tableComment = tableComment.replace("$3", ShellPostgresqlDataImportHelper.sqlStringLiteral(table.getComment()));
@@ -300,7 +314,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
             this.message("Dumping Records of Table " + table.getName());
             this.dumpRecord(table, columns);
             // 收集序列重置sql，待转储完成后写入，避免序列定义被后续语句覆盖
-            this.sequenceResetList.addAll(ShellPostgresqlDataImportHelper.buildSequenceResetSql(columns, this.dbName));
+            this.sequenceResetList.addAll(ShellPostgresqlDataImportHelper.buildSequenceResetSql(columns, this.schema));
         }
         this.processedIncr();
     }
@@ -328,7 +342,8 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);
-                param.setSchema(this.dbName);
+                param.setDbName(this.dbName);
+                param.setSchema(this.schema);
                 param.setTableName(tableName);
                 param.setLimit((long) this.queryLimit);
                 List<PostgresqlRecord> records = this.dbClient.selectRecords(param);
@@ -338,7 +353,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
                 long end1 = System.currentTimeMillis();
                 JulLog.info("查询耗时: {}ms", (end1 - start1));
                 long start2 = System.currentTimeMillis();
-                List<String> inserts = ShellPostgresqlDataImportHelper.toInsertSql(columns, records, this.dbName);
+                List<String> inserts = ShellPostgresqlDataImportHelper.toInsertSql(columns, records, this.schema);
                 this.fileWriter.appendLines(inserts);
                 long end2 = System.currentTimeMillis();
                 JulLog.info("写入耗时: {}ms", (end2 - start2));
@@ -371,7 +386,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpView() throws Exception {
-        List<PostgresqlView> views = this.views != null ? this.views : this.dbClient.selectViews(this.dbName);
+        List<PostgresqlView> views = this.views != null ? this.views : this.dbClient.selectViews(this.dbName, this.schema);
         if (CollectionUtil.isNotEmpty(views)) {
             for (PostgresqlView view : views) {
                 try {
@@ -381,9 +396,9 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
                     String line1 = "-- ----------------------------";
                     String line2 = "-- View structure for " + view.getName();
                     String line3 = "-- ----------------------------";
-                    String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(this.dbName, view.getName(), DBDialect.POSTGRESQL) + " CASCADE;";
+                    String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(this.schema, view.getName(), DBDialect.POSTGRESQL) + " CASCADE;";
                     String createDefinition = view.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateView(this.dbName, view.getName());
+                    //                String createDefinition = this.dbClient.showCreateView(this.schema, view.getName());
                     if (!createDefinition.endsWith(";")) {
                         createDefinition += ";";
                     }
@@ -402,7 +417,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpFunction() throws Exception {
-        List<PostgresqlFunction> functions = this.dbClient.selectFunctions(this.dbName);
+        List<PostgresqlFunction> functions = this.dbClient.selectFunctions(this.dbName, this.schema);
         if (CollectionUtil.isNotEmpty(functions)) {
             for (PostgresqlFunction function : functions) {
                 try {
@@ -412,10 +427,10 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
                     String line1 = "-- ----------------------------";
                     String line2 = "-- Function structure for " + function.getName();
                     String line3 = "-- ----------------------------";
-                    String dropFunction = ShellPostgresqlUtil.dropRoutineSql(this.dbName, function.getName(), function.getParams(), false);
+                    String dropFunction = ShellPostgresqlUtil.dropRoutineSql(this.schema, function.getName(), function.getParams(), false);
                     String createDefinition = function.getCreateDefinition();
                     // TODO: 去除特定架构
-                    //                String createDefinition = this.dbClient.showCreateFunction(this.dbName, function.getName());
+                    //                String createDefinition = this.dbClient.showCreateFunction(this.schema, function.getName());
                     createDefinition = this.sqlDefinition(createDefinition);
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropFunction, createDefinition));
                     this.processedIncr();
@@ -432,7 +447,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpProcedure() throws Exception {
-        List<PostgresqlProcedure> procedures = this.dbClient.selectProcedures(this.dbName);
+        List<PostgresqlProcedure> procedures = this.dbClient.selectProcedures(this.dbName, this.schema);
         if (CollectionUtil.isNotEmpty(procedures)) {
             for (PostgresqlProcedure procedure : procedures) {
                 try {
@@ -442,9 +457,9 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
                     String line1 = "-- ----------------------------";
                     String line2 = "-- Procedure structure for " + procedure.getName();
                     String line3 = "-- ----------------------------";
-                    String dropProcedure = ShellPostgresqlUtil.dropRoutineSql(this.dbName, procedure.getName(), procedure.getParams(), true);
+                    String dropProcedure = ShellPostgresqlUtil.dropRoutineSql(this.schema, procedure.getName(), procedure.getParams(), true);
                     String createDefinition = procedure.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateProcedure(this.dbName, procedure.getName());
+                    //                String createDefinition = this.dbClient.showCreateProcedure(this.schema, procedure.getName());
                     createDefinition = this.sqlDefinition(createDefinition);
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropProcedure, createDefinition));
                     this.processedIncr();
@@ -461,7 +476,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<PostgresqlTrigger> triggers = this.triggers != null ? this.triggers : this.dbClient.selectTriggers(this.dbName);
+        List<PostgresqlTrigger> triggers = this.triggers != null ? this.triggers : this.dbClient.selectTriggers(this.dbName, this.schema);
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (PostgresqlTrigger trigger : triggers) {
                 try {
@@ -475,9 +490,9 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
                     String triggerTable = trigger.getTableName();
                     // PostgreSQL触发器名不能带模式前缀，模式由 ON 后的表决定
                     String dropTrigger = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(trigger.getName(), DBDialect.POSTGRESQL)
-                            + (StringUtil.isBlank(triggerTable) ? "" : " ON " + DBUtil.wrap(this.dbName, triggerTable, DBDialect.POSTGRESQL)) + ";";
+                            + (StringUtil.isBlank(triggerTable) ? "" : " ON " + DBUtil.wrap(this.schema, triggerTable, DBDialect.POSTGRESQL)) + ";";
                     String createDefinition = trigger.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateTrigger(this.dbName, trigger.getName());
+                    //                String createDefinition = this.dbClient.showCreateTrigger(this.schema, trigger.getName());
                     createDefinition = this.sqlDefinition(createDefinition);
                     // 触发器函数不在普通函数列表中，必须一并转储，否则目标库创建触发器会找不到函数
                     String functionDefinition = trigger.getFunctionDefinition();
@@ -499,7 +514,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpSequence() throws Exception {
-        List<PostgresqlSequence> sequences = this.dbClient.selectSequences(this.dbName);
+        List<PostgresqlSequence> sequences = this.dbClient.selectSequences(this.dbName, this.schema);
         if (CollectionUtil.isNotEmpty(sequences)) {
             for (PostgresqlSequence sequence : sequences) {
                 try {
@@ -509,9 +524,9 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
                     String line1 = "-- ----------------------------";
                     String line2 = "-- Sequence structure for " + sequence.getName();
                     String line3 = "-- ----------------------------";
-                    String dropSequence = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(this.dbName, sequence.getName(), DBDialect.POSTGRESQL) + " CASCADE;";
+                    String dropSequence = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(this.schema, sequence.getName(), DBDialect.POSTGRESQL) + " CASCADE;";
                     String createDefinition = sequence.getCreateDefinition();
-                    //                createDefinition = this.dbClient.showCreateSequence(this.dbName, sequence.getName());
+                    //                createDefinition = this.dbClient.showCreateSequence(this.schema, sequence.getName());
                     createDefinition = this.sqlDefinition(createDefinition);
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropSequence, createDefinition));
                     this.processedIncr();

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.db2.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -61,7 +62,8 @@ public class ShellDb2DataExportHandler extends DBDataExportHandler {
      * @param schema   模式名称
      */
     public ShellDb2DataExportHandler(ShellDb2Client dbClient, String schema) {
-        super(schema);
+        super(DBDialect.DB2);
+        this.schema = schema;
         this.dbClient = dbClient;
         this.config = new DBDataExportConfig();
     }
@@ -145,7 +147,7 @@ public class ShellDb2DataExportHandler extends DBDataExportHandler {
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);
-                            param.setSchema(this.name);
+                            param.setSchema(this.schema);
                             param.setTableName(tableName);
                             param.setLimit((long) this.queryLimit);
                             records = this.dbClient.selectRecords(param);
@@ -224,7 +226,7 @@ public class ShellDb2DataExportHandler extends DBDataExportHandler {
             objects.add(filtered);
         }
         // 规整化值
-        Connection connection = this.dbClient.getConnManager().connection(this.getName());
+        Connection connection = this.dbClient.getConnManager().connection(this.getSchema());
         for (Map<String, Object> object : objects) {
             for (Map.Entry<String, Object> entry : object.entrySet()) {
                 entry.setValue(ShellDb2DataUtil.valueStandardization(connection, entry.getValue()));

@@ -35,7 +35,9 @@ public class ShellSqlServerProceduresTreeItem extends ShellDBProcedureGroupTreeI
 
     @Override
     protected List<SqlServerProcedure> selectItems() {
-        return this.client().selectProceduresSimple(this.dbName());
+        // 注意：父节点是模式节点，dbName() 返回的是模式名，库名需通过 databaseName() 获取
+        ShellSqlServerSchemaTreeItem parent = this.parent();
+        return this.client().selectProceduresSimple(parent == null ? null : parent.databaseName(), this.dbName());
     }
 
     @Override
@@ -60,6 +62,7 @@ public class ShellSqlServerProceduresTreeItem extends ShellDBProcedureGroupTreeI
      */
     private void addProcedure() {
         SqlServerProcedure procedure = new SqlServerProcedure();
+        procedure.setDbName(this.parent().databaseName());
         procedure.setSchema(this.dbName());
         ShellSqlServerEventUtil.designProcedure(procedure, this.parent());
     }

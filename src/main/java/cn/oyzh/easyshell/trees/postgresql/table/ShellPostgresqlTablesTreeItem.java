@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.postgresql.table;
 
+import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -36,7 +37,9 @@ public class ShellPostgresqlTablesTreeItem extends ShellDBTableGroupTreeItem<She
 
     @Override
     protected List<PostgresqlTable> selectItems() {
-        return this.client().selectTablesSimple(this.dbName());
+        // 注意：父节点是模式节点，dbName() 返回的是模式名，库名需通过 databaseName() 获取
+        ShellPostgresqlSchemaTreeItem parent = this.parent();
+        return this.client().selectTablesSimple(parent == null ? null : parent.databaseName(), this.dbName());
     }
 
     @Override
@@ -71,14 +74,14 @@ public class ShellPostgresqlTablesTreeItem extends ShellDBTableGroupTreeItem<She
      * 导出数据
      */
     private void exportData() {
-        ShellPostgresqlViewFactory.exportData(this.client(), this.dbName(), null);
+        ShellPostgresqlViewFactory.exportData(this.client(), PostgresqlDataAdapter.scopeName(this.parent().databaseName(), this.dbName()), null);
     }
 
     /**
      * 导入数据
      */
     private void importData() {
-        ShellPostgresqlViewFactory.importData(this.client(), this.dbName());
+        ShellPostgresqlViewFactory.importData(this.client(), PostgresqlDataAdapter.scopeName(this.parent().databaseName(), this.dbName()));
     }
 
     /**

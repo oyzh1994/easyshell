@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.postgresql.schema;
 
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
-import cn.oyzh.easyshell.trees.postgresql.root.ShellPostgresqlRootTreeItem;
+import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeItem;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
@@ -35,31 +35,32 @@ public class ShellPostgresqlSchemaAddController extends StageController {
     private ClearableTextField name;
 
     /**
-     * db连接节点
+     * 数据库节点
      */
-    private ShellPostgresqlRootTreeItem connectItem;
+    private ShellPostgresqlDatabaseTreeItem dbItem;
 
     /**
-     * 添加db库
+     * 添加模式
      */
     @FXML
     private void add() {
         try {
-            // 检查库名称
+            // 检查模式名称
             if (!this.name.validate()) {
                 return;
             }
-            // 检查字段是否存在
-            String dbName = this.name.getText();
-            if (this.connectItem.existSchema(dbName)) {
-                MessageBox.warn(ShellI18nHelper.databaseAlreadyExists(dbName), this.getWindow());
+            // 检查模式是否存在
+            String schemaName = this.name.getText();
+            if (this.dbItem.existSchema(schemaName)) {
+                MessageBox.warn(ShellI18nHelper.alreadyExists(schemaName), this.getWindow());
                 return;
             }
-            PostgresqlSchema database = new PostgresqlSchema();
-            database.setName(dbName);
-            this.connectItem.createSchema(database);
-            this.setProp("databaseName", dbName);
-            ShellPostgresqlEventUtil.schemaAdded(this.connectItem, database);
+            PostgresqlSchema schema = new PostgresqlSchema();
+            schema.setName(schemaName);
+            schema.setDbName(this.dbItem.dbName());
+            this.dbItem.createSchema(schema);
+            this.setProp("schemaName", schemaName);
+            ShellPostgresqlEventUtil.schemaAdded(this.dbItem, schema);
             this.closeWindow();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -73,7 +74,7 @@ public class ShellPostgresqlSchemaAddController extends StageController {
 
     @Override
     public void onWindowShown(WindowEvent event) {
-        this.connectItem = this.getProp("connectItem");
+        this.dbItem = this.getProp("dbItem");
         super.onWindowShown(event);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();

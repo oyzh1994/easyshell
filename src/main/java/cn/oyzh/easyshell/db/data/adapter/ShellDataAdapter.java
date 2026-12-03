@@ -50,51 +50,54 @@ public interface ShellDataAdapter {
     // ===== 元数据 =====
 
     /**
-     * 查询数据库/模式名称列表
+     * 查询作用域名称列表
+     * <p>
+     * 库型数据库为库名列表，模式型数据库为模式名列表，
+     * PostgreSQL 为「库.模式」组合列表。
      *
      * @param client 客户端
-     * @return 名称列表
+     * @return 作用域名称列表
      */
-    List<String> databases(Object client);
+    List<String> scopes(Object client);
 
     /**
      * 查询指定类型的对象
      *
      * @param client 客户端
-     * @param dbName 数据库/模式名称
+     * @param scope  作用域名称，可能是库名、模式名或「库.模式」组合
      * @param type   对象类型
      * @return 对象列表
      */
-    List<? extends DBName> objects(Object client, String dbName, ShellDataObjectType type);
+    List<? extends DBName> objects(Object client, String scope, ShellDataObjectType type);
 
     /**
      * 查询导出页可选的对象，关系型库通常为表，H2/SQLite 为表加视图
      *
      * @param client 客户端
-     * @param dbName 数据库/模式名称
+     * @param scope  作用域名称，可能是库名、模式名或「库.模式」组合
      * @return 对象列表
      */
-    List<? extends DBName> exportObjects(Object client, String dbName);
+    List<? extends DBName> exportObjects(Object client, String scope);
 
     /**
      * 查询对象字段
      *
      * @param client     客户端
-     * @param dbName     数据库/模式名称
+     * @param scope      作用域名称，可能是库名、模式名或「库.模式」组合
      * @param objectName 对象名称
      * @return 字段列表
      */
-    List<? extends DBColumn> columns(Object client, String dbName, String objectName);
+    List<? extends DBColumn> columns(Object client, String scope, String objectName);
 
     /**
      * 创建对象下拉框
      *
      * @param client      客户端
-     * @param dbName      数据库/模式名称
+     * @param scope       作用域名称，可能是库名、模式名或「库.模式」组合
      * @param defaultName 默认选中名称
      * @return 下拉框
      */
-    FXComboBox<String> createObjectComboBox(Object client, String dbName, String defaultName);
+    FXComboBox<String> createObjectComboBox(Object client, String scope, String defaultName);
 
     /**
      * 查询服务版本
@@ -105,12 +108,12 @@ public interface ShellDataAdapter {
     String version(Object client);
 
     /**
-     * 获取默认数据库
+     * 获取默认作用域
      *
      * @param client 客户端
-     * @return 默认数据库
+     * @return 默认作用域名称
      */
-    String defaultDatabase(Object client);
+    String defaultScope(Object client);
 
     // ===== 处理器 =====
 
@@ -118,37 +121,37 @@ public interface ShellDataAdapter {
      * 创建转储处理器
      *
      * @param client 客户端
-     * @param dbName 数据库/模式名称
+     * @param scope  作用域名称，可能是库名、模式名或「库.模式」组合
      * @return 处理器
      */
-    DataDumpHandler createDumpHandler(Object client, String dbName);
+    DataDumpHandler createDumpHandler(Object client, String scope);
 
     /**
      * 创建导出处理器
      *
      * @param client 客户端
-     * @param dbName 数据库/模式名称
+     * @param scope  作用域名称，可能是库名、模式名或「库.模式」组合
      * @return 处理器
      */
-    DataExportHandler createExportHandler(Object client, String dbName);
+    DataExportHandler createExportHandler(Object client, String scope);
 
     /**
      * 创建导入处理器
      *
      * @param client 客户端
-     * @param dbName 数据库/模式名称
+     * @param scope  作用域名称，可能是库名、模式名或「库.模式」组合
      * @return 处理器
      */
-    DataImportHandler createImportHandler(Object client, String dbName);
+    DataImportHandler createImportHandler(Object client, String scope);
 
     /**
      * 创建运行文件处理器
      *
      * @param client 客户端
-     * @param dbName 数据库/模式名称
+     * @param scope  作用域名称，可能是库名、模式名或「库.模式」组合
      * @return 处理器
      */
-    DataRunFileHandler createRunFileHandler(Object client, String dbName);
+    DataRunFileHandler createRunFileHandler(Object client, String scope);
 
     /**
      * 创建传输处理器
@@ -178,19 +181,19 @@ public interface ShellDataAdapter {
     /**
      * 回填传输参数
      *
-     * @param handler        处理器
-     * @param sourceClient   来源客户端
-     * @param targetClient   目标客户端
-     * @param sourceDatabase 来源库
-     * @param targetDatabase 目标库
-     * @param dataType       数据类型
-     * @param objects        对象列表
+     * @param handler     处理器
+     * @param sourceClient 来源客户端
+     * @param targetClient 目标客户端
+     * @param sourceScope  来源作用域，可能是库名、模式名或「库.模式」组合
+     * @param targetScope  目标作用域，可能是库名、模式名或「库.模式」组合
+     * @param dataType    数据类型
+     * @param objects     对象列表
      */
     void applyTransportHandler(DataTransportHandler handler,
                                Object sourceClient,
                                Object targetClient,
-                               String sourceDatabase,
-                               String targetDatabase,
+                               String sourceScope,
+                               String targetScope,
                                int dataType,
                                Map<ShellDataObjectType, List<DBDataTransportObject>> objects);
 
@@ -206,8 +209,8 @@ public interface ShellDataAdapter {
      * 创建导入文件对象
      *
      * @param client 客户端
-     * @param dbName 数据库/模式名称
+     * @param scope  作用域名称，可能是库名、模式名或「库.模式」组合
      * @return 导入文件对象
      */
-    ShellDataImportFile createImportFile(Object client, String dbName);
+    ShellDataImportFile createImportFile(Object client, String scope);
 }

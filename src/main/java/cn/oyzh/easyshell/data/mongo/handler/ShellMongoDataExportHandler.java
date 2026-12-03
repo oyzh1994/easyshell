@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.mongo.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -55,7 +56,8 @@ public class ShellMongoDataExportHandler extends DBDataExportHandler {
      * @param dbName   数据库名称
      */
     public ShellMongoDataExportHandler(ShellMongoClient dbClient, String dbName) {
-        super(dbName);
+        super(DBDialect.MONGODB);
+        this.dbName = dbName;
         this.dbClient = dbClient;
         this.config = new DBDataExportConfig();
     }
@@ -133,7 +135,7 @@ public class ShellMongoDataExportHandler extends DBDataExportHandler {
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);
-                            param.setDbName(this.name);
+                            param.setDbName(this.dbName);
                             param.setCollectionName(tableName);
                             param.setLimit((long) this.queryLimit);
                             records = this.dbClient.selectCollectionRecords(param);

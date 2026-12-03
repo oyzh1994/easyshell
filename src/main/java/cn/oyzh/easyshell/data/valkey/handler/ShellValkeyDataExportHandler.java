@@ -31,6 +31,13 @@ import java.util.function.Consumer;
 public class ShellValkeyDataExportHandler extends DataExportHandler {
 
     /**
+     * 构造函数
+     */
+    public ShellValkeyDataExportHandler() {
+        super(null);
+    }
+
+    /**
      * 文件格式
      */
     private String fileType;

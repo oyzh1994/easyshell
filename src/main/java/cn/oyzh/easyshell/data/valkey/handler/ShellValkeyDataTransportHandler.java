@@ -19,6 +19,13 @@ import java.util.Set;
 public class ShellValkeyDataTransportHandler extends DataTransportHandler {
 
     /**
+     * 构造函数
+     */
+    public ShellValkeyDataTransportHandler() {
+        super(null);
+    }
+
+    /**
      * 获取来源客户端
      *
      * @return 来源客户端

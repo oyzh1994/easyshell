@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.mongo.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
@@ -37,9 +38,9 @@ public class ShellMongoRunScriptFileHandler extends DBDataRunFileHandler<String>
      * @param dbName   数据库名称
      */
     public ShellMongoRunScriptFileHandler(ShellMongoClient dbClient, String dbName) {
-        super(dbName);
-        this.dbClient = dbClient;
+        super(DBDialect.MONGODB);
         this.dbName = dbName;
+        this.dbClient = dbClient;
         this.engine = dbClient.shellEngine();
         this.engine.db(this.dbName);
     }

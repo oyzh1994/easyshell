@@ -35,12 +35,12 @@ import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExplainResult;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
+import cn.oyzh.easyshell.trees.db2.database.ShellDb2DatabaseTreeItem;
 import cn.oyzh.easyshell.trees.db2.function.ShellDb2FunctionTreeItem;
 import cn.oyzh.easyshell.trees.db2.function.ShellDb2FunctionsTreeItem;
 import cn.oyzh.easyshell.trees.db2.procedure.ShellDb2ProcedureTreeItem;
 import cn.oyzh.easyshell.trees.db2.procedure.ShellDb2ProceduresTreeItem;
 import cn.oyzh.easyshell.trees.db2.query.ShellDb2QueriesTreeItem;
-import cn.oyzh.easyshell.trees.db2.root.ShellDb2RootTreeItem;
 import cn.oyzh.easyshell.trees.db2.sequence.ShellDb2SequencesTreeItem;
 import cn.oyzh.easyshell.trees.db2.table.ShellDb2TableTreeItem;
 import cn.oyzh.easyshell.trees.db2.table.ShellDb2TablesTreeItem;
@@ -71,7 +71,7 @@ import java.util.List;
  * @author oyzh
  * @since 2025-11-06
  */
-public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTreeItemValue, Db2Schema, ShellDb2Client, ShellDb2RootTreeItem> implements ShellTypeTarget {
+public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTreeItemValue, Db2Schema, ShellDb2Client, ShellDb2DatabaseTreeItem> implements ShellTypeTarget {
 
     /**
      * 构造Db2数据库树模式节点
@@ -149,6 +149,19 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      */
     public String schema() {
         return this.scopeName();
+    }
+
+    /**
+     * 获取模式所属的库名称
+     * <p>
+     * DB2 的 JDBC 连接在建立时即绑定到具体库，无法在连接内切换库，
+     * 因此该值仅用于标识树上所属的库节点，不参与客户端调用。
+     *
+     * @return 库名称
+     */
+    public String databaseName() {
+        ShellDb2DatabaseTreeItem parent = this.parent();
+        return parent == null ? null : parent.dbName();
     }
 
     /**

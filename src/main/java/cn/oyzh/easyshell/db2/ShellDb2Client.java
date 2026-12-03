@@ -20,6 +20,7 @@ import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.easyshell.db2.database.Db2Database;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
 import cn.oyzh.easyshell.db2.function.Db2AlertFunctionParam;
 import cn.oyzh.easyshell.db2.function.Db2CreateFunctionParam;
@@ -2584,6 +2585,140 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             return engines;
         } catch (Exception ex) {
             throw new ShellException(ex);
+        }
+    }
+
+    // ===== 库操作 =====
+
+    /**
+     * 查询库列表
+     * <p>
+     * DB2 的 JDBC 连接在建立时即绑定到具体库，无法在连接内切换库，也无法枚举实例下的其它库，
+     * 因此这里只返回当前连接所在的库，库层级仅作为树上的入口保留。
+     *
+     * @return 库列表
+     */
+    @Override
+    public List<Db2Database> selectDatabases() {
+        List<Db2Database> list = new ArrayList<>();
+        try {
+            String name = this.currentDatabase();
+            if (StringUtil.isNotBlank(name)) {
+                list.add(this.database(name));
+            }
+            DBName.sortItems(list);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+        return list;
+    }
+
+    /**
+     * 获取当前连接所在的库名称
+     * <p>
+     * 优先从数据库读取 CURRENT SERVER，读取失败时回退到连接配置中的库名称。
+     *
+     * @return 库名称
+     */
+    public String currentDatabase() {
+        String name = null;
+        try {
+            String sql = "SELECT CURRENT SERVER FROM SYSIBM.SYSDUMMY1";
+            this.printSql(sql);
+            Connection connection = this.getConnManager().connection();
+            try (Statement statement = connection.createStatement();
+                 ResultSet resultSet = statement.executeQuery(sql)) {
+                if (resultSet.next()) {
+                    name = resultSet.getString(1);
+                }
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        if (StringUtil.isBlank(name)) {
+            DBConnConfig config = this.getConnManager().getConfig();
+            name = config == null ? null : config.getDatabase();
+            // 允许直接粘贴完整URL，此时取URL中最后一个路径段作为库名称
+            if (name != null && name.regionMatches(true, 0, "jdbc:db2:", 0, 9)) {
+                name = name.substring(name.lastIndexOf('/') + 1);
+            }
+        }
+        return name;
+    }
+
+    /**
+     * 查询库信息
+     *
+     * @param name 库名称
+     * @return 库对象
+     */
+    public Db2Database database(String name) {
+        Db2Database database = new Db2Database();
+        database.setName(name);
+        database.initStatus();
+        // 记录原始快照，便于修改时做增量对比
+        database.commitCurrentData();
+        return database;
+    }
+
+    /**
+     * 库是否存在
+     *
+     * @param name 库名称
+     * @return 是否存在
+     */
+    public boolean existDatabase(String name) {
+        return StringUtil.isNotBlank(name) && StringUtil.equalsIgnoreCase(name, this.currentDatabase());
+    }
+
+    /**
+     * 创建库
+     * <p>
+     * DB2 的 CREATE DATABASE 是实例级命令，只能通过命令行（或在实例附件状态下）执行，
+     * JDBC 连接没有该能力，此处保留方法以维持三级入口的完整性。
+     *
+     * @param database 库对象
+     */
+    public void createDatabase(Db2Database database) {
+        throw new ShellException("DB2不支持通过数据库连接创建数据库，请在服务器上使用 CREATE DATABASE 命令操作");
+    }
+
+    /**
+     * 修改库
+     * <p>
+     * DB2 的库属性（页大小、排序规则、字符集等）在创建后不可修改，重命名与删除同样属于实例级操作，
+     * JDBC 连接无法完成，此处保留方法以维持三级入口的完整性。
+     *
+     * @param database 库对象
+     * @return 是否成功
+     */
+    public boolean alterDatabase(Db2Database database) {
+        throw new ShellException("DB2不支持通过数据库连接修改数据库属性，请在服务器上使用命令行操作");
+    }
+
+    /**
+     * 删除库
+     * <p>
+     * DB2 的 DROP DATABASE 是实例级命令，JDBC 连接无法完成，此处保留方法以维持三级入口的完整性。
+     *
+     * @param name 库名称
+     * @return 是否成功
+     */
+    public boolean dropDatabase(String name) {
+        throw new ShellException("DB2不支持通过数据库连接删除数据库，请在服务器上使用 DROP DATABASE 命令操作");
+    }
+
+    /**
+     * 关闭指定库的连接
+     * <p>
+     * DB2 一个连接只对应一个库，关闭库节点时只需要释放按库名缓存的连接，不影响当前会话。
+     *
+     * @param name 库名称
+     */
+    public void closeDatabase(String name) {
+        if (this.connManager != null) {
+            this.connManager.removeConnections(name);
         }
     }
 

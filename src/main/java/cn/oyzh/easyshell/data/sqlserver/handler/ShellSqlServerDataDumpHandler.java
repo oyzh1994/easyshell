@@ -61,10 +61,23 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
      * 构造 SqlServer数据转储处理器
      *
      * @param dbClient 数据库客户端
-     * @param dbName   数据库名称
+     * @param schema   模式名称
      */
-    public ShellSqlServerDataDumpHandler(ShellSqlServerClient dbClient, String dbName) {
-        super(dbName, DBDialect.SQLSERVER);
+    public ShellSqlServerDataDumpHandler(ShellSqlServerClient dbClient, String schema) {
+        this(dbClient, null, schema);
+    }
+
+    /**
+     * 构造 SqlServer数据转储处理器
+     *
+     * @param dbClient 数据库客户端
+     * @param database 库名称
+     * @param schema   模式名称
+     */
+    public ShellSqlServerDataDumpHandler(ShellSqlServerClient dbClient, String database, String schema) {
+        super(DBDialect.SQLSERVER);
+        this.schema = schema;
+        this.dbName = database;
         this.dbClient = dbClient;
     }
 
@@ -78,8 +91,8 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
             this.writeHeader();
             if (this.dumpType == 1) {
                 // 先缓存视图和触发器定义，再执行对象DROP与CREATE
-                this.views = this.dbClient.selectViews(this.dbName);
-                this.triggers = this.dbClient.selectTriggers(this.dbName);
+                this.views = this.dbClient.selectViews(this.dbName, this.schema);
+                this.triggers = this.dbClient.selectTriggers(this.dbName, this.schema);
                 try {
                     this.dumpType();
                 } catch (Exception ex) {
@@ -118,9 +131,9 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
             } else if (this.dumpType == 2) {
                 try {
                     this.dumpType();
-                    SqlServerTable table = this.dbClient.selectTable(this.dbName, this.tableName);
+                    SqlServerTable table = this.dbClient.selectTable(this.dbName, this.schema, this.tableName);
                     String drop = "DROP TABLE IF EXISTS "
-                            + DBUtil.wrap(this.dbName, table.getName(), DBDialect.SQLSERVER) + ";";
+                            + DBUtil.wrap(this.schema, table.getName(), DBDialect.SQLSERVER) + ";";
                     this.fileWriter.appendLines(List.of("GO", drop, "GO"));
                     this.dumpTable(table);
                     this.processedIncr();
@@ -161,7 +174,9 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
         header += "\n";
         header += " Source Host : " + this.dbClient.getShellConnect().getHost();
         header += "\n";
-        header += " Source Schema : " + this.dbName;
+        header += " Source Database : " + (this.dbName == null ? "" : this.dbName);
+        header += "\n";
+        header += " Source Schema : " + this.schema;
         header += "\n\n";
         header += " Target Server Type : " + this.dbClient.dialect().name();
         header += "\n";
@@ -198,18 +213,19 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
     protected void dumpTable() throws Exception {
         ShellTableSelectParam selectTableParam = new ShellTableSelectParam();
         selectTableParam.setFull(true);
-        selectTableParam.setSchema(this.dbName);
+        selectTableParam.setDbName(this.dbName);
+        selectTableParam.setSchema(this.schema);
         this.message("select tables");
         List<SqlServerTable> tables = this.dbClient.selectTables(selectTableParam);
         if (CollectionUtil.isNotEmpty(tables)) {
             // 按外键依赖排序，父表在前
             this.message("sort tables");
-            ShellSqlServerUtil.sortTablesInHandler(tables, this.dbClient, this);
+            ShellSqlServerUtil.sortTablesInHandler(tables, this.dbName, this.dbClient, this);
             // 删除阶段必须子表优先，避免目标库已有外键阻止DROP
             this.fileWriter.appendLines(List.of("", "-- Drop tables", "GO"));
             for (int i = tables.size() - 1; i >= 0; i--) {
                 String drop = "DROP TABLE IF EXISTS "
-                        + DBUtil.wrap(this.dbName, tables.get(i).getName(), DBDialect.SQLSERVER) + ";";
+                        + DBUtil.wrap(this.schema, tables.get(i).getName(), DBDialect.SQLSERVER) + ";";
                 this.fileWriter.appendLines(List.of(drop, "GO"));
             }
             for (SqlServerTable table : tables) {
@@ -236,7 +252,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpType() throws Exception {
-        List<SqlServerTypeDefinition> types = this.dbClient.selectTypes(this.dbName);
+        List<SqlServerTypeDefinition> types = this.dbClient.selectTypes(this.dbName, this.schema);
         if (CollectionUtil.isNotEmpty(types)) {
             this.message("Dumping custom types");
             this.fileWriter.appendLines(List.of(
@@ -248,7 +264,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
             for (int i = types.size() - 1; i >= 0; i--) {
                 SqlServerTypeDefinition type = types.get(i);
                 this.fileWriter.appendLine("DROP TYPE IF EXISTS "
-                        + DBUtil.wrap(this.dbName, type.getName(), DBDialect.SQLSERVER) + ";");
+                        + DBUtil.wrap(this.schema, type.getName(), DBDialect.SQLSERVER) + ";");
                 this.fileWriter.appendLine("GO");
             }
             for (SqlServerTypeDefinition type : types) {
@@ -282,12 +298,12 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3,
                 "GO", createDefinition, "GO"));
         // 查询字段
-        SqlServerColumns columns = new SqlServerColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, table.getName())));
+        SqlServerColumns columns = new SqlServerColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.schema, table.getName())));
         if (this.isDumpRecord()) {
             this.message("Dumping Records of Table " + table.getName());
             this.dumpRecord(table, columns);
             // 收集序列重置sql，待转储完成后写入，避免序列定义被后续语句覆盖
-            this.sequenceResetList.addAll(ShellSqlServerDataImportHelper.buildSequenceResetSql(columns, this.dbName));
+            this.sequenceResetList.addAll(ShellSqlServerDataImportHelper.buildSequenceResetSql(columns, this.schema));
         }
         this.processedIncr();
     }
@@ -315,7 +331,8 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);
-                param.setSchema(this.dbName);
+                param.setDbName(this.dbName);
+                param.setSchema(this.schema);
                 param.setTableName(tableName);
                 param.setLimit((long) this.queryLimit);
                 List<SqlServerRecord> records = this.dbClient.selectRecords(param);
@@ -325,7 +342,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
                 long end1 = System.currentTimeMillis();
                 JulLog.info("查询耗时: {}ms", (end1 - start1));
                 long start2 = System.currentTimeMillis();
-                List<String> inserts = ShellSqlServerDataImportHelper.toInsertSql(columns, records, this.dbName);
+                List<String> inserts = ShellSqlServerDataImportHelper.toInsertSql(columns, records, this.schema);
                 this.fileWriter.appendLines(inserts);
                 long end2 = System.currentTimeMillis();
                 JulLog.info("写入耗时: {}ms", (end2 - start2));
@@ -358,7 +375,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpView() throws Exception {
-        List<SqlServerView> views = this.views != null ? this.views : this.dbClient.selectViews(this.dbName);
+        List<SqlServerView> views = this.views != null ? this.views : this.dbClient.selectViews(this.dbName, this.schema);
         if (CollectionUtil.isNotEmpty(views)) {
             for (SqlServerView view : views) {
                 try {
@@ -368,9 +385,9 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
                     String line1 = "-- ----------------------------";
                     String line2 = "-- View structure for " + view.getName();
                     String line3 = "-- ----------------------------";
-                    String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(this.dbName, view.getName(), DBDialect.SQLSERVER) + ";";
+                    String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(this.schema, view.getName(), DBDialect.SQLSERVER) + ";";
                     String createDefinition = view.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateView(this.dbName, view.getName());
+                    //                String createDefinition = this.dbClient.showCreateView(this.schema, view.getName());
                     if (!createDefinition.endsWith(";")) {
                         createDefinition += ";";
                     }
@@ -390,7 +407,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpFunction() throws Exception {
-        List<SqlServerFunction> functions = this.dbClient.selectFunctions(this.dbName);
+        List<SqlServerFunction> functions = this.dbClient.selectFunctions(this.dbName, this.schema);
         if (CollectionUtil.isNotEmpty(functions)) {
             for (SqlServerFunction function : functions) {
                 try {
@@ -400,10 +417,10 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
                     String line1 = "-- ----------------------------";
                     String line2 = "-- Function structure for " + function.getName();
                     String line3 = "-- ----------------------------";
-                    String dropFunction = ShellSqlServerUtil.dropRoutineSql(this.dbName, function.getName(), function.getParams(), false);
+                    String dropFunction = ShellSqlServerUtil.dropRoutineSql(this.schema, function.getName(), function.getParams(), false);
                     String createDefinition = function.getCreateDefinition();
                     // TODO: 去除特定架构
-                    //                String createDefinition = this.dbClient.showCreateFunction(this.dbName, function.getName());
+                    //                String createDefinition = this.dbClient.showCreateFunction(this.schema, function.getName());
                     createDefinition = this.sqlDefinition(createDefinition);
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3,
                             "GO", dropFunction, "GO", createDefinition, "GO"));
@@ -421,7 +438,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpProcedure() throws Exception {
-        List<SqlServerProcedure> procedures = this.dbClient.selectProcedures(this.dbName);
+        List<SqlServerProcedure> procedures = this.dbClient.selectProcedures(this.dbName, this.schema);
         if (CollectionUtil.isNotEmpty(procedures)) {
             for (SqlServerProcedure procedure : procedures) {
                 try {
@@ -431,9 +448,9 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
                     String line1 = "-- ----------------------------";
                     String line2 = "-- Procedure structure for " + procedure.getName();
                     String line3 = "-- ----------------------------";
-                    String dropProcedure = ShellSqlServerUtil.dropRoutineSql(this.dbName, procedure.getName(), procedure.getParams(), true);
+                    String dropProcedure = ShellSqlServerUtil.dropRoutineSql(this.schema, procedure.getName(), procedure.getParams(), true);
                     String createDefinition = procedure.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateProcedure(this.dbName, procedure.getName());
+                    //                String createDefinition = this.dbClient.showCreateProcedure(this.schema, procedure.getName());
                     createDefinition = this.sqlDefinition(createDefinition);
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3,
                             "GO", dropProcedure, "GO", createDefinition, "GO"));
@@ -451,7 +468,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<SqlServerTrigger> triggers = this.triggers != null ? this.triggers : this.dbClient.selectTriggers(this.dbName);
+        List<SqlServerTrigger> triggers = this.triggers != null ? this.triggers : this.dbClient.selectTriggers(this.dbName, this.schema);
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (SqlServerTrigger trigger : triggers) {
                 try {
@@ -462,9 +479,9 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
                     String line2 = "-- Trigger structure for " + trigger.getName();
                     String line3 = "-- ----------------------------";
                     String dropTrigger = "DROP TRIGGER IF EXISTS "
-                            + DBUtil.wrap(this.dbName, trigger.getName(), DBDialect.SQLSERVER) + ";";
+                            + DBUtil.wrap(this.schema, trigger.getName(), DBDialect.SQLSERVER) + ";";
                     String createDefinition = trigger.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateTrigger(this.dbName, trigger.getName());
+                    //                String createDefinition = this.dbClient.showCreateTrigger(this.schema, trigger.getName());
                     createDefinition = this.sqlDefinition(createDefinition);
                     // 触发器函数不在普通函数列表中，必须一并转储，否则目标库创建触发器会找不到函数
                     String functionDefinition = trigger.getFunctionDefinition();
@@ -487,7 +504,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpSequence() throws Exception {
-        List<SqlServerSequence> sequences = this.dbClient.selectSequences(this.dbName);
+        List<SqlServerSequence> sequences = this.dbClient.selectSequences(this.dbName, this.schema);
         if (CollectionUtil.isNotEmpty(sequences)) {
             for (SqlServerSequence sequence : sequences) {
                 try {
@@ -497,9 +514,9 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
                     String line1 = "-- ----------------------------";
                     String line2 = "-- Sequence structure for " + sequence.getName();
                     String line3 = "-- ----------------------------";
-                    String dropSequence = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(this.dbName, sequence.getName(), DBDialect.SQLSERVER) + ";";
+                    String dropSequence = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(this.schema, sequence.getName(), DBDialect.SQLSERVER) + ";";
                     String createDefinition = sequence.getCreateDefinition();
-                    //                createDefinition = this.dbClient.showCreateSequence(this.dbName, sequence.getName());
+                    //                createDefinition = this.dbClient.showCreateSequence(this.schema, sequence.getName());
                     createDefinition = this.sqlDefinition(createDefinition);
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3,
                             "GO", dropSequence, "GO", createDefinition, "GO"));

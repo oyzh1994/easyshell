@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.database.SqlServerDatabase;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
@@ -40,6 +40,52 @@ import java.util.Map;
  */
 public class SqlServerDataAdapter implements ShellDataAdapter {
 
+    /**
+     * 库与模式的分隔符
+     * <p>
+     * SQL Server 一个连接只对应一个库，跨库操作必须显式指定库名，
+     * 数据工作流的界面只有一个「数据库」下拉框，因此以 {@code 库.模式} 的字符串形式在界面与适配器之间传递。
+     */
+    public static final String SCOPE_SEPARATOR = ".";
+
+    /**
+     * 系统模式，不参与作用域展示
+     */
+    private static final List<String> SYSTEM_SCHEMAS = List.of("sys", "INFORMATION_SCHEMA", "guest");
+
+    /**
+     * 组合库与模式名称
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称
+     * @return 作用域名称
+     */
+    public static String scopeName(String database, String schema) {
+        return database == null || database.isBlank() ? schema : database + SCOPE_SEPARATOR + schema;
+    }
+
+    /**
+     * 解析作用域中的库名称
+     *
+     * @param scope 作用域名称
+     * @return 库名称，无库维度时返回 null
+     */
+    public static String scopeDatabase(String scope) {
+        int index = scope == null ? -1 : scope.indexOf(SCOPE_SEPARATOR);
+        return index > 0 ? scope.substring(0, index) : null;
+    }
+
+    /**
+     * 解析作用域中的模式名称
+     *
+     * @param scope 作用域名称
+     * @return 模式名称
+     */
+    public static String scopeSchema(String scope) {
+        int index = scope == null ? -1 : scope.indexOf(SCOPE_SEPARATOR);
+        return index > 0 ? scope.substring(index + 1) : scope;
+    }
+
     @Override
     public DBDialect dialect() {
         return DBDialect.SQLSERVER;
@@ -51,43 +97,75 @@ public class SqlServerDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public List<String> databases(Object client) {
+    public List<String> scopes(Object client) {
+        ShellSqlServerClient dbClient = (ShellSqlServerClient) client;
         List<String> list = new ArrayList<>();
-        for (SqlServerSchema schema : ((ShellSqlServerClient) client).selectSchemas()) {
-            list.add(schema.getName());
+        List<SqlServerDatabase> databases;
+        try {
+            databases = dbClient.selectDatabases();
+        } catch (Exception ex) {
+            databases = List.of();
+        }
+        // 库 → 模式，展开为「库.模式」形式
+        for (SqlServerDatabase database : databases) {
+            List<SqlServerSchema> schemas;
+            try {
+                schemas = dbClient.selectSchemas(database.getName());
+            } catch (Exception ex) {
+                // 单个库无法连接时忽略（离线库、无权限库），避免拖垮整个下拉框
+                continue;
+            }
+            for (SqlServerSchema schema : schemas) {
+                if (SYSTEM_SCHEMAS.contains(schema.getName())) {
+                    continue;
+                }
+                list.add(scopeName(database.getName(), schema.getName()));
+            }
+        }
+        // 兜底：无法列出库时，沿用当前连接的模式列表
+        if (list.isEmpty()) {
+            for (SqlServerSchema schema : dbClient.selectSchemas()) {
+                if (SYSTEM_SCHEMAS.contains(schema.getName())) {
+                    continue;
+                }
+                list.add(schema.getName());
+            }
         }
         return list;
     }
 
     @Override
-    public List<? extends DBName> objects(Object client, String dbName, ShellDataObjectType type) {
+    public List<? extends DBName> objects(Object client, String scope, ShellDataObjectType type) {
         ShellSqlServerClient dbClient = (ShellSqlServerClient) client;
+        String database = scopeDatabase(scope);
+        String schema = scopeSchema(scope);
         return switch (type) {
-            case TABLE -> dbClient.selectTables(dbName);
-            case VIEW -> dbClient.selectViews(dbName);
-            case FUNCTION -> dbClient.selectFunctions(dbName);
-            case PROCEDURE -> dbClient.selectProcedures(dbName);
-            case TRIGGER -> dbClient.selectTriggers(dbName);
-            case SEQUENCE -> dbClient.selectSequences(dbName);
-            case CUSTOM_TYPE -> dbClient.selectTypes(dbName);
+            case TABLE -> dbClient.selectTables(database, schema);
+            case VIEW -> dbClient.selectViews(database, schema);
+            case FUNCTION -> dbClient.selectFunctions(database, schema);
+            case PROCEDURE -> dbClient.selectProcedures(database, schema);
+            case TRIGGER -> dbClient.selectTriggers(database, schema, null);
+            case SEQUENCE -> dbClient.selectSequences(database, schema);
+            case CUSTOM_TYPE -> dbClient.selectTypes(database, schema);
             default -> List.of();
         };
     }
 
     @Override
-    public List<? extends DBName> exportObjects(Object client, String dbName) {
-        return ((ShellSqlServerClient) client).selectTables(dbName);
+    public List<? extends DBName> exportObjects(Object client, String scope) {
+        return ((ShellSqlServerClient) client).selectTables(scopeDatabase(scope), scopeSchema(scope));
     }
 
     @Override
-    public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
-        return ((ShellSqlServerClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName));
+    public List<? extends DBColumn> columns(Object client, String scope, String objectName) {
+        return ((ShellSqlServerClient) client).selectColumns(
+                new ShellColumnSelectParam(scopeDatabase(scope), scopeSchema(scope), objectName));
     }
 
     @Override
-    public FXComboBox<String> createObjectComboBox(Object client, String dbName, String defaultName) {
+    public FXComboBox<String> createObjectComboBox(Object client, String scope, String defaultName) {
         ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
-        comboBox.init(dbName, defaultName, (ShellSqlServerClient) client);
+        comboBox.init(scopeDatabase(scope), scopeSchema(scope), defaultName, (ShellSqlServerClient) client);
         return comboBox;
     }
 
@@ -97,28 +175,59 @@ public class SqlServerDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public String defaultDatabase(Object client) {
-        return null;
+    public String defaultScope(Object client) {
+        ShellSqlServerClient dbClient = (ShellSqlServerClient) client;
+        String database = dbClient.defaultDatabase();
+        if (database == null) {
+            return null;
+        }
+        return scopeName(database, this.defaultSchema(dbClient, database));
+    }
+
+    /**
+     * 获取库的默认模式
+     *
+     * @param client   客户端
+     * @param database 库名称
+     * @return 模式名称
+     */
+    private String defaultSchema(ShellSqlServerClient client, String database) {
+        try {
+            // SQL Server的用户默认模式通常是dbo
+            if (client.existSchema(database, "dbo")) {
+                return "dbo";
+            }
+            List<SqlServerSchema> schemas = client.selectSchemas(database);
+            for (SqlServerSchema schema : schemas) {
+                String name = schema.getName();
+                if (name != null && !SYSTEM_SCHEMAS.contains(name)) {
+                    return name;
+                }
+            }
+        } catch (Exception ex) {
+            // 忽略异常，返回空由界面兜底
+        }
+        return "dbo";
     }
 
     @Override
-    public DataDumpHandler createDumpHandler(Object client, String dbName) {
-        return new ShellSqlServerDataDumpHandler((ShellSqlServerClient) client, dbName);
+    public DataDumpHandler createDumpHandler(Object client, String scope) {
+        return new ShellSqlServerDataDumpHandler((ShellSqlServerClient) client, scopeDatabase(scope), scopeSchema(scope));
     }
 
     @Override
-    public DataExportHandler createExportHandler(Object client, String dbName) {
-        return new ShellSqlServerDataExportHandler((ShellSqlServerClient) client, dbName);
+    public DataExportHandler createExportHandler(Object client, String scope) {
+        return new ShellSqlServerDataExportHandler((ShellSqlServerClient) client, scopeDatabase(scope), scopeSchema(scope));
     }
 
     @Override
-    public DataImportHandler createImportHandler(Object client, String dbName) {
-        return new ShellSqlServerDataImportHandler((ShellSqlServerClient) client, dbName);
+    public DataImportHandler createImportHandler(Object client, String scope) {
+        return new ShellSqlServerDataImportHandler((ShellSqlServerClient) client, scopeDatabase(scope), scopeSchema(scope));
     }
 
     @Override
-    public DataRunFileHandler createRunFileHandler(Object client, String dbName) {
-        return new ShellSqlServerDataRunSqlFileHandler((ShellSqlServerClient) client, dbName);
+    public DataRunFileHandler createRunFileHandler(Object client, String scope) {
+        return new ShellSqlServerDataRunSqlFileHandler((ShellSqlServerClient) client, scopeDatabase(scope), scopeSchema(scope));
     }
 
     @Override
@@ -189,16 +298,19 @@ public class SqlServerDataAdapter implements ShellDataAdapter {
     public void applyTransportHandler(DataTransportHandler handler,
                                       Object sourceClient,
                                       Object targetClient,
-                                      String sourceDatabase,
-                                      String targetDatabase,
+                                      String sourceScope,
+                                      String targetScope,
                                       int dataType,
                                       Map<ShellDataObjectType, List<DBDataTransportObject>> objects) {
         ShellSqlServerDataTransportHandler transportHandler = (ShellSqlServerDataTransportHandler) handler;
         transportHandler.setDataType(dataType);
         transportHandler.setSourceClient((ShellSqlServerClient) sourceClient);
         transportHandler.setTargetClient((ShellSqlServerClient) targetClient);
-        transportHandler.setSourceDatabase(sourceDatabase);
-        transportHandler.setTargetDatabase(targetDatabase);
+        // 界面的来源/目标以「库.模式」形式传递，此处拆分为库与模式
+        transportHandler.setSourceDbName(scopeDatabase(sourceScope));
+        transportHandler.setSourceSchema(scopeSchema(sourceScope));
+        transportHandler.setTargetDbName(scopeDatabase(targetScope));
+        transportHandler.setTargetSchema(scopeSchema(targetScope));
         transportHandler.setTypes(objects.get(ShellDataObjectType.CUSTOM_TYPE));
         transportHandler.setTables(objects.get(ShellDataObjectType.TABLE));
         transportHandler.setViews(objects.get(ShellDataObjectType.VIEW));
@@ -215,11 +327,11 @@ public class SqlServerDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public ShellDataImportFile createImportFile(Object client, String dbName) {
+    public ShellDataImportFile createImportFile(Object client, String scope) {
         ShellDataImportFile file = new ShellDataImportFile();
         file.setAdapter(this);
         file.setClient(client);
-        file.setDbName(dbName);
+        file.setScope(scope);
         return file;
     }
 }

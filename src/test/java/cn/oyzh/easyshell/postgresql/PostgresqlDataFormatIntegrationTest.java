@@ -145,7 +145,7 @@ public class PostgresqlDataFormatIntegrationTest {
             }
 
             ShellDataImportFile importFile = new ShellDataImportFile();
-            importFile.setDbName(targetSchema);
+            importFile.setScope(targetSchema);
             importFile.setClient(client);
             importFile.setFile(file);
             importFile.setTargetTableName(sourceTable);

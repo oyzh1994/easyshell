@@ -1,12 +1,16 @@
 package cn.oyzh.easyshell.util.db2;
 
+import cn.oyzh.easyshell.controller.db2.database.ShellDb2DatabaseAddController;
+import cn.oyzh.easyshell.controller.db2.database.ShellDb2DatabaseUpdateController;
 import cn.oyzh.easyshell.controller.db2.schema.ShellDb2SchemaAddController;
 import cn.oyzh.easyshell.controller.db2.schema.ShellDb2SchemaUpdateController;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.db2.database.Db2Database;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.trees.db2.database.ShellDb2DatabaseTreeItem;
 import cn.oyzh.easyshell.trees.db2.root.ShellDb2RootTreeItem;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageAdapter;
@@ -92,9 +96,9 @@ public class ShellDb2ViewFactory {
      * @param connectItem 根节点
      * @return 窗口适配器
      */
-    public static StageAdapter addSchema(ShellDb2RootTreeItem connectItem) {
+    public static StageAdapter addDatabase(ShellDb2RootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellDb2SchemaAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellDb2DatabaseAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;
@@ -106,15 +110,53 @@ public class ShellDb2ViewFactory {
     }
 
     /**
+     * 修改数据库
+     *
+     * @param database 数据库对象
+     * @param dbItem   数据库节点
+     */
+    public static void updateDatabase(Db2Database database, ShellDb2DatabaseTreeItem dbItem) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellDb2DatabaseUpdateController.class, StageManager.getPrimaryStage());
+            adapter.setProp("database", database);
+            adapter.setProp("dbItem", dbItem);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 添加模式
+     *
+     * @param dbItem 数据库节点
+     * @return 模式名称
+     */
+    public static String addSchema(ShellDb2DatabaseTreeItem dbItem) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellDb2SchemaAddController.class, StageManager.getPrimaryStage());
+            adapter.setProp("dbItem", dbItem);
+            adapter.showAndWait();
+            return adapter.getProp("schemaName");
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+        return null;
+    }
+
+    /**
      * 修改模式
      *
-     * @param connectItem 根节点
+     * @param schema 模式对象
+     * @param dbItem 数据库节点
      */
-    public static void updateSchema(Db2Schema schema, ShellDb2RootTreeItem connectItem) {
+    public static void updateSchema(Db2Schema schema, ShellDb2DatabaseTreeItem dbItem) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellDb2SchemaUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", schema);
-            adapter.setProp("connectItem", connectItem);
+            adapter.setProp("dbItem", dbItem);
             adapter.display();
         } catch (Exception ex) {
             ex.printStackTrace();

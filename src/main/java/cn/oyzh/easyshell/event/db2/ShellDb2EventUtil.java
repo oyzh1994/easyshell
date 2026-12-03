@@ -10,7 +10,9 @@ import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.trees.db2.function.ShellDb2FunctionTreeItem;
 import cn.oyzh.easyshell.trees.db2.procedure.ShellDb2ProcedureTreeItem;
 import cn.oyzh.easyshell.trees.db2.query.ShellDb2QueryTreeItem;
-import cn.oyzh.easyshell.trees.db2.root.ShellDb2RootTreeItem;
+import cn.oyzh.easyshell.trees.db2.database.ShellDb2DatabaseTreeItem;
+import cn.oyzh.easyshell.db2.database.Db2Database;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.trees.db2.sequence.ShellDb2SequenceTreeItem;
 import cn.oyzh.easyshell.trees.db2.table.ShellDb2TableTreeItem;
@@ -197,7 +199,7 @@ public class ShellDb2EventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaAdded(ShellDb2RootTreeItem connectItem, Db2Schema schema) {
+    public static void schemaAdded(ShellDb2DatabaseTreeItem connectItem, Db2Schema schema) {
         ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
@@ -210,7 +212,7 @@ public class ShellDb2EventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaUpdated(ShellDb2RootTreeItem connectItem, Db2Schema schema) {
+    public static void schemaUpdated(ShellDb2DatabaseTreeItem connectItem, Db2Schema schema) {
         ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
@@ -223,6 +225,54 @@ public class ShellDb2EventUtil {
      * @param dbItem 数据库节点
      */
     public static void schemaDropped(ShellDb2SchemaTreeItem dbItem) {
+        ShellDBSchemaDroppedEvent event = new ShellDBSchemaDroppedEvent();
+        event.data(dbItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 库新增事件
+     *
+     * @param connectItem 连接节点
+     * @param database    库
+     */
+    public static void databaseAdded(ShellDBTreeItem<?, ?> connectItem, Db2Database database) {
+        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
+        event.data(database);
+        event.setConnectItem(connectItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 库更新事件
+     *
+     * @param connectItem 连接节点
+     * @param database    库
+     */
+    public static void databaseUpdated(ShellDBTreeItem<?, ?> connectItem, Db2Database database) {
+        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
+        event.data(database);
+        event.setConnectItem(connectItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 库关闭事件
+     *
+     * @param dbItem 库节点
+     */
+    public static void databaseClosed(ShellDb2DatabaseTreeItem dbItem) {
+        ShellDBSchemaClosedEvent event = new ShellDBSchemaClosedEvent();
+        event.data(dbItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 库删除事件
+     *
+     * @param dbItem 库节点
+     */
+    public static void databaseDropped(ShellDb2DatabaseTreeItem dbItem) {
         ShellDBSchemaDroppedEvent event = new ShellDBSchemaDroppedEvent();
         event.data(dbItem);
         EventUtil.post(event);

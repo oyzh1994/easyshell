@@ -278,8 +278,8 @@ public class DamengComplexDataIntegrationTest {
         handler.setContinueWithErrors(false);
         handler.setSourceClient(client);
         handler.setTargetClient(targetClient);
-        handler.setSourceDatabase(SCHEMA);
-        handler.setTargetDatabase(TARGET_SCHEMA);
+        handler.setSourceSchema(SCHEMA);
+        handler.setTargetSchema(TARGET_SCHEMA);
         handler.setTables(List.of(table));
         handler.setSelectLimit(2);
         handler.setInsertLimit(2);
@@ -362,8 +362,8 @@ public class DamengComplexDataIntegrationTest {
         handler.setContinueWithErrors(false);
         handler.setSourceClient(client);
         handler.setTargetClient(targetClient);
-        handler.setSourceDatabase(SCHEMA);
-        handler.setTargetDatabase(TARGET_SCHEMA);
+        handler.setSourceSchema(SCHEMA);
+        handler.setTargetSchema(TARGET_SCHEMA);
         handler.setTables(List.of(table));
         handler.setSelectLimit(2);
         handler.setInsertLimit(2);
@@ -512,7 +512,7 @@ public class DamengComplexDataIntegrationTest {
 
     private static void importFile(String table, String format, Path file) throws Exception {
         ShellDataImportFile importFile = new ShellDataImportFile();
-        importFile.setDbName(TARGET_SCHEMA);
+        importFile.setScope(TARGET_SCHEMA);
         importFile.setFile(file.toFile());
         importFile.setTargetTableName(table);
 

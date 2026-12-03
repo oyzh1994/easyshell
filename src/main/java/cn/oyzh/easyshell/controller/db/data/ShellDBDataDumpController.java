@@ -265,12 +265,12 @@ public class ShellDBDataDumpController extends AbstractShellDBDataController {
         if (this.dbClient instanceof ShellBaseClient baseClient) {
             this.dbInfo = baseClient.getShellConnect();
         }
-        String dbName = this.getProp("dbName");
+        String scope = this.getProp("dbName");
         String tableName = this.getProp("tableName");
         if (this.dumpType == 0) {
             this.dumpType = StringUtil.isBlank(tableName) ? 1 : 2;
         }
-        this.database.setText(dbName);
+        this.database.setText(scope);
         if (this.dbInfo != null) {
             this.connect.setText(this.dbInfo.getName());
         }

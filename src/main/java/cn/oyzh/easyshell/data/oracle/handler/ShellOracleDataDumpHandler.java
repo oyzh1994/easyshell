@@ -51,10 +51,11 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * 构造 Oracle数据转储处理器
      *
      * @param dbClient 数据库客户端
-     * @param dbName   数据库名称
+     * @param schema   模式名称
      */
-    public ShellOracleDataDumpHandler(ShellOracleClient dbClient, String dbName) {
-        super(dbName, DBDialect.ORACLE);
+    public ShellOracleDataDumpHandler(ShellOracleClient dbClient, String schema) {
+        super(DBDialect.ORACLE);
+        this.schema = schema;
         this.dbClient = dbClient;
     }
 
@@ -105,7 +106,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
             } else if (this.dumpType == 2) {
                 try {
                     this.dumpType();
-                    OracleTable table = this.dbClient.selectTable(this.dbName, this.tableName);
+                    OracleTable table = this.dbClient.selectTable(this.schema, this.tableName);
                     this.dumpTable(table);
                     this.processedIncr();
                 } catch (Exception ex) {
@@ -145,7 +146,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
         header += "\n";
         header += " Source Host : " + this.dbClient.getShellConnect().getHost();
         header += "\n";
-        header += " Source Schema : " + this.dbName;
+        header += " Source Schema : " + this.schema;
         header += "\n\n";
         header += " Target Server Type : " + this.dbClient.dialect().name();
         header += "\n";
@@ -172,7 +173,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpType() throws Exception {
-        List<OracleTypeDefinition> types = this.dbClient.selectTypes(this.dbName);
+        List<OracleTypeDefinition> types = this.dbClient.selectTypes(this.schema);
         for (OracleTypeDefinition type : types) {
             this.checkInterrupt();
             this.message("Dumping Type " + type.getName());
@@ -182,11 +183,11 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
             String line3 = "-- ----------------------------";
             String dropType = ShellOracleHelper.buildDropIfExistsSql("TYPE", type.getName(), "FORCE");
             String createDefinition = sqlStatement(
-                    ShellOracleUtil.removeSchema(type.getCreateDefinition(), this.dbName));
+                    ShellOracleUtil.removeSchema(type.getCreateDefinition(), this.schema));
             this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropType, createDefinition));
             if (StringUtil.isNotBlank(type.getBodyDefinition())) {
                 String body = sqlPlusBlock(
-                        ShellOracleUtil.removeSchema(type.getBodyDefinition(), this.dbName));
+                        ShellOracleUtil.removeSchema(type.getBodyDefinition(), this.schema));
                 this.fileWriter.appendLines(List.of(
                         "-- Type body structure for " + type.getName(), line3, body));
             }
@@ -202,7 +203,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
     protected void dumpTable() throws Exception {
         ShellTableSelectParam selectTableParam = new ShellTableSelectParam();
         selectTableParam.setFull(true);
-        selectTableParam.setSchema(this.dbName);
+        selectTableParam.setSchema(this.schema);
         this.message("select tables");
         List<OracleTable> tables = this.dbClient.selectTables(selectTableParam);
         if (CollectionUtil.isNotEmpty(tables)) {
@@ -249,7 +250,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
         this.message("Dumping Table " + table.getName());
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTable, createDefinition));
         // 查询字段
-        OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, table.getName())));
+        OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, table.getName())));
         // 设置字段注释
         for (OracleColumn column : columns) {
             String tableComment = """
@@ -311,7 +312,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);
-                param.setSchema(this.dbName);
+                param.setSchema(this.schema);
                 param.setTableName(tableName);
                 param.setLimit((long) this.queryLimit);
                 List<OracleRecord> records = this.dbClient.selectRecords(param);
@@ -322,9 +323,9 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
                 JulLog.info("查询耗时: {}ms", (end1 - start1));
                 long start2 = System.currentTimeMillis();
                 List<String> inserts = ShellOracleDataUtil.toInsertSql(columns, records, true);
-                if (StringUtil.isNotBlank(this.dbName)) {
+                if (StringUtil.isNotBlank(this.schema)) {
                     inserts = inserts.stream()
-                            .map(insert -> ShellOracleUtil.removeSchema(insert, this.dbName))
+                            .map(insert -> ShellOracleUtil.removeSchema(insert, this.schema))
                             .toList();
                 }
                 this.fileWriter.appendLines(inserts);
@@ -409,7 +410,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpView() throws Exception {
-        List<OracleView> views = this.dbClient.selectViews(this.dbName);
+        List<OracleView> views = this.dbClient.selectViews(this.schema);
         if (CollectionUtil.isNotEmpty(views)) {
             for (OracleView view : views) {
                 try {
@@ -421,7 +422,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
                     String line3 = "-- ----------------------------";
                     String dropTable = ShellOracleHelper.buildDropIfExistsSql("VIEW", view.getName());
                     String createDefinition = view.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateView(this.dbName, view.getName());
+                    //                String createDefinition = this.dbClient.showCreateView(this.schema, view.getName());
                     // TODO: 去除特定架构
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(view.getSchema(), this.dialect) + ".", "");
                     createDefinition = ShellOracleUtil.removeSchema(createDefinition, view.getSchema());
@@ -443,7 +444,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpFunction() throws Exception {
-        List<OracleFunction> functions = this.dbClient.selectFunctions(this.dbName);
+        List<OracleFunction> functions = this.dbClient.selectFunctions(this.schema);
         if (CollectionUtil.isNotEmpty(functions)) {
             for (OracleFunction function : functions) {
                 try {
@@ -456,7 +457,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
                     String dropFunction = ShellOracleHelper.buildDropIfExistsSql("FUNCTION", function.getName());
                     String createDefinition = function.getCreateDefinition();
                     // TODO: 去除特定架构
-                    //                String createDefinition = this.dbClient.showCreateFunction(this.dbName, function.getName());
+                    //                String createDefinition = this.dbClient.showCreateFunction(this.schema, function.getName());
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(function.getSchema(), this.dialect) + ".", "");
                     createDefinition = sqlPlusBlock(ShellOracleUtil.removeSchema(createDefinition, function.getSchema()));
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropFunction, createDefinition));
@@ -474,7 +475,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpProcedure() throws Exception {
-        List<OracleProcedure> procedures = this.dbClient.selectProcedures(this.dbName);
+        List<OracleProcedure> procedures = this.dbClient.selectProcedures(this.schema);
         if (CollectionUtil.isNotEmpty(procedures)) {
             for (OracleProcedure procedure : procedures) {
                 try {
@@ -486,7 +487,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
                     String line3 = "-- ----------------------------";
                     String dropProcedure = ShellOracleHelper.buildDropIfExistsSql("PROCEDURE", procedure.getName());
                     String createDefinition = procedure.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateProcedure(this.dbName, procedure.getName());
+                    //                String createDefinition = this.dbClient.showCreateProcedure(this.schema, procedure.getName());
                     // TODO: 去除特定架构
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(procedure.getSchema(), this.dialect) + ".", "");
                     createDefinition = sqlPlusBlock(ShellOracleUtil.removeSchema(createDefinition, procedure.getSchema()));
@@ -505,7 +506,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<OracleTrigger> triggers = this.dbClient.selectTriggers(this.dbName);
+        List<OracleTrigger> triggers = this.dbClient.selectTriggers(this.schema);
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (OracleTrigger trigger : triggers) {
                 try {
@@ -517,7 +518,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
                     String line3 = "-- ----------------------------";
                     String dropTrigger = ShellOracleHelper.buildDropIfExistsSql("TRIGGER", trigger.getName());
                     String createDefinition = trigger.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateTrigger(this.dbName, trigger.getName());
+                    //                String createDefinition = this.dbClient.showCreateTrigger(this.schema, trigger.getName());
                     // TODO: 去除特定架构
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(trigger.getSchema(), this.dialect) + ".", "");
                     createDefinition = sqlPlusBlock(ShellOracleUtil.removeSchema(createDefinition, trigger.getSchema()));
@@ -536,7 +537,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpSequence() throws Exception {
-        List<OracleSequence> sequences = this.dbClient.selectSequences(this.dbName);
+        List<OracleSequence> sequences = this.dbClient.selectSequences(this.schema);
         if (CollectionUtil.isNotEmpty(sequences)) {
             for (OracleSequence sequence : sequences) {
                 if (isSystemGeneratedSequence(sequence.getName())) {
@@ -551,7 +552,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
                     String line3 = "-- ----------------------------";
                     String dropSequence = ShellOracleHelper.buildDropIfExistsSql("SEQUENCE", sequence.getName());
                     String createDefinition = sequence.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateTrigger(this.dbName, trigger.getName());
+                    //                String createDefinition = this.dbClient.showCreateTrigger(this.schema, trigger.getName());
                     // TODO: 去除特定架构
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(trigger.getSchema(), this.dialect) + ".", "");
                     createDefinition = sqlStatement(ShellOracleUtil.removeSchema(createDefinition, sequence.getSchema()));

@@ -2,14 +2,17 @@ package cn.oyzh.easyshell.event.sqlserver;
 
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
+import cn.oyzh.easyshell.sqlserver.database.SqlServerDatabase;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
 import cn.oyzh.easyshell.domain.ShellQuery;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.function.ShellSqlServerFunctionTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.procedure.ShellSqlServerProcedureTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.query.ShellSqlServerQueryTreeItem;
+import cn.oyzh.easyshell.trees.sqlserver.database.ShellSqlServerDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.root.ShellSqlServerRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.sequence.ShellSqlServerSequenceTreeItem;
@@ -197,7 +200,7 @@ public class ShellSqlServerEventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaAdded(ShellSqlServerRootTreeItem connectItem, SqlServerSchema schema) {
+    public static void schemaAdded(ShellSqlServerDatabaseTreeItem connectItem, SqlServerSchema schema) {
         ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
@@ -210,10 +213,58 @@ public class ShellSqlServerEventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaUpdated(ShellSqlServerRootTreeItem connectItem, SqlServerSchema schema) {
+    public static void schemaUpdated(ShellSqlServerDatabaseTreeItem connectItem, SqlServerSchema schema) {
         ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 库新增事件
+     *
+     * @param connectItem 连接节点
+     * @param database    库
+     */
+    public static void databaseAdded(ShellDBTreeItem<?, ?> connectItem, SqlServerDatabase database) {
+        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
+        event.data(database);
+        event.setConnectItem(connectItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 库更新事件
+     *
+     * @param connectItem 连接节点
+     * @param database    库
+     */
+    public static void databaseUpdated(ShellDBTreeItem<?, ?> connectItem, SqlServerDatabase database) {
+        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
+        event.data(database);
+        event.setConnectItem(connectItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 库关闭事件
+     *
+     * @param dbItem 库节点
+     */
+    public static void databaseClosed(ShellSqlServerDatabaseTreeItem dbItem) {
+        ShellDBSchemaClosedEvent event = new ShellDBSchemaClosedEvent();
+        event.data(dbItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 库删除事件
+     *
+     * @param dbItem 库节点
+     */
+    public static void databaseDropped(ShellSqlServerDatabaseTreeItem dbItem) {
+        ShellDBSchemaDroppedEvent event = new ShellDBSchemaDroppedEvent();
+        event.data(dbItem);
         EventUtil.post(event);
     }
 

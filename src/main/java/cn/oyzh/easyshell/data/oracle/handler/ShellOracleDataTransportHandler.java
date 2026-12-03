@@ -87,15 +87,15 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
     protected void doActionInternal() throws Exception {
         this.message("Transport Starting");
         try {
-            if (!this.targetClient.existSchema(this.targetDatabase)) {
+            if (!this.targetClient.existSchema(this.targetSchema)) {
                 String container = this.targetClient.selectCurrentContainer();
-                this.message("Target schema \"" + this.targetDatabase + "\" does not exist in the current connection"
+                this.message("Target schema \"" + this.targetSchema + "\" does not exist in the current connection"
                         + (StringUtil.isBlank(container) ? "" : " (container: " + container + ")")
                         + ". Please check the connection Service Name (PDB) and reconnect before transporting.");
                 return;
             }
             // 目标用户可能已被删除重建，丢弃缓存会话，避免 ORA-23362/ORA-01129
-            this.targetClient.resetSchemaConnection(this.targetDatabase);
+            this.targetClient.resetSchemaConnection(this.targetSchema);
             if (this.needTransportTypes() && !this.transportTypes()) {
                 return;
             }
@@ -105,7 +105,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
                 for (DBDataTransportObject t : this.tables) {
                     OracleTable table = new OracleTable();
                     table.setName(t.getName());
-                    table.setSchema(this.sourceDatabase);
+                    table.setSchema(this.sourceSchema);
                     allTables.add(table);
                 }
                 // 按外键依赖排序，父表在前
@@ -168,7 +168,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
         for (DBDataTransportObject table : this.tables) {
             try {
                 List<OracleColumn> columns = this.sourceClient.selectColumns(
-                        new ShellColumnSelectParam(this.sourceDatabase, table.getName()));
+                        new ShellColumnSelectParam(this.sourceSchema, table.getName()));
                 for (OracleColumn column : columns) {
                     if (column.isObjectType() || column.isCollectionType()) {
                         return true;
@@ -187,13 +187,13 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
      * @throws Exception 异常
      */
     private boolean transportTypes() throws Exception {
-        List<OracleTypeDefinition> types = this.sourceClient.selectTypes(this.sourceDatabase);
+        List<OracleTypeDefinition> types = this.sourceClient.selectTypes(this.sourceSchema);
         if (CollectionUtil.isEmpty(types)) {
             return true;
         }
         if (!this.targetClient.hasCreateTypePrivilege()) {
-            this.message("Target schema \"" + this.targetDatabase + "\" needs the CREATE TYPE privilege."
-                    + " Please ask a DBA to run: GRANT CREATE TYPE TO \"" + this.targetDatabase + "\";");
+            this.message("Target schema \"" + this.targetSchema + "\" needs the CREATE TYPE privilege."
+                    + " Please ask a DBA to run: GRANT CREATE TYPE TO \"" + this.targetSchema + "\";");
             return false;
         }
         for (OracleTypeDefinition type : types) {
@@ -203,13 +203,13 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.checkInterrupt();
             this.dropTargetType(type.getName());
             String createDefinition = ShellOracleUtil.removeSchema(
-                    type.getCreateDefinition(), this.sourceDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+                    type.getCreateDefinition(), this.sourceSchema);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Type " + type.getName());
             if (StringUtil.isNotBlank(type.getBodyDefinition())) {
                 String bodyDefinition = ShellOracleUtil.removeSchema(
-                        type.getBodyDefinition(), this.sourceDatabase);
-                this.targetClient.executeSqlSimple(this.targetDatabase, bodyDefinition);
+                        type.getBodyDefinition(), this.sourceSchema);
+                this.targetClient.executeSqlSimple(this.targetSchema, bodyDefinition);
                 this.message("Create Type Body " + type.getName());
             }
             this.processedIncr();
@@ -218,8 +218,8 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
     }
 
     private void dropTargetType(String typeName) throws Exception {
-        if (this.targetClient.existObject(this.targetDatabase, typeName, "TYPE")) {
-            this.targetClient.executeSqlSimple(this.targetDatabase,
+        if (this.targetClient.existObject(this.targetSchema, typeName, "TYPE")) {
+            this.targetClient.executeSqlSimple(this.targetSchema,
                     "DROP TYPE " + DBUtil.wrap(typeName, DBDialect.ORACLE) + " FORCE");
             this.message("Drop Type " + typeName);
         } else {
@@ -245,20 +245,20 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("TABLE", tableName, "Table");
 
             // 创建表
-            String createDefinition = this.sourceClient.showCreateTable(this.sourceDatabase, tableName);
+            String createDefinition = this.sourceClient.showCreateTable(this.sourceSchema, tableName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
-            createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Table " + tableName);
             this.processedIncr();
 
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                OracleColumns columns = new OracleColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, tableName)));
+                OracleColumns columns = new OracleColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, tableName)));
                 OracleColumns targetColumns = new OracleColumns(this.targetClient.selectColumns(
-                        new ShellColumnSelectParam(this.targetDatabase, tableName)));
+                        new ShellColumnSelectParam(this.targetSchema, tableName)));
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
@@ -267,7 +267,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);
-                        param.setSchema(this.sourceDatabase);
+                        param.setSchema(this.sourceSchema);
                         param.setLimit((long) this.selectLimit);
                         param.setColumns(columns);
                         List<OracleRecord> records = this.sourceClient.selectRecords(param);
@@ -312,7 +312,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             }
         }
         OracleInsertRecordParam param = new OracleInsertRecordParam();
-        param.setSchema(this.targetDatabase);
+        param.setSchema(this.targetSchema);
         param.setTableName(tableName);
         param.setRecord(data);
         this.targetClient.insertRecord(param);
@@ -332,11 +332,11 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("VIEW", viewName, "View");
 
             // 创建视图
-            String createDefinition = this.sourceClient.showCreateView(this.sourceDatabase, viewName);
+            String createDefinition = this.sourceClient.showCreateView(this.sourceSchema, viewName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
-            createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create View " + viewName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -363,11 +363,11 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("FUNCTION", functionName, "Function");
 
             // 创建函数
-            String createDefinition = this.sourceClient.showCreateFunction(this.sourceDatabase, functionName);
+            String createDefinition = this.sourceClient.showCreateFunction(this.sourceSchema, functionName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
-            createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Function " + functionName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -394,11 +394,11 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("PROCEDURE", procedureName, "Procedure");
 
             // 创建过程
-            String createDefinition = this.sourceClient.showCreateProcedure(this.sourceDatabase, procedureName);
+            String createDefinition = this.sourceClient.showCreateProcedure(this.sourceSchema, procedureName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
-            createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Procedure " + procedureName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -425,11 +425,11 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("TRIGGER", triggerName, "Trigger");
 
             // 创建触发器
-            String createDefinition = this.sourceClient.showCreateTrigger(this.sourceDatabase, triggerName);
+            String createDefinition = this.sourceClient.showCreateTrigger(this.sourceSchema, triggerName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
-            createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Trigger " + triggerName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -456,11 +456,11 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("SEQUENCE", sequenceName, "Sequence");
 
             // 创建触发器
-            String createDefinition = this.sourceClient.showCreateSequence(this.sourceDatabase, sequenceName);
+            String createDefinition = this.sourceClient.showCreateSequence(this.sourceSchema, sequenceName);
             // TODO: 去除特定架构
-            //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
-            createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+            //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Sequence " + sequenceName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -475,9 +475,9 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
     }
 
     private void dropTargetObject(String objectType, String objectName, String objectLabel) throws Exception {
-        if (this.targetClient.existObject(this.targetDatabase, objectName, objectType)) {
+        if (this.targetClient.existObject(this.targetSchema, objectName, objectType)) {
             String dropSql = "DROP " + objectType + " " + DBUtil.wrap(objectName, DBDialect.ORACLE) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, dropSql);
+            this.targetClient.executeSqlSimple(this.targetSchema, dropSql);
             this.message("Drop " + objectLabel + " " + objectName);
         } else {
             this.message("Skip Drop " + objectLabel + " " + objectName);
@@ -488,7 +488,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) {
         try {
-            int result = this.targetClient.insertBatch(this.targetDatabase, list, parallel);
+            int result = this.targetClient.insertBatch(this.targetSchema, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

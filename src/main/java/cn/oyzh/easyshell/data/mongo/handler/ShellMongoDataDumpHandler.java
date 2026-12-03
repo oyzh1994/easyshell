@@ -37,7 +37,8 @@ public class ShellMongoDataDumpHandler extends DBDataDumpHandler {
      * @param dbName   数据库名称
      */
     public ShellMongoDataDumpHandler(ShellMongoClient dbClient, String dbName) {
-        super(dbName, DBDialect.MONGODB);
+        super(DBDialect.MONGODB);
+        this.dbName = dbName;
         this.dbClient = dbClient;
     }
 
@@ -231,7 +232,7 @@ public class ShellMongoDataDumpHandler extends DBDataDumpHandler {
         header += "\n";
         header += " Source Host : " + this.dbClient.getShellConnect().getHost();
         header += "\n";
-        header += " Source Schema : " + this.dbName;
+        header += " Source Database : " + this.dbName;
         header += "\n\n";
         header += " Target Server Type : Mongodb";
         header += "\n";

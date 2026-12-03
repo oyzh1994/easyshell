@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.sqlserver.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -50,10 +51,23 @@ public class ShellSqlServerDataImportHandler extends DBDataImportHandler<String>
      * 构造 SqlServer数据导入处理器
      *
      * @param dbClient 数据库客户端
-     * @param name     名称
+     * @param schema   模式名称
      */
-    public ShellSqlServerDataImportHandler(ShellSqlServerClient dbClient, String name) {
-        super(name);
+    public ShellSqlServerDataImportHandler(ShellSqlServerClient dbClient, String schema) {
+        this(dbClient, null, schema);
+    }
+
+    /**
+     * 构造 SqlServer数据导入处理器
+     *
+     * @param dbClient 数据库客户端
+     * @param database 库名称
+     * @param schema   模式名称
+     */
+    public ShellSqlServerDataImportHandler(ShellSqlServerClient dbClient, String database, String schema) {
+        super(DBDialect.SQLSERVER);
+        this.schema = schema;
+        this.dbName = database;
         this.dbClient = dbClient;
         this.config = new DBDataImportConfig();
     }
@@ -84,14 +98,14 @@ public class ShellSqlServerDataImportHandler extends DBDataImportHandler<String>
             this.message("Importing Records of Table " + tableName);
             // 复制模式
             if (this.config.isCopyMode()) {
-                this.dbClient.clearTable(this.name, tableName);
+                this.dbClient.clearTable(this.dbName, this.schema, tableName);
             }
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {
                     return;
                 }
                 // 获取数据库表字段
-                SqlServerColumns dbColumns = new SqlServerColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.name, tableName)));
+                SqlServerColumns dbColumns = new SqlServerColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.schema, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -122,8 +136,8 @@ public class ShellSqlServerDataImportHandler extends DBDataImportHandler<String>
                 // 收尾批量插入
                 this.doBatchInsert();
                 // SqlServer序列值重置
-                for (String sql : ShellSqlServerDataImportHelper.buildSequenceResetSql(dbColumns, this.name)) {
-                    this.dbClient.executeSqlSimple(this.name, sql);
+                for (String sql : ShellSqlServerDataImportHelper.buildSequenceResetSql(dbColumns, this.schema)) {
+                    this.dbClient.executeSqlSimple(this.dbName, this.schema, sql);
                 }
             }
         } catch (Exception ex) {
@@ -217,7 +231,7 @@ public class ShellSqlServerDataImportHandler extends DBDataImportHandler<String>
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) {
         try {
-            int result = this.dbClient.insertBatch(this.name, list, parallel);
+            int result = this.dbClient.insertBatch(this.dbName, this.schema, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

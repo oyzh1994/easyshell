@@ -21,6 +21,7 @@ import cn.oyzh.easyshell.terminal.postgresql.PostgresqlTerminalPane;
 import cn.oyzh.easyshell.terminal.sqlite.ShellSqliteTerminalPane;
 import cn.oyzh.easyshell.terminal.sqlserver.SqlServerTerminalPane;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.terminal.DBTerminalPane;
 import cn.oyzh.fx.plus.flex.FlexUtil;
@@ -98,6 +99,14 @@ public final class ShellTerminalTargets {
             }
 
             @Override
+            public String database() {
+                if (item instanceof ShellDBSchemaTreeItem schemaItem) {
+                    return schemaItem.scopeDatabase();
+                }
+                return null;
+            }
+
+            @Override
             public String connectName() {
                 return item.connectName();
             }
@@ -140,7 +149,7 @@ public final class ShellTerminalTargets {
                 // PostgreSQL：模式终端
                 if (item.dialect() == DBDialect.POSTGRESQL) {
                     PostgresqlTerminalPane pane = new PostgresqlTerminalPane();
-                    pane.init((ShellPostgresqlClient) client, scope);
+                    pane.init((ShellPostgresqlClient) client, this.database(), scope);
                     return finish(pane);
                 }
                 // SQLServer：模式终端

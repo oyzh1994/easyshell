@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.sqlserver.schema;
 
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
-import cn.oyzh.easyshell.trees.sqlserver.root.ShellSqlServerRootTreeItem;
+import cn.oyzh.easyshell.trees.sqlserver.database.ShellSqlServerDatabaseTreeItem;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
@@ -37,7 +37,7 @@ public class ShellSqlServerSchemaAddController extends StageController {
     /**
      * db连接节点
      */
-    private ShellSqlServerRootTreeItem connectItem;
+    private ShellSqlServerDatabaseTreeItem dbItem;
 
     /**
      * 添加db库
@@ -51,15 +51,15 @@ public class ShellSqlServerSchemaAddController extends StageController {
             }
             // 检查字段是否存在
             String dbName = this.name.getText();
-            if (this.connectItem.existSchema(dbName)) {
+            if (this.dbItem.existSchema(dbName)) {
                 MessageBox.warn(ShellI18nHelper.databaseAlreadyExists(dbName), this.getWindow());
                 return;
             }
-            SqlServerSchema database = new SqlServerSchema();
-            database.setName(dbName);
-            this.connectItem.createSchema(database);
-            this.setProp("databaseName", dbName);
-            ShellSqlServerEventUtil.schemaAdded(this.connectItem, database);
+            SqlServerSchema schema = new SqlServerSchema();
+            schema.setName(dbName);
+            this.dbItem.createSchema(schema);
+            this.setProp("schemaName", dbName);
+            ShellSqlServerEventUtil.schemaAdded(this.dbItem, schema);
             this.closeWindow();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -73,7 +73,7 @@ public class ShellSqlServerSchemaAddController extends StageController {
 
     @Override
     public void onWindowShown(WindowEvent event) {
-        this.connectItem = this.getProp("connectItem");
+        this.dbItem = this.getProp("dbItem");
         super.onWindowShown(event);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();

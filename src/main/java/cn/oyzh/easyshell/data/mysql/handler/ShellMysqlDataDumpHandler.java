@@ -45,7 +45,8 @@ public class ShellMysqlDataDumpHandler extends DBDataDumpHandler {
      * @param dbName   数据库名称
      */
     public ShellMysqlDataDumpHandler(ShellMysqlClient dbClient, String dbName) {
-        super(dbName, DBDialect.MYSQL);
+        super(DBDialect.MYSQL);
+        this.dbName = dbName;
         this.dbClient = dbClient;
     }
 
@@ -373,7 +374,7 @@ public class ShellMysqlDataDumpHandler extends DBDataDumpHandler {
         header += "\n";
         header += " Source Host : " + this.dbClient.getShellConnect().getHost();
         header += "\n";
-        header += " Source Schema : " + this.dbName;
+        header += " Source Database : " + this.dbName;
         header += "\n\n";
         header += " Target Server Type : " + this.dbClient.dialect().name();
         header += "\n";

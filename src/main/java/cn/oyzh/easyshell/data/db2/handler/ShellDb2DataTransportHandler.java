@@ -87,15 +87,15 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
     protected void doActionInternal() throws Exception {
         this.message("Transport Starting");
         try {
-            if (!this.targetClient.existSchema(this.targetDatabase)) {
+            if (!this.targetClient.existSchema(this.targetSchema)) {
                 String container = this.targetClient.selectCurrentContainer();
-                this.message("Target schema \"" + this.targetDatabase + "\" does not exist in the current connection"
+                this.message("Target schema \"" + this.targetSchema + "\" does not exist in the current connection"
                         + (StringUtil.isBlank(container) ? "" : " (container: " + container + ")")
                         + ". Please check the connection Service Name (PDB) and reconnect before transporting.");
                 return;
             }
             // 目标用户可能已被删除重建，丢弃缓存会话，避免 ORA-23362/ORA-01129
-            this.targetClient.resetSchemaConnection(this.targetDatabase);
+            this.targetClient.resetSchemaConnection(this.targetSchema);
             if (this.needTransportTypes() && !this.transportTypes()) {
                 return;
             }
@@ -105,7 +105,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
                 for (DBDataTransportObject t : this.tables) {
                     Db2Table table = new Db2Table();
                     table.setName(t.getName());
-                    table.setSchema(this.sourceDatabase);
+                    table.setSchema(this.sourceSchema);
                     allTables.add(table);
                 }
                 // 按外键依赖排序，父表在前
@@ -164,7 +164,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
         for (DBDataTransportObject table : this.tables) {
             try {
                 List<Db2Column> columns = this.sourceClient.selectColumns(
-                        new ShellColumnSelectParam(this.sourceDatabase, table.getName()));
+                        new ShellColumnSelectParam(this.sourceSchema, table.getName()));
                 for (Db2Column column : columns) {
                     if (column.isObjectType() || column.isCollectionType()) {
                         return true;
@@ -183,13 +183,13 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
      * @throws Exception 异常
      */
     private boolean transportTypes() throws Exception {
-        List<Db2TypeDefinition> types = this.sourceClient.selectTypes(this.sourceDatabase);
+        List<Db2TypeDefinition> types = this.sourceClient.selectTypes(this.sourceSchema);
         if (CollectionUtil.isEmpty(types)) {
             return true;
         }
         if (!this.targetClient.hasCreateTypePrivilege()) {
-            this.message("Target schema \"" + this.targetDatabase + "\" needs the CREATE TYPE privilege."
-                    + " Please ask a DBA to run: GRANT CREATE TYPE TO \"" + this.targetDatabase + "\";");
+            this.message("Target schema \"" + this.targetSchema + "\" needs the CREATE TYPE privilege."
+                    + " Please ask a DBA to run: GRANT CREATE TYPE TO \"" + this.targetSchema + "\";");
             return false;
         }
         for (Db2TypeDefinition type : types) {
@@ -199,13 +199,13 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             this.checkInterrupt();
             this.dropTargetType(type.getName());
             String createDefinition = ShellDb2Util.removeSchema(
-                    type.getCreateDefinition(), this.sourceDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+                    type.getCreateDefinition(), this.sourceSchema);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Type " + type.getName());
             if (StringUtil.isNotBlank(type.getBodyDefinition())) {
                 String bodyDefinition = ShellDb2Util.removeSchema(
-                        type.getBodyDefinition(), this.sourceDatabase);
-                this.targetClient.executeSqlSimple(this.targetDatabase, bodyDefinition);
+                        type.getBodyDefinition(), this.sourceSchema);
+                this.targetClient.executeSqlSimple(this.targetSchema, bodyDefinition);
                 this.message("Create Type Body " + type.getName());
             }
             this.processedIncr();
@@ -214,8 +214,8 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
     }
 
     private void dropTargetType(String typeName) throws Exception {
-        if (this.targetClient.existObject(this.targetDatabase, typeName, "TYPE")) {
-            this.targetClient.executeSqlSimple(this.targetDatabase,
+        if (this.targetClient.existObject(this.targetSchema, typeName, "TYPE")) {
+            this.targetClient.executeSqlSimple(this.targetSchema,
                     "DROP TYPE " + DBUtil.wrap(typeName, DBDialect.DB2) + " FORCE");
             this.message("Drop Type " + typeName);
         } else {
@@ -241,20 +241,20 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             this.dropTargetObject("TABLE", tableName, "Table");
 
             // 创建表
-            String createDefinition = this.sourceClient.showCreateTable(this.sourceDatabase, tableName);
+            String createDefinition = this.sourceClient.showCreateTable(this.sourceSchema, tableName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
-            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceSchema);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Table " + tableName);
             this.processedIncr();
 
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                Db2Columns columns = new Db2Columns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, tableName)));
+                Db2Columns columns = new Db2Columns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, tableName)));
                 Db2Columns targetColumns = new Db2Columns(this.targetClient.selectColumns(
-                        new ShellColumnSelectParam(this.targetDatabase, tableName)));
+                        new ShellColumnSelectParam(this.targetSchema, tableName)));
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
@@ -263,7 +263,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);
-                        param.setSchema(this.sourceDatabase);
+                        param.setSchema(this.sourceSchema);
                         param.setLimit((long) this.selectLimit);
                         param.setColumns(columns);
                         List<Db2Record> records = this.sourceClient.selectRecords(param);
@@ -308,7 +308,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             }
         }
         Db2InsertRecordParam param = new Db2InsertRecordParam();
-        param.setSchema(this.targetDatabase);
+        param.setSchema(this.targetSchema);
         param.setTableName(tableName);
         param.setRecord(data);
         this.targetClient.insertRecord(param);
@@ -328,11 +328,11 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             this.dropTargetObject("VIEW", viewName, "View");
 
             // 创建视图
-            String createDefinition = this.sourceClient.showCreateView(this.sourceDatabase, viewName);
+            String createDefinition = this.sourceClient.showCreateView(this.sourceSchema, viewName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
-            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceSchema);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create View " + viewName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -356,16 +356,16 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
         try {
             this.checkInterrupt();
             // 创建函数
-            String createDefinition = this.sourceClient.showCreateFunction(this.sourceDatabase, functionName);
+            String createDefinition = this.sourceClient.showCreateFunction(this.sourceSchema, functionName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
-            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceDatabase);
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceSchema);
 
             // 删除函数
             this.dropTargetObject("FUNCTION", functionName, "Function");
 
             // 创建函数
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Function " + functionName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -392,11 +392,11 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             this.dropTargetObject("PROCEDURE", procedureName, "Procedure");
 
             // 创建过程
-            String createDefinition = this.sourceClient.showCreateProcedure(this.sourceDatabase, procedureName);
+            String createDefinition = this.sourceClient.showCreateProcedure(this.sourceSchema, procedureName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
-            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceSchema);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Procedure " + procedureName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -423,11 +423,11 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             this.dropTargetObject("TRIGGER", triggerName, "Trigger");
 
             // 创建触发器
-            String createDefinition = this.sourceClient.showCreateTrigger(this.sourceDatabase, triggerName);
+            String createDefinition = this.sourceClient.showCreateTrigger(this.sourceSchema, triggerName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
-            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceSchema);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Trigger " + triggerName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -454,11 +454,11 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             this.dropTargetObject("SEQUENCE", sequenceName, "Sequence");
 
             // 创建触发器
-            String createDefinition = this.sourceClient.showCreateSequence(this.sourceDatabase, sequenceName);
+            String createDefinition = this.sourceClient.showCreateSequence(this.sourceSchema, sequenceName);
             // TODO: 去除特定架构
-            //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
-            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createDefinition);
+            //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceSchema);
+            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Sequence " + sequenceName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -473,9 +473,9 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
     }
 
     private void dropTargetObject(String objectType, String objectName, String objectLabel) throws Exception {
-        if (this.targetClient.existObject(this.targetDatabase, objectName, objectType)) {
+        if (this.targetClient.existObject(this.targetSchema, objectName, objectType)) {
             String dropSql = "DROP " + objectType + " " + DBUtil.wrap(objectName, DBDialect.DB2) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, dropSql);
+            this.targetClient.executeSqlSimple(this.targetSchema, dropSql);
             this.message("Drop " + objectLabel + " " + objectName);
         } else {
             this.message("Skip Drop " + objectLabel + " " + objectName);
@@ -486,7 +486,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) {
         try {
-            int result = this.targetClient.insertBatch(this.targetDatabase, list, parallel);
+            int result = this.targetClient.insertBatch(this.targetSchema, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

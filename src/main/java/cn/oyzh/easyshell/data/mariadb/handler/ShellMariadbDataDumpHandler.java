@@ -45,7 +45,8 @@ public class ShellMariadbDataDumpHandler extends DBDataDumpHandler {
      * @param dbName   数据库名称
      */
     public ShellMariadbDataDumpHandler(ShellMariadbClient dbClient, String dbName) {
-        super(dbName, DBDialect.MARIADB);
+        super(DBDialect.MARIADB);
+        this.dbName = dbName;
         this.dbClient = dbClient;
     }
 
@@ -373,7 +374,7 @@ public class ShellMariadbDataDumpHandler extends DBDataDumpHandler {
         header += "\n";
         header += " Source Host : " + this.dbClient.getShellConnect().getHost();
         header += "\n";
-        header += " Source Schema : " + this.dbName;
+        header += " Source Database : " + this.dbName;
         header += "\n\n";
         header += " Target Server Type : " + this.dbClient.dialect().name();
         header += "\n";

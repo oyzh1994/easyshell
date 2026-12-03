@@ -49,10 +49,11 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * 构造 Db2数据转储处理器
      *
      * @param dbClient 数据库客户端
-     * @param dbName   数据库名称
+     * @param schema   模式名称
      */
-    public ShellDb2DataDumpHandler(ShellDb2Client dbClient, String dbName) {
-        super(dbName, DBDialect.DB2);
+    public ShellDb2DataDumpHandler(ShellDb2Client dbClient, String schema) {
+        super(DBDialect.DB2);
+        this.schema = schema;
         this.dbClient = dbClient;
     }
 
@@ -103,7 +104,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
             } else if (this.dumpType == 2) {
                 try {
                     this.dumpType();
-                    Db2Table table = this.dbClient.selectTable(this.dbName, this.tableName);
+                    Db2Table table = this.dbClient.selectTable(this.schema, this.tableName);
                     this.dumpTable(table);
                     this.processedIncr();
                 } catch (Exception ex) {
@@ -143,7 +144,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
         header += "\n";
         header += " Source Host : " + this.dbClient.getShellConnect().getHost();
         header += "\n";
-        header += " Source Schema : " + this.dbName;
+        header += " Source Schema : " + this.schema;
         header += "\n\n";
         header += " Target Server Type : " + this.dbClient.dialect().name();
         header += "\n";
@@ -170,7 +171,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpType() throws Exception {
-        List<Db2TypeDefinition> types = this.dbClient.selectTypes(this.dbName);
+        List<Db2TypeDefinition> types = this.dbClient.selectTypes(this.schema);
         for (Db2TypeDefinition type : types) {
             this.checkInterrupt();
             this.message("Dumping Type " + type.getName());
@@ -180,11 +181,11 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
             String line3 = "-- ----------------------------";
             String dropType = ShellDb2Helper.buildDropIfExistsSql("TYPE", type.getName(), "FORCE");
             String createDefinition = sqlStatement(
-                    ShellDb2Util.removeSchema(type.getCreateDefinition(), this.dbName));
+                    ShellDb2Util.removeSchema(type.getCreateDefinition(), this.schema));
             this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropType, createDefinition));
             if (StringUtil.isNotBlank(type.getBodyDefinition())) {
                 String body = sqlPlusBlock(
-                        ShellDb2Util.removeSchema(type.getBodyDefinition(), this.dbName));
+                        ShellDb2Util.removeSchema(type.getBodyDefinition(), this.schema));
                 this.fileWriter.appendLines(List.of(
                         "-- Type body structure for " + type.getName(), line3, body));
             }
@@ -200,7 +201,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
     protected void dumpTable() throws Exception {
         ShellTableSelectParam selectTableParam = new ShellTableSelectParam();
         selectTableParam.setFull(true);
-        selectTableParam.setSchema(this.dbName);
+        selectTableParam.setSchema(this.schema);
         this.message("select tables");
         List<Db2Table> tables = this.dbClient.selectTables(selectTableParam);
         if (CollectionUtil.isNotEmpty(tables)) {
@@ -247,7 +248,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
         this.message("Dumping Table " + table.getName());
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTable, createDefinition));
         // 查询字段
-        Db2Columns columns = new Db2Columns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, table.getName())));
+        Db2Columns columns = new Db2Columns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, table.getName())));
         // 设置字段注释
         for (Db2Column column : columns) {
             String tableComment = """
@@ -309,7 +310,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);
-                param.setSchema(this.dbName);
+                param.setSchema(this.schema);
                 param.setTableName(tableName);
                 param.setLimit((long) this.queryLimit);
                 List<Db2Record> records = this.dbClient.selectRecords(param);
@@ -320,9 +321,9 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
                 JulLog.info("查询耗时: {}ms", (end1 - start1));
                 long start2 = System.currentTimeMillis();
                 List<String> inserts = ShellDb2DataUtil.toInsertSql(columns, records, true);
-                if (StringUtil.isNotBlank(this.dbName)) {
+                if (StringUtil.isNotBlank(this.schema)) {
                     inserts = inserts.stream()
-                            .map(insert -> ShellDb2Util.removeSchema(insert, this.dbName))
+                            .map(insert -> ShellDb2Util.removeSchema(insert, this.schema))
                             .toList();
                 }
                 this.fileWriter.appendLines(inserts);
@@ -396,7 +397,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpView() throws Exception {
-        List<Db2View> views = this.dbClient.selectViews(this.dbName);
+        List<Db2View> views = this.dbClient.selectViews(this.schema);
         if (CollectionUtil.isNotEmpty(views)) {
             for (Db2View view : views) {
                 try {
@@ -408,7 +409,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
                     String line3 = "-- ----------------------------";
                     String dropTable = ShellDb2Helper.buildDropIfExistsSql("VIEW", view.getName());
                     String createDefinition = view.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateView(this.dbName, view.getName());
+                    //                String createDefinition = this.dbClient.showCreateView(this.schema, view.getName());
                     // TODO: 去除特定架构
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(view.getSchema(), this.dialect) + ".", "");
                     createDefinition = ShellDb2Util.removeSchema(createDefinition, view.getSchema());
@@ -430,7 +431,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpFunction() throws Exception {
-        List<Db2Function> functions = this.dbClient.selectFunctions(this.dbName);
+        List<Db2Function> functions = this.dbClient.selectFunctions(this.schema);
         if (CollectionUtil.isNotEmpty(functions)) {
             for (Db2Function function : functions) {
                 try {
@@ -443,7 +444,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
                     String dropFunction = ShellDb2Helper.buildDropIfExistsSql("FUNCTION", function.getName());
                     String createDefinition = function.getCreateDefinition();
                     // TODO: 去除特定架构
-                    //                String createDefinition = this.dbClient.showCreateFunction(this.dbName, function.getName());
+                    //                String createDefinition = this.dbClient.showCreateFunction(this.schema, function.getName());
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(function.getSchema(), this.dialect) + ".", "");
                     createDefinition = sqlPlusBlock(ShellDb2Util.removeSchema(createDefinition, function.getSchema()));
                     this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropFunction, createDefinition));
@@ -461,7 +462,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpProcedure() throws Exception {
-        List<Db2Procedure> procedures = this.dbClient.selectProcedures(this.dbName);
+        List<Db2Procedure> procedures = this.dbClient.selectProcedures(this.schema);
         if (CollectionUtil.isNotEmpty(procedures)) {
             for (Db2Procedure procedure : procedures) {
                 try {
@@ -473,7 +474,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
                     String line3 = "-- ----------------------------";
                     String dropProcedure = ShellDb2Helper.buildDropIfExistsSql("PROCEDURE", procedure.getName());
                     String createDefinition = procedure.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateProcedure(this.dbName, procedure.getName());
+                    //                String createDefinition = this.dbClient.showCreateProcedure(this.schema, procedure.getName());
                     // TODO: 去除特定架构
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(procedure.getSchema(), this.dialect) + ".", "");
                     createDefinition = sqlPlusBlock(ShellDb2Util.removeSchema(createDefinition, procedure.getSchema()));
@@ -492,7 +493,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<Db2Trigger> triggers = this.dbClient.selectTriggers(this.dbName);
+        List<Db2Trigger> triggers = this.dbClient.selectTriggers(this.schema);
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (Db2Trigger trigger : triggers) {
                 try {
@@ -504,7 +505,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
                     String line3 = "-- ----------------------------";
                     String dropTrigger = ShellDb2Helper.buildDropIfExistsSql("TRIGGER", trigger.getName());
                     String createDefinition = trigger.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateTrigger(this.dbName, trigger.getName());
+                    //                String createDefinition = this.dbClient.showCreateTrigger(this.schema, trigger.getName());
                     // TODO: 去除特定架构
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(trigger.getSchema(), this.dialect) + ".", "");
                     createDefinition = sqlPlusBlock(ShellDb2Util.removeSchema(createDefinition, trigger.getSchema()));
@@ -523,7 +524,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpSequence() throws Exception {
-        List<Db2Sequence> sequences = this.dbClient.selectSequences(this.dbName);
+        List<Db2Sequence> sequences = this.dbClient.selectSequences(this.schema);
         if (CollectionUtil.isNotEmpty(sequences)) {
             for (Db2Sequence sequence : sequences) {
                 if (isSystemGeneratedSequence(sequence.getName())) {
@@ -538,7 +539,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
                     String line3 = "-- ----------------------------";
                     String dropSequence = ShellDb2Helper.buildDropIfExistsSql("SEQUENCE", sequence.getName());
                     String createDefinition = sequence.getCreateDefinition();
-                    //                String createDefinition = this.dbClient.showCreateTrigger(this.dbName, trigger.getName());
+                    //                String createDefinition = this.dbClient.showCreateTrigger(this.schema, trigger.getName());
                     // TODO: 去除特定架构
                     //                createDefinition = createDefinition.replaceFirst(DBUtil.wrap(trigger.getSchema(), this.dialect) + ".", "");
                     createDefinition = sqlStatement(ShellDb2Util.removeSchema(createDefinition, sequence.getSchema()));

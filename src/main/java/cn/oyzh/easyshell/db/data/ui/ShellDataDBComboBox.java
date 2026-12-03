@@ -24,7 +24,7 @@ public class ShellDataDBComboBox extends FXComboBox<String> {
     private ShellDataAdapter adapter;
 
     /**
-     * 初始化数据库列表
+     * 初始化作用域列表
      *
      * @param adapter 适配器
      * @param client  客户端
@@ -34,21 +34,21 @@ public class ShellDataDBComboBox extends FXComboBox<String> {
     }
 
     /**
-     * 初始化数据库列表并选中指定数据库
+     * 初始化作用域列表并选中指定作用域
      *
-     * @param adapter 适配器
-     * @param client  客户端
-     * @param dbName  数据库名称
+     * @param adapter      适配器
+     * @param client       客户端
+     * @param defaultScope 默认选中的作用域名称
      */
-    public void init(ShellDataAdapter adapter, Object client, String dbName) {
+    public void init(ShellDataAdapter adapter, Object client, String defaultScope) {
         this.adapter = adapter;
         this.clearItems();
-        List<String> databases = adapter.databases(client);
-        if (CollectionUtil.isNotEmpty(databases)) {
-            this.setItem(databases);
+        List<String> scopes = adapter.scopes(client);
+        if (CollectionUtil.isNotEmpty(scopes)) {
+            this.setItem(scopes);
         }
-        if (StringUtil.isNotBlank(dbName)) {
-            this.select(dbName);
+        if (StringUtil.isNotBlank(defaultScope)) {
+            this.select(defaultScope);
         }
     }
 

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.postgresql.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -32,10 +33,23 @@ public class ShellPostgresqlDataRunSqlFileHandler extends DBDataRunFileHandler<S
      * 构造 Postgresql执行SQL文件处理器
      *
      * @param dbClient 数据库客户端
-     * @param dbName   数据库名称
+     * @param schema   模式名称
      */
-    public ShellPostgresqlDataRunSqlFileHandler(ShellPostgresqlClient dbClient, String dbName) {
-        super(dbName);
+    public ShellPostgresqlDataRunSqlFileHandler(ShellPostgresqlClient dbClient, String schema) {
+        this(dbClient, null, schema);
+    }
+
+    /**
+     * 构造 Postgresql执行SQL文件处理器
+     *
+     * @param dbClient 数据库客户端
+     * @param database 库名称
+     * @param schema   模式名称
+     */
+    public ShellPostgresqlDataRunSqlFileHandler(ShellPostgresqlClient dbClient, String database, String schema) {
+        super(DBDialect.POSTGRESQL);
+        this.schema = schema;
+        this.dbName = database;
         this.dbClient = dbClient;
     }
 
@@ -126,11 +140,11 @@ public class ShellPostgresqlDataRunSqlFileHandler extends DBDataRunFileHandler<S
         try {
             // 转储文件的源模式与当前模式不一致时，自动重写模式限定
             if (StringUtil.isNotBlank(this.sourceSchema)
-                    && !StringUtil.equalsIgnoreCase(this.sourceSchema, this.dbName)) {
-                sql = ShellPostgresqlUtil.replaceSchema(sql, this.sourceSchema, this.dbName);
+                    && !StringUtil.equalsIgnoreCase(this.sourceSchema, this.schema)) {
+                sql = ShellPostgresqlUtil.replaceSchema(sql, this.sourceSchema, this.schema);
                 // pg_get_serial_sequence 的表名是字符串字面量，需单独替换其中的模式限定
                 if (sql.contains("pg_get_serial_sequence(")) {
-                    sql = sql.replace("\"" + this.sourceSchema + "\".", "\"" + this.dbName + "\".");
+                    sql = sql.replace("\"" + this.sourceSchema + "\".", "\"" + this.schema + "\".");
                 }
             }
             // 新增记录用批量处理
@@ -140,7 +154,7 @@ public class ShellPostgresqlDataRunSqlFileHandler extends DBDataRunFileHandler<S
             }
             // 执行其他语句前先落盘批量插入，保证语句顺序
             this.doBatchInsert();
-            this.dbClient.executeSqlSimple(this.dbName, sql);
+            this.dbClient.executeSqlSimple(this.dbName, this.schema, sql);
             this.processedIncr();
             return true;
         } catch (InterruptedException ex) {
@@ -312,7 +326,7 @@ public class ShellPostgresqlDataRunSqlFileHandler extends DBDataRunFileHandler<S
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) throws Exception {
         try {
-            int result = this.dbClient.insertBatch(this.dbName, list, parallel);
+            int result = this.dbClient.insertBatch(this.dbName, this.schema, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

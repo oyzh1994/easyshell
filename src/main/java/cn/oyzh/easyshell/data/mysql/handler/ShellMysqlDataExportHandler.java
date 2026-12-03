@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.mysql.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -59,7 +60,8 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
      * @param dbName   数据库名称
      */
     public ShellMysqlDataExportHandler(ShellMysqlClient dbClient, String dbName) {
-        super(dbName);
+        super(DBDialect.MYSQL);
+        this.dbName = dbName;
         this.dbClient = dbClient;
         this.config = new DBDataExportConfig();
     }
@@ -142,7 +144,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);
-                            param.setDbName(this.name);
+                            param.setDbName(this.dbName);
                             param.setTableName(tableName);
                             param.setLimit((long) this.queryLimit);
                             records = this.dbClient.selectRecords(param);

@@ -20,9 +20,9 @@ public class SQLiteDataRunSqlFileHandler extends DBDataRunFileHandler<String> {
     private final ShellSqliteClient client;
 
     public SQLiteDataRunSqlFileHandler(ShellSqliteClient client, String dbName) {
-        super(dbName);
+        super(DBDialect.SQLITE);
+        this.dbName = dbName;
         this.client = client;
-        this.dialect = DBDialect.SQLITE;
     }
 
     @Override

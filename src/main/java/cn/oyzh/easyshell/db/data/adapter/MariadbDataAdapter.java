@@ -51,7 +51,7 @@ public class MariadbDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public List<String> databases(Object client) {
+    public List<String> scopes(Object client) {
         List<String> list = new ArrayList<>();
         for (MariadbDatabase database : ((ShellMariadbClient) client).selectDatabases()) {
             list.add(database.getName());
@@ -96,7 +96,7 @@ public class MariadbDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public String defaultDatabase(Object client) {
+    public String defaultScope(Object client) {
         return null;
     }
 
@@ -188,16 +188,16 @@ public class MariadbDataAdapter implements ShellDataAdapter {
     public void applyTransportHandler(DataTransportHandler handler,
                                       Object sourceClient,
                                       Object targetClient,
-                                      String sourceDatabase,
-                                      String targetDatabase,
+                                      String sourceScope,
+                                      String targetScope,
                                       int dataType,
                                       Map<ShellDataObjectType, List<DBDataTransportObject>> objects) {
         ShellMariadbDataTransportHandler transportHandler = (ShellMariadbDataTransportHandler) handler;
         transportHandler.setDataType(dataType);
         transportHandler.setSourceClient((ShellMariadbClient) sourceClient);
         transportHandler.setTargetClient((ShellMariadbClient) targetClient);
-        transportHandler.setSourceDatabase(sourceDatabase);
-        transportHandler.setTargetDatabase(targetDatabase);
+        transportHandler.setSourceDatabase(sourceScope);
+        transportHandler.setTargetDatabase(targetScope);
         transportHandler.setTables(objects.get(ShellDataObjectType.TABLE));
         transportHandler.setViews(objects.get(ShellDataObjectType.VIEW));
         transportHandler.setFunctions(objects.get(ShellDataObjectType.FUNCTION));
@@ -217,7 +217,7 @@ public class MariadbDataAdapter implements ShellDataAdapter {
         ShellDataImportFile file = new ShellDataImportFile();
         file.setAdapter(this);
         file.setClient(client);
-        file.setDbName(dbName);
+        file.setScope(dbName);
         return file;
     }
 }

@@ -52,7 +52,7 @@ public class H2DataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public List<String> databases(Object client) {
+    public List<String> scopes(Object client) {
         List<String> list = new ArrayList<>();
         for (H2Schema schema : ((ShellH2Client) client).selectSchemas()) {
             list.add(schema.getName());
@@ -102,7 +102,7 @@ public class H2DataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public String defaultDatabase(Object client) {
+    public String defaultScope(Object client) {
         return ((ShellH2Client) client).schema();
     }
 
@@ -221,16 +221,16 @@ public class H2DataAdapter implements ShellDataAdapter {
     public void applyTransportHandler(DataTransportHandler handler,
                                       Object sourceClient,
                                       Object targetClient,
-                                      String sourceDatabase,
-                                      String targetDatabase,
+                                      String sourceScope,
+                                      String targetScope,
                                       int dataType,
                                       Map<ShellDataObjectType, List<DBDataTransportObject>> objects) {
         H2DataTransportHandler transportHandler = (H2DataTransportHandler) handler;
         transportHandler.setDataType(dataType);
         transportHandler.setSourceClient((ShellH2Client) sourceClient);
         transportHandler.setTargetClient((ShellH2Client) targetClient);
-        transportHandler.setSourceDatabase(sourceDatabase);
-        transportHandler.setTargetDatabase(targetDatabase);
+        transportHandler.setSourceDatabase(sourceScope);
+        transportHandler.setTargetDatabase(targetScope);
         transportHandler.setTables(objects.get(ShellDataObjectType.TABLE));
         transportHandler.setViews(objects.get(ShellDataObjectType.VIEW));
     }
@@ -253,7 +253,7 @@ public class H2DataAdapter implements ShellDataAdapter {
         ShellDataImportFile file = new ShellDataImportFile();
         file.setAdapter(this);
         file.setClient(client);
-        file.setDbName(dbName);
+        file.setScope(dbName);
         return file;
     }
 }

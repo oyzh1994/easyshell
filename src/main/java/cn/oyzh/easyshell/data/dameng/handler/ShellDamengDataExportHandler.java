@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.dameng.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -59,7 +60,8 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
      * @param schema   模式名称
      */
     public ShellDamengDataExportHandler(ShellDamengClient dbClient, String schema) {
-        super(schema);
+        super(DBDialect.DAMENG);
+        this.schema = schema;
         this.dbClient = dbClient;
         this.config = new DBDataExportConfig();
     }
@@ -142,7 +144,7 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);
-                            param.setSchema(this.name);
+                            param.setSchema(this.schema);
                             param.setTableName(tableName);
                             param.setLimit((long) this.queryLimit);
                             records = this.dbClient.selectRecords(param);

@@ -773,8 +773,8 @@ public class OracleDockerIntegrationTest {
             ShellOracleDataTransportHandler handler = new ShellOracleDataTransportHandler();
             handler.setSourceClient(sourceClient);
             handler.setTargetClient(targetClient);
-            handler.setSourceDatabase("DEMO");
-            handler.setTargetDatabase(targetSchema);
+            handler.setSourceSchema("DEMO");
+            handler.setTargetSchema(targetSchema);
             handler.setDataType(0);
             DBDataTransportObject table = new DBDataTransportObject();
             table.setName(tableName);
@@ -1441,8 +1441,8 @@ public class OracleDockerIntegrationTest {
             ShellOracleDataTransportHandler handler = new ShellOracleDataTransportHandler();
             handler.setSourceClient(client);
             handler.setTargetClient(targetClient);
-            handler.setSourceDatabase(schema);
-            handler.setTargetDatabase(targetSchema);
+            handler.setSourceSchema(schema);
+            handler.setTargetSchema(targetSchema);
             handler.setDataType(0);
             DBDataTransportObject table = new DBDataTransportObject();
             table.setName(tableName);

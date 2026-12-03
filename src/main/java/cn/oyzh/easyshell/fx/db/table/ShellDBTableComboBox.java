@@ -29,10 +29,22 @@ public class ShellDBTableComboBox extends FXComboBox<String> {
      *
      * @param schema    模式名
      * @param tableName 数据表名
-     * @param client    达梦客户端
+     * @param client    数据库客户端
      */
     public void init(String schema, String tableName, DBClient client) {
-        List<? extends DBTable> list = client.selectTablesSimple(schema);
+        this.init(null, schema, tableName, client);
+    }
+
+    /**
+     * 初始化数据表下拉选项并选中指定数据表
+     *
+     * @param database  库名，可为空
+     * @param schema    模式名
+     * @param tableName 数据表名
+     * @param client    数据库客户端
+     */
+    public void init(String database, String schema, String tableName, DBClient client) {
+        List<? extends DBTable> list = client.selectTablesSimple(database, schema);
         this.setItem(list.parallelStream().map(DBTable::getName).toList());
         if (tableName != null) {
             this.select(tableName);

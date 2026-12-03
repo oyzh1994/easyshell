@@ -226,8 +226,8 @@ public class ShellDBDataRunFileController extends AbstractShellDBDataController 
         if (this.dbClient instanceof ShellBaseClient baseClient) {
             this.dbInfo = baseClient;
         }
-        String dbName = this.getProp("dbName");
-        this.database.init(this.adapter, this.dbClient, dbName);
+        String scope = this.getProp("dbName");
+        this.database.init(this.adapter, this.dbClient, scope);
         if (this.dbInfo != null && this.dbInfo.getShellConnect() != null) {
             this.connect.setText(this.dbInfo.getShellConnect().getName());
         }

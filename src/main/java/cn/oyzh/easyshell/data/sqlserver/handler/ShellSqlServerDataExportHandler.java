@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.sqlserver.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -59,7 +60,20 @@ public class ShellSqlServerDataExportHandler extends DBDataExportHandler {
      * @param schema   模式名称
      */
     public ShellSqlServerDataExportHandler(ShellSqlServerClient dbClient, String schema) {
-        super(schema);
+        this(dbClient, null, schema);
+    }
+
+    /**
+     * 构造 SqlServer数据导出处理器
+     *
+     * @param dbClient 数据库客户端
+     * @param database 库名称
+     * @param schema   模式名称
+     */
+    public ShellSqlServerDataExportHandler(ShellSqlServerClient dbClient, String database, String schema) {
+        super(DBDialect.SQLSERVER);
+        this.schema = schema;
+        this.dbName = database;
         this.dbClient = dbClient;
         this.config = new DBDataExportConfig();
     }
@@ -142,7 +156,8 @@ public class ShellSqlServerDataExportHandler extends DBDataExportHandler {
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);
-                            param.setSchema(this.name);
+                            param.setDbName(this.dbName);
+                            param.setSchema(this.schema);
                             param.setTableName(tableName);
                             param.setLimit((long) this.queryLimit);
                             records = this.dbClient.selectRecords(param);

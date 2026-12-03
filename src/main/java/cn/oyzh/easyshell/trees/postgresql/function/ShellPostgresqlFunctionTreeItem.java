@@ -26,6 +26,16 @@ import cn.oyzh.fx.plus.window.StageManager;
 public class ShellPostgresqlFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBObjectTreeItemValue, PostgresqlFunction, ShellPostgresqlClient, ShellPostgresqlFunctionsTreeItem> {
 
     /**
+     * 获取所属库名称
+     *
+     * @return 库名称
+     */
+    private String ownerDbName() {
+        ShellPostgresqlSchemaTreeItem schemaItem = this.scopeItem();
+        return schemaItem == null ? null : schemaItem.databaseName();
+    }
+
+    /**
      * 构造Postgresql数据库树函数节点
      *
      * @param function 函数
@@ -164,7 +174,7 @@ public class ShellPostgresqlFunctionTreeItem extends ShellDBFunctionTreeItem<She
         try {
             this.setLoaded(true);
             this.setLoading(true);
-            PostgresqlFunction function = this.client().selectFunction(this.dbName(), this.functionName());
+            PostgresqlFunction function = this.client().selectFunction(this.ownerDbName(), this.dbName(), this.functionName());
             if (function != null) {
                 this.value().copy(function);
             }

@@ -53,7 +53,7 @@ public class MongoDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public List<String> databases(Object client) {
+    public List<String> scopes(Object client) {
         List<String> list = new ArrayList<>();
         for (MongoDatabase database : ((ShellMongoClient) client).listDatabases()) {
             list.add(database.getName());
@@ -104,7 +104,7 @@ public class MongoDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public String defaultDatabase(Object client) {
+    public String defaultScope(Object client) {
         return null;
     }
 
@@ -209,7 +209,7 @@ public class MongoDataAdapter implements ShellDataAdapter {
         List<ShellMongoDataImportFile> list = new ArrayList<>();
         for (ShellDataImportFile file : files) {
             ShellMongoDataImportFile importFile = new ShellMongoDataImportFile();
-            importFile.setDbName(file.getDbName());
+            importFile.setDbName(file.getScope());
             importFile.setDbClient((ShellMongoClient) file.getClient());
             importFile.setFile(file.getFile());
             importFile.setTargetTableName(file.getTargetTableName());
@@ -222,16 +222,16 @@ public class MongoDataAdapter implements ShellDataAdapter {
     public void applyTransportHandler(DataTransportHandler handler,
                                       Object sourceClient,
                                       Object targetClient,
-                                      String sourceDatabase,
-                                      String targetDatabase,
+                                      String sourceScope,
+                                      String targetScope,
                                       int dataType,
                                       Map<ShellDataObjectType, List<DBDataTransportObject>> objects) {
         ShellMongoDataTransportHandler transportHandler = (ShellMongoDataTransportHandler) handler;
         transportHandler.setDataType(dataType);
         transportHandler.setSourceClient((ShellMongoClient) sourceClient);
         transportHandler.setTargetClient((ShellMongoClient) targetClient);
-        transportHandler.setSourceDatabase(sourceDatabase);
-        transportHandler.setTargetDatabase(targetDatabase);
+        transportHandler.setSourceDatabase(sourceScope);
+        transportHandler.setTargetDatabase(targetScope);
         transportHandler.setTables(objects.get(ShellDataObjectType.TABLE));
         transportHandler.setFunctions(objects.get(ShellDataObjectType.FUNCTION));
     }
@@ -254,7 +254,7 @@ public class MongoDataAdapter implements ShellDataAdapter {
         ShellDataImportFile file = new ShellDataImportFile();
         file.setAdapter(this);
         file.setClient(client);
-        file.setDbName(dbName);
+        file.setScope(dbName);
         return file;
     }
 }

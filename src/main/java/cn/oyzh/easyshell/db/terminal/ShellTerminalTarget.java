@@ -52,6 +52,18 @@ public interface ShellTerminalTarget {
     String scope();
 
     /**
+     * 获取所属数据库名称。
+     * <p>
+     * 库与模式分层的数据库（如 PostgreSQL）在模式终端下需要额外的库上下文，
+     * 其余数据库无库维度，返回 {@code null}。
+     *
+     * @return 数据库名称
+     */
+    default String database() {
+        return null;
+    }
+
+    /**
      * 获取连接名称。
      *
      * @return 连接名称

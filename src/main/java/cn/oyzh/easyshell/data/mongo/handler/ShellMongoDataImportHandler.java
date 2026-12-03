@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.mongo.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -57,7 +58,8 @@ public class ShellMongoDataImportHandler extends DBDataImportHandler<MongoRecord
      * @param dbName   数据库名称
      */
     public ShellMongoDataImportHandler(ShellMongoClient dbClient, String dbName) {
-        super(dbName);
+        super(DBDialect.MONGODB);
+        this.dbName = dbName;
         this.dbClient = dbClient;
         this.config = new DBDataImportConfig();
     }
@@ -88,7 +90,7 @@ public class ShellMongoDataImportHandler extends DBDataImportHandler<MongoRecord
             this.message("Importing Records of Collection " + tableName);
             // 复制模式
             if (this.config.isCopyMode()) {
-                this.dbClient.clearCollection(this.name, tableName);
+                this.dbClient.clearCollection(this.dbName, tableName);
             }
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 // 获取数据库表字段
@@ -210,7 +212,7 @@ public class ShellMongoDataImportHandler extends DBDataImportHandler<MongoRecord
     public void doBatchInsert(List<MongoRecord> list, boolean parallel) {
         try {
             for (MongoRecord record : list) {
-                record.getColumns().forEach(c -> c.setDbName(this.name));
+                record.getColumns().forEach(c -> c.setDbName(this.dbName));
             }
             List<BsonValue> records = this.dbClient.insertCollectionRecord(list);
             this.processedIncr(records.size());

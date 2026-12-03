@@ -22,7 +22,8 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
     private final ShellSqliteClient client;
 
     public SQLiteDataDumpHandler(ShellSqliteClient client, String dbName) {
-        super(dbName, DBDialect.SQLITE);
+        super(DBDialect.SQLITE);
+        this.dbName = dbName;
         this.client = client;
     }
 

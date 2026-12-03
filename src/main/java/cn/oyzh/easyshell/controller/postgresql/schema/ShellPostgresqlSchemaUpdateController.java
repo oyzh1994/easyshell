@@ -1,9 +1,11 @@
 package cn.oyzh.easyshell.controller.postgresql.schema;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
-import cn.oyzh.easyshell.trees.postgresql.root.ShellPostgresqlRootTreeItem;
-import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
+import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -31,7 +33,7 @@ public class ShellPostgresqlSchemaUpdateController extends StageController {
      * 名称
      */
     @FXML
-    private ReadOnlyTextField name;
+    private ClearableTextField name;
 
     /**
      * db模式
@@ -39,21 +41,46 @@ public class ShellPostgresqlSchemaUpdateController extends StageController {
     private PostgresqlSchema schema;
 
     /**
-     * db连接节点
+     * 数据库节点
      */
-    private ShellPostgresqlRootTreeItem connectItem;
+    private ShellPostgresqlDatabaseTreeItem dbItem;
 
     /**
-     * 编辑db库
+     * 编辑模式
      */
     @FXML
     private void save() {
         try {
+            // 检查名称
+            if (!this.name.validate()) {
+                return;
+            }
+            String newName = this.name.getText();
+            String oldName = this.schema.getName();
+            // 名称未变更，直接关闭
+            if (StringUtil.equals(newName, oldName)) {
+                this.closeWindow();
+                return;
+            }
+            // 检查模式是否存在
+            if (this.dbItem.existSchema(newName)) {
+                MessageBox.warn(ShellI18nHelper.alreadyExists(newName), this.getWindow());
+                return;
+            }
             PostgresqlSchema schema = new PostgresqlSchema();
-            schema.setName(this.name.getText());
-            // 修改数据库
-            if (this.connectItem.alterSchema(schema)) {
-                ShellPostgresqlEventUtil.schemaUpdated(this.connectItem, schema);
+            schema.setName(newName);
+            schema.setDbName(this.dbItem.dbName());
+            // 记录原始名称，供客户端生成重命名语句
+            schema.setOriginalName(oldName);
+            // 修改模式
+            if (this.dbItem.alterSchema(schema)) {
+                // 同步树节点显示的名称
+                this.schema.setName(newName);
+                this.schema.commitCurrentData();
+                this.dbItem.refreshSchema(newName);
+                this.setProp("schemaName", newName);
+                this.setProp("oldSchemaName", oldName);
+                ShellPostgresqlEventUtil.schemaUpdated(this.dbItem, schema);
                 this.closeWindow();
             } else {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
@@ -66,8 +93,8 @@ public class ShellPostgresqlSchemaUpdateController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         this.schema = this.getProp("database");
-        this.connectItem = this.getProp("connectItem");
-        // 数据库名
+        this.dbItem = this.getProp("dbItem");
+        // 模式名
         this.name.setText(this.schema.getName());
         super.onWindowShown(event);
         this.stage.switchOnTab();

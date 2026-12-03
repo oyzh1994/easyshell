@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -43,6 +44,16 @@ import java.util.List;
  * @since 2026-09-02
  */
 public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTreeItemValue, PostgresqlTable, ShellPostgresqlClient, ShellPostgresqlTablesTreeItem> {
+
+    /**
+     * 获取所属库名称
+     *
+     * @return 库名称
+     */
+    private String ownerDbName() {
+        ShellPostgresqlSchemaTreeItem schemaItem = this.scopeItem();
+        return schemaItem == null ? null : schemaItem.databaseName();
+    }
 
     /**
      * 表列信息缓存
@@ -168,12 +179,12 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
 
     @Override
     public void dump() {
-        ShellPostgresqlViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+        ShellPostgresqlViewFactory.dumpData(this.client(), PostgresqlDataAdapter.scopeName(this.ownerDbName(), this.dbName()), this.tableName(), 2);
     }
 
     @Override
     public void export() {
-        ShellPostgresqlViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+        ShellPostgresqlViewFactory.exportData(this.client(), PostgresqlDataAdapter.scopeName(this.ownerDbName(), this.dbName()), this.tableName());
     }
 
     @Override
@@ -224,7 +235,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
     @Override
     public void loadChild() {
         try {
-            PostgresqlTable table = this.client().selectTable(this.dbName(), this.tableName());
+            PostgresqlTable table = this.client().selectTable(this.ownerDbName(), this.dbName(), this.tableName());
             if (table != null) {
                 this.value().copy(table);
             }
@@ -248,6 +259,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
         param.setFilters(filters);
         param.setColumns(columns);
         param.setSchema(this.dbName());
+        param.setDbName(this.ownerDbName());
         param.setStart(pageNo * limit);
         param.setTableName(this.tableName());
         List<PostgresqlRecord> rows = this.client().selectRecords(param);
@@ -263,7 +275,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
      * @return 列列表
      */
     public List<PostgresqlColumn> columns() {
-        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.tableName()));
+        return this.client().selectColumns(new ShellColumnSelectParam(this.ownerDbName(), this.dbName(), this.tableName()));
     }
 
     /**
@@ -272,7 +284,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
      * @return 索引列表
      */
     public List<PostgresqlIndex> indexes() {
-        return this.client().indexes(this.dbName(), this.tableName());
+        return this.client().indexes(this.ownerDbName(), this.dbName(), this.tableName());
     }
 
     /**
@@ -281,7 +293,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
      * @return 检查约束列表
      */
     public List<PostgresqlCheck> checks() {
-        return this.client().selectChecks(this.dbName(), this.tableName());
+        return this.client().selectChecks(this.ownerDbName(), this.dbName(), this.tableName());
     }
 
     /**
@@ -290,7 +302,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
      * @return 外键列表
      */
     public List<PostgresqlForeignKey> foreignKeys() {
-        return this.client().selectForeignKeys(this.dbName(), this.tableName());
+        return this.client().selectForeignKeys(this.ownerDbName(), this.dbName(), this.tableName());
     }
 
     /**
@@ -299,7 +311,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
      * @return 触发器列表
      */
     public List<PostgresqlTrigger> triggers() {
-        return this.client().selectTriggers(this.dbName(), this.tableName());
+        return this.client().selectTriggers(this.ownerDbName(), this.dbName(), this.tableName());
     }
 
     /**
@@ -359,6 +371,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
         PostgresqlInsertRecordParam param = new PostgresqlInsertRecordParam();
         param.setRecord(recordData);
         param.setSchema(this.dbName());
+        param.setDbName(this.ownerDbName());
         param.setPrimaryKey(primaryKey);
         param.setTableName(this.tableName());
         return this.client().insertRecord(param);
@@ -373,6 +386,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
     public int deleteRecord(DBRecordData recordData) {
         PostgresqlDeleteRecordParam param = new PostgresqlDeleteRecordParam();
         param.setSchema(this.dbName());
+        param.setDbName(this.ownerDbName());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
         return this.client().deleteRecord(param);
@@ -387,6 +401,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
     public int deleteRecord(PostgresqlRecordPrimaryKey primaryKey) {
         PostgresqlDeleteRecordParam param = new PostgresqlDeleteRecordParam();
         param.setSchema(this.dbName());
+        param.setDbName(this.ownerDbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         return this.client().deleteRecord(param);
@@ -401,6 +416,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
     public PostgresqlRecord selectRecord(PostgresqlRecordPrimaryKey primaryKey) {
         ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>();
         param.setSchema(this.dbName());
+        param.setDbName(this.ownerDbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         return this.client().selectRecord(param);
@@ -416,6 +432,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
     public int updateRecord(DBRecordData recordData, PostgresqlRecordPrimaryKey primaryKey) {
         PostgresqlUpdateRecordParam param = new PostgresqlUpdateRecordParam();
         param.setSchema(this.dbName());
+        param.setDbName(this.ownerDbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         param.setUpdateRecord(recordData);
@@ -432,6 +449,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
         PostgresqlUpdateRecordParam param = new PostgresqlUpdateRecordParam();
         param.setSchema(this.dbName());
+        param.setDbName(this.ownerDbName());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);
         param.setRecord(originalRecordData);

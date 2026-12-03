@@ -52,10 +52,11 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
      * 构造 Dameng数据导入处理器
      *
      * @param dbClient 数据库客户端
-     * @param name     名称
+     * @param schema   模式名称
      */
-    public ShellDamengDataImportHandler(ShellDamengClient dbClient, String name) {
-        super(name);
+    public ShellDamengDataImportHandler(ShellDamengClient dbClient, String schema) {
+        super(DBDialect.DAMENG);
+        this.schema = schema;
         this.dbClient = dbClient;
         this.config = new DBDataImportConfig();
     }
@@ -86,9 +87,9 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
             this.message("Importing Records of Table " + tableName);
             // 复制模式
             if (this.config.isCopyMode()) {
-                this.dbClient.clearTable(this.name, tableName);
+                this.dbClient.clearTable(this.schema, tableName);
             }
-            DamengColumns columns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getDbName(), tableName)));
+            DamengColumns columns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), tableName)));
             if (columns.isIdentityAutoIncrementType()) {
                 String line = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " ON;";
                 this.addInsert(line);
@@ -98,7 +99,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
                     return;
                 }
                 // 获取数据库表字段
-                DamengColumns dbColumns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.name, tableName)));
+                DamengColumns dbColumns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -224,7 +225,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) {
         try {
-            int result = this.dbClient.insertBatch(this.name, list, parallel);
+            int result = this.dbClient.insertBatch(this.schema, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

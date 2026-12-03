@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.db2.schema;
 
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
-import cn.oyzh.easyshell.trees.db2.root.ShellDb2RootTreeItem;
+import cn.oyzh.easyshell.trees.db2.database.ShellDb2DatabaseTreeItem;
 import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
 import cn.oyzh.fx.gui.text.field.PasswordTextField;
 import cn.oyzh.fx.plus.FXConst;
@@ -46,7 +46,7 @@ public class ShellDb2SchemaUpdateController extends StageController {
     /**
      * db连接节点
      */
-    private ShellDb2RootTreeItem connectItem;
+    private ShellDb2DatabaseTreeItem dbItem;
 
     /**
      * 编辑db库
@@ -58,8 +58,8 @@ public class ShellDb2SchemaUpdateController extends StageController {
             schema.setName(this.name.getText());
             schema.setPassword(this.password.getPassword());
             // 修改数据库
-            if (this.connectItem.alterSchema(schema)) {
-                ShellDb2EventUtil.schemaUpdated(this.connectItem, schema);
+            if (this.dbItem.alterSchema(schema)) {
+                ShellDb2EventUtil.schemaUpdated(this.dbItem, schema);
                 this.closeWindow();
             } else {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
@@ -72,7 +72,7 @@ public class ShellDb2SchemaUpdateController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         this.schema = this.getProp("database");
-        this.connectItem = this.getProp("connectItem");
+        this.dbItem = this.getProp("dbItem");
         // 数据库名
         this.name.setText(this.schema.getName());
         super.onWindowShown(event);

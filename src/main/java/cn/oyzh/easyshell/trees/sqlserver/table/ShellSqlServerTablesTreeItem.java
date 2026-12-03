@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlserver.table;
 
+import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
@@ -36,7 +37,9 @@ public class ShellSqlServerTablesTreeItem extends ShellDBTableGroupTreeItem<Shel
 
     @Override
     protected List<SqlServerTable> selectItems() {
-        return this.client().selectTablesSimple(this.dbName());
+        // 注意：父节点是模式节点，dbName() 返回的是模式名，库名需通过 databaseName() 获取
+        ShellSqlServerSchemaTreeItem parent = this.parent();
+        return this.client().selectTablesSimple(parent == null ? null : parent.databaseName(), this.dbName());
     }
 
     @Override
@@ -71,14 +74,14 @@ public class ShellSqlServerTablesTreeItem extends ShellDBTableGroupTreeItem<Shel
      * 导出数据
      */
     private void exportData() {
-        ShellSqlServerViewFactory.exportData(this.client(), this.dbName(), null);
+        ShellSqlServerViewFactory.exportData(this.client(), SqlServerDataAdapter.scopeName(this.parent().databaseName(), this.dbName()), null);
     }
 
     /**
      * 导入数据
      */
     private void importData() {
-        ShellSqlServerViewFactory.importData(this.client(), this.dbName());
+        ShellSqlServerViewFactory.importData(this.client(), SqlServerDataAdapter.scopeName(this.parent().databaseName(), this.dbName()));
     }
 
     /**
@@ -86,6 +89,7 @@ public class ShellSqlServerTablesTreeItem extends ShellDBTableGroupTreeItem<Shel
      */
     private void addTable() {
         SqlServerTable table = new SqlServerTable();
+        table.setDbName(this.parent().databaseName());
         table.setSchema(this.dbName());
         ShellSqlServerEventUtil.designTable(table, this.parent());
     }

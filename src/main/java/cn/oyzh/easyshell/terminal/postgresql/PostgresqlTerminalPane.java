@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
+import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -79,7 +80,12 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
 
     @Override
     public void flushPrompt() {
-        String str = this.getSchema();
+        String str = this.getSchema() == null ? "" : this.getSchema();
+        // 库与模式分层，提示符带上所属库
+        String database = this.getDbName();
+        if (database != null && !str.isEmpty()) {
+            str = database + "." + str;
+        }
         str += "@" + this.shellConnect().getName();
         if (this.isConnecting()) {
             str += ShellI18nHelper.terminalConnectingPrompt();
@@ -136,7 +142,19 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
      * @param schema 模式名称
      */
     public void init(ShellPostgresqlClient client, String schema) {
+        this.init(client, null, schema);
+    }
+
+    /**
+     * 初始化
+     *
+     * @param client   客户端
+     * @param database 数据库名称
+     * @param schema   模式名称
+     */
+    public void init(ShellPostgresqlClient client, String database, String schema) {
         this.client = client;
+        this.setDbName(database);
         this.setSchema(schema);
         FXUtil.runPulse(() -> {
             this.disableInput();
@@ -217,7 +235,7 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
     }
 
     /**
-     * 应用当前模式的 search_path，确保终端中未限定模式的 SQL 使用提示符中的模式
+     * 应用当前模式（及所属库）的 search_path，确保终端中未限定模式的 SQL 使用提示符中的模式
      */
     private void applySearchPath() {
         if (this.getSchema() == null || this.getSchema().isBlank() || this.client == null || !this.client.isConnected()) {
@@ -225,14 +243,22 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
         }
         Statement statement = null;
         try {
-            Connection connection = this.client.getConnManager().connection();
+            String database = this.getDbName();
+            Connection connection = database == null
+                    ? this.client.getConnManager().connection()
+                    : this.client.getConnManager().connection(database, this.getSchema());
             statement = connection.createStatement();
             statement.execute("SET search_path TO " + DBUtil.wrap(this.getSchema(), DBDialect.POSTGRESQL));
         } catch (Exception ex) {
-            JulLog.warn("set terminal search_path error, schema: {}", this.getSchema(), ex);
+            JulLog.warn("set terminal search_path error, database: {}, schema: {}", this.getDbName(), this.getSchema(), ex);
         } finally {
             IOUtil.close(statement);
         }
+    }
+
+    @Override
+    protected DBQueryResults<? extends DBQueryResult> executeSql(String database, String schema, String sql) {
+        return this.client.executeSql(database, schema, sql);
     }
 
     // /**
@@ -330,6 +356,16 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
         if (input != null && input.stripLeading().startsWith("\\")) {
             return this.evalMetaCommand(input.trim());
         }
+        // 兼容 use 命令，按「库 → 模式」顺序切换上下文
+        if (input != null) {
+            String trimmed = input.trim();
+            if (trimmed.regionMatches(true, 0, "use ", 0, 4)) {
+                String target = trimmed.substring(4).replace(";", "").trim();
+                if (!target.isEmpty()) {
+                    return this.changeContext(this.unquote(target));
+                }
+            }
+        }
         return super.eval(input);
     }
 
@@ -343,6 +379,81 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
         TerminalExecuteResult result = TerminalExecuteResult.ok();
         result.setResult(message);
         return result;
+    }
+
+    /**
+     * 切换终端上下文，支持「库」「库.模式」「模式」三种形式
+     *
+     * @param target 目标名称
+     * @return 执行结果
+     */
+    private TerminalExecuteResult changeContext(String target) {
+        try {
+            String database = this.getDbName();
+            // 库.模式
+            int index = target.indexOf('.');
+            if (index > 0) {
+                String db = target.substring(0, index);
+                String schema = target.substring(index + 1);
+                if (!this.client.existDatabase(db)) {
+                    return this.message("Database \"" + db + "\" does not exist.");
+                }
+                if (!this.client.existSchema(db, schema)) {
+                    return this.message("Schema \"" + schema + "\" does not exist in database \"" + db + "\".");
+                }
+                this.setDbName(db);
+                this.setSchema(schema);
+                this.applySearchPath();
+                return this.message("You are now connected to database \"" + db + "\", schema \"" + schema + "\".");
+            }
+            // 库
+            if (this.client.existDatabase(target)) {
+                String schema = this.defaultSchema(target, this.getSchema());
+                this.setDbName(target);
+                this.setSchema(schema);
+                this.applySearchPath();
+                return this.message("You are now connected to database \"" + target + "\""
+                        + (schema == null ? "" : ", schema \"" + schema + "\"") + ".");
+            }
+            // 模式
+            if (database != null && this.client.existSchema(database, target)) {
+                this.setSchema(target);
+                this.applySearchPath();
+                return this.message("You are now connected to schema \"" + target + "\".");
+            }
+            return this.message("Database or schema \"" + target + "\" does not exist.");
+        } catch (Exception ex) {
+            return TerminalExecuteResult.fail(ex);
+        }
+    }
+
+    /**
+     * 选择目标库的默认模式
+     *
+     * @param database  库名称
+     * @param preferred 优先使用的模式名称
+     * @return 模式名称
+     * @throws Exception 异常
+     */
+    private String defaultSchema(String database, String preferred) throws Exception {
+        if (preferred != null && this.client.existSchema(database, preferred)) {
+            return preferred;
+        }
+        if (this.client.existSchema(database, "public")) {
+            return "public";
+        }
+        List<PostgresqlSchema> schemas = this.client.selectSchemas(database);
+        if (schemas != null && !schemas.isEmpty()) {
+            // 优先非系统模式
+            for (PostgresqlSchema schema : schemas) {
+                String name = schema.getName();
+                if (name != null && !name.startsWith("pg_") && !"information_schema".equals(name)) {
+                    return name;
+                }
+            }
+            return schemas.get(0).getName();
+        }
+        return null;
     }
 
     /**
@@ -365,7 +476,7 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
             case "\\list":
                 return this.execCommand("show databases;");
             case "\\dn":
-                return this.execCommand("show dbs;");
+                return this.execCommand("show schemas;");
             case "\\dt":
                 if (arg == null) {
                     return this.execCommand("show tables;");
@@ -414,9 +525,11 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
             case "\\c":
             case "\\connect":
                 if (arg == null) {
-                    return this.message("You are connected to schema \"" + this.getSchema() + "\".");
+                    String database = this.getDbName();
+                    String context = database == null ? this.getSchema() : database + "." + this.getSchema();
+                    return this.message("You are connected to \"" + context + "\".");
                 }
-                return this.execCommand("use " + this.unquote(arg) + ";");
+                return this.changeContext(this.unquote(arg));
             case "\\x":
                 this.expanded = !this.expanded;
                 return this.message("Expanded display is " + (this.expanded ? "on." : "off."));
@@ -460,7 +573,7 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
     private TerminalExecuteResult evalMetaQuery(String sql) {
         TerminalExecuteResult result = TerminalExecuteResult.ok();
         try {
-            DBQueryResults<ShellPostgresqlExecuteResult> results = this.client.executeSql(this.getSchema(), sql);
+            DBQueryResults<ShellPostgresqlExecuteResult> results = this.client.executeSql(this.getDbName(), this.getSchema(), sql);
             if (!results.isSuccess()) {
                 result.setException(new RuntimeException(results.getErrMsg()));
                 return result;

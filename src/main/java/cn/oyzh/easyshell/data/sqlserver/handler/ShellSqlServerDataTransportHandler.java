@@ -25,8 +25,6 @@ import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 
 /**
  * SqlServer数据传输处理器
@@ -45,6 +43,34 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
      * 目标客户端
      */
     protected ShellSqlServerClient targetClient;
+
+    /**
+     * 来源库名称，为空时使用来源连接默认库
+     */
+    protected String sourceDbName;
+
+    /**
+     * 目标库名称，为空时使用目标连接默认库
+     */
+    protected String targetDbName;
+
+    /**
+     * 设置来源库名称
+     *
+     * @param sourceDbName 来源库名称
+     */
+    public void setSourceDbName(String sourceDbName) {
+        this.sourceDbName = sourceDbName;
+    }
+
+    /**
+     * 设置目标库名称
+     *
+     * @param targetDbName 目标库名称
+     */
+    public void setTargetDbName(String targetDbName) {
+        this.targetDbName = targetDbName;
+    }
 
     /**
      * 视图
@@ -101,12 +127,13 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
                 for (DBDataTransportObject t : this.tables) {
                     SqlServerTable table = new SqlServerTable();
                     table.setName(t.getName());
-                    table.setSchema(this.sourceDatabase);
+                    table.setDbName(this.sourceDbName);
+                    table.setSchema(this.sourceSchema);
                     allTables.add(table);
                 }
                 // 按外键依赖排序，父表在前
                 this.message("sort tables");
-                ShellSqlServerUtil.sortTablesInHandler(allTables, this.sourceClient, this);
+                ShellSqlServerUtil.sortTablesInHandler(allTables, this.sourceDbName, this.sourceClient, this);
                 // 删除目标对象时必须逆序，先删子表再删父表，避免被外键阻塞
                 for (int i = allTables.size() - 1; i >= 0; i--) {
                     this.dropTargetTable(allTables.get(i).getName());
@@ -150,23 +177,23 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
      * 传输用户自定义别名类型和表类型。
      */
     private void transportTypes() {
-        List<SqlServerTypeDefinition> types = this.sourceClient.selectTypes(this.sourceDatabase);
+        List<SqlServerTypeDefinition> types = this.sourceClient.selectTypes(this.sourceDbName, this.sourceSchema);
         for (int i = types.size() - 1; i >= 0; i--) {
             SqlServerTypeDefinition type = types.get(i);
             if (!this.shouldTransportType(type.getName())) {
                 continue;
             }
             String drop = "DROP TYPE IF EXISTS "
-                    + DBUtil.wrap(this.targetDatabase, type.getName(), DBDialect.SQLSERVER) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, drop);
+                    + DBUtil.wrap(this.targetSchema, type.getName(), DBDialect.SQLSERVER) + ";";
+            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, drop);
         }
         for (SqlServerTypeDefinition type : types) {
             if (!this.shouldTransportType(type.getName())) {
                 continue;
             }
             String sql = ShellSqlServerUtil.replaceSchemaForDdl(
-                    type.getCreateDefinition(), this.sourceDatabase, this.targetDatabase);
-            this.targetClient.executeSqlSimple(this.targetDatabase, sql);
+                    type.getCreateDefinition(), this.sourceSchema, this.targetSchema);
+            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, sql);
         }
         if (CollectionUtil.isNotEmpty(types)) {
             this.message("Transport custom types");
@@ -177,7 +204,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
      * 传输独立序列，作为表默认值的依赖。
      */
     private void transportSequences() throws Exception {
-        List<SqlServerSequence> sourceSequences = this.sourceClient.selectSequences(this.sourceDatabase);
+        List<SqlServerSequence> sourceSequences = this.sourceClient.selectSequences(this.sourceDbName, this.sourceSchema);
         if (CollectionUtil.isNotEmpty(sourceSequences)) {
             for (SqlServerSequence sequence : sourceSequences) {
                 this.transportSequence(sequence.getName());
@@ -195,11 +222,11 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         try {
             this.checkInterrupt();
             // 创建表
-            String createDefinition = this.sourceClient.showCreateTable(this.sourceDatabase, tableName);
+            String createDefinition = this.sourceClient.showCreateTable(this.sourceDbName, this.sourceSchema, tableName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
-                    createDefinition, this.sourceDatabase, this.targetDatabase);
+                    createDefinition, this.sourceSchema, this.targetSchema);
             this.executeDefinition(createDefinition);
             this.message("Create Table " + tableName);
             this.processedIncr();
@@ -207,7 +234,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                SqlServerColumns columns = new SqlServerColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, tableName)));
+                SqlServerColumns columns = new SqlServerColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDbName, this.sourceSchema, tableName)));
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
@@ -216,13 +243,14 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);
-                        param.setSchema(this.sourceDatabase);
+                        param.setDbName(this.sourceDbName);
+                        param.setSchema(this.sourceSchema);
                         param.setLimit((long) this.selectLimit);
                         List<SqlServerRecord> records = this.sourceClient.selectRecords(param);
                         if (CollectionUtil.isEmpty(records)) {
                             break;
                         }
-                        List<String> list = ShellSqlServerDataImportHelper.toInsertSql(columns, records, this.targetDatabase);
+                        List<String> list = ShellSqlServerDataImportHelper.toInsertSql(columns, records, this.targetSchema);
                         this.addInsert(list);
                         start += this.selectLimit;
                         // 更新状态
@@ -240,8 +268,8 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
                 // 收尾批量插入
                 this.doBatchInsert();
                 // SqlServer序列值重置
-                for (String sql : ShellSqlServerDataImportHelper.buildSequenceResetSql(columns, this.targetDatabase)) {
-                    this.targetClient.executeSqlSimple(this.targetDatabase, sql);
+                for (String sql : ShellSqlServerDataImportHelper.buildSequenceResetSql(columns, this.targetSchema)) {
+                    this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, sql);
                 }
                 this.message("Transport Table " + tableName + " Finished");
             }
@@ -258,8 +286,8 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
 
     private void dropTargetTable(String tableName) {
         String dropTable = "DROP TABLE IF EXISTS "
-                + DBUtil.wrap(this.targetDatabase, tableName, DBDialect.SQLSERVER) + ";";
-        this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+                + DBUtil.wrap(this.targetSchema, tableName, DBDialect.SQLSERVER) + ";";
+        this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, dropTable);
         this.message("Drop Table " + tableName);
         this.processedIncr();
     }
@@ -274,17 +302,17 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         try {
             this.checkInterrupt();
             // 删除视图
-            String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(this.targetDatabase, viewName, DBDialect.SQLSERVER) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+            String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(this.targetSchema, viewName, DBDialect.SQLSERVER) + ";";
+            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, dropTable);
             this.message("Drop View " + viewName);
             this.processedIncr();
 
             // 创建视图
-            String createDefinition = this.sourceClient.showCreateView(this.sourceDatabase, viewName);
+            String createDefinition = this.sourceClient.showCreateView(this.sourceDbName, this.sourceSchema, viewName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
-                    createDefinition, this.sourceDatabase, this.targetDatabase);
+                    createDefinition, this.sourceSchema, this.targetSchema);
             this.executeDefinition(createDefinition);
             this.message("Create View " + viewName);
             this.processedIncr();
@@ -309,20 +337,20 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         try {
             this.checkInterrupt();
             // 删除函数：重载函数必须带输入参数签名
-            SqlServerFunction sourceFunction = this.sourceClient.selectFunction(this.sourceDatabase, functionName);
+            SqlServerFunction sourceFunction = this.sourceClient.selectFunction(this.sourceDbName, this.sourceSchema, functionName);
             String dropTable = sourceFunction == null || sourceFunction.getName() == null
-                    ? "DROP FUNCTION IF EXISTS " + DBUtil.wrap(this.targetDatabase, functionName, DBDialect.SQLSERVER) + ";"
-                    : ShellSqlServerUtil.dropRoutineSql(this.targetDatabase, functionName, sourceFunction.getParams(), false);
-            this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+                    ? "DROP FUNCTION IF EXISTS " + DBUtil.wrap(this.targetSchema, functionName, DBDialect.SQLSERVER) + ";"
+                    : ShellSqlServerUtil.dropRoutineSql(this.targetSchema, functionName, sourceFunction.getParams(), false);
+            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, dropTable);
             this.message("Drop Function " + functionName);
             this.processedIncr();
 
             // 创建函数
-            String createDefinition = this.sourceClient.showCreateFunction(this.sourceDatabase, functionName);
+            String createDefinition = this.sourceClient.showCreateFunction(this.sourceDbName, this.sourceSchema, functionName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
-                    createDefinition, this.sourceDatabase, this.targetDatabase);
+                    createDefinition, this.sourceSchema, this.targetSchema);
             this.executeDefinition(createDefinition);
             this.message("Create Function " + functionName);
             this.processedIncr();
@@ -347,20 +375,20 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         try {
             this.checkInterrupt();
             // 删除过程：重载过程必须带输入参数签名
-            SqlServerProcedure sourceProcedure = this.sourceClient.selectProcedure(this.sourceDatabase, procedureName);
+            SqlServerProcedure sourceProcedure = this.sourceClient.selectProcedure(this.sourceDbName, this.sourceSchema, procedureName);
             String dropTable = sourceProcedure == null || sourceProcedure.getName() == null
-                    ? "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(this.targetDatabase, procedureName, DBDialect.SQLSERVER) + ";"
-                    : ShellSqlServerUtil.dropRoutineSql(this.targetDatabase, procedureName, sourceProcedure.getParams(), true);
-            this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+                    ? "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(this.targetSchema, procedureName, DBDialect.SQLSERVER) + ";"
+                    : ShellSqlServerUtil.dropRoutineSql(this.targetSchema, procedureName, sourceProcedure.getParams(), true);
+            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, dropTable);
             this.message("Drop Procedure " + procedureName);
             this.processedIncr();
 
             // 创建过程
-            String createDefinition = this.sourceClient.showCreateProcedure(this.sourceDatabase, procedureName);
+            String createDefinition = this.sourceClient.showCreateProcedure(this.sourceDbName, this.sourceSchema, procedureName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
-                    createDefinition, this.sourceDatabase, this.targetDatabase);
+                    createDefinition, this.sourceSchema, this.targetSchema);
             this.executeDefinition(createDefinition);
             this.message("Create Procedure " + procedureName);
             this.processedIncr();
@@ -385,19 +413,17 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         try {
             this.checkInterrupt();
             // 创建触发器定义
-            String createDefinition = this.sourceClient.showCreateTrigger(this.sourceDatabase, triggerName);
-            // SqlServer删除触发器必须指定所属表
-            String triggerTable = this.parseTriggerTable(createDefinition);
+            String createDefinition = this.sourceClient.showCreateTrigger(this.sourceDbName, this.sourceSchema, triggerName);
             String dropTable = "DROP TRIGGER IF EXISTS "
-                    + DBUtil.wrap(this.targetDatabase, triggerName, DBDialect.SQLSERVER) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+                    + DBUtil.wrap(this.targetSchema, triggerName, DBDialect.SQLSERVER) + ";";
+            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, dropTable);
             this.message("Drop Trigger " + triggerName);
             this.processedIncr();
 
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
+//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
-                    createDefinition, this.sourceDatabase, this.targetDatabase);
+                    createDefinition, this.sourceSchema, this.targetSchema);
             this.executeDefinition(createDefinition);
             this.message("Create Trigger " + triggerName);
             this.processedIncr();
@@ -422,26 +448,26 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         try {
             this.checkInterrupt();
             // 删除触发器
-            String dropTable = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(this.targetDatabase, sequenceName, DBDialect.SQLSERVER) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+            String dropTable = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(this.targetSchema, sequenceName, DBDialect.SQLSERVER) + ";";
+            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, dropTable);
             this.message("Drop Sequence " + sequenceName);
             this.processedIncr();
 
             // 创建触发器
-            String createDefinition = this.sourceClient.showCreateSequence(this.sourceDatabase, sequenceName);
+            String createDefinition = this.sourceClient.showCreateSequence(this.sourceDbName, this.sourceSchema, sequenceName);
             // TODO: 去除特定架构
-            //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceDatabase, this.dialect) + ".", "");
+            //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
-                    createDefinition, this.sourceDatabase, this.targetDatabase);
+                    createDefinition, this.sourceSchema, this.targetSchema);
             this.executeDefinition(createDefinition);
-            SqlServerSequence sourceSequence = this.sourceClient.selectSequence(this.sourceDatabase, sequenceName);
+            SqlServerSequence sourceSequence = this.sourceClient.selectSequence(this.sourceDbName, this.sourceSchema, sequenceName);
             if (sourceSequence != null && sourceSequence.getCurrentVal() != null) {
-                String sequence = DBUtil.wrap(this.targetDatabase, sequenceName, DBDialect.SQLSERVER);
+                String sequence = DBUtil.wrap(this.targetSchema, sequenceName, DBDialect.SQLSERVER);
                     java.math.BigInteger next = sourceSequence.getCurrentVal();
                     if (sourceSequence.getIncrementBy() != null) {
                         next = next.add(sourceSequence.getIncrementBy());
                     }
-                    this.targetClient.executeSqlSimple(this.targetDatabase,
+                    this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema,
                             "ALTER SEQUENCE " + sequence + " RESTART WITH " + next + ";");
             }
             this.message("Create Sequence " + sequenceName);
@@ -464,33 +490,14 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
      */
     private void executeDefinition(String definition) {
         for (String sql : ShellSqlServerUtil.splitSqlServerBatches(definition)) {
-            this.targetClient.executeSqlSimple(this.targetDatabase, sql);
+            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, sql);
         }
-    }
-
-    /**
-     * 从触发器创建语句中解析所属表名称
-     *
-     * @param definition 触发器创建语句
-     * @return 表名称
-     */
-    private String parseTriggerTable(String definition) {
-        if (StringUtil.isBlank(definition)) {
-            return null;
-        }
-        Matcher matcher = Pattern.compile("(?is)\\bON\\s+((?:\\[[^\\]]+\\]|[\\p{L}\\p{N}_$]+)(?:\\s*\\.\\s*(?:\\[[^\\]]+\\]|[\\p{L}\\p{N}_$]+))?)").matcher(definition);
-        if (!matcher.find()) {
-            return null;
-        }
-        String table = matcher.group(1);
-        table = ShellSqlServerUtil.removeSchema(table, this.sourceDatabase);
-        return table.replace("[", "").replace("]", "").replace(" ", "");
     }
 
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) {
         try {
-            int result = this.targetClient.insertBatch(this.targetDatabase, list, parallel);
+            int result = this.targetClient.insertBatch(this.targetDbName, this.targetSchema, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

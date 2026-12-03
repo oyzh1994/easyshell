@@ -32,9 +32,11 @@ public class ShellDataImportFile {
     private Object client;
 
     /**
-     * 数据库名称
+     * 作用域名称
+     * <p>
+     * 库型数据库为库名，模式型数据库为模式名，PostgreSQL 为「库.模式」组合。
      */
-    private String dbName;
+    private String scope;
 
     /**
      * 目标对象名称
@@ -83,21 +85,21 @@ public class ShellDataImportFile {
     }
 
     /**
-     * 设置数据库名称
+     * 设置作用域名称
      *
-     * @param dbName 数据库名称
+     * @param scope 作用域名称
      */
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
+    public void setScope(String scope) {
+        this.scope = scope;
     }
 
     /**
-     * 获取数据库名称
+     * 获取作用域名称
      *
-     * @return 数据库名称
+     * @return 作用域名称
      */
-    public String getDbName() {
-        return dbName;
+    public String getScope() {
+        return this.scope;
     }
 
     /**
@@ -170,7 +172,7 @@ public class ShellDataImportFile {
      * @return 目标表控件
      */
     public FXComboBox<String> getTargetTableControl() {
-        FXComboBox<String> comboBox = this.adapter.createObjectComboBox(this.client, this.dbName, this.getTableName());
+        FXComboBox<String> comboBox = this.adapter.createObjectComboBox(this.client, this.scope, this.getTableName());
         comboBox.selectedItemChanged((observable, oldValue, newValue) -> this.setTargetTableName(newValue));
         TableViewUtil.selectRowOnMouseClicked(comboBox);
         return comboBox;

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.sqlite.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.data.sqlite.file.SQLiteDataFileWriter;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
@@ -24,8 +25,9 @@ public class SQLiteDataExportHandler extends DBDataExportHandler {
 
     private List<SQLiteDataExportTable> tables;
 
-    public SQLiteDataExportHandler(ShellSqliteClient client, String name) {
-        super(name);
+    public SQLiteDataExportHandler(ShellSqliteClient client, String dbName) {
+        super(DBDialect.SQLITE);
+        this.dbName = dbName;
         this.client = client;
         this.config = new DBDataExportConfig();
         this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");

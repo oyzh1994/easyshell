@@ -21,6 +21,13 @@ import java.util.List;
 public class ShellZKDataTransportHandler extends DataTransportHandler {
 
     /**
+     * 构造函数
+     */
+    public ShellZKDataTransportHandler() {
+        super(null);
+    }
+
+    /**
      * 来源客户端
      */
     protected ShellZKClient sourceClient;

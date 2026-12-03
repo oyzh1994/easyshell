@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.oracle.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.HexUtil;
@@ -58,10 +59,11 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
      * 构造 Oracle数据导入处理器
      *
      * @param dbClient 数据库客户端
-     * @param name     名称
+     * @param schema   模式名称
      */
-    public ShellOracleDataImportHandler(ShellOracleClient dbClient, String name) {
-        super(name);
+    public ShellOracleDataImportHandler(ShellOracleClient dbClient, String schema) {
+        super(DBDialect.ORACLE);
+        this.schema = schema;
         this.dbClient = dbClient;
         this.config = new DBDataImportConfig();
     }
@@ -92,15 +94,15 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
             this.message("Importing Records of Table " + tableName);
             // 复制模式
             if (this.config.isCopyMode()) {
-                this.dbClient.clearTable(this.name, tableName);
+                this.dbClient.clearTable(this.schema, tableName);
             }
-            OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getDbName(), tableName)));
+            OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), tableName)));
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {
                     return;
                 }
                 // 获取数据库表字段
-                OracleColumns dbColumns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.name, tableName)));
+                OracleColumns dbColumns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -217,7 +219,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
                     data.put(column, value);
                 }
                 OracleInsertRecordParam param = new OracleInsertRecordParam();
-                param.setSchema(this.name);
+                param.setSchema(this.schema);
                 param.setTableName(columns.tableName());
                 param.setRecord(data);
                 int count = this.dbClient.insertRecord(param);
@@ -305,7 +307,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) {
         try {
-            int result = this.dbClient.insertBatch(this.name, list, parallel);
+            int result = this.dbClient.insertBatch(this.schema, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

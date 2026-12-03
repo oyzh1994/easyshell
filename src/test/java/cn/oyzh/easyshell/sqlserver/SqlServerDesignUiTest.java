@@ -422,6 +422,8 @@ public class SqlServerDesignUiTest {
         List<String> resources;
         try (var paths = Files.walk(Path.of("src/main/resources"))) {
             resources = paths.filter(path -> path.toString().endsWith(".fxml"))
+                    // 已停用并整体注释的页面不参与加载
+                    .filter(path -> !isCommentedOutFxml(path))
                     .map(Path::toString)
                     .filter(path -> path.contains("/sqlserver/"))
                     .map(path -> "/" + Path.of("src/main/resources").relativize(Path.of(path)))
@@ -448,6 +450,23 @@ public class SqlServerDesignUiTest {
         assertTrue(done.await(30, TimeUnit.SECONDS));
         if (error.get() != null) {
             throw new AssertionError(error.get());
+        }
+    }
+
+    /**
+     * 判断页面是否已停用并整体注释
+     *
+     * @param file 页面文件
+     * @return 是否整体注释
+     */
+    private static boolean isCommentedOutFxml(Path file) {
+        try {
+            String content = Files.readString(file);
+            // 去掉XML声明后，第一个有效内容为注释即视为整体注释
+            String body = content.replaceFirst("(?s)^\\s*<\\?xml.*?\\?>", "").stripLeading();
+            return body.startsWith("<!--");
+        } catch (Exception ex) {
+            return false;
         }
     }
 

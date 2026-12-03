@@ -56,6 +56,16 @@ public class ShellSqlServerFunctionTreeItem extends ShellDBFunctionTreeItem<Shel
     }
 
     /**
+     * 获取所属数据库名称
+     *
+     * @return 数据库名称
+     */
+    public String databaseName() {
+        ShellSqlServerSchemaTreeItem item = this.scopeItem();
+        return item == null ? null : item.databaseName();
+    }
+
+    /**
      * 获取连接信息
      *
      * @return 连接信息
@@ -164,7 +174,7 @@ public class ShellSqlServerFunctionTreeItem extends ShellDBFunctionTreeItem<Shel
         try {
             this.setLoaded(true);
             this.setLoading(true);
-            SqlServerFunction function = this.client().selectFunction(this.dbName(), this.functionName());
+            SqlServerFunction function = this.client().selectFunction(this.databaseName(), this.dbName(), this.functionName());
             if (function != null) {
                 this.value().copy(function);
             }

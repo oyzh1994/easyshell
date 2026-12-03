@@ -2,14 +2,17 @@ package cn.oyzh.easyshell.event.postgresql;
 
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
+import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 import cn.oyzh.easyshell.domain.ShellQuery;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.function.ShellPostgresqlFunctionTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.procedure.ShellPostgresqlProcedureTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.query.ShellPostgresqlQueryTreeItem;
+import cn.oyzh.easyshell.trees.postgresql.database.ShellPostgresqlDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.root.ShellPostgresqlRootTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.sequence.ShellPostgresqlSequenceTreeItem;
@@ -197,7 +200,7 @@ public class ShellPostgresqlEventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaAdded(ShellPostgresqlRootTreeItem connectItem, PostgresqlSchema schema) {
+    public static void schemaAdded(ShellPostgresqlDatabaseTreeItem connectItem, PostgresqlSchema schema) {
         ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
@@ -210,10 +213,58 @@ public class ShellPostgresqlEventUtil {
      * @param connectItem 连接节点
      * @param schema      模式
      */
-    public static void schemaUpdated(ShellPostgresqlRootTreeItem connectItem, PostgresqlSchema schema) {
+    public static void schemaUpdated(ShellPostgresqlDatabaseTreeItem connectItem, PostgresqlSchema schema) {
         ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
         event.data(schema);
         event.setConnectItem(connectItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 库新增事件
+     *
+     * @param connectItem 连接节点
+     * @param database    库
+     */
+    public static void databaseAdded(ShellDBTreeItem<?, ?> connectItem, PostgresqlDatabase database) {
+        ShellDBSchemaAddedEvent event = new ShellDBSchemaAddedEvent();
+        event.data(database);
+        event.setConnectItem(connectItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 库更新事件
+     *
+     * @param connectItem 连接节点
+     * @param database    库
+     */
+    public static void databaseUpdated(ShellDBTreeItem<?, ?> connectItem, PostgresqlDatabase database) {
+        ShellDBSchemaUpdatedEvent event = new ShellDBSchemaUpdatedEvent();
+        event.data(database);
+        event.setConnectItem(connectItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 库关闭事件
+     *
+     * @param dbItem 库节点
+     */
+    public static void databaseClosed(ShellPostgresqlDatabaseTreeItem dbItem) {
+        ShellDBSchemaClosedEvent event = new ShellDBSchemaClosedEvent();
+        event.data(dbItem);
+        EventUtil.post(event);
+    }
+
+    /**
+     * 库删除事件
+     *
+     * @param dbItem 库节点
+     */
+    public static void databaseDropped(ShellPostgresqlDatabaseTreeItem dbItem) {
+        ShellDBSchemaDroppedEvent event = new ShellDBSchemaDroppedEvent();
+        event.data(dbItem);
         EventUtil.post(event);
     }
 

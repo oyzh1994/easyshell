@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.oracle.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -61,7 +62,8 @@ public class ShellOracleDataExportHandler extends DBDataExportHandler {
      * @param schema   模式名称
      */
     public ShellOracleDataExportHandler(ShellOracleClient dbClient, String schema) {
-        super(schema);
+        super(DBDialect.ORACLE);
+        this.schema = schema;
         this.dbClient = dbClient;
         this.config = new DBDataExportConfig();
     }
@@ -145,7 +147,7 @@ public class ShellOracleDataExportHandler extends DBDataExportHandler {
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);
-                            param.setSchema(this.name);
+                            param.setSchema(this.schema);
                             param.setTableName(tableName);
                             param.setLimit((long) this.queryLimit);
                             records = this.dbClient.selectRecords(param);
@@ -224,7 +226,7 @@ public class ShellOracleDataExportHandler extends DBDataExportHandler {
             objects.add(filtered);
         }
         // 规整化值
-        Connection connection = this.dbClient.getConnManager().connection(this.getName());
+        Connection connection = this.dbClient.getConnManager().connection(this.getSchema());
         for (Map<String, Object> object : objects) {
             for (Map.Entry<String, Object> entry : object.entrySet()) {
                 entry.setValue(ShellOracleDataUtil.valueStandardization(connection, entry.getValue()));

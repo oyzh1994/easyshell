@@ -35,6 +35,13 @@ import java.util.stream.Collectors;
 public class ShellRedisDataImportHandler extends DataImportHandler {
 
     /**
+     * 构造函数
+     */
+    public ShellRedisDataImportHandler() {
+        super(null);
+    }
+
+    /**
      * 获取文件格式
      *
      * @return 文件格式

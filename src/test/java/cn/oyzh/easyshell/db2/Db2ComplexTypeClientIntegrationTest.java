@@ -728,8 +728,8 @@ public class Db2ComplexTypeClientIntegrationTest {
         handler.setContinueWithErrors(false);
         handler.setSourceClient(sourceClient);
         handler.setTargetClient(targetClient);
-        handler.setSourceDatabase(SOURCE_SCHEMA);
-        handler.setTargetDatabase(TARGET_SCHEMA);
+        handler.setSourceSchema(SOURCE_SCHEMA);
+        handler.setTargetSchema(TARGET_SCHEMA);
         handler.setTables(List.of(table));
         handler.setViews(List.of(view));
         handler.setSelectLimit(1);
@@ -770,8 +770,8 @@ public class Db2ComplexTypeClientIntegrationTest {
             handler.setContinueWithErrors(false);
             handler.setSourceClient(sourceClient);
             handler.setTargetClient(targetClient);
-            handler.setSourceDatabase(SOURCE_SCHEMA);
-            handler.setTargetDatabase(TARGET_SCHEMA);
+            handler.setSourceSchema(SOURCE_SCHEMA);
+            handler.setTargetSchema(TARGET_SCHEMA);
             handler.setTypes(List.of(selected));
             handler.doAction();
 
@@ -784,8 +784,8 @@ public class Db2ComplexTypeClientIntegrationTest {
             handler.setContinueWithErrors(false);
             handler.setSourceClient(sourceClient);
             handler.setTargetClient(targetClient);
-            handler.setSourceDatabase(SOURCE_SCHEMA);
-            handler.setTargetDatabase(TARGET_SCHEMA);
+            handler.setSourceSchema(SOURCE_SCHEMA);
+            handler.setTargetSchema(TARGET_SCHEMA);
             handler.setTypes(List.of());
             handler.doAction();
 
@@ -993,7 +993,7 @@ public class Db2ComplexTypeClientIntegrationTest {
     private static void importTable(String schema, String tableName,
                                     String format, Path file) throws Exception {
         ShellDataImportFile importFile = new ShellDataImportFile();
-        importFile.setDbName(schema);
+        importFile.setScope(schema);
         importFile.setClient(targetClient);
         importFile.setFile(file.toFile());
         importFile.setTargetTableName(tableName);

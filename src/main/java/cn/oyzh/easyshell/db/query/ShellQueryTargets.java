@@ -1,6 +1,8 @@
 package cn.oyzh.easyshell.db.query;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
+import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.db.record.ShellRecordUtil;
@@ -422,12 +424,14 @@ public final class ShellQueryTargets {
                         PostgresqlInsertRecordParam param = new PostgresqlInsertRecordParam();
                         param.setRecord(r.getRecordData());
                         param.setPrimaryKey(key);
+                        param.setDbName(item.databaseName());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         item.client().insertRecord(param);
                         if (key != null) {
                             ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
                             selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(item.databaseName());
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
                             ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
@@ -437,6 +441,7 @@ public final class ShellQueryTargets {
                         PostgresqlRecord r = (PostgresqlRecord) record;
                         PostgresqlRecordPrimaryKey key = (PostgresqlRecordPrimaryKey) familyKey(result, r);
                         PostgresqlUpdateRecordParam param = new PostgresqlUpdateRecordParam();
+                        param.setDbName(item.databaseName());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         if (key != null) {
@@ -452,6 +457,7 @@ public final class ShellQueryTargets {
                             item.client().updateRecord(param);
                             ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
                             selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(item.databaseName());
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
                             ShellRecordUtil.copyValues(r, item.selectRecord(selectParam));
@@ -464,6 +470,7 @@ public final class ShellQueryTargets {
                         PostgresqlRecord r = (PostgresqlRecord) record;
                         PostgresqlRecordPrimaryKey key = (PostgresqlRecordPrimaryKey) familyKey(result, r);
                         PostgresqlDeleteRecordParam param = new PostgresqlDeleteRecordParam();
+                        param.setDbName(item.databaseName());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         param.setPrimaryKey(key);
@@ -476,7 +483,7 @@ public final class ShellQueryTargets {
                         exportTable.setName(name);
                         exportTable.columns(result.columnList());
                         exportTable.setRecords(records(result));
-                        ShellPostgresqlViewFactory.exportData(item.client(), result.schema(), null, 1, exportTable);
+                        ShellPostgresqlViewFactory.exportData(item.client(), PostgresqlDataAdapter.scopeName(item.databaseName(), result.schema()), null, 1, exportTable);
                     });
         }
         if (source instanceof ShellSqlServerSchemaTreeItem item) {
@@ -506,12 +513,14 @@ public final class ShellQueryTargets {
                         SqlServerInsertRecordParam param = new SqlServerInsertRecordParam();
                         param.setRecord(r.getRecordData());
                         param.setPrimaryKey(key);
+                        param.setDbName(item.databaseName());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         item.client().insertRecord(param);
                         if (key != null) {
                             ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
                             selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(item.databaseName());
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
                             ShellRecordUtil.copyValues(r, item.client().selectRecord(selectParam));
@@ -521,6 +530,7 @@ public final class ShellQueryTargets {
                         SqlServerRecord r = (SqlServerRecord) record;
                         SqlServerRecordPrimaryKey key = (SqlServerRecordPrimaryKey) familyKey(result, r);
                         SqlServerUpdateRecordParam param = new SqlServerUpdateRecordParam();
+                        param.setDbName(item.databaseName());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         if (key != null) {
@@ -536,6 +546,7 @@ public final class ShellQueryTargets {
                             item.client().updateRecord(param);
                             ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>();
                             selectParam.setPrimaryKey(key);
+                            selectParam.setDbName(item.databaseName());
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
                             ShellRecordUtil.copyValues(r, item.selectRecord(selectParam));
@@ -548,6 +559,7 @@ public final class ShellQueryTargets {
                         SqlServerRecord r = (SqlServerRecord) record;
                         SqlServerRecordPrimaryKey key = (SqlServerRecordPrimaryKey) familyKey(result, r);
                         SqlServerDeleteRecordParam param = new SqlServerDeleteRecordParam();
+                        param.setDbName(item.databaseName());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         param.setPrimaryKey(key);
@@ -560,7 +572,7 @@ public final class ShellQueryTargets {
                         exportTable.setName(name);
                         exportTable.columns(result.columnList());
                         exportTable.setRecords(records(result));
-                        ShellSqlServerViewFactory.exportData(item.client(), result.schema(), null, 1, exportTable);
+                        ShellSqlServerViewFactory.exportData(item.client(), SqlServerDataAdapter.scopeName(item.databaseName(), result.schema()), null, 1, exportTable);
                     });
         }
         if (source instanceof ShellMysqlDatabaseTreeItem item) {

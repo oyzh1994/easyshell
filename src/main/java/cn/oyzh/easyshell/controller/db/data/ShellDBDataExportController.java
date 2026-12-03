@@ -221,9 +221,11 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
     private DataExportHandler exportHandler;
 
     /**
-     * 数据库
+     * 作用域名称
+     * <p>
+     * 库型数据库为库名，模式型数据库为模式名，PostgreSQL 为「库.模式」组合。
      */
-    private String dbName;
+    private String scope;
 
     /**
      * 表
@@ -252,7 +254,7 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
         this.exportMsg.clear();
         // 生成导出处理器
         if (this.exportHandler == null) {
-            this.exportHandler = this.adapter.createExportHandler(this.dbClient, this.dbName);
+            this.exportHandler = this.adapter.createExportHandler(this.dbClient, this.scope);
             this.exportHandler.setMessageHandler(str -> this.exportMsg.appendLine(str));
             this.exportHandler.setProcessedHandler(count -> {
                 this.counter.incr(count);
@@ -332,7 +334,7 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
         });
         this.dateFormat.textProperty().addListener((observable, oldValue, newValue) -> this.flushDatePreview());
         this.database.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.dbName = newValue;
+            this.scope = newValue;
             StageManager.showMask(this.getWindow(), this::initTables);
         });
     }
@@ -354,7 +356,7 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
         this.dbClient = this.getProp("dbClient");
         this.adapter = this.adapterOf(this.dbClient);
         this.capabilities = this.adapter.capabilities();
-        this.dbName = this.getProp("dbName");
+        this.scope = this.getProp("dbName");
         this.tableName = this.getProp("tableName");
         if (this.hasProp("exportMode")) {
             this.exportMode = this.getProp("exportMode");
@@ -366,13 +368,19 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
             }
         }
         this.initFileTypes();
-        if (StringUtil.isNotBlank(this.dbName)) {
-            this.database.setItem(this.dbName);
+        if (StringUtil.isNotBlank(this.scope)) {
+            this.database.setItem(this.scope);
             this.database.selectFirst();
             this.database.disable();
         } else {
-            this.database.init(this.adapter, this.dbClient);
+            // 未指定作用域时预选默认作用域，避免首次打开时对象列表为空
+            this.database.init(this.adapter, this.dbClient, this.adapter.defaultScope(this.dbClient));
             this.database.enable();
+            String scope = this.database.getSelectedItem();
+            if (StringUtil.isBlank(this.scope) && StringUtil.isNotBlank(scope)) {
+                this.scope = scope;
+                this.initTables();
+            }
         }
         this.stage.hideOnEscape();
         super.onWindowShown(event);
@@ -438,10 +446,10 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
         this.exportTableView.clearItems();
         // 正常导出
         if (this.exportMode == 0) {
-            List<?> objects = this.adapter.exportObjects(this.dbClient, this.dbName);
+            List<?> objects = this.adapter.exportObjects(this.dbClient, this.scope);
             AtomicReference<ShellDataExportTable> ref = new AtomicReference<>();
             for (Object object : objects) {
-                String name = object instanceof cn.oyzh.fx.db.DBName dbName ? dbName.getName() : null;
+                String name = object instanceof cn.oyzh.fx.db.DBName nameObject ? nameObject.getName() : null;
                 ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
                 exportTable.setName(name);
                 exportTable.setSelected(StringUtil.equals(name, this.tableName));
@@ -491,7 +499,7 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
             this.tableCombobox.clearItems();
             for (ShellDataExportTable o : this.exportTableView.getSelectedTables()) {
                 if (!o.hasColumns()) {
-                    o.columns(this.adapter.columns(this.dbClient, this.dbName, o.getName()));
+                    o.columns(this.adapter.columns(this.dbClient, this.scope, o.getName()));
                 }
                 this.tableCombobox.addItem(o);
             }

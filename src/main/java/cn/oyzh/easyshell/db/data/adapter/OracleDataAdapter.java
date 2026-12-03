@@ -51,7 +51,7 @@ public class OracleDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public List<String> databases(Object client) {
+    public List<String> scopes(Object client) {
         List<String> list = new ArrayList<>();
         for (OracleSchema schema : ((ShellOracleClient) client).selectSchemas()) {
             list.add(schema.getName());
@@ -60,34 +60,34 @@ public class OracleDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public List<? extends DBName> objects(Object client, String dbName, ShellDataObjectType type) {
+    public List<? extends DBName> objects(Object client, String schema, ShellDataObjectType type) {
         ShellOracleClient dbClient = (ShellOracleClient) client;
         return switch (type) {
-            case TABLE -> dbClient.selectTables(dbName);
-            case VIEW -> dbClient.selectViews(dbName);
-            case FUNCTION -> dbClient.selectFunctions(dbName);
-            case PROCEDURE -> dbClient.selectProcedures(dbName);
-            case TRIGGER -> dbClient.selectTriggers(dbName);
-            case SEQUENCE -> dbClient.selectSequences(dbName);
-            case CUSTOM_TYPE -> dbClient.selectTypes(dbName);
+            case TABLE -> dbClient.selectTables(schema);
+            case VIEW -> dbClient.selectViews(schema);
+            case FUNCTION -> dbClient.selectFunctions(schema);
+            case PROCEDURE -> dbClient.selectProcedures(schema);
+            case TRIGGER -> dbClient.selectTriggers(schema);
+            case SEQUENCE -> dbClient.selectSequences(schema);
+            case CUSTOM_TYPE -> dbClient.selectTypes(schema);
             default -> List.of();
         };
     }
 
     @Override
-    public List<? extends DBName> exportObjects(Object client, String dbName) {
-        return ((ShellOracleClient) client).selectTables(dbName);
+    public List<? extends DBName> exportObjects(Object client, String schema) {
+        return ((ShellOracleClient) client).selectTables(schema);
     }
 
     @Override
-    public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
-        return ((ShellOracleClient) client).selectColumns(new ShellColumnSelectParam(dbName, objectName));
+    public List<? extends DBColumn> columns(Object client, String schema, String objectName) {
+        return ((ShellOracleClient) client).selectColumns(new ShellColumnSelectParam(schema, objectName));
     }
 
     @Override
-    public FXComboBox<String> createObjectComboBox(Object client, String dbName, String defaultName) {
+    public FXComboBox<String> createObjectComboBox(Object client, String schema, String defaultName) {
         ShellDBTableComboBox comboBox = new ShellDBTableComboBox();
-        comboBox.init(dbName, defaultName, (ShellOracleClient) client);
+        comboBox.init(schema, defaultName, (ShellOracleClient) client);
         return comboBox;
     }
 
@@ -97,28 +97,28 @@ public class OracleDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public String defaultDatabase(Object client) {
+    public String defaultScope(Object client) {
         return null;
     }
 
     @Override
-    public DataDumpHandler createDumpHandler(Object client, String dbName) {
-        return new ShellOracleDataDumpHandler((ShellOracleClient) client, dbName);
+    public DataDumpHandler createDumpHandler(Object client, String schema) {
+        return new ShellOracleDataDumpHandler((ShellOracleClient) client, schema);
     }
 
     @Override
-    public DataExportHandler createExportHandler(Object client, String dbName) {
-        return new ShellOracleDataExportHandler((ShellOracleClient) client, dbName);
+    public DataExportHandler createExportHandler(Object client, String schema) {
+        return new ShellOracleDataExportHandler((ShellOracleClient) client, schema);
     }
 
     @Override
-    public DataImportHandler createImportHandler(Object client, String dbName) {
-        return new ShellOracleDataImportHandler((ShellOracleClient) client, dbName);
+    public DataImportHandler createImportHandler(Object client, String schema) {
+        return new ShellOracleDataImportHandler((ShellOracleClient) client, schema);
     }
 
     @Override
-    public DataRunFileHandler createRunFileHandler(Object client, String dbName) {
-        return new ShellOracleDataRunSqlFileHandler((ShellOracleClient) client, dbName);
+    public DataRunFileHandler createRunFileHandler(Object client, String schema) {
+        return new ShellOracleDataRunSqlFileHandler((ShellOracleClient) client, schema);
     }
 
     @Override
@@ -189,16 +189,16 @@ public class OracleDataAdapter implements ShellDataAdapter {
     public void applyTransportHandler(DataTransportHandler handler,
                                       Object sourceClient,
                                       Object targetClient,
-                                      String sourceDatabase,
-                                      String targetDatabase,
+                                      String sourceScope,
+                                      String targetScope,
                                       int dataType,
                                       Map<ShellDataObjectType, List<DBDataTransportObject>> objects) {
         ShellOracleDataTransportHandler transportHandler = (ShellOracleDataTransportHandler) handler;
         transportHandler.setDataType(dataType);
         transportHandler.setSourceClient((ShellOracleClient) sourceClient);
         transportHandler.setTargetClient((ShellOracleClient) targetClient);
-        transportHandler.setSourceDatabase(sourceDatabase);
-        transportHandler.setTargetDatabase(targetDatabase);
+        transportHandler.setSourceSchema(sourceScope);
+        transportHandler.setTargetSchema(targetScope);
         transportHandler.setTypes(objects.get(ShellDataObjectType.CUSTOM_TYPE));
         transportHandler.setTables(objects.get(ShellDataObjectType.TABLE));
         transportHandler.setViews(objects.get(ShellDataObjectType.VIEW));
@@ -215,11 +215,11 @@ public class OracleDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public ShellDataImportFile createImportFile(Object client, String dbName) {
+    public ShellDataImportFile createImportFile(Object client, String schema) {
         ShellDataImportFile file = new ShellDataImportFile();
         file.setAdapter(this);
         file.setClient(client);
-        file.setDbName(dbName);
+        file.setScope(schema);
         return file;
     }
 }

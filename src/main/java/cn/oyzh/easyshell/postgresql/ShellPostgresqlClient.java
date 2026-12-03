@@ -29,6 +29,7 @@ import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlAlertFunctionParam;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlCreateFunctionParam;
@@ -140,6 +141,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             this.connManager = new ShellPostgresqlConnManager();
         }
         return this.connManager;
+    }
+
+    /**
+     * 获取配置的默认库名称
+     * <p>
+     * PostgreSQL 一个连接对应一个库，配置中的库即为默认库。
+     *
+     * @return 库名称
+     */
+    public String defaultDatabase() {
+        if (this.connManager instanceof ShellPostgresqlConnManager manager) {
+            return manager.defaultDatabase();
+        }
+        String database = this.shellConnect == null ? null : this.shellConnect.getDatabase();
+        return StringUtil.isBlank(database) ? "postgres" : database;
     }
 
     /**
@@ -343,9 +359,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public int tableSize(String schema) {
+        return this.tableSize(null, schema);
+    }
+
+    /**
+     * 库级重载（指定库）
+     *
+     * @param database 库名称
+     */
+    public int tableSize(String database, String schema) {
         int size = 0;
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -377,9 +402,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public int viewSize(String schema) {
+        return this.viewSize(null, schema);
+    }
+
+    /**
+     * 库级重载（指定库）
+     *
+     * @param database 库名称
+     */
+    public int viewSize(String database, String schema) {
         int size = 0;
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -417,6 +451,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 执行结果
      */
     public DBQueryResults<ShellPostgresqlExecuteResult> executeSql(String schema, String sql) {
+        return this.executeSql(null, schema, sql);
+    }
+
+    /**
+     * 执行SQL语句
+     *
+     * @param schema   模式名称
+     * @param sql      SQL语句
+     * @param database 库名称
+     * @return 执行结果
+     */
+    public DBQueryResults<ShellPostgresqlExecuteResult> executeSql(String database, String schema, String sql) {
         DBQueryResults<ShellPostgresqlExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
         boolean autoCommit = true;
@@ -425,7 +471,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.POSTGRESQL);
             List<String> list = parser.parseSql();
-            connection = this.getConnManager().connection(schema);
+            connection = this.getConnManager().connection(database, schema);
             autoCommit = connection.getAutoCommit();
             // PostgreSQL 的 DDL/DML 都是事务性的。查询页按 psql 的自动提交语义逐条执行，
             // 避免关闭连接时回滚未提交的 DDL/DML；用户显式写 BEGIN/COMMIT/ROLLBACK 时仍按事务执行。
@@ -529,9 +575,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public int procedureSize(String schema) {
+        return this.procedureSize(null, schema);
+    }
+
+    /**
+     * 库级重载（指定库）
+     *
+     * @param database 库名称
+     */
+    public int procedureSize(String database, String schema) {
         int size = 0;
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -562,9 +617,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public int functionSize(String schema) {
+        return this.functionSize(null, schema);
+    }
+
+    /**
+     * 库级重载（指定库）
+     *
+     * @param database 库名称
+     */
+    public int functionSize(String database, String schema) {
         int size = 0;
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -603,13 +667,14 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     public void alertFunction(PostgresqlAlertFunctionParam param) {
+        String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
         try {
             String sql = PostgresqlFunctionAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            connection = this.getConnManager().connection();
+            connection = this.getConnManager().connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
@@ -652,8 +717,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 触发器列表
      */
     public List<PostgresqlTrigger> selectTriggers(String schema, String tableName) {
+        return this.selectTriggers(null, schema, tableName);
+    }
+
+    /**
+     * 查询触发器列表
+     *
+     * @param database  数据库
+     * @param schema    模式
+     * @param tableName 表
+     * @return 触发器列表
+     */
+    public List<PostgresqlTrigger> selectTriggers(String database, String schema, String tableName) {
         ShellTriggerSelectParam param = new ShellTriggerSelectParam();
         param.setFull(true);
+        param.setDbName(database);
         param.setSchema(schema);
         param.setTableName(tableName);
         return this.selectTriggers(param);
@@ -752,8 +830,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             //                            a.TABLE_NAME = ?
             //                    """;
             String schema = param.getSchema();
+            String database = param.getDbName();
             PreparedStatement statement;
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             if (param.getTableName() == null) {
                 String sql = """
                         SELECT
@@ -817,6 +896,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 String createDefinition = resultSet.getString("DLL");
                 trigger.setName(name);
                 trigger.setSchema(schema);
+                trigger.setDbName(database);
                 trigger.setTableName(tableName);
                 trigger.setCreateDefinition(createDefinition);
                 trigger.setFunctionDefinition(functionDefinition);
@@ -879,8 +959,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     public List<PostgresqlSequence> selectSequences(String schema) {
+        return this.selectSequences(null, schema);
+    }
+
+    /**
+     * 查询序列列表
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 序列列表
+     */
+    public List<PostgresqlSequence> selectSequences(String database, String schema) {
         ShellSequenceSelectParam param = new ShellSequenceSelectParam();
         param.setFull(true);
+        param.setDbName(database);
         param.setSchema(schema);
         return this.selectSequences(param);
     }
@@ -894,8 +986,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public DBObjects<PostgresqlSequence> selectSequences(ShellSequenceSelectParam param) {
         try {
             String schema = param.getSchema();
+            String database = param.getDbName();
             PreparedStatement statement;
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         S.SCHEMANAME AS "SEQUENCE_OWNER",
@@ -943,6 +1036,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 BigInteger currentVal = ShellSequenceUtil.getBigInteger(resultSet, "CURRENT_VALUE");
                 sequence.setName(name);
                 sequence.setSchema(schema);
+                sequence.setDbName(database);
                 sequence.setMinVal(minVal);
                 sequence.setMaxVal(maxVal);
                 sequence.setCacheSize(cache);
@@ -957,7 +1051,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             // 生成建序列语句
             for (PostgresqlSequence sequence : list) {
-                sequence.setCreateDefinition(this.showCreateSequence(schema, sequence.getName()));
+                sequence.setCreateDefinition(this.showCreateSequence(database, schema, sequence.getName()));
             }
             DBName.sortItems(list);
             return list;
@@ -1282,8 +1376,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 表列表
      */
     public List<PostgresqlTable> selectTables(String schema) {
+        return this.selectTables(null, schema);
+    }
+
+    /**
+     * 查询表列表
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 表列表
+     */
+    public List<PostgresqlTable> selectTables(String database, String schema) {
         ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(true);
+        param.setDbName(database);
         param.setSchema(schema);
         return this.selectTables(param);
     }
@@ -1295,8 +1401,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 表列表
      */
     public List<PostgresqlTable> selectTablesSimple(String schema) {
+        return this.selectTablesSimple(null, schema);
+    }
+
+    /**
+     * 查询表列表(简要信息)
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 表列表
+     */
+    public List<PostgresqlTable> selectTablesSimple(String database, String schema) {
         ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(false);
+        param.setDbName(database);
         param.setSchema(schema);
         return this.selectTables(param);
     }
@@ -1310,8 +1428,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public List<PostgresqlTable> selectTables(ShellTableSelectParam param) {
         try {
             String schema = param.getSchema();
+            String database = param.getDbName();
             List<PostgresqlTable> tables = new ArrayList<>();
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         C.RELNAME AS "TABLE_NAME",
@@ -1345,6 +1464,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 String tableSpace = resultSet.getString("TABLE_SPACE");
                 String tableComment = resultSet.getString("TABLE_COMMENT");
                 table.setSchema(schema);
+                table.setDbName(database);
                 table.setName(tableName);
                 table.setComment(tableComment);
                 table.setTableSpace(tableSpace);
@@ -1356,7 +1476,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (param.isFull()) {
                 for (PostgresqlTable table : tables) {
                     try {
-                        table.setCreateDefinition(this.showCreateTable(schema, table.getName()));
+                        table.setCreateDefinition(this.showCreateTable(database, schema, table.getName()));
                     } catch (Exception ex) {
                         JulLog.warn("showCreateTable error, table: {}", table.getName(), ex);
                     }
@@ -1414,6 +1534,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public List<PostgresqlColumn> selectColumns(ShellColumnSelectParam param) {
         try {
             String schema = param.getSchema();
+            String database = param.getDbName();
             String tableName = param.getTableName();
             PostgresqlColumns columns = new PostgresqlColumns();
             String sql;
@@ -1496,7 +1617,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         A.ATTNUM
                     """;
             //            }
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, tableName);
@@ -1527,6 +1648,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 // 解析类型中的长度和小数位
                 this.parseColumnType(column, type);
                 column.setSchema(schema);
+                column.setDbName(database);
                 column.setComment(comment);
                 column.setDefaultValue(def);
                 column.setPosition(position);
@@ -1777,8 +1899,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 记录列表
      */
     public List<PostgresqlRecord> selectRecords(ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param) {
+        String database = param.getDbName();
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), DBDialect.POSTGRESQL));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
@@ -1827,9 +1950,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 记录总数
      */
     public long selectRecordCount(ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param) {
+        String database = param.getDbName();
         long count = 0;
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ");
             builder.append(DBUtil.wrap(param.getSchema(), param.getTableName(), DBDialect.POSTGRESQL));
             String filterCondition = DBUtil.buildCondition(param.getFilters());
@@ -1862,6 +1986,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (param == null || param.getRecord() == null) {
             return 0;
         }
+        String database = param.getDbName();
         try {
             DBRecordData recordData = param.getRecord();
             String tableName = DBUtil.wrap(param.getSchema(), param.getTableName(), DBDialect.POSTGRESQL);
@@ -1884,7 +2009,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 StringUtil.deleteLast(builder);
                 builder.append(")");
                 // GENERATED ALWAYS AS IDENTITY列写入显式值时需要OVERRIDING SYSTEM VALUE
-                if (this.hasAlwaysIdentityColumn(param.getSchema(), param.getTableName())) {
+                if (this.hasAlwaysIdentityColumn(database, param.getSchema(), param.getTableName())) {
                     builder.append(" OVERRIDING SYSTEM VALUE");
                 }
                 builder.append(" VALUES(");
@@ -1904,7 +2029,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             String sql = builder.toString();
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             int index = 1;
             for (String column : insertColumns) {
@@ -1990,8 +2115,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             int updateCount;
             String schema = param.getSchema();
+            String database = param.getDbName();
             String tableName = param.getTableName();
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             StringBuilder builder = new StringBuilder();
             builder.append("DELETE FROM ")
                     .append(DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL))
@@ -2051,6 +2177,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             int updateCount;
             String schema = param.getSchema();
+            String database = param.getDbName();
             String tableName = param.getTableName();
             DBRecordData recordData = param.getUpdateRecord();
             List<String> updateColumns = new ArrayList<>();
@@ -2074,7 +2201,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             builder.deleteCharAt(builder.length() - 1);
             builder.append(" WHERE ");
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             if (param.getPrimaryKey() == null) {
                 DBRecordData originalRecordData = param.getRecord();
                 // 参数
@@ -2183,8 +2310,17 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<PostgresqlTypeDefinition> selectTypes(String schema) {
+        return this.selectTypes(null, schema);
+    }
+
+    /**
+     * 库级重载（指定库）
+     *
+     * @param database 库名称
+     */
+    public List<PostgresqlTypeDefinition> selectTypes(String database, String schema) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         T.TYPNAME AS "NAME",
@@ -2509,8 +2645,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 建表语句
      */
     public String showCreateTable(String schema, String tableName) {
+        return this.showCreateTable(null, schema, tableName);
+    }
+
+    /**
+     * 查询建表语句
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param database  库名称
+     * @return 建表语句
+     */
+    public String showCreateTable(String database, String schema, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String fullName = DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL);
             List<String> definitions = new ArrayList<>();
             List<String> comments = new ArrayList<>();
@@ -2685,7 +2833,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 definitions.add(builder.toString());
             }
             // 外键定义
-            List<PostgresqlForeignKey> foreignKeys = this.selectForeignKeys(schema, tableName);
+            List<PostgresqlForeignKey> foreignKeys = this.selectForeignKeys(database, schema, tableName);
             if (foreignKeys != null) {
                 for (PostgresqlForeignKey foreignKey : foreignKeys) {
                     StringBuilder builder = new StringBuilder("  CONSTRAINT ");
@@ -2712,7 +2860,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 }
             }
             // 检查约束定义
-            List<PostgresqlCheck> checks = this.selectChecks(schema, tableName);
+            List<PostgresqlCheck> checks = this.selectChecks(database, schema, tableName);
             if (checks != null) {
                 for (PostgresqlCheck check : checks) {
                     if (StringUtil.isBlank(check.getClause())) {
@@ -2733,7 +2881,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             builder.append(");");
             // 表注释
-            String tableComment = this.selectTableComment(schema, tableName);
+            String tableComment = this.selectTableComment(database, schema, tableName);
             if (StringUtil.isNotBlank(tableComment)) {
                 builder.append("\n\nCOMMENT ON TABLE ").append(fullName)
                         .append(" IS ").append(this.quoteLiteral(tableComment)).append(";");
@@ -2742,7 +2890,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 builder.append("\n").append(comment);
             }
             // 索引定义
-            List<PostgresqlIndex> indexes = this.indexes(schema, tableName);
+            List<PostgresqlIndex> indexes = this.indexes(database, schema, tableName);
             if (indexes != null) {
                 for (PostgresqlIndex index : indexes) {
                     if (index == null || index.getColumns() == null || index.getColumns().isEmpty()) {
@@ -2781,7 +2929,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @throws Exception 异常
      */
     private String selectTableComment(String schema, String tableName) throws Exception {
-        Connection connection = this.getConnManager().connection();
+        return this.selectTableComment(null, schema, tableName);
+    }
+
+    /**
+     * 查询表注释
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param database  库名称
+     * @return 表注释
+     * @throws Exception 异常
+     */
+    private String selectTableComment(String database, String schema, String tableName) throws Exception {
+        Connection connection = this.getConnManager().connection(database, null);
         String sql = """
                 SELECT
                     PG_CATALOG.OBJ_DESCRIPTION(C.OID, 'pg_class') AS "TABLE_COMMENT"
@@ -2825,8 +2986,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 建视图语句
      */
     public String showCreateView(String schema, String viewName) {
+        return this.showCreateView(null, schema, viewName);
+    }
+
+    /**
+     * 查询建视图语句
+     *
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @param database 库名称
+     * @return 建视图语句
+     */
+    public String showCreateView(String database, String schema, String viewName) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         PG_CATALOG.PG_GET_VIEWDEF(C.OID, TRUE) AS "DEFINITION",
@@ -2888,8 +3061,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 建函数语句
      */
     public String showCreateFunction(String schema, String functionName) {
+        return this.showCreateFunction(null, schema, functionName);
+    }
+
+    /**
+     * 查询建函数语句
+     *
+     * @param schema       模式名称
+     * @param functionName 函数名称
+     * @param database     库名称
+     * @return 建函数语句
+     */
+    public String showCreateFunction(String database, String schema, String functionName) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         PG_CATALOG.PG_GET_FUNCTIONDEF(P.OID) AS "DEFINITION"
@@ -2935,8 +3120,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 建函数语句
      */
     public String showCreateSequence(String schema, String sequenceName) {
+        return this.showCreateSequence(null, schema, sequenceName);
+    }
+
+    /**
+     * 查询建序列语句
+     *
+     * @param schema       模式名称
+     * @param sequenceName 序列名称
+     * @param database     库名称
+     * @return 建函数语句
+     */
+    public String showCreateSequence(String database, String schema, String sequenceName) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         START_VALUE,
@@ -3001,8 +3198,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 建过程语句
      */
     public String showCreateProcedure(String schema, String procedureName) {
+        return this.showCreateProcedure(null, schema, procedureName);
+    }
+
+    /**
+     * 查询建过程语句
+     *
+     * @param schema        模式名称
+     * @param procedureName 过程名称
+     * @param database      库名称
+     * @return 建过程语句
+     */
+    public String showCreateProcedure(String database, String schema, String procedureName) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         PG_CATALOG.PG_GET_FUNCTIONDEF(P.OID) AS "DEFINITION"
@@ -3046,8 +3255,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 建触发器语句
      */
     public String showCreateTrigger(String schema, String triggerName) {
+        return this.showCreateTrigger(null, schema, triggerName);
+    }
+
+    /**
+     * 查询建触发器语句
+     *
+     * @param schema      模式名称
+     * @param triggerName 触发器名称
+     * @param database    库名称
+     * @return 建触发器语句
+     */
+    public String showCreateTrigger(String database, String schema, String triggerName) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         PG_CATALOG.PG_GET_TRIGGERDEF(T.OID, TRUE) AS "DEFINITION"
@@ -3119,8 +3340,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<PostgresqlSchema> selectSchemas() {
+        return this.selectSchemas(null);
+    }
+
+    /**
+     * 查询指定库下的模式列表
+     *
+     * @param database 库名称，为空时使用当前库
+     * @return 模式列表
+     */
+    @Override
+    public List<PostgresqlSchema> selectSchemas(String database) {
         try {
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             List<PostgresqlSchema> list = new ArrayList<>();
             String sql;
             //            if (this.isDbaRole()) {
@@ -3148,6 +3380,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 PostgresqlSchema schema = new PostgresqlSchema();
                 String name = resultSet.getString(1);
                 schema.setName(name);
+                schema.setDbName(database);
                 list.add(schema);
             }
             IOUtil.close(resultSet);
@@ -3160,6 +3393,247 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
+    // ===== 库操作 =====
+
+    @Override
+    public List<PostgresqlDatabase> selectDatabases() {
+        List<PostgresqlDatabase> list = new ArrayList<>();
+        try {
+            String sql = """
+                    SELECT
+                        D.DATNAME AS "NAME",
+                        PG_CATALOG.PG_GET_USERBYID(D.DATDBA) AS "OWNER",
+                        PG_CATALOG.PG_ENCODING_TO_CHAR(D.ENCODING) AS "ENCODING",
+                        D.DATCOLLATE AS "COLLATE",
+                        D.DATCTYPE AS "CTYPE",
+                        D.DATISTEMPLATE AS "TEMPLATE",
+                        PG_CATALOG.OBJ_DESCRIPTION(D.OID, 'pg_database') AS "COMMENT"
+                    FROM
+                        PG_CATALOG.PG_DATABASE D
+                    WHERE
+                        NOT D.DATISTEMPLATE
+                    AND
+                        D.DATALLOWCONN
+                    ORDER BY
+                        D.DATNAME
+                    """;
+            this.printSql(sql);
+            Statement statement = this.getConnManager().connection().createStatement();
+            ResultSet resultSet = statement.executeQuery(sql);
+            while (resultSet.next()) {
+                PostgresqlDatabase database = new PostgresqlDatabase();
+                database.setName(resultSet.getString("NAME"));
+                database.setOwner(resultSet.getString("OWNER"));
+                database.setEncoding(resultSet.getString("ENCODING"));
+                database.setCollate(resultSet.getString("COLLATE"));
+                database.setCtype(resultSet.getString("CTYPE"));
+                database.setTemplate(resultSet.getBoolean("TEMPLATE"));
+                database.setComment(resultSet.getString("COMMENT"));
+                database.initStatus();
+                // 记录原始快照，便于修改时做增量对比
+                database.commitCurrentData();
+                list.add(database);
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            DBName.sortItems(list);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+        return list;
+    }
+
+    /**
+     * 查询库信息
+     *
+     * @param name 库名称
+     * @return 库对象
+     */
+    public PostgresqlDatabase database(String name) {
+        PostgresqlDatabase database = new PostgresqlDatabase();
+        database.setName(name);
+        try {
+            String sql = """
+                    SELECT
+                        PG_CATALOG.PG_GET_USERBYID(D.DATDBA) AS "OWNER",
+                        PG_CATALOG.PG_ENCODING_TO_CHAR(D.ENCODING) AS "ENCODING",
+                        D.DATCOLLATE AS "COLLATE",
+                        D.DATCTYPE AS "CTYPE",
+                        D.DATISTEMPLATE AS "TEMPLATE",
+                        PG_CATALOG.OBJ_DESCRIPTION(D.OID, 'pg_database') AS "COMMENT"
+                    FROM
+                        PG_CATALOG.PG_DATABASE D
+                    WHERE
+                        D.DATNAME = ?
+                    """;
+            this.printSql(sql);
+            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            statement.setString(1, name);
+            ResultSet resultSet = statement.executeQuery();
+            if (resultSet.next()) {
+                database.setOwner(resultSet.getString("OWNER"));
+                database.setEncoding(resultSet.getString("ENCODING"));
+                database.setCollate(resultSet.getString("COLLATE"));
+                database.setCtype(resultSet.getString("CTYPE"));
+                database.setTemplate(resultSet.getBoolean("TEMPLATE"));
+                database.setComment(resultSet.getString("COMMENT"));
+                database.initStatus();
+                // 记录原始快照，便于修改时做增量对比
+                database.commitCurrentData();
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+        return database;
+    }
+
+    /**
+     * 库是否存在
+     *
+     * @param name 库名称
+     * @return 是否存在
+     */
+    public boolean existDatabase(String name) {
+        if (StringUtil.isBlank(name)) {
+            return false;
+        }
+        try {
+            String sql = "SELECT 1 FROM PG_CATALOG.PG_DATABASE WHERE DATNAME = ?";
+            this.printSql(sql);
+            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            statement.setString(1, name);
+            ResultSet resultSet = statement.executeQuery();
+            boolean exist = resultSet.next();
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            return exist;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 创建库
+     *
+     * @param database 库对象
+     */
+    public void createDatabase(PostgresqlDatabase database) {
+        Connection connection = null;
+        Statement statement = null;
+        try {
+            StringBuilder sql = new StringBuilder("CREATE DATABASE ")
+                    .append(DBUtil.wrap(database.getName(), DBDialect.POSTGRESQL));
+            if (StringUtil.isNotBlank(database.getOwner())) {
+                sql.append(" OWNER ").append(DBUtil.wrap(database.getOwner(), DBDialect.POSTGRESQL));
+            }
+            if (StringUtil.isNotBlank(database.getEncoding())) {
+                sql.append(" ENCODING ").append(DBUtil.wrapString(database.getEncoding(), DBDialect.POSTGRESQL));
+            }
+            this.printSql(sql.toString());
+            connection = this.getConnManager().connection();
+            connection.setAutoCommit(true);
+            statement = connection.createStatement();
+            statement.executeUpdate(sql.toString());
+            if (StringUtil.isNotBlank(database.getComment())) {
+                String commentSql = "COMMENT ON DATABASE " + DBUtil.wrap(database.getName(), DBDialect.POSTGRESQL)
+                        + " IS " + DBUtil.wrapString(database.getComment(), DBDialect.POSTGRESQL);
+                this.printSql(commentSql);
+                statement.executeUpdate(commentSql);
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        } finally {
+            IOUtil.close(statement);
+        }
+    }
+
+    /**
+     * 修改库
+     *
+     * @param database 库对象
+     * @return 是否成功
+     */
+    public boolean alterDatabase(PostgresqlDatabase database) {
+        Connection connection = null;
+        Statement statement = null;
+        try {
+            connection = this.getConnManager().connection();
+            connection.setAutoCommit(true);
+            statement = connection.createStatement();
+            // 重命名
+            String originalName = database.originalName();
+            if (StringUtil.isNotBlank(originalName) && !StringUtil.equals(originalName, database.getName())) {
+                String sql = "ALTER DATABASE " + DBUtil.wrap(originalName, DBDialect.POSTGRESQL)
+                        + " RENAME TO " + DBUtil.wrap(database.getName(), DBDialect.POSTGRESQL);
+                this.printSql(sql);
+                statement.executeUpdate(sql);
+            }
+            // 所有者
+            if (StringUtil.isNotBlank(database.getOwner())) {
+                String sql = "ALTER DATABASE " + DBUtil.wrap(database.getName(), DBDialect.POSTGRESQL)
+                        + " OWNER TO " + DBUtil.wrap(database.getOwner(), DBDialect.POSTGRESQL);
+                this.printSql(sql);
+                statement.executeUpdate(sql);
+            }
+            // 注释
+            if (database.hasOriginalData("comment")) {
+                String sql = "COMMENT ON DATABASE " + DBUtil.wrap(database.getName(), DBDialect.POSTGRESQL)
+                        + " IS " + (StringUtil.isBlank(database.getComment())
+                        ? "NULL" : DBUtil.wrapString(database.getComment(), DBDialect.POSTGRESQL));
+                this.printSql(sql);
+                statement.executeUpdate(sql);
+            }
+            database.commitCurrentData();
+            return true;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        } finally {
+            IOUtil.close(statement);
+        }
+    }
+
+    /**
+     * 删除库
+     *
+     * @param name 库名称
+     * @return 是否成功
+     */
+    public boolean dropDatabase(String name) {
+        Statement statement = null;
+        try {
+            // 先释放该库的所有连接，避免库仍被连接占用
+            this.closeDatabase(name);
+            String sql = "DROP DATABASE " + DBUtil.wrap(name, DBDialect.POSTGRESQL);
+            this.printSql(sql);
+            statement = this.getConnManager().connection().createStatement();
+            statement.executeUpdate(sql);
+            return true;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        } finally {
+            IOUtil.close(statement);
+        }
+    }
+
+    /**
+     * 关闭指定库的连接
+     *
+     * @param name 库名称
+     */
+    public void closeDatabase(String name) {
+        if (this.connManager instanceof ShellPostgresqlConnManager manager) {
+            manager.removeConnections(name);
+        }
+    }
+
     /**
      * 查询模式信息
      *
@@ -3167,9 +3641,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 模式对象
      */
     public PostgresqlSchema schema(String schema) {
+        return this.schema(null, schema);
+    }
+
+    /**
+     * 查询模式信息
+     *
+     * @param database 库名称，为空时使用当前库
+     * @param schema   模式名称
+     * @return 模式对象
+     */
+    public PostgresqlSchema schema(String database, String schema) {
         try {
             PostgresqlSchema dbSchema = new PostgresqlSchema();
             dbSchema.setName(schema);
+            dbSchema.setDbName(database);
             return dbSchema;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -3185,8 +3671,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 表对象
      */
     public PostgresqlTable selectTable(String schema, String tableName) {
+        return this.selectTable(null, schema, tableName);
+    }
+
+    /**
+     * 查询表信息(完整信息)
+     *
+     * @param database  数据库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 表对象
+     */
+    public PostgresqlTable selectTable(String database, String schema, String tableName) {
         ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(true);
+        param.setDbName(database);
         param.setSchema(schema);
         param.setTableName(tableName);
         return this.selectTable(param);
@@ -3200,8 +3699,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 表对象
      */
     public PostgresqlTable selectTableSimple(String schema, String tableName) {
+        return this.selectTableSimple(null, schema, tableName);
+    }
+
+    /**
+     * 查询表信息(简要信息)
+     *
+     * @param database  数据库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 表对象
+     */
+    public PostgresqlTable selectTableSimple(String database, String schema, String tableName) {
         ShellTableSelectParam param = new ShellTableSelectParam();
         param.setFull(false);
+        param.setDbName(database);
         param.setSchema(schema);
         param.setTableName(tableName);
         return this.selectTable(param);
@@ -3216,11 +3728,13 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public PostgresqlTable selectTable(ShellTableSelectParam param) {
         try {
             String schema = param.getSchema();
+            String database = param.getDbName();
             String tableName = param.getTableName();
             PostgresqlTable table = new PostgresqlTable();
             table.setSchema(schema);
+            table.setDbName(database);
             table.setName(tableName);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         PG_CATALOG.OBJ_DESCRIPTION(C.OID, 'pg_class') AS "TABLE_COMMENT",
@@ -3258,7 +3772,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             // 完整信息才生成建表语句
             if (param.isFull()) {
-                table.setCreateDefinition(this.showCreateTable(schema, tableName));
+                table.setCreateDefinition(this.showCreateTable(database, schema, tableName));
             }
             return table;
         } catch (Exception ex) {
@@ -3275,8 +3789,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 视图对象
      */
     public PostgresqlView selectView(String schema, String viewName) {
+        return this.selectView(null, schema, viewName);
+    }
+
+    /**
+     * 查询视图信息(完整信息)
+     *
+     * @param database 数据库名称
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @return 视图对象
+     */
+    public PostgresqlView selectView(String database, String schema, String viewName) {
         ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(true);
+        param.setDbName(database);
         param.setSchema(schema);
         param.setViewName(viewName);
         return this.selectView(param);
@@ -3290,8 +3817,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 视图对象
      */
     public PostgresqlView selectViewSimple(String schema, String viewName) {
+        return this.selectViewSimple(null, schema, viewName);
+    }
+
+    /**
+     * 查询视图信息(简要信息)
+     *
+     * @param database 数据库名称
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @return 视图对象
+     */
+    public PostgresqlView selectViewSimple(String database, String schema, String viewName) {
         ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(false);
+        param.setDbName(database);
         param.setSchema(schema);
         param.setViewName(viewName);
         return this.selectView(param);
@@ -3306,6 +3846,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public PostgresqlView selectView(ShellViewSelectParam param) {
         try {
             String schema = param.getSchema();
+            String database = param.getDbName();
             String viewName = param.getViewName();
             String sql;
             sql = """
@@ -3329,7 +3870,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         C.RELKIND = 'v'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, viewName);
@@ -3354,6 +3895,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 }
                 view.setName(name);
                 view.setSchema(schema);
+                view.setDbName(database);
                 view.setComment(tableComment);
                 view.setDefinition(definition);
                 view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
@@ -3368,7 +3910,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             // 完整信息才生成建视图语句
             if (param.isFull() && StringUtil.isNotBlank(view.getName())) {
-                view.setCreateDefinition(this.showCreateView(schema, view.getName()));
+                view.setCreateDefinition(this.showCreateView(database, schema, view.getName()));
             }
             return view;
         } catch (Exception ex) {
@@ -3384,8 +3926,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 视图列表
      */
     public List<PostgresqlView> selectViews(String schema) {
+        return this.selectViews(null, schema);
+    }
+
+    /**
+     * 查询视图列表(完整信息)
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 视图列表
+     */
+    public List<PostgresqlView> selectViews(String database, String schema) {
         ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(true);
+        param.setDbName(database);
         param.setSchema(schema);
         return this.selectViews(param);
     }
@@ -3397,8 +3951,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 视图列表
      */
     public List<PostgresqlView> selectViewsSimple(String schema) {
+        return this.selectViewsSimple(null, schema);
+    }
+
+    /**
+     * 查询视图列表(简要信息)
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 视图列表
+     */
+    public List<PostgresqlView> selectViewsSimple(String database, String schema) {
         ShellViewSelectParam param = new ShellViewSelectParam();
         param.setFull(false);
+        param.setDbName(database);
         param.setSchema(schema);
         return this.selectViews(param);
     }
@@ -3412,6 +3978,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public List<PostgresqlView> selectViews(ShellViewSelectParam param) {
         try {
             String schema = param.getSchema();
+            String database = param.getDbName();
             List<PostgresqlView> list = new ArrayList<>();
             String sql = """
                     SELECT
@@ -3435,7 +4002,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     """;
 
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             ResultSet resultSet = statement.executeQuery();
@@ -3457,6 +4024,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     readOnly = "Y";
                 }
                 view.setSchema(schema);
+                view.setDbName(database);
                 view.setName(name);
                 view.setComment(tableComment);
                 view.setDefinition(definition);
@@ -3475,7 +4043,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (param.isFull()) {
                 for (PostgresqlView view : list) {
                     try {
-                        view.setCreateDefinition(this.showCreateView(schema, view.getName()));
+                        view.setCreateDefinition(this.showCreateView(database, schema, view.getName()));
                     } catch (Exception ex) {
                         JulLog.warn("showCreateView error, view: {}", view.getName(), ex);
                     }
@@ -3498,9 +4066,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (view == null || StringUtil.isBlank(view.getSchema()) || StringUtil.isBlank(view.getName())) {
             return;
         }
+        String database = view.getDbName();
         try {
             String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getSchema(), view.getName(), DBDialect.POSTGRESQL) + " CASCADE";
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             this.printSql(sql);
             statement.executeUpdate(sql);
             IOUtil.close(statement);
@@ -3518,6 +4087,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 存在返回true，否则返回false
      */
     public boolean existView(String schema, String viewName) {
+        return this.existView(null, schema, viewName);
+    }
+
+    /**
+     * 判断视图是否存在
+     *
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @param database 库名称
+     * @return 存在返回true，否则返回false
+     */
+    public boolean existView(String database, String schema, String viewName) {
         boolean result;
         try {
             String sql = """
@@ -3534,7 +4115,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     AND
                         C.RELKIND = 'v'
                     """;
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, viewName);
             ResultSet resultSet = statement.executeQuery();
@@ -3553,6 +4134,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     public void createView(PostgresqlCreateViewParam param) {
+        String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -3562,7 +4144,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
             }
-            connection = this.getConnManager().connection();
+            connection = this.getConnManager().connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
@@ -3596,6 +4178,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     public void alertView(PostgresqlAlertViewParam param) {
+        String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -3605,7 +4188,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
             }
-            connection = this.getConnManager().connection();
+            connection = this.getConnManager().connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
@@ -3641,8 +4224,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 索引列表
      */
     public List<PostgresqlIndex> indexes(String schema, String tableName) {
+        return this.indexes(null, schema, tableName);
+    }
+
+    /**
+     * 查询索引列表
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param database  库名称
+     * @return 索引列表
+     */
+    public List<PostgresqlIndex> indexes(String database, String schema, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         IC.RELNAME AS "Key_name",
@@ -3725,7 +4320,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     @Override
     public List<PostgresqlIndex> selectSchemaIndexes(String schema) {
-        return this.selectSchemaIndexes(new ShellIndexSelectParam(schema));
+        return this.selectSchemaIndexes(null, schema);
+    }
+
+    /**
+     * 查询索引列表（指定库的模式级别）
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 索引列表
+     */
+    public List<PostgresqlIndex> selectSchemaIndexes(String database, String schema) {
+        ShellIndexSelectParam param = new ShellIndexSelectParam(schema);
+        param.setDbName(database);
+        return this.selectSchemaIndexes(param);
     }
 
     /**
@@ -3735,10 +4343,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 索引列表
      */
     public List<PostgresqlIndex> selectSchemaIndexes(ShellIndexSelectParam param) {
+        String database = param.getDbName();
         String schema = param.getScope();
         String indexName = param.getIndexName();
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         TC.RELNAME AS "Table_name",
@@ -3826,6 +4435,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 索引定义
      */
     public String selectIndexDefinition(String schema, String indexName) {
+        return this.selectIndexDefinition(null, schema, indexName);
+    }
+
+    /**
+     * 查询索引定义
+     *
+     * @param schema    模式名称
+     * @param indexName 索引名称
+     * @param database  库名称
+     * @return 索引定义
+     */
+    public String selectIndexDefinition(String database, String schema, String indexName) {
         try {
             String sql = """
                     SELECT
@@ -3842,7 +4463,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         C.RELKIND = 'i'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, indexName);
@@ -3867,6 +4488,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existIndex(String schema, String indexName) {
+        return this.existIndex(null, schema, indexName);
+    }
+
+    /**
+     * 判断索引是否存在
+     *
+     * @param schema    模式名称
+     * @param indexName 索引名称
+     * @param database  库名称
+     * @return 是否存在
+     */
+    public boolean existIndex(String database, String schema, String indexName) {
         try {
             String sql = """
                     SELECT
@@ -3883,7 +4516,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         C.RELKIND = 'i'
                     """;
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, indexName);
@@ -3908,8 +4541,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      */
     public void dropIndex(String schema, String indexName, String tableName) {
+        this.dropIndex(null, schema, indexName, tableName);
+    }
+
+    /**
+     * 删除索引（指定库）
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param indexName 索引名称
+     * @param tableName 表名称
+     */
+    public void dropIndex(String database, String schema, String indexName, String tableName) {
         String sql = "DROP INDEX " + DBUtil.wrap(schema, indexName, DBDialect.POSTGRESQL);
-        this.executeIndexSql(schema, List.of(sql));
+        this.executeIndexSql(database, schema, List.of(sql));
     }
 
     /**
@@ -3920,7 +4565,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     @Override
     public List<PostgresqlTrigger> selectSchemaTriggers(String scope) {
-        return this.selectSchemaTriggers(new ShellTriggerSelectParam(scope));
+        return this.selectSchemaTriggers(null, scope);
+    }
+
+    /**
+     * 查询触发器列表（指定库的模式级别）
+     *
+     * @param database 库名称
+     * @param scope    模式名称
+     * @return 触发器列表
+     */
+    public List<PostgresqlTrigger> selectSchemaTriggers(String database, String scope) {
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam(scope);
+        param.setDbName(database);
+        return this.selectSchemaTriggers(param);
     }
 
     /**
@@ -3932,6 +4590,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public List<PostgresqlTrigger> selectSchemaTriggers(ShellTriggerSelectParam param) {
         ShellTriggerSelectParam selectParam = new ShellTriggerSelectParam();
         selectParam.setSchema(param.getScope());
+        selectParam.setDbName(param.getDbName());
         selectParam.setTriggerName(param.getTriggerName());
         // 树节点仅需要名称与所属表，不查询完整定义
         List<PostgresqlTrigger> triggers = this.selectTriggers(selectParam);
@@ -3952,7 +4611,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 触发器定义
      */
     public String selectTriggerDefinition(String scope, String triggerName) {
-        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(scope, triggerName));
+        return this.selectTriggerDefinition(null, scope, triggerName);
+    }
+
+    /**
+     * 查询触发器定义（指定库）
+     *
+     * @param database    库名称
+     * @param scope       模式名称
+     * @param triggerName 触发器名称
+     * @return 触发器定义
+     */
+    public String selectTriggerDefinition(String database, String scope, String triggerName) {
+        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(database, scope, triggerName));
     }
 
     /**
@@ -3963,7 +4634,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existTrigger(String scope, String triggerName) {
-        return !this.selectSchemaTriggers(new ShellTriggerSelectParam(scope, triggerName)).isEmpty();
+        return this.existTrigger(null, scope, triggerName);
+    }
+
+    /**
+     * 判断触发器是否存在（指定库）
+     *
+     * @param database    库名称
+     * @param scope       模式名称
+     * @param triggerName 触发器名称
+     * @return 是否存在
+     */
+    public boolean existTrigger(String database, String scope, String triggerName) {
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam(scope, triggerName);
+        param.setDbName(database);
+        return !this.selectSchemaTriggers(param).isEmpty();
     }
 
     /**
@@ -3974,15 +4659,29 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param tableName   所属表名称
      */
     public void dropTrigger(String scope, String triggerName, String tableName) {
+        this.dropTrigger(null, scope, triggerName, tableName);
+    }
+
+    /**
+     * 删除触发器（指定库）
+     *
+     * @param database    库名称
+     * @param scope       模式名称
+     * @param triggerName 触发器名称
+     * @param tableName   所属表名称
+     */
+    public void dropTrigger(String database, String scope, String triggerName, String tableName) {
         if (StringUtil.isBlank(tableName)) {
-            for (PostgresqlTrigger trigger : this.selectSchemaTriggers(new ShellTriggerSelectParam(scope, triggerName))) {
+            ShellTriggerSelectParam param = new ShellTriggerSelectParam(scope, triggerName);
+            param.setDbName(database);
+            for (PostgresqlTrigger trigger : this.selectSchemaTriggers(param)) {
                 tableName = trigger.getTableName();
                 break;
             }
         }
         String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.POSTGRESQL)
                 + " ON " + DBUtil.wrap(scope, tableName, DBDialect.POSTGRESQL);
-        this.executeTriggerSql(scope, List.of(sql));
+        this.executeTriggerSql(database, scope, List.of(sql));
     }
 
     /**
@@ -3992,8 +4691,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param sqlList SQL列表
      */
     public void executeTriggerSql(String scope, List<String> sqlList) {
+        this.executeTriggerSql(null, scope, sqlList);
+    }
+
+    /**
+     * 执行触发器相关SQL（指定库）
+     *
+     * @param database 库名称
+     * @param scope    模式名称
+     * @param sqlList  SQL列表
+     */
+    public void executeTriggerSql(String database, String scope, List<String> sqlList) {
         // 复用与索引一致的通用DDL执行逻辑
-        this.executeIndexSql(scope, sqlList);
+        this.executeIndexSql(database, scope, sqlList);
     }
 
     /**
@@ -4004,7 +4714,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     @Override
     public List<PostgresqlTypeDefinition> selectSchemaTypes(String scope) {
-        return this.selectSchemaTypes(new ShellTypeSelectParam(scope));
+        return this.selectSchemaTypes(null, scope);
+    }
+
+    /**
+     * 查询类型列表（指定库的模式级别）
+     *
+     * @param database 库名称
+     * @param scope    模式名称
+     * @return 类型列表
+     */
+    public List<PostgresqlTypeDefinition> selectSchemaTypes(String database, String scope) {
+        ShellTypeSelectParam param = new ShellTypeSelectParam(scope);
+        param.setDbName(database);
+        return this.selectSchemaTypes(param);
     }
 
     /**
@@ -4014,8 +4737,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 类型列表
      */
     public List<PostgresqlTypeDefinition> selectSchemaTypes(ShellTypeSelectParam param) {
+        String database = param.getDbName();
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT T.TYPNAME AS "NAME", T.TYPTYPE AS "TYPE", C.RELKIND AS "RELKIND"
                     FROM PG_CATALOG.PG_TYPE T
@@ -4067,8 +4791,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 类型定义
      */
     public String selectTypeDefinition(String scope, String typeName) {
+        return this.selectTypeDefinition(null, scope, typeName);
+    }
+
+    /**
+     * 查询类型定义（指定库）
+     *
+     * @param database 库名称
+     * @param scope    模式名称
+     * @param typeName 类型名称
+     * @return 类型定义
+     */
+    public String selectTypeDefinition(String database, String scope, String typeName) {
         // 复用已有的完整类型查询，避免重复拼装DDL
-        for (PostgresqlTypeDefinition type : this.selectTypes(scope)) {
+        for (PostgresqlTypeDefinition type : this.selectTypes(database, scope)) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
                 return ShellTypeHelper.stripTerminator(type.getCreateDefinition());
             }
@@ -4084,7 +4820,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existType(String scope, String typeName) {
-        return !this.selectSchemaTypes(new ShellTypeSelectParam(scope, typeName)).isEmpty();
+        return this.existType(null, scope, typeName);
+    }
+
+    /**
+     * 判断类型是否存在（指定库）
+     *
+     * @param database 库名称
+     * @param scope    模式名称
+     * @param typeName 类型名称
+     * @return 是否存在
+     */
+    public boolean existType(String database, String scope, String typeName) {
+        ShellTypeSelectParam param = new ShellTypeSelectParam(scope, typeName);
+        param.setDbName(database);
+        return !this.selectSchemaTypes(param).isEmpty();
     }
 
     /**
@@ -4095,9 +4845,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param objectType 对象类型
      */
     public void dropType(String scope, String typeName, String objectType) {
+        this.dropType(null, scope, typeName, objectType);
+    }
+
+    /**
+     * 删除类型（指定库）
+     *
+     * @param database   库名称
+     * @param scope      模式名称
+     * @param typeName   类型名称
+     * @param objectType 对象类型
+     */
+    public void dropType(String database, String scope, String typeName, String objectType) {
         String keyword = StringUtil.equalsIgnoreCase(objectType, PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN) ? "DOMAIN" : "TYPE";
         String sql = "DROP " + keyword + " " + DBUtil.wrap(scope, typeName, DBDialect.POSTGRESQL);
-        this.executeTypeSql(scope, List.of(sql));
+        this.executeTypeSql(database, scope, List.of(sql));
     }
 
     /**
@@ -4107,8 +4869,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param sqlList SQL列表
      */
     public void executeTypeSql(String scope, List<String> sqlList) {
+        this.executeTypeSql(null, scope, sqlList);
+    }
+
+    /**
+     * 执行类型相关SQL（指定库）
+     *
+     * @param database 库名称
+     * @param scope    模式名称
+     * @param sqlList  SQL列表
+     */
+    public void executeTypeSql(String database, String scope, List<String> sqlList) {
         // 复用与索引一致的通用DDL执行逻辑
-        this.executeIndexSql(scope, sqlList);
+        this.executeIndexSql(database, scope, sqlList);
     }
 
     /**
@@ -4118,12 +4891,23 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param sqlList SQL列表
      */
     public void executeIndexSql(String schema, List<String> sqlList) {
+        this.executeIndexSql(null, schema, sqlList);
+    }
+
+    /**
+     * 执行索引相关SQL
+     *
+     * @param schema   模式名称
+     * @param sqlList  SQL列表
+     * @param database 库名称
+     */
+    public void executeIndexSql(String database, String schema, List<String> sqlList) {
         if (CollectionUtil.isEmpty(sqlList)) {
             return;
         }
         Connection connection = null;
         try {
-            connection = this.getConnManager().connection();
+            connection = this.getConnManager().connection(database, null);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {
@@ -4151,6 +4935,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 检查约束列表
      */
     public List<PostgresqlCheck> selectChecks(String schema, String tableName) {
+        return this.selectChecks(null, schema, tableName);
+    }
+
+    /**
+     * 查询检查约束列表
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param database  库名称
+     * @return 检查约束列表
+     */
+    public List<PostgresqlCheck> selectChecks(String database, String schema, String tableName) {
         if (!this.isSupportCheckFeature()) {
             return null;
         }
@@ -4177,7 +4973,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         CON.CONNAME
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, tableName);
             ResultSet resultSet = statement.executeQuery();
@@ -4197,6 +4993,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 check.setName(name);
                 check.setClause(clause);
                 check.setSchema(schema);
+                check.setDbName(database);
                 check.setTableName(tableName);
                 checks.add(check);
             }
@@ -4216,6 +5013,17 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 结果
      */
     public List<String> selectForeignKeyTables(String schema) {
+        return this.selectForeignKeyTables(null, schema);
+    }
+
+    /**
+     * 查询有外键的表
+     *
+     * @param schema   模式
+     * @param database 库名称
+     * @return 结果
+     */
+    public List<String> selectForeignKeyTables(String database, String schema) {
         try {
             String sql = """
                     SELECT DISTINCT
@@ -4234,7 +5042,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         TC.RELNAME
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
@@ -4259,6 +5067,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 外键列表
      */
     public List<PostgresqlForeignKey> selectForeignKeys(String schema, String tableName) {
+        return this.selectForeignKeys(null, schema, tableName);
+    }
+
+    /**
+     * 查询外键列表
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param database  库名称
+     * @return 外键列表
+     */
+    public List<PostgresqlForeignKey> selectForeignKeys(String database, String schema, String tableName) {
         try {
             String sql = """
                     SELECT
@@ -4297,7 +5117,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         CON.CONNAME, K.ORD
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, tableName);
             ResultSet resultSet = statement.executeQuery();
@@ -4361,6 +5181,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 字段列表
      */
     public List<PostgresqlColumn> viewColumns(String schema, String viewName) {
+        return this.viewColumns(null, schema, viewName);
+    }
+
+    /**
+     * 查询视图字段列表
+     *
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @param database 库名称
+     * @return 字段列表
+     */
+    public List<PostgresqlColumn> viewColumns(String database, String schema, String viewName) {
         try {
             PostgresqlColumns columns = new PostgresqlColumns();
             String sql = """
@@ -4399,7 +5231,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     ORDER BY
                         A.ATTNUM
                     """;
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, viewName);
@@ -4425,6 +5257,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 column.setName(field);
                 this.parseColumnType(column, type);
                 column.setSchema(schema);
+                column.setDbName(database);
                 column.setComment(comment);
                 column.setDefaultValue(def);
                 column.setPosition(position);
@@ -4477,8 +5310,26 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public List<PostgresqlRecord> viewRecords(String schema, String viewName, Long start, Long limit,
                                               List<PostgresqlRecordFilter> filters,
                                               List<PostgresqlColumn> columns) {
+        return this.viewRecords(null, schema, viewName, start, limit, filters, columns);
+    }
+
+    /**
+     * 查询视图记录列表
+     *
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @param start    起始位置
+     * @param limit    查询条数
+     * @param filters  过滤条件
+     * @param columns  视图字段元数据
+     * @param database 库名称
+     * @return 记录列表
+     */
+    public List<PostgresqlRecord> viewRecords(String database, String schema, String viewName, Long start, Long limit,
+                                              List<PostgresqlRecordFilter> filters,
+                                              List<PostgresqlColumn> columns) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(schema, viewName, DBDialect.POSTGRESQL));
             String filterCondition = DBUtil.buildCondition(filters);
@@ -4493,7 +5344,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             List<PostgresqlRecord> records = new ArrayList<>();
             boolean updatable = ShellPostgresqlHelper.isViewUpdatable(connection, schema, viewName);
             PostgresqlColumns recordColumns = columns == null || columns.isEmpty()
-                    ? new PostgresqlColumns(this.viewColumns(schema, viewName))
+                    ? new PostgresqlColumns(this.viewColumns(database, schema, viewName))
                     : new PostgresqlColumns(columns);
             for (PostgresqlColumn column : recordColumns) {
                 column.setTableName(viewName);
@@ -4523,11 +5374,12 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 创建参数
      */
     public void createTable(PostgresqlCreateTableParam param) {
+        String database = param.dbName();
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
         try {
-            connection = this.getConnManager().connection();
+            connection = this.getConnManager().connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
@@ -4559,6 +5411,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 修改参数
      */
     public void alertTable(PostgresqlAlertTableParam param) {
+        String database = param.dbName();
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -4568,7 +5421,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
             }
-            connection = this.getConnManager().connection();
+            connection = this.getConnManager().connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();
@@ -4624,10 +5477,22 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param newTableName 新表名称
      */
     public void renameTable(String schema, String oldTableName, String newTableName) {
+        this.renameTable(null, schema, oldTableName, newTableName);
+    }
+
+    /**
+     * 重命名表
+     *
+     * @param schema       模式名称
+     * @param oldTableName 原表名称
+     * @param newTableName 新表名称
+     * @param database     库名称
+     */
+    public void renameTable(String database, String schema, String oldTableName, String newTableName) {
         try {
             String sql = "ALTER TABLE " + DBUtil.wrap(schema, oldTableName, DBDialect.POSTGRESQL)
                     + " RENAME TO " + DBUtil.wrap(newTableName, DBDialect.POSTGRESQL);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             Statement statement = connection.createStatement();
             this.printSql(sql);
             statement.execute(sql);
@@ -4646,10 +5511,22 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param newViewName 新视图名称
      */
     public void renameView(String schema, String oldViewName, String newViewName) {
+        this.renameView(null, schema, oldViewName, newViewName);
+    }
+
+    /**
+     * 重命名视图
+     *
+     * @param schema      模式名称
+     * @param oldViewName 原视图名称
+     * @param newViewName 新视图名称
+     * @param database    库名称
+     */
+    public void renameView(String database, String schema, String oldViewName, String newViewName) {
         try {
             String sql = "ALTER VIEW " + DBUtil.wrap(schema, oldViewName, DBDialect.POSTGRESQL)
                     + " RENAME TO " + DBUtil.wrap(newViewName, DBDialect.POSTGRESQL);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             Statement statement = connection.createStatement();
             this.printSql(sql);
             statement.execute(sql);
@@ -4668,14 +5545,26 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param newFunctionName 新函数名称
      */
     public void renameFunction(String schema, String oldFunctionName, String newFunctionName) {
+        this.renameFunction(null, schema, oldFunctionName, newFunctionName);
+    }
+
+    /**
+     * 重命名函数
+     *
+     * @param schema          库名称
+     * @param oldFunctionName 函数名称
+     * @param newFunctionName 新函数名称
+     * @param database        库名称
+     */
+    public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
         try {
-            String arguments = this.functionIdentityArguments(schema, oldFunctionName, "f");
+            String arguments = this.functionIdentityArguments(database, schema, oldFunctionName, "f");
             String sql = "ALTER FUNCTION " + DBUtil.wrap(schema, oldFunctionName, DBDialect.POSTGRESQL);
             if (arguments != null) {
                 sql += "(" + arguments + ")";
             }
             sql += " RENAME TO " + DBUtil.wrap(newFunctionName, DBDialect.POSTGRESQL);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             Statement statement = connection.createStatement();
             this.printSql(sql);
             statement.execute(sql);
@@ -4696,7 +5585,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @throws Exception 异常
      */
     private String functionIdentityArguments(String schema, String name, String kind) throws Exception {
-        Connection connection = this.getConnManager().connection();
+        return this.functionIdentityArguments(null, schema, name, kind);
+    }
+
+    /**
+     * 查询函数/过程的参数标识
+     *
+     * @param schema   模式名称
+     * @param name     名称
+     * @param kind     f:函数，p:过程
+     * @param database 库名称
+     * @return 参数标识
+     * @throws Exception 异常
+     */
+    private String functionIdentityArguments(String database, String schema, String name, String kind) throws Exception {
+        Connection connection = this.getConnManager().connection(database, null);
         String sql = """
                 SELECT
                     PG_CATALOG.PG_GET_FUNCTION_IDENTITY_ARGUMENTS(P.OID) AS "ARGUMENTS"
@@ -4736,14 +5639,26 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param newProcedureName 新过程名称
      */
     public void renameProcedure(String schema, String oldProcedureName, String newProcedureName) {
+        this.renameProcedure(null, schema, oldProcedureName, newProcedureName);
+    }
+
+    /**
+     * 重命名过程
+     *
+     * @param schema           库名称
+     * @param oldProcedureName 过程名称
+     * @param newProcedureName 新过程名称
+     * @param database         库名称
+     */
+    public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
         try {
-            String arguments = this.functionIdentityArguments(schema, oldProcedureName, "p");
+            String arguments = this.functionIdentityArguments(database, schema, oldProcedureName, "p");
             String sql = "ALTER PROCEDURE " + DBUtil.wrap(schema, oldProcedureName, DBDialect.POSTGRESQL);
             if (arguments != null) {
                 sql += "(" + arguments + ")";
             }
             sql += " RENAME TO " + DBUtil.wrap(newProcedureName, DBDialect.POSTGRESQL);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             Statement statement = connection.createStatement();
             this.printSql(sql);
             statement.execute(sql);
@@ -4761,8 +5676,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      */
     public void clearTable(String schema, String tableName) {
+        this.clearTable(null, schema, tableName);
+    }
+
+    /**
+     * 清空表数据
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param database  库名称
+     */
+    public void clearTable(String database, String schema, String tableName) {
         try {
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             String sql = "DELETE FROM " + DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL);
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -4780,8 +5706,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      */
     public void truncateTable(String schema, String tableName) {
+        this.truncateTable(null, schema, tableName);
+    }
+
+    /**
+     * 截断表
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param database  库名称
+     */
+    public void truncateTable(String database, String schema, String tableName) {
         try {
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             String sql = "TRUNCATE TABLE " + DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL) + " RESTART IDENTITY";
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -4799,8 +5736,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      */
     public void dropTable(String schema, String tableName) {
+        this.dropTable(null, schema, tableName);
+    }
+
+    /**
+     * 删除表
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param database  库名称
+     */
+    public void dropTable(String database, String schema, String tableName) {
         try {
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             String sql = "DROP TABLE IF EXISTS " + DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL) + " CASCADE";
             this.printSql(sql);
             statement.executeUpdate(sql);
@@ -4818,6 +5766,17 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 存在返回true，否则返回false
      */
     public boolean existSchema(String schema) {
+        return this.existSchema(null, schema);
+    }
+
+    /**
+     * 判断模式是否存在
+     *
+     * @param schema   模式名称
+     * @param database 库名称
+     * @return 存在返回true，否则返回false
+     */
+    public boolean existSchema(String database, String schema) {
         boolean result = false;
         try {
             String sql;
@@ -4834,7 +5793,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     """;
             //            }
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             ResultSet resultSet = statement.executeQuery();
             if (resultSet.next()) {
@@ -4854,12 +5813,22 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param schema 模式
      */
     public void createSchema(PostgresqlSchema schema) {
+        this.createSchema(schema.getDbName(), schema);
+    }
+
+    /**
+     * 创建模式（指定库）
+     *
+     * @param database 库名称
+     * @param schema   模式
+     */
+    public void createSchema(String database, PostgresqlSchema schema) {
         try {
             StringBuilder builder = new StringBuilder("CREATE SCHEMA ");
             builder.append(DBUtil.wrap(schema.getName(), DBDialect.POSTGRESQL));
             String sql = builder.toString();
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -4875,7 +5844,32 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 修改成功返回true，否则返回false
      */
     public boolean alterSchema(PostgresqlSchema schema) {
+        return this.alterSchema(schema.getDbName(), schema);
+    }
+
+    /**
+     * 修改模式（指定库）
+     *
+     * @param database 库名称
+     * @param schema   模式
+     * @return 修改成功返回true，否则返回false
+     */
+    public boolean alterSchema(String database, PostgresqlSchema schema) {
         try {
+            String oldName = schema.originalName();
+            String newName = schema.getName();
+            // 名称变更时生成重命名语句
+            if (StringUtil.isNotBlank(oldName) && StringUtil.isNotBlank(newName) && !oldName.equals(newName)) {
+                String sql = "ALTER SCHEMA " + DBUtil.wrap(oldName, DBDialect.POSTGRESQL)
+                        + " RENAME TO " + DBUtil.wrap(newName, DBDialect.POSTGRESQL);
+                this.printSql(sql);
+                Statement statement = this.getConnManager().connection(database, null).createStatement();
+                try {
+                    statement.executeUpdate(sql);
+                } finally {
+                    IOUtil.close(statement);
+                }
+            }
             return true;
         } catch (Exception ex) {
             throw new ShellException(ex);
@@ -4889,10 +5883,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 删除成功返回true，否则返回false
      */
     public boolean dropSchema(String schema) {
+        return this.dropSchema(null, schema);
+    }
+
+    /**
+     * 删除模式
+     *
+     * @param schema   模式名称
+     * @param database 库名称
+     * @return 删除成功返回true，否则返回false
+     */
+    public boolean dropSchema(String database, String schema) {
         try {
             String sql = "DROP SCHEMA " + DBUtil.wrap(schema, DBDialect.POSTGRESQL) + " CASCADE";
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
             return true;
@@ -4909,13 +5914,25 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 执行计划结果
      */
     public DBQueryResults<ShellPostgresqlExplainResult> explainSql(String schema, String sql) {
+        return this.explainSql(null, schema, sql);
+    }
+
+    /**
+     * 解释SQL
+     *
+     * @param schema   模式名称
+     * @param sql      SQL语句
+     * @param database 库名称
+     * @return 执行计划结果
+     */
+    public DBQueryResults<ShellPostgresqlExplainResult> explainSql(String database, String schema, String sql) {
         DBQueryResults<ShellPostgresqlExplainResult> results = new DBQueryResults<>();
         Connection connection = null;
         try {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.POSTGRESQL);
             List<String> list = parser.parseSql();
-            connection = this.getConnManager().connection(schema);
+            connection = this.getConnManager().connection(database, schema);
             Statement statement = connection.createStatement();
             for (String execSql : list) {
                 ShellPostgresqlExplainResult result = new ShellPostgresqlExplainResult();
@@ -4951,6 +5968,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 执行结果
      */
     public ShellPostgresqlExecuteResult executeSingleSql(String schema, String sql) {
+        return this.executeSingleSql(null, schema, sql);
+    }
+
+    /**
+     * 执行单条SQL
+     *
+     * @param schema   模式名称
+     * @param sql      SQL语句
+     * @param database 库名称
+     * @return 执行结果
+     */
+    public ShellPostgresqlExecuteResult executeSingleSql(String database, String schema, String sql) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -4960,7 +5989,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             DBSqlParser parser = DBSqlParser.getParser(sql, DBDialect.POSTGRESQL);
             String execSql = parser.parseSingleSql();
-            connection = this.getConnManager().connection(schema);
+            connection = this.getConnManager().connection(database, schema);
             autoCommit = connection.getAutoCommit();
             // 单条语句按自动提交语义执行，兼容 CREATE DATABASE / VACUUM 等不能运行在事务块中的语句
             connection.setAutoCommit(true);
@@ -5004,12 +6033,23 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param sql    SQL语句
      */
     public void executeSqlSimple(String schema, String sql) {
+        this.executeSqlSimple(null, schema, sql);
+    }
+
+    /**
+     * 简单执行SQL
+     *
+     * @param schema   模式名称
+     * @param sql      SQL语句
+     * @param database 库名称
+     */
+    public void executeSqlSimple(String database, String schema, String sql) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
         try {
             this.printSql(sql);
-            connection = this.getConnManager().connection(schema);
+            connection = this.getConnManager().connection(database, schema);
             autoCommit = connection.getAutoCommit();
             // 自动提交，兼容 CREATE DATABASE / VACUUM 等不能运行在事务块中的语句
             connection.setAutoCommit(true);
@@ -5040,12 +6080,25 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 受影响的行数
      */
     public int insertBatch(String schema, List<String> sqlList, boolean newConnection) {
+        return this.insertBatch(null, schema, sqlList, newConnection);
+    }
+
+    /**
+     * 批量插入
+     *
+     * @param schema        模式名称
+     * @param sqlList       SQL列表
+     * @param newConnection 是否使用新连接
+     * @param database      库名称
+     * @return 受影响的行数
+     */
+    public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
         int result = 0;
         try {
-            connection = newConnection ? this.getConnManager().newConnection(null) : this.getConnManager().connection(schema);
+            connection = newConnection ? this.getConnManager().newConnection(database, null) : this.getConnManager().connection(database, schema);
             if (newConnection && StringUtil.isNotBlank(schema)) {
                 connection.setSchema(schema);
             }
@@ -5109,8 +6162,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 函数列表
      */
     public List<PostgresqlFunction> selectFunctions(String schema) {
+        return this.selectFunctions(null, schema);
+    }
+
+    /**
+     * 查询函数列表
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 函数列表
+     */
+    public List<PostgresqlFunction> selectFunctions(String database, String schema) {
         ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(true);
+        param.setDbName(database);
         param.setSchema(schema);
         return this.selectFunctions(param);
     }
@@ -5122,8 +6187,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 函数列表
      */
     public List<PostgresqlFunction> selectFunctionsSimple(String schema) {
+        return this.selectFunctionsSimple(null, schema);
+    }
+
+    /**
+     * 查询函数列表(简要信息)
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 函数列表
+     */
+    public List<PostgresqlFunction> selectFunctionsSimple(String database, String schema) {
         ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(false);
+        param.setDbName(database);
         param.setSchema(schema);
         return this.selectFunctions(param);
     }
@@ -5137,6 +6214,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public List<PostgresqlFunction> selectFunctions(ShellFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
+            String database = param.getDbName();
             List<PostgresqlFunction> list = new ArrayList<>();
             String sql = """
                     SELECT
@@ -5172,7 +6250,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         P.PRONAME, P.OID
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
@@ -5210,6 +6288,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 }
                 function.setName(name);
                 function.setSchema(schema);
+                function.setDbName(database);
                 function.setDefinition(definition);
                 function.setSecurityType(securityType);
                 function.setCreateDefinition(createDefinition);
@@ -5232,8 +6311,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 存储过程列表
      */
     public List<PostgresqlProcedure> selectProcedures(String schema) {
+        return this.selectProcedures(null, schema);
+    }
+
+    /**
+     * 查询存储过程列表
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 存储过程列表
+     */
+    public List<PostgresqlProcedure> selectProcedures(String database, String schema) {
         ShellProcedureSelectParam param = new ShellProcedureSelectParam();
         param.setFull(true);
+        param.setDbName(database);
         param.setSchema(schema);
         return this.selectProcedures(param);
     }
@@ -5245,8 +6336,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 存储过程列表
      */
     public List<PostgresqlProcedure> selectProceduresSimple(String schema) {
+        return this.selectProceduresSimple(null, schema);
+    }
+
+    /**
+     * 查询存储过程列表(简要信息)
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 存储过程列表
+     */
+    public List<PostgresqlProcedure> selectProceduresSimple(String database, String schema) {
         ShellProcedureSelectParam param = new ShellProcedureSelectParam();
         param.setFull(false);
+        param.setDbName(database);
         param.setSchema(schema);
         return this.selectProcedures(param);
     }
@@ -5260,6 +6363,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public List<PostgresqlProcedure> selectProcedures(ShellProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
+            String database = param.getDbName();
             List<PostgresqlProcedure> list = new ArrayList<>();
             String sql = """
                     SELECT
@@ -5282,7 +6386,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         P.PRONAME, P.OID
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
@@ -5320,6 +6424,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 }
                 procedure.setName(name);
                 procedure.setSchema(schema);
+                procedure.setDbName(database);
                 procedure.setDefinition(definition);
                 procedure.setSecurityType(securityType);
                 procedure.setCreateDefinition(createDefinition);
@@ -5343,8 +6448,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 存储过程对象
      */
     public PostgresqlProcedure selectProcedure(String schema, String procedureName) {
+        return this.selectProcedure(null, schema, procedureName);
+    }
+
+    /**
+     * 查询存储过程信息(完整信息)
+     *
+     * @param database      数据库名称
+     * @param schema        模式名称
+     * @param procedureName 过程名称
+     * @return 存储过程对象
+     */
+    public PostgresqlProcedure selectProcedure(String database, String schema, String procedureName) {
         ShellProcedureSelectParam param = new ShellProcedureSelectParam();
         param.setFull(true);
+        param.setDbName(database);
         param.setSchema(schema);
         param.setProcedureName(procedureName);
         return this.selectProcedure(param);
@@ -5358,8 +6476,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 存储过程对象
      */
     public PostgresqlProcedure selectProcedureSimple(String schema, String procedureName) {
+        return this.selectProcedureSimple(null, schema, procedureName);
+    }
+
+    /**
+     * 查询存储过程信息(简要信息)
+     *
+     * @param database      数据库名称
+     * @param schema        模式名称
+     * @param procedureName 过程名称
+     * @return 存储过程对象
+     */
+    public PostgresqlProcedure selectProcedureSimple(String database, String schema, String procedureName) {
         ShellProcedureSelectParam param = new ShellProcedureSelectParam();
         param.setFull(false);
+        param.setDbName(database);
         param.setSchema(schema);
         param.setProcedureName(procedureName);
         return this.selectProcedure(param);
@@ -5374,6 +6505,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public PostgresqlProcedure selectProcedure(ShellProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
+            String database = param.getDbName();
             String produceName = param.getProcedureName();
             String sql = """
                     SELECT
@@ -5398,7 +6530,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     LIMIT 1
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, produceName);
             // 执行SQL查询并获取结果集
@@ -5407,6 +6539,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             DBUtil.printMetaData(resultSet);
             PostgresqlProcedure procedure = new PostgresqlProcedure();
             procedure.setSchema(schema);
+            procedure.setDbName(database);
             procedure.setName(produceName);
             // 遍历结果集
             while (resultSet.next()) {
@@ -5437,6 +6570,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     procedure.setCharacteristic(characteristic.substring(1));
                 }
                 procedure.setSchema(schema);
+                procedure.setDbName(database);
                 procedure.setDefinition(definition);
                 procedure.setSecurityType(securityType);
                 procedure.setCreateDefinition(createDefinition);
@@ -5460,10 +6594,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (routine == null || StringUtil.isBlank(routine.getSchema()) || StringUtil.isBlank(routine.getName())) {
             return;
         }
+        String database = routine.getDbName();
         try {
             String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(routine.getSchema(), routine.getName(), DBDialect.POSTGRESQL);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -5478,10 +6613,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     public void createProcedure(PostgresqlCreateProcedureParam param) {
+        String database = param.getDbName();
         try {
             String sql = PostgresqlProcedureCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -5496,10 +6632,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     public void alertProcedure(PostgresqlAlertProcedureParam param) {
+        String database = param.getDbName();
         try {
             String sql = PostgresqlProcedureAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -5517,10 +6654,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (function == null || StringUtil.isBlank(function.getSchema()) || StringUtil.isBlank(function.getName())) {
             return;
         }
+        String database = function.getDbName();
         try {
             String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.POSTGRESQL);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -5537,8 +6675,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 函数对象
      */
     public PostgresqlFunction selectFunction(String schema, String functionName) {
+        return this.selectFunction(null, schema, functionName);
+    }
+
+    /**
+     * 查询函数信息(完整信息)
+     *
+     * @param database     数据库名称
+     * @param schema       模式名称
+     * @param functionName 函数名称
+     * @return 函数对象
+     */
+    public PostgresqlFunction selectFunction(String database, String schema, String functionName) {
         ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(true);
+        param.setDbName(database);
         param.setSchema(schema);
         param.setFunctionName(functionName);
         return this.selectFunction(param);
@@ -5552,8 +6703,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 函数对象
      */
     public PostgresqlFunction selectFunctionSimple(String schema, String functionName) {
+        return this.selectFunctionSimple(null, schema, functionName);
+    }
+
+    /**
+     * 查询函数信息(简要信息)
+     *
+     * @param database     数据库名称
+     * @param schema       模式名称
+     * @param functionName 函数名称
+     * @return 函数对象
+     */
+    public PostgresqlFunction selectFunctionSimple(String database, String schema, String functionName) {
         ShellFunctionSelectParam param = new ShellFunctionSelectParam();
         param.setFull(false);
+        param.setDbName(database);
         param.setSchema(schema);
         param.setFunctionName(functionName);
         return this.selectFunction(param);
@@ -5568,6 +6732,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public PostgresqlFunction selectFunction(ShellFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
+            String database = param.getDbName();
             String functionName = param.getFunctionName();
             String sql = """
                     SELECT
@@ -5592,7 +6757,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     LIMIT 1
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, functionName);
             // 执行SQL查询并获取结果集
@@ -5601,6 +6766,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             DBUtil.printMetaData(resultSet);
             PostgresqlFunction function = new PostgresqlFunction();
             function.setSchema(schema);
+            function.setDbName(database);
             function.setName(functionName);
             // 遍历结果集
             while (resultSet.next()) {
@@ -5631,6 +6797,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     function.setCharacteristic(characteristic.substring(1));
                 }
                 function.setSchema(schema);
+                function.setDbName(database);
                 function.setDefinition(definition);
                 function.setSecurityType(securityType);
                 function.setCreateDefinition(createDefinition);
@@ -5651,10 +6818,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     public void createFunction(PostgresqlCreateFunctionParam param) {
+        String database = param.getDbName();
         try {
             String sql = PostgresqlFunctionCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -5672,8 +6840,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     public PostgresqlRecord selectRecord(ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param) {
         try {
             String schema = param.getSchema();
+            String database = param.getDbName();
             String tableName = param.getTableName();
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             PostgresqlRecordPrimaryKey primaryKey = param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL))
@@ -5711,8 +6880,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 存在返回true，否则返回false
      */
     public boolean existAutoIncrement(String schema, String tableName) {
+        return this.existAutoIncrement(null, schema, tableName);
+    }
+
+    /**
+     * 判断表是否存在自增列
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param database  库名称
+     * @return 存在返回true，否则返回false
+     */
+    public boolean existAutoIncrement(String database, String schema, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             boolean exist = false;
             //            if (this.isDbaRole()) {
             //                // String sql = "SELECT COUNT(*) FROM ALL_CONSTRAINTS WHERE OWNER = ? AND TABLE_NAME = ? AND CONSTRAINT_TYPE = 'P'";
@@ -5789,8 +6970,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 主键约束名称列表
      */
     public List<String> selectePrimaryKeys(String schema, String tableName) {
+        return this.selectePrimaryKeys(null, schema, tableName);
+    }
+
+    /**
+     * 查询主键约束列表
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param database  库名称
+     * @return 主键约束名称列表
+     */
+    public List<String> selectePrimaryKeys(String database, String schema, String tableName) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         CON.CONNAME AS "CONSTRAINT_NAME"
@@ -5835,8 +7028,22 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 克隆表名称
      */
     public String cloneTable(String schema, String tableName, String newTableName, boolean includeRecord) {
+        return this.cloneTable(null, schema, tableName, newTableName, includeRecord);
+    }
+
+    /**
+     * 克隆表
+     *
+     * @param schema        数据库
+     * @param tableName     表名称
+     * @param newTableName  新表名称
+     * @param includeRecord 是否包含数据
+     * @param database      库名称
+     * @return 克隆表名称
+     */
+    public String cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sourceTable = DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL);
             String newTable = DBUtil.wrap(schema, newTableName, DBDialect.POSTGRESQL);
             // 克隆表结构（包含默认值、约束、索引、注释、IDENTITY、SERIAL默认表达式等）
@@ -5848,7 +7055,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (includeRecord) {
                 String insertSql = "INSERT INTO " + newTable;
                 // GENERATED ALWAYS AS IDENTITY列需要OVERRIDING SYSTEM VALUE才能写入
-                if (this.hasAlwaysIdentityColumn(schema, newTableName)) {
+                if (this.hasAlwaysIdentityColumn(database, schema, newTableName)) {
                     insertSql += " OVERRIDING SYSTEM VALUE";
                 }
                 insertSql += " SELECT * FROM " + sourceTable;
@@ -5909,7 +7116,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @throws Exception 异常
      */
     private boolean hasAlwaysIdentityColumn(String schema, String tableName) throws Exception {
-        Connection connection = this.getConnManager().connection();
+        return this.hasAlwaysIdentityColumn(null, schema, tableName);
+    }
+
+    /**
+     * 判断表是否存在GENERATED ALWAYS AS IDENTITY字段
+     *
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @param database  库名称
+     * @return 结果
+     * @throws Exception 异常
+     */
+    private boolean hasAlwaysIdentityColumn(String database, String schema, String tableName) throws Exception {
+        Connection connection = this.getConnManager().connection(database, null);
         String sql = """
                 SELECT
                     COUNT(*)
@@ -5944,12 +7164,24 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param newViewName 新视图名称
      */
     public void cloneView(String schema, String viewName, String newViewName) {
-        String sql = this.showCreateView(schema, viewName);
+        this.cloneView(null, schema, viewName, newViewName);
+    }
+
+    /**
+     * 克隆视图
+     *
+     * @param schema      数据库
+     * @param viewName    视图名称
+     * @param newViewName 新视图名称
+     * @param database    库名称
+     */
+    public void cloneView(String database, String schema, String viewName, String newViewName) {
+        String sql = this.showCreateView(database, schema, viewName);
         try {
             sql = sql.replace("VIEW " + DBUtil.wrap(viewName, DBDialect.POSTGRESQL), "VIEW " + DBUtil.wrap(newViewName, DBDialect.POSTGRESQL));
             sql = sql.replace("VIEW " + DBUtil.wrap(schema, viewName, DBDialect.POSTGRESQL), "VIEW " + DBUtil.wrap(schema, newViewName, DBDialect.POSTGRESQL));
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -5967,11 +7199,23 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param newFunctionName 新函数名称
      */
     public void cloneFunction(String schema, String functionName, String newFunctionName) {
-        String sql = this.showCreateFunction(schema, functionName);
+        this.cloneFunction(null, schema, functionName, newFunctionName);
+    }
+
+    /**
+     * 克隆函数
+     *
+     * @param schema          数据库
+     * @param functionName    函数名称
+     * @param newFunctionName 新函数名称
+     * @param database        库名称
+     */
+    public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
+        String sql = this.showCreateFunction(database, schema, functionName);
         try {
             sql = this.replaceRoutineName(sql, "FUNCTION", schema, newFunctionName);
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -5989,11 +7233,23 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param newProcedureName 新过程名称
      */
     public void cloneProcedure(String schema, String procedureName, String newProcedureName) {
-        String sql = this.showCreateProcedure(schema, procedureName);
+        this.cloneProcedure(null, schema, procedureName, newProcedureName);
+    }
+
+    /**
+     * 克隆过程
+     *
+     * @param schema           数据库
+     * @param procedureName    过程名称
+     * @param newProcedureName 新过程名称
+     * @param database         库名称
+     */
+    public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
+        String sql = this.showCreateProcedure(database, schema, procedureName);
         try {
             sql = this.replaceRoutineName(sql, "PROCEDURE", schema, newProcedureName);
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -6039,8 +7295,22 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @throws Exception 异常
      */
     public List<PostgresqlRoutineParam> listRoutineParam(String schema, String routineName, String routineType) throws Exception {
+        return this.listRoutineParam(null, schema, routineName, routineType);
+    }
+
+    /**
+     * 查询例程参数列表
+     *
+     * @param schema      模式名称
+     * @param routineName 例程名称
+     * @param routineType 例程类型
+     * @param database    库名称
+     * @return 例程参数列表
+     * @throws Exception 异常
+     */
+    public List<PostgresqlRoutineParam> listRoutineParam(String database, String schema, String routineName, String routineType) throws Exception {
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String prokind = StringUtil.equalsIgnoreCase(routineType, "PROCEDURE") ? "p" : "f";
             // 查询函数/过程oid及返回类型
             String procSql = """
@@ -6321,10 +7591,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     public void createSequence(PostgresqlCreateSequenceParam param) {
+        String database = param.getDbName();
         try {
             String sql = PostgresqlSequenceCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -6334,9 +7605,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     public int sequenceSize(String schema) {
+        return this.sequenceSize(null, schema);
+    }
+
+    /**
+     * 库级重载（指定库）
+     *
+     * @param database 库名称
+     */
+    public int sequenceSize(String database, String schema) {
         int size = 0;
         try {
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -6375,19 +7655,40 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     public List<PostgresqlSequence> selectSequencesSimple(String schema) {
+        return this.selectSequencesSimple(null, schema);
+    }
+
+    /**
+     * 查询序列列表(简要信息)
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 序列列表
+     */
+    public List<PostgresqlSequence> selectSequencesSimple(String database, String schema) {
         ShellSequenceSelectParam param = new ShellSequenceSelectParam();
         param.setFull(false);
+        param.setDbName(database);
         param.setSchema(schema);
         return this.selectSequences(param);
     }
 
     public void cloneSequence(String schema, String sequenceName, String newSequenceName) {
-        String sql = this.showCreateSequence(schema, sequenceName);
+        this.cloneSequence(null, schema, sequenceName, newSequenceName);
+    }
+
+    /**
+     * 库级重载（指定库）
+     *
+     * @param database 库名称
+     */
+    public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
+        String sql = this.showCreateSequence(database, schema, sequenceName);
         try {
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, DBDialect.POSTGRESQL), "SEQUENCE " + DBUtil.wrap(newSequenceName, DBDialect.POSTGRESQL));
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, DBDialect.POSTGRESQL), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, DBDialect.POSTGRESQL));
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -6398,9 +7699,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     public PostgresqlSequence selectSequence(String schema, String sequenceName) {
+        return this.selectSequence(null, schema, sequenceName);
+    }
+
+    /**
+     * 库级重载（指定库）
+     *
+     * @param database 库名称
+     */
+    public PostgresqlSequence selectSequence(String database, String schema, String sequenceName) {
         try {
             PreparedStatement statement;
-            Connection connection = this.getConnManager().connection();
+            Connection connection = this.getConnManager().connection(database, null);
             String sql = """
                     SELECT
                         MIN_VALUE,
@@ -6432,6 +7742,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 BigInteger incrementBy = ShellSequenceUtil.getBigInteger(resultSet, "INCREMENT_BY");
                 BigInteger currentValue = ShellSequenceUtil.getBigInteger(resultSet, "CURRENT_VALUE");
                 sequence.setSchema(schema);
+                sequence.setDbName(database);
                 sequence.setMinVal(minValue);
                 sequence.setMaxVal(maxValue);
                 sequence.setCacheSize(cacheSize);
@@ -6443,7 +7754,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
             IOUtil.close(statement);
-            sequence.setCreateDefinition(this.showCreateSequence(schema, sequenceName));
+            sequence.setCreateDefinition(this.showCreateSequence(database, schema, sequenceName));
             return sequence;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -6455,10 +7766,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         if (sequence == null || StringUtil.isBlank(sequence.getSchema()) || StringUtil.isBlank(sequence.getName())) {
             return;
         }
+        String database = sequence.getDbName();
         try {
             String sql = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.POSTGRESQL);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -6468,11 +7780,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     public void renameSequence(String schema, String oldSequenceName, String newSequenceName) {
+        this.renameSequence(null, schema, oldSequenceName, newSequenceName);
+    }
+
+    /**
+     * 库级重载（指定库）
+     *
+     * @param database 库名称
+     */
+    public void renameSequence(String database, String schema, String oldSequenceName, String newSequenceName) {
         try {
             String sql = "ALTER SEQUENCE " + DBUtil.wrap(schema, oldSequenceName, DBDialect.POSTGRESQL)
                     + " RENAME TO " + DBUtil.wrap(newSequenceName, DBDialect.POSTGRESQL);
             this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
+            Statement statement = this.getConnManager().connection(database, null).createStatement();
             statement.execute(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -6482,6 +7803,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     public void alertSequence(PostgresqlAlertSequenceParam param) {
+        String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -6491,7 +7813,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             if (StringUtil.isBlank(sql)) {
                 return;
             }
-            connection = this.getConnManager().connection();
+            connection = this.getConnManager().connection(database, null);
             autoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
             statement = connection.createStatement();

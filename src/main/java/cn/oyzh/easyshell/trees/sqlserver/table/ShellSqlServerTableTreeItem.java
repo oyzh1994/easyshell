@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.trees.sqlserver.table;
 
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
@@ -77,6 +78,16 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      */
     public String schema() {
         return this.dbName();
+    }
+
+    /**
+     * 获取所属数据库名称
+     *
+     * @return 数据库名称
+     */
+    public String databaseName() {
+        ShellSqlServerSchemaTreeItem item = this.scopeItem();
+        return item == null ? null : item.databaseName();
     }
 
     /**
@@ -168,12 +179,12 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
 
     @Override
     public void dump() {
-        ShellSqlServerViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2);
+        ShellSqlServerViewFactory.dumpData(this.client(), SqlServerDataAdapter.scopeName(this.databaseName(), this.dbName()), this.tableName(), 2);
     }
 
     @Override
     public void export() {
-        ShellSqlServerViewFactory.exportData(this.client(), this.dbName(), this.tableName());
+        ShellSqlServerViewFactory.exportData(this.client(), SqlServerDataAdapter.scopeName(this.databaseName(), this.dbName()), this.tableName());
     }
 
     @Override
@@ -224,7 +235,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
     @Override
     public void loadChild() {
         try {
-            SqlServerTable table = this.client().selectTable(this.dbName(), this.tableName());
+            SqlServerTable table = this.client().selectTable(this.databaseName(), this.dbName(), this.tableName());
             if (table != null) {
                 this.value().copy(table);
             }
@@ -247,6 +258,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
+        param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
         param.setStart(pageNo * limit);
         param.setTableName(this.tableName());
@@ -263,7 +275,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 列列表
      */
     public List<SqlServerColumn> columns() {
-        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.tableName()));
+        return this.client().selectColumns(new ShellColumnSelectParam(this.databaseName(), this.dbName(), this.tableName()));
     }
 
     /**
@@ -272,7 +284,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 索引列表
      */
     public List<SqlServerIndex> indexes() {
-        return this.client().indexes(this.dbName(), this.tableName());
+        return this.client().indexes(this.databaseName(), this.dbName(), this.tableName());
     }
 
     /**
@@ -281,7 +293,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 检查约束列表
      */
     public List<SqlServerCheck> checks() {
-        return this.client().selectChecks(this.dbName(), this.tableName());
+        return this.client().selectChecks(this.databaseName(), this.dbName(), this.tableName());
     }
 
     /**
@@ -290,7 +302,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 外键列表
      */
     public List<SqlServerForeignKey> foreignKeys() {
-        return this.client().selectForeignKeys(this.dbName(), this.tableName());
+        return this.client().selectForeignKeys(this.databaseName(), this.dbName(), this.tableName());
     }
 
     /**
@@ -299,7 +311,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 触发器列表
      */
     public List<SqlServerTrigger> triggers() {
-        return this.client().selectTriggers(this.dbName(), this.tableName());
+        return this.client().selectTriggers(this.databaseName(), this.dbName(), this.tableName());
     }
 
     /**
@@ -358,6 +370,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
     public int insertRecord(DBRecordData recordData, SqlServerRecordPrimaryKey primaryKey) {
         SqlServerInsertRecordParam param = new SqlServerInsertRecordParam();
         param.setRecord(recordData);
+        param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
         param.setPrimaryKey(primaryKey);
         param.setTableName(this.tableName());
@@ -372,6 +385,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      */
     public int deleteRecord(DBRecordData recordData) {
         SqlServerDeleteRecordParam param = new SqlServerDeleteRecordParam();
+        param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
@@ -386,6 +400,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      */
     public int deleteRecord(SqlServerRecordPrimaryKey primaryKey) {
         SqlServerDeleteRecordParam param = new SqlServerDeleteRecordParam();
+        param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -400,6 +415,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      */
     public SqlServerRecord selectRecord(SqlServerRecordPrimaryKey primaryKey) {
         ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>();
+        param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -415,6 +431,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      */
     public int updateRecord(DBRecordData recordData, SqlServerRecordPrimaryKey primaryKey) {
         SqlServerUpdateRecordParam param = new SqlServerUpdateRecordParam();
+        param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -431,6 +448,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      */
     public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
         SqlServerUpdateRecordParam param = new SqlServerUpdateRecordParam();
+        param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);

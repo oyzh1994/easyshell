@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.db2.schema;
 
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
-import cn.oyzh.easyshell.trees.db2.root.ShellDb2RootTreeItem;
+import cn.oyzh.easyshell.trees.db2.database.ShellDb2DatabaseTreeItem;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.gui.text.field.PasswordTextField;
 import cn.oyzh.fx.plus.FXConst;
@@ -42,10 +42,10 @@ public class ShellDb2SchemaAddController extends StageController {
     /**
      * db连接节点
      */
-    private ShellDb2RootTreeItem connectItem;
+    private ShellDb2DatabaseTreeItem dbItem;
 
     /**
-     * 添加db库
+     * 添加模式
      */
     @FXML
     private void add() {
@@ -54,18 +54,18 @@ public class ShellDb2SchemaAddController extends StageController {
             if (!this.name.validate() || !this.password.validate()) {
                 return;
             }
-            // 检查字段是否存在
-            String dbName = this.name.getText();
-            if (this.connectItem.existSchema(dbName)) {
-                MessageBox.warn(ShellI18nHelper.databaseAlreadyExists(dbName), this.getWindow());
+            // 检查模式是否存在
+            String schemaName = this.name.getText();
+            if (this.dbItem.existSchema(schemaName)) {
+                MessageBox.warn(ShellI18nHelper.databaseAlreadyExists(schemaName), this.getWindow());
                 return;
             }
-            Db2Schema database = new Db2Schema();
-            database.setName(dbName);
-            database.setPassword(this.password.getPassword());
-            this.connectItem.createSchema(database);
-            this.setProp("databaseName", dbName);
-            ShellDb2EventUtil.schemaAdded(this.connectItem, database);
+            Db2Schema schema = new Db2Schema();
+            schema.setName(schemaName);
+            schema.setPassword(this.password.getPassword());
+            this.dbItem.createSchema(schema);
+            this.setProp("schemaName", schemaName);
+            ShellDb2EventUtil.schemaAdded(this.dbItem, schema);
             this.closeWindow();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -79,7 +79,7 @@ public class ShellDb2SchemaAddController extends StageController {
 
     @Override
     public void onWindowShown(WindowEvent event) {
-        this.connectItem = this.getProp("connectItem");
+        this.dbItem = this.getProp("dbItem");
         super.onWindowShown(event);
         this.stage.switchOnTab();
         this.stage.hideOnEscape();

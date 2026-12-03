@@ -1,12 +1,16 @@
 package cn.oyzh.easyshell.util.sqlserver;
 
+import cn.oyzh.easyshell.controller.sqlserver.database.ShellSqlServerDatabaseAddController;
+import cn.oyzh.easyshell.controller.sqlserver.database.ShellSqlServerDatabaseUpdateController;
 import cn.oyzh.easyshell.controller.sqlserver.schema.ShellSqlServerSchemaAddController;
 import cn.oyzh.easyshell.controller.sqlserver.schema.ShellSqlServerSchemaUpdateController;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
+import cn.oyzh.easyshell.sqlserver.database.SqlServerDatabase;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.trees.sqlserver.database.ShellSqlServerDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.root.ShellSqlServerRootTreeItem;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageAdapter;
@@ -92,9 +96,9 @@ public class ShellSqlServerViewFactory {
      * @param connectItem 根节点
      * @return 窗口适配器
      */
-    public static StageAdapter addSchema(ShellSqlServerRootTreeItem connectItem) {
+    public static StageAdapter addDatabase(ShellSqlServerRootTreeItem connectItem) {
         try {
-            StageAdapter adapter = StageManager.parseStage(ShellSqlServerSchemaAddController.class, StageManager.getPrimaryStage());
+            StageAdapter adapter = StageManager.parseStage(ShellSqlServerDatabaseAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("connectItem", connectItem);
             adapter.showAndWait();
             return adapter;
@@ -106,15 +110,53 @@ public class ShellSqlServerViewFactory {
     }
 
     /**
+     * 修改数据库
+     *
+     * @param database 数据库
+     * @param dbItem   数据库节点
+     */
+    public static void updateDatabase(SqlServerDatabase database, ShellSqlServerDatabaseTreeItem dbItem) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellSqlServerDatabaseUpdateController.class, StageManager.getPrimaryStage());
+            adapter.setProp("database", database);
+            adapter.setProp("dbItem", dbItem);
+            adapter.display();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+    }
+
+    /**
+     * 添加模式
+     *
+     * @param dbItem 数据库节点
+     * @return 模式名称
+     */
+    public static String addSchema(ShellSqlServerDatabaseTreeItem dbItem) {
+        try {
+            StageAdapter adapter = StageManager.parseStage(ShellSqlServerSchemaAddController.class, StageManager.getPrimaryStage());
+            adapter.setProp("dbItem", dbItem);
+            adapter.showAndWait();
+            return adapter.getProp("schemaName");
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            MessageBox.exception(ex, StageManager.getFrontWindow());
+        }
+        return null;
+    }
+
+    /**
      * 修改模式
      *
-     * @param connectItem 根节点
+     * @param schema 模式
+     * @param dbItem 数据库节点
      */
-    public static void updateSchema(SqlServerSchema schema, ShellSqlServerRootTreeItem connectItem) {
+    public static void updateSchema(SqlServerSchema schema, ShellSqlServerDatabaseTreeItem dbItem) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellSqlServerSchemaUpdateController.class, StageManager.getPrimaryStage());
             adapter.setProp("database", schema);
-            adapter.setProp("connectItem", connectItem);
+            adapter.setProp("dbItem", dbItem);
             adapter.display();
         } catch (Exception ex) {
             ex.printStackTrace();

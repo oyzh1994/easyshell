@@ -198,6 +198,11 @@ public class ShellTreeArchitectureTest {
 
     /**
      * 作用域节点按数据库、模式独立实现
+     * <p>
+     * 数据库节点有两种形态：库与模式扁平的方言（如 MySQL、MariaDB）子节点为对象分组，
+     * 直接继承 {@code ShellDBDatabaseTreeItem}；库与模式分层的方言（如 PostgreSQL、SqlServer、DB2）
+     * 子节点为模式节点，直接继承 {@code ShellDBTreeItem} 并标记为作用域节点。
+     * 无论哪种形态，数据库节点都不得与模式节点共用父类。
      */
     @Test
     public void scopeNodesAreIndependent() throws Exception {
@@ -206,7 +211,12 @@ public class ShellTreeArchitectureTest {
             if (Files.isDirectory(databaseDir)) {
                 for (Path file : this.list(databaseDir, "DatabaseTreeItem.java")) {
                     String content = Files.readString(file);
-                    assertTrue(file.toString(), content.contains("extends ShellDBDatabaseTreeItem<"));
+                    // 扁平库：子节点为对象分组
+                    boolean flat = content.contains("extends ShellDBDatabaseTreeItem<");
+                    // 分层库：子节点为模式节点
+                    boolean hierarchical = content.contains("extends ShellDBTreeItem<")
+                            && content.contains("implements ShellDBScopeItem");
+                    assertTrue(file.toString(), flat || hierarchical);
                     assertFalse(file.toString(), content.contains("extends ShellDBSchemaTreeItem<"));
                 }
             }

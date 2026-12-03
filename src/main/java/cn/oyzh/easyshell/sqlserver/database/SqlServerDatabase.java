@@ -1,63 +1,87 @@
-package cn.oyzh.easyshell.sqlserver.database;//package cn.oyzh.easyshell.sqlserver.database;
-//
-//
-///**
-// * db连接
-// *
-// * @author oyzh
-// * @since 2023/8/10
-// */
-//public class SqlServerDatabase {
-//
-//    /**
-//     * 名称
-//     */
-//    private String name;
-//
-//    /**
-//     * 端口
-//     */
-//    private int port = 3306;
-//
-//    /**
-//     * 用户
-//     */
-//    private String user;
-//
-//    /**
-//     * 密码
-//     */
-//    private String password;
-//
-//    public String getName() {
-//        return name;
-//    }
-//
-//    public void setName(String name) {
-//        this.name = name;
-//    }
-//
-//    public int getPort() {
-//        return port;
-//    }
-//
-//    public void setPort(int port) {
-//        this.port = port;
-//    }
-//
-//    public String getUser() {
-//        return user;
-//    }
-//
-//    public void setUser(String user) {
-//        this.user = user;
-//    }
-//
-//    public String getPassword() {
-//        return password;
-//    }
-//
-//    public void setPassword(String password) {
-//        this.password = password;
-//    }
-//}
+package cn.oyzh.easyshell.sqlserver.database;
+
+import cn.oyzh.fx.db.DBDatabase;
+import cn.oyzh.fx.db.object.DBObject;
+import cn.oyzh.fx.db.object.DBObjectUtil;
+import javafx.beans.property.SimpleStringProperty;
+
+/**
+ * SqlServer数据库
+ *
+ * @author oyzh
+ * @since 2026-12-03
+ */
+public class SqlServerDatabase extends DBObject implements DBDatabase {
+
+    /**
+     * 获取所有者
+     *
+     * @return 所有者
+     */
+    public String getOwner() {
+        return this.getDataString("owner");
+    }
+
+    /**
+     * 设置所有者
+     *
+     * @param owner 所有者
+     */
+    public void setOwner(String owner) {
+        DBObjectUtil.setString(this, "owner", owner);
+    }
+
+    /**
+     * 获取所有者属性
+     *
+     * @return 所有者属性
+     */
+    public SimpleStringProperty ownerProperty() {
+        return DBObjectUtil.stringProperty(this, "owner");
+    }
+
+    /**
+     * 获取排序规则
+     *
+     * @return 排序规则
+     */
+    public String getCollation() {
+        return this.getDataString("collation");
+    }
+
+    /**
+     * 设置排序规则
+     *
+     * @param collation 排序规则
+     */
+    public void setCollation(String collation) {
+        DBObjectUtil.setString(this, "collation", collation);
+    }
+
+    /**
+     * 获取排序规则属性
+     *
+     * @return 排序规则属性
+     */
+    public SimpleStringProperty collationProperty() {
+        return DBObjectUtil.stringProperty(this, "collation");
+    }
+
+    /**
+     * 获取注释
+     *
+     * @return 注释
+     */
+    public String getComment() {
+        return this.getDataString("comment");
+    }
+
+    /**
+     * 设置注释
+     *
+     * @param comment 注释
+     */
+    public void setComment(String comment) {
+        DBObjectUtil.setString(this, "comment", comment);
+    }
+}

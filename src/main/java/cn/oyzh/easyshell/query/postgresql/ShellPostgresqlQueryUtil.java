@@ -20,6 +20,10 @@ import static cn.oyzh.easyshell.util.ShellClientUtil.isAvailable;
 
 /**
  * PostgreSQL查询工具类
+ * <p>
+ * 补全索引以连接的默认库为采集范围：编辑器里的 SQL 默认就在该库执行，
+ * 若跨库采集会把当前库不存在的对象也提示出来。库与模式分层的展示由树节点负责，
+ * 需要指定库的补全可在后续按 (库, 模式) 缓存。
  *
  * @author oyzh
  * @since 2025-11-06

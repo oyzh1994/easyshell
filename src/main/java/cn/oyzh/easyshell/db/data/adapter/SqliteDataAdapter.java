@@ -51,7 +51,7 @@ public class SqliteDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public List<String> databases(Object client) {
+    public List<String> scopes(Object client) {
         return new ArrayList<>(((ShellSqliteClient) client).databaseNames());
     }
 
@@ -97,7 +97,7 @@ public class SqliteDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public String defaultDatabase(Object client) {
+    public String defaultScope(Object client) {
         return "main";
     }
 
@@ -216,16 +216,16 @@ public class SqliteDataAdapter implements ShellDataAdapter {
     public void applyTransportHandler(DataTransportHandler handler,
                                       Object sourceClient,
                                       Object targetClient,
-                                      String sourceDatabase,
-                                      String targetDatabase,
+                                      String sourceScope,
+                                      String targetScope,
                                       int dataType,
                                       Map<ShellDataObjectType, List<DBDataTransportObject>> objects) {
         SQLiteDataTransportHandler transportHandler = (SQLiteDataTransportHandler) handler;
         transportHandler.setDataType(dataType);
         transportHandler.setSourceClient((ShellSqliteClient) sourceClient);
         transportHandler.setTargetClient((ShellSqliteClient) targetClient);
-        transportHandler.setSourceDatabase(sourceDatabase);
-        transportHandler.setTargetDatabase(targetDatabase);
+        transportHandler.setSourceDatabase(sourceScope);
+        transportHandler.setTargetDatabase(targetScope);
         transportHandler.setTables(objects.get(ShellDataObjectType.TABLE));
         transportHandler.setViews(objects.get(ShellDataObjectType.VIEW));
     }
@@ -248,7 +248,7 @@ public class SqliteDataAdapter implements ShellDataAdapter {
         ShellDataImportFile file = new ShellDataImportFile();
         file.setAdapter(this);
         file.setClient(client);
-        file.setDbName(dbName);
+        file.setScope(dbName);
         return file;
     }
 }

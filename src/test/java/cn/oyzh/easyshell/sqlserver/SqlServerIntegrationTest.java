@@ -684,7 +684,7 @@ public class SqlServerIntegrationTest {
             client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + target + "]");
             client.cloneTable(SOURCE_SCHEMA, source, target, false);
             ShellDataImportFile importFile = new ShellDataImportFile();
-            importFile.setDbName(SOURCE_SCHEMA);
+            importFile.setScope(SOURCE_SCHEMA);
             importFile.setClient(client);
             importFile.setFile(directory.resolve(source + "." + type).toFile());
             importFile.setTargetTableName(target);
@@ -823,7 +823,7 @@ public class SqlServerIntegrationTest {
         exportHandler.doAction();
 
         ShellDataImportFile importFile = new ShellDataImportFile();
-        importFile.setDbName(TARGET_SCHEMA);
+        importFile.setScope(TARGET_SCHEMA);
         importFile.setClient(client);
         importFile.setFile(file.toFile());
         importFile.setTargetTableName(targetTable);
@@ -1107,8 +1107,8 @@ public class SqlServerIntegrationTest {
         ShellSqlServerDataTransportHandler handler = new ShellSqlServerDataTransportHandler();
         handler.setSourceClient(client);
         handler.setTargetClient(client);
-        handler.setSourceDatabase(SOURCE_SCHEMA);
-        handler.setTargetDatabase(TARGET_SCHEMA);
+        handler.setSourceSchema(SOURCE_SCHEMA);
+        handler.setTargetSchema(TARGET_SCHEMA);
         handler.setDataType(0);
         handler.setContinueWithErrors(false);
         handler.setTables(List.of(transportObject(parent), transportObject(child),

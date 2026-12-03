@@ -289,8 +289,9 @@ public class Db2FxmlStructureTest {
      */
     private static boolean isCommentedOut(Path file) throws IOException {
         String content = Files.readString(file);
-        return content.stripLeading().startsWith("<!--")
-                && content.replaceAll("(?s)<!--.*?-->", "").isBlank();
+        // 去掉XML声明后，第一个有效内容为注释即视为整体注释（分批注释的页面不保证只有一段注释）
+        String body = content.replaceFirst("(?s)^\\s*<\\?xml.*?\\?>", "").stripLeading();
+        return body.startsWith("<!--");
     }
 
     /**

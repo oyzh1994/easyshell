@@ -24,12 +24,11 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
 
     private final ShellH2Client client;
 
-    private final String schema;
-
     private final List<String> foreignKeyScripts = new ArrayList<>();
 
     public H2DataDumpHandler(ShellH2Client client, String dbName) {
-        super(dbName, DBDialect.H2);
+        super(DBDialect.H2);
+        this.dbName = dbName;
         this.client = client;
         this.schema = client.schema(dbName);
     }

@@ -56,9 +56,9 @@ import java.util.Map;
 public class ShellDBDataTransportController extends AbstractShellDBDataController {
 
     /**
-     * 数据库
+     * 默认作用域名称
      */
-    private String database;
+    private String defaultScope;
 
     /**
      * 第一步
@@ -487,8 +487,8 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
                     client.start();
                     this.sourceVersion.text(this.adapter.version(client));
                     this.sourceDatabase.enable();
-                    this.sourceDatabase.init(this.adapter, client, StringUtil.blankToDefault(this.database,
-                            this.adapter.defaultDatabase(client)));
+                    this.sourceDatabase.init(this.adapter, client, StringUtil.blankToDefault(this.defaultScope,
+                            this.adapter.defaultScope(client)));
                 } else {
                     this.sourceHost.clear();
                     this.sourceType.clear();
@@ -515,7 +515,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
                     client.start();
                     this.targetVersion.text(targetAdapter.version(client));
                     this.targetDatabase.enable();
-                    this.targetDatabase.init(targetAdapter, client, targetAdapter.defaultDatabase(client));
+                    this.targetDatabase.init(targetAdapter, client, targetAdapter.defaultScope(client));
                 } else {
                     this.targetHost.clear();
                     this.targetType.clear();
@@ -537,7 +537,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
         super.onWindowShown(event);
         this.stage.hideOnEscape();
         ShellConnect connect = this.getProp("connect");
-        this.database = this.getProp("dbName");
+        this.defaultScope = this.getProp("dbName");
         if (connect != null) {
             // 提前解析适配器，用于裁剪页签
             ShellBaseClient client = ShellClientUtil.newClient(connect);
@@ -698,15 +698,15 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
     @FXML
     private void showStep3() {
         try {
-            String dbName = this.sourceDatabase.getSelectedItem();
-            this.loadObjects(this.typeList, dbName, ShellDataObjectType.CUSTOM_TYPE);
-            this.loadObjects(this.tableList, dbName, ShellDataObjectType.TABLE);
-            this.loadObjects(this.viewList, dbName, ShellDataObjectType.VIEW);
-            this.loadObjects(this.functionList, dbName, ShellDataObjectType.FUNCTION);
-            this.loadObjects(this.procedureList, dbName, ShellDataObjectType.PROCEDURE);
-            this.loadObjects(this.triggerList, dbName, ShellDataObjectType.TRIGGER);
-            this.loadObjects(this.sequenceList, dbName, ShellDataObjectType.SEQUENCE);
-            this.loadObjects(this.eventList, dbName, ShellDataObjectType.EVENT);
+            String scope = this.sourceDatabase.getSelectedItem();
+            this.loadObjects(this.typeList, scope, ShellDataObjectType.CUSTOM_TYPE);
+            this.loadObjects(this.tableList, scope, ShellDataObjectType.TABLE);
+            this.loadObjects(this.viewList, scope, ShellDataObjectType.VIEW);
+            this.loadObjects(this.functionList, scope, ShellDataObjectType.FUNCTION);
+            this.loadObjects(this.procedureList, scope, ShellDataObjectType.PROCEDURE);
+            this.loadObjects(this.triggerList, scope, ShellDataObjectType.TRIGGER);
+            this.loadObjects(this.sequenceList, scope, ShellDataObjectType.SEQUENCE);
+            this.loadObjects(this.eventList, scope, ShellDataObjectType.EVENT);
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
             return;
@@ -721,15 +721,15 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
      * 加载对象列表
      *
      * @param listView 列表
-     * @param dbName   数据库
+     * @param scope    作用域名称
      * @param type     对象类型
      */
-    private void loadObjects(DBDataTransportNameListView listView, String dbName, ShellDataObjectType type) {
+    private void loadObjects(DBDataTransportNameListView listView, String scope, ShellDataObjectType type) {
         if (!this.capabilities.supportTransportObject(type)) {
             return;
         }
         if (listView.isItemEmpty()) {
-            listView.of(this.adapter.objects(this.sourceClient, dbName, type));
+            listView.of(this.adapter.objects(this.sourceClient, scope, type));
         }
     }
 

@@ -192,6 +192,19 @@ public class ShellSqlServerUtil {
      * @throws InterruptedException 中断异常
      */
     public static void sortTablesInHandler(List<SqlServerTable> tables, ShellSqlServerClient dbClient, DataHandler handler) throws InterruptedException {
+        sortTablesInHandler(tables, null, dbClient, handler);
+    }
+
+    /**
+     * 对表进行排序，被外键引用的父表排在前面，子表排在后面
+     *
+     * @param tables   表列表
+     * @param database 库名称，为空时使用客户端当前库
+     * @param dbClient SqlServer客户端
+     * @param handler  数据处理器
+     * @throws InterruptedException 中断异常
+     */
+    public static void sortTablesInHandler(List<SqlServerTable> tables, String database, ShellSqlServerClient dbClient, DataHandler handler) throws InterruptedException {
         if (tables == null || tables.isEmpty()) {
             return;
         }
@@ -215,12 +228,12 @@ public class ShellSqlServerUtil {
 
         // 查询外键，构建依赖图：子表 -> 父表（子表依赖父表）
         // 查询有外键的表名称
-        List<String> fTables = dbClient.selectForeignKeyTables(tables.getFirst().getSchema());
+        List<String> fTables = dbClient.selectForeignKeyTables(database, tables.getFirst().getSchema());
         for (SqlServerTable table : tables) {
             if (!fTables.contains(table.getName())) {
                 continue;
             }
-            List<String> parentTables = dbClient.selectParentTables(table.getSchema(), table.getName());
+            List<String> parentTables = dbClient.selectParentTables(database, table.getSchema(), table.getName());
             for (String parentTable : parentTables) {
                 handler.checkInterrupt();
                 // 仅处理属于当前表列表的引用

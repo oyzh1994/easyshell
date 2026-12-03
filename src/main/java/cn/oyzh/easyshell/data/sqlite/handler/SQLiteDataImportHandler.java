@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.sqlite.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.data.sqlite.SQLiteDataImportHelper;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataImportFile;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
@@ -30,8 +31,9 @@ public class SQLiteDataImportHandler extends DBDataImportHandler<String> {
 
     private List<SQLiteDataImportFile> files;
 
-    public SQLiteDataImportHandler(ShellSqliteClient client, String name) {
-        super(name);
+    public SQLiteDataImportHandler(ShellSqliteClient client, String dbName) {
+        super(DBDialect.SQLITE);
+        this.dbName = dbName;
         this.client = client;
         this.config = new DBDataImportConfig();
         this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -103,14 +105,14 @@ public class SQLiteDataImportHandler extends DBDataImportHandler<String> {
         if (this.isContinueWithErrors()) {
             for (String sql : list) {
                 try {
-                    int count = this.client.insertBatch(this.name, List.of(sql), false);
+                    int count = this.client.insertBatch(this.dbName, List.of(sql), false);
                     this.processedIncr(count);
                 } catch (Exception ex) {
                     this.handleFailure(ex, true);
                 }
             }
         } else {
-            int count = this.client.insertBatch(this.name, list, false);
+            int count = this.client.insertBatch(this.dbName, list, false);
             this.processedIncr(count);
         }
     }

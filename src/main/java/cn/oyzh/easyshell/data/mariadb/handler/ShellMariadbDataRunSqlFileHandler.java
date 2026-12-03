@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.mariadb.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
@@ -30,7 +31,8 @@ public class ShellMariadbDataRunSqlFileHandler extends DBDataRunFileHandler<Stri
      * @param dbName   数据库名称
      */
     public ShellMariadbDataRunSqlFileHandler(ShellMariadbClient dbClient, String dbName) {
-        super(dbName);
+        super(DBDialect.MARIADB);
+        this.dbName = dbName;
         this.dbClient = dbClient;
     }
 

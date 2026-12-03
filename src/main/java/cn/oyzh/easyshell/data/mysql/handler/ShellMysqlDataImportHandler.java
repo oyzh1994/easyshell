@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.mysql.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -53,7 +54,8 @@ public class ShellMysqlDataImportHandler extends DBDataImportHandler<String> {
      * @param dbName   数据库名称
      */
     public ShellMysqlDataImportHandler(ShellMysqlClient dbClient, String dbName) {
-        super(dbName);
+        super(DBDialect.MYSQL);
+        this.dbName = dbName;
         this.dbClient = dbClient;
         this.config = new DBDataImportConfig();
     }
@@ -84,11 +86,11 @@ public class ShellMysqlDataImportHandler extends DBDataImportHandler<String> {
             this.message("Importing Records of Table " + tableName);
             // 复制模式
             if (this.config.isCopyMode()) {
-                this.dbClient.clearTable(this.name, tableName);
+                this.dbClient.clearTable(this.dbName, tableName);
             }
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 // 获取数据库表字段
-                MysqlColumns dbColumns = new MysqlColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.name, tableName)));
+                MysqlColumns dbColumns = new MysqlColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -195,7 +197,7 @@ public class ShellMysqlDataImportHandler extends DBDataImportHandler<String> {
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) {
         try {
-            int result = this.dbClient.insertBatch(this.name, list, parallel);
+            int result = this.dbClient.insertBatch(this.dbName, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

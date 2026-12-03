@@ -31,6 +31,13 @@ import java.util.List;
 public class ShellZKDataImportHandler extends DataImportHandler {
 
     /**
+     * 构造函数
+     */
+    public ShellZKDataImportHandler() {
+        super(null);
+    }
+
+    /**
      * 文件格式
      */
     private String fileType;

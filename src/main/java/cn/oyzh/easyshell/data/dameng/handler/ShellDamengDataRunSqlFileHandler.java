@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.dameng.handler;
 
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
@@ -28,10 +29,11 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
      * 构造 Dameng执行SQL文件处理器
      *
      * @param dbClient 数据库客户端
-     * @param dbName   数据库名称
+     * @param schema   模式名称
      */
-    public ShellDamengDataRunSqlFileHandler(ShellDamengClient dbClient, String dbName) {
-        super(dbName);
+    public ShellDamengDataRunSqlFileHandler(ShellDamengClient dbClient, String schema) {
+        super(DBDialect.DAMENG);
+        this.schema = schema;
         this.dbClient = dbClient;
     }
 
@@ -107,13 +109,13 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                         }
                         // 删除表、函数、过程、触发器、设置变量等
                         if (StringUtil.startWithAnyIgnoreCase(line, "SET ", "DROP ")) {
-                            this.dbClient.executeSqlSimple(this.dbName, line);
+                            this.dbClient.executeSqlSimple(this.schema, line);
                             this.processedIncr();
                             continue;
                         }
                         // 注释
                         if (StringUtil.startWithAnyIgnoreCase(line, "COMMENT ON ")) {
-                            this.dbClient.executeSqlSimple(this.dbName, line);
+                            this.dbClient.executeSqlSimple(this.schema, line);
                             this.processedIncr();
                             continue;
                         }
@@ -122,7 +124,7 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                     if (!createFlag2.get() && createFlag1.get() && line.stripTrailing().endsWith(";")) {
                         createFlag1.set(false);
                         builder.append(line).append("\n");
-                        this.dbClient.executeSqlSimple(this.dbName, builder.toString());
+                        this.dbClient.executeSqlSimple(this.schema, builder.toString());
                         builder.delete(0, builder.length());
                         this.processedIncr();
                         continue;
@@ -136,7 +138,7 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                     if (!createFlag2.get() && !createFlag1.get() && StringUtil.startWithIgnoreCase(line.stripLeading(), "CREATE ")) {
                         // 单行结束
                         if (line.stripTrailing().endsWith(";")) {
-                            this.dbClient.executeSqlSimple(this.dbName, line);
+                            this.dbClient.executeSqlSimple(this.schema, line);
                             this.processedIncr();
                         } else {// 多行
                             createFlag1.set(true);
@@ -151,7 +153,7 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                             if (builder.toString().endsWith("\n;;\n")) {
                                 builder.delete(builder.length() - 4, builder.length());
                             }
-                            this.dbClient.executeSqlSimple(this.dbName, builder.toString());
+                            this.dbClient.executeSqlSimple(this.schema, builder.toString());
                             builder.delete(0, builder.length());
                             this.processedIncr();
                         }
@@ -188,7 +190,7 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) throws Exception {
         try {
-            int result = this.dbClient.insertBatch(this.dbName, list, parallel);
+            int result = this.dbClient.insertBatch(this.schema, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

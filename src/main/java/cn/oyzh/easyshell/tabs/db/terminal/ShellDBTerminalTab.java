@@ -41,7 +41,13 @@ public class ShellDBTerminalTab extends RichTab {
 
     @Override
     public void flushTitle() {
+        ShellTerminalTarget target = this.target();
         String title = this.scope();
+        // 库与模式分层时，标题带上所属库，便于区分同名模式
+        String database = target == null ? null : target.database();
+        if (title != null && database != null) {
+            title = database + "." + title;
+        }
         if (title != null && this.client() != null) {
             title = title + "(" + this.client().connectName() + ")";
         }

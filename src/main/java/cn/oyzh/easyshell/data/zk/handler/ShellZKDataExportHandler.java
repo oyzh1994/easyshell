@@ -32,6 +32,13 @@ import java.util.function.Consumer;
 public class ShellZKDataExportHandler extends DataExportHandler {
 
     /**
+     * 构造函数
+     */
+    public ShellZKDataExportHandler() {
+        super(null);
+    }
+
+    /**
      * 文件格式
      */
     private String fileType;

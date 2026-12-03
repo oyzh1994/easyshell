@@ -11,6 +11,7 @@ import cn.oyzh.fx.db.data.file.DBDataJsonTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataImportHandler;
 
 import java.io.File;
@@ -30,8 +31,10 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
 
     private List<H2DataImportFile> files;
 
-    public H2DataImportHandler(ShellH2Client client, String name) {
-        super(name);
+    public H2DataImportHandler(ShellH2Client client, String dbName) {
+        super(DBDialect.H2);
+        this.dbName = dbName;
+        this.schema = client.schema(dbName);
         this.client = client;
         this.config = new DBDataImportConfig();
         this.config.setDateFormat("yyyy-MM-dd HH:mm:ss");
@@ -104,7 +107,7 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
         if (this.isContinueWithErrors()) {
             for (String sql : list) {
                 try {
-                    int count = this.client.insertBatch(this.name, List.of(sql), false);
+                    int count = this.client.insertBatch(this.dbName, List.of(sql), false);
                     this.processedIncr(count);
                 } catch (Exception ex) {
                     this.processedDecr();
@@ -113,7 +116,7 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
             }
         } else {
             try {
-                int count = this.client.insertBatch(this.name, list, false);
+                int count = this.client.insertBatch(this.dbName, list, false);
                 this.processedIncr(count);
             } catch (Exception ex) {
                 this.processedDecr(list.size());

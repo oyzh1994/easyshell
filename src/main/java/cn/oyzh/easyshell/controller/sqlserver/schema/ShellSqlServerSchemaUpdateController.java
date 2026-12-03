@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.controller.sqlserver.schema;
 
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
-import cn.oyzh.easyshell.trees.sqlserver.root.ShellSqlServerRootTreeItem;
+import cn.oyzh.easyshell.trees.sqlserver.database.ShellSqlServerDatabaseTreeItem;
 import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.plus.controller.StageController;
@@ -41,7 +41,7 @@ public class ShellSqlServerSchemaUpdateController extends StageController {
     /**
      * db连接节点
      */
-    private ShellSqlServerRootTreeItem connectItem;
+    private ShellSqlServerDatabaseTreeItem dbItem;
 
     /**
      * 编辑db库
@@ -52,8 +52,8 @@ public class ShellSqlServerSchemaUpdateController extends StageController {
             SqlServerSchema schema = new SqlServerSchema();
             schema.setName(this.name.getText());
             // 修改数据库
-            if (this.connectItem.alterSchema(schema)) {
-                ShellSqlServerEventUtil.schemaUpdated(this.connectItem, schema);
+            if (this.dbItem.alterSchema(schema)) {
+                ShellSqlServerEventUtil.schemaUpdated(this.dbItem, schema);
                 this.closeWindow();
             } else {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
@@ -66,7 +66,7 @@ public class ShellSqlServerSchemaUpdateController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         this.schema = this.getProp("database");
-        this.connectItem = this.getProp("connectItem");
+        this.dbItem = this.getProp("dbItem");
         // 数据库名
         this.name.setText(this.schema.getName());
         super.onWindowShown(event);

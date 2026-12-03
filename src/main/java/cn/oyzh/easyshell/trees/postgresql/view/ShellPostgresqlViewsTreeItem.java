@@ -35,7 +35,9 @@ public class ShellPostgresqlViewsTreeItem extends ShellDBViewGroupTreeItem<Shell
 
     @Override
     protected List<PostgresqlView> selectItems() {
-        return this.client().selectViewsSimple(this.dbName());
+        // 注意：父节点是模式节点，dbName() 返回的是模式名，库名需通过 databaseName() 获取
+        ShellPostgresqlSchemaTreeItem parent = this.parent();
+        return this.client().selectViewsSimple(parent == null ? null : parent.databaseName(), this.dbName());
     }
 
     @Override

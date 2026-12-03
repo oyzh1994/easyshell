@@ -52,7 +52,7 @@ public class MysqlDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public List<String> databases(Object client) {
+    public List<String> scopes(Object client) {
         List<String> list = new ArrayList<>();
         for (MysqlDatabase database : ((ShellMysqlClient) client).selectDatabases()) {
             list.add(database.getName());
@@ -97,7 +97,7 @@ public class MysqlDataAdapter implements ShellDataAdapter {
     }
 
     @Override
-    public String defaultDatabase(Object client) {
+    public String defaultScope(Object client) {
         return null;
     }
 
@@ -189,16 +189,16 @@ public class MysqlDataAdapter implements ShellDataAdapter {
     public void applyTransportHandler(DataTransportHandler handler,
                                       Object sourceClient,
                                       Object targetClient,
-                                      String sourceDatabase,
-                                      String targetDatabase,
+                                      String sourceScope,
+                                      String targetScope,
                                       int dataType,
                                       Map<ShellDataObjectType, List<DBDataTransportObject>> objects) {
         ShellMysqlDataTransportHandler transportHandler = (ShellMysqlDataTransportHandler) handler;
         transportHandler.setDataType(dataType);
         transportHandler.setSourceClient((ShellMysqlClient) sourceClient);
         transportHandler.setTargetClient((ShellMysqlClient) targetClient);
-        transportHandler.setSourceDatabase(sourceDatabase);
-        transportHandler.setTargetDatabase(targetDatabase);
+        transportHandler.setSourceDatabase(sourceScope);
+        transportHandler.setTargetDatabase(targetScope);
         transportHandler.setTables(objects.get(ShellDataObjectType.TABLE));
         transportHandler.setViews(objects.get(ShellDataObjectType.VIEW));
         transportHandler.setFunctions(objects.get(ShellDataObjectType.FUNCTION));
@@ -218,7 +218,7 @@ public class MysqlDataAdapter implements ShellDataAdapter {
         ShellDataImportFile file = new ShellDataImportFile();
         file.setAdapter(this);
         file.setClient(client);
-        file.setDbName(dbName);
+        file.setScope(dbName);
         return file;
     }
 }

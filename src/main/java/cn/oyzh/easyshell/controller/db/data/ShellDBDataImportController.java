@@ -220,9 +220,11 @@ public class ShellDBDataImportController extends AbstractShellDBDataController {
     private DataImportHandler importHandler;
 
     /**
-     * 数据库
+     * 作用域名称
+     * <p>
+     * 库型数据库为库名，模式型数据库为模式名，PostgreSQL 为「库.模式」组合。
      */
-    private String dbName;
+    private String scope;
 
     /**
      * 执行导入
@@ -235,7 +237,7 @@ public class ShellDBDataImportController extends AbstractShellDBDataController {
         this.importMsg.clear();
         // 生成导入处理器
         if (this.importHandler == null) {
-            this.importHandler = this.adapter.createImportHandler(this.dbClient, this.dbName);
+            this.importHandler = this.adapter.createImportHandler(this.dbClient, this.scope);
             this.importHandler.setMessageHandler(str -> this.importMsg.appendLine(str));
             this.importHandler.setProcessedHandler(count -> {
                 this.counter.incr(count);
@@ -318,7 +320,7 @@ public class ShellDBDataImportController extends AbstractShellDBDataController {
         super.bindListeners();
         this.dateFormat.textProperty().addListener((observable, oldValue, newValue) -> this.flushDatePreview());
         this.database.selectedItemChanged((observable, oldValue, newValue) -> {
-            this.dbName = newValue;
+            this.scope = newValue;
             this.importFileTableView.clearItems();
             this.initFileTable();
         });
@@ -338,13 +340,13 @@ public class ShellDBDataImportController extends AbstractShellDBDataController {
         for (ShellDataImportFile index : this.importFileTableView.itemList()) {
             index.setAdapter(this.adapter);
             index.setClient(this.dbClient);
-            index.setDbName(this.dbName);
+            index.setScope(this.scope);
         }
     }
 
     @Override
     public void onWindowShown(WindowEvent event) {
-        this.dbName = this.getProp("dbName");
+        this.scope = this.getProp("dbName");
         this.dbClient = this.getProp("dbClient");
         this.adapter = this.adapterOf(this.dbClient);
         this.capabilities = this.adapter.capabilities();
@@ -354,13 +356,19 @@ public class ShellDBDataImportController extends AbstractShellDBDataController {
             this.importFileTableView.getColumns().get(1)
                     .setText(I18nResourceBundle.i18nString(this.capabilities.objectLabelKey()));
         }
-        if (StringUtil.isNotBlank(this.dbName)) {
-            this.database.addItem(this.dbName);
+        if (StringUtil.isNotBlank(this.scope)) {
+            this.database.addItem(this.scope);
             this.database.selectFirst();
             this.database.disable();
         } else {
-            this.database.init(this.adapter, this.dbClient);
+            // 未指定作用域时预选默认作用域，导入文件可直接落到该作用域
+            this.database.init(this.adapter, this.dbClient, this.adapter.defaultScope(this.dbClient));
             this.database.enable();
+            String scope = this.database.getSelectedItem();
+            if (StringUtil.isBlank(this.scope) && StringUtil.isNotBlank(scope)) {
+                this.scope = scope;
+                this.initFileTable();
+            }
         }
         this.stage.hideOnEscape();
         super.onWindowShown(event);
@@ -523,7 +531,7 @@ public class ShellDBDataImportController extends AbstractShellDBDataController {
         FileExtensionFilter filter = FXChooser.extensionFilter(fileType);
         File file = FileChooserHelper.choose(I18nHelper.pleaseSelectFile(), filter, this.getWindow());
         if (file != null) {
-            ShellDataImportFile importFile = this.adapter.createImportFile(this.dbClient, this.dbName);
+            ShellDataImportFile importFile = this.adapter.createImportFile(this.dbClient, this.scope);
             importFile.setFile(file);
             this.importFileTableView.addItem(importFile);
         }
