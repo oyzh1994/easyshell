@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlserver.sequence;
 
-import cn.oyzh.easyshell.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 
 /**
  * SqlServer序列创建参数

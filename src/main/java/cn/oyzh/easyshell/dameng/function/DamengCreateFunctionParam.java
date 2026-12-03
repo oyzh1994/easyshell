@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dameng.function;
 
-import cn.oyzh.easyshell.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 
 /**
  * 达梦创建函数参数

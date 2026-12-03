@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataExportHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataImportHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataTransportHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoRunScriptFileHandler;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.mongo.ShellMongoCodeTextFiled;
 import cn.oyzh.easyshell.internal.ShellPrototype;

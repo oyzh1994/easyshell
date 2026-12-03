@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mysql.procedure;
 
-import cn.oyzh.easyshell.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 
 /**
  * MySQL创建存储过程参数

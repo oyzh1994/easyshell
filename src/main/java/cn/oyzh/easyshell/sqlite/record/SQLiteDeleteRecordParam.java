@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite.record;
 
-import cn.oyzh.easyshell.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 
 /**
  * SQLite删除记录参数

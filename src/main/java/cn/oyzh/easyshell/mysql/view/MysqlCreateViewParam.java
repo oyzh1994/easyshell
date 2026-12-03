@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mysql.view;
 
-import cn.oyzh.easyshell.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 
 /**
  * MySQL创建视图参数

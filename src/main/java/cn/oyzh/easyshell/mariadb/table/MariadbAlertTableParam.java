@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mariadb.table;
 
-import cn.oyzh.easyshell.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
 import cn.oyzh.easyshell.mariadb.check.MariadbCheck;

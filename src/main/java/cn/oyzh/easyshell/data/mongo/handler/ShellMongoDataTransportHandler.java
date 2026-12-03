@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.data.mongo.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.mongo.function.MongoFunction;

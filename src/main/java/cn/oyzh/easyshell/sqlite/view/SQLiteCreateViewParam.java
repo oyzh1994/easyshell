@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite.view;
 
-import cn.oyzh.easyshell.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 
 /**
  * SQLite 创建视图参数。

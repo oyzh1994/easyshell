@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mariadb.record;
 
-import cn.oyzh.easyshell.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 
 /**
  * MariaDB删除记录参数

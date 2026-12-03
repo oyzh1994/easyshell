@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.dameng.column.DamengColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.dameng.file.ShellDamengDataImportHelper;
-import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;

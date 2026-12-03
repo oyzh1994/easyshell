@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db.trigger;
 
-import cn.oyzh.easyshell.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTabController;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;

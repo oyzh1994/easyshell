@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mysql.record;
 
-import cn.oyzh.easyshell.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 
 /**
  * MySQL删除记录参数

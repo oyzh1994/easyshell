@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
 import cn.oyzh.easyshell.data.h2.handler.H2DataImportHandler;
 import cn.oyzh.easyshell.data.h2.handler.H2DataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
@@ -327,8 +327,8 @@ public class H2DesignAndDataTest {
             try {
                 DBQueryResults<ShellH2ExecuteResult> restored = restore.executeSql(dumpSql);
                 Assert.assertTrue(restored.getErrMsg(), restored.isSuccess());
-                cn.oyzh.easyshell.db.param.ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> restoreParam =
-                        new cn.oyzh.easyshell.db.param.ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>();
+                ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> restoreParam =
+                        new ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>();
                 restoreParam.setDbName("SRC");
                 restoreParam.setTableName("ITEM");
                 Assert.assertEquals(1, restore.selectRecords(restoreParam).size());
@@ -363,8 +363,8 @@ public class H2DesignAndDataTest {
                 view.setName("ITEM_VIEW");
                 transport.setViews(List.of(view));
                 transport.doAction();
-                cn.oyzh.easyshell.db.param.ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> targetParam =
-                        new cn.oyzh.easyshell.db.param.ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>();
+                ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> targetParam =
+                        new ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>();
                 targetParam.setDbName("TGT");
                 targetParam.setTableName("ITEM");
                 Assert.assertEquals(1, target.selectRecords(targetParam).size());

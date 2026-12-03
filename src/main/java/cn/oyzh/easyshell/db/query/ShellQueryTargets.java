@@ -12,7 +12,7 @@ import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.db.record.ShellRecordUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
@@ -112,7 +112,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
-import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 

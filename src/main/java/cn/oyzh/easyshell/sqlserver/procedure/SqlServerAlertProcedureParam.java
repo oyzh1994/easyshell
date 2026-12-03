@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlserver.procedure;
 
-import cn.oyzh.easyshell.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
 
 /**
  * SqlServer修改存储过程参数

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dameng.sequence;
 
-import cn.oyzh.easyshell.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 
 /**
  * 达梦序列告警参数

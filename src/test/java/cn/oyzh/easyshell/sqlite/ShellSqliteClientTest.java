@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellPrototype;

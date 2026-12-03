@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.h2.view;
 
-import cn.oyzh.easyshell.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
 
 /**
  * H2 修改视图参数。

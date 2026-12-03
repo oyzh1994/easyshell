@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.postgresql.sequence;
 
-import cn.oyzh.easyshell.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 
 /**
  * PostgreSQL序列告警参数

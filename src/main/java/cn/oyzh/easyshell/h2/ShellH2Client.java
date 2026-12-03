@@ -4,12 +4,12 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
-import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.db.param.ShellIndexSelectParam;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
-import cn.oyzh.easyshell.db.param.ShellTableSelectParam;
-import cn.oyzh.easyshell.db.param.ShellTriggerSelectParam;
-import cn.oyzh.easyshell.db.param.ShellViewSelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
@@ -67,6 +67,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
+
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -347,7 +348,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     /**
      * 查询指定模式中的函数。
      *
-     * @param dbName     模式名称
+     * @param dbName       模式名称
      * @param functionName 函数名称
      * @return 函数
      */
@@ -444,9 +445,9 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     /**
      * 克隆函数。
      *
-     * @param schema       模式
-     * @param sourceName   原函数名
-     * @param targetName   新函数名
+     * @param schema     模式
+     * @param sourceName 原函数名
+     * @param targetName 新函数名
      * @return 新函数
      */
     public H2Routine cloneFunction(String schema, String sourceName, String targetName) {
@@ -546,7 +547,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return renamed;
     }
 
-    public H2Sequence cloneSequence(String schema, String sourceName, String targetName) {
+    @Override
+    public void cloneSequence(String database, String schema, String sourceName, String targetName) {
         H2Sequence source = this.selectSequence(schema, sourceName);
         if (source == null) {
             throw new IllegalArgumentException("H2 sequence does not exist: " + sourceName);
@@ -558,7 +560,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         source.setStartValue(StringUtil.blankToDefault(
                 source.getCurrentValue(), source.getStartValue()));
         source.setCurrentValue(source.getStartValue());
-        return this.createSequence(source);
+        this.createSequence(source);
     }
 
     /**
@@ -1100,8 +1102,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     /**
      * 解析简单视图到基表的更新映射。
      *
-     * @param dbName    模式名称
-     * @param viewName  视图名称
+     * @param dbName      模式名称
+     * @param viewName    视图名称
      * @param viewColumns 视图字段
      * @return 更新映射，复杂视图返回 null
      */
@@ -2466,7 +2468,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             String sourceExpression = expression.trim();
             String outputName = null;
             Matcher aliasMatcher = Pattern.compile(
-                    "(?is)^(.*?)\\s+AS\\s+(\"(?:[^\"]|\"\")*\"|[^\\s]+)\\s*$")
+                            "(?is)^(.*?)\\s+AS\\s+(\"(?:[^\"]|\"\")*\"|[^\\s]+)\\s*$")
                     .matcher(sourceExpression);
             if (aliasMatcher.matches()) {
                 sourceExpression = aliasMatcher.group(1).trim();
@@ -2545,7 +2547,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             String sourceExpression = expression.trim();
             String outputName = null;
             Matcher aliasMatcher = Pattern.compile(
-                    "(?is)^(.*?)\\s+AS\\s+(\"(?:[^\"]|\"\")*\"|[^\\s]+)\\s*$")
+                            "(?is)^(.*?)\\s+AS\\s+(\"(?:[^\"]|\"\")*\"|[^\\s]+)\\s*$")
                     .matcher(sourceExpression);
             if (aliasMatcher.matches()) {
                 sourceExpression = aliasMatcher.group(1).trim();
@@ -2621,8 +2623,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     private static String simpleColumnName(String expression) {
         Matcher matcher = Pattern.compile(
-                "^(?:\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[A-Za-z0-9_$]+)"
-                        + "(?:\\s*\\.\\s*(?:\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[A-Za-z0-9_$]+))*$")
+                        "^(?:\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[A-Za-z0-9_$]+)"
+                                + "(?:\\s*\\.\\s*(?:\"(?:[^\"]|\"\")*\"|`[^`]*`|\\[[^\\]]*\\]|[A-Za-z0-9_$]+))*$")
                 .matcher(expression.trim());
         return matcher.matches() ? lastIdentifier(matcher.group()) : null;
     }

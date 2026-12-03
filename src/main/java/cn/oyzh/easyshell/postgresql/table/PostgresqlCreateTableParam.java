@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.postgresql.table;
 
-import cn.oyzh.easyshell.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;

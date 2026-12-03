@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.test.mariadb;
 
-import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;

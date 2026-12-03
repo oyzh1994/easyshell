@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.sqlserver.foreignKey;
 
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
-import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
 import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;

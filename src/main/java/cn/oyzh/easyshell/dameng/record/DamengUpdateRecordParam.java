@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dameng.record;
 
-import cn.oyzh.easyshell.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 
 /**
  * 达梦更新记录参数

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db2.table;
 
-import cn.oyzh.easyshell.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.db2.check.Db2Check;

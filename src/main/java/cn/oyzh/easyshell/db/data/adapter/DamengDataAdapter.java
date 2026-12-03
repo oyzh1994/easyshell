@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.db.data.adapter;
 
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataDumpHandler;
 import cn.oyzh.easyshell.data.dameng.handler.ShellDamengDataExportHandler;
@@ -16,7 +15,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
-import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;

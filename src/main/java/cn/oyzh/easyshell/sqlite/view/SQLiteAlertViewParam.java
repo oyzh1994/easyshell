@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite.view;
 
-import cn.oyzh.easyshell.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
 
 /**
  * SQLite 修改视图参数。

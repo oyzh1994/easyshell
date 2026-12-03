@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.oracle.view;
 
-import cn.oyzh.easyshell.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 
 /**
  * Oracle创建视图参数

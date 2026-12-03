@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dameng.procedure;
 
-import cn.oyzh.easyshell.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 
 /**
  * 达梦创建存储过程参数

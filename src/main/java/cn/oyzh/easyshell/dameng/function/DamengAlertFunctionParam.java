@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dameng.function;
 
-import cn.oyzh.easyshell.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 
 /**
  * 达梦修改函数参数

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mysql.procedure;
 
-import cn.oyzh.easyshell.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
 
 /**
  * MySQL修改存储过程参数

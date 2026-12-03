@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mariadb.view;
 
-import cn.oyzh.easyshell.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
 
 /**
  * MariaDB修改视图参数

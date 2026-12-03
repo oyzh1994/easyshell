@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.trees.sqlserver.schema;
 
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
-import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;

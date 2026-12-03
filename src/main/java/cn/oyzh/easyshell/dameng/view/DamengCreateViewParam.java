@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dameng.view;
 
-import cn.oyzh.easyshell.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 
 /**
  * 达梦创建视图参数

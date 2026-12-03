@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlserver.function;
 
-import cn.oyzh.easyshell.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 
 /**
  * SqlServer修改函数参数

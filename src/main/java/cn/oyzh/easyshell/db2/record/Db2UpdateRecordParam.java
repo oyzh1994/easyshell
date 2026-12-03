@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db2.record;
 
-import cn.oyzh.easyshell.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 
 /**
  * Db2更新记录参数

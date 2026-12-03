@@ -6,16 +6,16 @@ import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
-import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.db.param.ShellFunctionSelectParam;
-import cn.oyzh.easyshell.db.param.ShellIndexSelectParam;
-import cn.oyzh.easyshell.db.param.ShellProcedureSelectParam;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
-import cn.oyzh.easyshell.db.param.ShellSequenceSelectParam;
-import cn.oyzh.easyshell.db.param.ShellTableSelectParam;
-import cn.oyzh.easyshell.db.param.ShellTriggerSelectParam;
-import cn.oyzh.easyshell.db.param.ShellTypeSelectParam;
-import cn.oyzh.easyshell.db.param.ShellViewSelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
+import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.ShellTypeSelectParam;
+import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -2962,17 +2962,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return StringUtil.isBlank(definition) ? "" : definition;
     }
 
-    /**
-     * 查询建序列语句
-     *
-     * @param schema       模式名称
-     * @param sequenceName 序列名称
-     * @return 建函数语句
-     */
-    public String showCreateSequence(String schema, String sequenceName) {
-        return this.showCreateSequence(null, schema, sequenceName);
-    }
-
+    @Override
     public String showCreateSequence(String database, String schema, String sequenceName) {
         try {
             Connection connection = this.getConnManager().connection(database, null);
@@ -6762,21 +6752,16 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return size;
     }
 
-    public List<SqlServerSequence> selectSequencesSimple(String schema) {
-        return this.selectSequencesSimple(null, schema);
-    }
-
+    @Override
     public List<SqlServerSequence> selectSequencesSimple(String database, String schema) {
         ShellSequenceSelectParam param = new ShellSequenceSelectParam();
         param.setFull(false);
         param.setSchema(schema);
+        param.setDbName(database);
         return this.selectSequences(param);
     }
 
-    public void cloneSequence(String schema, String sequenceName, String newSequenceName) {
-        this.cloneSequence(null, schema, sequenceName, newSequenceName);
-    }
-
+    @Override
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
         String sql = this.showCreateSequence(database, schema, sequenceName);
         try {

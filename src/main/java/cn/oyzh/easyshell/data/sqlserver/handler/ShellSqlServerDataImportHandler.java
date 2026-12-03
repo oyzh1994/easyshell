@@ -6,7 +6,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
-import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;

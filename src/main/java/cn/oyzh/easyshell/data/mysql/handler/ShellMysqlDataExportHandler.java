@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.data.db.file.ShellDBTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
 import cn.oyzh.easyshell.data.mysql.file.ShellMysqlDataFormatter;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumns;

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.oracle.table;
 
-import cn.oyzh.easyshell.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;

@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.data.db.file.ShellDBTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
 import cn.oyzh.easyshell.data.mariadb.file.ShellMariadbDataFormatter;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumns;

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db2;
 
-import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2Columns;

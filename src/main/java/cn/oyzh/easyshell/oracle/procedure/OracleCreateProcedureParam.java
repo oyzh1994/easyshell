@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.oracle.procedure;
 
-import cn.oyzh.easyshell.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 
 /**
  * Oracle创建存储过程参数

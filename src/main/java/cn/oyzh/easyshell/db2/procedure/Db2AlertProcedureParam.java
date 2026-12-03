@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db2.procedure;
 
-import cn.oyzh.easyshell.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
 
 /**
  * Db2修改存储过程参数

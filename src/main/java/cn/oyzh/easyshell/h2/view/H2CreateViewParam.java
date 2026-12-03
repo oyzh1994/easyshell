@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.h2.view;
 
-import cn.oyzh.easyshell.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 
 /**
  * H2 创建视图参数。

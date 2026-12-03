@@ -40,6 +40,7 @@ import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import org.junit.AfterClass;
 import org.junit.Assume;
@@ -184,7 +185,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             execute("CREATE TABLE " + quoted(table)
                     + " (\"CODE\" VARCHAR(1) NOT NULL PRIMARY KEY, \"LABEL\" VARCHAR(40))");
             Db2Columns columns = new Db2Columns(client.selectColumns(
-                    new cn.oyzh.easyshell.db.param.ShellColumnSelectParam(SCHEMA, table)));
+                    new ShellColumnSelectParam(SCHEMA, table)));
             Db2Record record = new Db2Record(columns);
             record.putValue("CODE", "C");
             record.putValue("LABEL", "aa");
@@ -311,7 +312,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertEquals("rename source", client.selectTable(SCHEMA, renamed).getComment());
             assertEquals(1, rowCount(renamed));
             assertEquals("valid age", client.selectColumns(
-                    new cn.oyzh.easyshell.db.param.ShellColumnSelectParam(SCHEMA, renamed))
+                    new ShellColumnSelectParam(SCHEMA, renamed))
                     .stream().filter(item -> item.getName().equalsIgnoreCase("age"))
                     .findFirst().orElseThrow().getComment());
             assertEquals(1, rowCount(view));
@@ -484,7 +485,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             client.cloneTable("DEMO", "COMPLEX_TYPES", clone, false);
             assertTrue(client.existObject("DEMO", clone, "TABLE"));
             Db2Column generated = client.selectColumns(
-                    new cn.oyzh.easyshell.db.param.ShellColumnSelectParam("DEMO", clone))
+                    new ShellColumnSelectParam("DEMO", clone))
                     .stream()
                     .filter(item -> item.getName().equalsIgnoreCase("VIRTUAL_TEXT"))
                     .findFirst().orElse(null);

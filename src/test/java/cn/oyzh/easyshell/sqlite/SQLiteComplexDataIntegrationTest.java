@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataExportHandler;
 import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataImportHandler;
 import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataTransportHandler;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;

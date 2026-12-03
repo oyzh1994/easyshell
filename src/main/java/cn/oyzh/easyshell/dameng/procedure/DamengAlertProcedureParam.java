@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dameng.procedure;
 
-import cn.oyzh.easyshell.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
 
 /**
  * 达梦修改存储过程参数

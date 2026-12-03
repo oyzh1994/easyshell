@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.data.mongo.file.ShellMongoJsonTypeFileWriter;
 import cn.oyzh.easyshell.data.mongo.file.ShellMongoTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.mongo.file.ShellMongoTypeFileWriter;
 import cn.oyzh.easyshell.data.mongo.file.ShellMongoXmlTypeFileWriter;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.mongo.column.MongoColumns;

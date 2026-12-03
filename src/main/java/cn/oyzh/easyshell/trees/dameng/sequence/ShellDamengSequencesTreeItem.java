@@ -35,7 +35,7 @@ public class ShellDamengSequencesTreeItem extends ShellDBSequenceGroupTreeItem<S
 
     @Override
     protected List<DamengSequence> selectItems() {
-        return this.client().selectSequencesSimple(this.dbName());
+        return (List<DamengSequence>) this.client().selectSequencesSimple(this.dbName());
     }
 
     @Override

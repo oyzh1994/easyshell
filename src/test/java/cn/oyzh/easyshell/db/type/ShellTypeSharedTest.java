@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db.type;
 
-import cn.oyzh.easyshell.db.param.ShellTypeSelectParam;
+import cn.oyzh.fx.db.param.ShellTypeSelectParam;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.type.ShellTypeDesignTabController;
 import cn.oyzh.easyshell.trees.oracle.ShellOracleTreeView;

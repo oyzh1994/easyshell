@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mariadb.record;
 
-import cn.oyzh.easyshell.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 
 /**
  * MariaDB更新记录参数

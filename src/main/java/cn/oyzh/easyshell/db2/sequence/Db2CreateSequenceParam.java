@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db2.sequence;
 
-import cn.oyzh.easyshell.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 
 /**
  * Db2序列创建参数

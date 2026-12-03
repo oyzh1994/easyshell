@@ -1,13 +1,12 @@
 package cn.oyzh.easyshell.h2.table;
 
-import cn.oyzh.easyshell.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2Columns;
 import cn.oyzh.easyshell.h2.check.H2Check;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
-import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.object.DBObjects;
 
 /**

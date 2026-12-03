@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mysql.function;
 
-import cn.oyzh.easyshell.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 
 /**
  * MySQL修改函数参数

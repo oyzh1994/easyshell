@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.postgresql.function;
 
-import cn.oyzh.easyshell.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 
 /**
  * PostgreSQL修改函数参数

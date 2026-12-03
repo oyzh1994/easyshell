@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dameng.view;
 
-import cn.oyzh.easyshell.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
 
 /**
  * 达梦修改视图参数

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.dameng.table;
 
-import cn.oyzh.easyshell.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumns;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;

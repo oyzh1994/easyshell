@@ -6,16 +6,16 @@ import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
-import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.db.param.ShellFunctionSelectParam;
-import cn.oyzh.easyshell.db.param.ShellIndexSelectParam;
-import cn.oyzh.easyshell.db.param.ShellProcedureSelectParam;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
-import cn.oyzh.easyshell.db.param.ShellSequenceSelectParam;
-import cn.oyzh.easyshell.db.param.ShellTableSelectParam;
-import cn.oyzh.easyshell.db.param.ShellTriggerSelectParam;
-import cn.oyzh.easyshell.db.param.ShellTypeSelectParam;
-import cn.oyzh.easyshell.db.param.ShellViewSelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
+import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.ShellTypeSelectParam;
+import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -3112,25 +3112,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询建序列语句
-     *
-     * @param schema       模式名称
-     * @param sequenceName 序列名称
-     * @return 建函数语句
-     */
-    public String showCreateSequence(String schema, String sequenceName) {
-        return this.showCreateSequence(null, schema, sequenceName);
-    }
-
-    /**
-     * 查询建序列语句
-     *
-     * @param schema       模式名称
-     * @param sequenceName 序列名称
-     * @param database     库名称
-     * @return 建函数语句
-     */
+    @Override
     public String showCreateSequence(String database, String schema, String sequenceName) {
         try {
             Connection connection = this.getConnManager().connection(database, null);
@@ -7654,17 +7636,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         return size;
     }
 
-    public List<PostgresqlSequence> selectSequencesSimple(String schema) {
-        return this.selectSequencesSimple(null, schema);
-    }
-
-    /**
-     * 查询序列列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 序列列表
-     */
+    @Override
     public List<PostgresqlSequence> selectSequencesSimple(String database, String schema) {
         ShellSequenceSelectParam param = new ShellSequenceSelectParam();
         param.setFull(false);
@@ -7673,15 +7645,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         return this.selectSequences(param);
     }
 
-    public void cloneSequence(String schema, String sequenceName, String newSequenceName) {
-        this.cloneSequence(null, schema, sequenceName, newSequenceName);
-    }
-
-    /**
-     * 库级重载（指定库）
-     *
-     * @param database 库名称
-     */
+    @Override
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
         String sql = this.showCreateSequence(database, schema, sequenceName);
         try {

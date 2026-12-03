@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.oracle.sequence;
 
-import cn.oyzh.easyshell.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 
 /**
  * Oracle序列告警参数

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mariadb.function;
 
-import cn.oyzh.easyshell.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 
 /**
  * MariaDB修改函数参数

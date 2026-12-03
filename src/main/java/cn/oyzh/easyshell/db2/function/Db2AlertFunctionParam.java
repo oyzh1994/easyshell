@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db2.function;
 
-import cn.oyzh.easyshell.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 
 /**
  * Db2修改函数参数

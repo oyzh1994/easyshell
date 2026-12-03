@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mysql.record;
 
-import cn.oyzh.easyshell.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 
 /**
  * MySQL新增记录参数

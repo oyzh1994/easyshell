@@ -35,7 +35,7 @@ public class ShellOracleSequencesTreeItem extends ShellDBSequenceGroupTreeItem<S
 
     @Override
     protected List<OracleSequence> selectItems() {
-        return this.client().selectSequencesSimple(this.dbName());
+        return (List<OracleSequence>) this.client().selectSequencesSimple(this.dbName());
     }
 
     @Override

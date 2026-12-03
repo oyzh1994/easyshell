@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite.function;
 
-import cn.oyzh.easyshell.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 
 /**
  * SQLite修改函数参数

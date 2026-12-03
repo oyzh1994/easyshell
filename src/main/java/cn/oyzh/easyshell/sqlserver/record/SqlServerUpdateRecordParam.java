@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlserver.record;
 
-import cn.oyzh.easyshell.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 
 /**
  * SqlServer更新记录参数

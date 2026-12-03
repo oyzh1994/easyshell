@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.postgresql.view;
 
-import cn.oyzh.easyshell.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 
 /**
  * PostgreSQL创建视图参数

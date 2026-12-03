@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.postgresql.function;
 
-import cn.oyzh.easyshell.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 
 /**
  * PostgreSQL创建函数参数

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlserver.table;
 
-import cn.oyzh.easyshell.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;

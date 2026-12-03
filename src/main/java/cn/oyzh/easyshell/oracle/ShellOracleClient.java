@@ -5,16 +5,16 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
-import cn.oyzh.easyshell.db.param.ShellColumnSelectParam;
-import cn.oyzh.easyshell.db.param.ShellFunctionSelectParam;
-import cn.oyzh.easyshell.db.param.ShellIndexSelectParam;
-import cn.oyzh.easyshell.db.param.ShellProcedureSelectParam;
-import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
-import cn.oyzh.easyshell.db.param.ShellSequenceSelectParam;
-import cn.oyzh.easyshell.db.param.ShellTableSelectParam;
-import cn.oyzh.easyshell.db.param.ShellTriggerSelectParam;
-import cn.oyzh.easyshell.db.param.ShellTypeSelectParam;
-import cn.oyzh.easyshell.db.param.ShellViewSelectParam;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
+import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.ShellTypeSelectParam;
+import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -2448,16 +2448,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询建序列语句
-     *
-     * @param schema       模式名称
-     * @param sequenceName 序列名称
-     * @return 建函数语句
-     */
-    public String showCreateSequence(String schema, String sequenceName) {
+    @Override
+    public String showCreateSequence(String database, String schema, String sequenceName) {
         try {
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.getConnManager().connection(database, schema);
             return ShellOracleHelper.getSequenceDefinition(connection, schema, sequenceName);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -5914,20 +5908,23 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return size;
     }
 
-    public List<OracleSequence> selectSequencesSimple(String schema) {
+    @Override
+    public List<OracleSequence> selectSequencesSimple(String database, String schema) {
         ShellSequenceSelectParam param = new ShellSequenceSelectParam();
         param.setFull(false);
         param.setSchema(schema);
+        param.setDbName(database);
         return this.selectSequences(param);
     }
 
-    public void cloneSequence(String schema, String sequenceName, String newSequenceName) {
+    @Override
+    public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
         String sql = this.showCreateSequence(schema, sequenceName);
         try {
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, DBDialect.ORACLE), "SEQUENCE " + DBUtil.wrap(newSequenceName, DBDialect.ORACLE));
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, DBDialect.ORACLE), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, DBDialect.ORACLE));
             this.printSql(sql);
-            Connection connection = this.getConnManager().connection(schema);
+            Connection connection = this.getConnManager().connection(database, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);

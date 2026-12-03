@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.oracle.procedure;
 
-import cn.oyzh.easyshell.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
 
 /**
  * Oracle修改存储过程参数

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite.table;
 
-import cn.oyzh.easyshell.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
 import cn.oyzh.easyshell.sqlite.check.SQLiteCheck;

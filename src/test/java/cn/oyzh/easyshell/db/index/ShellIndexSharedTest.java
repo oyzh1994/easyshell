@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db.index;
 
-import cn.oyzh.easyshell.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellIndexSelectParam;
 import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTabController;

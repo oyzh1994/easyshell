@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mariadb.function;
 
-import cn.oyzh.easyshell.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 
 /**
  * MariaDB创建函数参数

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.h2.table;
 
-import cn.oyzh.easyshell.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2Columns;
 import cn.oyzh.easyshell.h2.check.H2Check;
