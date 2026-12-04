@@ -82,6 +82,7 @@ import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
@@ -822,75 +823,75 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    @Override
-    public List<Db2TypeDefinition> selectTypes(String dbName, String schema) {
-        try {
-            Connection connection = this.connection(null, schema);
-            List<Db2TypeDefinition> list = new ArrayList<>();
-            // DB2没有Oracle的对象类型/集合类型，这里展示用户定义的DISTINCT/STRUCTURED类型
-            String sql = """
-                    SELECT TYPENAME AS TYPE_NAME, METATYPE AS TYPECODE
-                    FROM SYSCAT.DATATYPES
-                    WHERE TYPESCHEMA = ?
-                      AND METATYPE IN ('T', 'S')
-                    ORDER BY TYPENAME
-                    """;
-            this.printSql(sql);
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                statement.setString(1, schema);
-                try (ResultSet resultSet = statement.executeQuery()) {
-                    while (resultSet.next()) {
-                        Db2TypeDefinition type = new Db2TypeDefinition();
-                        type.setName(resultSet.getString("TYPE_NAME"));
-                        type.setObjectType(resultSet.getString("TYPECODE"));
-                        list.add(type);
-                    }
-                }
-            }
-            for (Db2TypeDefinition type : list) {
-                type.setCreateDefinition(ShellDb2Helper.getTypeDefinition(connection, schema, type.getName()));
-            }
-            return sortTypes(list);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
+    //    @Override
+    //    public List<Db2TypeDefinition> selectTypes(String dbName, String schema) {
+    //        try {
+    //            Connection connection = this.connection(null, schema);
+    //            List<Db2TypeDefinition> list = new ArrayList<>();
+    //            // DB2没有Oracle的对象类型/集合类型，这里展示用户定义的DISTINCT/STRUCTURED类型
+    //            String sql = """
+    //                    SELECT TYPENAME AS TYPE_NAME, METATYPE AS TYPECODE
+    //                    FROM SYSCAT.DATATYPES
+    //                    WHERE TYPESCHEMA = ?
+    //                      AND METATYPE IN ('T', 'S')
+    //                    ORDER BY TYPENAME
+    //                    """;
+    //            this.printSql(sql);
+    //            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+    //                statement.setString(1, schema);
+    //                try (ResultSet resultSet = statement.executeQuery()) {
+    //                    while (resultSet.next()) {
+    //                        Db2TypeDefinition type = new Db2TypeDefinition();
+    //                        type.setName(resultSet.getString("TYPE_NAME"));
+    //                        type.setObjectType(resultSet.getString("TYPECODE"));
+    //                        list.add(type);
+    //                    }
+    //                }
+    //            }
+    //            for (Db2TypeDefinition type : list) {
+    //                type.setCreateDefinition(ShellDb2Helper.getTypeDefinition(connection, schema, type.getName()));
+    //            }
+    //            return sortTypes(list);
+    //        } catch (Exception ex) {
+    //            ex.printStackTrace();
+    //            throw new ShellException(ex);
+    //        }
+    //    }
 
-    private void collectTypeDependencies(Connection connection, String schema,
-                                         Map<String, Db2TypeDefinition> typeMap, String sql) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, schema);
-            statement.setString(2, schema);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    Db2TypeDefinition type = typeMap.get(resultSet.getString(1).toUpperCase());
-                    String referenced = resultSet.getString(2);
-                    if (type == null || StringUtil.isBlank(referenced)) {
-                        continue;
-                    }
-                    String dependency = referenced.toUpperCase();
-                    if (typeMap.containsKey(dependency) && !type.getDependencies().contains(dependency)) {
-                        type.getDependencies().add(dependency);
-                    }
-                }
-            }
-        }
-    }
-
-    private static List<Db2TypeDefinition> sortTypes(List<Db2TypeDefinition> types) {
-        Map<String, Db2TypeDefinition> typeMap = new LinkedHashMap<>();
-        for (Db2TypeDefinition type : types) {
-            typeMap.put(type.getName().toUpperCase(), type);
-        }
-        List<Db2TypeDefinition> result = new ArrayList<>(types.size());
-        Set<String> visited = new HashSet<>();
-        Set<String> visiting = new HashSet<>();
-        for (Db2TypeDefinition type : types) {
-            sortType(type, typeMap, visited, visiting, result);
-        }
-        return result;
-    }
+    //    private void collectTypeDependencies(Connection connection, String schema,
+    //                                         Map<String, Db2TypeDefinition> typeMap, String sql) throws SQLException {
+    //        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+    //            statement.setString(1, schema);
+    //            statement.setString(2, schema);
+    //            try (ResultSet resultSet = statement.executeQuery()) {
+    //                while (resultSet.next()) {
+    //                    Db2TypeDefinition type = typeMap.get(resultSet.getString(1).toUpperCase());
+    //                    String referenced = resultSet.getString(2);
+    //                    if (type == null || StringUtil.isBlank(referenced)) {
+    //                        continue;
+    //                    }
+    //                    String dependency = referenced.toUpperCase();
+    //                    if (typeMap.containsKey(dependency) && !type.getDependencies().contains(dependency)) {
+    //                        type.getDependencies().add(dependency);
+    //                    }
+    //                }
+    //            }
+    //        }
+    //    }
+    //
+    //    private static List<Db2TypeDefinition> sortTypes(List<Db2TypeDefinition> types) {
+    //        Map<String, Db2TypeDefinition> typeMap = new LinkedHashMap<>();
+    //        for (Db2TypeDefinition type : types) {
+    //            typeMap.put(type.getName().toUpperCase(), type);
+    //        }
+    //        List<Db2TypeDefinition> result = new ArrayList<>(types.size());
+    //        Set<String> visited = new HashSet<>();
+    //        Set<String> visiting = new HashSet<>();
+    //        for (Db2TypeDefinition type : types) {
+    //            sortType(type, typeMap, visited, visiting, result);
+    //        }
+    //        return result;
+    //    }
 
     private static void sortType(Db2TypeDefinition type, Map<String, Db2TypeDefinition> typeMap,
                                  Set<String> visited, Set<String> visiting, List<Db2TypeDefinition> result) {
@@ -1201,20 +1202,20 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //        return this.isSupportFeature(DBFeature.EVENT);
     //    }
 
-    /**
-     * 查询表列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 表列表
-     */
-    public List<Db2Table> selectTablesSimple(String database, String schema) {
-        schema = this.scopeOf(database, schema);
-        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectTables(param);
-    }
+    //    /**
+    //     * 查询表列表(简要信息)
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @return 表列表
+    //     */
+    //    public List<Db2Table> selectTablesSimple(String database, String schema) {
+    //        schema = this.scopeOf(database, schema);
+    //        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
+    //        param.setFull(false);
+    //        param.setSchema(schema);
+    //        return this.selectTables(param);
+    //    }
 
     /**
      * 查询表列表
@@ -2732,22 +2733,22 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询表信息(简要信息)
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表对象
-     */
-    public Db2Table selectTableSimple(String database, String schema, String tableName) {
-        schema = this.scopeOf(database, schema);
-        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
+    //    /**
+    //     * 查询表信息(简要信息)
+    //     *
+    //     * @param database  库名称
+    //     * @param schema    模式名称
+    //     * @param tableName 表名称
+    //     * @return 表对象
+    //     */
+    //    public Db2Table selectTableSimple(String database, String schema, String tableName) {
+    //        schema = this.scopeOf(database, schema);
+    //        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
+    //        param.setFull(false);
+    //        param.setSchema(schema);
+    //        param.setTableName(tableName);
+    //        return this.selectTable(param);
+    //    }
 
     /**
      * 查询表信息
@@ -3376,11 +3377,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    @Override
-    public void dropIndex(String database, String schema, String indexName) {
-        String sql = "DROP INDEX " + DBUtil.wrap(database, schema, indexName, DBDialect.DB2);
-        this.executeIndexSql(database, schema, List.of(sql));
-    }
+    //    @Override
+    //    public void dropIndex(String database, String schema, String indexName) {
+    //        String sql = "DROP INDEX " + DBUtil.wrap(database, schema, indexName, DBDialect.DB2);
+    //        this.executeIndexSql(database, schema, List.of(sql));
+    //    }
 
     //    @Override
     //    public void dropIndex(DBIndex index) {
@@ -3475,7 +3476,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public String selectTypeDefinition(String database, String schema, String typeName) {
         String scope = this.scopeOf(database, schema);
         // 复用已有的完整类型查询，避免重复拼装DDL
-        for (Db2TypeDefinition type : this.selectTypes(null, scope)) {
+        for (Db2TypeDefinition type : this.selectTypes(new ShellTypeSelectParam(database, schema))) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
                 String definition = type.getCreateDefinition();
                 String body = type.getBodyDefinition();
@@ -6575,8 +6576,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    @Override
     public Db2Sequence selectSequence(String database, String schema, String sequenceName) {
+        return this.selectSequence(schema, sequenceName);
+    }
+
+    public Db2Sequence selectSequence(String schema, String sequenceName) {
         try {
             PreparedStatement statement;
             Connection connection = this.connection(null, schema);
@@ -6628,10 +6632,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    @Override
-    public void dropSequence(DBSequence p) {
-        @SuppressWarnings("unchecked")
-        Db2Sequence sequence = (Db2Sequence) p;
+    public void dropSequence(Db2Sequence sequence) {
         try {
             String sql = "DROP SEQUENCE " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.DB2);
             this.printSql(sql);
@@ -6661,9 +6662,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         Connection connection = null;
         try {
             String schema = param.getSchema();
-            param.setOriginalSequence(this.selectSequence(null, schema, param.getSequenceName()));
-            List<String> sqlList = Db2SequenceAlertSqlGenerator.generateSql(
-                    param, this.supportsSequenceRestart());
+            param.setOriginalSequence(this.selectSequence(schema, param.getSequenceName()));
+            param.setRestartSupported(this.supportsSequenceRestart());
+            List<String> sqlList = Db2SequenceAlertSqlGenerator.generateSql(param);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -6694,4 +6695,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
+
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
+        Db2AlertSequenceParam p = new Db2AlertSequenceParam(param.getDbName(), param.getSchema());
+        p.setSequence(param.sequence());
+        p.setOriginalSequence(param.originalSequence());
+        p.setRestartSupported(param.isRestartSupported());
+        this.alertSequence(p);
+    }
+
 }

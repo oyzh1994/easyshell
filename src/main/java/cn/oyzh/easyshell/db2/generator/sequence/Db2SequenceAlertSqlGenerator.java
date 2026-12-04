@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.db2.sequence.Db2AlertSequenceParam;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -23,9 +24,9 @@ public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改序列参数
      */
-    private void _generate(Db2AlertSequenceParam param, boolean restartSupported) {
-        Db2Sequence sequence = param.getSequence();
-        Db2Sequence originalSequence = param.getOriginalSequence();
+    private void _generate(ShellSequenceAlertParam<?> param) {
+        Db2Sequence sequence = param.sequence();
+        Db2Sequence originalSequence = param.originalSequence();
         this.sqlBuilder.append("ALTER SEQUENCE ");
         this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.DB2));
         int len = this.sqlBuilder.length();
@@ -66,7 +67,7 @@ public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
         }
         if (changed(sequence.getCurrentVal(),
                 originalSequence == null ? null : originalSequence.getCurrentVal())) {
-            if (restartSupported) {
+            if (param.isRestartSupported()) {
                 // DB2 LUW 使用 ALTER SEQUENCE ... RESTART WITH n
                 this.sqlBuilder.append(" RESTART WITH ").append(sequence.getCurrentVal());
             } else {
@@ -82,8 +83,8 @@ public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
      * DB2 LUW 的 ALTER SEQUENCE 支持 RESTART WITH，无需 Oracle 那种通过临时增量移动下一值的方案。
      * 这里保留方法签名，直接生成 RESTART WITH 语句。
      */
-    private void addCurrentValueFallback(Db2AlertSequenceParam param) {
-        Db2Sequence sequence = param.getSequence();
+    private void addCurrentValueFallback(ShellSequenceAlertParam<?> param) {
+        Db2Sequence sequence = param.sequence();
         String sequenceName = DBUtil.wrap(
                 sequence.getSchema(), sequence.getName(), DBDialect.DB2);
         this.sqlList.add("ALTER SEQUENCE " + sequenceName
@@ -109,19 +110,8 @@ public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public List<String> generate(Db2AlertSequenceParam param) {
-        return this.generate(param, true);
-    }
-
-    /**
-     * 生成序列修改SQL列表。
-     *
-     * @param param            修改序列参数
-     * @param restartSupported 是否支持RESTART语法
-     * @return SQL列表
-     */
-    public List<String> generate(Db2AlertSequenceParam param, boolean restartSupported) {
-        this._generate(param, restartSupported);
+    public List<String> generate(ShellSequenceAlertParam<?> param) {
+        this._generate(param);
         return this.buildSql();
     }
 
@@ -131,19 +121,8 @@ public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改序列参数
      * @return SQL语句
      */
-    public String generateSingle(Db2AlertSequenceParam param) {
-        return this.generateSingle(param, true);
-    }
-
-    /**
-     * 生成单条SQL预览。
-     *
-     * @param param            修改序列参数
-     * @param restartSupported 是否支持RESTART语法
-     * @return SQL预览
-     */
-    public String generateSingle(Db2AlertSequenceParam param, boolean restartSupported) {
-        this._generate(param, restartSupported);
+    public String generateSingle(ShellSequenceAlertParam<?> param) {
+        this._generate(param);
         return this.buildSqlSingle();
     }
 
@@ -153,19 +132,8 @@ public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(Db2AlertSequenceParam param) {
+    public static List<String> generateSql(ShellSequenceAlertParam<?> param) {
         return new Db2SequenceAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成序列修改SQL列表。
-     *
-     * @param param            修改序列参数
-     * @param restartSupported 是否支持RESTART语法
-     * @return SQL列表
-     */
-    public static List<String> generateSql(Db2AlertSequenceParam param, boolean restartSupported) {
-        return new Db2SequenceAlertSqlGenerator().generate(param, restartSupported);
     }
 
     /**
@@ -174,18 +142,8 @@ public class Db2SequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改序列参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(Db2AlertSequenceParam param) {
+    public static String generateSqlSingle(ShellSequenceAlertParam<?> param) {
         return new Db2SequenceAlertSqlGenerator().generateSingle(param);
     }
 
-    /**
-     * 生成单条SQL预览。
-     *
-     * @param param            修改序列参数
-     * @param restartSupported 是否支持RESTART语法
-     * @return SQL预览
-     */
-    public static String generateSqlSingle(Db2AlertSequenceParam param, boolean restartSupported) {
-        return new Db2SequenceAlertSqlGenerator().generateSingle(param, restartSupported);
-    }
 }

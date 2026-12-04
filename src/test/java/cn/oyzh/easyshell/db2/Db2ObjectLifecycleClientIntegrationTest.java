@@ -549,9 +549,9 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertEquals("ALPHA", scalarString("SELECT \"name\" AS \"value\" FROM "
                     + quoted(clone)));
             client.renameView(SCHEMA, clone, renamed);
-            assertTrue(client.existView(SCHEMA, renamed));
+            assertTrue(client.existView(null, SCHEMA, renamed));
             client.dropView(client.selectView(null, SCHEMA, renamed));
-            assertFalse(client.existView(SCHEMA, renamed));
+            assertFalse(client.existView(null, SCHEMA, renamed));
         } finally {
             dropView(view);
             dropView(clone);

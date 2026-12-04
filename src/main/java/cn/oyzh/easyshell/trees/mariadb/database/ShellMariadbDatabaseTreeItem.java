@@ -642,7 +642,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 是否存在
      */
     public boolean existView(String viewName) {
-        return this.client().existView(this.dbName(), viewName);
+        return this.client().existView(this.dbName(), null, viewName);
     }
 
     /**

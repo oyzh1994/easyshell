@@ -85,6 +85,7 @@ import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
@@ -1339,20 +1340,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //        return this.isSupportFeature(DBFeature.EVENT);
     //    }
 
-    /**
-     * 查询表列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 表列表
-     */
-    public List<PostgresqlTable> selectTablesSimple(String database, String schema) {
-        ShellTableSelectParam param = new ShellTableSelectParam(database, schema);
-        param.setFull(false);
-        param.setDbName(database);
-        param.setSchema(schema);
-        return this.selectTables(param);
-    }
+    //    /**
+    //     * 查询表列表(简要信息)
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @return 表列表
+    //     */
+    //    public List<PostgresqlTable> selectTablesSimple(String database, String schema) {
+    //        ShellTableSelectParam param = new ShellTableSelectParam(database, schema);
+    //        param.setFull(false);
+    //        param.setDbName(database);
+    //        param.setSchema(schema);
+    //        return this.selectTables(param);
+    //    }
 
     /**
      * 查询表列表
@@ -3526,22 +3527,22 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询表信息(简要信息)
-     *
-     * @param database  数据库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表对象
-     */
-    public PostgresqlTable selectTableSimple(String database, String schema, String tableName) {
-        ShellTableSelectParam param = new ShellTableSelectParam(database, schema);
-        param.setFull(false);
-        param.setDbName(database);
-        param.setSchema(schema);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
+    //    /**
+    //     * 查询表信息(简要信息)
+    //     *
+    //     * @param database  数据库名称
+    //     * @param schema    模式名称
+    //     * @param tableName 表名称
+    //     * @return 表对象
+    //     */
+    //    public PostgresqlTable selectTableSimple(String database, String schema, String tableName) {
+    //        ShellTableSelectParam param = new ShellTableSelectParam(database, schema);
+    //        param.setFull(false);
+    //        param.setDbName(database);
+    //        param.setSchema(schema);
+    //        param.setTableName(tableName);
+    //        return this.selectTable(param);
+    //    }
 
     /**
      * 查询表信息
@@ -4229,30 +4230,30 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除索引
-     *
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     * @param tableName 表名称
-     */
-    @Override
-    public void dropIndex(String database, String schema, String indexName) {
-        this.dropIndex(database, schema, indexName, null);
-    }
-
-    /**
-     * 删除索引（指定库）
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     * @param tableName 表名称
-     */
-    public void dropIndex(String database, String schema, String indexName, String tableName) {
-        String sql = "DROP INDEX " + DBUtil.wrap(schema, indexName, DBDialect.POSTGRESQL);
-        this.executeIndexSql(database, schema, List.of(sql));
-    }
+    //    /**
+    //     * 删除索引
+    //     *
+    //     * @param schema    模式名称
+    //     * @param indexName 索引名称
+    //     * @param tableName 表名称
+    //     */
+    //    @Override
+    //    public void dropIndex(String database, String schema, String indexName) {
+    //        this.dropIndex(database, schema, indexName, null);
+    //    }
+    //
+    //    /**
+    //     * 删除索引（指定库）
+    //     *
+    //     * @param database  库名称
+    //     * @param schema    模式名称
+    //     * @param indexName 索引名称
+    //     * @param tableName 表名称
+    //     */
+    //    public void dropIndex(String database, String schema, String indexName, String tableName) {
+    //        String sql = "DROP INDEX " + DBUtil.wrap(schema, indexName, DBDialect.POSTGRESQL);
+    //        this.executeIndexSql(database, schema, List.of(sql));
+    //    }
 
     /**
      * 查询触发器定义（指定库）
@@ -6987,15 +6988,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         return this.selectSequence(null, schema, sequenceName);
     }
 
-    /**
-     * 库级重载（指定库）
-     *
-     * @param database 库名称
-     */
     public PostgresqlSequence selectSequence(String database, String schema, String sequenceName) {
+        return this.selectSequence(new ShellSequenceSelectParam(database, schema, sequenceName));
+    }
+
+    @Override
+    public PostgresqlSequence selectSequence(ShellSequenceSelectParam param) {
         try {
+            String schema = param.getSchema();
+            String database = param.getDbName();
+            String sequenceName = param.getSequenceName();
             PreparedStatement statement;
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(param);
             String sql = """
                     SELECT
                         MIN_VALUE,
@@ -7127,4 +7131,14 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
+
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
+        PostgresqlAlertSequenceParam p = new PostgresqlAlertSequenceParam(param.getDbName(), param.getSchema());
+        p.setSequence(param.sequence());
+        p.setOriginalSequence(param.originalSequence());
+        p.setRestartSupported(param.isRestartSupported());
+        this.alertSequence(p);
+    }
+
 }

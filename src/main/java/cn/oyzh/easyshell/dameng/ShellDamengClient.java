@@ -81,6 +81,7 @@ import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
@@ -1002,60 +1003,60 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     //        return this.isSupportFeature(DBFeature.EVENT);
     //    }
 
-    /**
-     * 查询表列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 表列表
-     */
-    public List<DamengTable> selectTablesSimple(String database, String schema) {
-        schema = this.scopeOf(database, schema);
-        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectTables(param);
-    }
+    //    /**
+    //     * 查询表列表(简要信息)
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @return 表列表
+    //     */
+    //    public List<DamengTable> selectTablesSimple(String database, String schema) {
+    //        schema = this.scopeOf(database, schema);
+    //        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
+    //        param.setFull(false);
+    //        param.setSchema(schema);
+    //        return this.selectTables(param);
+    //    }
 
-    @Override
-    public List<DamengTypeDefinition> selectTypes(String dbName,String schema) {
-        try {
-            Connection connection = this.connection(null, schema);
-            List<DamengTypeDefinition> types = new ArrayList<>();
-            String sql = """
-                    SELECT OBJECT_NAME, OBJECT_TYPE
-                    FROM ALL_OBJECTS
-                    WHERE OWNER = ?
-                      AND OBJECT_TYPE IN ('CLASS', 'TYPE')
-                    ORDER BY OBJECT_ID
-                    """;
-            this.printSql(sql);
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                statement.setString(1, schema);
-                try (ResultSet resultSet = statement.executeQuery()) {
-                    Set<String> names = new HashSet<>();
-                    while (resultSet.next()) {
-                        String name = resultSet.getString(1);
-                        if (StringUtil.isBlank(name) || !names.add(name.toUpperCase())) {
-                            continue;
-                        }
-                        DamengTypeDefinition type = new DamengTypeDefinition();
-                        type.setName(name);
-                        type.setObjectType(resultSet.getString(2));
-                        types.add(type);
-                    }
-                }
-            }
-            for (DamengTypeDefinition type : types) {
-                type.setCreateDefinition(this.showCreateType(connection, schema, type));
-            }
-            this.collectTypeDependencies(types);
-            return sortTypes(types);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
+    //    @Override
+    //    public List<DamengTypeDefinition> selectTypes(String dbName,String schema) {
+    //        try {
+    //            Connection connection = this.connection(null, schema);
+    //            List<DamengTypeDefinition> types = new ArrayList<>();
+    //            String sql = """
+    //                    SELECT OBJECT_NAME, OBJECT_TYPE
+    //                    FROM ALL_OBJECTS
+    //                    WHERE OWNER = ?
+    //                      AND OBJECT_TYPE IN ('CLASS', 'TYPE')
+    //                    ORDER BY OBJECT_ID
+    //                    """;
+    //            this.printSql(sql);
+    //            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+    //                statement.setString(1, schema);
+    //                try (ResultSet resultSet = statement.executeQuery()) {
+    //                    Set<String> names = new HashSet<>();
+    //                    while (resultSet.next()) {
+    //                        String name = resultSet.getString(1);
+    //                        if (StringUtil.isBlank(name) || !names.add(name.toUpperCase())) {
+    //                            continue;
+    //                        }
+    //                        DamengTypeDefinition type = new DamengTypeDefinition();
+    //                        type.setName(name);
+    //                        type.setObjectType(resultSet.getString(2));
+    //                        types.add(type);
+    //                    }
+    //                }
+    //            }
+    //            for (DamengTypeDefinition type : types) {
+    //                type.setCreateDefinition(this.showCreateType(connection, schema, type));
+    //            }
+    //            this.collectTypeDependencies(types);
+    //            return sortTypes(types);
+    //        } catch (Exception ex) {
+    //            ex.printStackTrace();
+    //            throw new ShellException(ex);
+    //        }
+    //    }
 
     /**
      * 查询创建类型语句
@@ -2234,7 +2235,6 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
 
-
     //    /**
     //     * 查询索引列表（模式级别，包含所属表名称）
     //     *
@@ -2417,11 +2417,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    @Override
-    public void dropIndex(String database, String schema, String indexName) {
-        String sql = "DROP INDEX " + DBUtil.wrap(database, schema, indexName, DBDialect.DAMENG);
-        this.executeIndexSql(null, schema, List.of(sql));
-    }
+    //    @Override
+    //    public void dropIndex(DBIndex index) {
+    //        String sql = "DROP INDEX " + DBUtil.wrap(index.getDbName(), index.getSchema(), index.getName(),this.dialect());
+    //        this.executeIndexSql(index.getDbName(), index.getSchema(), List.of(sql));
+    //    }
 
     /**
      * 查询触发器定义
@@ -2522,9 +2522,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @return 类型定义
      */
     public String selectTypeDefinition(String database, String schema, String typeName) {
-        String scope = this.scopeOf(database, schema);
         // 复用已有的完整类型查询，避免重复拼装DDL
-        for (DamengTypeDefinition type : this.selectTypes(null, scope)) {
+        for (DamengTypeDefinition type : this.selectTypes(new ShellTypeSelectParam(database, schema))) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
                 return ShellTypeHelper.stripTerminator(type.getCreateDefinition());
             }
@@ -3992,20 +3991,20 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 查询函数信息(简要信息)
-//     *
-//     * @param schema       模式名称
-//     * @param functionName 函数名称
-//     * @return 函数对象
-//     */
-//    public DamengFunction selectFunctionSimple(String schema, String functionName) {
-//        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, functionName);
-//        param.setFull(false);
-//        param.setSchema(schema);
-//        param.setFunctionName(functionName);
-//        return this.selectFunction(param);
-//    }
+    //    /**
+    //     * 查询函数信息(简要信息)
+    //     *
+    //     * @param schema       模式名称
+    //     * @param functionName 函数名称
+    //     * @return 函数对象
+    //     */
+    //    public DamengFunction selectFunctionSimple(String schema, String functionName) {
+    //        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, functionName);
+    //        param.setFull(false);
+    //        param.setSchema(schema);
+    //        param.setFunctionName(functionName);
+    //        return this.selectFunction(param);
+    //    }
 
     /**
      * 查询函数
@@ -4764,4 +4763,14 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
+
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
+        DamengAlertSequenceParam p = new DamengAlertSequenceParam(param.getDbName(), param.getSchema());
+        p.setSequence(param.sequence());
+        p.setOriginalSequence(param.originalSequence());
+        p.setRestartSupported(param.isRestartSupported());
+        this.alertSequence(p);
+    }
+
 }

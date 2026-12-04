@@ -105,11 +105,11 @@ public class ShellOracleTableTreeRefreshTest {
                         + "\" (\"ID\" NUMBER(10) PRIMARY KEY)");
             }
 
-            await(() -> tablesItem.unfilteredChildrenSize() == client.tableSize("DEMO"));
+            await(() -> tablesItem.unfilteredChildrenSize() == client.tableSize(null, "DEMO"));
             assertTrue(tablesItem.unfilteredChildren().stream()
                     .anyMatch(item -> item instanceof ShellOracleTableTreeItem table
                             && tableName.equals(table.tableName())));
-            assertEquals(client.tableSize("DEMO"), tablesItem.unfilteredChildrenSize());
+            assertEquals(client.tableSize(null, "DEMO"), tablesItem.unfilteredChildrenSize());
         } finally {
             if (client.selectTablesSimple("DEMO", null).stream()
                     .anyMatch(table -> tableName.equals(table.getName()))) {

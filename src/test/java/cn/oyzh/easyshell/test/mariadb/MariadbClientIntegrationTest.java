@@ -170,7 +170,7 @@ public class MariadbClientIntegrationTest {
         viewParam.setDbName(DB_NAME);
         viewParam.setView(view);
         client.createView(viewParam);
-        assertTrue(client.existView(DB_NAME, "mariadb_it_view"));
+        assertTrue(client.existView(DB_NAME, null, "mariadb_it_view"));
         assertEquals(1, client.viewRecords(DB_NAME, "mariadb_it_view", 0L, 10L, null).size());
 
         MariadbFunction function = function("mariadb_it_function");

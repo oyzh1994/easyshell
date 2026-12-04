@@ -100,11 +100,13 @@ public class SequenceBigIntegerTest {
         OracleAlertSequenceParam param = alertParam(changed);
         param.setOriginalSequence(original);
 
-        List<String> modernSql = OracleSequenceAlertSqlGenerator.generateSql(param, true);
+        param.setRestartSupported(true);
+        List<String> modernSql = OracleSequenceAlertSqlGenerator.generateSql(param);
         assertEquals(1, modernSql.size());
         assertTrue(modernSql.getFirst().contains(" RESTART START WITH 1000"));
 
-        List<String> legacySql = OracleSequenceAlertSqlGenerator.generateSql(param, false);
+        param.setRestartSupported(false);
+        List<String> legacySql = OracleSequenceAlertSqlGenerator.generateSql(param);
         assertEquals(1, legacySql.size());
         String fallback = legacySql.getFirst();
         assertFalse(fallback.contains(" RESTART "));
@@ -192,6 +194,7 @@ public class SequenceBigIntegerTest {
     private static OracleAlertSequenceParam alertParam(OracleSequence sequence) {
         OracleAlertSequenceParam param = new OracleAlertSequenceParam(null, null);
         param.setSequence(sequence);
+        param.setRestartSupported(true);
         return param;
     }
 

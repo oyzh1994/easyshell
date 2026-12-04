@@ -66,6 +66,7 @@ import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.fx.db.param.ShellViewSelectParam;
@@ -875,20 +876,20 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return this.selectTablesSimple(null, this.defaultDatabaseName());
     }
 
-    /**
-     * 查询表列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 表列表
-     */
-    public List<H2Table> selectTablesSimple(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        return this.selectTables(param);
-    }
+//    /**
+//     * 查询表列表(简要信息)
+//     *
+//     * @param database 库名称
+//     * @param schema   模式名称
+//     * @return 表列表
+//     */
+//    public List<H2Table> selectTablesSimple(String database, String schema) {
+//        String dbName = this.scopeOf(database, schema);
+//        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
+//        param.setFull(false);
+//        param.setDbName(dbName);
+//        return this.selectTables(param);
+//    }
 
     /**
      * 查询表列表
@@ -1026,22 +1027,22 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return this.selectTable(param);
     }
 
-    /**
-     * 查询指定表(简要信息)
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表定义
-     */
-    public H2Table selectTableSimple(String database, String schema, String tableName) {
-        String dbName = this.scopeOf(database, schema);
-        ShellTableSelectParam param = new ShellTableSelectParam(null, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
+//    /**
+//     * 查询指定表(简要信息)
+//     *
+//     * @param database  库名称
+//     * @param schema    模式名称
+//     * @param tableName 表名称
+//     * @return 表定义
+//     */
+//    public H2Table selectTableSimple(String database, String schema, String tableName) {
+//        String dbName = this.scopeOf(database, schema);
+//        ShellTableSelectParam param = new ShellTableSelectParam(null, null);
+//        param.setFull(false);
+//        param.setDbName(dbName);
+//        param.setTableName(tableName);
+//        return this.selectTable(param);
+//    }
 
     /**
      * 查询指定表
@@ -1448,11 +1449,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName));
     }
 
-    @Override
-    public void dropIndex(String database, String schema, String indexName) {
-        String sql = "DROP INDEX " + DBUtil.wrap(database, schema, indexName, this.dialect());
-        this.executeIndexSql(database, schema, List.of(sql));
-    }
+//    @Override
+//    public void dropIndex(String database, String schema, String indexName) {
+//        String sql = "DROP INDEX " + DBUtil.wrap(database, schema, indexName, this.dialect());
+//        this.executeIndexSql(database, schema, List.of(sql));
+//    }
 
     //    /**
     //     * 单作用域入口，按方言归属到库或模式。
@@ -3851,6 +3852,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             this.addStateListener(this.stateListener);
             this.stateListenerRegistered = true;
         }
+    }
+
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
+        // H2 序列修改走 alterSequence 专用入口
     }
 
 }

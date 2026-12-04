@@ -1,11 +1,5 @@
 package cn.oyzh.easyshell.sqlserver;
 
-import cn.oyzh.fx.db.DBTypeDefinition;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
-import cn.oyzh.fx.db.DBView;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -73,11 +67,14 @@ import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBRawQueryResults;
+import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
@@ -86,10 +83,14 @@ import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.fx.db.param.ShellTypeSelectParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -1105,12 +1106,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        return this.isSupportFeature(DBFeature.EVENT);
     //    }
 
-    public List<SqlServerTable> selectTablesSimple(String database, String schema) {
-        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectTables(param);
-    }
+    //    public List<SqlServerTable> selectTablesSimple(String database, String schema) {
+    //        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
+    //        param.setFull(false);
+    //        param.setSchema(schema);
+    //        return this.selectTables(param);
+    //    }
 
     /**
      * 查询表列表
@@ -1768,242 +1769,242 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 || StringUtil.containsIgnoreCase(type, "DATETIMEOFFSET");
     }
 
-    @Override
-    public List<SqlServerTypeDefinition> selectTypes(String database, String schema) {
-        try {
-            Connection connection = this.getConnManager().connection(database, null);
-            String sql = """
-                    SELECT
-                        T.NAME AS TYPE_NAME,
-                        S.NAME AS TYPE_SCHEMA,
-                        B.NAME AS BASE_TYPE,
-                        T.MAX_LENGTH AS MAX_LENGTH,
-                        T.PRECISION AS PRECISION,
-                        T.SCALE AS SCALE,
-                        T.IS_NULLABLE AS IS_NULLABLE
-                    FROM
-                        SYS.TYPES T
-                    JOIN
-                        SYS.SCHEMAS S ON S.SCHEMA_ID = T.SCHEMA_ID
-                    JOIN
-                        SYS.TYPES B ON B.USER_TYPE_ID = T.SYSTEM_TYPE_ID
-                    WHERE
-                        S.NAME = ?
-                    AND
-                        T.IS_USER_DEFINED = 1
-                    AND
-                        T.IS_TABLE_TYPE = 0
-                    AND
-                        T.IS_ASSEMBLY_TYPE = 0
-                    ORDER BY
-                        T.NAME
-                    """;
-            this.printSql(sql);
-            List<SqlServerTypeDefinition> types = new ArrayList<>();
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                statement.setString(1, schema);
-                try (ResultSet resultSet = statement.executeQuery()) {
-                    while (resultSet.next()) {
-                        String typeName = DBUtil.wrap(schema,
-                                resultSet.getString("TYPE_NAME"), DBDialect.SQLSERVER);
-                        String baseType = formatSqlServerType(
-                                resultSet.getString("BASE_TYPE"),
-                                resultSet.getInt("MAX_LENGTH"),
-                                resultSet.getInt("PRECISION"),
-                                resultSet.getInt("SCALE"));
-                        String nullable = resultSet.getBoolean("IS_NULLABLE") ? " NULL" : " NOT NULL";
-                        SqlServerTypeDefinition type = new SqlServerTypeDefinition();
-                        type.setName(resultSet.getString("TYPE_NAME"));
-                        type.setObjectType(SqlServerTypeDefinition.OBJECT_TYPE_ALIAS);
-                        type.setCreateDefinition("CREATE TYPE " + typeName
-                                + " FROM " + baseType + nullable);
-                        types.add(type);
-                    }
-                }
-            }
-            types.addAll(this.selectTableTypeDefinitions(connection, schema));
-            return types;
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-    }
+//    @Override
+//    public List<SqlServerTypeDefinition> selectTypes(String database, String schema) {
+//        try {
+//            Connection connection = this.getConnManager().connection(database, null);
+//            String sql = """
+//                    SELECT
+//                        T.NAME AS TYPE_NAME,
+//                        S.NAME AS TYPE_SCHEMA,
+//                        B.NAME AS BASE_TYPE,
+//                        T.MAX_LENGTH AS MAX_LENGTH,
+//                        T.PRECISION AS PRECISION,
+//                        T.SCALE AS SCALE,
+//                        T.IS_NULLABLE AS IS_NULLABLE
+//                    FROM
+//                        SYS.TYPES T
+//                    JOIN
+//                        SYS.SCHEMAS S ON S.SCHEMA_ID = T.SCHEMA_ID
+//                    JOIN
+//                        SYS.TYPES B ON B.USER_TYPE_ID = T.SYSTEM_TYPE_ID
+//                    WHERE
+//                        S.NAME = ?
+//                    AND
+//                        T.IS_USER_DEFINED = 1
+//                    AND
+//                        T.IS_TABLE_TYPE = 0
+//                    AND
+//                        T.IS_ASSEMBLY_TYPE = 0
+//                    ORDER BY
+//                        T.NAME
+//                    """;
+//            this.printSql(sql);
+//            List<SqlServerTypeDefinition> types = new ArrayList<>();
+//            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+//                statement.setString(1, schema);
+//                try (ResultSet resultSet = statement.executeQuery()) {
+//                    while (resultSet.next()) {
+//                        String typeName = DBUtil.wrap(schema,
+//                                resultSet.getString("TYPE_NAME"), DBDialect.SQLSERVER);
+//                        String baseType = formatSqlServerType(
+//                                resultSet.getString("BASE_TYPE"),
+//                                resultSet.getInt("MAX_LENGTH"),
+//                                resultSet.getInt("PRECISION"),
+//                                resultSet.getInt("SCALE"));
+//                        String nullable = resultSet.getBoolean("IS_NULLABLE") ? " NULL" : " NOT NULL";
+//                        SqlServerTypeDefinition type = new SqlServerTypeDefinition();
+//                        type.setName(resultSet.getString("TYPE_NAME"));
+//                        type.setObjectType(SqlServerTypeDefinition.OBJECT_TYPE_ALIAS);
+//                        type.setCreateDefinition("CREATE TYPE " + typeName
+//                                + " FROM " + baseType + nullable);
+//                        types.add(type);
+//                    }
+//                }
+//            }
+//            types.addAll(this.selectTableTypeDefinitions(connection, schema));
+//            return types;
+//        } catch (Exception ex) {
+//            throw new ShellException(ex);
+//        }
+//    }
 
-    private List<SqlServerTypeDefinition> selectTableTypeDefinitions(Connection connection, String schema) throws SQLException {
-        String columnSql = """
-                SELECT
-                    TT.NAME AS TYPE_NAME,
-                    C.NAME AS COLUMN_NAME,
-                    TY.NAME AS COLUMN_TYPE,
-                    TY.IS_USER_DEFINED AS USER_DEFINED_TYPE,
-                    TYS.NAME AS COLUMN_TYPE_SCHEMA,
-                    C.MAX_LENGTH AS MAX_LENGTH,
-                    C.PRECISION AS PRECISION,
-                    C.SCALE AS SCALE,
-                    C.IS_NULLABLE AS IS_NULLABLE,
-                    C.IS_IDENTITY AS IS_IDENTITY,
-                    CAST(IC.SEED_VALUE AS NVARCHAR(100)) AS IDENTITY_SEED,
-                    CAST(IC.INCREMENT_VALUE AS NVARCHAR(100)) AS IDENTITY_INCREMENT,
-                    C.IS_COMPUTED AS IS_COMPUTED,
-                    CC.DEFINITION AS COMPUTED_DEFINITION,
-                    CC.IS_PERSISTED AS COMPUTED_PERSISTED,
-                    DC.DEFINITION AS DEFAULT_DEFINITION
-                FROM
-                    SYS.TABLE_TYPES TT
-                JOIN
-                    SYS.SCHEMAS S ON S.SCHEMA_ID = TT.SCHEMA_ID
-                JOIN
-                    SYS.COLUMNS C ON C.OBJECT_ID = TT.TYPE_TABLE_OBJECT_ID
-                JOIN
-                    SYS.TYPES TY ON TY.USER_TYPE_ID = C.USER_TYPE_ID
-                JOIN
-                    SYS.SCHEMAS TYS ON TYS.SCHEMA_ID = TY.SCHEMA_ID
-                LEFT JOIN
-                    SYS.COMPUTED_COLUMNS CC
-                    ON CC.OBJECT_ID = C.OBJECT_ID AND CC.COLUMN_ID = C.COLUMN_ID
-                LEFT JOIN
-                    SYS.DEFAULT_CONSTRAINTS DC
-                    ON DC.PARENT_OBJECT_ID = C.OBJECT_ID AND DC.PARENT_COLUMN_ID = C.COLUMN_ID
-                LEFT JOIN
-                    SYS.IDENTITY_COLUMNS IC
-                    ON IC.OBJECT_ID = C.OBJECT_ID AND IC.COLUMN_ID = C.COLUMN_ID
-                WHERE
-                    S.NAME = ?
-                ORDER BY
-                    TT.NAME, C.COLUMN_ID
-                """;
-        this.printSql(columnSql);
-        Map<String, List<SqlServerTableTypeColumn>> columnsByType = new LinkedHashMap<>();
-        try (PreparedStatement statement = connection.prepareStatement(columnSql)) {
-            statement.setString(1, schema);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    String columnType = resultSet.getString("COLUMN_TYPE");
-                    if (resultSet.getBoolean("USER_DEFINED_TYPE")) {
-                        columnType = DBUtil.wrap(resultSet.getString("COLUMN_TYPE_SCHEMA"),
-                                columnType, DBDialect.SQLSERVER);
-                    } else {
-                        columnType = formatSqlServerType(
-                                columnType,
-                                resultSet.getInt("MAX_LENGTH"),
-                                resultSet.getInt("PRECISION"),
-                                resultSet.getInt("SCALE"));
-                    }
-                    SqlServerTableTypeColumn column = new SqlServerTableTypeColumn(
-                            resultSet.getString("COLUMN_NAME"),
-                            columnType,
-                            resultSet.getString("DEFAULT_DEFINITION"),
-                            resultSet.getBoolean("IS_NULLABLE"),
-                            resultSet.getBoolean("IS_IDENTITY"),
-                            resultSet.getString("IDENTITY_SEED"),
-                            resultSet.getString("IDENTITY_INCREMENT"),
-                            resultSet.getBoolean("IS_COMPUTED"),
-                            resultSet.getString("COMPUTED_DEFINITION"),
-                            resultSet.getBoolean("COMPUTED_PERSISTED")
-                    );
-                    columnsByType.computeIfAbsent(resultSet.getString("TYPE_NAME"),
-                            key -> new ArrayList<>()).add(column);
-                }
-            }
-        }
-        if (columnsByType.isEmpty()) {
-            return List.of();
-        }
-
-        String keySql = """
-                SELECT
-                    TT.NAME AS TYPE_NAME,
-                    KC.NAME AS KEY_NAME,
-                    KC.TYPE AS KEY_TYPE,
-                    C.NAME AS COLUMN_NAME
-                FROM
-                    SYS.TABLE_TYPES TT
-                JOIN
-                    SYS.SCHEMAS S ON S.SCHEMA_ID = TT.SCHEMA_ID
-                JOIN
-                    SYS.KEY_CONSTRAINTS KC ON KC.PARENT_OBJECT_ID = TT.TYPE_TABLE_OBJECT_ID
-                JOIN
-                    SYS.INDEX_COLUMNS IC
-                    ON IC.OBJECT_ID = KC.PARENT_OBJECT_ID AND IC.INDEX_ID = KC.UNIQUE_INDEX_ID
-                JOIN
-                    SYS.COLUMNS C ON C.OBJECT_ID = IC.OBJECT_ID AND C.COLUMN_ID = IC.COLUMN_ID
-                WHERE
-                    S.NAME = ?
-                ORDER BY
-                    TT.NAME, KC.NAME, IC.KEY_ORDINAL
-                """;
-        this.printSql(keySql);
-        Map<String, List<SqlServerTableTypeKey>> keysByType = new LinkedHashMap<>();
-        try (PreparedStatement statement = connection.prepareStatement(keySql)) {
-            statement.setString(1, schema);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    String typeName = resultSet.getString("TYPE_NAME");
-                    String keyName = resultSet.getString("KEY_NAME");
-                    String keyType = resultSet.getString("KEY_TYPE");
-                    List<SqlServerTableTypeKey> keys = keysByType.computeIfAbsent(typeName,
-                            key -> new ArrayList<>());
-                    SqlServerTableTypeKey key = keys.stream()
-                            .filter(item -> item.name().equalsIgnoreCase(keyName))
-                            .findFirst()
-                            .orElseGet(() -> {
-                                SqlServerTableTypeKey created = new SqlServerTableTypeKey(
-                                        keyName, keyType, new ArrayList<>());
-                                keys.add(created);
-                                return created;
-                            });
-                    key.columns().add(resultSet.getString("COLUMN_NAME"));
-                }
-            }
-        }
-
-        List<SqlServerTypeDefinition> definitions = new ArrayList<>();
-        for (Map.Entry<String, List<SqlServerTableTypeColumn>> entry : columnsByType.entrySet()) {
-            String typeName = entry.getKey();
-            String wrappedType = DBUtil.wrap(schema, typeName, DBDialect.SQLSERVER);
-            Set<String> primaryKeyColumns = new HashSet<>();
-            for (SqlServerTableTypeKey key : keysByType.getOrDefault(typeName, List.of())) {
-                if ("PK".equalsIgnoreCase(key.type())) {
-                    primaryKeyColumns.addAll(key.columns());
-                }
-            }
-            List<String> parts = new ArrayList<>();
-            for (SqlServerTableTypeColumn column : entry.getValue()) {
-                StringBuilder builder = new StringBuilder(DBUtil.wrap(column.name(), DBDialect.SQLSERVER));
-                if (column.computed()) {
-                    builder.append(" AS (").append(column.computedDefinition()).append(")");
-                    if (column.computedPersisted()) {
-                        builder.append(" PERSISTED");
-                    }
-                } else {
-                    builder.append(" ").append(column.type());
-                    if (column.identity()) {
-                        builder.append(" IDENTITY(").append(column.identitySeed())
-                                .append(",").append(column.identityIncrement()).append(")");
-                    }
-                    if (StringUtil.isNotBlank(column.defaultValue())) {
-                        builder.append(" DEFAULT ").append(column.defaultValue());
-                    }
-                    boolean primaryKey = primaryKeyColumns.stream()
-                            .anyMatch(name -> name.equalsIgnoreCase(column.name()));
-                    builder.append(primaryKey || !column.nullable() ? " NOT NULL" : " NULL");
-                }
-                parts.add(builder.toString());
-            }
-            for (SqlServerTableTypeKey key : keysByType.getOrDefault(typeName, List.of())) {
-                String keyword = "PK".equalsIgnoreCase(key.type()) ? "PRIMARY KEY" : "UNIQUE";
-                parts.add(keyword + " (" + key.columns().stream()
-                        .map(column -> DBUtil.wrap(column, DBDialect.SQLSERVER))
-                        .collect(java.util.stream.Collectors.joining(",")) + ")");
-            }
-            SqlServerTypeDefinition definition = new SqlServerTypeDefinition();
-            definition.setName(typeName);
-            definition.setObjectType(SqlServerTypeDefinition.OBJECT_TYPE_TABLE);
-            definition.setCreateDefinition("CREATE TYPE " + wrappedType + " AS TABLE ("
-                    + String.join(", ", parts) + ")");
-            definitions.add(definition);
-        }
-        return definitions;
-    }
+//    private List<SqlServerTypeDefinition> selectTableTypeDefinitions(Connection connection, String schema) throws SQLException {
+//        String columnSql = """
+//                SELECT
+//                    TT.NAME AS TYPE_NAME,
+//                    C.NAME AS COLUMN_NAME,
+//                    TY.NAME AS COLUMN_TYPE,
+//                    TY.IS_USER_DEFINED AS USER_DEFINED_TYPE,
+//                    TYS.NAME AS COLUMN_TYPE_SCHEMA,
+//                    C.MAX_LENGTH AS MAX_LENGTH,
+//                    C.PRECISION AS PRECISION,
+//                    C.SCALE AS SCALE,
+//                    C.IS_NULLABLE AS IS_NULLABLE,
+//                    C.IS_IDENTITY AS IS_IDENTITY,
+//                    CAST(IC.SEED_VALUE AS NVARCHAR(100)) AS IDENTITY_SEED,
+//                    CAST(IC.INCREMENT_VALUE AS NVARCHAR(100)) AS IDENTITY_INCREMENT,
+//                    C.IS_COMPUTED AS IS_COMPUTED,
+//                    CC.DEFINITION AS COMPUTED_DEFINITION,
+//                    CC.IS_PERSISTED AS COMPUTED_PERSISTED,
+//                    DC.DEFINITION AS DEFAULT_DEFINITION
+//                FROM
+//                    SYS.TABLE_TYPES TT
+//                JOIN
+//                    SYS.SCHEMAS S ON S.SCHEMA_ID = TT.SCHEMA_ID
+//                JOIN
+//                    SYS.COLUMNS C ON C.OBJECT_ID = TT.TYPE_TABLE_OBJECT_ID
+//                JOIN
+//                    SYS.TYPES TY ON TY.USER_TYPE_ID = C.USER_TYPE_ID
+//                JOIN
+//                    SYS.SCHEMAS TYS ON TYS.SCHEMA_ID = TY.SCHEMA_ID
+//                LEFT JOIN
+//                    SYS.COMPUTED_COLUMNS CC
+//                    ON CC.OBJECT_ID = C.OBJECT_ID AND CC.COLUMN_ID = C.COLUMN_ID
+//                LEFT JOIN
+//                    SYS.DEFAULT_CONSTRAINTS DC
+//                    ON DC.PARENT_OBJECT_ID = C.OBJECT_ID AND DC.PARENT_COLUMN_ID = C.COLUMN_ID
+//                LEFT JOIN
+//                    SYS.IDENTITY_COLUMNS IC
+//                    ON IC.OBJECT_ID = C.OBJECT_ID AND IC.COLUMN_ID = C.COLUMN_ID
+//                WHERE
+//                    S.NAME = ?
+//                ORDER BY
+//                    TT.NAME, C.COLUMN_ID
+//                """;
+//        this.printSql(columnSql);
+//        Map<String, List<SqlServerTableTypeColumn>> columnsByType = new LinkedHashMap<>();
+//        try (PreparedStatement statement = connection.prepareStatement(columnSql)) {
+//            statement.setString(1, schema);
+//            try (ResultSet resultSet = statement.executeQuery()) {
+//                while (resultSet.next()) {
+//                    String columnType = resultSet.getString("COLUMN_TYPE");
+//                    if (resultSet.getBoolean("USER_DEFINED_TYPE")) {
+//                        columnType = DBUtil.wrap(resultSet.getString("COLUMN_TYPE_SCHEMA"),
+//                                columnType, DBDialect.SQLSERVER);
+//                    } else {
+//                        columnType = formatSqlServerType(
+//                                columnType,
+//                                resultSet.getInt("MAX_LENGTH"),
+//                                resultSet.getInt("PRECISION"),
+//                                resultSet.getInt("SCALE"));
+//                    }
+//                    SqlServerTableTypeColumn column = new SqlServerTableTypeColumn(
+//                            resultSet.getString("COLUMN_NAME"),
+//                            columnType,
+//                            resultSet.getString("DEFAULT_DEFINITION"),
+//                            resultSet.getBoolean("IS_NULLABLE"),
+//                            resultSet.getBoolean("IS_IDENTITY"),
+//                            resultSet.getString("IDENTITY_SEED"),
+//                            resultSet.getString("IDENTITY_INCREMENT"),
+//                            resultSet.getBoolean("IS_COMPUTED"),
+//                            resultSet.getString("COMPUTED_DEFINITION"),
+//                            resultSet.getBoolean("COMPUTED_PERSISTED")
+//                    );
+//                    columnsByType.computeIfAbsent(resultSet.getString("TYPE_NAME"),
+//                            key -> new ArrayList<>()).add(column);
+//                }
+//            }
+//        }
+//        if (columnsByType.isEmpty()) {
+//            return List.of();
+//        }
+//
+//        String keySql = """
+//                SELECT
+//                    TT.NAME AS TYPE_NAME,
+//                    KC.NAME AS KEY_NAME,
+//                    KC.TYPE AS KEY_TYPE,
+//                    C.NAME AS COLUMN_NAME
+//                FROM
+//                    SYS.TABLE_TYPES TT
+//                JOIN
+//                    SYS.SCHEMAS S ON S.SCHEMA_ID = TT.SCHEMA_ID
+//                JOIN
+//                    SYS.KEY_CONSTRAINTS KC ON KC.PARENT_OBJECT_ID = TT.TYPE_TABLE_OBJECT_ID
+//                JOIN
+//                    SYS.INDEX_COLUMNS IC
+//                    ON IC.OBJECT_ID = KC.PARENT_OBJECT_ID AND IC.INDEX_ID = KC.UNIQUE_INDEX_ID
+//                JOIN
+//                    SYS.COLUMNS C ON C.OBJECT_ID = IC.OBJECT_ID AND C.COLUMN_ID = IC.COLUMN_ID
+//                WHERE
+//                    S.NAME = ?
+//                ORDER BY
+//                    TT.NAME, KC.NAME, IC.KEY_ORDINAL
+//                """;
+//        this.printSql(keySql);
+//        Map<String, List<SqlServerTableTypeKey>> keysByType = new LinkedHashMap<>();
+//        try (PreparedStatement statement = connection.prepareStatement(keySql)) {
+//            statement.setString(1, schema);
+//            try (ResultSet resultSet = statement.executeQuery()) {
+//                while (resultSet.next()) {
+//                    String typeName = resultSet.getString("TYPE_NAME");
+//                    String keyName = resultSet.getString("KEY_NAME");
+//                    String keyType = resultSet.getString("KEY_TYPE");
+//                    List<SqlServerTableTypeKey> keys = keysByType.computeIfAbsent(typeName,
+//                            key -> new ArrayList<>());
+//                    SqlServerTableTypeKey key = keys.stream()
+//                            .filter(item -> item.name().equalsIgnoreCase(keyName))
+//                            .findFirst()
+//                            .orElseGet(() -> {
+//                                SqlServerTableTypeKey created = new SqlServerTableTypeKey(
+//                                        keyName, keyType, new ArrayList<>());
+//                                keys.add(created);
+//                                return created;
+//                            });
+//                    key.columns().add(resultSet.getString("COLUMN_NAME"));
+//                }
+//            }
+//        }
+//
+//        List<SqlServerTypeDefinition> definitions = new ArrayList<>();
+//        for (Map.Entry<String, List<SqlServerTableTypeColumn>> entry : columnsByType.entrySet()) {
+//            String typeName = entry.getKey();
+//            String wrappedType = DBUtil.wrap(schema, typeName, DBDialect.SQLSERVER);
+//            Set<String> primaryKeyColumns = new HashSet<>();
+//            for (SqlServerTableTypeKey key : keysByType.getOrDefault(typeName, List.of())) {
+//                if ("PK".equalsIgnoreCase(key.type())) {
+//                    primaryKeyColumns.addAll(key.columns());
+//                }
+//            }
+//            List<String> parts = new ArrayList<>();
+//            for (SqlServerTableTypeColumn column : entry.getValue()) {
+//                StringBuilder builder = new StringBuilder(DBUtil.wrap(column.name(), DBDialect.SQLSERVER));
+//                if (column.computed()) {
+//                    builder.append(" AS (").append(column.computedDefinition()).append(")");
+//                    if (column.computedPersisted()) {
+//                        builder.append(" PERSISTED");
+//                    }
+//                } else {
+//                    builder.append(" ").append(column.type());
+//                    if (column.identity()) {
+//                        builder.append(" IDENTITY(").append(column.identitySeed())
+//                                .append(",").append(column.identityIncrement()).append(")");
+//                    }
+//                    if (StringUtil.isNotBlank(column.defaultValue())) {
+//                        builder.append(" DEFAULT ").append(column.defaultValue());
+//                    }
+//                    boolean primaryKey = primaryKeyColumns.stream()
+//                            .anyMatch(name -> name.equalsIgnoreCase(column.name()));
+//                    builder.append(primaryKey || !column.nullable() ? " NOT NULL" : " NULL");
+//                }
+//                parts.add(builder.toString());
+//            }
+//            for (SqlServerTableTypeKey key : keysByType.getOrDefault(typeName, List.of())) {
+//                String keyword = "PK".equalsIgnoreCase(key.type()) ? "PRIMARY KEY" : "UNIQUE";
+//                parts.add(keyword + " (" + key.columns().stream()
+//                        .map(column -> DBUtil.wrap(column, DBDialect.SQLSERVER))
+//                        .collect(java.util.stream.Collectors.joining(",")) + ")");
+//            }
+//            SqlServerTypeDefinition definition = new SqlServerTypeDefinition();
+//            definition.setName(typeName);
+//            definition.setObjectType(SqlServerTypeDefinition.OBJECT_TYPE_TABLE);
+//            definition.setCreateDefinition("CREATE TYPE " + wrappedType + " AS TABLE ("
+//                    + String.join(", ", parts) + ")");
+//            definitions.add(definition);
+//        }
+//        return definitions;
+//    }
 
     private static String formatSqlServerType(String baseType, int maxLength, int precision, int scale) {
         String type = baseType.toUpperCase();
@@ -2017,16 +2018,16 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             default -> baseType;
         };
     }
-
-    private record SqlServerTableTypeColumn(String name, String type, String defaultValue,
-                                            boolean nullable, boolean identity,
-                                            String identitySeed, String identityIncrement,
-                                            boolean computed, String computedDefinition,
-                                            boolean computedPersisted) {
-    }
-
-    private record SqlServerTableTypeKey(String name, String type, List<String> columns) {
-    }
+//
+//    private record SqlServerTableTypeColumn(String name, String type, String defaultValue,
+//                                            boolean nullable, boolean identity,
+//                                            String identitySeed, String identityIncrement,
+//                                            boolean computed, String computedDefinition,
+//                                            boolean computedPersisted) {
+//    }
+//
+//    private record SqlServerTableTypeKey(String name, String type, List<String> columns) {
+//    }
 
     public String showCreateTable(String database, String schema, String tableName) {
         try {
@@ -3037,13 +3038,13 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public SqlServerTable selectTableSimple(String database, String schema, String tableName) {
-        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
+    //    public SqlServerTable selectTableSimple(String database, String schema, String tableName) {
+    //        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
+    //        param.setFull(false);
+    //        param.setSchema(schema);
+    //        param.setTableName(tableName);
+    //        return this.selectTable(param);
+    //    }
 
     /**
      * 查询表信息
@@ -3652,23 +3653,23 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除索引
-     *
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     * @param tableName 表名称
-     */
-    @Override
-    public void dropIndex(String database, String schema, String indexName) {
-        this.dropIndex(database, schema, indexName, null);
-    }
+    //    /**
+    //     * 删除索引
+    //     *
+    //     * @param schema    模式名称
+    //     * @param indexName 索引名称
+    //     * @param tableName 表名称
+    //     */
+    //    @Override
+    //    public void dropIndex(String database, String schema, String indexName) {
+    //        this.dropIndex(database, schema, indexName, null);
+    //    }
 
-    public void dropIndex(String database, String schema, String indexName, String tableName) {
-        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.SQLSERVER)
-                + " ON " + DBUtil.wrap(schema, tableName, DBDialect.SQLSERVER);
-        this.executeIndexSql(database, schema, List.of(sql));
-    }
+    //    public void dropIndex(String database, String schema, String indexName, String tableName) {
+    //        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.SQLSERVER)
+    //                + " ON " + DBUtil.wrap(schema, tableName, DBDialect.SQLSERVER);
+    //        this.executeIndexSql(database, schema, List.of(sql));
+    //    }
 
     public String selectTriggerDefinition(String database, String scope, String triggerName) {
         return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(database, scope, triggerName));
@@ -3724,7 +3725,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     public String selectTypeDefinition(String database, String scope, String typeName) {
         // 复用已有的完整类型查询，避免重复拼装DDL
-        for (SqlServerTypeDefinition type : this.selectTypes(database, scope)) {
+        for (SqlServerTypeDefinition type : this.<SqlServerTypeDefinition>selectTypes(database, scope)) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
                 return ShellTypeHelper.stripTerminator(type.getCreateDefinition());
             }
@@ -3743,29 +3744,29 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
-//        if (CollectionUtil.isEmpty(sqlList)) {
-//            return;
-//        }
-//        Connection connection = null;
-//        try {
-//            connection = this.getConnManager().connection(database, null);
-//            connection.setAutoCommit(false);
-//            Statement statement = connection.createStatement();
-//            for (String sql : sqlList) {
-//                if (StringUtil.isBlank(sql)) {
-//                    continue;
-//                }
-//                String execSql = ShellIndexHelper.stripTerminator(sql);
-//                this.printSql(execSql);
-//                statement.execute(execSql);
-//            }
-//            connection.commit();
-//            IOUtil.close(statement);
-//        } catch (Exception ex) {
-//            ex.printStackTrace();
-//            DBUtil.rollback(connection);
-//            throw new ShellException(ex);
-//        }
+        //        if (CollectionUtil.isEmpty(sqlList)) {
+        //            return;
+        //        }
+        //        Connection connection = null;
+        //        try {
+        //            connection = this.getConnManager().connection(database, null);
+        //            connection.setAutoCommit(false);
+        //            Statement statement = connection.createStatement();
+        //            for (String sql : sqlList) {
+        //                if (StringUtil.isBlank(sql)) {
+        //                    continue;
+        //                }
+        //                String execSql = ShellIndexHelper.stripTerminator(sql);
+        //                this.printSql(execSql);
+        //                statement.execute(execSql);
+        //            }
+        //            connection.commit();
+        //            IOUtil.close(statement);
+        //        } catch (Exception ex) {
+        //            ex.printStackTrace();
+        //            DBUtil.rollback(connection);
+        //            throw new ShellException(ex);
+        //        }
         List<String> list = new ArrayList<>();
         for (String sql : sqlList) {
             String execSql = ShellIndexHelper.stripTerminator(sql);
@@ -3774,16 +3775,16 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         DBClient.super.executeIndexSql(database, null, list);
     }
 
-//    /**
-//     * 查询检查约束列表
-//     *
-//     * @param schema    模式名称
-//     * @param tableName 表名称
-//     * @return 检查约束列表
-//     */
-//    public List<SqlServerCheck> selectChecks(String schema, String tableName) {
-//        return this.selectChecks(null, schema, tableName);
-//    }
+    //    /**
+    //     * 查询检查约束列表
+    //     *
+    //     * @param schema    模式名称
+    //     * @param tableName 表名称
+    //     * @return 检查约束列表
+    //     */
+    //    public List<SqlServerCheck> selectChecks(String schema, String tableName) {
+    //        return this.selectChecks(null, schema, tableName);
+    //    }
 
     @Override
     public List<SqlServerCheck> selectChecks(DBCheckSelectParam param) {
@@ -3834,15 +3835,15 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 查询有外键的表
-//     *
-//     * @param schema 模式
-//     * @return 结果
-//     */
-//    public List<String> selectForeignKeyTables(String schema) {
-//        return this.selectForeignKeyTables(null, schema);
-//    }
+    //    /**
+    //     * 查询有外键的表
+    //     *
+    //     * @param schema 模式
+    //     * @return 结果
+    //     */
+    //    public List<String> selectForeignKeyTables(String schema) {
+    //        return this.selectForeignKeyTables(null, schema);
+    //    }
 
     public List<String> selectForeignKeyTables(String database, String schema) {
         try {
@@ -5916,9 +5917,14 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public SqlServerSequence selectSequence(String database, String schema, String sequenceName) {
+        return this.selectSequence(new ShellSequenceSelectParam(database, schema, sequenceName));
+    }
+
+    @Override
+    public SqlServerSequence selectSequence(ShellSequenceSelectParam param) {
         try {
             PreparedStatement statement;
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.connection(param);
             String sql = """
                     SELECT
                         MINIMUM_VALUE AS MIN_VALUE,
@@ -5933,6 +5939,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     WHERE S.NAME = ? AND Q.NAME = ?
                     """;
             this.printSql(sql);
+            String schema = param.getSchema();
+            String database = param.getDbName();
+            String sequenceName = param.getSequenceName();
             statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, sequenceName);
@@ -6042,4 +6051,14 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
+
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
+        SqlServerAlertSequenceParam p = new SqlServerAlertSequenceParam(param.getDbName(), param.getSchema());
+        p.setSequence(param.sequence());
+        p.setOriginalSequence(param.originalSequence());
+        p.setRestartSupported(param.isRestartSupported());
+        this.alertSequence(p);
+    }
+
 }

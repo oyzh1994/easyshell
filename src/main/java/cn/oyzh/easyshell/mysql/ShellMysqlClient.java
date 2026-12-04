@@ -79,6 +79,7 @@ import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.fx.db.param.ShellViewAlertParam;
@@ -1248,20 +1249,20 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     public static final String[] VIEW_TYPES = new String[]{"VIEW"};
 
-    /**
-     * 查询表列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 表列表
-     */
-    public List<MysqlTable> selectTablesSimple(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        return this.selectTables(param);
-    }
+//    /**
+//     * 查询表列表(简要信息)
+//     *
+//     * @param database 库名称
+//     * @param schema   模式名称
+//     * @return 表列表
+//     */
+//    public List<MysqlTable> selectTablesSimple(String database, String schema) {
+//        String dbName = this.scopeOf(database, schema);
+//        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
+//        param.setFull(false);
+//        param.setDbName(dbName);
+//        return this.selectTables(param);
+//    }
 
     /**
      * 查询表列表
@@ -2009,22 +2010,22 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询表(简要信息)
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表
-     */
-    public MysqlTable selectTableSimple(String database, String schema, String tableName) {
-        String dbName = this.scopeOf(database, schema);
-        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
+//    /**
+//     * 查询表(简要信息)
+//     *
+//     * @param database  库名称
+//     * @param schema    模式名称
+//     * @param tableName 表名称
+//     * @return 表
+//     */
+//    public MysqlTable selectTableSimple(String database, String schema, String tableName) {
+//        String dbName = this.scopeOf(database, schema);
+//        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
+//        param.setFull(false);
+//        param.setDbName(dbName);
+//        param.setTableName(tableName);
+//        return this.selectTable(param);
+//    }
 
     /**
      * 查询表
@@ -2664,42 +2665,42 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除索引
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     * @param tableName 表名称
-     */
-    public void dropIndex(String database, String schema, String indexName, String tableName) {
-        String dbName = this.scopeOf(database, schema);
-        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.MYSQL)
-                + " ON " + DBUtil.wrap(dbName, tableName, DBDialect.MYSQL);
-        this.executeIndexSql(dbName, null, List.of(sql));
-    }
+//    /**
+//     * 删除索引
+//     *
+//     * @param database  库名称
+//     * @param schema    模式名称
+//     * @param indexName 索引名称
+//     * @param tableName 表名称
+//     */
+//    public void dropIndex(String database, String schema, String indexName, String tableName) {
+//        String dbName = this.scopeOf(database, schema);
+//        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.MYSQL)
+//                + " ON " + DBUtil.wrap(dbName, tableName, DBDialect.MYSQL);
+//        this.executeIndexSql(dbName, null, List.of(sql));
+//    }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 删除索引
-     *
-     * @param dbName    数据库名称
-     * @param indexName 索引名称
-     * @param tableName 表名称
-     */
-    @Override
-    public void dropIndex(String database, String schema, String indexName) {
-        ShellIndexSelectParam indexParam = new ShellIndexSelectParam(database, schema, null);
-        this.applyScope(indexParam, database, schema);
-        String tableName = this.<MysqlIndex>selectIndexes(indexParam).stream()
-                .filter(index -> StringUtil.equalsIgnoreCase(index.getName(), indexName))
-                .map(DBIndex::getTableName)
-                .findFirst()
-                .orElse(null);
-        if (tableName != null) {
-            this.dropIndex(database, schema, indexName, tableName);
-        }
-    }
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 删除索引
+//     *
+//     * @param dbName    数据库名称
+//     * @param indexName 索引名称
+//     * @param tableName 表名称
+//     */
+//    @Override
+//    public void dropIndex(String database, String schema, String indexName) {
+//        ShellIndexSelectParam indexParam = new ShellIndexSelectParam(database, schema, null);
+//        this.applyScope(indexParam, database, schema);
+//        String tableName = this.<MysqlIndex>selectIndexes(indexParam).stream()
+//                .filter(index -> StringUtil.equalsIgnoreCase(index.getName(), indexName))
+//                .map(DBIndex::getTableName)
+//                .findFirst()
+//                .orElse(null);
+//        if (tableName != null) {
+//            this.dropIndex(database, schema, indexName, tableName);
+//        }
+//    }
 
 
     /**
@@ -4853,4 +4854,10 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
+
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
+        // 该方言不提供序列修改能力
+    }
+
 }

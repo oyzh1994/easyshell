@@ -369,8 +369,8 @@ public class ShellDb2SequenceDesignTabController extends RichTabController {
             param.setSequence(temp);
             param.setOriginalSequence(this.sequence);
             param.setSchema(this.schema());
-            sql = Db2SequenceAlertSqlGenerator.generateSqlSingle(
-                    param, this.dbItem.client().supportsSequenceRestart());
+            param.setRestartSupported(this.dbItem.client().supportsSequenceRestart());
+            sql = Db2SequenceAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);
     }

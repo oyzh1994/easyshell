@@ -369,8 +369,8 @@ public class ShellOracleSequenceDesignTabController extends RichTabController {
             param.setSequence(temp);
             param.setOriginalSequence(this.sequence);
             param.setSchema(this.schema());
-            sql = OracleSequenceAlertSqlGenerator.generateSqlSingle(
-                    param, this.dbItem.client().supportsSequenceRestart());
+            param.setRestartSupported(this.dbItem.client().supportsSequenceRestart());
+            sql = OracleSequenceAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);
     }

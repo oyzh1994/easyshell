@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.oracle.sequence.OracleAlertSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -23,9 +24,9 @@ public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改序列参数
      */
-    private void _generate(OracleAlertSequenceParam param, boolean restartSupported) {
-        OracleSequence sequence = param.getSequence();
-        OracleSequence originalSequence = param.getOriginalSequence();
+    private void _generate(ShellSequenceAlertParam<?> param) {
+        OracleSequence sequence = param.sequence();
+        OracleSequence originalSequence = param.originalSequence();
         this.sqlBuilder.append("ALTER SEQUENCE ");
         this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.ORACLE));
         int len = this.sqlBuilder.length();
@@ -58,7 +59,7 @@ public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
         }
         if (changed(sequence.getCurrentVal(),
                 originalSequence == null ? null : originalSequence.getCurrentVal())) {
-            if (restartSupported) {
+            if (param.isRestartSupported()) {
                 this.sqlBuilder.append(" RESTART START WITH ").append(sequence.getCurrentVal());
             } else {
                 this.addCurrentValueFallback(param);
@@ -72,9 +73,9 @@ public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
     /**
      * Oracle 11g没有RESTART语法，通过临时增量将下一值移动到目标位置。
      */
-    private void addCurrentValueFallback(OracleAlertSequenceParam param) {
-        OracleSequence sequence = param.getSequence();
-        OracleSequence originalSequence = param.getOriginalSequence();
+    private void addCurrentValueFallback(ShellSequenceAlertParam<?> param) {
+        OracleSequence sequence = param.sequence();
+        OracleSequence originalSequence = param.originalSequence();
         String sequenceName = DBUtil.wrap(
                 sequence.getSchema(), sequence.getName(), DBDialect.ORACLE);
         String sequenceLiteral = sequenceName.replace("'", "''");
@@ -108,19 +109,8 @@ public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public List<String> generate(OracleAlertSequenceParam param) {
-        return this.generate(param, true);
-    }
-
-    /**
-     * 生成序列修改SQL列表。
-     *
-     * @param param            修改序列参数
-     * @param restartSupported 是否支持RESTART语法
-     * @return SQL列表
-     */
-    public List<String> generate(OracleAlertSequenceParam param, boolean restartSupported) {
-        this._generate(param, restartSupported);
+    public List<String> generate(ShellSequenceAlertParam<?> param) {
+        this._generate(param);
         return this.buildSql();
     }
 
@@ -130,19 +120,8 @@ public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改序列参数
      * @return SQL语句
      */
-    public String generateSingle(OracleAlertSequenceParam param) {
-        return this.generateSingle(param, true);
-    }
-
-    /**
-     * 生成单条SQL预览。
-     *
-     * @param param            修改序列参数
-     * @param restartSupported 是否支持RESTART语法
-     * @return SQL预览
-     */
-    public String generateSingle(OracleAlertSequenceParam param, boolean restartSupported) {
-        this._generate(param, restartSupported);
+    public String generateSingle(ShellSequenceAlertParam<?> param) {
+        this._generate(param);
         return this.buildSqlSingle();
     }
 
@@ -152,19 +131,8 @@ public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(OracleAlertSequenceParam param) {
+    public static List<String> generateSql(ShellSequenceAlertParam<?> param) {
         return new OracleSequenceAlertSqlGenerator().generate(param);
-    }
-
-    /**
-     * 生成序列修改SQL列表。
-     *
-     * @param param            修改序列参数
-     * @param restartSupported 是否支持RESTART语法
-     * @return SQL列表
-     */
-    public static List<String> generateSql(OracleAlertSequenceParam param, boolean restartSupported) {
-        return new OracleSequenceAlertSqlGenerator().generate(param, restartSupported);
     }
 
     /**
@@ -173,18 +141,8 @@ public class OracleSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改序列参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(OracleAlertSequenceParam param) {
+    public static String generateSqlSingle(ShellSequenceAlertParam<?> param) {
         return new OracleSequenceAlertSqlGenerator().generateSingle(param);
     }
 
-    /**
-     * 生成单条SQL预览。
-     *
-     * @param param            修改序列参数
-     * @param restartSupported 是否支持RESTART语法
-     * @return SQL预览
-     */
-    public static String generateSqlSingle(OracleAlertSequenceParam param, boolean restartSupported) {
-        return new OracleSequenceAlertSqlGenerator().generateSingle(param, restartSupported);
-    }
 }

@@ -184,7 +184,7 @@ public class OracleDockerIntegrationTest {
             }
             assertTrue(client.selectTablesSimple("DEMO", null).stream()
                     .anyMatch(table -> tableName.equals(table.getName())));
-                    assertEquals(client.tableSize("DEMO"), client.selectTablesSimple("DEMO", null).size());
+                    assertEquals(client.tableSize(null, "DEMO"), client.selectTablesSimple("DEMO", null).size());
         } finally {
             if (client.selectTablesSimple("DEMO", null).stream()
                     .anyMatch(table -> tableName.equals(table.getName()))) {

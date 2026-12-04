@@ -80,7 +80,7 @@ public class ShellSqliteClientTest {
         assertFalse(client.isConnected());
         client.start();
         assertTrue(client.isConnected());
-        assertEquals(1, client.tableSize("main"));
+        assertEquals(1, client.tableSize("main", null));
         assertEquals(2, client.selectColumns("item").size());
         client.close();
 
@@ -104,8 +104,8 @@ public class ShellSqliteClientTest {
 
         assertEquals(List.of("order"), client.selectTables().stream().map(SQLiteTable::getName).toList());
         assertEquals(List.of("view order"), client.selectViews().stream().map(SQLiteView::getName).toList());
-        assertEquals(1, client.tableSize("main"));
-        assertEquals(1, client.viewSize("main"));
+        assertEquals(1, client.tableSize("main", null));
+        assertEquals(1, client.viewSize("main", null));
         assertNull(client.selectTable("view order"));
         assertNull(client.selectView("order"));
         List<SQLiteColumn> columns = client.selectColumns("order");

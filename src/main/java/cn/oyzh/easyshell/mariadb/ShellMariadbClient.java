@@ -1,12 +1,5 @@
 package cn.oyzh.easyshell.mariadb;
 
-import cn.oyzh.fx.db.DBIndex;
-import cn.oyzh.fx.db.DBView;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
-import cn.oyzh.fx.db.param.DBCheckSelectParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -65,24 +58,32 @@ import cn.oyzh.easyshell.util.db.ShellDBProxyTunnel;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbUtil;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.conn.DBConnConfig;
-import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
+import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.conn.DBConnConfig;
+import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellEventSelectParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -434,7 +435,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param database 库名称
      * @param schema   模式名称
-     * @param sql    SQL语句
+     * @param sql      SQL语句
      * @return 执行结果
      */
     public DBQueryResults<ShellMariadbExecuteResult> executeSql(String database, String schema, String sql) {
@@ -638,8 +639,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 查询触发器列表
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database  库名称
+     * @param schema    模式名称
      * @param tableName 表名称
      * @return 结果
      */
@@ -926,8 +927,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 查询事件
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database  库名称
+     * @param schema    模式名称
      * @param eventName 事件名
      * @return 结果
      */
@@ -956,8 +957,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 查询事件
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database  库名称
+     * @param schema    模式名称
      * @param eventName 事件名
      * @return 结果
      */
@@ -1240,20 +1241,20 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     public static final String[] VIEW_TYPES = new String[]{"VIEW"};
 
-    /**
-     * 查询表列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 表列表
-     */
-    public List<MariadbTable> selectTablesSimple(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        return this.selectTables(param);
-    }
+    //    /**
+    //     * 查询表列表(简要信息)
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @return 表列表
+    //     */
+    //    public List<MariadbTable> selectTablesSimple(String database, String schema) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
+    //        param.setFull(false);
+    //        param.setDbName(dbName);
+    //        return this.selectTables(param);
+    //    }
 
     /**
      * 查询表列表
@@ -1725,8 +1726,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 查询表的建表语句
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database  库名称
+     * @param schema    模式名称
      * @param tableName 表名称
      * @return 建表语句
      */
@@ -1783,8 +1784,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 查询函数的建函数语句
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database     库名称
+     * @param schema       模式名称
      * @param functionName 函数名称
      * @return 建函数语句
      */
@@ -1812,8 +1813,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 查询过程的建过程语句
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database      库名称
+     * @param schema        模式名称
      * @param procedureName 过程名称
      * @return 建过程语句
      */
@@ -1841,8 +1842,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 查询触发器的建触发器语句
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param triggerName 触发器名称
      * @return 建触发器语句
      */
@@ -1871,8 +1872,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 查询事件的建事件语句
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database  库名称
+     * @param schema    模式名称
      * @param eventName 事件名称
      * @return 建事件语句
      */
@@ -2010,22 +2011,22 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param tableName 表名称
-     * @return 表
-     */
-    public MariadbTable selectTableSimple(String database, String schema, String tableName) {
-        String dbName = this.scopeOf(database, schema);
-        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
+    //    /**
+    //     * 查询表(简要信息)
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @param tableName 表名称
+    //     * @return 表
+    //     */
+    //    public MariadbTable selectTableSimple(String database, String schema, String tableName) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
+    //        param.setFull(false);
+    //        param.setDbName(dbName);
+    //        param.setTableName(tableName);
+    //        return this.selectTable(param);
+    //    }
 
     /**
      * 查询表
@@ -2359,7 +2360,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param database 库名称
      * @param schema   模式名称
-     * @param view   视图
+     * @param view     视图
      */
     public void dropView(String database, String schema, MariadbView view) {
         String dbName = this.scopeOf(database, schema);
@@ -2455,66 +2456,66 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 查询索引
-//     *
-//     * @param database 库名称
-//     * @param schema   模式名称
-//     * @param tableName 表名称
-//     * @return 结果
-//     */
-//    public List<MariadbIndex> selectIndexes(String database, String schema, String tableName) {
-//        String dbName = this.scopeOf(database, schema);
-//        try {
-//            Connection connection = this.connection(database, schema);
-//            Statement statement = connection.createStatement();
-//            String sql = "SHOW INDEX FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
-//            this.printSql(sql);
-//            ResultSet resultSet = statement.executeQuery(sql);
-//            // 打印元数据
-//            DBUtil.printMetaData(resultSet);
-//            Map<String, MariadbIndex> indexMap = new HashMap<>();
-//            while (resultSet.next()) {
-//                String keyName = resultSet.getString("Key_name");
-//                // 主键类型的跳过
-//                if ("Primary".equalsIgnoreCase(keyName)) {
-//                    continue;
-//                }
-//                MariadbIndex tableIndex = indexMap.get(keyName);
-//                String columnName = resultSet.getString("Column_name");
-//                if (tableIndex == null) {
-//                    int noneUnique = resultSet.getInt("Non_unique");
-//                    int seqInIndex = resultSet.getInt("Seq_in_index");
-//                    String indexType = resultSet.getString("Index_type");
-//                    String indexComment = resultSet.getString("Index_comment");
-//                    tableIndex = new MariadbIndex();
-//                    tableIndex.setName(keyName);
-//                    tableIndex.setSeqIndex(seqInIndex);
-//                    tableIndex.setComment(indexComment);
-//                    tableIndex.type(indexType, noneUnique);
-//                    indexMap.put(keyName, tableIndex);
-//                }
-//                int subPart = resultSet.getInt("Sub_Part");
-//                tableIndex.addColumn(columnName, subPart);
-//            }
-//            IOUtil.close(resultSet);
-//            IOUtil.close(statement);
-//            return new ArrayList<>(indexMap.values());
-//        } catch (Exception ex) {
-//            throw new ShellException(ex);
-//        }
-//    }
+    //    /**
+    //     * 查询索引
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @param tableName 表名称
+    //     * @return 结果
+    //     */
+    //    public List<MariadbIndex> selectIndexes(String database, String schema, String tableName) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        try {
+    //            Connection connection = this.connection(database, schema);
+    //            Statement statement = connection.createStatement();
+    //            String sql = "SHOW INDEX FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
+    //            this.printSql(sql);
+    //            ResultSet resultSet = statement.executeQuery(sql);
+    //            // 打印元数据
+    //            DBUtil.printMetaData(resultSet);
+    //            Map<String, MariadbIndex> indexMap = new HashMap<>();
+    //            while (resultSet.next()) {
+    //                String keyName = resultSet.getString("Key_name");
+    //                // 主键类型的跳过
+    //                if ("Primary".equalsIgnoreCase(keyName)) {
+    //                    continue;
+    //                }
+    //                MariadbIndex tableIndex = indexMap.get(keyName);
+    //                String columnName = resultSet.getString("Column_name");
+    //                if (tableIndex == null) {
+    //                    int noneUnique = resultSet.getInt("Non_unique");
+    //                    int seqInIndex = resultSet.getInt("Seq_in_index");
+    //                    String indexType = resultSet.getString("Index_type");
+    //                    String indexComment = resultSet.getString("Index_comment");
+    //                    tableIndex = new MariadbIndex();
+    //                    tableIndex.setName(keyName);
+    //                    tableIndex.setSeqIndex(seqInIndex);
+    //                    tableIndex.setComment(indexComment);
+    //                    tableIndex.type(indexType, noneUnique);
+    //                    indexMap.put(keyName, tableIndex);
+    //                }
+    //                int subPart = resultSet.getInt("Sub_Part");
+    //                tableIndex.addColumn(columnName, subPart);
+    //            }
+    //            IOUtil.close(resultSet);
+    //            IOUtil.close(statement);
+    //            return new ArrayList<>(indexMap.values());
+    //        } catch (Exception ex) {
+    //            throw new ShellException(ex);
+    //        }
+    //    }
 
-//    /**
-//     * 查询索引列表（数据库级别，包含所属表名称）
-//     *
-//     * @param param 查询参数，包含数据库名称与索引名称
-//     * @return 索引列表
-//     */
-//    public List<MariadbIndex> selectIndexes(String database, String schema) {
-//        String dbName = this.scopeOf(database, schema);
-//        return this.selectIndexes(new ShellIndexSelectParam(dbName));
-//    }
+    //    /**
+    //     * 查询索引列表（数据库级别，包含所属表名称）
+    //     *
+    //     * @param param 查询参数，包含数据库名称与索引名称
+    //     * @return 索引列表
+    //     */
+    //    public List<MariadbIndex> selectIndexes(String database, String schema) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        return this.selectIndexes(new ShellIndexSelectParam(dbName));
+    //    }
 
     /**
      * 查询索引列表（数据库级别，包含所属表名称）
@@ -2587,8 +2588,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 查询索引定义
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database  库名称
+     * @param schema    模式名称
      * @param indexName 索引名称
      * @return 索引定义
      */
@@ -2644,8 +2645,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 判断索引是否存在
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database  库名称
+     * @param schema    模式名称
      * @param indexName 索引名称
      * @return 是否存在
      */
@@ -2671,49 +2672,46 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除索引
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param indexName 索引名称
-     * @param tableName 表名称
-     */
-    public void dropIndex(String database, String schema, String indexName, String tableName) {
-        String dbName = this.scopeOf(database, schema);
-        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.MARIADB)
-                + " ON " + DBUtil.wrap(dbName, tableName, DBDialect.MARIADB);
-        this.executeIndexSql(dbName, null, List.of(sql));
-    }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 删除索引
-     *
-     * @param dbName    数据库名称
-     * @param indexName 索引名称
-     * @param tableName 表名称
-     */
-    @Override
-    public void dropIndex(String database, String schema, String indexName) {
-        ShellIndexSelectParam indexParam = new ShellIndexSelectParam(database, schema, null);
-        this.applyScope(indexParam, database, schema);
-        String tableName = this.<MariadbIndex>selectIndexes(indexParam).stream()
-                .filter(index -> StringUtil.equalsIgnoreCase(index.getName(), indexName))
-                .map(DBIndex::getTableName)
-                .findFirst()
-                .orElse(null);
-        if (tableName != null) {
-            this.dropIndex(database, schema, indexName, tableName);
-        }
-    }
+//    @Override
+//    public void dropIndex(String database, String schema, String indexName, String tableName) {
+//        String dbName = this.scopeOf(database, schema);
+//        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.MARIADB)
+//                + " ON " + DBUtil.wrap(dbName, tableName, DBDialect.MARIADB);
+//        this.executeIndexSql(dbName, null, List.of(sql));
+//    }
+
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 删除索引
+//     *
+//     * @param dbName    数据库名称
+//     * @param indexName 索引名称
+//     * @param tableName 表名称
+//     */
+//    @Override
+//    public void dropIndex(DBIndex index) {
+//        String database = index.getDbName();
+//        String schema = index.getSchema();
+//        String indexName = index.getName();
+//        ShellIndexSelectParam indexParam = new ShellIndexSelectParam(database, schema, null);
+//        this.applyScope(indexParam, database, schema);
+//        String tableName = this.<MariadbIndex>selectIndexes(indexParam).stream()
+//                .filter(i -> StringUtil.equalsIgnoreCase(i.getName(), indexName))
+//                .map(DBIndex::getTableName)
+//                .findFirst()
+//                .orElse(null);
+//        if (index.getTableName()tableName != null) {
+//            this.dropIndex(database, schema, indexName, tableName);
+//        }
+//    }
 
 
     /**
      * 查询触发器定义
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param triggerName 触发器名称
      * @return 触发器定义
      */
@@ -2725,8 +2723,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 判断触发器是否存在
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param triggerName 触发器名称
      * @return 是否存在
      */
@@ -2738,8 +2736,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 删除触发器
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param triggerName 触发器名称
      * @param tableName   所属表名称
      */
@@ -2754,32 +2752,32 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param database 库名称
      * @param schema   模式名称
-     * @param sqlList SQL列表
+     * @param sqlList  SQL列表
      */
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
-//        if (CollectionUtil.isEmpty(sqlList)) {
-//            return;
-//        }
-//        Connection connection = null;
-//        try {
-//            connection = this.connection(database, schema);
-//            connection.setAutoCommit(false);
-//            Statement statement = connection.createStatement();
-//            for (String sql : sqlList) {
-//                if (StringUtil.isBlank(sql)) {
-//                    continue;
-//                }
-//                String execSql = ShellIndexHelper.stripTerminator(sql);
-//                this.printSql(execSql);
-//                statement.execute(execSql);
-//            }
-//            connection.commit();
-//            IOUtil.close(statement);
-//        } catch (Exception ex) {
-//            ex.printStackTrace();
-//            DBUtil.rollback(connection);
-//            throw new ShellException(ex);
-//        }
+        //        if (CollectionUtil.isEmpty(sqlList)) {
+        //            return;
+        //        }
+        //        Connection connection = null;
+        //        try {
+        //            connection = this.connection(database, schema);
+        //            connection.setAutoCommit(false);
+        //            Statement statement = connection.createStatement();
+        //            for (String sql : sqlList) {
+        //                if (StringUtil.isBlank(sql)) {
+        //                    continue;
+        //                }
+        //                String execSql = ShellIndexHelper.stripTerminator(sql);
+        //                this.printSql(execSql);
+        //                statement.execute(execSql);
+        //            }
+        //            connection.commit();
+        //            IOUtil.close(statement);
+        //        } catch (Exception ex) {
+        //            ex.printStackTrace();
+        //            DBUtil.rollback(connection);
+        //            throw new ShellException(ex);
+        //        }
         List<String> list = new ArrayList<>();
         for (String sql : sqlList) {
             String execSql = ShellIndexHelper.stripTerminator(sql);
@@ -2791,8 +2789,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 查询检查
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database  库名称
+     * @param schema    模式名称
      * @param tableName 表名称
      * @return 结果
      */
@@ -2865,24 +2863,24 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 查询检查
-//     *
-//     * @param dbName    数据库
-//     * @param tableName 表名称
-//     * @return 结果
-//     */
-//    public List<MariadbCheck> selectChecks(String dbName, String tableName) {
-//        return this.selectChecks(dbName, null, tableName);
-//    }
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 查询检查
+    //     *
+    //     * @param dbName    数据库
+    //     * @param tableName 表名称
+    //     * @return 结果
+    //     */
+    //    public List<MariadbCheck> selectChecks(String dbName, String tableName) {
+    //        return this.selectChecks(dbName, null, tableName);
+    //    }
 
 
     /**
      * 查询外键
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database  库名称
+     * @param schema    模式名称
      * @param tableName 表名称
      * @return 结果
      */
@@ -3337,8 +3335,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 重命名表
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database     库名称
+     * @param schema       模式名称
      * @param oldTableName 原表名称
      * @param newTableName 新表名称
      */
@@ -3364,8 +3362,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 重命名视图
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param oldViewName 原视图名称
      * @param newViewName 新视图名称
      */
@@ -3390,8 +3388,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 重命名事件
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database     库名称
+     * @param schema       模式名称
      * @param oldEventName 事件名称
      * @param newEventName 新事件名称
      */
@@ -3430,8 +3428,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 重命名函数
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database        库名称
+     * @param schema          模式名称
      * @param oldFunctionName 函数名称
      * @param newFunctionName 新函数名称
      */
@@ -3465,8 +3463,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 重命名过程
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database         库名称
+     * @param schema           模式名称
      * @param oldProcedureName 过程名称
      * @param newProcedureName 新过程名称
      */
@@ -3500,8 +3498,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 清空表数据
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database  库名称
+     * @param schema    模式名称
      * @param tableName 表名称
      */
     public void clearTable(String database, String schema, String tableName) {
@@ -3521,8 +3519,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 截断表
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database  库名称
+     * @param schema    模式名称
      * @param tableName 表名称
      */
     public void truncateTable(String database, String schema, String tableName) {
@@ -3542,8 +3540,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 删除表
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database  库名称
+     * @param schema    模式名称
      * @param tableName 表名称
      */
     public void dropTable(String database, String schema, String tableName) {
@@ -3919,8 +3917,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 查询函数
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database     库名称
+     * @param schema       模式名称
      * @param functionName 函数名
      * @return 结果
      */
@@ -4071,8 +4069,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 查询过程
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param produceName 过程名
      * @return 结果
      */
@@ -4226,7 +4224,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param database 库名称
      * @param schema   模式名称
-     * @param routine 过程
+     * @param routine  过程
      */
     public void dropProcedure(String database, String schema, MariadbProcedure routine) {
         String dbName = this.scopeOf(database, schema);
@@ -4496,8 +4494,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 克隆表
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database      库名称
+     * @param schema        模式名称
      * @param tableName     表名称
      * @param newTableName  新表名称
      * @param includeRecord 是否包含数据
@@ -4607,8 +4605,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 克隆视图
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param viewName    视图名称
      * @param newViewName 新视图名称
      */
@@ -4645,8 +4643,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 克隆函数
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database        库名称
+     * @param schema          模式名称
      * @param functionName    函数名称
      * @param newFunctionName 新函数名称
      */
@@ -4683,8 +4681,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 克隆过程
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database         库名称
+     * @param schema           模式名称
      * @param procedureName    过程名称
      * @param newProcedureName 新过程名称
      */
@@ -4721,8 +4719,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 克隆事件
      *
-     * @param database 库名称
-     * @param schema   模式名称
+     * @param database     库名称
+     * @param schema       模式名称
      * @param eventName    事件名称
      * @param newEventName 新事件名称
      */
@@ -4842,4 +4840,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
+
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
+        // 该方言不提供序列修改能力
+    }
+
 }

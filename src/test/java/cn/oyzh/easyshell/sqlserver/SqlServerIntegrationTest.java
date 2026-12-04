@@ -167,7 +167,7 @@ public class SqlServerIntegrationTest {
                     [C_COMPUTED] AS ([C_INT] * 2) PERSISTED
                 )
                 """);
-        assertTrue(client.tableSize(SOURCE_SCHEMA) >= 1);
+        assertTrue(client.tableSize(null, SOURCE_SCHEMA) >= 1);
         assertTrue(client.<SqlServerSchema>selectSchemas().stream()
                 .anyMatch(schema -> SOURCE_SCHEMA.equals(schema.getName())));
                 assertNotNull(client.selectTable(null, SOURCE_SCHEMA, table));
@@ -404,7 +404,7 @@ public class SqlServerIntegrationTest {
         viewParam.setSchema(SOURCE_SCHEMA);
         viewParam.setView(view);
         client.createView(viewParam);
-        assertTrue(client.existView(SOURCE_SCHEMA, viewName));
+        assertTrue(client.existView(null, SOURCE_SCHEMA, viewName));
         assertEquals(1, client.viewRecords(SOURCE_SCHEMA, viewName, 0L, 10L, null).size());
         assertEquals("视图注释", client.selectView(null, SOURCE_SCHEMA, viewName).getComment());
 
@@ -993,7 +993,7 @@ public class SqlServerIntegrationTest {
         assertEquals(1, client.selectRecordCount(selectParamFor(DUMP_TARGET_SCHEMA, table)));
         assertEquals(1, client.selectRecordCount(selectParamFor(DUMP_TARGET_SCHEMA, child)));
         assertEquals(1, client.selectRecordCount(selectParamFor(DUMP_TARGET_SCHEMA, triggerLog)));
-        assertTrue(client.existView(DUMP_TARGET_SCHEMA, view));
+        assertTrue(client.existView(null, DUMP_TARGET_SCHEMA, view));
         assertTrue(client.selectFunctionsSimple(DUMP_TARGET_SCHEMA).stream()
                 .anyMatch(item -> function.equals(item.getName())));
         assertTrue(client.selectProceduresSimple(null, DUMP_TARGET_SCHEMA).stream()
@@ -1127,7 +1127,7 @@ public class SqlServerIntegrationTest {
         assertEquals(42, ((Number) client.selectRecords(selectParamFor(TARGET_SCHEMA, parent))
                 .getFirst().getValue("DOUBLE_VALUE")).intValue());
                 assertEquals("迁移注释", client.selectTable(null, TARGET_SCHEMA, parent).getComment());
-        assertTrue(client.existView(TARGET_SCHEMA, view));
+        assertTrue(client.existView(null, TARGET_SCHEMA, view));
         assertEquals(1, client.viewRecords(TARGET_SCHEMA, view, 0L, 10L, null).size());
         assertTrue(client.selectFunctionsSimple(TARGET_SCHEMA).stream()
                 .anyMatch(item -> function.equals(item.getName())));

@@ -81,6 +81,7 @@ import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
@@ -702,129 +703,129 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    @Override
-    public List<OracleTypeDefinition> selectTypes(String dbName,String schema) {
-        try {
-            Connection connection = this.connection(null, schema);
-            List<OracleTypeDefinition> list = new ArrayList<>();
-            String sql = """
-                    SELECT TYPE_NAME, TYPECODE
-                    FROM ALL_TYPES
-                    WHERE OWNER = ?
-                      AND PREDEFINED = 'NO'
-                      AND TYPECODE IN ('OBJECT', 'COLLECTION')
-                    ORDER BY TYPE_NAME
-                    """;
-            this.printSql(sql);
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                statement.setString(1, schema);
-                try (ResultSet resultSet = statement.executeQuery()) {
-                    while (resultSet.next()) {
-                        OracleTypeDefinition type = new OracleTypeDefinition();
-                        type.setName(resultSet.getString("TYPE_NAME"));
-                        type.setObjectType(resultSet.getString("TYPECODE"));
-                        list.add(type);
-                    }
-                }
-            }
-            if (list.isEmpty()) {
-                return list;
-            }
-            Map<String, OracleTypeDefinition> typeMap = new LinkedHashMap<>();
-            for (OracleTypeDefinition type : list) {
-                typeMap.put(type.getName().toUpperCase(), type);
-            }
-            this.collectTypeDependencies(connection, schema, typeMap, """
-                    SELECT TYPE_NAME, ATTR_TYPE_NAME AS REFERENCED_NAME
-                    FROM ALL_TYPE_ATTRS
-                    WHERE OWNER = ? AND ATTR_TYPE_OWNER = ?
-                    """);
-            this.collectTypeDependencies(connection, schema, typeMap, """
-                    SELECT TYPE_NAME, ELEM_TYPE_NAME AS REFERENCED_NAME
-                    FROM ALL_COLL_TYPES
-                    WHERE OWNER = ? AND ELEM_TYPE_OWNER = ?
-                    """);
-            this.collectTypeDependencies(connection, schema, typeMap, """
-                    SELECT TYPE_NAME, SUPERTYPE_NAME AS REFERENCED_NAME
-                    FROM ALL_TYPES
-                    WHERE OWNER = ? AND SUPERTYPE_OWNER = ?
-                    """);
-            Set<String> typeBodies = new HashSet<>();
-            String bodySql = "SELECT OBJECT_NAME FROM ALL_OBJECTS WHERE OWNER = ? AND OBJECT_TYPE = 'TYPE BODY'";
-            try (PreparedStatement statement = connection.prepareStatement(bodySql)) {
-                statement.setString(1, schema);
-                try (ResultSet resultSet = statement.executeQuery()) {
-                    while (resultSet.next()) {
-                        typeBodies.add(resultSet.getString(1).toUpperCase());
-                    }
-                }
-            }
-            for (OracleTypeDefinition type : list) {
-                type.setCreateDefinition(ShellOracleHelper.getTypeDefinition(connection, schema, type.getName()));
-                if (typeBodies.contains(type.getName().toUpperCase())) {
-                    type.setBodyDefinition(ShellOracleHelper.getTypeBodyDefinition(connection, schema, type.getName()));
-                }
-            }
-            return sortTypes(list);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
+    //    @Override
+    //    public List<OracleTypeDefinition> selectTypes(String dbName,String schema) {
+    //        try {
+    //            Connection connection = this.connection(null, schema);
+    //            List<OracleTypeDefinition> list = new ArrayList<>();
+    //            String sql = """
+    //                    SELECT TYPE_NAME, TYPECODE
+    //                    FROM ALL_TYPES
+    //                    WHERE OWNER = ?
+    //                      AND PREDEFINED = 'NO'
+    //                      AND TYPECODE IN ('OBJECT', 'COLLECTION')
+    //                    ORDER BY TYPE_NAME
+    //                    """;
+    //            this.printSql(sql);
+    //            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+    //                statement.setString(1, schema);
+    //                try (ResultSet resultSet = statement.executeQuery()) {
+    //                    while (resultSet.next()) {
+    //                        OracleTypeDefinition type = new OracleTypeDefinition();
+    //                        type.setName(resultSet.getString("TYPE_NAME"));
+    //                        type.setObjectType(resultSet.getString("TYPECODE"));
+    //                        list.add(type);
+    //                    }
+    //                }
+    //            }
+    //            if (list.isEmpty()) {
+    //                return list;
+    //            }
+    //            Map<String, OracleTypeDefinition> typeMap = new LinkedHashMap<>();
+    //            for (OracleTypeDefinition type : list) {
+    //                typeMap.put(type.getName().toUpperCase(), type);
+    //            }
+    //            this.collectTypeDependencies(connection, schema, typeMap, """
+    //                    SELECT TYPE_NAME, ATTR_TYPE_NAME AS REFERENCED_NAME
+    //                    FROM ALL_TYPE_ATTRS
+    //                    WHERE OWNER = ? AND ATTR_TYPE_OWNER = ?
+    //                    """);
+    //            this.collectTypeDependencies(connection, schema, typeMap, """
+    //                    SELECT TYPE_NAME, ELEM_TYPE_NAME AS REFERENCED_NAME
+    //                    FROM ALL_COLL_TYPES
+    //                    WHERE OWNER = ? AND ELEM_TYPE_OWNER = ?
+    //                    """);
+    //            this.collectTypeDependencies(connection, schema, typeMap, """
+    //                    SELECT TYPE_NAME, SUPERTYPE_NAME AS REFERENCED_NAME
+    //                    FROM ALL_TYPES
+    //                    WHERE OWNER = ? AND SUPERTYPE_OWNER = ?
+    //                    """);
+    //            Set<String> typeBodies = new HashSet<>();
+    //            String bodySql = "SELECT OBJECT_NAME FROM ALL_OBJECTS WHERE OWNER = ? AND OBJECT_TYPE = 'TYPE BODY'";
+    //            try (PreparedStatement statement = connection.prepareStatement(bodySql)) {
+    //                statement.setString(1, schema);
+    //                try (ResultSet resultSet = statement.executeQuery()) {
+    //                    while (resultSet.next()) {
+    //                        typeBodies.add(resultSet.getString(1).toUpperCase());
+    //                    }
+    //                }
+    //            }
+    //            for (OracleTypeDefinition type : list) {
+    //                type.setCreateDefinition(ShellOracleHelper.getTypeDefinition(connection, schema, type.getName()));
+    //                if (typeBodies.contains(type.getName().toUpperCase())) {
+    //                    type.setBodyDefinition(ShellOracleHelper.getTypeBodyDefinition(connection, schema, type.getName()));
+    //                }
+    //            }
+    //            return sortTypes(list);
+    //        } catch (Exception ex) {
+    //            ex.printStackTrace();
+    //            throw new ShellException(ex);
+    //        }
+    //    }
 
-    private void collectTypeDependencies(Connection connection, String schema,
-                                         Map<String, OracleTypeDefinition> typeMap, String sql) throws SQLException {
-        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-            statement.setString(1, schema);
-            statement.setString(2, schema);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    OracleTypeDefinition type = typeMap.get(resultSet.getString(1).toUpperCase());
-                    String referenced = resultSet.getString(2);
-                    if (type == null || StringUtil.isBlank(referenced)) {
-                        continue;
-                    }
-                    String dependency = referenced.toUpperCase();
-                    if (typeMap.containsKey(dependency) && !type.getDependencies().contains(dependency)) {
-                        type.getDependencies().add(dependency);
-                    }
-                }
-            }
-        }
-    }
-
-    private static List<OracleTypeDefinition> sortTypes(List<OracleTypeDefinition> types) {
-        Map<String, OracleTypeDefinition> typeMap = new LinkedHashMap<>();
-        for (OracleTypeDefinition type : types) {
-            typeMap.put(type.getName().toUpperCase(), type);
-        }
-        List<OracleTypeDefinition> result = new ArrayList<>(types.size());
-        Set<String> visited = new HashSet<>();
-        Set<String> visiting = new HashSet<>();
-        for (OracleTypeDefinition type : types) {
-            sortType(type, typeMap, visited, visiting, result);
-        }
-        return result;
-    }
-
-    private static void sortType(OracleTypeDefinition type, Map<String, OracleTypeDefinition> typeMap,
-                                 Set<String> visited, Set<String> visiting, List<OracleTypeDefinition> result) {
-        String name = type.getName().toUpperCase();
-        if (visited.contains(name) || visiting.contains(name)) {
-            return;
-        }
-        visiting.add(name);
-        for (String dependency : type.getDependencies()) {
-            OracleTypeDefinition referenced = typeMap.get(dependency);
-            if (referenced != null) {
-                sortType(referenced, typeMap, visited, visiting, result);
-            }
-        }
-        visiting.remove(name);
-        if (visited.add(name)) {
-            result.add(type);
-        }
-    }
+    //    private void collectTypeDependencies(Connection connection, String schema,
+    //                                         Map<String, OracleTypeDefinition> typeMap, String sql) throws SQLException {
+    //        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+    //            statement.setString(1, schema);
+    //            statement.setString(2, schema);
+    //            try (ResultSet resultSet = statement.executeQuery()) {
+    //                while (resultSet.next()) {
+    //                    OracleTypeDefinition type = typeMap.get(resultSet.getString(1).toUpperCase());
+    //                    String referenced = resultSet.getString(2);
+    //                    if (type == null || StringUtil.isBlank(referenced)) {
+    //                        continue;
+    //                    }
+    //                    String dependency = referenced.toUpperCase();
+    //                    if (typeMap.containsKey(dependency) && !type.getDependencies().contains(dependency)) {
+    //                        type.getDependencies().add(dependency);
+    //                    }
+    //                }
+    //            }
+    //        }
+    //    }
+    //
+    //    private static List<OracleTypeDefinition> sortTypes(List<OracleTypeDefinition> types) {
+    //        Map<String, OracleTypeDefinition> typeMap = new LinkedHashMap<>();
+    //        for (OracleTypeDefinition type : types) {
+    //            typeMap.put(type.getName().toUpperCase(), type);
+    //        }
+    //        List<OracleTypeDefinition> result = new ArrayList<>(types.size());
+    //        Set<String> visited = new HashSet<>();
+    //        Set<String> visiting = new HashSet<>();
+    //        for (OracleTypeDefinition type : types) {
+    //            sortType(type, typeMap, visited, visiting, result);
+    //        }
+    //        return result;
+    //    }
+    //
+    //    private static void sortType(OracleTypeDefinition type, Map<String, OracleTypeDefinition> typeMap,
+    //                                 Set<String> visited, Set<String> visiting, List<OracleTypeDefinition> result) {
+    //        String name = type.getName().toUpperCase();
+    //        if (visited.contains(name) || visiting.contains(name)) {
+    //            return;
+    //        }
+    //        visiting.add(name);
+    //        for (String dependency : type.getDependencies()) {
+    //            OracleTypeDefinition referenced = typeMap.get(dependency);
+    //            if (referenced != null) {
+    //                sortType(referenced, typeMap, visited, visiting, result);
+    //            }
+    //        }
+    //        visiting.remove(name);
+    //        if (visited.add(name)) {
+    //            result.add(type);
+    //        }
+    //    }
 
     @Override
     public String selectVersion() {
@@ -3005,9 +3006,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @return 类型定义
      */
     public String selectTypeDefinition(String database, String schema, String typeName) {
-        String scope = this.scopeOf(database, schema);
         // 复用已有的完整类型查询，避免重复拼装DDL
-        for (OracleTypeDefinition type : this.selectTypes(null, scope)) {
+        for (OracleTypeDefinition type : this.selectTypes(new ShellTypeSelectParam(database, schema))) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
                 String definition = type.getCreateDefinition();
                 String body = type.getBodyDefinition();
@@ -4606,20 +4606,20 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 查询函数信息(简要信息)
-//     *
-//     * @param schema       模式名称
-//     * @param functionName 函数名称
-//     * @return 函数对象
-//     */
-//    public OracleFunction selectFunctionSimple(String schema, String functionName) {
-//        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, functionName);
-//        param.setFull(false);
-//        param.setSchema(schema);
-//        param.setFunctionName(functionName);
-//        return this.selectFunction(param);
-//    }
+    //    /**
+    //     * 查询函数信息(简要信息)
+    //     *
+    //     * @param schema       模式名称
+    //     * @param functionName 函数名称
+    //     * @return 函数对象
+    //     */
+    //    public OracleFunction selectFunctionSimple(String schema, String functionName) {
+    //        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, functionName);
+    //        param.setFull(false);
+    //        param.setSchema(schema);
+    //        param.setFunctionName(functionName);
+    //        return this.selectFunction(param);
+    //    }
 
     /**
      * 查询函数
@@ -5599,6 +5599,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
+    public OracleSequence selectSequence(String database, String schema, String sequenceName) {
+        return this.selectSequence(schema, sequenceName);
+    }
+
     public OracleSequence selectSequence(String schema, String sequenceName) {
         try {
             PreparedStatement statement;
@@ -5682,8 +5686,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             param.setOriginalSequence(this.selectSequence(schema, param.getSequenceName()));
-            List<String> sqlList = OracleSequenceAlertSqlGenerator.generateSql(
-                    param, this.supportsSequenceRestart());
+            param.setRestartSupported(this.supportsSequenceRestart());
+            List<String> sqlList = OracleSequenceAlertSqlGenerator.generateSql(param);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -5714,4 +5718,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
+
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
+        OracleAlertSequenceParam p = new OracleAlertSequenceParam(param.getDbName(), param.getSchema());
+        p.setSequence(param.sequence());
+        p.setOriginalSequence(param.originalSequence());
+        p.setRestartSupported(param.isRestartSupported());
+        this.alertSequence(p);
+    }
+
 }

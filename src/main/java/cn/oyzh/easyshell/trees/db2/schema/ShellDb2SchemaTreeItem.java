@@ -674,7 +674,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 是否存在
      */
     public boolean existView(String viewName) {
-        return this.client().existView(this.schema(), viewName);
+        return this.client().existView(null, this.schema(), viewName);
     }
 
     /**
@@ -817,7 +817,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 序列对象
      */
     public Db2Sequence selectSequence(String sequenceName) {
-        return this.client().selectSequence(this.scopeDatabase(), this.schema(), sequenceName);
+        return this.client().selectSequence(this.schema(), sequenceName);
     }
 
     /**

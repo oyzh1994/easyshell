@@ -661,7 +661,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 是否存在
      */
     public boolean existView(String viewName) {
-        return this.client().existView(this.schema(), viewName);
+        return this.client().existView(this.schema(), null, viewName);
     }
 
     /**
