@@ -42,7 +42,7 @@
 
 | 方言 | 文件行数 | `@Override` 数 |
 | --- | --- | --- |
-| MySQL | 4355 | 45 |
+| MySQL | 4320 | 88 |
 | MariaDB | 4251 | 41 |
 | PostgreSQL | 6745 | 107 |
 | Oracle | 5607 | 100 |
@@ -511,3 +511,19 @@
 - Oracle 11g 51 例、Oracle 23c 51 例通过（各 19 例按测试模式跳过）
 - DB2 96 例通过、0 跳过
 - 共享层 `cn.oyzh.easyshell.db.**` 100 例、PostgreSQL 51 例、SQL Server 45 例、达梦 32 例回归通过
+
+### 7.13 MySQL 复核（2026-12-05）
+
+改动摘要：
+
+- 方言层：`selectTable`/`selectView`/`selectFunction`/`selectProcedure` 查不到时返回空对象，
+  统一改为返回 null（与其余 5 个方言对齐）；MySQL 无序列，`selectSequence` 走 `DBClient` 模板。
+- 方言层：补齐 41 处 `@Override`（45 → 88）。
+- 测试：`DatabaseValueStandardizationTest.standardizesMysqlDriverValues` 期望
+  `BIT` 列 `true` 规整化为 `byte[]{1}`，但 MySQL Connector/J 8 对 `BIT(1)` 直接返回 `Boolean`，
+  产品链路（`MysqlComplexDataIntegrationTest` 的 `c_bool` 断言、传输拼 SQL）也按 `Boolean` 工作，
+  该断言自加入起就未通过（基线同样 `ClassCastException`）；按实际驱动行为改为断言 `Boolean.TRUE`。
+
+测试类与用例数：
+
+- `cn.oyzh.easyshell.mysql.**` 30 例、`data.**` + `db.**` 合计 177 例通过（26 例依赖外部夹具跳过）

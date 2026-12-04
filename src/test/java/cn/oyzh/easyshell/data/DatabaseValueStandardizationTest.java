@@ -52,10 +52,10 @@ public class DatabaseValueStandardizationTest {
         assertEquals("mysql clob", ShellMysqlDataUtil.valueStandardization(
                 new com.mysql.cj.jdbc.Clob("mysql clob", null)));
 
+        // MySQL Connector/J 8 对 BIT(1) 直接返回 Boolean，规整化保持原值（transports/imports 流程同样据此期望 Boolean）
         MysqlColumn bitColumn = new MysqlColumn();
         bitColumn.setType("BIT");
-        assertArrayEquals(new byte[]{1},
-                (byte[]) ShellMysqlDataUtil.valueStandardization(bitColumn, true));
+        assertEquals(Boolean.TRUE, ShellMysqlDataUtil.valueStandardization(bitColumn, true));
     }
 
     @Test
