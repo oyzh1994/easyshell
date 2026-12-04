@@ -130,7 +130,7 @@
 | MySQL | 完成 | 完成 | 完成 | 完成 |
 | MariaDB | 完成 | 完成 | 完成 | 完成 |
 | H2 | 完成 | 完成 | 完成 | 完成 |
-| SQLite | 待办 | 待办 | 待办 | 待办 |
+| SQLite | 完成 | 完成 | 完成 | 完成 |
 | PostgreSQL | 待办 | 待办 | 待办 | 待办 |
 | SQL Server | 待办 | 待办 | 待办 | 待办 |
 | Oracle | 待办 | 待办 | 待办 | 待办 |
@@ -203,3 +203,16 @@
 - `H2ClientContractIntegrationTest` 6 例（表/视图/索引触发器/外键父表/序列/批量插入）
 - H2 全量 101 例通过（含 `ShellH2ClientTest`、`H2DesignAndDataTest`、`H2ComplexTableIntegrationTest`）
 - 跨库回归（db/mysql/mariadb/sqlite/driver）282 例通过，3 例跳过
+
+### 7.4 SQLite（2026-12-05）
+
+改动摘要：
+
+- 客户端入口已在前几轮完成三级参数迁移，本轮核查未发现遗留两级入口或与模板重复的覆写。
+- 本轮重点是真实回归：`dropIndex` 走 DBClient 能力分支（库限定索引名、无 `ON` 表名），
+  `existTrigger` 走模板（applyScope + 名称匹配），`selectParentTables` 走模板。
+
+测试类与用例数：
+
+- `SqliteClientContractIntegrationTest` 5 例（表/视图/索引触发器/外键父表/批量插入）
+- SQLite 全量 97 例通过，1 例跳过（`SQLiteComplexDataFixtureTest` 依赖外部夹具）
