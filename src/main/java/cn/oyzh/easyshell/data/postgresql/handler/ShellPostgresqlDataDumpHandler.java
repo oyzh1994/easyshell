@@ -24,6 +24,7 @@ import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.io.IOException;
@@ -528,7 +529,8 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpSequence() throws Exception {
-        List<PostgresqlSequence> sequences = this.dbClient.selectSequences(this.dbName, this.schema);
+        List<PostgresqlSequence> sequences = this.dbClient.selectSequences(
+                new DBSequenceSelectParam(this.dbName, this.schema, null));
         if (CollectionUtil.isNotEmpty(sequences)) {
             for (PostgresqlSequence sequence : sequences) {
                 try {

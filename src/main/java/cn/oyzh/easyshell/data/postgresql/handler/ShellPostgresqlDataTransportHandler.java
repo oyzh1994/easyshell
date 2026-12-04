@@ -206,7 +206,8 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
      * 传输独立序列，作为表默认值的依赖。
      */
     private void transportSequences() throws Exception {
-        List<PostgresqlSequence> sourceSequences = this.sourceClient.selectSequences(this.sourceDbName, this.sourceSchema);
+        List<PostgresqlSequence> sourceSequences = this.sourceClient.selectSequences(
+                new DBSequenceSelectParam(this.sourceDbName, this.sourceSchema, null));
         if (CollectionUtil.isNotEmpty(sourceSequences)) {
             for (PostgresqlSequence sequence : sourceSequences) {
                 this.transportSequence(sequence.getName());

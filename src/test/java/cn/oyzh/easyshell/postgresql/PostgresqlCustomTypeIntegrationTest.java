@@ -42,7 +42,7 @@ public class PostgresqlCustomTypeIntegrationTest {
         String host = System.getProperty("pg.host", System.getenv().getOrDefault("PG_HOST", "127.0.0.1"));
         int port = Integer.parseInt(System.getProperty("pg.port", System.getenv().getOrDefault("PG_PORT", "15432")));
         String user = System.getProperty("pg.user", System.getenv().getOrDefault("PG_USER", "postgres"));
-        String password = System.getProperty("pg.password", System.getenv().getOrDefault("PG_PASSWORD", ""));
+        String password = System.getProperty("pg.password", System.getenv().getOrDefault("PG_PASSWORD", "postgres@2026"));
         Assume.assumeTrue("PostgreSQL endpoint is not reachable", isReachable(host, port));
         Assume.assumeFalse("PostgreSQL password was not provided", password.isBlank());
         ShellJdbcDriverContext.initialize();
@@ -64,7 +64,7 @@ public class PostgresqlCustomTypeIntegrationTest {
     public static void tearDown() {
         if (client != null) {
             for (String schema : List.of(SOURCE_SCHEMA, TARGET_SCHEMA)) {
-                if (client.existSchema(schema)) {
+                if (client.existSchema(null, schema)) {
                     client.dropSchema(null, schema);
                 }
             }
@@ -134,7 +134,7 @@ public class PostgresqlCustomTypeIntegrationTest {
     }
 
     private static void recreateSchema(String schema) {
-        if (client.existSchema(schema)) {
+        if (client.existSchema(null, schema)) {
             client.dropSchema(null, schema);
         }
         PostgresqlSchema postgresqlSchema = new PostgresqlSchema();

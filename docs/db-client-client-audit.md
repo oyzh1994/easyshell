@@ -44,7 +44,7 @@
 | --- | --- | --- |
 | MySQL | 4355 | 45 |
 | MariaDB | 4251 | 41 |
-| PostgreSQL | 6895 | 44 |
+| PostgreSQL | 6745 | 107 |
 | Oracle | 5648 | 60 |
 | SQL Server | 6047 | 56 |
 | DB2 | 5610 | 98 |
@@ -73,10 +73,10 @@
 | --- | --- | --- |
 | MySQL/MariaDB | `insertBatch(dbName, sqlList, newConnection)` | 四参覆写 |
 | MySQL/MariaDB | `listRoutineParam(dbName, name, type)`、`listFunctionParam(dbName, name)`、`listProcedureParam(dbName, name)` | 注释下线（`DBClient` 已有三/四参模板） |
-| PostgreSQL/Oracle/SQL Server/DB2/达梦 | `cloneTable(schema, ...)`、`cloneView/cloneFunction/cloneProcedure(schema, ...)` | 逻辑移入三级签名，旧壳下线 |
-| PostgreSQL/Oracle/SQL Server/DB2 | `listRoutineParam(schema, ...)`、`listFunctionParam(schema, name)`、`listProcedureParam(schema, name)` | 同上 |
-| PostgreSQL/Oracle/SQL Server/DB2/达梦 | `renameSequence(schema, old, new)` | 同上 |
-| PostgreSQL/Oracle/SQL Server | `insertBatch(schema, sqlList, newConnection)` | 四参覆写 |
+| PostgreSQL/Oracle/SQL Server/DB2/达梦 | `cloneTable(schema, ...)`、`cloneView/cloneFunction/cloneProcedure(schema, ...)` | 逻辑移入三级签名，旧壳下线（**PG/DB2/达梦/ Oracle 已下线**，SQL Server 待复核） |
+| PostgreSQL/Oracle/SQL Server/DB2 | `listRoutineParam(schema, ...)`、`listFunctionParam(schema, name)`、`listProcedureParam(schema, name)` | 同上（**PG/DB2 已下线**，SQL Server 待复核） |
+| PostgreSQL/Oracle/SQL Server/DB2/达梦 | `renameSequence(schema, old, new)` | 同上（**PG/DB2/达梦已下线**，SQL Server 待复核） |
+| PostgreSQL/Oracle/SQL Server | `insertBatch(schema, sqlList, newConnection)` | 四参覆写（**PG 已改为四参覆写**，SQL Server 待复核） |
 
 非接口成员的 UI 便利方法（如 H2 `showCreate(name)`、SQLite `showCreate(dbName, objectName)`、`selectRowCount(name)`)
 保留，但需在注释里标明「树节点/UI 便利入口」，避免被误当作契约成员。
@@ -417,3 +417,38 @@
 - 达梦基线对比：改动前 `transportsUserDefinedTypes`、`exportsAndImportsUserDefinedTypes` 已失败，
   `dumpsUserDefinedTypesBeforeTables` NPE，`tearDown` 因 `DROP SCHEMA null."SCHEMA"` 失败，均在本次修复
 - 共享层回归：Oracle 11g/23c 各 51 例通过（`ShellOracleHelper` 改名助手改为委派共享实现后复跑）
+
+### 7.10 PostgreSQL 契约收敛（2026-12-05）
+
+改动摘要：
+
+- 方言层：下线 7 处遗留两级入口——`selectSequences(String schema)`、`selectSequences(database, schema)`、
+  `indexes(schema, tableName)`、`cloneTable/cloneView/cloneFunction/cloneProcedure(schema, ...)`、
+  `renameSequence(schema, old, new)`，调用点改走三级/参数入口
+  （`ShellPostgresqlDataDumpHandler`、`ShellPostgresqlDataTransportHandler`、`PostgresqlDataAdapter`、
+  `ShellPostgresqlLLMTools`）。
+- 方言层：`indexes(database, schema, tableName)` 与 `DBClient.selectIndexes(database, schema, tableName)`
+  语义重复（后者额外过滤 `INDISVALID`），删除前者，4 处调用点改为模板入口
+  （`showCreateTable` 内部、`ShellPostgresqlLLMTools`、schema/table 两个树节点）。
+- 方言层：删除单参 `existSchema(String)`——PG 是库 + 模式分层、连接按库划分，单参恒查默认库，
+  语义模糊；改为只保留 `existSchema(database, schema)`（与 `dropSchema(database, schema)` 对齐），
+  测试调用点同步改两参。
+- 方言层：`selectTable`/`selectView`/`selectSequence`/`selectFunction`/`selectProcedure` 查不到时
+  返回空对象而不是 null（`existView` 模板与删除/克隆流程会误判为已存在，出现假成功），统一改为返回 null。
+- 方言层：补齐 60 处缺失的 `@Override`（44 → 107），把契约签名交给编译器校验；顺带发现并记录
+  `createDatabase(PostgresqlDatabase)`/`alterDatabase(PostgresqlDatabase)` 是收窄参数的重载而非覆写
+  （MySQL/SQL Server 同形，属各方言扩展字段的既有设计，本轮不改）。
+- 测试：`PostgresqlClientContractIntegrationTest` 扩到 12 例，新增
+  `missingObjectsReturnNull`（查不到必须 null）、`cloneTableWithRecords`（含数据克隆）、
+  `schemaRename`（`ALTER SCHEMA ... RENAME TO` 往返）、`routineClone`（函数/过程克隆后可查询且可调用）、
+  `indexTwoLevelEntry`（`selectIndexes(database, schema, table)` 与参数入口结果一致）。
+- 测试：`PostgresqlCustomTypeIntegrationTest`、`PostgresqlDataFormatIntegrationTest` 的默认密码是空串，
+  触发 `Assume.assumeFalse(password.isBlank())` 被整类跳过（长期假绿），改为与其它 PG 测试一致的
+  `postgres@2026` 后真正执行并通过。
+
+测试类与用例数：
+
+- `PostgresqlClientContractIntegrationTest` 12 例
+- PG 全量 51 例通过、0 跳过（改动前 44 例执行 + 2 例整类跳过；本轮新增 5 例契约用例，另 2 例恢复执行）
+- 共享层回归：`ShellTriggerSharedTest` 18、`ShellTypeSharedTest` 17、`ShellIndexSharedTest` 16、
+  `DBClientScopeArchitectureTest` 8、`QueryIndexScopeTest` 4，合计 63 例通过

@@ -64,7 +64,7 @@ public class PostgresqlDataFormatIntegrationTest {
         host = System.getProperty("pg.host", System.getenv().getOrDefault("PG_HOST", "127.0.0.1"));
         port = Integer.parseInt(System.getProperty("pg.port", System.getenv().getOrDefault("PG_PORT", "15432")));
         String user = System.getProperty("pg.user", System.getenv().getOrDefault("PG_USER", "postgres"));
-        String password = System.getProperty("pg.password", System.getenv().getOrDefault("PG_PASSWORD", ""));
+        String password = System.getProperty("pg.password", System.getenv().getOrDefault("PG_PASSWORD", "postgres@2026"));
         sourceSchema = System.getProperty("pg.schema", "demo");
         sourceTable = System.getProperty("pg.table", "dt_demo_misc");
         Assume.assumeTrue("PostgreSQL endpoint is not reachable", isReachable());

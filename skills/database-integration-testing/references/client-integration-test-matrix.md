@@ -346,6 +346,31 @@ fail inside fx-db rather than in the dialect client. Check these first.
   is missing. Run one test class on its own (`-Dtest=<Class>`) to catch this, since class
   ordering otherwise hides the missing driver context.
 
+- A whole PostgreSQL test class reports `Tests run: 1, Skipped: 1` and looks green: the class
+  defaults the password to `""` and calls `Assume.assumeFalse(password.isBlank())`. Read the
+  password default of every live test class, not just the pass/fail counts; a class-level
+  `Assume` silently disables all its cases. Align the default with the docker fixture
+  (`postgres@2026` for the `easyshell-pg` container).
+- `indexes(database, schema, tableName)` duplicated for PostgreSQL: `DBClient.selectIndexes`
+  already filters by table and additionally requires `IX.INDISVALID`. Delete the dialect copy
+  and point tree items/LLM tools at `selectIndexes(database, schema, tableName)`; the generic
+  result type infers from the assignment target.
+- Single-argument `existSchema(String)` on a database+schema dialect (PostgreSQL, SQL Server):
+  it always hits the default database, so a schema that only exists in another database reads
+  as missing. Keep only `existSchema(database, schema)` and let the caller pass `null` when it
+  really means the default database.
+- PostgreSQL `selectTable`/`selectView`/`selectSequence`/`selectFunction`/`selectProcedure`
+  returned a pre-built empty object when the catalog query matched no row, so `existView`
+  (`selectView != null`) and every delete/clone flow saw a phantom object. Track a `found`
+  flag from `ResultSet.next()` and return `null` — same defect class as Dameng.
+- Missing `@Override` on PostgreSQL contract methods hides signature drift: only 44 of 107
+  implementing methods were annotated. Annotate them all and let the compiler police the
+  contract; methods whose parameter type is *narrowed* (`createDatabase(PostgresqlDatabase)`
+  vs `createDatabase(DBDatabase)`) cannot carry `@Override` and stay plain overloads.
+- Re-adding `@Override` by script must skip methods that already have the annotation above
+  their Javadoc: inserting blindly yields `java.lang.Override 不是可重复的批注接口`. Check the
+  whole annotation block above the signature, not only the immediately preceding line.
+
 ## Commands
 
 Use targeted tests during development:

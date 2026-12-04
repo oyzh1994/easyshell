@@ -286,7 +286,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
      * @return 索引列表
      */
     public List<PostgresqlIndex> indexes() {
-        return this.client().indexes(this.ownerDbName(), this.dbName(), this.tableName());
+        return this.client().selectIndexes(this.ownerDbName(), this.dbName(), this.tableName());
     }
 
     /**

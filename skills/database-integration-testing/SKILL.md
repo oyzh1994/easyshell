@@ -20,7 +20,9 @@ only through direct JDBC. Treat a skipped live test as unverified.
 - Use unique schemas or tables, create them from the client, and remove them after the
   test class. Do not leave fixture rows behind after a passing run.
 - Assert that the live environment was used. JUnit `Assume` may skip an unavailable
-  database, but a passing report must show a non-zero executed test count.
+  database, but a passing report must show a non-zero executed test count. Check the
+  credential defaults of every live test class first: a blank password default turns a
+  class-level `Assume` into a silent skip that still reports green.
 - Every defect fix must update this skill. Add the reusable failure mode, invariant,
   or verification step to the relevant reference before reporting the fix complete.
 

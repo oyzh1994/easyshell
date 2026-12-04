@@ -738,7 +738,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 表索引列表
      */
     public List<PostgresqlIndex> indexes(String tableName) {
-        return this.client().indexes(this.dbName(), this.schema(), tableName);
+        return this.client().selectIndexes(this.dbName(), this.schema(), tableName);
     }
 
     /**

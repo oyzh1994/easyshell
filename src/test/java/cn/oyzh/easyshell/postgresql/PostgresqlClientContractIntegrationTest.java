@@ -40,8 +40,10 @@ import java.net.Socket;
 import java.util.ArrayList;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -296,6 +298,130 @@ public class PostgresqlClientContractIntegrationTest {
         assertTrue("insertBatch result=" + result, result >= 2);
         String count = client.queryString(DATABASE, SCHEMA, "SELECT COUNT(*) FROM " + SCHEMA + "." + tableName);
         assertTrue(count, "2".equals(count));
+        client.dropTable(DATABASE, SCHEMA, tableName);
+    }
+
+    /**
+     * 查不到对象时必须返回 null。
+     *
+     * <p>三级参数契约下 {@code existXxx} 模板依赖 {@code selectXxx} 的 null 语义：
+     * 若查不到仍返回空对象，删除/克隆流程会误判对象存在，出现假成功。</p>
+     */
+    @Test
+    public void missingObjectsReturnNull() {
+        String absent = "contract_absent";
+        assertNull(client.selectTable(DATABASE, SCHEMA, absent));
+        assertNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, absent)));
+        assertNull(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, absent)));
+        assertNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, absent)));
+        assertNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, absent)));
+
+        assertFalse(client.existView(DATABASE, SCHEMA, absent));
+        assertFalse(client.existIndex(DATABASE, SCHEMA, absent));
+        assertFalse(client.existType(DATABASE, SCHEMA, absent));
+        assertFalse(client.existTrigger(DATABASE, SCHEMA, absent));
+    }
+
+    /**
+     * 含数据克隆：验证 {@code includeRecord=true} 复制结构与记录。
+     */
+    @Test
+    public void cloneTableWithRecords() {
+        String tableName = "contract_clone_src";
+        client.createTable(table(tableName, "id", "name"));
+        client.insertBatch(DATABASE, SCHEMA, List.of(
+                "INSERT INTO " + SCHEMA + "." + tableName + " (id, name) VALUES (1, 'a')",
+                "INSERT INTO " + SCHEMA + "." + tableName + " (id, name) VALUES (2, 'b')"), false);
+
+        String cloneName = client.cloneTable(DATABASE, SCHEMA, tableName, "contract_clone_dst", true);
+        assertEquals("contract_clone_dst", cloneName);
+        assertNotNull(client.selectTable(DATABASE, SCHEMA, cloneName));
+        assertEquals("2", client.queryString(DATABASE, SCHEMA,
+                "SELECT COUNT(*) FROM " + SCHEMA + "." + cloneName));
+
+        client.dropTable(DATABASE, SCHEMA, cloneName);
+        client.dropTable(DATABASE, SCHEMA, tableName);
+    }
+
+    /**
+     * 模式改名：PostgreSQL 支持 {@code ALTER SCHEMA ... RENAME TO}。
+     */
+    @Test
+    public void schemaRename() {
+        String renamed = SCHEMA + "_renamed";
+        PostgresqlSchema schema = new PostgresqlSchema();
+        schema.setDbName(DATABASE);
+        schema.setName(renamed);
+        schema.setOriginalName(SCHEMA);
+        assertTrue(client.alterSchema(schema));
+        assertTrue(client.existSchema(DATABASE, renamed));
+        assertFalse(client.existSchema(DATABASE, SCHEMA));
+
+        // 改回原名，保证其它用例与清理逻辑仍按 SCHEMA 执行
+        PostgresqlSchema restore = new PostgresqlSchema();
+        restore.setDbName(DATABASE);
+        restore.setName(SCHEMA);
+        restore.setOriginalName(renamed);
+        assertTrue(client.alterSchema(restore));
+        assertTrue(client.existSchema(DATABASE, SCHEMA));
+    }
+
+    /**
+     * 例程克隆：函数/过程定义头改名后仍可查询到新对象。
+     */
+    @Test
+    public void routineClone() throws Exception {
+        PostgresqlFunction function = new PostgresqlFunction();
+        function.setDbName(DATABASE);
+        function.setSchema(SCHEMA);
+        function.setName("contract_fn_src");
+        function.setDefinition("BEGIN RETURN 7; END;");
+        PostgresqlRoutineParam returnParam = new PostgresqlRoutineParam();
+        returnParam.setType("integer");
+        function.setReturnParam(returnParam);
+        DBFunctionCreateParam<PostgresqlFunction> functionParam = new DBFunctionCreateParam<>(DATABASE, SCHEMA);
+        functionParam.setFunction(function);
+        client.createFunction(functionParam);
+
+        client.cloneFunction(DATABASE, SCHEMA, "contract_fn_src", "contract_fn_dst");
+        assertNotNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "contract_fn_dst")));
+        assertEquals("7", client.queryString(DATABASE, SCHEMA, "SELECT " + SCHEMA + ".contract_fn_dst()"));
+
+        PostgresqlProcedure procedure = new PostgresqlProcedure();
+        procedure.setDbName(DATABASE);
+        procedure.setSchema(SCHEMA);
+        procedure.setName("contract_proc_src");
+        procedure.setDefinition("BEGIN\nEND;");
+        DBProcedureCreateParam<PostgresqlProcedure> procedureParam = new DBProcedureCreateParam<>(DATABASE, SCHEMA);
+        procedureParam.setProcedure(procedure);
+        client.createProcedure(procedureParam);
+
+        client.cloneProcedure(DATABASE, SCHEMA, "contract_proc_src", "contract_proc_dst");
+        assertNotNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_proc_dst")));
+
+        client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_proc_dst")));
+        client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_proc_src")));
+        client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "contract_fn_dst")));
+        client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "contract_fn_src")));
+    }
+
+    /**
+     * 索引两级入口：{@code selectIndexes(database, schema, tableName)} 与参数入口结果一致。
+     */
+    @Test
+    public void indexTwoLevelEntry() {
+        String tableName = "contract_index_two_level";
+        client.createTable(table(tableName, "id", "name"));
+        client.executeIndexSql(DATABASE, SCHEMA, List.of(
+                "CREATE INDEX idx_contract_two_level ON " + SCHEMA + "." + tableName + " (name)"));
+
+        List<PostgresqlIndex> byTable = client.selectIndexes(DATABASE, SCHEMA, tableName);
+        List<PostgresqlIndex> byParam = client.selectIndexes(new DBIndexSelectParam(DATABASE, SCHEMA, "idx_contract_two_level"));
+        assertEquals(1, byTable.size());
+        assertEquals(byTable.get(0).getName(), byParam.get(0).getName());
+        assertEquals(tableName, byTable.get(0).getTableName());
+
+        client.dropIndex(DATABASE, SCHEMA, "idx_contract_two_level", tableName);
         client.dropTable(DATABASE, SCHEMA, tableName);
     }
 
