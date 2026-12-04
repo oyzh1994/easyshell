@@ -962,6 +962,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param dbName 数据库名称
      * @return 数据库
      */
+    @Override
     public H2Database database(String dbName) {
         try {
             ShellH2ConnConfig config = this.h2Config();

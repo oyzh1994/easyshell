@@ -48,7 +48,7 @@
 | Oracle | 5607 | 100 |
 | SQL Server | 5942 | 107 |
 | DB2 | 5651 | 109 |
-| H2 | 3922 | 88 |
+| H2 | 3911 | 88 |
 | SQLite | 2788 | 44 |
 | 达梦 | 3646 | 93 |
 
@@ -540,3 +540,15 @@
 测试类与用例数：
 
 - `cn.oyzh.easyshell.mariadb.**` 27 例通过、1 例跳过（外部夹具）
+
+### 7.15 H2 复核（2026-12-05）
+
+改动摘要：
+
+- 方言层：`selectTable`/`selectView`/`selectFunction`/`selectProcedure`/`selectSequence` 本就走
+  `stream().findFirst().orElse(null)`，已满足「查不到返回 null」；无需改动。
+- 方言层：补上 `database(String)` 缺失的 `@Override`（H2 用连接配置构造库对象，覆盖模板实现）。
+
+测试类与用例数：
+
+- `cn.oyzh.easyshell.h2.**` 101 例通过、0 跳过
