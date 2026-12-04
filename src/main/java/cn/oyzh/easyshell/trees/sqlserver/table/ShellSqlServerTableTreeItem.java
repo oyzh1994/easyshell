@@ -276,7 +276,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 索引列表
      */
     public List<SqlServerIndex> indexes() {
-        return this.client().indexes(this.dbName(), this.dbName(), this.tableName());
+        return this.client().selectIndexes(this.dbName(), this.dbName(), this.tableName());
     }
 
     /**

@@ -214,7 +214,7 @@ public class ShellSqlServerLLMTools implements LLMTools {
         }
         try {
             List<String> indexes = new ArrayList<>();
-            for (var index : this.client.indexes(null, schema, table)) {
+            for (var index : this.client.selectIndexes(null, schema, table)) {
                 StringBuilder columns = new StringBuilder();
                 for (var column : index.getColumns()) {
                     if (!columns.isEmpty()) {

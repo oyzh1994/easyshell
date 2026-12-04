@@ -33,6 +33,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 
 /**
  * SQLServer数据工作流适配器
@@ -147,7 +148,7 @@ public class SqlServerDataAdapter implements ShellDataAdapter {
             case FUNCTION -> dbClient.selectFunctions(database, schema);
             case PROCEDURE -> dbClient.selectProcedures(database, schema);
             case TRIGGER -> dbClient.selectTriggers(DBTriggerSelectParam.of(database, schema, null));
-            case SEQUENCE -> dbClient.selectSequences(database, schema);
+            case SEQUENCE -> dbClient.selectSequences(new DBSequenceSelectParam(database, schema, null));
             case CUSTOM_TYPE -> dbClient.selectTypes(new DBTypeSelectParam(database, schema));
             default -> List.of();
         };

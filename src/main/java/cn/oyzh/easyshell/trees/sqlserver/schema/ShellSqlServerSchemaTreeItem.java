@@ -743,7 +743,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 表索引列表
      */
     public List<SqlServerIndex> indexes(String tableName) {
-        return this.client().indexes(this.dbName(), this.schema(), tableName);
+        return this.client().selectIndexes(this.dbName(), this.schema(), tableName);
     }
 
     /**

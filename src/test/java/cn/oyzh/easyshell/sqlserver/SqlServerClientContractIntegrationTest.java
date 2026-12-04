@@ -5,6 +5,7 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
+import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
@@ -45,6 +46,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -306,6 +308,123 @@ public class SqlServerClientContractIntegrationTest {
         String count = client.queryString(DATABASE, SCHEMA,
                 "SELECT COUNT(*) FROM [" + SCHEMA + "].[" + tableName + "]");
         assertTrue(count, "2".equals(count));
+        client.dropTable(DATABASE, SCHEMA, tableName);
+    }
+
+    /**
+     * 查不到对象时必须返回 null。
+     *
+     * <p>{@code existXxx} 与删除/克隆流程依赖 {@code selectXxx} 的 null 语义，
+     * 返回空对象会让已删除的对象继续显示为存在。</p>
+     */
+    @Test
+    public void missingObjectsReturnNull() {
+        String absent = "contract_absent";
+        assertNull(client.selectTable(DATABASE, SCHEMA, absent));
+        assertNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, absent)));
+        assertNull(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, absent)));
+        assertNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, absent)));
+        assertNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, absent)));
+
+        assertFalse(client.existView(DATABASE, SCHEMA, absent));
+        assertFalse(client.existIndex(DATABASE, SCHEMA, absent));
+        assertFalse(client.existType(DATABASE, SCHEMA, absent));
+        assertFalse(client.existTrigger(DATABASE, SCHEMA, absent));
+    }
+
+    /**
+     * 含数据克隆：验证 {@code includeRecord=true} 复制结构与记录。
+     */
+    @Test
+    public void cloneTableWithRecords() {
+        String tableName = "contract_clone_src";
+        client.createTable(table(tableName, "id", "name"));
+        client.insertBatch(DATABASE, SCHEMA, List.of(
+                "INSERT INTO [" + SCHEMA + "].[" + tableName + "] ([id], [name]) VALUES (1, 'a')",
+                "INSERT INTO [" + SCHEMA + "].[" + tableName + "] ([id], [name]) VALUES (2, 'b')"), false);
+
+        String cloneName = client.cloneTable(DATABASE, SCHEMA, tableName, "contract_clone_dst", true);
+        assertEquals("contract_clone_dst", cloneName);
+        assertNotNull(client.selectTable(DATABASE, SCHEMA, cloneName));
+        assertEquals("2", client.queryString(DATABASE, SCHEMA,
+                "SELECT COUNT(*) FROM [" + SCHEMA + "].[" + cloneName + "]"));
+
+        client.dropTable(DATABASE, SCHEMA, cloneName);
+        client.dropTable(DATABASE, SCHEMA, tableName);
+    }
+
+    /**
+     * 模式改名：SQL Server 无原生重命名，{@code alterSchema} 必须显式返回 false，
+     * 不能静默成功（否则界面提示改名成功、实际模式名不变）。
+     */
+    @Test
+    public void schemaRenameIsExplicitlyUnsupported() {
+        SqlServerSchema schema = new SqlServerSchema();
+        schema.setDbName(DATABASE);
+        schema.setName(SCHEMA + "_RENAMED");
+        schema.setOriginalName(SCHEMA);
+        assertFalse(client.alterSchema(schema));
+        assertTrue(client.existSchema(DATABASE, SCHEMA));
+        assertFalse(client.existSchema(DATABASE, SCHEMA + "_RENAMED"));
+    }
+
+    /**
+     * 例程克隆：函数/过程定义头改名后可查询，且函数可调用。
+     */
+    @Test
+    public void routineClone() throws Exception {
+        SqlServerFunction function = new SqlServerFunction();
+        function.setDbName(DATABASE);
+        function.setSchema(SCHEMA);
+        function.setName("contract_fn_src");
+        function.setDefinition("RETURN 7;");
+        SqlServerRoutineParam returnParam = new SqlServerRoutineParam();
+        returnParam.setType("INT");
+        function.setReturnParam(returnParam);
+        DBFunctionCreateParam<SqlServerFunction> functionParam = new DBFunctionCreateParam<>(DATABASE, SCHEMA);
+        functionParam.setFunction(function);
+        client.createFunction(functionParam);
+
+        client.cloneFunction(DATABASE, SCHEMA, "contract_fn_src", "contract_fn_dst");
+        assertNotNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "contract_fn_dst")));
+        assertEquals("7", client.queryString(DATABASE, SCHEMA, "SELECT [" + SCHEMA + "].[contract_fn_dst]()"));
+
+        SqlServerProcedure procedure = new SqlServerProcedure();
+        procedure.setDbName(DATABASE);
+        procedure.setSchema(SCHEMA);
+        procedure.setName("contract_proc_src");
+        procedure.setDefinition("SELECT 1 AS [answer];");
+        DBProcedureCreateParam<SqlServerProcedure> procedureParam = new DBProcedureCreateParam<>(DATABASE, SCHEMA);
+        procedureParam.setProcedure(procedure);
+        client.createProcedure(procedureParam);
+
+        client.cloneProcedure(DATABASE, SCHEMA, "contract_proc_src", "contract_proc_dst");
+        assertNotNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_proc_dst")));
+
+        client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_proc_dst")));
+        client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_proc_src")));
+        client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "contract_fn_dst")));
+        client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "contract_fn_src")));
+    }
+
+    /**
+     * 索引两级入口：{@code selectIndexes(database, schema, tableName)} 与参数入口结果一致。
+     */
+    @Test
+    public void indexTwoLevelEntry() {
+        String tableName = "contract_index_two_level";
+        client.createTable(table(tableName, "id", "name"));
+        client.executeIndexSql(DATABASE, SCHEMA, List.of(
+                "CREATE INDEX [idx_contract_two_level] ON [" + SCHEMA + "].[" + tableName + "] ([name])"));
+
+        List<SqlServerIndex> byTable = client.selectIndexes(DATABASE, SCHEMA, tableName);
+        List<SqlServerIndex> byParam = client.selectIndexes(
+                new DBIndexSelectParam(DATABASE, SCHEMA, "idx_contract_two_level"));
+        assertEquals(1, byTable.size());
+        assertEquals(byTable.get(0).getName(), byParam.get(0).getName());
+        assertEquals(tableName, byTable.get(0).getTableName());
+
+        client.dropIndex(DATABASE, SCHEMA, "idx_contract_two_level", tableName);
         client.dropTable(DATABASE, SCHEMA, tableName);
     }
 

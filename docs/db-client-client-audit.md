@@ -46,7 +46,7 @@
 | MariaDB | 4251 | 41 |
 | PostgreSQL | 6745 | 107 |
 | Oracle | 5648 | 60 |
-| SQL Server | 6047 | 56 |
+| SQL Server | 5942 | 107 |
 | DB2 | 5610 | 98 |
 | H2 | 3922 | 88 |
 | SQLite | 2788 | 44 |
@@ -452,3 +452,36 @@
 - PG 全量 51 例通过、0 跳过（改动前 44 例执行 + 2 例整类跳过；本轮新增 5 例契约用例，另 2 例恢复执行）
 - 共享层回归：`ShellTriggerSharedTest` 18、`ShellTypeSharedTest` 17、`ShellIndexSharedTest` 16、
   `DBClientScopeArchitectureTest` 8、`QueryIndexScopeTest` 4，合计 63 例通过
+
+### 7.11 SQL Server 契约收敛（2026-12-05）
+
+改动摘要：
+
+- 方言层：下线 4 处遗留入口——三参 `insertBatch(database, schema, sqlList)`（与 `DBClient` 模板等价）、
+  `selectSequences(database, schema)`（改为参数化查询，`SQL Server` 的 `selectSequences(param)`
+  恒定回填 `createDefinition`，无需 `full`）、`indexes(database, schema, tableName)`
+  （`DBClient.selectIndexes` 模板已覆盖且过滤更严）、单参 `existSchema(String)`
+  （库 + 模式方言，单参恒查默认库）。
+- 方言层：`cloneTable` 把 `(schema, schema, tableName)` 传给 `DBColumnSelectParam`，
+  克隆含数据表时连接直接报 `Cannot open database "SCHEMA"`（把模式当库名），改为 `(database, schema, tableName)`。
+- 方言层：`showCreateView/Function/Procedure` 直接返回 `sys.sql_modules.definition`，
+  而 SQL Server 的 `sp_rename` **不改写模块文本**——重命名后再导出或克隆会重建出旧名称对象
+  （实测 `cloneView` 在改名后创建了旧名视图、目标视图不存在）；改为在 `moduleDefinition`
+  中用 `ShellDdlHelper.renameCreateDefinition` 按当前对象名重写语句头，`cloneView` 也改用同一助手。
+- 共享层：`ShellDdlHelper` 的建对象正则补充 `OR ALTER`（SQL Server 2016+ 写法）。
+- 方言层：`selectTable/selectView/selectSequence/selectFunction/selectProcedure` 查不到时返回空对象
+  而不是 null，`existXxx` 与删除/克隆流程会误判为存在；统一改为返回 null。此改动同时暴露了
+  上面的 `cloneView` 假成功（旧断言被空对象掩盖）。
+- 方言层：补齐 47 处 `@Override`（56 → 107）。`createDatabase(SqlServerDatabase)` /
+  `alterDatabase(SqlServerDatabase)` 属收窄参数重载，无法加注解（与 MySQL/PG 同形）。
+- 测试：`SqlServerClientContractIntegrationTest` 扩到 12 例，新增 `missingObjectsReturnNull`、
+  `cloneTableWithRecords`、`schemaRenameIsExplicitlyUnsupported`（`alterSchema` 必须显式返回 false）、
+  `routineClone`、`indexTwoLevelEntry`；`SqlServerIntegrationTest` 的单参 `existSchema` 调用改两参。
+
+测试类与用例数：
+
+- `SqlServerClientContractIntegrationTest` 12 例、`SqlServerIntegrationTest` 18 例、
+  `SqlServerDesignUiTest` 15 例，SQL Server 全量 45 例通过、0 跳过
+- 共享层回归：`cn.oyzh.easyshell.db.**` 100 例通过
+- 跨方言回归（`ShellDdlHelper` 改动）：Oracle 11g 51 例（19 例按测试模式跳过）、
+  达梦 + DB2 合计 128 例通过（1 例外部夹具跳过）

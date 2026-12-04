@@ -337,15 +337,15 @@ public class SqlServerIntegrationTest {
         assertNotNull(schemas.get(SOURCE_SCHEMA).getSchemaId());
 
         String schemaName = "EASYSHELL_DROP_TEST";
-        if (client.existSchema(schemaName)) {
+        if (client.existSchema(null, schemaName)) {
             client.dropSchema(null, schemaName);
         }
         SqlServerSchema schema = new SqlServerSchema();
         schema.setName(schemaName);
         client.createSchema(schema);
-        assertTrue(client.existSchema(schemaName));
+        assertTrue(client.existSchema(null, schemaName));
         assertTrue(client.dropSchema(null, schemaName));
-        assertFalse(client.existSchema(schemaName));
+        assertFalse(client.existSchema(null, schemaName));
     }
 
     @Test
@@ -1142,7 +1142,7 @@ public class SqlServerIntegrationTest {
                 .anyMatch(item -> procedure.equals(item.getName())));
         assertTrue(client.selectSequencesSimple(DATABASE, TARGET_SCHEMA).stream()
                 .anyMatch(item -> sequence.equals(item.getName())));
-        assertTrue(client.indexes(DATABASE, TARGET_SCHEMA, parent).stream()
+        assertTrue(client.selectIndexes(DATABASE, TARGET_SCHEMA, parent).stream()
                 .anyMatch(index -> "IX_TRANSPORT_PARENT_NAME".equals(index.getName())
                         && "NONCLUSTERED".equalsIgnoreCase(index.getMethod())));
         assertFalse(client.selectChecks(null, TARGET_SCHEMA, parent).isEmpty());
@@ -1399,7 +1399,7 @@ public class SqlServerIntegrationTest {
         String tableTypeName = "ID_LIST";
         String tableName = "ALIAS_TYPE_TABLE";
         for (String schema : List.of(sourceSchema, targetSchema)) {
-            if (client.existSchema(schema)) {
+            if (client.existSchema(null, schema)) {
                 client.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS [" + schema + "].["
                         + tableName + "]");
                 client.executeSqlSimple(null, schema, "DROP TYPE IF EXISTS [" + schema + "].["

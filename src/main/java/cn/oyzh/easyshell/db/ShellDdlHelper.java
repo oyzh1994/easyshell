@@ -24,10 +24,11 @@ public class ShellDdlHelper {
      * 建对象语句中对象名称的匹配模式
      * <p>
      * 兼容 {@code CREATE OR REPLACE FORCE EDITIONABLE VIEW ...}、
+     * {@code CREATE OR ALTER VIEW ...}（SQL Server 重命名后模块文本仍保留旧名称）、
      * {@code CREATE GLOBAL TEMPORARY TABLE ...} 等修饰前缀，以及多个空格。
      */
     private static final Pattern CREATE_OBJECT_NAME_PATTERN = Pattern.compile(
-            "(?is)^\\s*CREATE\\s+(?:OR\\s+REPLACE\\s+)?"
+            "(?is)^\\s*CREATE\\s+(?:OR\\s+(?:REPLACE|ALTER)\\s+)?"
                     + "(?:(?:GLOBAL|LOCAL|TEMPORARY|TEMP|UNLOGGED|EDITIONABLE|NONEDITIONABLE|FORCE|NO\\s+FORCE|UNIQUE|BITMAP)\\s+)*"
                     + "(?:TABLE|VIEW|SEQUENCE|FUNCTION|PROCEDURE|TRIGGER|TYPE|CLASS|SYNONYM)\\s+([^\\s(]+)");
 

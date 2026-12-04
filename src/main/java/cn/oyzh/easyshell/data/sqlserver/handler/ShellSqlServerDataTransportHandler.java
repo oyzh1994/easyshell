@@ -204,7 +204,8 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
      * 传输独立序列，作为表默认值的依赖。
      */
     private void transportSequences() throws Exception {
-        List<SqlServerSequence> sourceSequences = this.sourceClient.selectSequences(this.sourceDbName, this.sourceSchema);
+        List<SqlServerSequence> sourceSequences = this.sourceClient.selectSequences(
+                new DBSequenceSelectParam(this.sourceDbName, this.sourceSchema, null));
         if (CollectionUtil.isNotEmpty(sourceSequences)) {
             for (SqlServerSequence sequence : sourceSequences) {
                 this.transportSequence(sequence.getName());

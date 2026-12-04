@@ -30,6 +30,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 
 /**
  * SqlServer数据转储处理器
@@ -518,7 +519,8 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpSequence() throws Exception {
-        List<SqlServerSequence> sequences = this.dbClient.selectSequences(this.dbName, this.schema);
+        List<SqlServerSequence> sequences = this.dbClient.selectSequences(
+                new DBSequenceSelectParam(this.dbName, this.schema, null));
         if (CollectionUtil.isNotEmpty(sequences)) {
             for (SqlServerSequence sequence : sequences) {
                 try {

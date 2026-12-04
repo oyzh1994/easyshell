@@ -370,6 +370,32 @@ fail inside fx-db rather than in the dialect client. Check these first.
 - Re-adding `@Override` by script must skip methods that already have the annotation above
   their Javadoc: inserting blindly yields `java.lang.Override 不是可重复的批注接口`. Check the
   whole annotation block above the signature, not only the immediately preceding line.
+  Likewise skip lines inside `/* ... */` blocks: a commented-out implementation still looks
+  like a declaration to a line-based scanner.
+
+- `Cannot open database "<SCHEMA>" requested by the login` while cloning a table that has rows
+  (SQL Server): `cloneTable` passed `(schema, schema, tableName)` to `DBColumnSelectParam`, so
+  the schema name became the database name when the clone opened its own connection. Grep new
+  call sites for the duplicated-argument pattern `(schema, schema, ...)`.
+
+- `cloneView` after `renameView` creates a view under the *old* name (SQL Server): unlike
+  tables, SQL Server stores module text verbatim and `sp_rename` does not rewrite it, so
+  `showCreateView`/`showCreateFunction`/`showCreateProcedure` return the pre-rename header.
+  Rewrite the header with `ShellDdlHelper.renameCreateDefinition(definition, schema, name,
+  dialect)` in the shared `moduleDefinition` fetcher and in `cloneView`; a plain
+  `replace("VIEW " + oldName, ...)` cannot match when the caller's name and the text disagree.
+  `ShellDdlHelper` must accept `CREATE OR ALTER ...` for SQL Server 2016+ modules.
+
+- A test that asserted `assertNotNull(client.selectView(...))` right after a clone passes even
+  when the clone silently produced the wrong object: `selectView` used to return an empty object
+  for any miss. After changing `selectXxx` to return `null`, such tests fail and expose the real
+  clone defect. Expect previously "green" clone/rename tests to start failing once the null
+  semantics are correct — treat that as a bug surfacing, not a regression.
+
+- `selectIndexes(database, schema, tableName)` inside an enhanced `for` loop needs an explicit
+  type witness (`this.<SqlServerIndex>selectIndexes(...)`) because the generic return
+  `<T extends DBIndex> List<T>` does not infer from the loop variable; direct assignment infers
+  fine.
 
 ## Commands
 
