@@ -1586,21 +1586,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 判断触发器是否存在
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @return 是否存在
-     */
-    @Override
-    public boolean existTrigger(String database, String schema, String triggerName) {
-        return this.selectTriggers(new DBTriggerSelectParam(database, schema, triggerName))
-                .stream()
-                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName));
-    }
-
-    /**
      * 删除触发器
      *
      * @param database    库名称
@@ -3466,7 +3451,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                     .forEach(constraints::add);
         }
         StringBuilder script = new StringBuilder(H2TableCreateSqlGenerator.createTable(
-                targetName, tableColumns, String.join(",\n", constraints))).append('\n');
+                schema, targetName, tableColumns, String.join(",\n", constraints))).append('\n');
         if (includeRecords) {
             List<String> columns = tableColumns.stream()
                     .filter(column -> !column.isGenerated())
@@ -3474,10 +3459,10 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                     .toList();
             if (!columns.isEmpty()) {
                 String columnSql = String.join(", ", columns);
-                script.append("INSERT INTO ").append(H2GeneratorUtil.quote(targetName))
+                script.append("INSERT INTO ").append(H2GeneratorUtil.qualified(schema, targetName))
                         .append(" (").append(columnSql).append(") SELECT ")
                         .append(columnSql).append(" FROM ")
-                        .append(H2GeneratorUtil.quote(sourceName)).append(";\n");
+                        .append(H2GeneratorUtil.qualified(schema, sourceName)).append(";\n");
             }
         }
         for (H2Index index : this.<H2Index>selectIndexes(null, schema, sourceName)) {
@@ -3487,6 +3472,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             String cloneName = index.getName() + DBUtil.genCloneName();
             String indexSql = H2GeneratorUtil.replaceCreateObjectName(index.getDefinition(), cloneName);
             indexSql = H2GeneratorUtil.replaceTableReference(indexSql, sourceName, targetName);
+            // H2 单连接，索引名与所属表都必须限定模式，否则会落到默认模式
+            indexSql = H2GeneratorUtil.qualifyCreateIndex(indexSql, schema);
             script.append(indexSql).append(";\n");
         }
         this.executeSqlSimple(script.toString());

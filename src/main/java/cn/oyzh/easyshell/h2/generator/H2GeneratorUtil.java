@@ -306,6 +306,36 @@ public final class H2GeneratorUtil {
     }
 
     /**
+     * 给 {@code CREATE INDEX} 语句的索引名与 {@code ON} 表名补上模式前缀。
+     *
+     * <p>H2 使用单一连接，未限定的对象会落到连接默认模式（通常是 PUBLIC），
+     * 因此在非默认模式中执行索引 DDL 时必须显式限定模式。</p>
+     *
+     * @param sql    索引 DDL
+     * @param schema 模式名称，为空时原样返回
+     * @return 限定后的索引 DDL
+     */
+    public static String qualifyCreateIndex(String sql, String schema) {
+        if (StringUtil.isBlank(sql) || StringUtil.isBlank(schema)) {
+            return sql;
+        }
+        String identifier = "(?:\"(?:[^\"]|\"\")*\"|`(?:[^`]|``)*`|[^\\s.(]+)";
+        Pattern pattern = Pattern.compile(
+                "(?is)^(\\s*CREATE\\s+(?:UNIQUE\\s+)?INDEX\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?)"
+                        + "(?:" + identifier + "\\s*\\.\\s*)?(" + identifier + ")"
+                        + "(\\s+ON\\s+)"
+                        + "(?:" + identifier + "\\s*\\.\\s*)?(" + identifier + ")"
+                        + "(.*)$");
+        Matcher matcher = pattern.matcher(sql);
+        if (!matcher.matches()) {
+            return sql;
+        }
+        String prefix = quote(schema) + ".";
+        return matcher.group(1) + prefix + matcher.group(2)
+                + matcher.group(3) + prefix + matcher.group(4) + matcher.group(5);
+    }
+
+    /**
      * 替换 SQL 中引用指定表的标识符（FROM/JOIN/UPDATE/INTO/ON/TABLE 之后）。
      *
      * @param sql     原 SQL

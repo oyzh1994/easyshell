@@ -129,7 +129,7 @@
 | --- | --- | --- | --- | --- |
 | MySQL | 完成 | 完成 | 完成 | 完成 |
 | MariaDB | 完成 | 完成 | 完成 | 完成 |
-| H2 | 待办 | 待办 | 待办 | 待办 |
+| H2 | 完成 | 完成 | 完成 | 完成 |
 | SQLite | 待办 | 待办 | 待办 | 待办 |
 | PostgreSQL | 待办 | 待办 | 待办 | 待办 |
 | SQL Server | 待办 | 待办 | 待办 | 待办 |
@@ -183,3 +183,23 @@
 - `MariadbComplexDataIntegrationTest` 5 例、`MariadbGeneratedColumnIntegrationTest` 3 例
 - `cn.oyzh.easyshell.test.mariadb.MariadbClientIntegrationTest` / `MariadbArchitectureTest` 5 例
 - 合计 32 例通过，1 例跳过（`MariadbComplexDataFixtureTest` 依赖外部夹具）
+
+### 7.3 H2（2026-12-05）
+
+改动摘要：
+
+- 共享层：`DBDialect` 新增 `indexDropOnTable()` 能力标志（MySQL/MariaDB/SQL Server 为真）。
+  `DBClient.dropIndex(DBIndex)` 按能力分两种语法：索引名不可限定 + `ON 表名`，
+  或仅限定模式/库的索引名；前者在缺表名时按作用域回查索引所属表。MySQL/MariaDB 的
+  `dropIndex` 覆写因此整体删除，统一走模板。
+- 共享层：`existTrigger` 模板在 `applyScope` 之后按名称匹配，方言不必再自行过滤名称；
+  H2 的 `existTrigger` 覆写删除。
+- 方言层：修复 `cloneTable` 在非默认模式下克隆失败——建表语句改为限定模式，
+  记录复制改用 `qualified(schema, ...)`，索引 DDL 新增
+  `H2GeneratorUtil.qualifyCreateIndex` 补模式前缀（H2 单连接，未限定会落到默认模式）。
+
+测试类与用例数：
+
+- `H2ClientContractIntegrationTest` 6 例（表/视图/索引触发器/外键父表/序列/批量插入）
+- H2 全量 101 例通过（含 `ShellH2ClientTest`、`H2DesignAndDataTest`、`H2ComplexTableIntegrationTest`）
+- 跨库回归（db/mysql/mariadb/sqlite/driver）282 例通过，3 例跳过

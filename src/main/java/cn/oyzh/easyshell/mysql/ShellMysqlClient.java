@@ -2280,36 +2280,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     }
     */
 
-    /**
-     * 删除索引
-     * <p>
-     * MySQL 的索引名不能带库前缀，库前缀只能加在表名上：
-     * {@code DROP INDEX `idx` ON `db`.`table`}。
-     *
-     * @param index 索引
-     */
-    @Override
-    public void dropIndex(DBIndex index) {
-        String indexName = index.getName();
-        String dbName = this.scopeOf(index.getDbName(), index.getSchema());
-        String tableName = index.getTableName();
-        // 未指定所属表时按作用域回查索引列表
-        if (StringUtil.isBlank(tableName)) {
-            DBIndexSelectParam selectParam = new DBIndexSelectParam(index.getDbName(), index.getSchema(), indexName);
-            this.applyScope(selectParam, index.getDbName(), index.getSchema());
-            tableName = this.selectIndexes(selectParam).stream()
-                    .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName))
-                    .map(DBIndex::getTableName)
-                    .findFirst()
-                    .orElse(null);
-        }
-        if (StringUtil.isBlank(tableName)) {
-            return;
-        }
-        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.MYSQL)
-                + " ON " + DBUtil.wrap(dbName, tableName, DBDialect.MYSQL);
-        this.executeIndexSql(dbName, null, List.of(sql));
-    }
 
 
     /**
