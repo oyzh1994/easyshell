@@ -2404,11 +2404,6 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     //        String sql = "DROP INDEX " + DBUtil.wrap(index.getDbName(), index.getSchema(), index.getName(),this.dialect());
     //        this.executeIndexSql(index.getDbName(), index.getSchema(), List.of(sql));
     //    }
-    @Override
-    public String selectTriggerDefinition(String database, String schema, String triggerName) {
-        String scope = this.scopeOf(database, schema);
-        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(null, scope, triggerName));
-    }
 
     //    /**
     //     * 判断触发器是否存在
@@ -2488,7 +2483,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String selectTypeDefinition(String database, String schema, String typeName) {
+    public String showCreateType(String database, String schema, String typeName) {
         // 复用已有的完整类型查询，避免重复拼装DDL
         for (DamengTypeDefinition type : this.selectTypes(new DBTypeSelectParam(database, schema))) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
@@ -4249,22 +4244,6 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     //        }
     //        return this.dbaRole;
     //    }
-
-    /**
-     * 查询父表
-     *
-     * @param schema 模式
-     * @param table  表名称
-     */
-    public List<String> selectParentTables(String schema, String table) {
-        List<String> parents = new ArrayList<>();
-        List<DamengForeignKey> foreignKeys = this.selectForeignKeys(null, schema, table);
-        for (DamengForeignKey foreignKey : foreignKeys) {
-            String parentTable = foreignKey.getReferencedTable();
-            parents.add(parentTable);
-        }
-        return parents;
-    }
 
     @Override
     public void createSequence(DBSequenceCreateParam<?> param) {

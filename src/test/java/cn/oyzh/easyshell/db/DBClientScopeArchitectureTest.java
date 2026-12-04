@@ -98,7 +98,14 @@ public class DBClientScopeArchitectureTest {
      * 双入参（库、模式、表名）必须存在的对象级方法
      */
     private static final String[] OBJECT_SCOPE_METHODS = {
-            "selectIndexes"
+            "selectIndexes", "selectParentTables"
+    };
+
+    /**
+     * 已下线（模式、对象名）两参入口的方法：统一走（库、模式、对象名）
+     */
+    private static final String[] OBJECT_PAIR_ONLY_METHODS = {
+            "selectParentTables"
     };
 
     /**
@@ -144,6 +151,10 @@ public class DBClientScopeArchitectureTest {
             }
             for (String name : PARAM_ONLY_SCOPE_METHODS) {
                 assertTrue(client.getSimpleName() + " 不应再声明 " + name + "(database, schema)",
+                        this.findMethodRecursive(client, name, String.class, String.class) == null);
+            }
+            for (String name : OBJECT_PAIR_ONLY_METHODS) {
+                assertTrue(client.getSimpleName() + " 不应再声明 " + name + "(schema, objectName)",
                         this.findMethodRecursive(client, name, String.class, String.class) == null);
             }
         }

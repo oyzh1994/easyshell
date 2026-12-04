@@ -25,6 +25,7 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 
 /**
  * 数据库节点
@@ -298,8 +299,8 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
     }
 
     @Override
-    public String selectTriggerDefinition(String triggerName) {
-        return this.client().selectTriggerDefinition(this.scopeName(), null, triggerName);
+    public String triggerDefinition(String triggerName) {
+        return ShellTriggerHelper.stripTerminator(this.client().showCreateTrigger(this.scopeName(), null, triggerName));
     }
 
     @Override

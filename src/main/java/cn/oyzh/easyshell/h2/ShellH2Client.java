@@ -4,7 +4,6 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
-import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.exception.ShellException;
@@ -589,14 +588,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         this.cloneFunctionInternal(this.schemaName(database, schema), functionName, newFunctionName);
     }
 
-    /**
-     * 克隆过程
-     *
-     * @param database         库名称
-     * @param schema           模式名称
-     * @param procedureName    原过程名称
-     * @param newProcedureName 新过程名称
-     */
     @Override
     public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
         String scope = this.schemaName(database, schema);
@@ -1580,17 +1571,18 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     //    }
 
     /**
-     * 查询触发器定义
+     * 查询建触发器语句
+     * <p>
+     * H2 无 SHOW CREATE TRIGGER，按元数据重建，复用 {@link #showCreate(String, String, String)}。
      *
      * @param database    库名称
      * @param schema      模式名称
      * @param triggerName 触发器名称
-     * @return 触发器定义
+     * @return 建触发器语句
      */
     @Override
-    public String selectTriggerDefinition(String database, String schema, String triggerName) {
-        return ShellTriggerHelper.stripTerminator(
-                this.showCreate(null, this.schemaName(database, schema), triggerName));
+    public String showCreateTrigger(String database, String schema, String triggerName) {
+        return this.showCreate(null, this.schemaName(database, schema), triggerName);
     }
 
     /**
@@ -3539,14 +3531,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         this.executeSqlSimple("DROP VIEW " + H2GeneratorUtil.qualified(schema, viewName));
     }
 
-    /**
-     * 克隆视图
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param viewName    原视图名称
-     * @param newViewName 新视图名称
-     */
     @Override
     public void cloneView(String database, String schema, String viewName, String newViewName) {
         String scope = this.schemaName(database, schema);

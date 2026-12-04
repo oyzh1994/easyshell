@@ -47,12 +47,12 @@ public interface ShellTriggerTarget {
     List<? extends DBTrigger> selectTriggers();
 
     /**
-     * 查询触发器定义
+     * 查询触发器定义（已去除语句终止符，便于编辑器展示与改写）
      *
      * @param triggerName 触发器名称
      * @return 触发器定义
      */
-    String selectTriggerDefinition(String triggerName);
+    String triggerDefinition(String triggerName);
 
     /**
      * 执行触发器相关SQL
@@ -97,7 +97,7 @@ public interface ShellTriggerTarget {
      * @param tableName 所属表名称
      */
     default void renameTrigger(String oldName, String newName, String tableName) {
-        String definition = this.selectTriggerDefinition(oldName);
+        String definition = this.triggerDefinition(oldName);
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Trigger definition not found: " + oldName);
         }
@@ -114,7 +114,7 @@ public interface ShellTriggerTarget {
      * @param tableName 所属表名称
      */
     default void cloneTrigger(String oldName, String newName, String tableName) {
-        String definition = this.selectTriggerDefinition(oldName);
+        String definition = this.triggerDefinition(oldName);
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Trigger definition not found: " + oldName);
         }

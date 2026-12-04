@@ -2237,23 +2237,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询表信息(简要信息)
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表对象
-     */
-    public OracleTable selectTableSimple(String database, String schema, String tableName) {
-        schema = this.scopeOf(database, schema);
-        DBTableSelectParam param = new DBTableSelectParam(null, schema);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
-
-    /**
      * 查询表信息
      *
      * @param param 查询参数
@@ -2931,19 +2914,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询触发器定义
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @return 触发器定义
-     */
-    public String selectTriggerDefinition(String database, String schema, String triggerName) {
-        String scope = this.scopeOf(database, schema);
-        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(null, scope, triggerName));
-    }
-
-    /**
      * 判断触发器是否存在
      *
      * @param database    库名称
@@ -3008,14 +2978,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询类型定义
+     * 查询建类型语句
      *
      * @param database 库名称
      * @param schema   模式名称
      * @param typeName 类型名称
      * @return 类型定义
      */
-    public String selectTypeDefinition(String database, String schema, String typeName) {
+    @Override
+    public String showCreateType(String database, String schema, String typeName) {
         // 复用已有的完整类型查询，避免重复拼装DDL
         for (OracleTypeDefinition type : this.selectTypes(new DBTypeSelectParam(database, schema))) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
@@ -4307,21 +4278,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询存储过程列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 存储过程列表
-     */
-    public List<OracleProcedure> selectProceduresSimple(String database, String schema) {
-        schema = this.scopeOf(database, schema);
-        DBProcedureSelectParam param = new DBProcedureSelectParam(null, schema, null);
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectProcedures(param);
-    }
-
-    /**
      * 查询存储过程列表
      *
      * @param param 查询参数
@@ -4764,14 +4720,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断表是否存在自增列
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 存在返回true，否则返回false
-     */
     @Override
     public boolean existAutoIncrement(String database, String schema, String tableName) {
         // Oracle 单库实例，库参数仅用于连接定位
@@ -5500,22 +5448,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     //        }
     //        return this.dbaRole;
     //    }
-
-    /**
-     * 查询父表
-     *
-     * @param schema 模式
-     * @param table  表名称
-     */
-    public List<String> selectParentTables(String schema, String table) {
-        List<String> parents = new ArrayList<>();
-        List<OracleForeignKey> foreignKeys = this.selectForeignKeys(null, schema, table);
-        for (OracleForeignKey foreignKey : foreignKeys) {
-            String parentTable = foreignKey.getReferencedTable();
-            parents.add(parentTable);
-        }
-        return parents;
-    }
 
     /**
      * 创建序列

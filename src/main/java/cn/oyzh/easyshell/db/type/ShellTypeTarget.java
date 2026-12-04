@@ -47,12 +47,12 @@ public interface ShellTypeTarget {
     List<? extends DBTypeDefinition> selectTypes();
 
     /**
-     * 查询类型定义
+     * 查询建类型语句（已去除语句终止符，便于编辑器展示与改写）
      *
      * @param typeName 类型名称
-     * @return 类型定义
+     * @return 建类型语句
      */
-    String selectTypeDefinition(String typeName);
+    String showCreateType(String typeName);
 
     /**
      * 执行类型相关SQL
@@ -97,7 +97,7 @@ public interface ShellTypeTarget {
      * @param objectType 对象类型
      */
     default void renameType(String oldName, String newName, String objectType) {
-        String definition = this.selectTypeDefinition(oldName);
+        String definition = this.showCreateType(oldName);
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Type definition not found: " + oldName);
         }
@@ -131,7 +131,7 @@ public interface ShellTypeTarget {
      * @param objectType 对象类型
      */
     default void cloneType(String oldName, String newName, String objectType) {
-        String definition = this.selectTypeDefinition(oldName);
+        String definition = this.showCreateType(oldName);
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Type definition not found: " + oldName);
         }

@@ -20,12 +20,11 @@
 | `selectPrimaryKeys(db, schema, table)` | 从 `selectColumns(...)` 筛 `isPrimaryKey()` |
 | `existAutoIncrement(...)` | 从 `selectColumns(...)` 判断 `getAutoIncrement()` |
 | `selectForeignKeyTables(...)` | 遍历简表 + `selectForeignKeys(...)` 非空筛选 |
-| `selectTriggerDefinition(...)` | `selectTriggers(param)` 按名称匹配，`createDefinition` 优先、`definition` 兜底 |
-| `selectTypeDefinition(...)` | `selectTypes(param)` 按名称匹配取 `createDefinition` |
+| `showCreateTrigger(...)` | `selectTriggers(param)` 按名称匹配，`createDefinition` 优先、`definition` 兜底 |
+| `showCreateType(...)` | `selectTypes(param)` 按名称匹配取 `createDefinition` |
 | `existType(...)` | 基于 `selectTypes(param)` 匹配 |
 | `showCreateTable(...)` | 从完整模式 `selectTable(...)` 取 `createDefinition` |
 | `showCreateView(...)` | 从完整模式 `selectView(...)` 取 `definition` |
-| `showCreateTrigger(...)` | 转调 `selectTriggerDefinition(...)` |
 | `showCreateSequence(...)` | 从 `selectSequence(...)` 取 `createDefinition` |
 | `getGeneratedKeys(Statement)` | 读 JDBC 生成键第一列 |
 | `insertBatch(db, schema, list, newConnection)` | 事务批量执行并返回语句数 |
@@ -141,3 +140,48 @@
 回归：`-Dtest='cn.oyzh.easyshell.h2.**,cn.oyzh.easyshell.sqlite.**,cn.oyzh.easyshell.db.**,cn.oyzh.easyshell.driver.**'` → **319 例，0 失败，1 例既有 Skip**。
 
 保留未动：`selectTable` / `selectView` / `selectIndexes` / `selectChecks` / `selectForeignKeys` / `selectFunction` / `selectProcedure` 等多参数入口，子类均无重复实现，只是 `DBClient` 的委派默认，删除收益为零、改动面数百处，暂留。
+
+## 9. selectTriggerDefinition 并入 showCreateTrigger（第三轮）
+
+两个方法是同一能力的双入口：`selectTriggerDefinition` 在各库都只是 `stripTerminator(showCreateTrigger(...))` 的包装，H2 则是 `stripTerminator(showCreate(...))`。按「保留 showCreateTrigger」统一：
+
+- `DBClient`：注释下线 `selectTriggerDefinition(database, schema, triggerName)`；`showCreateTrigger(...)` 的默认实现改为原 `selectTriggerDefinition` 的逻辑（`selectTriggers(param)` 按名称匹配，优先 `createDefinition`，退回 `definition`）。
+- 8 个客户端：删除 `selectTriggerDefinition` 覆写（Dameng、DB2、Oracle、PostgreSQL、SQLServer、MySQL、MariaDB、SQLite）。
+- H2：把原 `selectTriggerDefinition` 改写成 `showCreateTrigger(database, schema, triggerName)`，内部复用 `showCreate(null, schemaName(...), name)`。
+- UI 层：`ShellTriggerTarget.selectTriggerDefinition(String)` 更名为 `triggerDefinition(String)`（语义为「去终止符、可直接编辑的定义」），三个树节点实现改为 `stripTerminator(client.showCreateTrigger(...))`；`renameTrigger`/`cloneTrigger`/触发器设计页签同步改名。
+- 测试：`ShellTriggerSharedTest` 改为断言 `showCreateTrigger` 存在、`selectTriggerDefinition` 不存在；`Db2ObjectLifecycleClientIntegrationTest` 改用 `showCreateTrigger`。
+
+回归：`h2.** + sqlite.** + db.** + driver.**` → **319 例，0 失败，1 例既有 Skip**。
+
+## 10. selectTypeDefinition 更名 showCreateType（第四轮）
+
+与 `showCreateTrigger` 命名口径对齐，类型定义查询统一走 `showCreateType`：
+
+- `DBClient`：`selectTypeDefinition(database, scope, typeName)` 下线（原两处注释块合并为一行下线说明），新增默认实现 `showCreateType(database, schema, typeName)`，逻辑不变（`selectTypes(param)` 按名称匹配取 `createDefinition`）。
+- 客户端：Oracle、达梦、DB2、SQL Server、PostgreSQL 的五处覆写更名 `showCreateType` 并补 `@Override`；DB2 的 `cloneType`/`renameType` 内部调用同步改名，顺手删掉 `showCreateType` 里未使用的 `scope` 局部变量。
+- UI 层：`ShellTypeTarget.selectTypeDefinition(String)` 更名 `showCreateType(String)`（语义为「可直接展示/改写的 DDL」），`renameType`/`cloneType` 默认方法、5 个模式树节点实现、类型设计页签 `initInfo()` 同步改名。
+- 测试：`ShellTypeSharedTest` 改为正向断言 `showCreateType`、反向断言 `selectTypeDefinition` 不存在；`ShellTypeRenameSafetyTest` 桩方法与 `Db2ObjectLifecycleClientIntegrationTest` 调用同步改名。
+
+回归：`h2.** + sqlite.** + db.** + driver.**` → **319 例，0 失败，1 例既有 Skip**。
+
+## 11. selectParentTables 收敛为库级三参模板（第五轮）
+
+原两参 `selectParentTables(schema, table)` 只是 `selectParentTables(null, schema, table)` 的转发，而三参在 DBClient 里是空实现、5 个客户端各写一份完全相同的「查外键取引用表」逻辑。
+
+- `DBClient`：下线两参入口（注释一行说明），三参 `selectParentTables(database, schema, table)` 改为通用实现——构造 `DBForeignKeySelectParam` + `applyScope`，`selectForeignKeys(param)` 取 `getReferencedTable()`，过滤空值并去重。
+- 客户端：删除 PostgreSQL、Oracle、达梦、DB2 的两参覆写，以及 SQL Server 的两参壳 + 三参实现（逻辑与模板完全一致，无方言差异）。H2、SQLite 也从「返回空列表」自动获得正确结果。
+- 调用点：`ShellPostgresqlUtil` / `ShellOracleUtil` / `ShellDamengUtil` / `ShellDb2Util` / `ShellSqlServerUtil` 的表排序逻辑共 9 处改为三参（单库场景传 `null` 库名，或沿用已有 `database` 变量）。
+- 契约测试：`OBJECT_SCOPE_METHODS` 增补 `selectParentTables`，新增 `OBJECT_PAIR_ONLY_METHODS = {selectParentTables}` 反向断言各客户端不再声明 `(schema, objectName)` 两参。
+
+回归：`h2.** + sqlite.** + db.** + driver.**` → **319 例，0 失败，1 例既有 Skip**。
+
+## 12. 函数/过程/表的 Simple 查询回归模板（第六轮）
+
+`selectFunctionsSimple`、`selectFunctionSimple`、`selectProceduresSimple`、`selectProcedureSimple`、`selectTableSimple` 在 `DBClient` 都已有模板（构造查询参数 + `full=false` + `applyScope` + 转调 `selectXxx(param)`），但 7 个客户端仍各自写了一份相同的参数装配。
+
+- 删除 23 处覆写：MySQL 4、MariaDB 4、PostgreSQL 4、SQL Server 4、DB2 2、Oracle 2（`selectProceduresSimple` + `selectTableSimple`）、SQLite 3（`selectTableSimple` + 两个函数 Simple）。
+- 差异化写法随覆写消失：MySQL/MariaDB 手写 `scopeOf` 后置 `dbName`；Oracle/DB2 手写 `scopeOf` 后置 `schema`；SQL Server 显式把 `dbName` 置空；SQLite 用 `databaseName` 归一化——这些正是 `applyScope` 的职责，方言差异由 `DBDialect.supportDatabase()/supportSchema()` 表达。
+- SQLite 的 `selectFunction(DBFunctionSelectParam)` 原先依赖本类 `selectFunctionsSimple` 的具体返回类型，补 `<SQLiteFunction>` 泛型见证。
+- 判定为「保留」的同类候选（有方言语义，不是纯重复）：`existTrigger`/`existType`（各自做 `scopeOf`/`databaseName` 折算后同时写 dbName 与 schema，模板目前只直传库与模式，改成 `applyScope` 会改变 PostgreSQL/SQL Server 的连接定位，需实机验证）、`tableSize`/`viewSize`（方言直接 `COUNT`，比模板遍历表列表快）、`showCreateTable/View/Trigger/Type/Sequence`（方言 DDL 拼装）、`dropView`/`dropIndex`/`insertBatch`（转调方言重载）、`executeSqlSimple`（事务/自动提交/分批策略不同）、`executeSqlRaw`（H2/SQLite 忽略 name 走自有单参执行）、`clearTable/dropTable/truncateTable`（`requireExistingObject` 校验）。
+
+回归：`h2.** + sqlite.** + db.** + driver.**` → **319 例，0 失败，1 例既有 Skip**。

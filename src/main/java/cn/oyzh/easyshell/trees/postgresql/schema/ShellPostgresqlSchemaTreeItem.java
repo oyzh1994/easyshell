@@ -900,8 +900,8 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
     }
 
     @Override
-    public String selectTypeDefinition(String typeName) {
-        return this.client().selectTypeDefinition(this.dbName(), this.typeScope(), typeName);
+    public String showCreateType(String typeName) {
+        return this.client().showCreateType(this.dbName(), this.typeScope(), typeName);
     }
 
     @Override

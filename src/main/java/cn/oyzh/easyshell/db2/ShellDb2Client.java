@@ -3210,12 +3210,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public String selectTriggerDefinition(String database, String schema, String triggerName) {
-        String scope = this.scopeOf(database, schema);
-        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(null, scope, triggerName));
-    }
-
-    @Override
     public boolean existTrigger(String database, String schema, String triggerName) {
         String scope = this.scopeOf(database, schema);
         return !this.selectTriggers(new DBTriggerSelectParam(scope, scope, triggerName)).isEmpty();
@@ -3265,8 +3259,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String selectTypeDefinition(String database, String schema, String typeName) {
-        String scope = this.scopeOf(database, schema);
+    public String showCreateType(String database, String schema, String typeName) {
         // 复用已有的完整类型查询，避免重复拼装DDL
         for (Db2TypeDefinition type : this.selectTypes(new DBTypeSelectParam(database, schema))) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
@@ -3312,7 +3305,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void cloneType(String dbName, String schema, String oldName, String newName) {
-        String definition = this.selectTypeDefinition(dbName, schema, oldName);
+        String definition = this.showCreateType(dbName, schema, oldName);
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Type definition not found: " + oldName);
         }
@@ -3322,7 +3315,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void renameType(String dbName, String schema, String oldName, String newName) {
-        String definition = this.selectTypeDefinition(dbName, schema, oldName);
+        String definition = this.showCreateType(dbName, schema, oldName);
         if (StringUtil.isBlank(definition)) {
             throw new ShellException("Type definition not found: " + oldName);
         }
@@ -4823,21 +4816,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询函数列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 函数列表
-     */
-    public List<Db2Function> selectFunctionsSimple(String database, String schema) {
-        schema = this.scopeOf(database, schema);
-        DBFunctionSelectParam param = new DBFunctionSelectParam(null, schema, null);
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectFunctions(param);
-    }
-
-    /**
      * 查询函数列表
      *
      * @param param 查询参数
@@ -4923,21 +4901,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询存储过程列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 存储过程列表
-     */
-    public List<Db2Procedure> selectProceduresSimple(String database, String schema) {
-        schema = this.scopeOf(database, schema);
-        DBProcedureSelectParam param = new DBProcedureSelectParam(null, schema, null);
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectProcedures(param);
     }
 
     /**
@@ -5467,15 +5430,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆表
-     *
-     * @param schema        数据库
-     * @param tableName     表名称
-     * @param newTableName  新表名称
-     * @param includeRecord 是否包含数据
-     * @return 克隆表名称
-     */
     @Override
     public String cloneTable(String dbName, String schema, String tableName, String newTableName, boolean includeRecord) {
         // DB2 LUW 的对象名最大长度为 128 字符
@@ -5928,13 +5882,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆函数
-     *
-     * @param schema          数据库
-     * @param functionName    函数名称
-     * @param newFunctionName 新函数名称
-     */
     @Override
     public void cloneFunction(String dbName, String schema, String functionName, String newFunctionName) {
         String sql = this.showCreateFunction(null, schema, functionName);
@@ -6212,22 +6159,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //        }
     //        return this.dbaRole;
     //    }
-
-    /**
-     * 查询父表
-     *
-     * @param schema 模式
-     * @param table  表名称
-     */
-    public List<String> selectParentTables(String schema, String table) {
-        List<String> parents = new ArrayList<>();
-        List<Db2ForeignKey> foreignKeys = this.selectForeignKeys(null, schema, table);
-        for (Db2ForeignKey foreignKey : foreignKeys) {
-            String parentTable = foreignKey.getReferencedTable();
-            parents.add(parentTable);
-        }
-        return parents;
-    }
 
     /**
      * 创建序列

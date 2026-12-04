@@ -2724,19 +2724,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
 
     /**
-     * 查询触发器定义
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @return 触发器定义
-     */
-    public String selectTriggerDefinition(String database, String schema, String triggerName) {
-        String scope = this.scopeOf(database, schema);
-        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(scope, null, triggerName));
-    }
-
-    /**
      * 判断触发器是否存在
      *
      * @param database    库名称
@@ -3947,23 +3934,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     /**
      * 查询函数
      *
-     * @param database     库名称
-     * @param schema       模式名称
-     * @param functionName 函数名
-     * @return 结果
-     */
-    public MysqlFunction selectFunctionSimple(String database, String schema, String functionName) {
-        String dbName = this.scopeOf(database, schema);
-        DBFunctionSelectParam param = new DBFunctionSelectParam(dbName, null, functionName);
-        param.setFull(false);
-        param.setDbName(dbName);
-        param.setFunctionName(functionName);
-        return this.selectFunction(param);
-    }
-
-    /**
-     * 查询函数
-     *
      * @param param 参数
      * @return 结果
      */
@@ -4019,21 +3989,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询函数列表
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 结果
-     */
-    public List<MysqlFunction> selectFunctionsSimple(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        DBFunctionSelectParam param = new DBFunctionSelectParam(dbName, null, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        return this.selectFunctions(param);
     }
 
     /**
@@ -4107,23 +4062,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     /**
      * 查询过程
      *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param produceName 过程名
-     * @return 结果
-     */
-    public MysqlProcedure selectProcedureSimple(String database, String schema, String produceName) {
-        String dbName = this.scopeOf(database, schema);
-        DBProcedureSelectParam param = new DBProcedureSelectParam(dbName, null, produceName);
-        param.setFull(false);
-        param.setDbName(dbName);
-        param.setProcedureName(produceName);
-        return this.selectProcedure(param);
-    }
-
-    /**
-     * 查询过程
-     *
      * @param param 参数
      * @return 结果
      */
@@ -4180,21 +4118,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询过程列表
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 结果
-     */
-    public List<MysqlProcedure> selectProceduresSimple(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        DBProcedureSelectParam param = new DBProcedureSelectParam(dbName, null, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        return this.selectProcedures(param);
     }
 
     /**

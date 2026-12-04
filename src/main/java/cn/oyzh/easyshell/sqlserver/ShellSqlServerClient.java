@@ -6,7 +6,6 @@ import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
-import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
@@ -3678,10 +3677,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        this.executeIndexSql(database, schema, List.of(sql));
     //    }
 
-    public String selectTriggerDefinition(String database, String scope, String triggerName) {
-        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(database, scope, triggerName));
-    }
-
     public boolean existTrigger(String database, String scope, String triggerName) {
         return !this.selectTriggers(new DBTriggerSelectParam(scope, scope, triggerName)).isEmpty();
     }
@@ -3730,7 +3725,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public String selectTypeDefinition(String database, String scope, String typeName) {
+    @Override
+    public String showCreateType(String database, String scope, String typeName) {
         // 复用已有的完整类型查询，避免重复拼装DDL
         DBTypeSelectParam param = new DBTypeSelectParam(database, scope, typeName);
         param.setDbName(database);
@@ -4836,13 +4832,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return DBDialect.SQLSERVER;
     }
 
-    public List<SqlServerFunction> selectFunctionsSimple(String database, String schema) {
-        DBFunctionSelectParam param = new DBFunctionSelectParam(null, schema, null);
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectFunctions(param);
-    }
-
     /**
      * 查询函数列表
      *
@@ -4926,13 +4915,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public List<SqlServerProcedure> selectProceduresSimple(String database, String schema) {
-        DBProcedureSelectParam param = new DBProcedureSelectParam(null, schema, null);
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectProcedures(param);
-    }
-
     /**
      * 查询存储过程列表
      *
@@ -5014,14 +4996,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
-    }
-
-    public SqlServerProcedure selectProcedureSimple(String database, String schema, String procedureName) {
-        DBProcedureSelectParam param = new DBProcedureSelectParam(null, schema, procedureName);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setProcedureName(procedureName);
-        return this.selectProcedure(param);
     }
 
     /**
@@ -5185,14 +5159,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    public SqlServerFunction selectFunctionSimple(String database, String schema, String functionName) {
-        DBFunctionSelectParam param = new DBFunctionSelectParam(null, schema, functionName);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setFunctionName(functionName);
-        return this.selectFunction(param);
     }
 
     /**
@@ -5791,21 +5757,21 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         };
     }
 
-    /**
-     * 查询函数参数列表
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 参数列表
-     * @throws Exception 异常
-     */
-    public List<SqlServerRoutineParam> listFunctionParam(String schema, String functionName) throws Exception {
-        return this.listFunctionParam(null, schema, functionName);
-    }
+//    /**
+//     * 查询函数参数列表
+//     *
+//     * @param schema       模式名称
+//     * @param functionName 函数名称
+//     * @return 参数列表
+//     * @throws Exception 异常
+//     */
+//    public List<SqlServerRoutineParam> listFunctionParam(String schema, String functionName) throws Exception {
+//        return this.listFunctionParam(null, schema, functionName);
+//    }
 
-    public List<SqlServerRoutineParam> listFunctionParam(String database, String schema, String functionName) throws Exception {
-        return this.listRoutineParam(database, schema, functionName, "FUNCTION");
-    }
+//    public List<SqlServerRoutineParam> listFunctionParam(String database, String schema, String functionName) throws Exception {
+//        return this.listRoutineParam(database, schema, functionName, "FUNCTION");
+//    }
 
     /**
      * 按函数OID查询参数
@@ -5818,21 +5784,21 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return this.listRoutineParamByOid(oid, "FUNCTION");
     }
 
-    /**
-     * 查询过程参数列表
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 参数列表
-     * @throws Exception 异常
-     */
-    public List<SqlServerRoutineParam> listProcedureParam(String schema, String procedureName) throws Exception {
-        return this.listProcedureParam(null, schema, procedureName);
-    }
-
-    public List<SqlServerRoutineParam> listProcedureParam(String database, String schema, String procedureName) throws Exception {
-        return this.listRoutineParam(database, schema, procedureName, "PROCEDURE");
-    }
+//    /**
+//     * 查询过程参数列表
+//     *
+//     * @param schema        模式名称
+//     * @param procedureName 过程名称
+//     * @return 参数列表
+//     * @throws Exception 异常
+//     */
+//    public List<SqlServerRoutineParam> listProcedureParam(String schema, String procedureName) throws Exception {
+//        return this.listProcedureParam(null, schema, procedureName);
+//    }
+//
+//    public List<SqlServerRoutineParam> listProcedureParam(String database, String schema, String procedureName) throws Exception {
+//        return this.listRoutineParam(database, schema, procedureName, "PROCEDURE");
+//    }
 
     /**
      * 按过程OID查询参数
@@ -5868,26 +5834,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        }
     //        return this.dbaRole;
     //    }
-
-    /**
-     * 查询父表
-     *
-     * @param schema 模式
-     * @param table  表名称
-     */
-    public List<String> selectParentTables(String schema, String table) {
-        return this.selectParentTables(null, schema, table);
-    }
-
-    public List<String> selectParentTables(String database, String schema, String table) {
-        List<String> parents = new ArrayList<>();
-        List<SqlServerForeignKey> foreignKeys = this.selectForeignKeys(database, schema, table);
-        for (SqlServerForeignKey foreignKey : foreignKeys) {
-            String parentTable = foreignKey.getReferencedTable();
-            parents.add(parentTable);
-        }
-        return parents;
-    }
 
     /**
      * 创建序列

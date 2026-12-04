@@ -29,6 +29,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
@@ -125,7 +126,7 @@ public class ShellTypeSharedTest {
         }
 
         @Override
-        public String selectTypeDefinition(String typeName) {
+        public String showCreateType(String typeName) {
             return "CREATE TYPE T_ADDRESS AS OBJECT (CITY VARCHAR2(100))";
         }
 
@@ -304,7 +305,10 @@ public class ShellTypeSharedTest {
             assertNotNull(client.getSimpleName(),
                     client.getDeclaredMethod("selectTypes", DBTypeSelectParam.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("selectTypeDefinition", String.class, String.class, String.class));
+                    client.getMethod("showCreateType", String.class, String.class, String.class));
+            assertThrows(client.getSimpleName() + " 不应再声明 selectTypeDefinition",
+                    NoSuchMethodException.class, () ->
+                            client.getMethod("selectTypeDefinition", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
                     client.getMethod("existType", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),

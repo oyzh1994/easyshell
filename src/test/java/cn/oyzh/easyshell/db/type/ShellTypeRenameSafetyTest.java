@@ -46,7 +46,7 @@ public class ShellTypeRenameSafetyTest {
             }
 
             @Override
-            public String selectTypeDefinition(String typeName) {
+            public String showCreateType(String typeName) {
                 return "CREATE TYPE OLD_TYPE AS OBJECT (CITY VARCHAR2(100))";
             }
 

@@ -112,7 +112,7 @@ public class ShellTriggerSharedTest {
         }
 
         @Override
-        public String selectTriggerDefinition(String triggerName) {
+        public String triggerDefinition(String triggerName) {
             return "CREATE TRIGGER TRG_NAME AFTER INSERT ON T_USER FOR EACH ROW BEGIN END";
         }
 
@@ -308,7 +308,10 @@ public class ShellTriggerSharedTest {
                     NoSuchMethodException.class, () ->
                             client.getMethod("selectTriggers", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("selectTriggerDefinition", String.class, String.class, String.class));
+                    client.getMethod("showCreateTrigger", String.class, String.class, String.class));
+            assertThrows(client.getSimpleName() + " 不应再声明 selectTriggerDefinition",
+                    NoSuchMethodException.class, () ->
+                            client.getMethod("selectTriggerDefinition", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
                     client.getMethod("existTrigger", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),

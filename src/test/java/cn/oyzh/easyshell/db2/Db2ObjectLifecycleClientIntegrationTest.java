@@ -440,13 +440,13 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                     + quoted(log) + " ORDER BY \"id\" DESC FETCH FIRST 1 ROW ONLY"));
 
             String cloneDefinition = ShellTriggerHelper.renameDefinition(
-            client.selectTriggerDefinition(null, SCHEMA, trigger), clone);
+            client.showCreateTrigger(null, SCHEMA, trigger), clone);
             client.executeTriggerSql(null, SCHEMA,
                     ShellIndexHelper.parseSqlList(cloneDefinition, DBDialect.DB2));
                     assertTrue(client.existTrigger(null, SCHEMA, clone));
 
             String renamedDefinition = ShellTriggerHelper.renameDefinition(
-            client.selectTriggerDefinition(null, SCHEMA, clone), renamed);
+            client.showCreateTrigger(null, SCHEMA, clone), renamed);
             client.dropTrigger(null, SCHEMA, clone, table);
             client.executeTriggerSql(null, SCHEMA,
                     ShellIndexHelper.parseSqlList(renamedDefinition, DBDialect.DB2));
@@ -688,11 +688,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         try {
             client.createType(typeInSchema(SCHEMA, type(type, "INTEGER")));
             assertTrue(client.existType(null, SCHEMA, type));
-            assertTrue(client.selectTypeDefinition(null, SCHEMA, type).toUpperCase()
+            assertTrue(client.showCreateType(null, SCHEMA, type).toUpperCase()
                     .contains("INTEGER"));
 
             client.alertType(typeInSchema(SCHEMA, type(type, "BIGINT")));
-            assertTrue(client.selectTypeDefinition(null, SCHEMA, type).toUpperCase()
+            assertTrue(client.showCreateType(null, SCHEMA, type).toUpperCase()
                     .contains("BIGINT"));
             client.cloneType(null, SCHEMA, type, clone);
             assertTrue(client.existType(null, SCHEMA, clone));

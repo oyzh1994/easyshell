@@ -468,23 +468,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-        /**
-     * 查询指定表(简要信息)
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 表定义
-     */
-    public SQLiteTable selectTableSimple(String database, String schema, String tableName) {
-        String dbName = this.databaseName(database, schema);
-        DBTableSelectParam param = new DBTableSelectParam(null, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
-
     /**
      * 查询指定表
      *
@@ -615,21 +598,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-        /**
-     * 查询函数列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 函数列表
-     */
-    public List<SQLiteFunction> selectFunctionsSimple(String database, String schema) {
-        String dbName = this.databaseName(database, schema);
-        DBFunctionSelectParam param = new DBFunctionSelectParam(dbName, null, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        return this.selectFunctions(param);
-    }
-
     /**
      * 查询函数列表
      *
@@ -673,30 +641,13 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询指定函数(简要信息)
-     *
-     * @param database     库名称
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 函数信息
-     */
-    public SQLiteFunction selectFunctionSimple(String database, String schema, String functionName) {
-        String dbName = this.databaseName(database, schema);
-        DBFunctionSelectParam param = new DBFunctionSelectParam(dbName, null, functionName);
-        param.setFull(false);
-        param.setDbName(dbName);
-        param.setFunctionName(functionName);
-        return this.selectFunction(param);
-    }
-
-        /**
      * 查询指定函数
      *
      * @param param 参数
      * @return 函数信息
      */
     public SQLiteFunction selectFunction(DBFunctionSelectParam param) {
-        return this.selectFunctionsSimple(param.getDbName(), param.getSchema()).stream()
+        return this.<SQLiteFunction>selectFunctionsSimple(param.getDbName(), param.getSchema()).stream()
                 .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), param.getFunctionName()))
                 .findFirst()
                 .orElse(null);
@@ -951,19 +902,6 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        this.executeIndexSql(dbName, null, List.of(sql));
     //    }
 
-
-    /**
-     * 查询触发器定义
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @return 触发器定义
-     */
-    public String selectTriggerDefinition(String database, String schema, String triggerName) {
-        String scope = this.databaseName(database, schema);
-        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(scope, null, triggerName));
-    }
 
     /**
      * 判断触发器是否存在

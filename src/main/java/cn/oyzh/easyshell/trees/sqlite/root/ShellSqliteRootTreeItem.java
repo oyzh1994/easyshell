@@ -35,6 +35,7 @@ import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 
 /**
  * SQLite树根节点
@@ -332,8 +333,8 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
     }
 
     @Override
-    public String selectTriggerDefinition(String triggerName) {
-        return this.client().selectTriggerDefinition(this.dbName(), null, triggerName);
+    public String triggerDefinition(String triggerName) {
+        return ShellTriggerHelper.stripTerminator(this.client().showCreateTrigger(this.dbName(), null, triggerName));
     }
 
     @Override

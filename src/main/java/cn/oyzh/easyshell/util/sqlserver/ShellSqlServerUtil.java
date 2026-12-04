@@ -330,7 +330,7 @@ public class ShellSqlServerUtil {
             if (fTables.contains(tName)) {
                 // 父表列表
                 List<SqlServerTable> parents = new ArrayList<>();
-                for (String parent : dbClient.selectParentTables(schema, tName)) {
+                for (String parent : dbClient.selectParentTables(null, schema, tName)) {
                     SqlServerTable parentTable = tableMap.get(parent);
                     if (parentTable != null && !StringUtil.equals(parent, tName)) {
                         parents.add(parentTable);

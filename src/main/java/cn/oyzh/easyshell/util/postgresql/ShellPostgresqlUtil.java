@@ -347,7 +347,7 @@ public class ShellPostgresqlUtil {
             if (!fTables.contains(table.getName())) {
                 continue;
             }
-            List<String> parentTables = dbClient.selectParentTables(table.getSchema(), table.getName());
+            List<String> parentTables = dbClient.selectParentTables(null, table.getSchema(), table.getName());
             for (String parentTable : parentTables) {
                 handler.checkInterrupt();
                 // 仅处理属于当前表列表的引用
@@ -444,7 +444,7 @@ public class ShellPostgresqlUtil {
             if (fTables.contains(tName)) {
                 // 父表列表
                 List<PostgresqlTable> parents = new ArrayList<>();
-                for (String parent : dbClient.selectParentTables(schema, tName)) {
+                for (String parent : dbClient.selectParentTables(null, schema, tName)) {
                     PostgresqlTable parentTable = tableMap.get(parent);
                     if (parentTable != null && !StringUtil.equals(parent, tName)) {
                         parents.add(parentTable);

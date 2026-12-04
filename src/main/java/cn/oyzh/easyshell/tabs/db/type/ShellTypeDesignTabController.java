@@ -120,7 +120,7 @@ public class ShellTypeDesignTabController extends RichTabController {
             this.definition.forgetHistory();
             NodeGroupUtil.disappear(this.getTab(), "action3");
         } else {// 查询类型定义
-            String definition = this.target.selectTypeDefinition(this.type.getName());
+            String definition = this.target.showCreateType(this.type.getName());
             // 查询不到定义时保留编辑器内容，避免用户编辑的内容丢失
             if (StringUtil.isNotBlank(definition)) {
                 this.definition.text(definition);
