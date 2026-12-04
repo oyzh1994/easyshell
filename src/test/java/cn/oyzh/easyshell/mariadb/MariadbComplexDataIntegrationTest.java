@@ -156,9 +156,9 @@ public class MariadbComplexDataIntegrationTest {
         assertEquals(TABLE, queryResult.tableName());
         assertTrue(queryResult.isUpdatable());
 
-        MariadbColumn virtual = queryResult.getColumns().column("c_virtual");
-        MariadbColumn stored = queryResult.getColumns().column("c_stored");
-        MariadbColumn bool = queryResult.getColumns().column("c_bool");
+        MariadbColumn virtual = (MariadbColumn) queryResult.getColumns().column("c_virtual");
+        MariadbColumn stored = (MariadbColumn) queryResult.getColumns().column("c_stored");
+        MariadbColumn bool = (MariadbColumn) queryResult.getColumns().column("c_bool");
         assertNotNull(virtual);
         assertNotNull(stored);
         assertNotNull(bool);
@@ -171,7 +171,7 @@ public class MariadbComplexDataIntegrationTest {
         assertEquals(1, bool.getSize().intValue());
         assertTrue(bool.supportBoolean());
 
-        MariadbRecord record = new MariadbRecord(queryResult.getColumns());
+        MariadbRecord record = new MariadbRecord(DBColumns.of(queryResult.getColumns()));
         seedValues().forEach(record::putValue);
         assertFalse(record.getRecordData().columns().contains("c_virtual"));
         assertFalse(record.getRecordData().columns().contains("c_stored"));

@@ -110,30 +110,30 @@ public class PostgresqlTerminalPane extends DBTerminalPane {
     public String terminalName() {
         return TERMINAL_NAME;
     }
-
-    /**
-     * 模式名称
-     */
-    private String schema;
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String getSchema() {
-        return schema;
-    }
-
-    /**
-     * 设置模式名称并刷新提示符
-     *
-     * @param schema 模式名称
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
-        this.flushPrompt();
-    }
+//
+//    /**
+//     * 模式名称
+//     */
+//    private String schema;
+//
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String getSchema() {
+//        return schema;
+//    }
+//
+//    /**
+//     * 设置模式名称并刷新提示符
+//     *
+//     * @param schema 模式名称
+//     */
+//    public void setSchema(String schema) {
+//        this.schema = schema;
+//        this.flushPrompt();
+//    }
 
     /**
      * 初始化

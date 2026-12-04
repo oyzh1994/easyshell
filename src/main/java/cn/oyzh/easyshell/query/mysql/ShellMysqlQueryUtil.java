@@ -235,7 +235,7 @@ public class ShellMysqlQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 String database = INDEX.currentScope();
-                List<MysqlFunction> functions = client.selectFunctionsSimple(database);
+                List<MysqlFunction> functions = client.selectFunctionsSimple(database,null);
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -308,7 +308,7 @@ public class ShellMysqlQueryUtil {
         try {
             List<MysqlTable> tables = client.selectTablesSimple(database, null);
             List<MysqlView> views = client.selectViewsSimple(database, null);
-            List<MysqlFunction> functions = client.selectFunctionsSimple(database);
+            List<MysqlFunction> functions = client.selectFunctionsSimple(database,null);
             List<MysqlProcedure> procedures = client.selectProceduresSimple(database, null);
             List<MysqlEvent> events = client.selectEventsSimple(database);
             if (!isAvailable(client)) {

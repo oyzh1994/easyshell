@@ -443,16 +443,16 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         return size;
     }
 
-    /**
-     * 执行SQL语句
-     *
-     * @param schema 模式名称
-     * @param sql    SQL语句
-     * @return 执行结果
-     */
-    public DBQueryResults<ShellPostgresqlExecuteResult> executeSql(String schema, String sql) {
-        return this.executeSql(null, schema, sql);
-    }
+//    /**
+//     * 执行SQL语句
+//     *
+//     * @param schema 模式名称
+//     * @param sql    SQL语句
+//     * @return 执行结果
+//     */
+//    public DBQueryResults<ShellPostgresqlExecuteResult> executeSql(String schema, String sql) {
+//        return this.executeSql(null, schema, sql);
+//    }
 
     /**
      * 执行SQL语句
@@ -519,15 +519,15 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         return results;
     }
 
-    /**
-     * 执行SQL语句
-     *
-     * @param sql SQL语句
-     * @return 执行结果
-     */
-    public DBQueryResults<ShellPostgresqlExecuteResult> executeSql(String sql) {
-        return this.executeSql(null, sql);
-    }
+//    /**
+//     * 执行SQL语句
+//     *
+//     * @param sql SQL语句
+//     * @return 执行结果
+//     */
+//    public DBQueryResults<ShellPostgresqlExecuteResult> executeSql(String sql) {
+//        return this.executeSql(null, sql);
+//    }
 
     @Override
     public DBRawQueryResults executeSqlRaw(String name, String sql) throws Exception {
@@ -568,10 +568,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    @Override
-    public int insertBatch(String schema, List<String> sqlList) {
-        return this.insertBatch(schema, sqlList, false);
-    }
+//    @Override
+//    public int insertBatch(String schema, List<String> sqlList) {
+//        return this.insertBatch(schema, sqlList, false);
+//    }
 
     @Override
     /**

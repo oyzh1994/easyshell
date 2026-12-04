@@ -93,29 +93,29 @@ public class SqlServerTerminalPane extends DBTerminalPane {
         return TERMINAL_NAME;
     }
 
-    /**
-     * 模式名称
-     */
-    private String schema;
-
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String getSchema() {
-        return schema;
-    }
-
-    /**
-     * 设置模式名称并刷新提示符
-     *
-     * @param schema 模式名称
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
-        this.flushPrompt();
-    }
+//    /**
+//     * 模式名称
+//     */
+//    private String schema;
+//
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String getSchema() {
+//        return schema;
+//    }
+//
+//    /**
+//     * 设置模式名称并刷新提示符
+//     *
+//     * @param schema 模式名称
+//     */
+//    public void setSchema(String schema) {
+//        this.schema = schema;
+//        this.flushPrompt();
+//    }
 
     /**
      * 初始化
@@ -443,7 +443,7 @@ public class SqlServerTerminalPane extends DBTerminalPane {
     private TerminalExecuteResult evalMetaQuery(String sql) {
         TerminalExecuteResult result = TerminalExecuteResult.ok();
         try {
-            DBQueryResults<ShellSqlServerExecuteResult> results = this.client.executeSql(this.getSchema(), sql);
+            DBQueryResults<ShellSqlServerExecuteResult> results = this.client.executeSql(this.getDbName(), this.getSchema(), sql);
             if (!results.isSuccess()) {
                 result.setException(new RuntimeException(results.getErrMsg()));
                 return result;

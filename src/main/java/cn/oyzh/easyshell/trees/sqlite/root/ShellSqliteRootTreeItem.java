@@ -87,7 +87,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      * @return 执行结果
      */
     public DBQueryResults<ShellSQLiteExecuteResult> executeSql(String sql) {
-        return this.client().executeSql(sql);
+        return (DBQueryResults<ShellSQLiteExecuteResult>) this.client().executeSql(this.dbName(),this.schema(),sql);
     }
 
     /**

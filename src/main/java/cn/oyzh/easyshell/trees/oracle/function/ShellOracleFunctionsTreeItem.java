@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.trees.oracle.function;
 
-import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -35,7 +35,7 @@ public class ShellOracleFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<S
 
     @Override
     protected List<OracleFunction> selectItems() {
-        return this.client().selectFunctionsSimple(this.dbName());
+        return this.client().selectFunctionsSimple(this.dbName(), this.schema());
     }
 
     @Override

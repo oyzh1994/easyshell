@@ -1,8 +1,5 @@
 package cn.oyzh.easyshell.sqlite;
-import cn.oyzh.easyshell.exception.ShellException;
 
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -20,7 +17,6 @@ import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumnDefinitionParser;
 import cn.oyzh.easyshell.sqlite.database.SQLiteDatabase;
 import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKey;
-import cn.oyzh.easyshell.sqlite.function.SQLiteAlertFunctionParam;
 import cn.oyzh.easyshell.sqlite.function.SQLiteCreateFunctionParam;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
@@ -50,14 +46,16 @@ import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.fx.db.param.ShellViewAlertParam;
@@ -317,20 +315,20 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return this.selectTablesSimple("main", null);
     }
 
-//    /**
-//     * 查询表列表(简要信息)
-//     *
-//     * @param database 库名称
-//     * @param schema   模式名称
-//     * @return 表列表
-//     */
-//    public List<SQLiteTable> selectTablesSimple(String database, String schema) {
-//        String dbName = this.scopeOf(database, schema);
-//        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
-//        param.setFull(false);
-//        param.setDbName(dbName);
-//        return this.selectTables(param);
-//    }
+    //    /**
+    //     * 查询表列表(简要信息)
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @return 表列表
+    //     */
+    //    public List<SQLiteTable> selectTablesSimple(String database, String schema) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        ShellTableSelectParam param = new ShellTableSelectParam(dbName, null);
+    //        param.setFull(false);
+    //        param.setDbName(dbName);
+    //        return this.selectTables(param);
+    //    }
 
     /**
      * 查询表列表
@@ -725,7 +723,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 函数信息
      */
     public SQLiteFunction selectFunction(ShellFunctionSelectParam param) {
-        return this.<SQLiteFunction>selectFunctionsSimple(param.getDbName()).stream()
+        return this.selectFunctionsSimple(param.getDbName(), param.getSchema()).stream()
                 .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), param.getFunctionName()))
                 .findFirst()
                 .orElse(null);
@@ -948,34 +946,34 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName));
     }
 
-//    /**
-//     * 删除索引
-//     *
-//     * @param database  库名称
-//     * @param schema    模式名称
-//     * @param indexName 索引名称
-//     * @param tableName 表名称
-//     */
-//    public void dropIndex(String database, String schema, String indexName, String tableName) {
-//        String dbName = this.scopeOf(database, schema);
-//        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.SQLITE);
-//        this.executeIndexSql(dbName, null, List.of(sql));
-//    }
-//
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 删除索引
-//     *
-//     * @param dbName    数据库名称
-//     * @param indexName 索引名称
-//     * @param tableName 表名称
-//     */
-//    @Override
-//    public void dropIndex(String database, String schema, String indexName) {
-//        String dbName = this.scopeOf(database, schema);
-//        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.SQLITE);
-//        this.executeIndexSql(dbName, null, List.of(sql));
-//    }
+    //    /**
+    //     * 删除索引
+    //     *
+    //     * @param database  库名称
+    //     * @param schema    模式名称
+    //     * @param indexName 索引名称
+    //     * @param tableName 表名称
+    //     */
+    //    public void dropIndex(String database, String schema, String indexName, String tableName) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.SQLITE);
+    //        this.executeIndexSql(dbName, null, List.of(sql));
+    //    }
+    //
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 删除索引
+    //     *
+    //     * @param dbName    数据库名称
+    //     * @param indexName 索引名称
+    //     * @param tableName 表名称
+    //     */
+    //    @Override
+    //    public void dropIndex(String database, String schema, String indexName) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.SQLITE);
+    //        this.executeIndexSql(dbName, null, List.of(sql));
+    //    }
 
 
     /**
@@ -1498,7 +1496,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param sql SQL
      */
     public void executeSqlSimple(String sql) {
-        DBQueryResults<ShellSQLiteExecuteResult> results = this.executeSql(sql);
+        DBQueryResults<? extends DBQueryResult> results = this.executeSql(sql);
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
         }
@@ -1511,7 +1509,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 执行结果
      */
     public ShellSQLiteExecuteResult executeSingleSql(String sql) {
-        DBQueryResults<ShellSQLiteExecuteResult> results = this.executeSql(sql);
+        DBQueryResults<ShellSQLiteExecuteResult> results = (DBQueryResults<ShellSQLiteExecuteResult>) this.executeSql(sql);
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
         }
@@ -1593,18 +1591,18 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return this.selectColumns(param);
     }
 
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 查询视图字段
-//     *
-//     * @param dbName   库名称
-//     * @param viewName 视图名称
-//     * @return 字段列表
-//     */
-//    @Override
-//    public List<SQLiteColumn> viewColumns(String dbName, String viewName) {
-//        return this.viewColumns(dbName, null, viewName);
-//    }
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 查询视图字段
+    //     *
+    //     * @param dbName   库名称
+    //     * @param viewName 视图名称
+    //     * @return 字段列表
+    //     */
+    //    @Override
+    //    public List<SQLiteColumn> viewColumns(String dbName, String viewName) {
+    //        return this.viewColumns(dbName, null, viewName);
+    //    }
 
 
     /**
@@ -2350,17 +2348,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
+    @Override
     public DBQueryResults<? extends DBQueryResult> executeSql(String database, String schema, String sql) {
-        schema = this.scopeOf(database, schema);
-        return this.executeSql(sql);
-    }
-
-    public DBQueryResults<? extends DBQueryResult> executeSql(String schema, String sql) {
-        return this.executeSql(schema, null, sql);
-    }
-
-
-    public DBQueryResults<ShellSQLiteExecuteResult> executeSql(String sql) {
         DBQueryResults<ShellSQLiteExecuteResult> results = new DBQueryResults<>();
         Connection connection = null;
         Statement statement = null;
@@ -2371,7 +2360,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         try {
             this.printSql(sql);
             List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
-            connection = this.getConnManager().connection();
+            connection = this.connection(database, schema);
             oldAutoCommit = connection.getAutoCommit();
             transactional = oldAutoCommit
                     && sqlList.stream().noneMatch(ShellSqliteHelper::isTransactionControl)
@@ -2443,6 +2432,94 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return results;
     }
 
+    //    public DBQueryResults<? extends DBQueryResult> executeSql(String schema, String sql) {
+    //        return this.executeSql(schema, null, sql);
+    //    }
+
+
+    //    public DBQueryResults<ShellSQLiteExecuteResult> executeSql(String sql) {
+    //        DBQueryResults<ShellSQLiteExecuteResult> results = new DBQueryResults<>();
+    //        Connection connection = null;
+    //        Statement statement = null;
+    //        boolean oldAutoCommit = true;
+    //        boolean transactional = true;
+    //        boolean failed = false;
+    //        String failedSql = null;
+    //        try {
+    //            this.printSql(sql);
+    //            List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
+    //            connection = this.getConnManager().connection();
+    //            oldAutoCommit = connection.getAutoCommit();
+    //            transactional = oldAutoCommit
+    //                    && sqlList.stream().noneMatch(ShellSqliteHelper::isTransactionControl)
+    //                    && sqlList.stream().noneMatch(ShellSqliteHelper::isForeignKeysPragma);
+    //            if (transactional) {
+    //                connection.setAutoCommit(false);
+    //            }
+    //            statement = connection.createStatement();
+    //            for (String execSql : sqlList) {
+    //                failedSql = execSql;
+    //                ShellSQLiteExecuteResult result = new ShellSQLiteExecuteResult();
+    //                result.setContent(execSql);
+    //                long startTime = System.nanoTime();
+    //                try {
+    //                    String transactionCommand = ShellSqliteHelper.transactionCommand(execSql);
+    //                    if ("BEGIN".equals(transactionCommand)) {
+    //                        connection.setAutoCommit(false);
+    //                    } else if ("COMMIT".equals(transactionCommand) || "END".equals(transactionCommand)) {
+    //                        connection.commit();
+    //                        connection.setAutoCommit(true);
+    //                    } else if ("ROLLBACK".equals(transactionCommand)) {
+    //                        connection.rollback();
+    //                        connection.setAutoCommit(true);
+    //                    } else {
+    //                        if ("SAVEPOINT".equals(transactionCommand) && connection.getAutoCommit()) {
+    //                            connection.setAutoCommit(false);
+    //                        }
+    //                        boolean hasResult = statement.execute(execSql);
+    //                        if (hasResult) {
+    //                            try (ResultSet resultSet = statement.getResultSet()) {
+    //                                result.parseResult(resultSet, connection, this.isReadonly());
+    //                                this.enrichExecuteResult(result, execSql);
+    //                            }
+    //                        } else {
+    //                            result.setUpdateCount(Math.max(0, statement.getUpdateCount()));
+    //                        }
+    //                    }
+    //                    result.setSuccess(true);
+    //                } finally {
+    //                    result.setUsed(System.nanoTime() - startTime);
+    //                }
+    //                results.addResult(result);
+    //                failedSql = null;
+    //            }
+    //            if (transactional) {
+    //                connection.commit();
+    //            }
+    //        } catch (Exception ex) {
+    //            failed = true;
+    //            try {
+    //                if (connection != null && !connection.getAutoCommit()) {
+    //                    connection.rollback();
+    //                }
+    //            } catch (SQLException ignored) {
+    //            }
+    //            String message = ex.getMessage();
+    //            if (failedSql != null) {
+    //                message = message + " [SQL: " + failedSql + "]";
+    //            }
+    //            results.parseError(new RuntimeException(message, ex));
+    //        } finally {
+    //            IOUtil.close(statement);
+    //            if (failed) {
+    //                this.restoreAutoCommit(connection, true);
+    //            } else if (transactional) {
+    //                this.restoreAutoCommit(connection, oldAutoCommit);
+    //            }
+    //        }
+    //        return results;
+    //    }
+
     /**
      * 补充查询结果的可编辑信息
      *
@@ -2483,7 +2560,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             }
             String explain = statement.trim().toUpperCase(Locale.ROOT).startsWith("EXPLAIN QUERY PLAN")
                     ? statement : "EXPLAIN QUERY PLAN " + statement;
-            DBQueryResults<ShellSQLiteExecuteResult> one = this.executeSql(explain);
+            DBQueryResults<ShellSQLiteExecuteResult> one = (DBQueryResults<ShellSQLiteExecuteResult>) this.executeSql(explain);
             if (one.getResults() != null) {
                 for (ShellSQLiteExecuteResult result : one.getResults()) {
                     result.setContent(statement);

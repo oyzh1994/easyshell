@@ -83,19 +83,19 @@ public class MysqlTerminalPane extends DBTerminalPane {
         return TERMINAL_NAME;
     }
 
-    /**
-     * 数据库名
-     */
-    private String dbName;
-
-    public String getDbName() {
-        return dbName;
-    }
-
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-        this.flushPrompt();
-    }
+//    /**
+//     * 数据库名
+//     */
+//    private String dbName;
+//
+//    public String getDbName() {
+//        return dbName;
+//    }
+//
+//    public void setDbName(String dbName) {
+//        this.dbName = dbName;
+//        this.flushPrompt();
+//    }
 
     /**
      * 初始化

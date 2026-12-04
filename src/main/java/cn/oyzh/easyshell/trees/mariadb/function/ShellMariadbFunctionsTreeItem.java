@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.trees.mariadb.function;
 
-import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
 import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
@@ -35,7 +35,7 @@ public class ShellMariadbFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<
 
     @Override
     protected List<MariadbFunction> selectItems() {
-        return this.client().selectFunctionsSimple(this.dbName());
+        return this.client().selectFunctionsSimple(this.dbName(), null);
     }
 
     @Override

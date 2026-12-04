@@ -231,7 +231,7 @@ public class ShellOracleQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<OracleFunction> functions = client.selectFunctionsSimple(INDEX.currentScope());
+                List<OracleFunction> functions = client.selectFunctionsSimple(null, INDEX.currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -277,7 +277,7 @@ public class ShellOracleQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<OracleSequence> sequences = client.<OracleSequence>selectSequencesSimple(INDEX.currentScope());
+                List<OracleSequence> sequences = client.selectSequencesSimple(null, INDEX.currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -302,9 +302,9 @@ public class ShellOracleQueryUtil {
         try {
             List<OracleTable> tables = client.selectTablesSimple(null, schema);
             List<OracleView> views = client.selectViewsSimple(null, schema);
-            List<OracleFunction> functions = client.selectFunctionsSimple(schema);
+            List<OracleFunction> functions = client.selectFunctionsSimple(null, schema);
             List<OracleProcedure> procedures = client.selectProceduresSimple(null, schema);
-            List<OracleSequence> sequences = client.<OracleSequence>selectSequencesSimple(schema);
+            List<OracleSequence> sequences = client.selectSequencesSimple(null, schema);
             if (!isAvailable(client)) {
                 return;
             }

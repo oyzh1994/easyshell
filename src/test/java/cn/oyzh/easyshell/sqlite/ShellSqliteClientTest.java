@@ -88,7 +88,7 @@ public class ShellSqliteClientTest {
         readOnly.start();
         assertTrue(readOnly.isConnected());
         assertEquals(1, readOnly.selectTables().size());
-        DBQueryResults<ShellSQLiteExecuteResult> failed = readOnly.executeSql("INSERT INTO item(name) VALUES('blocked')");
+        DBQueryResults<?> failed = readOnly.executeSql("INSERT INTO item(name) VALUES('blocked')");
         assertFalse(failed.isSuccess());
         readOnly.close();
     }
@@ -309,18 +309,18 @@ public class ShellSqliteClientTest {
         assertFalse(explain.getResults().isEmpty());
         assertFalse(explain.getResults().getFirst().getColumns().isEmpty());
 
-        DBQueryResults<ShellSQLiteExecuteResult> rolledBack = client.executeSql(
+        DBQueryResults<?> rolledBack = client.executeSql(
                 "INSERT INTO item(name) VALUES('rollback'); INSERT INTO missing VALUES(1)");
         assertFalse(rolledBack.isSuccess());
         assertEquals(0, client.selectRowCount("item"));
 
-        DBQueryResults<ShellSQLiteExecuteResult> committed = client.executeSql(
+        DBQueryResults<?> committed = client.executeSql(
                 "INSERT INTO item(name,data) VALUES('中文', X'00FF');"
                         + "INSERT INTO item(name,data) VALUES(NULL, NULL);"
                         + "SELECT * FROM item ORDER BY id");
         assertTrue(committed.isSuccess());
         assertEquals(3, committed.getResults().size());
-        ShellSQLiteExecuteResult result = committed.getResults().get(2);
+        ShellSQLiteExecuteResult result = (ShellSQLiteExecuteResult) committed.getResults().get(2);
         assertEquals(2, result.getCount());
         assertEquals("中文", result.getRecords().getFirst().getValue("name"));
         assertArrayEquals(new byte[]{0, (byte) 0xFF}, (byte[]) result.getRecords().getFirst().getValue("data"));
@@ -336,12 +336,12 @@ public class ShellSqliteClientTest {
         llmTools.close();
         assertEquals("NULL", ShellSqliteHelper.displayValue(result.getRecords().get(1).getValue("name")));
 
-        DBQueryResults<ShellSQLiteExecuteResult> explicit = client.executeSql(
+        DBQueryResults<?> explicit = client.executeSql(
                 "BEGIN; INSERT INTO item(name) VALUES('explicit'); COMMIT;");
         assertTrue(explicit.isSuccess());
         assertEquals(3, client.selectRowCount("item"));
 
-        DBQueryResults<ShellSQLiteExecuteResult> savepoint = client.executeSql(
+        DBQueryResults<?> savepoint = client.executeSql(
                 "SAVEPOINT s1; INSERT INTO item(name) VALUES('savepoint rollback'); "
                         + "ROLLBACK TO s1; INSERT INTO item(name) VALUES('savepoint commit'); RELEASE s1; COMMIT;");
         assertTrue(savepoint.isSuccess());
@@ -362,7 +362,7 @@ public class ShellSqliteClientTest {
             assertEquals(1, resultSet.getInt("value"));
         }
 
-        DBQueryResults<ShellSQLiteExecuteResult> invalid = client.executeSql("SELECT * FROM");
+        DBQueryResults<?> invalid = client.executeSql("SELECT * FROM");
         assertFalse(invalid.isSuccess());
         assertNotNull(invalid.getErrMsg());
         client.close();
@@ -433,7 +433,7 @@ public class ShellSqliteClientTest {
 
         this.assertSuccess(client.executeSql("BEGIN; INSERT INTO item DEFAULT VALUES;"));
         assertFalse(client.getConnManager().getServerConnection().getAutoCommit());
-        DBQueryResults<ShellSQLiteExecuteResult> failed = client.executeSql("INSERT INTO missing VALUES(1)");
+        DBQueryResults<?> failed = client.executeSql("INSERT INTO missing VALUES(1)");
         assertFalse(failed.isSuccess());
         assertTrue(client.getConnManager().getServerConnection().getAutoCommit());
         assertEquals(1, client.selectRowCount("item"));
@@ -567,7 +567,7 @@ public class ShellSqliteClientTest {
         return this.workDirectory.resolve(name);
     }
 
-    private void assertSuccess(DBQueryResults<ShellSQLiteExecuteResult> results) {
+    private void assertSuccess(DBQueryResults<?> results) {
         assertNotNull(results);
         assertTrue(results.getErrMsg(), results.isSuccess());
     }

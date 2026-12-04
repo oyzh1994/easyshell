@@ -97,10 +97,10 @@ public class OracleTerminalPane extends DBTerminalPane {
         return TERMINAL_NAME;
     }
 
-    /**
-     * 数据库名称
-     */
-    private String schema;
+//    /**
+//     * 数据库名称
+//     */
+//    private String schema;
 
     private ShellOracleSchemaTreeItem dbItem;
 
@@ -111,25 +111,25 @@ public class OracleTerminalPane extends DBTerminalPane {
     public void setDbItem(ShellOracleSchemaTreeItem dbItem) {
         this.dbItem = dbItem;
     }
-
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String getSchema() {
-        return schema;
-    }
-
-    /**
-     * 设置数据库名称并刷新提示符
-     *
-     * @param schema 数据库名称
-     */
-    public void setSchema(String schema) {
-        this.schema = schema;
-        this.flushPrompt();
-    }
+//
+//    /**
+//     * 获取数据库名称
+//     *
+//     * @return 数据库名称
+//     */
+//    public String getSchema() {
+//        return schema;
+//    }
+//
+//    /**
+//     * 设置数据库名称并刷新提示符
+//     *
+//     * @param schema 数据库名称
+//     */
+//    public void setSchema(String schema) {
+//        this.schema = schema;
+//        this.flushPrompt();
+//    }
 
     /**
      * 初始化

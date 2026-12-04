@@ -35,7 +35,7 @@ public class ShellDb2SequencesTreeItem extends ShellDBSequenceGroupTreeItem<Shel
 
     @Override
     protected List<Db2Sequence> selectItems() {
-        return this.client().<Db2Sequence>selectSequencesSimple(this.dbName());
+        return this.client().selectSequencesSimple(this.dbName(),this.schema());
     }
 
     @Override

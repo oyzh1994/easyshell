@@ -82,19 +82,19 @@ public class MariadbTerminalPane extends DBTerminalPane {
         return TERMINAL_NAME;
     }
 
-    /**
-     * 数据库名
-     */
-    private String dbName;
+//    /**
+//     * 数据库名
+//     */
+//    private String dbName;
+//
+//    public String getDbName() {
+//        return dbName;
+//    }
 
-    public String getDbName() {
-        return dbName;
-    }
-
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-        this.flushPrompt();
-    }
+//    public void setDbName(String dbName) {
+//        this.dbName = dbName;
+//        this.flushPrompt();
+//    }
 
     /**
      * 初始化

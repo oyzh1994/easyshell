@@ -451,28 +451,28 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return results;
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 执行SQL语句
-     *
-     * @param schema 模式名称
-     * @param sql    SQL语句
-     * @return 执行结果
-     */
-    public DBQueryResults<ShellOracleExecuteResult> executeSql(String schema, String sql) {
-        return this.executeSql(null, schema, sql);
-    }
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 执行SQL语句
+//     *
+//     * @param schema 模式名称
+//     * @param sql    SQL语句
+//     * @return 执行结果
+//     */
+//    public DBQueryResults<ShellOracleExecuteResult> executeSql(String schema, String sql) {
+//        return this.executeSql(null, schema, sql);
+//    }
 
 
-    /**
-     * 执行SQL语句
-     *
-     * @param sql SQL语句
-     * @return 执行结果
-     */
-    public DBQueryResults<ShellOracleExecuteResult> executeSql(String sql) {
-        return this.executeSql(null, sql);
-    }
+//    /**
+//     * 执行SQL语句
+//     *
+//     * @param sql SQL语句
+//     * @return 执行结果
+//     */
+//    public DBQueryResults<ShellOracleExecuteResult> executeSql(String sql) {
+//        return this.executeSql(null, sql);
+//    }
 
     public int insertBatch(String database, String schema, List<String> sqlList) {
         schema = this.scopeOf(database, schema);
@@ -4227,20 +4227,20 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return DBDialect.ORACLE;
     }
 
-    /**
-     * 查询函数列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 函数列表
-     */
-    public List<OracleFunction> selectFunctionsSimple(String database, String schema) {
-        schema = this.scopeOf(database, schema);
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, null);
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectFunctions(param);
-    }
+//    /**
+//     * 查询函数列表(简要信息)
+//     *
+//     * @param database 库名称
+//     * @param schema   模式名称
+//     * @return 函数列表
+//     */
+//    public List<OracleFunction> selectFunctionsSimple(String database, String schema) {
+//        schema = this.scopeOf(database, schema);
+//        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, null);
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        return this.selectFunctions(param);
+//    }
 
     /**
      * 查询函数列表
@@ -4439,20 +4439,20 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询存储过程信息(简要信息)
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 存储过程对象
-     */
-    public OracleProcedure selectProcedureSimple(String schema, String procedureName) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, procedureName);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setProcedureName(procedureName);
-        return this.selectProcedure(param);
-    }
+//    /**
+//     * 查询存储过程信息(简要信息)
+//     *
+//     * @param schema        模式名称
+//     * @param procedureName 过程名称
+//     * @return 存储过程对象
+//     */
+//    public OracleProcedure selectProcedureSimple(String schema, String procedureName) {
+//        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, procedureName);
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        param.setProcedureName(procedureName);
+//        return this.selectProcedure(param);
+//    }
 
     /**
      * 查询存储过程信息

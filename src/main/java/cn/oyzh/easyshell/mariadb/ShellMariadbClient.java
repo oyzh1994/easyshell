@@ -483,37 +483,38 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         return results;
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 执行SQL语句
-     *
-     * @param dbName 数据库名称
-     * @param sql    SQL语句
-     * @return 执行结果
-     */
-    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String dbName, String sql) {
-        return this.executeSql(dbName, null, sql);
-    }
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 执行SQL语句
+//     *
+//     * @param dbName 数据库名称
+//     * @param sql    SQL语句
+//     * @return 执行结果
+//     */
+//    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String dbName, String sql) {
+//        return this.executeSql(dbName, null, sql);
+//    }
 
 
-    /**
-     * 执行SQL语句
-     *
-     * @param sql SQL语句
-     * @return 执行结果
-     */
-    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String sql) {
-        return this.executeSql(null, sql);
-    }
+//    /**
+//     * 执行SQL语句
+//     *
+//     * @param sql SQL语句
+//     * @return 执行结果
+//     */
+//    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String sql) {
+//        return this.executeSql(null, sql);
+//    }
 
+    @Override
     public int insertBatch(String database, String schema, List<String> sqlList) {
         String dbName = this.scopeOf(database, schema);
         return this.insertBatch(dbName, sqlList, false);
     }
-
-    public int insertBatch(String dbName, List<String> sqlList) {
-        return this.insertBatch(dbName, null, sqlList);
-    }
+//
+//    public int insertBatch(String dbName, List<String> sqlList) {
+//        return this.insertBatch(dbName, null, sqlList);
+//    }
 
 
     public int procedureSize(String database, String schema) {

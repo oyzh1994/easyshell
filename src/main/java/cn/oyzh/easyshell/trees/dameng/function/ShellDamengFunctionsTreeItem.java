@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.trees.dameng.function;
 
-import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
-import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.function.DamengFunction;
-import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
+import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.easyshell.trees.db.group.ShellDBFunctionGroupTreeItem;
+import cn.oyzh.easyshell.trees.db.object.ShellDBFunctionTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBObjectGroupTreeItemValue;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.FunctionSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -35,7 +35,7 @@ public class ShellDamengFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<S
 
     @Override
     protected List<DamengFunction> selectItems() {
-        return this.client().selectFunctionsSimple(this.dbName());
+        return this.client().selectFunctionsSimple(null, this.scopeName());
     }
 
     @Override

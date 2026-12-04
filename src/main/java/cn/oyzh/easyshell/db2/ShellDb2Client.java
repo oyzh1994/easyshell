@@ -5041,20 +5041,20 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询存储过程信息(简要信息)
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 存储过程对象
-     */
-    public Db2Procedure selectProcedureSimple(String schema, String procedureName) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, procedureName);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setProcedureName(procedureName);
-        return this.selectProcedure(param);
-    }
+//    /**
+//     * 查询存储过程信息(简要信息)
+//     *
+//     * @param schema        模式名称
+//     * @param procedureName 过程名称
+//     * @return 存储过程对象
+//     */
+//    public Db2Procedure selectProcedureSimple(String schema, String procedureName) {
+//        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, procedureName);
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        param.setProcedureName(procedureName);
+//        return this.selectProcedure(param);
+//    }
 
     /**
      * 查询存储过程信息

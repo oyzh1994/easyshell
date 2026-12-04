@@ -205,7 +205,7 @@ public class MariadbClientIntegrationTest {
         client.createEvent(DB_NAME, event);
         assertNotNull(client.selectEvent(DB_NAME, "mariadb_it_event"));
 
-        DBQueryResults<ShellMariadbExecuteResult> queryResults = client.executeSql(DB_NAME,
+        DBQueryResults<ShellMariadbExecuteResult> queryResults = client.executeSql(DB_NAME,null,
                 "SELECT `id`, `name` FROM `items`; SELECT COUNT(*) AS `count` FROM `items`");
         assertTrue(queryResults.isSuccess());
         assertEquals(2, queryResults.getResults().size());

@@ -156,9 +156,9 @@ public class MysqlComplexDataIntegrationTest {
         assertEquals(TABLE, queryResult.tableName());
         assertTrue(queryResult.isUpdatable());
 
-        MysqlColumn virtual = queryResult.getColumns().column("c_virtual");
-        MysqlColumn stored = queryResult.getColumns().column("c_stored");
-        MysqlColumn bool = queryResult.getColumns().column("c_bool");
+        MysqlColumn virtual = (MysqlColumn) queryResult.getColumns().column("c_virtual");
+        MysqlColumn stored = (MysqlColumn) queryResult.getColumns().column("c_stored");
+        MysqlColumn bool = (MysqlColumn) queryResult.getColumns().column("c_bool");
         assertNotNull(virtual);
         assertNotNull(stored);
         assertNotNull(bool);
@@ -171,7 +171,7 @@ public class MysqlComplexDataIntegrationTest {
         assertEquals(1, bool.getSize().intValue());
         assertTrue(bool.supportBoolean());
 
-        MysqlRecord record = new MysqlRecord(queryResult.getColumns());
+        MysqlRecord record = new MysqlRecord(DBColumns.of(queryResult.getColumns()));
         seedValues().forEach(record::putValue);
         assertFalse(record.getRecordData().columns().contains("c_virtual"));
         assertFalse(record.getRecordData().columns().contains("c_stored"));

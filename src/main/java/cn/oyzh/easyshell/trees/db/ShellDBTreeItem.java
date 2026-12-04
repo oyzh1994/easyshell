@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.trees.db;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
@@ -136,7 +138,42 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      * @return 库名称或者模式名称
      */
     public String dbName() {
-        return this.scopeName();
+        //        return this.scopeName();
+        RichTreeItem<?> item = this;
+        while (item != null) {
+            // 自身即作用域节点时由子类覆写提供名称，此处跳过以避免递归调用
+            if (item != this && item instanceof ShellDBDatabaseTreeItem<?, ?, ?, ?> owner) {
+                String scope = owner.scopeName();
+                if (scope != null) {
+                    return scope;
+                }
+            }
+            TreeItem<?> parent = item.getParent();
+            item = parent instanceof RichTreeItem<?> value ? value : null;
+        }
+        return null;
+    }
+
+    /**
+     * 获取库名称或者模式名称
+     *
+     * @return 库名称或者模式名称
+     */
+    public String schema() {
+        //        return this.scopeName();
+        RichTreeItem<?> item = this;
+        while (item != null) {
+            // 自身即作用域节点时由子类覆写提供名称，此处跳过以避免递归调用
+            if (item != this && item instanceof ShellDBSchemaTreeItem<?, ?, ?, ?> owner) {
+                String scope = owner.scopeName();
+                if (scope != null) {
+                    return scope;
+                }
+            }
+            TreeItem<?> parent = item.getParent();
+            item = parent instanceof RichTreeItem<?> value ? value : null;
+        }
+        return null;
     }
 
     /**

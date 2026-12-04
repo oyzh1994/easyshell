@@ -42,29 +42,29 @@ public class ShellSqliteTerminalPane extends DBTerminalPane {
 
     private ShellSqliteClient client;
 
-    /**
-     * 数据库名称
-     */
-    private String dbName;
-
-    /**
-     * 获取数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String getDbName() {
-        return dbName;
-    }
-
-    /**
-     * 设置数据库名称并刷新提示符
-     *
-     * @param dbName 数据库名称
-     */
-    public void setDbName(String dbName) {
-        this.dbName = dbName;
-        this.flushPrompt();
-    }
+//    /**
+//     * 数据库名称
+//     */
+//    private String dbName;
+//
+//    /**
+//     * 获取数据库名称
+//     *
+//     * @return 数据库名称
+//     */
+//    public String getDbName() {
+//        return dbName;
+//    }
+//
+//    /**
+//     * 设置数据库名称并刷新提示符
+//     *
+//     * @param dbName 数据库名称
+//     */
+//    public void setDbName(String dbName) {
+//        this.dbName = dbName;
+//        this.flushPrompt();
+//    }
 
     /**
      * 初始化

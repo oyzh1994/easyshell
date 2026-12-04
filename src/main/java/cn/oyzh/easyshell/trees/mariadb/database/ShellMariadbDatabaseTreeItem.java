@@ -477,7 +477,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 执行结果集
      */
     public DBQueryResults<ShellMariadbExecuteResult> executeSql(String sql) {
-        return this.client().executeSql(this.dbName(), sql);
+        return this.client().executeSql(this.dbName(),this.schema(), sql);
     }
 
     /**
