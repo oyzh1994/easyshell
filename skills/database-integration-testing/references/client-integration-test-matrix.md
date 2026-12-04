@@ -290,6 +290,24 @@ fail inside fx-db rather than in the dialect client. Check these first.
   (`ShellOracleHelper.buildSequenceDefinition`) for 11g.
 - JavaFX-free contract tests still need `ShellOracleColumnUtil.init()`: column metadata
   (size defaults, `supportSize`) is loaded statically and `createTable` fails without it.
+- `SQLCODE=-204` on `DROP TYPE`/`ALTER SEQUENCE ... RENAME` with `null."SCHEMA"."NAME"`:
+  DB2 object names for types, sequences and indexes are two-part only
+  (`"SCHEMA"."NAME"`), so a `DBUtil.wrap(dbName, schema, name)` with a null database
+  emits a three-part name. Resolve the scope first
+  (`DBUtil.wrap(scopeOf(dbName, schema), name, DBDialect.DB2)`) and never pass the raw
+  database/schema pair into `wrap` for those object kinds.
+- `SQLCODE=-624` on `ALTER TABLE ... ALTER COLUMN` for a primary-key column: the
+  DB2 table alter generator decided "drop the PK first" from
+  `param.isExistPrimaryKey()`, which the DB2 tree item never sets. Key that precondition
+  on `existPrimaryKey || !primaryKeys.isEmpty()` and set the flag in the tree item.
+- `NullPointerException` in `showCreateType` / type clone on DB2: `selectTypes` filled
+  only NAME/TYPECODE. Assemble `createDefinition` through
+  `ShellDb2Helper.getTypeDefinition` inside `selectTypes` and backfill `schema`.
+- Exported XML writes `<>` for an empty string and the import side reports
+  `NULL_STRING expected null, but was:<>`: the DB2 formatter had no `xmlValue`
+  override, so `ShellDb2DataImportHelper.encodeXmlValue` never ran. Override `xmlValue`,
+  and remember HTML output escapes `'` as `&apos;`, so HTML assertions must use the
+  escaped form.
 
 ## Commands
 

@@ -37,6 +37,7 @@ import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
@@ -592,7 +593,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
 
             client.cloneSequence(null, SCHEMA, sequence, clone);
             assertNotNull(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, clone)));
-            client.renameSequence(SCHEMA, clone, renamed);
+            client.renameSequence(null, SCHEMA, clone, renamed);
             assertTrue(client.existObject(SCHEMA, renamed, "SEQUENCE"));
             client.dropSequence(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, renamed)));
             assertFalse(client.existObject(SCHEMA, renamed, "SEQUENCE"));
@@ -704,6 +705,51 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             dropType(type);
             dropType(clone);
             dropType(renamed);
+        }
+    }
+
+    /**
+     * 三级参数契约入口：父表查询、批量插入与例程参数。
+     *
+     * <p>{@code selectParentTables} 走共享模板，{@code insertBatch} 与
+     * {@code listRoutineParam} 走本轮迁移后的四参签名。</p>
+     */
+    @Test
+    public void contractEntriesUseThreeLevelParameters() throws Exception {
+        String parent = "CONTRACT_PARENT";
+        String child = "CONTRACT_CHILD";
+        String functionName = "CONTRACT_FUNCTION";
+        dropTable(child);
+        dropTable(parent);
+        dropFunction(functionName);
+        try {
+            execute("CREATE TABLE " + quoted(parent) + " (\"id\" INTEGER NOT NULL PRIMARY KEY)");
+            execute("CREATE TABLE " + quoted(child) + " (\"id\" INTEGER NOT NULL PRIMARY KEY,"
+                    + " \"parent_id\" INTEGER,"
+                    + " CONSTRAINT \"FK_CONTRACT_PARENT\" FOREIGN KEY (\"parent_id\")"
+                    + " REFERENCES " + quoted(parent) + " (\"id\"))");
+
+            List<String> parents = client.selectParentTables(null, SCHEMA, child);
+            assertTrue(parents.toString(), parents.stream()
+                    .anyMatch(name -> name.equalsIgnoreCase(parent)));
+
+            int result = client.insertBatch(null, SCHEMA, List.of(
+                    "INSERT INTO " + quoted(parent) + " (\"id\") VALUES (1)",
+                    "INSERT INTO " + quoted(parent) + " (\"id\") VALUES (2)"), false);
+            assertTrue("insertBatch result=" + result, result >= 2);
+            assertEquals(2, number(scalarValue(
+                    "SELECT COUNT(*) FROM " + quoted(parent))).intValue());
+
+            createFunction(functionName, 7);
+            List<Db2RoutineParam> params =
+                    client.listRoutineParam(null, SCHEMA, functionName, "FUNCTION");
+            assertNotNull(params);
+            assertFalse(params.isEmpty());
+            assertFalse(client.listFunctionParam(null, SCHEMA, functionName).isEmpty());
+        } finally {
+            dropFunction(functionName);
+            dropTable(child);
+            dropTable(parent);
         }
     }
 

@@ -550,7 +550,10 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
 
         // 删除主键
-        if (param.isExistPrimaryKey()) {
+        // 原主键是否存在的判断不能只看 existPrimaryKey：DB2 树节点只回填了原主键约束名，
+        // 只看标志位会漏掉 DROP CONSTRAINT，ADD PRIMARY KEY 直接报 SQLCODE=-624。
+        if (param.isExistPrimaryKey() || (param.getPrimaryKeys() != null
+                && !param.getPrimaryKeys().isEmpty())) {
             for (String primaryKey : param.getPrimaryKeys()) {
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
                 builder.append(" DROP CONSTRAINT ");

@@ -689,7 +689,8 @@ public class Db2ComplexTypeClientIntegrationTest {
             if ("html".equals(format)) {
                 String html = Files.readString(file);
                 assertTrue(html.contains("<!DOCTYPE html>"));
-                assertTrue(html.contains("alpha O'Reilly"));
+                // HTML 写入器沿用 XML 转义规则，单引号会输出为 &apos;
+                assertTrue(html.contains("alpha O&apos;Reilly"));
                 continue;
             }
 

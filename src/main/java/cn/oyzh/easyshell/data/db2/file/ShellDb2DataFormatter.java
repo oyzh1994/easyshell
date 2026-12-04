@@ -111,9 +111,26 @@ public class ShellDb2DataFormatter extends ShellDBDataFormatter {
         return value.toString();
     }
 
+    /**
+     * XML 字段值处理
+     * <p>
+     * XML 的空元素无法区分 NULL 与空字符串（读取端只有一个空文本），
+     * 导出时必须写入 {@link ShellDb2DataImportHelper#encodeXmlValue} 的显式标记，
+     * 导入端的 {@code decodeXmlValue} 才能还原两者。
+     *
+     * @param dbColumn 字段
+     * @param value    原始值
+     * @param config   导出配置
+     * @return 写入值
+     */
     @Override
-    public Object parameterizedSql(DBColumn dbColumn, Object value, DBDataExportConfig config) {
-        Db2Column column = (Db2Column) dbColumn;
+    public Object xmlValue(DBColumn dbColumn, Object value, DBDataExportConfig config) {
+        return ShellDb2DataImportHelper.encodeXmlValue(
+                this.parameterized(dbColumn, value, config));
+    }
+
+    @Override
+    public Object parameterizedSql(DBColumn dbColumn, Object value, DBDataExportConfig config) {        Db2Column column = (Db2Column) dbColumn;
         if (value == null) {
             return "NULL";
         }

@@ -47,7 +47,7 @@
 | PostgreSQL | 6895 | 44 |
 | Oracle | 5648 | 60 |
 | SQL Server | 6047 | 56 |
-| DB2 | 6368 | 96 |
+| DB2 | 5610 | 98 |
 | H2 | 3922 | 88 |
 | SQLite | 2788 | 44 |
 | 达梦 | 4442 | 74 |
@@ -90,7 +90,7 @@
 | 方言 | 位置 | 现象 | 判定 |
 | --- | --- | --- | --- |
 | 达梦 | `alterSchema` | `try { return true; }`，不执行任何 DDL | 假成功，需改为真实 `ALTER USER` 或明确抛不支持 |
-| DB2 | `createDatabase/alterDatabase/dropDatabase` | 均 `return false`/空实现 | 需确认 DB2 是否真不支持；若支持应实现 |
+| DB2 | `createDatabase/alterDatabase/dropDatabase` | 抛 `ShellException`（DB2 无 `CREATE DATABASE` 语句，库由实例级 `db2 create db` 创建） | 已确认属明确不支持，非假成功，保留 |
 | MySQL | 集成测试 `MysqlComplexDataIntegrationTest` | `JDBC provider manager is not configured` | 测试未触发 `ShellJdbcDriverContext` 静态初始化 |
 | MySQL | `MysqlTableCreateLengthTest` | 文本断言 `suggestSize` 全方言缺失 | 既有失败，与本轮 client 契约无关，单独记录 |
 
@@ -134,7 +134,7 @@
 | PostgreSQL | 完成 | 完成 | 完成 | 完成 |
 | SQL Server | 完成 | 完成 | 完成 | 完成 |
 | Oracle | 完成 | 完成 | 完成 | 完成 |
-| DB2 | 待办 | 待办 | 待办 | 待办 |
+| DB2 | 完成 | 完成 | 完成 | 完成 |
 | 达梦 | 待办 | 待办 | 待办 | 待办 |
 
 ## 7. 验证记录
@@ -329,3 +329,42 @@
 - Oracle 全量 51 例通过
 - 版本差异：`C_JSON`/`C_VECTOR` 等原生类型仅 23c 存在，断言需按 `oracle.test.mode` 分段；
   11g 的序列 DDL 不认 `GLOBAL/NOKEEP/NOSCALE`，`showCreateSequence` 走数据字典兜底组装
+
+### 7.8 DB2（2026-12-05）
+
+改动摘要：
+
+- 方言层：清理注释死代码约 760 行（24 个整块 + 方法体内残留），
+  `ShellDb2Client` 6368 → 5610 行。
+- 方言层：`listRoutineParam` 迁为四参 `(database, schema, name, type)` 并补 `@Override`，
+  内部按 `scopeOf` 折算单模式后查询；删除 `listFunctionParam(schema, name)` /
+  `listProcedureParam(schema, name)`，客户端内部 4 处调用改走 `listRoutineParam`。
+- 方言层：`renameSequence` 迁为四参 `(database, schema, old, new)`；`selectPrimaryKeys`
+  补 `@Override`（原文件存在重复注解 + javadoc 缺 `dbName`）。
+- 方言层：`selectTypes` 只回填 NAME/TYPECODE，`createDefinition` 恒空，导致
+  `showCreateType` 返回 null、类型克隆/变更 NPE；改为在 `selectTypes` 内补齐
+  `ShellDb2Helper.getTypeDefinition` 与 `schema`。
+- 方言层（DB2 两段名）：`alertType`/`renameType` 用 `DBUtil.wrap(dbName, schema, name)`
+  拼出 `null."SCHEMA"."NAME"` 三段名（DB2 类型/序列/索引只接受两段），报 `SQLCODE=-204`；
+  改为一律 `DBUtil.wrap(scopeOf(dbName, schema), name, DBDialect.DB2)`。
+- 方言层：`Db2TableAlertSqlGenerator` 的「先删主键再改列」前置判断只看
+  `existPrimaryKey`，而 DB2 树节点未置位该标记，改复合判断
+  `existPrimaryKey || 主键列表非空`，树节点同步补 `setExistPrimaryKey`；
+  此前改主键列类型直接 `SQLCODE=-624`。
+- 方言层：`ShellDb2DataFormatter` 缺失 `xmlValue` 覆写，导出 XML 全格式时空串被写成
+  `<></>`（导入端 `NULL_STRING expected null, but was:<>`）；补
+  `xmlValue` 调 `ShellDb2DataImportHelper.encodeXmlValue`。
+- 测试：`Db2ObjectLifecycleClientIntegrationTest` 新增 `contractEntriesUseThreeLevelParameters`
+  （父表查询三参、`insertBatch` 四参、`listRoutineParam` 四参与 `listFunctionParam` 默认实现）；
+  `Db2ComplexTypeClientIntegrationTest` 的 HTML 断言改为 `alpha O&apos;Reilly`
+  （HTML 输出按 XML 规则转义单引号）。
+
+测试类与用例数：
+
+- `Db2ObjectLifecycleClientIntegrationTest` 15 例（表/视图/索引触发器/外键父表/序列与类型/
+  例程/批量插入/三级参数契约）
+- `Db2ComplexTypeClientIntegrationTest` 13 例、`Db2DdlSyntaxTest` 22 例、
+  `Db2IntegrationTest` 20 例、`Db2RecordTableSelectionTest` 1 例
+- DB2 全量 96 例通过（`mvn -o test -Dtest='cn.oyzh.easyshell.db2.**'`）
+- 契约测试的模式（`ESDB2`/`ESDB2DST`）需按 VIEW/TABLE/SEQUENCE/TYPE 逐类清理，
+  `DROP SCHEMA ... RESTRICT` 要求模式为空

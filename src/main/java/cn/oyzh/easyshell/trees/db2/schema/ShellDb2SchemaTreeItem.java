@@ -414,6 +414,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
         param.setTriggers(triggers);
         param.setForeignKeys(foreignKeys);
         param.setPrimaryKeys(this.selectPrimaryKeys(table.getName()));
+        param.setExistPrimaryKey(!param.getPrimaryKeys().isEmpty());
         param.setExistAutoIncrement(this.existAutoIncrement(table.getName()));
         return param;
     }
@@ -837,7 +838,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param newSequenceName 新序列名称
      */
     public void renameSequence(String oldSequenceName, String newSequenceName) {
-        this.client().renameSequence(this.schema(), oldSequenceName, newSequenceName);
+        this.client().renameSequence(this.dbName(), this.schema(), oldSequenceName, newSequenceName);
     }
 
     /**
