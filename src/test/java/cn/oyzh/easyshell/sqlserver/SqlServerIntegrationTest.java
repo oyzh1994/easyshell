@@ -102,6 +102,8 @@ public class SqlServerIntegrationTest {
         user = System.getProperty("sqlserver.user", "sa");
         password = System.getProperty("sqlserver.password", "easyshell@2026");
         ShellSqlServerColumnUtil.init();
+        // 连接建立依赖 JDBC provider manager，必须先完成驱动上下文初始化
+        cn.oyzh.easyshell.driver.ShellJdbcDriverContext.initialize();
         try (Socket socket = new Socket()) {
             socket.connect(new InetSocketAddress(host, port), 3000);
         }
@@ -236,7 +238,7 @@ public class SqlServerIntegrationTest {
         updateParam.setPrimaryKey(primaryKey);
         assertEquals(1, client.updateRecord(updateParam));
 
-        assertEquals(clone, client.cloneTable(SOURCE_SCHEMA, table, clone, true));
+        assertEquals(clone, client.cloneTable(DATABASE, SOURCE_SCHEMA, table, clone, true));
         assertEquals(1, client.selectRecordCount(selectParamFor(SOURCE_SCHEMA, clone)));
         assertFalse(client.selectColumns(new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, clone)).isEmpty());
 
@@ -608,7 +610,7 @@ public class SqlServerIntegrationTest {
         procedureParam.setSchema(SOURCE_SCHEMA);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
-        client.cloneProcedure(SOURCE_SCHEMA, procedureName, procedureClone);
+        client.cloneProcedure(DATABASE, SOURCE_SCHEMA, procedureName, procedureClone);
         assertEquals("SELF", client.<SqlServerProcedure>selectProcedure(null, SOURCE_SCHEMA, procedureClone).getSecurityType());
 
         SqlServerFunction function = new SqlServerFunction();
@@ -622,7 +624,7 @@ public class SqlServerIntegrationTest {
         functionParam.setSchema(SOURCE_SCHEMA);
         functionParam.setFunction(function);
         client.createFunction(functionParam);
-        client.cloneFunction(SOURCE_SCHEMA, functionName, functionClone);
+        client.cloneFunction(DATABASE, SOURCE_SCHEMA, functionName, functionClone);
         var cloneResult = client.executeSql(null, SOURCE_SCHEMA,
                 "SELECT [EASYSHELL_SRC].[" + functionClone + "]() AS [answer]");
         assertEquals(1, ((Number) cloneResult.getResults().getFirst()
@@ -687,7 +689,7 @@ public class SqlServerIntegrationTest {
 
         for (String type : List.of("csv", "json", "xml", "txt", "xls", "xlsx")) {
             client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + target + "]");
-            client.cloneTable(SOURCE_SCHEMA, source, target, false);
+            client.cloneTable(DATABASE, SOURCE_SCHEMA, source, target, false);
             ShellDataImportFile importFile = new ShellDataImportFile();
             importFile.setScope(SOURCE_SCHEMA);
             importFile.setClient(client);
@@ -1140,7 +1142,7 @@ public class SqlServerIntegrationTest {
                 .anyMatch(item -> procedure.equals(item.getName())));
         assertTrue(client.selectSequencesSimple(DATABASE, TARGET_SCHEMA).stream()
                 .anyMatch(item -> sequence.equals(item.getName())));
-        assertTrue(client.indexes(TARGET_SCHEMA, parent).stream()
+        assertTrue(client.indexes(DATABASE, TARGET_SCHEMA, parent).stream()
                 .anyMatch(index -> "IX_TRANSPORT_PARENT_NAME".equals(index.getName())
                         && "NONCLUSTERED".equalsIgnoreCase(index.getMethod())));
         assertFalse(client.selectChecks(null, TARGET_SCHEMA, parent).isEmpty());

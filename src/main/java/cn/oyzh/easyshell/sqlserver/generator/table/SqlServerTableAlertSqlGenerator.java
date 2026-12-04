@@ -257,7 +257,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
     private void dropPrimaryKey(DBTableAlertParam<?> param) {
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
         // 删除主键，使用原主键名称
-        if (param.isExistPrimaryKey()) {
+        if (this.hasExistPrimaryKey(param)) {
             for (String primaryKey : param.getPrimaryKeys()) {
                 if (StringUtil.isBlank(primaryKey)) {
                     continue;
@@ -277,7 +277,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         int len;
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
-        String primaryKeyName = param.isExistPrimaryKey()
+        String primaryKeyName = this.hasExistPrimaryKey(param)
                 ? param.getPrimaryKeys().stream()
                         .filter(StringUtil::isNotBlank)
                         .findFirst()
@@ -311,7 +311,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @return 是否需要重建主键
      */
     private boolean primaryKeyColumnNeedsAlter(DBTableAlertParam<?> param) {
-        if (!param.isExistPrimaryKey()) {
+        if (!this.hasExistPrimaryKey(param)) {
             return false;
         }
         for (DBColumn column : param.primaryKeys()) {
@@ -324,6 +324,20 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
         return false;
+    }
+
+    /**
+     * 判断表是否已有主键
+     * <p>
+     * {@code existPrimaryKey} 由界面显式置位，部分调用方只传原主键名列表，
+     * 两者任一成立即视为存在主键，避免漏掉「先删主键再改列」的前置步骤。
+     *
+     * @param param 表修改参数
+     * @return 是否已有主键
+     */
+    private boolean hasExistPrimaryKey(DBTableAlertParam<?> param) {
+        return param.isExistPrimaryKey()
+                || (param.getPrimaryKeys() != null && !param.getPrimaryKeys().isEmpty());
     }
 
     /**

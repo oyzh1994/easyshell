@@ -132,7 +132,7 @@
 | H2 | 完成 | 完成 | 完成 | 完成 |
 | SQLite | 完成 | 完成 | 完成 | 完成 |
 | PostgreSQL | 完成 | 完成 | 完成 | 完成 |
-| SQL Server | 待办 | 待办 | 待办 | 待办 |
+| SQL Server | 完成 | 完成 | 完成 | 完成 |
 | Oracle | 待办 | 待办 | 待办 | 待办 |
 | DB2 | 待办 | 待办 | 待办 | 待办 |
 | 达梦 | 待办 | 待办 | 待办 | 待办 |
@@ -244,3 +244,43 @@
 - 数据格式往返用例的 NULL 语义：源表 `dt_demo_misc.c_jsonpath` 存在 NULL 行，JSON 导出保留
   `null` 并回读为 `null`（断言源/导入 NULL 计数一致）；csv/txt 无法区分 NULL 与空串，
   按等价空值处理，仅校验非空值是未二次转义的原始 JSON 文本。
+
+### 7.6 SQL Server（2026-12-05）
+
+改动摘要：
+
+- 方言层：删除 11 处遗留单作用域入口与重复覆写——`selectSequences(schema)`、
+  `isViewUpdatable(schema, view)`、`indexes(schema, table)`、`insertBatch(schema, list, bool)`、
+  `cloneTable/cloneView/cloneFunction/cloneProcedure(schema, ...)`、
+  `listRoutineParam(schema, ...)`、`renameSequence(schema, ...)`，以及自造且按数量判断的
+  `existTrigger(database, scope, name)`（改走 `DBClient` 模板：applyScope + 名称匹配）。
+- 方言层：`selectSequences(database, schema)` 未把库写入查询参数（恒为 `null`），补齐。
+- 方言层：`dropView(DBView)` 在模式为空时静默 return，改为 `DBUtil.wrap(dbName, schema, name)`
+  + `executeSqlSimple`，缺模式时按两段名解析默认模式。
+- 方言层：`createSchema(DBSchema)` / `alterSchema(DBSchema)` 丢弃 `DBSchema.getDbName()`，
+  库参数恒为 `null`，改为取自带库名；`alterSchema` 原本 `try { return true; }` 假成功，
+  SQL Server 无原生模式重命名（`ALTER SCHEMA ... TRANSFER` 会让两段式引用集体失效），
+  改为返回 `false` 并告警，与 DB2 口径一致。
+- 方言层：删除 `showCreateTableLegacy`（263 行死代码，内部还在查 `PG_CATALOG`，无任何调用点）。
+- 方言层：`selectTypes(DBTypeSelectParam)` 重构后只查 NAME/IS_TABLE_TYPE，不再组装
+  `createDefinition`，导致 `showCreateType` 返回 null、转储别名类型 NPE；补齐别名类型
+  （`CREATE TYPE ... FROM <基类型> [NULL|NOT NULL]`）与表类型（列/IDENTITY/DEFAULT/计算列/键）
+  的 DDL 组装，并回填 `dbName`/`schema`；`existType` 的三参误把模式当库名，一并修正。
+- 方言层：`SqlServerRecord.putValue(String, Object)` 用裸 `new SqlServerColumn(name)` 建属性，
+  丢失生成列标记；改为优先取记录自带列元数据，属性只读位对齐 MySQL (`isGenerated`) 与
+  Oracle (`isDmlWritable`) 的写法。
+- 方言层：`SqlServerTableAlertSqlGenerator` 的「先删主键再改列」判断只看
+  `existPrimaryKey`，而 SQL Server 树节点从未置位该标记（仅 MySQL/MariaDB 置位），
+  导致改主键列类型直接报 `The object 'PK__...' is dependent on column`；生成器改为
+  `existPrimaryKey || 原主键名列表非空`，树节点同步补 `setExistPrimaryKey`。
+- 测试：`SqlServerIntegrationTest`、`SqlServerDesignUiTest` 补 `ShellJdbcDriverContext.initialize()`
+  （此前直接抛 `JDBC provider manager is not configured`）；旧单作用域调用迁移到三/四/五参签名。
+
+测试类与用例数：
+
+- `SqlServerClientContractIntegrationTest` 7 例（表/视图/索引触发器/外键父表/序列与别名类型/例程/批量插入）
+- `SqlServerIntegrationTest` 18 例、`SqlServerDesignUiTest` 15 例
+- SQL Server 全量 40 例通过
+- 共享层回归 `db.**` + `driver.**` 128 例通过
+- 契约测试的模式重建：SQL Server 的 `DROP SCHEMA` 不支持 CASCADE，重跑前需按
+  VIEW/PROCEDURE/FUNCTION/TABLE/SEQUENCE/TYPE 逐类清理

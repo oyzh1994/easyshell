@@ -1,0 +1,415 @@
+package cn.oyzh.easyshell.sqlserver;
+
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
+import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
+import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
+import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
+import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
+import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
+import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
+import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
+import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
+import org.junit.AfterClass;
+import org.junit.Assume;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import java.math.BigInteger;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.Statement;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * SQL Server 客户端契约集成测试。
+ *
+ * <p>SQL Server 是库 + 模式分层方言，连接按库划分：契约入口以
+ * {@code (database, schema, ...)} 三级参数调用，模式级对象全部落在测试模式内。
+ * 覆盖表/视图/索引/触发器/序列/类型/例程生命周期、外键父表模板与批量插入四参。</p>
+ */
+public class SqlServerClientContractIntegrationTest {
+
+    private static final String HOST = property("sqlserver.host", "SQLSERVER_HOST", "127.0.0.1");
+    private static final int PORT = Integer.parseInt(property("sqlserver.port", "SQLSERVER_PORT", "14333"));
+    private static final String USER = property("sqlserver.user", "SQLSERVER_USER", "sa");
+    private static final String PASSWORD = property("sqlserver.password", "SQLSERVER_PASSWORD", "easyshell@2026");
+    private static final String DATABASE = property("sqlserver.database", "SQLSERVER_DATABASE", "EASYSHELL_SQLSERVER");
+    private static final String SCHEMA = "EASYSHELL_CONTRACT";
+
+    private static ShellSqlServerClient client;
+
+    @BeforeClass
+    public static void setUp() throws Throwable {
+        Assume.assumeTrue("SQL Server endpoint is not reachable", isReachable(HOST, PORT));
+        ShellJdbcDriverContext.initialize();
+        ShellSqlServerColumnUtil.init();
+        ensureDatabase();
+        client = openClient();
+        recreateSchema();
+    }
+
+    @AfterClass
+    public static void tearDown() {
+        try {
+            if (client != null && client.existSchema(DATABASE, SCHEMA)) {
+                dropSchemaObjects();
+                client.dropSchema(DATABASE, SCHEMA);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (client != null) {
+                client.close();
+            }
+        }
+    }
+
+    /**
+     * 表创建/查询/重命名/克隆/删除，及数量统计。
+     */
+    @Test
+    public void tableLifecycle() {
+        String tableName = "contract_table";
+        client.createTable(table(tableName, "id", "name"));
+
+        assertNotNull(client.selectTable(DATABASE, SCHEMA, tableName));
+        assertTrue(client.selectTablesSimple(DATABASE, SCHEMA).stream()
+                .anyMatch(item -> tableName.equalsIgnoreCase(item.getName())));
+        assertFalse(client.selectColumns(new DBColumnSelectParam(DATABASE, SCHEMA, tableName)).isEmpty());
+
+        String ddl = client.showCreateTable(DATABASE, SCHEMA, tableName);
+        assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
+
+        client.renameTable(DATABASE, SCHEMA, tableName, "contract_table_renamed");
+        assertNotNull(client.selectTable(DATABASE, SCHEMA, "contract_table_renamed"));
+
+        String cloneName = client.cloneTable(DATABASE, SCHEMA, "contract_table_renamed", "contract_table_clone", false);
+        assertNotNull(cloneName);
+        assertNotNull(client.selectTable(DATABASE, SCHEMA, cloneName));
+
+        assertTrue(client.tableSize(DATABASE, SCHEMA) >= 1);
+        client.dropTable(DATABASE, SCHEMA, cloneName);
+        client.dropTable(DATABASE, SCHEMA, "contract_table_renamed");
+    }
+
+    /**
+     * 视图创建/查询/列/可更新性/重命名/克隆/删除。
+     */
+    @Test
+    public void viewLifecycle() {
+        String tableName = "contract_view_base";
+        client.createTable(table(tableName, "id", "name"));
+
+        SqlServerView view = new SqlServerView();
+        view.setDbName(DATABASE);
+        view.setSchema(SCHEMA);
+        view.setName("contract_view");
+        view.setDefinition("SELECT [id], [name] FROM [" + SCHEMA + "].[" + tableName + "]");
+        DBViewCreateParam<SqlServerView> param = new DBViewCreateParam<>(view);
+        client.createView(param);
+
+        assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view")));
+        assertTrue(client.existView(DATABASE, SCHEMA, "contract_view"));
+        assertFalse(client.viewColumns(new DBColumnSelectParam(DATABASE, SCHEMA, "contract_view")).isEmpty());
+        assertTrue(client.isViewUpdatable(DATABASE, SCHEMA, "contract_view"));
+        assertTrue(client.viewSize(DATABASE, SCHEMA) >= 1);
+        String ddl = client.showCreateView(DATABASE, SCHEMA, "contract_view");
+        assertTrue(ddl, ddl.toUpperCase().contains("VIEW"));
+
+        client.renameView(DATABASE, SCHEMA, "contract_view", "contract_view_renamed");
+        assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_renamed")));
+
+        client.cloneView(DATABASE, SCHEMA, "contract_view_renamed", "contract_view_clone");
+        assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_clone")));
+
+        client.dropView(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_clone")));
+        client.dropView(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_renamed")));
+        client.dropTable(DATABASE, SCHEMA, tableName);
+    }
+
+    /**
+     * 索引与触发器：验证 {@code dropIndex} 走「索引名 + ON 表」语法、
+     * {@code existTrigger} 走共享模板（applyScope + 名称匹配）。
+     */
+    @Test
+    public void indexAndTrigger() {
+        String tableName = "contract_index_base";
+        client.createTable(table(tableName, "id", "name"));
+
+        client.executeIndexSql(DATABASE, SCHEMA, List.of(
+                "CREATE INDEX [idx_contract_name] ON [" + SCHEMA + "].[" + tableName + "] ([name])"));
+        assertTrue(client.existIndex(DATABASE, SCHEMA, "idx_contract_name"));
+        assertFalse(client.selectIndexes(new DBIndexSelectParam(DATABASE, SCHEMA, "idx_contract_name")).isEmpty());
+        assertNotNull(client.selectIndexDefinition(DATABASE, SCHEMA, "idx_contract_name"));
+
+        client.executeSqlSimple(DATABASE, SCHEMA, "CREATE TRIGGER [" + SCHEMA + "].[trg_contract] ON ["
+                + SCHEMA + "].[" + tableName + "] AFTER INSERT AS BEGIN SET NOCOUNT ON; END");
+        assertTrue(client.existTrigger(DATABASE, SCHEMA, "trg_contract"));
+        assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DATABASE, SCHEMA, tableName)).isEmpty());
+        String triggerDdl = client.showCreateTrigger(DATABASE, SCHEMA, "trg_contract");
+        assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
+
+        client.dropTrigger(DATABASE, SCHEMA, "trg_contract", tableName);
+        assertFalse(client.existTrigger(DATABASE, SCHEMA, "trg_contract"));
+
+        // SQL Server 与 MySQL 同属「索引名不带模式前缀 + ON 表名」语法
+        client.dropIndex(DATABASE, SCHEMA, "idx_contract_name", tableName);
+        assertFalse(client.existIndex(DATABASE, SCHEMA, "idx_contract_name"));
+
+        client.dropTable(DATABASE, SCHEMA, tableName);
+    }
+
+    /**
+     * 外键父表（DBClient 模板）与检查约束。
+     */
+    @Test
+    public void foreignKeyParentTables() {
+        String parent = "contract_parent";
+        String child = "contract_child";
+        client.createTable(table(parent, "id", "name"));
+        client.executeSqlSimple(DATABASE, SCHEMA, "CREATE TABLE [" + SCHEMA + "].[" + child + "] ("
+                + "[id] BIGINT NOT NULL PRIMARY KEY,"
+                + "[parent_id] BIGINT NULL,"
+                + "CONSTRAINT [chk_contract_parent] CHECK ([parent_id] > 0),"
+                + "CONSTRAINT [fk_contract_parent] FOREIGN KEY ([parent_id]) REFERENCES ["
+                + SCHEMA + "].[" + parent + "] ([id]))");
+
+        List<String> parents = client.selectParentTables(DATABASE, SCHEMA, child);
+        assertTrue(parents.toString(), parents.stream().anyMatch(item -> item.equalsIgnoreCase(parent)));
+        assertFalse(client.selectForeignKeys(new DBForeignKeySelectParam(DATABASE, SCHEMA, child)).isEmpty());
+        assertFalse(client.selectChecks(DATABASE, SCHEMA, child).isEmpty());
+
+        client.dropTable(DATABASE, SCHEMA, child);
+        client.dropTable(DATABASE, SCHEMA, parent);
+    }
+
+    /**
+     * 序列与别名类型生命周期（含 {@code showCreateType} 的 DDL 组装）。
+     */
+    @Test
+    public void sequenceAndTypeLifecycle() throws Exception {
+        SqlServerSequence sequence = new SqlServerSequence();
+        sequence.setSchema(SCHEMA);
+        sequence.setName("seq_contract");
+        sequence.setCurrentVal(BigInteger.valueOf(10));
+        sequence.setIncrementBy(BigInteger.ONE);
+        DBSequenceCreateParam<SqlServerSequence> createParam = new DBSequenceCreateParam<>(DATABASE, SCHEMA);
+        createParam.setSequence(sequence);
+        client.createSequence(createParam);
+
+        assertNotNull(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_contract")));
+        assertTrue(client.sequenceSize(DATABASE, SCHEMA) >= 1);
+
+        client.renameSequence(DATABASE, SCHEMA, "seq_contract", "seq_contract_renamed");
+        assertNotNull(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_contract_renamed")));
+        client.dropSequence(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_contract_renamed")));
+
+        // 别名类型：selectTypes 必须带回可直接执行的 CREATE TYPE 定义
+        client.executeSqlSimple(DATABASE, SCHEMA,
+                "CREATE TYPE [" + SCHEMA + "].[phone] FROM NVARCHAR(20) NOT NULL");
+        List<SqlServerTypeDefinition> types = client.selectTypes(new DBTypeSelectParam(DATABASE, SCHEMA));
+        SqlServerTypeDefinition phone = types.stream()
+                .filter(item -> "phone".equalsIgnoreCase(item.getName()))
+                .findFirst()
+                .orElseThrow();
+        assertEquals(SCHEMA, phone.getSchema());
+        // 基类型名沿用 sys.types 的大小写，比较时统一转大写
+        assertTrue(phone.getCreateDefinition(), phone.getCreateDefinition().toUpperCase()
+                .contains(("CREATE TYPE [" + SCHEMA + "].[phone] FROM NVARCHAR(20) NOT NULL").toUpperCase()));
+        assertTrue(client.existType(DATABASE, SCHEMA, "phone"));
+        String typeDdl = client.showCreateType(DATABASE, SCHEMA, "phone");
+        assertTrue(typeDdl, typeDdl.contains("CREATE TYPE"));
+
+        client.dropType(phone);
+        assertFalse(client.existType(DATABASE, SCHEMA, "phone"));
+    }
+
+    /**
+     * 例程创建/查询/参数（库+模式+名称）/删除。
+     */
+    @Test
+    public void routineLifecycle() throws Exception {
+        SqlServerFunction function = new SqlServerFunction();
+        function.setDbName(DATABASE);
+        function.setSchema(SCHEMA);
+        function.setName("contract_function");
+        function.setDefinition("RETURN 42;");
+        SqlServerRoutineParam returnParam = new SqlServerRoutineParam();
+        returnParam.setType("INT");
+        function.setReturnParam(returnParam);
+        DBFunctionCreateParam<SqlServerFunction> functionParam = new DBFunctionCreateParam<>(DATABASE, SCHEMA);
+        functionParam.setFunction(function);
+        client.createFunction(functionParam);
+
+        assertNotNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "contract_function")));
+        assertFalse(client.selectFunctions(DATABASE, SCHEMA).isEmpty());
+        assertTrue(client.functionSize(DATABASE, SCHEMA) >= 1);
+        String ddl = client.showCreateFunction(DATABASE, SCHEMA, "contract_function");
+        assertTrue(ddl, ddl.toUpperCase().contains("FUNCTION"));
+        assertNotNull(client.listFunctionParam(DATABASE, SCHEMA, "contract_function"));
+
+        SqlServerProcedure procedure = new SqlServerProcedure();
+        procedure.setDbName(DATABASE);
+        procedure.setSchema(SCHEMA);
+        procedure.setName("contract_procedure");
+        procedure.setDefinition("SELECT 1 AS [answer];");
+        DBProcedureCreateParam<SqlServerProcedure> procedureParam = new DBProcedureCreateParam<>(DATABASE, SCHEMA);
+        procedureParam.setProcedure(procedure);
+        client.createProcedure(procedureParam);
+
+        assertNotNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_procedure")));
+        assertFalse(client.selectProcedures(DATABASE, SCHEMA).isEmpty());
+        assertTrue(client.procedureSize(DATABASE, SCHEMA) >= 1);
+        assertNotNull(client.listProcedureParam(DATABASE, SCHEMA, "contract_procedure"));
+
+        client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_procedure")));
+        client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "contract_function")));
+    }
+
+    /**
+     * 批量插入四参入口。
+     */
+    @Test
+    public void batchInsert() {
+        String tableName = "contract_batch";
+        client.createTable(table(tableName, "id", "name"));
+        int result = client.insertBatch(DATABASE, SCHEMA, List.of(
+                "INSERT INTO [" + SCHEMA + "].[" + tableName + "] ([id], [name]) VALUES (1, 'a')",
+                "INSERT INTO [" + SCHEMA + "].[" + tableName + "] ([id], [name]) VALUES (2, 'b')"), false);
+        assertTrue("insertBatch result=" + result, result >= 2);
+        String count = client.queryString(DATABASE, SCHEMA,
+                "SELECT COUNT(*) FROM [" + SCHEMA + "].[" + tableName + "]");
+        assertTrue(count, "2".equals(count));
+        client.dropTable(DATABASE, SCHEMA, tableName);
+    }
+
+    private static DBTableCreateParam<SqlServerTable> table(String tableName, String... columnNames) {
+        SqlServerTable table = new SqlServerTable();
+        table.setDbName(DATABASE);
+        table.setSchema(SCHEMA);
+        table.setName(tableName);
+        List<SqlServerColumn> columns = new ArrayList<>();
+        for (String columnName : columnNames) {
+            SqlServerColumn column = new SqlServerColumn();
+            column.setName(columnName);
+            column.setSchema(SCHEMA);
+            column.setTableName(tableName);
+            if ("id".equals(columnName)) {
+                column.setType("BIGINT");
+                column.setNullable(false);
+                column.setPrimaryKey(true);
+            } else {
+                column.setType("NVARCHAR");
+                column.setSize(100);
+            }
+            columns.add(column);
+        }
+        DBTableCreateParam<SqlServerTable> param = new DBTableCreateParam<>(table);
+        param.setTable(table);
+        param.setColumns(DBColumns.of(columns));
+        return param;
+    }
+
+    private static void recreateSchema() {
+        if (client.existSchema(DATABASE, SCHEMA)) {
+            dropSchemaObjects();
+            client.dropSchema(DATABASE, SCHEMA);
+        }
+        SqlServerSchema schema = new SqlServerSchema();
+        schema.setDbName(DATABASE);
+        schema.setName(SCHEMA);
+        client.createSchema(schema);
+    }
+
+    /**
+     * 清空测试模式内的对象。
+     * <p>
+     * SQL Server 的 {@code DROP SCHEMA} 不支持 CASCADE，模式内还有对象时会直接报错，
+     * 因此重跑前必须按类型逐个清理。
+     */
+    private static void dropSchemaObjects() {
+        client.executeSqlSimple(DATABASE, SCHEMA, """
+                DECLARE @schema SYSNAME = N'%s';
+                DECLARE @sql NVARCHAR(MAX) = N'';
+                SELECT @sql += N'DROP VIEW [' + @schema + '].[' + name + '];'
+                    FROM sys.views WHERE schema_id = SCHEMA_ID(@schema);
+                SELECT @sql += N'DROP PROCEDURE [' + @schema + '].[' + name + '];'
+                    FROM sys.procedures WHERE schema_id = SCHEMA_ID(@schema);
+                SELECT @sql += N'DROP FUNCTION [' + @schema + '].[' + name + '];'
+                    FROM sys.objects WHERE schema_id = SCHEMA_ID(@schema)
+                        AND type IN ('FN','IF','TF','FS','FT');
+                SELECT @sql += N'DROP TABLE [' + @schema + '].[' + name + '];'
+                    FROM sys.tables WHERE schema_id = SCHEMA_ID(@schema);
+                SELECT @sql += N'DROP SEQUENCE [' + @schema + '].[' + name + '];'
+                    FROM sys.sequences WHERE schema_id = SCHEMA_ID(@schema);
+                SELECT @sql += N'DROP TYPE [' + @schema + '].[' + name + '];'
+                    FROM sys.types WHERE schema_id = SCHEMA_ID(@schema)
+                        AND is_user_defined = 1 AND is_table_type = 0;
+                EXEC sp_executesql @sql;
+                """.formatted(SCHEMA));
+    }
+
+    private static void ensureDatabase() throws Exception {
+        Class.forName("com.microsoft.sqlserver.jdbc.SQLServerDriver");
+        String masterUrl = "jdbc:sqlserver://" + HOST + ":" + PORT
+                + ";databaseName=master;encrypt=false;trustServerCertificate=true";
+        try (Connection connection = DriverManager.getConnection(masterUrl, USER, PASSWORD);
+             Statement statement = connection.createStatement()) {
+            statement.execute("IF DB_ID(N'" + DATABASE + "') IS NULL CREATE DATABASE [" + DATABASE + "]");
+        }
+    }
+
+    private static ShellSqlServerClient openClient() throws Throwable {
+        ShellConnect connect = new ShellConnect();
+        connect.setType(ShellPrototype.SQLSERVER);
+        connect.setHost(HOST + ":" + PORT);
+        connect.setDatabase(DATABASE);
+        connect.setUser(USER);
+        connect.setPassword(PASSWORD);
+        connect.setSSLMode(false);
+        connect.setConnectTimeOut(10);
+        ShellSqlServerClient shellClient = new ShellSqlServerClient(connect);
+        shellClient.start(10000);
+        assertTrue(shellClient.isConnected());
+        return shellClient;
+    }
+
+    private static String property(String property, String environment, String defaultValue) {
+        return System.getProperty(property, System.getenv().getOrDefault(environment, defaultValue));
+    }
+
+    private static boolean isReachable(String host, int port) {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(host, port), 1000);
+            return true;
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+}

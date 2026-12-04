@@ -83,7 +83,9 @@ public class SqlServerRecord extends DBObject implements DBRecord, ObjectCopier<
     public SqlServerRecordProperty putValue(String column, Object value) {
         SqlServerRecordProperty property = (SqlServerRecordProperty) this.getProperty(column);
         if (property == null) {
-            property = this.putValue(new SqlServerColumn(column), value);
+            // 优先复用记录自带的字段元数据，否则生成列等只读信息会丢失
+            SqlServerColumn dbColumn = this.columns == null ? null : this.columns.column(column);
+            property = this.putValue(dbColumn == null ? new SqlServerColumn(column) : dbColumn, value);
         } else {
             property.setValue(value);
         }
@@ -101,7 +103,7 @@ public class SqlServerRecord extends DBObject implements DBRecord, ObjectCopier<
         value = ShellSqlServerDataUtil.valueStandardization(column, value);
         SqlServerRecordProperty property = (SqlServerRecordProperty) this.getProperty(column.getName());
         if (property == null) {
-            property = new SqlServerRecordProperty(this, column, value, this.readonly);
+            property = new SqlServerRecordProperty(this, column, value, this.readonly || column.isGenerated());
             property.changedProperty().addListener((observable, oldValue, newValue) -> this.updateStatus());
             this.properties.put(column.getName(), property);
         } else {

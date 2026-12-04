@@ -239,6 +239,22 @@ fail inside fx-db rather than in the dialect client. Check these first.
   column for NULLs, assert the imported NULL count matches for structured formats
   (json/xml/excel), and treat `null`, blank and `"null"` as equivalent empty values for
   csv/txt, which cannot distinguish NULL from an empty string.
+- `SQLServerException: The object 'PK__...' is dependent on column` while altering a
+  primary key column: SQL Server must drop the PK constraint, alter the column, then
+  re-add it. The generator keyed that precondition on `param.isExistPrimaryKey()`, a flag
+  only MySQL/MariaDB tree items set; derive it from the original PK name list as well.
+- `NullPointerException` in a dump handler on `createDefinition.endsWith(";")`: a
+  param-based `selectTypes` that only selects `NAME`/`IS_TABLE_TYPE` leaves
+  `createDefinition` null, so `showCreateType` and the dump both break. The type query
+  must assemble alias (`CREATE TYPE ... FROM <base> [NULL|NOT NULL]`) and table-type
+  (`AS TABLE (...)`) DDL and fill `dbName`/`schema` on every definition.
+- Record property is not readonly for a computed/generated column: the by-name
+  `putValue(String, Object)` overload built a bare column (`new XColumn(name)`),
+  discarding the `isGenerated` flag. Resolve the column from the record's own
+  `columns` first, and mark the property readonly with `readonly || column.isGenerated()`.
+- Contract test cannot recreate its schema: SQL Server's `DROP SCHEMA` has no CASCADE.
+  Before dropping, delete the schema's views, procedures, functions, tables, sequences
+  and user-defined types with a single dynamic `sp_executesql` batch.
 
 ## Commands
 

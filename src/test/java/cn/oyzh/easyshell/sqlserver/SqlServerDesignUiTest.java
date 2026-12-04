@@ -87,6 +87,8 @@ public class SqlServerDesignUiTest {
 
     @BeforeClass
     public static void startJavaFx() throws Exception {
+        // 连接建立依赖 JDBC provider manager，必须先完成驱动上下文初始化
+        cn.oyzh.easyshell.driver.ShellJdbcDriverContext.initialize();
         CountDownLatch startup = new CountDownLatch(1);
         try {
             Platform.startup(startup::countDown);

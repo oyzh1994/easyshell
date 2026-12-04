@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlserver.schema;
 import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
@@ -405,6 +406,8 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         param.setForeignKeys(foreignKeys);
         param.setPrimaryKeys(this.selectPrimaryKeys(table.getName()));
         param.setExistAutoIncrement(this.existAutoIncrement(table.getName()));
+        // 是否已存在主键，改列类型时生成器据此决定是否先删主键
+        param.setExistPrimaryKey(CollectionUtil.isNotEmpty(param.getPrimaryKeys()));
         return param;
     }
 
