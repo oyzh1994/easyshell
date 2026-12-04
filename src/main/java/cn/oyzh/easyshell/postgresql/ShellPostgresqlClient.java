@@ -802,57 +802,41 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             String database = param.getDbName();
             PreparedStatement statement;
             Connection connection = this.getConnManager().connection(database, null);
-            if (param.getTableName() == null) {
-                String sql = """
-                        SELECT
-                            T.TGNAME AS "TRIGGER_NAME",
-                            T.TGTYPE AS "TRIGGER_TYPE",
-                            C.RELNAME AS "EVENT_OBJECT_TABLE",
-                            PG_CATALOG.PG_GET_FUNCTIONDEF(T.TGFOID) AS "FUNCTION_DEFINITION",
-                            PG_CATALOG.PG_GET_TRIGGERDEF(T.OID, TRUE) AS "DLL"
-                        FROM
-                            PG_CATALOG.PG_TRIGGER T
-                        JOIN
-                            PG_CATALOG.PG_CLASS C ON C.OID = T.TGRELID
-                        JOIN
-                            PG_CATALOG.PG_NAMESPACE N ON N.OID = C.RELNAMESPACE
-                        WHERE
-                            N.NSPNAME = ?
-                        AND
-                            NOT T.TGISINTERNAL
-                        ORDER BY
-                            T.TGNAME
-                        """;
-                this.printSql(sql);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, schema);
-            } else {
-                String sql = """
-                        SELECT
-                            T.TGNAME AS "TRIGGER_NAME",
-                            T.TGTYPE AS "TRIGGER_TYPE",
-                            C.RELNAME AS "EVENT_OBJECT_TABLE",
-                            PG_CATALOG.PG_GET_FUNCTIONDEF(T.TGFOID) AS "FUNCTION_DEFINITION",
-                            PG_CATALOG.PG_GET_TRIGGERDEF(T.OID, TRUE) AS "DLL"
-                        FROM
-                            PG_CATALOG.PG_TRIGGER T
-                        JOIN
-                            PG_CATALOG.PG_CLASS C ON C.OID = T.TGRELID
-                        JOIN
-                            PG_CATALOG.PG_NAMESPACE N ON N.OID = C.RELNAMESPACE
-                        WHERE
-                            N.NSPNAME = ?
-                        AND
-                            C.RELNAME = ?
-                        AND
-                            NOT T.TGISINTERNAL
-                        ORDER BY
-                            T.TGNAME
-                        """;
-                this.printSql(sql);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, schema);
-                statement.setString(2, param.getTableName());
+            // 模式为必备条件；表名、触发器名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
+                    SELECT
+                        T.TGNAME AS "TRIGGER_NAME",
+                        T.TGTYPE AS "TRIGGER_TYPE",
+                        C.RELNAME AS "EVENT_OBJECT_TABLE",
+                        PG_CATALOG.PG_GET_FUNCTIONDEF(T.TGFOID) AS "FUNCTION_DEFINITION",
+                        PG_CATALOG.PG_GET_TRIGGERDEF(T.OID, TRUE) AS "DLL"
+                    FROM
+                        PG_CATALOG.PG_TRIGGER T
+                    JOIN
+                        PG_CATALOG.PG_CLASS C ON C.OID = T.TGRELID
+                    JOIN
+                        PG_CATALOG.PG_NAMESPACE N ON N.OID = C.RELNAMESPACE
+                    WHERE
+                        N.NSPNAME = ?
+                    AND
+                        NOT T.TGISINTERNAL
+                    """);
+            if (StringUtil.isNotBlank(param.getTableName())) {
+                sql.append(" AND C.RELNAME = ?");
+            }
+            if (StringUtil.isNotBlank(param.getTriggerName())) {
+                sql.append(" AND T.TGNAME = ?");
+            }
+            sql.append(" ORDER BY T.TGNAME");
+            this.printSql(sql.toString());
+            statement = connection.prepareStatement(sql.toString());
+            int index = 1;
+            statement.setString(index++, schema);
+            if (StringUtil.isNotBlank(param.getTableName())) {
+                statement.setString(index++, param.getTableName());
+            }
+            if (StringUtil.isNotBlank(param.getTriggerName())) {
+                statement.setString(index, param.getTriggerName());
             }
             ResultSet resultSet = statement.executeQuery();
             DBObjects<PostgresqlTrigger> list = new DBObjects<>();
@@ -1363,9 +1347,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
+            String tableNameFilter = param.getTableName();
             List<PostgresqlTable> tables = new ArrayList<>();
             Connection connection = this.getConnManager().connection(database, null);
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         C.RELNAME AS "TABLE_NAME",
                         PG_CATALOG.OBJ_DESCRIPTION(C.OID, 'pg_class') AS "TABLE_COMMENT",
@@ -1384,12 +1369,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         N.NSPNAME = ?
                     AND
                         C.RELKIND IN ('r', 'p')
-                    ORDER BY
-                        C.RELNAME
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
+                    """);
+            // 表名按参数可选收窄
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql.append(" AND C.RELNAME = ?");
+            }
+            sql.append(" ORDER BY C.RELNAME");
+            this.printSql(sql.toString());
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(2, tableNameFilter);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             while (resultSet.next()) {
@@ -4443,12 +4434,16 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     @Override
     public List<PostgresqlCheck> selectChecks(DBCheckSelectParam param) {
         if (!this.isSupportCheckFeature()) {
-            return null;
+            return List.of();
         }
         try {
-            String sql = """
+            String tableName = param.getTableName();
+            String checkName = param.getCheckName();
+            // 库 + 模式是必备条件；表名与检查名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         CON.CONNAME AS "NAME",
+                        C.RELNAME AS "TABLE_NAME",
                         PG_CATALOG.PG_GET_CONSTRAINTDEF(CON.OID, TRUE) AS "CLAUSE"
                     FROM
                         PG_CATALOG.PG_CONSTRAINT CON
@@ -4462,17 +4457,26 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         CON.CONISLOCAL
                     AND
                         N.NSPNAME = ?
-                    AND
-                        C.RELNAME = ?
-                    ORDER BY
-                        CON.CONNAME
-                    """;
-            this.printSql(sql);
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND C.RELNAME = ?");
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                sql.append(" AND CON.CONNAME = ?");
+            }
+            sql.append(" ORDER BY CON.CONNAME");
+            this.printSql(sql.toString());
 
             String scope = this.scopeOf(param);
-            PreparedStatement statement = this.connection(param).prepareStatement(sql);
-            statement.setString(1, scope);
-            statement.setString(2, param.getTableName());
+            PreparedStatement statement = this.connection(param).prepareStatement(sql.toString());
+            int index = 1;
+            statement.setString(index++, scope);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(index++, tableName);
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                statement.setString(index, checkName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             List<PostgresqlCheck> checks = new ArrayList<>();
@@ -4491,7 +4495,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 check.setClause(clause);
                 check.setSchema(scope);
                 check.setDbName(param.getDbName());
-                check.setTableName(param.getTableName());
+                check.setTableName(resultSet.getString("TABLE_NAME"));
                 checks.add(check);
             }
             IOUtil.close(resultSet);
@@ -4569,9 +4573,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String schema = param.getSchema();
         String tableName = param.getTableName();
         try {
-            String sql = """
+            // 模式为必备条件；表名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         CON.CONNAME AS "FK_NAME",
+                        TC.RELNAME AS "TABLE_NAME",
                         RT.RELNAME AS "PKTABLE_NAME",
                         RN.NSPNAME AS "PKTABLE_CAT",
                         A.ATTNAME AS "FKCOLUMN_NAME",
@@ -4600,23 +4606,28 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         CON.CONTYPE = 'f'
                     AND
                         TN.NSPNAME = ?
-                    AND
-                        TC.RELNAME = ?
-                    ORDER BY
-                        CON.CONNAME, K.ORD
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND TC.RELNAME = ?");
+            }
+            sql.append(" ORDER BY CON.CONNAME, K.ORD");
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql.toString());
             statement.setString(1, schema);
-            statement.setString(2, tableName);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(2, tableName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
-            Map<String, PostgresqlForeignKey> foreignKeyMap = new HashMap<>();
+            Map<String, PostgresqlForeignKey> foreignKeyMap = new LinkedHashMap<>();
             while (resultSet.next()) {
                 String fkName = resultSet.getString("FK_NAME");
+                String fkTableName = resultSet.getString("TABLE_NAME");
                 String fkColumnName = resultSet.getString("FKCOLUMN_NAME");
                 String pkColumnName = resultSet.getString("PKCOLUMN_NAME");
-                PostgresqlForeignKey foreignKey = foreignKeyMap.get(fkName);
+                // 约束名在同一模式的不同表之间可以重复，需要带上表名作为键
+                String mapKey = fkTableName + "." + fkName;
+                PostgresqlForeignKey foreignKey = foreignKeyMap.get(mapKey);
                 if (foreignKey == null) {
                     String pkTableName = resultSet.getString("PKTABLE_NAME");
                     String pkTableCat = resultSet.getString("PKTABLE_CAT");
@@ -4624,11 +4635,12 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     String deleteRule = this.foreignKeyPolicy(resultSet.getString("DELETE_RULE"));
                     foreignKey = new PostgresqlForeignKey();
                     foreignKey.setName(fkName);
+                    foreignKey.setTableName(fkTableName);
                     foreignKey.setUpdatePolicy(updateRule);
                     foreignKey.setDeletePolicy(deleteRule);
                     foreignKey.setReferencedTable(pkTableName);
                     foreignKey.setReferencedDatabase(pkTableCat);
-                    foreignKeyMap.put(fkName, foreignKey);
+                    foreignKeyMap.put(mapKey, foreignKey);
                 }
                 foreignKey.addColumn(fkColumnName);
                 foreignKey.addReferencedColumn(pkColumnName);

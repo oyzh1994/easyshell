@@ -1705,15 +1705,16 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     @Override
     public List<H2Check> selectChecks(DBCheckSelectParam param) {
         String database = param.getDbName();
-        String schema = param.getSchema();
-        String tableName = param.getTableName();
-        schema = this.schemaName(database, schema);
+        String schema = this.schemaName(database, param.getSchema());
         String dbName = this.databaseName(database);
-        tableName = this.canonicalObjectName(schema, tableName);
+        String checkName = param.getCheckName();
+        String tableName = StringUtil.isBlank(param.getTableName()) ? null
+                : this.canonicalObjectName(schema, param.getTableName());
         List<H2Check> checks = new ArrayList<>();
-        String sql = """
+        // 库 + 模式是必备条件；表名与检查名按参数可选收窄。
+        StringBuilder sql = new StringBuilder("""
                 SELECT
-                    TC.CONSTRAINT_NAME, CC.CHECK_CLAUSE
+                    TC.CONSTRAINT_NAME, TC.TABLE_NAME, CC.CHECK_CLAUSE
                 FROM
                     INFORMATION_SCHEMA.TABLE_CONSTRAINTS TC
                 JOIN
@@ -1722,23 +1723,32 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 WHERE
                     UPPER(TC.TABLE_SCHEMA) = UPPER(?)
                 AND
-                    TC.TABLE_NAME = ?
-                AND
                     TC.CONSTRAINT_TYPE = 'CHECK'
-                ORDER BY
-                    TC.CONSTRAINT_NAME
-                """;
+                """);
+        if (tableName != null) {
+            sql.append(" AND TC.TABLE_NAME = ?");
+        }
+        if (StringUtil.isNotBlank(checkName)) {
+            sql.append(" AND UPPER(TC.CONSTRAINT_NAME) = UPPER(?)");
+        }
+        sql.append(" ORDER BY TC.CONSTRAINT_NAME");
         try {
             Connection connection = this.getConnManager().connection();
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                statement.setString(1, schema);
-                statement.setString(2, tableName);
+            try (PreparedStatement statement = connection.prepareStatement(sql.toString())) {
+                int index = 1;
+                statement.setString(index++, schema);
+                if (tableName != null) {
+                    statement.setString(index++, tableName);
+                }
+                if (StringUtil.isNotBlank(checkName)) {
+                    statement.setString(index, checkName);
+                }
                 try (ResultSet resultSet = statement.executeQuery()) {
                     while (resultSet.next()) {
                         H2Check check = new H2Check(resultSet.getString("CONSTRAINT_NAME"));
                         check.setClause(resultSet.getString("CHECK_CLAUSE"));
                         check.setDbName(dbName);
-                        check.setTableName(tableName);
+                        check.setTableName(resultSet.getString("TABLE_NAME"));
                         checks.add(check);
                     }
                 }
@@ -1765,15 +1775,22 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     @Override
     public List<H2ForeignKey> selectForeignKeys(DBForeignKeySelectParam param) {
         String database = param.getDbName();
-        String schema = param.getSchema();
+        String schema = this.schemaName(database, param.getSchema());
         String tableName = param.getTableName();
-        schema = this.schemaName(database, schema);
-        tableName = this.canonicalObjectName(schema, tableName);
-        List<H2ForeignKey> foreignKeys = H2ColumnDefinitionParser.foreignKeys(
-                this.showCreate(schema, tableName));
-        for (H2ForeignKey foreignKey : foreignKeys) {
+        DBObjects<H2ForeignKey> foreignKeys = new DBObjects<>();
+        // 表名为空时查询作用域下所有表的外键
+        if (StringUtil.isBlank(tableName)) {
+            for (DBTable table : this.<DBTable>selectTablesSimple(database, schema)) {
+                foreignKeys.addAll(this.selectForeignKeys(
+                        new DBForeignKeySelectParam(database, schema, table.getName())));
+            }
+            return foreignKeys;
+        }
+        String canonical = this.canonicalObjectName(schema, tableName);
+        for (H2ForeignKey foreignKey : H2ColumnDefinitionParser.foreignKeys(this.showCreate(schema, canonical))) {
             foreignKey.setDbName(schema);
-            foreignKey.setTableName(tableName);
+            foreignKey.setTableName(canonical);
+            foreignKeys.add(foreignKey);
         }
         return foreignKeys;
     }

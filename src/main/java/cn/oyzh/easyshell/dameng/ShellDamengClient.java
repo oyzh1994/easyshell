@@ -615,42 +615,35 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             PreparedStatement statement;
             Connection connection = this.connection(null, schema);
-            if (param.getTableName() == null) {
-                String sql = """
-                        SELECT
-                            A.TRIGGER_NAME,
-                            A.TRIGGERING_TYPE AS TRIGGER_TYPE,
-                            A.TABLE_NAME AS EVENT_OBJECT_TABLE,
-                            A.TRIGGER_BODY AS ACTION_STATEMENT,
-                            A.TRIGGERING_EVENT AS EVENT_MANIPULATION,
-                            DBMS_METADATA.GET_DDL('TRIGGER', A.TRIGGER_NAME, A.OWNER) AS DLL
-                        FROM
-                            ALL_TRIGGERS A
-                        WHERE
-                            A.OWNER = ?
-                        """;
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, schema);
-            } else {
-                String sql = """
-                        SELECT
-                            A.TRIGGER_NAME,
-                            A.TRIGGERING_TYPE AS TRIGGER_TYPE,
-                            A.TABLE_NAME AS EVENT_OBJECT_TABLE,
-                            A.TRIGGER_BODY AS ACTION_STATEMENT,
-                            A.TRIGGERING_EVENT AS EVENT_MANIPULATION,
-                            DBMS_METADATA.GET_DDL('TRIGGER', A.TRIGGER_NAME, A.OWNER) AS DLL
-                        FROM
-                            ALL_TRIGGERS A
-                        WHERE
-                            A.OWNER = ?
-                        AND
-                            A.TABLE_NAME = ?
-                        """;
-                this.printSql(sql);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, schema);
-                statement.setString(2, param.getTableName());
+            // 模式为必备条件；表名、触发器名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
+                    SELECT
+                        A.TRIGGER_NAME,
+                        A.TRIGGERING_TYPE AS TRIGGER_TYPE,
+                        A.TABLE_NAME AS EVENT_OBJECT_TABLE,
+                        A.TRIGGER_BODY AS ACTION_STATEMENT,
+                        A.TRIGGERING_EVENT AS EVENT_MANIPULATION,
+                        DBMS_METADATA.GET_DDL('TRIGGER', A.TRIGGER_NAME, A.OWNER) AS DLL
+                    FROM
+                        ALL_TRIGGERS A
+                    WHERE
+                        A.OWNER = ?
+                    """);
+            if (StringUtil.isNotBlank(param.getTableName())) {
+                sql.append(" AND A.TABLE_NAME = ?");
+            }
+            if (StringUtil.isNotBlank(param.getTriggerName())) {
+                sql.append(" AND A.TRIGGER_NAME = ?");
+            }
+            this.printSql(sql.toString());
+            statement = connection.prepareStatement(sql.toString());
+            int index = 1;
+            statement.setString(index++, schema);
+            if (StringUtil.isNotBlank(param.getTableName())) {
+                statement.setString(index++, param.getTableName());
+            }
+            if (StringUtil.isNotBlank(param.getTriggerName())) {
+                statement.setString(index, param.getTriggerName());
             }
             ResultSet resultSet = statement.executeQuery();
             DBObjects<DamengTrigger> list = new DBObjects<>();
@@ -1171,9 +1164,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public List<DamengTable> selectTables(ShellTableSelectParam param) {
         try {
             String schema = param.getSchema();
+            String tableNameFilter = param.getTableName();
             List<DamengTable> tables = new ArrayList<>();
             Connection connection = this.connection(null, schema);
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         T.TABLE_NAME,
                         C.COMMENTS AS "TABLE_COMMENT",
@@ -1189,10 +1183,17 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         T.TABLE_NAME = C.TABLE_NAME
                     WHERE
                         T.OWNER = ?
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
+                    """);
+            // 表名按参数可选收窄
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql.append(" AND T.TABLE_NAME = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(2, tableNameFilter);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             while (resultSet.next()) {
@@ -2549,10 +2550,13 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     @Override
     public List<DamengCheck> selectChecks(DBCheckSelectParam param) {
         if (!this.isSupportCheckFeature()) {
-            return null;
+            return List.of();
         }
         try {
-            String sql = """
+            String tableName = param.getTableName();
+            String checkName = param.getCheckName();
+            // 模式为必备条件；表名与检查名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         OWNER AS "DB_NAME",
                         CONSTRAINT_NAME AS "NAME",
@@ -2564,14 +2568,24 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         CONSTRAINT_TYPE = 'C'
                     AND
                         OWNER = ?
-                    AND
-                        TABLE_NAME = ?
-                    """;
-            this.printSql(sql);
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND TABLE_NAME = ?");
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                sql.append(" AND CONSTRAINT_NAME = ?");
+            }
+            this.printSql(sql.toString());
             String scope = this.scopeOf(param);
-            PreparedStatement statement = this.connection(param).prepareStatement(sql);
-            statement.setString(1, scope);
-            statement.setString(2, param.getTableName());
+            PreparedStatement statement = this.connection(param).prepareStatement(sql.toString());
+            int index = 1;
+            statement.setString(index++, scope);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(index++, tableName);
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                statement.setString(index, checkName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             List<DamengCheck> checks = new ArrayList<>();
@@ -2582,7 +2596,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 check.setName(name);
                 check.setClause(clause);
                 check.setSchema(scope);
-                check.setTableName(param.getTableName());
+                check.setTableName(resultSet.getString("TABLE_NAME"));
                 checks.add(check);
             }
             IOUtil.close(resultSet);
@@ -2691,12 +2705,14 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         String tableName = param.getTableName();
         schema = this.scopeOf(database, schema);
         try {
-            String sql = """
+            // 模式为必备条件；表名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         AC.DELETE_RULE,
                         NULL AS "UPDATE_RULE",
                         ACR.OWNER AS "PKTABLE_CAT",
                         AC.CONSTRAINT_NAME AS "FK_NAME",
+                        AC.TABLE_NAME AS "TABLE_NAME",
                         ACR.TABLE_NAME AS "PKTABLE_NAME",
                         acc.COLUMN_NAME AS "FKCOLUMN_NAME",
                         ACCR.COLUMN_NAME AS "PKCOLUMN_NAME"
@@ -2726,21 +2742,26 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         AC.CONSTRAINT_TYPE = 'R'
                     AND
                         AC.OWNER = ?
-                    AND
-                        AC.TABLE_NAME = ?
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND AC.TABLE_NAME = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql.toString());
             statement.setString(1, schema);
-            statement.setString(2, tableName);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(2, tableName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
-            Map<String, DamengForeignKey> foreignKeyMap = new HashMap<>();
+            Map<String, DamengForeignKey> foreignKeyMap = new LinkedHashMap<>();
             while (resultSet.next()) {
                 String fkName = resultSet.getString("FK_NAME");
+                String fkTableName = resultSet.getString("TABLE_NAME");
                 String fkColumnName = resultSet.getString("FKCOLUMN_NAME");
                 String pkColumnName = resultSet.getString("PKCOLUMN_NAME");
-                DamengForeignKey foreignKey = foreignKeyMap.get(fkName);
+                String mapKey = fkTableName + "." + fkName;
+                DamengForeignKey foreignKey = foreignKeyMap.get(mapKey);
                 if (foreignKey == null) {
                     String pkTableName = resultSet.getString("PKTABLE_NAME");
                     String pkTableCat = resultSet.getString("PKTABLE_CAT");
@@ -2748,11 +2769,12 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                     String deleteRule = resultSet.getString("DELETE_RULE");
                     foreignKey = new DamengForeignKey();
                     foreignKey.setName(fkName);
+                    foreignKey.setTableName(fkTableName);
                     foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase());
                     foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase());
                     foreignKey.setReferencedTable(pkTableName);
                     foreignKey.setReferencedDatabase(pkTableCat);
-                    foreignKeyMap.put(fkName, foreignKey);
+                    foreignKeyMap.put(mapKey, foreignKey);
                 }
                 foreignKey.addColumn(fkColumnName);
                 foreignKey.addReferencedColumn(pkColumnName);

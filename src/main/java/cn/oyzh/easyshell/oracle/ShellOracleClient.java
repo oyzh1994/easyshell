@@ -568,42 +568,35 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             String actionStatementColumn = param.isFull()
                     ? "A.TRIGGER_BODY AS ACTION_STATEMENT"
                     : "NULL AS ACTION_STATEMENT";
-            if (param.getTableName() == null) {
-                String sql = """
-                        SELECT
-                            A.TRIGGER_NAME,
-                            A.TRIGGER_TYPE AS TRIGGER_TYPE,
-                            A.TABLE_NAME AS EVENT_OBJECT_TABLE,
-                            %s,
-                            A.TRIGGERING_EVENT AS EVENT_MANIPULATION,
-                            NULL AS DLL
-                        FROM
-                            ALL_TRIGGERS A
-                        WHERE
-                            A.OWNER = ?
-                        """.formatted(actionStatementColumn);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, schema);
-            } else {
-                String sql = """
-                        SELECT
-                            A.TRIGGER_NAME,
-                            A.TRIGGER_TYPE AS TRIGGER_TYPE,
-                            A.TABLE_NAME AS EVENT_OBJECT_TABLE,
-                            %s,
-                            A.TRIGGERING_EVENT AS EVENT_MANIPULATION,
-                            NULL AS DLL
-                        FROM
-                            ALL_TRIGGERS A
-                        WHERE
-                            A.OWNER = ?
-                        AND
-                            A.TABLE_NAME = ?
-                        """.formatted(actionStatementColumn);
-                this.printSql(sql);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, schema);
-                statement.setString(2, param.getTableName());
+            // 模式为必备条件；表名、触发器名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
+                    SELECT
+                        A.TRIGGER_NAME,
+                        A.TRIGGER_TYPE AS TRIGGER_TYPE,
+                        A.TABLE_NAME AS EVENT_OBJECT_TABLE,
+                        %s,
+                        A.TRIGGERING_EVENT AS EVENT_MANIPULATION,
+                        NULL AS DLL
+                    FROM
+                        ALL_TRIGGERS A
+                    WHERE
+                        A.OWNER = ?
+                    """.formatted(actionStatementColumn));
+            if (StringUtil.isNotBlank(param.getTableName())) {
+                sql.append(" AND A.TABLE_NAME = ?");
+            }
+            if (StringUtil.isNotBlank(param.getTriggerName())) {
+                sql.append(" AND A.TRIGGER_NAME = ?");
+            }
+            this.printSql(sql.toString());
+            statement = connection.prepareStatement(sql.toString());
+            int index = 1;
+            statement.setString(index++, schema);
+            if (StringUtil.isNotBlank(param.getTableName())) {
+                statement.setString(index++, param.getTableName());
+            }
+            if (StringUtil.isNotBlank(param.getTriggerName())) {
+                statement.setString(index, param.getTriggerName());
             }
             ResultSet resultSet = statement.executeQuery();
             DBObjects<OracleTrigger> list = new DBObjects<>();
@@ -985,9 +978,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public List<OracleTable> selectTables(ShellTableSelectParam param) {
         try {
             String schema = param.getSchema();
+            String tableNameFilter = param.getTableName();
             List<OracleTable> tables = new ArrayList<>();
             Connection connection = this.connection(null, schema);
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         T.TABLE_NAME,
                         C.COMMENTS AS "TABLE_COMMENT",
@@ -1005,10 +999,17 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         T.OWNER = ?
                     AND
                         NVL(T.NESTED, 'NO') = 'NO'
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
+                    """);
+            // 表名按参数可选收窄
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql.append(" AND T.TABLE_NAME = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(2, tableNameFilter);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             while (resultSet.next()) {
@@ -3093,14 +3094,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public List<OracleCheck> selectChecks(DBCheckSelectParam param) {
         String database = param.getDbName();
-        String schema = param.getSchema();
+        String schema = this.scopeOf(database, param.getSchema());
         String tableName = param.getTableName();
-        schema = this.scopeOf(database, schema);
+        String checkName = param.getCheckName();
         if (!this.isSupportCheckFeature()) {
-            return null;
+            return List.of();
         }
         try {
-            String sql = """
+            // 模式为必备条件；表名与检查名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         OWNER AS "DB_NAME",
                         CONSTRAINT_NAME AS "NAME",
@@ -3114,13 +3116,23 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         GENERATED = 'USER NAME'
                     AND
                         OWNER = ?
-                    AND
-                        TABLE_NAME = ?
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
-            statement.setString(1, schema);
-            statement.setString(2, tableName);
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND TABLE_NAME = ?");
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                sql.append(" AND CONSTRAINT_NAME = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql.toString());
+            int index = 1;
+            statement.setString(index++, schema);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(index++, tableName);
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                statement.setString(index, checkName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             List<OracleCheck> checks = new ArrayList<>();
@@ -3131,7 +3143,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 check.setName(name);
                 check.setClause(clause);
                 check.setSchema(schema);
-                check.setTableName(tableName);
+                check.setTableName(resultSet.getString("TABLE_NAME"));
                 checks.add(check);
             }
             IOUtil.close(resultSet);
@@ -3222,12 +3234,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         String tableName = param.getTableName();
         schema = this.scopeOf(database, schema);
         try {
-            String sql = """
+            // 模式为必备条件；表名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         AC.DELETE_RULE,
                         'NO ACTION' AS "UPDATE_RULE",
                         ACR.OWNER AS "PKTABLE_CAT",
                         AC.CONSTRAINT_NAME AS "FK_NAME",
+                        AC.TABLE_NAME AS "TABLE_NAME",
                         ACR.TABLE_NAME AS "PKTABLE_NAME",
                         acc.COLUMN_NAME AS "FKCOLUMN_NAME",
                         ACCR.COLUMN_NAME AS "PKCOLUMN_NAME"
@@ -3257,24 +3271,27 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         AC.CONSTRAINT_TYPE = 'R'
                     AND
                         AC.OWNER = ?
-                    AND
-                        AC.TABLE_NAME = ?
-                    ORDER BY
-                        AC.CONSTRAINT_NAME,
-                        ACC.POSITION
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND AC.TABLE_NAME = ?");
+            }
+            sql.append(" ORDER BY AC.CONSTRAINT_NAME, ACC.POSITION");
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql.toString());
             statement.setString(1, schema);
-            statement.setString(2, tableName);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(2, tableName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             Map<String, OracleForeignKey> foreignKeyMap = new LinkedHashMap<>();
             while (resultSet.next()) {
                 String fkName = resultSet.getString("FK_NAME");
+                String fkTableName = resultSet.getString("TABLE_NAME");
                 String fkColumnName = resultSet.getString("FKCOLUMN_NAME");
                 String pkColumnName = resultSet.getString("PKCOLUMN_NAME");
-                OracleForeignKey foreignKey = foreignKeyMap.get(fkName);
+                String mapKey = fkTableName + "." + fkName;
+                OracleForeignKey foreignKey = foreignKeyMap.get(mapKey);
                 if (foreignKey == null) {
                     String pkTableName = resultSet.getString("PKTABLE_NAME");
                     String pkTableCat = resultSet.getString("PKTABLE_CAT");
@@ -3282,11 +3299,12 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                     String deleteRule = resultSet.getString("DELETE_RULE");
                     foreignKey = new OracleForeignKey();
                     foreignKey.setName(fkName);
+                    foreignKey.setTableName(fkTableName);
                     foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase());
                     foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase());
                     foreignKey.setReferencedTable(pkTableName);
                     foreignKey.setReferencedDatabase(pkTableCat);
-                    foreignKeyMap.put(fkName, foreignKey);
+                    foreignKeyMap.put(mapKey, foreignKey);
                 }
                 foreignKey.addColumn(fkColumnName);
                 foreignKey.addReferencedColumn(pkColumnName);

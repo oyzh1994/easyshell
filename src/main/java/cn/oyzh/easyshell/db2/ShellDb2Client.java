@@ -660,42 +660,35 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             String actionStatementColumn = param.isFull()
                     ? "A.TEXT AS ACTION_STATEMENT"
                     : "NULL AS ACTION_STATEMENT";
-            if (param.getTableName() == null) {
-                String sql = """
-                        SELECT
-                            A.TRIGNAME AS TRIGGER_NAME,
-                            CASE A.TRIGTIME WHEN 'B' THEN 'BEFORE' WHEN 'A' THEN 'AFTER' WHEN 'I' THEN 'INSTEAD OF' ELSE A.TRIGTIME END AS TRIGGER_TYPE,
-                            A.TABNAME AS EVENT_OBJECT_TABLE,
-                            %s,
-                            CASE A.TRIGEVENT WHEN 'I' THEN 'INSERT' WHEN 'U' THEN 'UPDATE' WHEN 'D' THEN 'DELETE' ELSE A.TRIGEVENT END AS EVENT_MANIPULATION,
-                            NULL AS DLL
-                        FROM
-                            SYSCAT.TRIGGERS A
-                        WHERE
-                            A.TRIGSCHEMA = ?
-                        """.formatted(actionStatementColumn);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, schema);
-            } else {
-                String sql = """
-                        SELECT
-                            A.TRIGNAME AS TRIGGER_NAME,
-                            CASE A.TRIGTIME WHEN 'B' THEN 'BEFORE' WHEN 'A' THEN 'AFTER' WHEN 'I' THEN 'INSTEAD OF' ELSE A.TRIGTIME END AS TRIGGER_TYPE,
-                            A.TABNAME AS EVENT_OBJECT_TABLE,
-                            %s,
-                            CASE A.TRIGEVENT WHEN 'I' THEN 'INSERT' WHEN 'U' THEN 'UPDATE' WHEN 'D' THEN 'DELETE' ELSE A.TRIGEVENT END AS EVENT_MANIPULATION,
-                            NULL AS DLL
-                        FROM
-                            SYSCAT.TRIGGERS A
-                        WHERE
-                            A.TRIGSCHEMA = ?
-                        AND
-                            A.TABNAME = ?
-                        """.formatted(actionStatementColumn);
-                this.printSql(sql);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, schema);
-                statement.setString(2, param.getTableName());
+            // 模式为必备条件；表名、触发器名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
+                    SELECT
+                        A.TRIGNAME AS TRIGGER_NAME,
+                        CASE A.TRIGTIME WHEN 'B' THEN 'BEFORE' WHEN 'A' THEN 'AFTER' WHEN 'I' THEN 'INSTEAD OF' ELSE A.TRIGTIME END AS TRIGGER_TYPE,
+                        A.TABNAME AS EVENT_OBJECT_TABLE,
+                        %s,
+                        CASE A.TRIGEVENT WHEN 'I' THEN 'INSERT' WHEN 'U' THEN 'UPDATE' WHEN 'D' THEN 'DELETE' ELSE A.TRIGEVENT END AS EVENT_MANIPULATION,
+                        NULL AS DLL
+                    FROM
+                        SYSCAT.TRIGGERS A
+                    WHERE
+                        A.TRIGSCHEMA = ?
+                    """.formatted(actionStatementColumn));
+            if (StringUtil.isNotBlank(param.getTableName())) {
+                sql.append(" AND A.TABNAME = ?");
+            }
+            if (StringUtil.isNotBlank(param.getTriggerName())) {
+                sql.append(" AND A.TRIGNAME = ?");
+            }
+            this.printSql(sql.toString());
+            statement = connection.prepareStatement(sql.toString());
+            int index = 1;
+            statement.setString(index++, schema);
+            if (StringUtil.isNotBlank(param.getTableName())) {
+                statement.setString(index++, param.getTableName());
+            }
+            if (StringUtil.isNotBlank(param.getTriggerName())) {
+                statement.setString(index, param.getTriggerName());
             }
             ResultSet resultSet = statement.executeQuery();
             DBObjects<Db2Trigger> list = new DBObjects<>();
@@ -1194,9 +1187,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public List<Db2Table> selectTables(ShellTableSelectParam param) {
         try {
             String schema = param.getSchema();
+            String tableNameFilter = param.getTableName();
             List<Db2Table> tables = new ArrayList<>();
             Connection connection = this.connection(null, schema);
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         T.TABNAME AS TABLE_NAME,
                         T.REMARKS AS "TABLE_COMMENT",
@@ -1208,10 +1202,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         T.TABSCHEMA = ?
                     AND
                         T.TYPE = 'T'
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
+                    """);
+            // 表名按参数可选收窄
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql.append(" AND T.TABNAME = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(2, tableNameFilter);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             while (resultSet.next()) {
@@ -3400,14 +3401,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public List<Db2Check> selectChecks(DBCheckSelectParam param) {
         String database = param.getDbName();
-        String schema = param.getSchema();
+        String schema = this.scopeOf(database, param.getSchema());
         String tableName = param.getTableName();
-        schema = this.scopeOf(database, schema);
+        String checkName = param.getCheckName();
         if (!this.isSupportCheckFeature()) {
-            return null;
+            return List.of();
         }
         try {
-            String sql = """
+            // 模式为必备条件；表名与检查名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         TABSCHEMA AS "DB_NAME",
                         CONSTNAME AS "NAME",
@@ -3417,13 +3419,23 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         SYSCAT.CHECKS
                     WHERE
                         TABSCHEMA = ?
-                    AND
-                        TABNAME = ?
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
-            statement.setString(1, schema);
-            statement.setString(2, tableName);
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND TABNAME = ?");
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                sql.append(" AND CONSTNAME = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql.toString());
+            int index = 1;
+            statement.setString(index++, schema);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(index++, tableName);
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                statement.setString(index, checkName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             List<Db2Check> checks = new ArrayList<>();
@@ -3434,7 +3446,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 check.setName(name);
                 check.setClause(clause);
                 check.setSchema(schema);
-                check.setTableName(tableName);
+                check.setTableName(resultSet.getString("TABLE_NAME"));
                 checks.add(check);
             }
             IOUtil.close(resultSet);
@@ -3496,13 +3508,15 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         String tableName = param.getTableName();
         schema = this.scopeOf(database, schema);
         try {
-            String sql = """
+            // 模式为必备条件；表名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         CASE R.DELETERULE WHEN 'A' THEN 'NO ACTION' WHEN 'C' THEN 'CASCADE' WHEN 'N' THEN 'SET NULL'
                                           WHEN 'R' THEN 'RESTRICT' WHEN 'S' THEN 'SET DEFAULT' ELSE R.DELETERULE END AS "DELETE_RULE",
                         CASE R.UPDATERULE WHEN 'A' THEN 'NO ACTION' WHEN 'R' THEN 'RESTRICT' ELSE R.UPDATERULE END AS "UPDATE_RULE",
                         R.REFTABSCHEMA AS "PKTABLE_CAT",
                         R.CONSTNAME AS "FK_NAME",
+                        R.TABNAME AS "TABLE_NAME",
                         R.REFTABNAME AS "PKTABLE_NAME",
                         K.COLNAME AS "FKCOLUMN_NAME",
                         RK.COLNAME AS "PKCOLUMN_NAME"
@@ -3528,24 +3542,27 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         RK.COLSEQ = K.COLSEQ
                     WHERE
                         R.TABSCHEMA = ?
-                    AND
-                        R.TABNAME = ?
-                    ORDER BY
-                        R.CONSTNAME,
-                        K.COLSEQ
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND R.TABNAME = ?");
+            }
+            sql.append(" ORDER BY R.CONSTNAME, K.COLSEQ");
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql.toString());
             statement.setString(1, schema);
-            statement.setString(2, tableName);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(2, tableName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             Map<String, Db2ForeignKey> foreignKeyMap = new LinkedHashMap<>();
             while (resultSet.next()) {
                 String fkName = StringUtil.trim(resultSet.getString("FK_NAME"));
+                String fkTableName = StringUtil.trim(resultSet.getString("TABLE_NAME"));
                 String fkColumnName = StringUtil.trim(resultSet.getString("FKCOLUMN_NAME"));
                 String pkColumnName = StringUtil.trim(resultSet.getString("PKCOLUMN_NAME"));
-                Db2ForeignKey foreignKey = foreignKeyMap.get(fkName);
+                String mapKey = fkTableName + "." + fkName;
+                Db2ForeignKey foreignKey = foreignKeyMap.get(mapKey);
                 if (foreignKey == null) {
                     String pkTableName = StringUtil.trim(resultSet.getString("PKTABLE_NAME"));
                     String pkTableCat = StringUtil.trim(resultSet.getString("PKTABLE_CAT"));
@@ -3553,11 +3570,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     String deleteRule = resultSet.getString("DELETE_RULE");
                     foreignKey = new Db2ForeignKey();
                     foreignKey.setName(fkName);
+                    foreignKey.setTableName(fkTableName);
                     foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase());
                     foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase());
                     foreignKey.setReferencedTable(pkTableName);
                     foreignKey.setReferencedDatabase(pkTableCat);
-                    foreignKeyMap.put(fkName, foreignKey);
+                    foreignKeyMap.put(mapKey, foreignKey);
                 }
                 foreignKey.addColumn(fkColumnName);
                 foreignKey.addReferencedColumn(pkColumnName);

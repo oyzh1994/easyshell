@@ -37,6 +37,7 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBRawQueryResults;
+import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBObjects;
@@ -1059,12 +1060,26 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public List<SQLiteCheck> selectChecks(DBCheckSelectParam param) {
         String database = param.getDbName();
         String schema = param.getSchema();
-        String tableName = param.getTableName();
         String dbName = this.databaseName(database, schema);
-        List<SQLiteCheck> checks = SQLiteColumnDefinitionParser.checks(this.showCreate(tableName));
-        for (SQLiteCheck check : checks) {
-            check.setDbName(dbName);
-            check.setTableName(tableName);
+        String checkName = param.getCheckName();
+        String tableName = param.getTableName();
+        DBObjects<SQLiteCheck> checks = new DBObjects<>();
+        // SQLite 的检查约束需要从建表语句解析：表名为空时遍历作用域下所有表
+        if (StringUtil.isBlank(tableName)) {
+            for (DBTable table : this.<DBTable>selectTablesSimple(database, schema)) {
+                checks.addAll(this.selectChecks(new DBCheckSelectParam(database, schema, table.getName())));
+            }
+        } else {
+            for (SQLiteCheck check : SQLiteColumnDefinitionParser.checks(this.showCreate(tableName))) {
+                check.setDbName(dbName);
+                check.setTableName(tableName);
+                checks.add(check);
+            }
+        }
+        if (StringUtil.isNotBlank(checkName)) {
+            return checks.stream()
+                    .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), checkName))
+                    .toList();
         }
         return checks;
     }
@@ -1099,10 +1114,19 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         String schema = param.getSchema();
         String tableName = param.getTableName();
         String dbName = this.databaseName(database, schema);
-        List<SQLiteForeignKey> foreignKeys = SQLiteColumnDefinitionParser.foreignKeys(this.showCreate(tableName));
-        for (SQLiteForeignKey foreignKey : foreignKeys) {
+        DBObjects<SQLiteForeignKey> foreignKeys = new DBObjects<>();
+        // SQLite 的外键需要从建表语句解析：表名为空时遍历作用域下所有表
+        if (StringUtil.isBlank(tableName)) {
+            for (DBTable table : this.<DBTable>selectTablesSimple(database, schema)) {
+                foreignKeys.addAll(this.selectForeignKeys(
+                        new DBForeignKeySelectParam(database, schema, table.getName())));
+            }
+            return foreignKeys;
+        }
+        for (SQLiteForeignKey foreignKey : SQLiteColumnDefinitionParser.foreignKeys(this.showCreate(tableName))) {
             foreignKey.setDbName(dbName);
             foreignKey.setTableName(tableName);
+            foreignKeys.add(foreignKey);
         }
         return foreignKeys;
     }

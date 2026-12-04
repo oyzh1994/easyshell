@@ -59,6 +59,7 @@ import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBSchema;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
@@ -719,56 +720,49 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     public DBObjects<MysqlTrigger> selectTriggers(ShellTriggerSelectParam param) {
         try {
             String dbName = param.getDbName();
-            PreparedStatement statement;
+            String tableName = param.getTableName();
+            String triggerName = param.getTriggerName();
             Connection connection = this.connection(dbName, null);
-            if (param.getTableName() == null) {
-                String sql = """
-                        SELECT
-                            TRIGGER_NAME,
-                            ACTION_TIMING,
-                            ACTION_STATEMENT,
-                            EVENT_MANIPULATION,
-                            EVENT_OBJECT_TABLE
-                        FROM
-                            INFORMATION_SCHEMA.TRIGGERS
-                        WHERE
-                            TRIGGER_SCHEMA = ?
-                        """;
-                this.printSql(sql);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, dbName);
-            } else {
-                String sql = """
-                        SELECT
-                            TRIGGER_NAME,
-                            ACTION_TIMING,
-                            ACTION_STATEMENT,
-                            EVENT_OBJECT_TABLE,
-                            EVENT_MANIPULATION
-                        FROM
-                            INFORMATION_SCHEMA.TRIGGERS
-                        WHERE
-                            TRIGGER_SCHEMA = ?
-                        AND
-                            EVENT_OBJECT_TABLE = ?
-                        """;
-                this.printSql(sql);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, dbName);
-                statement.setString(2, param.getTableName());
+            // 库为主作用域；表名、触发器名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
+                    SELECT
+                        TRIGGER_NAME,
+                        ACTION_TIMING,
+                        ACTION_STATEMENT,
+                        EVENT_MANIPULATION,
+                        EVENT_OBJECT_TABLE
+                    FROM
+                        INFORMATION_SCHEMA.TRIGGERS
+                    WHERE
+                        TRIGGER_SCHEMA = ?
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND EVENT_OBJECT_TABLE = ?");
             }
-
+            if (StringUtil.isNotBlank(triggerName)) {
+                sql.append(" AND TRIGGER_NAME = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
+            int index = 1;
+            statement.setString(index++, dbName);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(index++, tableName);
+            }
+            if (StringUtil.isNotBlank(triggerName)) {
+                statement.setString(index, triggerName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBObjects<MysqlTrigger> list = new DBObjects<>();
             while (resultSet.next()) {
                 MysqlTrigger trigger = new MysqlTrigger();
                 String name = resultSet.getString("TRIGGER_NAME");
                 String timing = resultSet.getString("ACTION_TIMING");
-                String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
+                String eventTable = resultSet.getString("EVENT_OBJECT_TABLE");
                 String manipulation = resultSet.getString("EVENT_MANIPULATION");
                 String actionStatement = resultSet.getString("ACTION_STATEMENT");
                 trigger.setName(name);
-                trigger.setTableName(tableName);
+                trigger.setTableName(eventTable);
                 trigger.setDefinition(actionStatement);
                 trigger.setPolicy(timing, manipulation);
                 if (param.isFull()) {
@@ -1275,10 +1269,11 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     public List<MysqlTable> selectTables(ShellTableSelectParam param) {
         try {
             String dbName = param.getDbName();
+            String tableName = param.getTableName();
             List<MysqlTable> tables = new ArrayList<>();
             Connection connection = this.connection(dbName, null);
-            //if (param.isFull()) {
-            String sql = """
+            // 库是必备条件，表名按参数可选收窄（表设计页签按名称取单表时使用）。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         `AUTO_INCREMENT`, `ROW_FORMAT`, `TABLE_COLLATION`, `TABLE_NAME`, `TABLE_COMMENT`, `ENGINE`
                     FROM
@@ -1287,26 +1282,32 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         `TABLE_SCHEMA` = ?
                     AND
                         `TABLE_TYPE` != 'VIEW'
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND `TABLE_NAME` = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, dbName);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(2, tableName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             while (resultSet.next()) {
                 MysqlTable table = new MysqlTable();
                 String tableEngine = resultSet.getString("ENGINE");
-                String tableName = resultSet.getString("TABLE_NAME");
+                String name = resultSet.getString("TABLE_NAME");
                 String rowFormat = resultSet.getString("ROW_FORMAT");
                 Long autoIncrement = resultSet.getLong("AUTO_INCREMENT");
                 String tableComment = resultSet.getString("TABLE_COMMENT");
                 String tableCollation = resultSet.getString("TABLE_COLLATION");
                 if (param.isFull()) {
-                    String showCreateTable = this.showCreateTable(dbName, null, tableName);
+                    String showCreateTable = this.showCreateTable(dbName, null, name);
                     table.setCreateDefinition(showCreateTable);
                 }
                 table.setDbName(dbName);
-                table.setName(tableName);
+                table.setName(name);
                 table.setEngine(tableEngine);
                 table.setRowFormat(rowFormat);
                 table.setComment(tableComment);
@@ -2276,8 +2277,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     public List<MysqlView> selectViews(ShellViewSelectParam param) {
         try {
             String dbName = param.getDbName();
+            String viewName = param.getViewName();
             List<MysqlView> list = new ArrayList<>();
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         t.`TABLE_NAME`,
                         t.`TABLE_COMMENT`,
@@ -2297,11 +2299,18 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         t.`TABLE_TYPE` = 'VIEW'
                     AND
                         t.`TABLE_SCHEMA` = ?
-                    """;
-            this.printSql(sql);
+                    """);
+            // 视图名按参数可选收窄
+            if (StringUtil.isNotBlank(viewName)) {
+                sql.append(" AND t.`TABLE_NAME` = ?");
+            }
+            this.printSql(sql.toString());
             Connection connection = this.connection(dbName, null);
-            PreparedStatement statement = connection.prepareStatement(sql);
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, dbName);
+            if (StringUtil.isNotBlank(viewName)) {
+                statement.setString(2, viewName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -2522,8 +2531,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     public List<MysqlIndex> selectIndexes(ShellIndexSelectParam param) {
         String dbName = param.getScope();
         String indexName = param.getIndexName();
+        String tableNameFilter = param.getTableName();
         try {
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         TABLE_NAME AS "Table_name",
                         INDEX_NAME AS "Key_name",
@@ -2537,19 +2547,27 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         information_schema.STATISTICS
                     WHERE
                         TABLE_SCHEMA = ?
-                    """;
-            if (StringUtil.isNotBlank(indexName)) {
-                sql += " AND INDEX_NAME = ?";
-            } else {
-                sql += " AND INDEX_NAME <> 'PRIMARY'";
+                    """);
+            // 表名、索引名按参数可选收窄；未指定索引名时排除主键索引。
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql.append(" AND TABLE_NAME = ?");
             }
-            sql += " ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX";
-            this.printSql(sql);
-            Connection connection = this.connection(dbName, null);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, dbName);
             if (StringUtil.isNotBlank(indexName)) {
-                statement.setString(2, indexName);
+                sql.append(" AND INDEX_NAME = ?");
+            } else {
+                sql.append(" AND INDEX_NAME <> 'PRIMARY'");
+            }
+            sql.append(" ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX");
+            this.printSql(sql.toString());
+            Connection connection = this.connection(dbName, null);
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
+            int paramIndex = 1;
+            statement.setString(paramIndex++, dbName);
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(paramIndex++, tableNameFilter);
+            }
+            if (StringUtil.isNotBlank(indexName)) {
+                statement.setString(paramIndex, indexName);
             }
             ResultSet resultSet = statement.executeQuery();
             Map<String, MysqlIndex> indexMap = new HashMap<>();
@@ -2790,26 +2808,16 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     public List<MysqlCheck> selectChecks(DBCheckSelectParam param) {
         String database = param.getDbName();
         String schema = param.getSchema();
+        String checkName = param.getCheckName();
         String tableName = param.getTableName();
         String dbName = this.scopeOf(database, schema);
         if (!this.isSupportCheckFeature()) {
-            return null;
+            return List.of();
         }
         try {
-            // String sql = """
-            //         SELECT
-            //             CHECK_CLAUSE AS 'CLAUSE',
-            //             CONSTRAINT_NAME AS 'NAME',
-            //             TABLE_NAME AS 'TABLE_NAME',
-            //             CONSTRAINT_SCHEMA AS 'DB_NAME'
-            //         FROM
-            //             information_schema.CHECK_CONSTRAINTS
-            //         WHERE
-            //             CONSTRAINT_SCHEMA = ?
-            //         AND
-            //             TABLE_NAME = ?;
-            //         """;
-            String sql = """
+            // 库 + 模式是必备条件；表名与检查名按参数可选收窄，
+            // 两者都为空时查询该作用域下所有检查约束。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         tc.CONSTRAINT_SCHEMA AS 'DB_NAME',
                         tc.CONSTRAINT_NAME AS 'NAME',
@@ -2827,13 +2835,23 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         tc.CONSTRAINT_TYPE = 'CHECK'
                     AND
                         tc.CONSTRAINT_SCHEMA = ?
-                    AND
-                        tc.TABLE_NAME = ?;
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
-            statement.setString(1, dbName);
-            statement.setString(2, tableName);
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND tc.TABLE_NAME = ?");
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                sql.append(" AND tc.CONSTRAINT_NAME = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql.toString());
+            int index = 1;
+            statement.setString(index++, dbName);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(index++, tableName);
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                statement.setString(index, checkName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             List<MysqlCheck> checks = new ArrayList<>();
@@ -2844,7 +2862,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 check.setName(name);
                 check.setClause(clause);
                 check.setDbName(dbName);
-                check.setTableName(tableName);
+                check.setTableName(resultSet.getString("TABLE_NAME"));
                 checks.add(check);
             }
             IOUtil.close(resultSet);
@@ -2884,8 +2902,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         String tableName = param.getTableName();
         String dbName = this.scopeOf(database, schema);
         try {
-            // 查询外键
-            String sql = """
+            // 查询外键；库为必备条件，表名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         a.COLUMN_NAME AS 'FKCOLUMN_NAME',
                         a.REFERENCED_TABLE_SCHEMA AS 'PKTABLE_CAT',
@@ -2902,15 +2920,17 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         a.CONSTRAINT_NAME = a1.CONSTRAINT_NAME
                     WHERE
                         a.REFERENCED_TABLE_SCHEMA = ?
-                    AND
-                        a.TABLE_NAME = ?
-                    AND
-                        a.REFERENCED_TABLE_NAME IS NOT NULL;
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND a.TABLE_NAME = ?");
+            }
+            sql.append(" AND a.REFERENCED_TABLE_NAME IS NOT NULL");
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql.toString());
             statement.setString(1, dbName);
-            statement.setString(2, tableName);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(2, tableName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             Map<String, MysqlForeignKey> foreignKeyMap = new HashMap<>();
@@ -3626,6 +3646,53 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 创建模式
+     * <p>
+     * MySQL 中 SCHEMA 与 DATABASE 同义，这里是 {@code CREATE DATABASE} 的同义词，
+     * 字符集/排序规则请使用 {@link #createDatabase(MysqlDatabase)} 指定。
+     *
+     * @param schema 模式
+     */
+    @Override
+    public void createSchema(DBSchema schema) {
+        if (schema == null || StringUtil.isBlank(schema.getName())) {
+            return;
+        }
+        this.executeSqlSimple(null, null,
+                "CREATE DATABASE " + DBUtil.wrap(schema.getName(), this.dialect()));
+    }
+
+    /**
+     * 修改模式
+     * <p>
+     * MySQL 的「模式」没有独立属性（字符集与排序规则属于库），
+     * 且 {@link DBSchema} 不承载这些属性，因此不提供修改能力；
+     * 库字符集修改请使用 {@link #alterDatabase(MysqlDatabase)}。
+     *
+     * @param schema 模式
+     * @return 始终返回 false
+     */
+    @Override
+    public boolean alterSchema(DBSchema schema) {
+        return false;
+    }
+
+    /**
+     * 删除模式
+     * <p>
+     * 等价于 {@code DROP DATABASE}，复用库删除逻辑。
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 是否成功
+     */
+    @Override
+    public boolean dropSchema(String database, String schema) {
+        String name = this.scopeOf(database, schema);
+        return StringUtil.isNotBlank(name) && this.dropDatabase(name);
+    }
+
+    /**
      * 创建数据库
      *
      * @param database 数据库
@@ -3988,8 +4055,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     public List<MysqlFunction> selectFunctions(ShellFunctionSelectParam param) {
         try {
             String dbName = param.getDbName();
+            String functionName = param.getFunctionName();
             List<MysqlFunction> list = new ArrayList<>();
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         `ROUTINE_NAME`,
                         `SECURITY_TYPE`,
@@ -4001,10 +4069,17 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         `ROUTINE_SCHEMA` = ?
                     AND
                         `ROUTINE_TYPE` = 'FUNCTION'
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql);
+                    """);
+            // 函数名按参数可选收窄
+            if (StringUtil.isNotBlank(functionName)) {
+                sql.append(" AND `ROUTINE_NAME` = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql.toString());
             statement.setString(1, dbName);
+            if (StringUtil.isNotBlank(functionName)) {
+                statement.setString(2, functionName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -4141,8 +4216,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     public List<MysqlProcedure> selectProcedures(ShellProcedureSelectParam param) {
         try {
             String dbName = param.getDbName();
+            String procedureName = param.getProcedureName();
             List<MysqlProcedure> list = new ArrayList<>();
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         `ROUTINE_NAME`,
                         `SECURITY_TYPE`,
@@ -4154,10 +4230,17 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         `ROUTINE_SCHEMA` = ?
                     AND
                         `ROUTINE_TYPE` = 'PROCEDURE'
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql);
+                    """);
+            // 过程名按参数可选收窄
+            if (StringUtil.isNotBlank(procedureName)) {
+                sql.append(" AND `ROUTINE_NAME` = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql.toString());
             statement.setString(1, dbName);
+            if (StringUtil.isNotBlank(procedureName)) {
+                statement.setString(2, procedureName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据

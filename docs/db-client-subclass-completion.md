@@ -1,0 +1,123 @@
+# DBClient 子类实现补全与查询参数收窄
+
+> 日期：2026-12-05
+> 范围：`fx-db/DBClient` 通用模板层、`fx-db/param` 查询参数、easyshell 八个数据库客户端（MySQL、PostgreSQL、SQL Server、DB2、Oracle、达梦、H2、SQLite）
+> 目标：把「默认空实现」尽量变成「通用有效实现」，把「方言重复代码」降到只保留差异，把 `param` 里的可选字段真正用起来。
+
+## 1. 分层原则
+
+1. **能由其它契约方法推导的，一律上移到 `DBClient` default**。子类只在方言 SQL 或连接划分不同时才覆写。
+2. **数据库能力不存在时保持默认，不硬写**。MySQL 无序列、无自定义类型；Oracle/达梦是单库实例，没有 JDBC 层的建库/删库；MySQL、SQLite 无表空间。这些方法保留接口默认值并补注释，不伪造结果。
+3. **`dbName + schema` 是通用作用域**，客户端直接用于 SQL 条件或连接选择，不做额外判断；`tableName` / `checkName` / `triggerName` 等是可选收窄条件，**必须用「非空才拼 AND」**，不能写成固定 `= ?`。
+4. `full` 只控制重量级补充信息（建表语句、触发器定义、例程参数），不能影响过滤条件。
+
+## 2. `DBClient` 新增的通用默认实现
+
+| 方法 | 通用实现方式 |
+|---|---|
+| `database(name)` | 从 `selectDatabases()` 按名称匹配 |
+| `schema(dbName, schema)` | 从 `selectSchemas(dbName)` 按名称匹配 |
+| `selectPrimaryKeys(db, schema, table)` | 从 `selectColumns(...)` 筛 `isPrimaryKey()` |
+| `existAutoIncrement(...)` | 从 `selectColumns(...)` 判断 `getAutoIncrement()` |
+| `selectForeignKeyTables(...)` | 遍历简表 + `selectForeignKeys(...)` 非空筛选 |
+| `selectTriggerDefinition(...)` | `selectTriggers(param)` 按名称匹配，`createDefinition` 优先、`definition` 兜底 |
+| `selectTypeDefinition(...)` | `selectTypes(param)` 按名称匹配取 `createDefinition` |
+| `existType(...)` | 基于 `selectTypes(param)` 匹配 |
+| `showCreateTable(...)` | 从完整模式 `selectTable(...)` 取 `createDefinition` |
+| `showCreateView(...)` | 从完整模式 `selectView(...)` 取 `definition` |
+| `showCreateTrigger(...)` | 转调 `selectTriggerDefinition(...)` |
+| `showCreateSequence(...)` | 从 `selectSequence(...)` 取 `createDefinition` |
+| `getGeneratedKeys(Statement)` | 读 JDBC 生成键第一列 |
+| `insertBatch(db, schema, list, newConnection)` | 事务批量执行并返回语句数 |
+| `dropView(DBView)` / `clearTable` / `truncateTable` / `dropTable` | 通用 DDL/DML，方言有附加子句时再覆写 |
+| `selectSequence(param)` | 从 `selectSequences(param)` 按名称匹配 |
+| `sequenceSize(...)` | `selectSequencesSimple(...).size()` |
+| `selectViews(param)` | 默认由 `null` 改为 `List.of()`，避免调用方 NPE |
+| `selectIndexes(db, schema, table)` | 把 `tableName` 写入 `ShellIndexSelectParam` 下传给方言 |
+
+`ShellIndexSelectParam` 同步新增 `tableName` 字段（原先只有 `indexName`），使索引查询可以按表收窄。
+
+## 3. 参数语义矩阵（本次已落实）
+
+| 参数类 | 必填作用域 | 可选收窄字段 | 语义 |
+|---|---|---|---|
+| `DBCheckSelectParam` | dbName + schema | `tableName`、`checkName` | 都不填＝作用域内全部检查；填表＝该表全部检查；再填名＝单个检查 |
+| `DBForeignKeySelectParam` | dbName + schema | `tableName` | 不填＝作用域内所有外键（按表分组），填表＝该表外键 |
+| `ShellTableSelectParam` | dbName + schema | `tableName`、`full` | 不填表名＝全部表 |
+| `ShellViewSelectParam` | dbName + schema | `viewName`、`full` | 同上 |
+| `ShellIndexSelectParam` | dbName + schema | `tableName`、`indexName` | 不填表名＝全库索引；未指定索引名时排除主键索引（MySQL） |
+| `ShellTriggerSelectParam` | dbName + schema | `tableName`、`triggerName` | 表名与触发器名可组合 |
+| `ShellFunctionSelectParam` / `ShellProcedureSelectParam` | dbName + schema | 对应名称、`full` | 按名称收窄 |
+| `ShellSequenceSelectParam` | dbName + schema | `sequenceName`、`full` | 按名称收窄 |
+| `ShellTypeSelectParam` | dbName + schema | `typeName` | 按名称收窄 |
+| `ShellRecordSelectParam` | dbName + schema + `tableName` | `start`/`limit`/`columns`/`filters`/`primaryKey` | 记录分页与过滤 |
+
+## 4. 各客户端改动
+
+### 4.1 MySQL（`ShellMysqlClient`）
+
+- `selectTables(param)`：新增 `tableName` 条件（原实现忽略该字段，始终整库查询）。
+- `selectChecks(param)`：`tableName` 由固定条件改为可选；新增 `checkName`；结果表名取自 `TABLE_NAME` 而不是入参（整库查询时原实现会把表名写成 `null`）。
+- `selectTriggers(param)`：合并原 if/else 双 SQL，支持 `tableName` + `triggerName`。
+- `selectViews(param)`：新增 `viewName` 条件。
+- `selectIndexes(param)`：新增 `tableName` 条件；参数绑定改为索引推进，避免条件组合错位。
+- `selectForeignKeys(param)`：`tableName` 改为可选（原实现表名为空时 `TABLE_NAME = null` 恒查不到）。
+- `selectFunctions` / `selectProcedures`：新增函数名/过程名条件。
+- 新增 `createSchema` / `alterSchema` / `dropSchema`：MySQL 中 SCHEMA 即 DATABASE，创建与删除复用 `CREATE/DROP DATABASE`；`alterSchema` 返回 false 并注释说明「模式无独立属性」。
+
+### 4.2 PostgreSQL（`ShellPostgresqlClient`）
+
+- `selectTables`：新增 `tableName` 条件。
+- `selectChecks`：`tableName` 改为可选，新增 `checkName`；结果集补 `C.RELNAME AS TABLE_NAME`。
+- `selectForeignKeys`：`tableName` 改为可选；结果补 `TC.RELNAME AS TABLE_NAME`；聚合键改为 `表名.约束名`（同模式不同表可重名）。
+- `selectTriggers`：合并 if/else 双 SQL，支持 `tableName` + `triggerName`。
+
+### 4.3 SQL Server（`ShellSqlServerClient`）
+
+- `selectTables`：新增 `tableName` 条件。
+- `selectChecks`：`tableName` 改为可选，新增 `checkName`，结果补 `T.NAME`。
+- `selectForeignKeys`：`tableName` 改为可选，结果补 `T.NAME`，聚合键带表名。
+- `selectTriggers`：合并双 SQL，支持 `tableName` + `triggerName`。
+
+### 4.4 DB2（`ShellDb2Client`）
+
+- `selectTables`：新增 `tableName` 条件。
+- `selectChecks`：`tableName` 改为可选，新增 `checkName`，结果补 `TABNAME`。
+- `selectForeignKeys`：`tableName` 改为可选，结果补 `R.TABNAME`，聚合键带表名。
+- `selectTriggers`：合并双 SQL，支持 `tableName` + `triggerName`。
+
+### 4.4 Oracle / 达梦
+
+- `selectTables`：新增 `tableName` 条件。
+- `selectChecks`：`tableName` 改为可选，新增 `checkName`（`ALL_CONSTRAINTS.CONSTRAINT_NAME`）。
+- `selectForeignKeys`：`tableName` 改为可选，结果补 `AC.TABLE_NAME`，聚合键带表名。
+- `selectTriggers`：合并 `param.getTableName() == null` 的 if/else 双 SQL，支持表名 + 触发器名。
+
+### 4.5 H2 / SQLite
+
+- `selectChecks`：表名为空时遍历作用域下所有表解析（原实现会把空表名直接送进 `showCreate`/`canonicalObjectName`，静默返回空）；新增 `checkName` 过滤。
+- `selectForeignKeys`：表名为空时遍历所有表合并（同上）。
+- H2 的 `selectChecks` 结果表名取自 `TC.TABLE_NAME`，不再回填入参。
+
+## 5. 能力差异（保持默认，不实现）
+
+| 能力 | 不实现的方言 | 原因 |
+|---|---|---|
+| 序列 | MySQL、SQLite | 数据库无序列对象 |
+| 自定义类型 | MySQL、PostgreSQL、SQL Server、H2、SQLite | 无 Oracle 风格 `CREATE TYPE` |
+| 建库/改库/删库 | Oracle、达梦 | 单库实例，JDBC 层无此操作；DB2 为实例级命令（原有注释） |
+| 表空间 | MySQL、SQLite | 无独立表空间概念 |
+| 独立模式 | MySQL | SCHEMA 与 DATABASE 同义，已映射到库操作 |
+| 触发器 | — | 八库均支持并已补齐名称/表名收窄 |
+
+## 6. 回归结果
+
+- 编译：`mvn -o -q compile` 通过（fx-db 已 `install`）。
+- 综合回归：`-Dtest='cn.oyzh.easyshell.h2.**,cn.oyzh.easyshell.sqlite.**,cn.oyzh.easyshell.driver.**,cn.oyzh.easyshell.db.**'` → **319 例，0 失败，1 例既有 Skip**。
+- 契约测试 `DBClientScopeArchitectureTest` 7/7 通过。
+
+## 7. 遗留
+
+- 部分方言的 `selectIndexes(param)` 尚未把 `tableName` 下推到 SQL（MySQL 已下推），其余方言仍依赖 `DBClient.selectIndexes(db, schema, table)` 的外层过滤，**正确但多查了数据**。
+- 各库 `xxxSimple(...)` 覆写暂未逐条删除：多数实现带有方言连接/作用域差异（如 SQL Server 需要 database 建连、H2 需要 `schemaName` 归一），统一改走默认会改变行为，保留为「有差异的覆写」。
+- `charsets()` 仅 MySQL 实现；其余方言字符集是库级属性，保持空列表。

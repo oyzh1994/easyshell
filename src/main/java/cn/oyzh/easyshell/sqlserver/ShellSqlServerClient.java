@@ -737,51 +737,40 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             PreparedStatement statement;
             Connection connection = this.getConnManager().connection(param.getDbName(), null);
-            if (param.getTableName() == null) {
-                String sql = """
-                        SELECT
-                            TR.NAME AS "TRIGGER_NAME",
-                            TR.IS_INSTEAD_OF_TRIGGER AS "INSTEAD_OF",
-                            TB.NAME AS "EVENT_OBJECT_TABLE",
-                            M.DEFINITION AS "FUNCTION_DEFINITION",
-                            M.DEFINITION AS "DLL",
-                            STUFF((SELECT ',' + TE.TYPE_DESC
-                                FROM SYS.TRIGGER_EVENTS TE
-                                WHERE TE.OBJECT_ID = TR.OBJECT_ID
-                                ORDER BY TE.TYPE_DESC FOR XML PATH('')), 1, 1, '') AS "EVENTS"
-                        FROM SYS.TRIGGERS TR
-                        JOIN SYS.TABLES TB ON TB.OBJECT_ID = TR.PARENT_ID
-                        JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = TB.SCHEMA_ID
-                        JOIN SYS.SQL_MODULES M ON M.OBJECT_ID = TR.OBJECT_ID
-                        WHERE S.NAME = ?
-                        ORDER BY TR.NAME
-                        """;
-                this.printSql(sql);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, schema);
-            } else {
-                String sql = """
-                        SELECT
-                            TR.NAME AS "TRIGGER_NAME",
-                            TR.IS_INSTEAD_OF_TRIGGER AS "INSTEAD_OF",
-                            TB.NAME AS "EVENT_OBJECT_TABLE",
-                            M.DEFINITION AS "FUNCTION_DEFINITION",
-                            M.DEFINITION AS "DLL",
-                            STUFF((SELECT ',' + TE.TYPE_DESC
-                                FROM SYS.TRIGGER_EVENTS TE
-                                WHERE TE.OBJECT_ID = TR.OBJECT_ID
-                                ORDER BY TE.TYPE_DESC FOR XML PATH('')), 1, 1, '') AS "EVENTS"
-                        FROM SYS.TRIGGERS TR
-                        JOIN SYS.TABLES TB ON TB.OBJECT_ID = TR.PARENT_ID
-                        JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = TB.SCHEMA_ID
-                        JOIN SYS.SQL_MODULES M ON M.OBJECT_ID = TR.OBJECT_ID
-                        WHERE S.NAME = ? AND TB.NAME = ?
-                        ORDER BY TR.NAME
-                        """;
-                this.printSql(sql);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, schema);
-                statement.setString(2, param.getTableName());
+            // 模式为必备条件；表名、触发器名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
+                    SELECT
+                        TR.NAME AS "TRIGGER_NAME",
+                        TR.IS_INSTEAD_OF_TRIGGER AS "INSTEAD_OF",
+                        TB.NAME AS "EVENT_OBJECT_TABLE",
+                        M.DEFINITION AS "FUNCTION_DEFINITION",
+                        M.DEFINITION AS "DLL",
+                        STUFF((SELECT ',' + TE.TYPE_DESC
+                            FROM SYS.TRIGGER_EVENTS TE
+                            WHERE TE.OBJECT_ID = TR.OBJECT_ID
+                            ORDER BY TE.TYPE_DESC FOR XML PATH('')), 1, 1, '') AS "EVENTS"
+                    FROM SYS.TRIGGERS TR
+                    JOIN SYS.TABLES TB ON TB.OBJECT_ID = TR.PARENT_ID
+                    JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = TB.SCHEMA_ID
+                    JOIN SYS.SQL_MODULES M ON M.OBJECT_ID = TR.OBJECT_ID
+                    WHERE S.NAME = ?
+                    """);
+            if (StringUtil.isNotBlank(param.getTableName())) {
+                sql.append(" AND TB.NAME = ?");
+            }
+            if (StringUtil.isNotBlank(param.getTriggerName())) {
+                sql.append(" AND TR.NAME = ?");
+            }
+            sql.append(" ORDER BY TR.NAME");
+            this.printSql(sql.toString());
+            statement = connection.prepareStatement(sql.toString());
+            int index = 1;
+            statement.setString(index++, schema);
+            if (StringUtil.isNotBlank(param.getTableName())) {
+                statement.setString(index++, param.getTableName());
+            }
+            if (StringUtil.isNotBlank(param.getTriggerName())) {
+                statement.setString(index, param.getTriggerName());
             }
             ResultSet resultSet = statement.executeQuery();
             DBObjects<SqlServerTrigger> list = new DBObjects<>();
@@ -1120,9 +1109,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     public List<SqlServerTable> selectTables(ShellTableSelectParam param) {
         try {
             String schema = param.getSchema();
+            String tableNameFilter = param.getTableName();
             List<SqlServerTable> tables = new ArrayList<>();
             Connection connection = this.getConnManager().connection(param.getDbName(), null);
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         T.NAME AS TABLE_NAME,
                         CAST(EP.VALUE AS NVARCHAR(4000)) AS TABLE_COMMENT,
@@ -1142,11 +1132,18 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     ) IX
                     LEFT JOIN SYS.DATA_SPACES DS ON DS.DATA_SPACE_ID = IX.DATA_SPACE_ID
                     WHERE S.NAME = ?
-                    ORDER BY T.NAME
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
+                    """);
+            // 表名按参数可选收窄
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql.append(" AND T.NAME = ?");
+            }
+            sql.append(" ORDER BY T.NAME");
+            this.printSql(sql.toString());
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(2, tableNameFilter);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             while (resultSet.next()) {
@@ -3793,24 +3790,39 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         String database = param.getDbName();
         String schema = param.getSchema();
         String tableName = param.getTableName();
+        String checkName = param.getCheckName();
         if (!this.isSupportCheckFeature()) {
-            return null;
+            return List.of();
         }
         try {
-            String sql = """
+            // 模式为必备条件；表名与检查名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         CC.NAME AS "NAME",
+                        T.NAME AS "TABLE_NAME",
                         CC.DEFINITION AS "CLAUSE"
                     FROM SYS.CHECK_CONSTRAINTS CC
                     JOIN SYS.TABLES T ON T.OBJECT_ID = CC.PARENT_OBJECT_ID
                     JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = T.SCHEMA_ID
-                    WHERE S.NAME = ? AND T.NAME = ?
-                    ORDER BY CC.NAME
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
-            statement.setString(1, schema);
-            statement.setString(2, tableName);
+                    WHERE S.NAME = ?
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND T.NAME = ?");
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                sql.append(" AND CC.NAME = ?");
+            }
+            sql.append(" ORDER BY CC.NAME");
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql.toString());
+            int index = 1;
+            statement.setString(index++, schema);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(index++, tableName);
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                statement.setString(index, checkName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             List<SqlServerCheck> checks = new ArrayList<>();
@@ -3825,7 +3837,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 check.setName(name);
                 check.setClause(clause);
                 check.setSchema(schema);
-                check.setTableName(tableName);
+                check.setTableName(resultSet.getString("TABLE_NAME"));
                 checks.add(check);
             }
             IOUtil.close(resultSet);
@@ -3880,9 +3892,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         String schema = param.getSchema();
         String tableName = param.getTableName();
         try {
-            String sql = """
+            // 模式为必备条件；表名按参数可选收窄。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         FK.NAME AS "FK_NAME",
+                        T.NAME AS "TABLE_NAME",
                         PT.NAME AS "PKTABLE_NAME",
                         PS.NAME AS "PKTABLE_CAT",
                         FC.NAME AS "FKCOLUMN_NAME",
@@ -3899,21 +3913,28 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                         AND FC.COLUMN_ID = FKC.PARENT_COLUMN_ID
                     JOIN SYS.COLUMNS PC ON PC.OBJECT_ID = FKC.REFERENCED_OBJECT_ID
                         AND PC.COLUMN_ID = FKC.REFERENCED_COLUMN_ID
-                    WHERE S.NAME = ? AND T.NAME = ?
-                    ORDER BY FK.NAME, FKC.CONSTRAINT_COLUMN_ID
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
+                    WHERE S.NAME = ?
+                    """);
+            if (StringUtil.isNotBlank(tableName)) {
+                sql.append(" AND T.NAME = ?");
+            }
+            sql.append(" ORDER BY FK.NAME, FKC.CONSTRAINT_COLUMN_ID");
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql.toString());
             statement.setString(1, schema);
-            statement.setString(2, tableName);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(2, tableName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             Map<String, SqlServerForeignKey> foreignKeyMap = new HashMap<>();
             while (resultSet.next()) {
                 String fkName = resultSet.getString("FK_NAME");
+                String fkTableName = resultSet.getString("TABLE_NAME");
                 String fkColumnName = resultSet.getString("FKCOLUMN_NAME");
                 String pkColumnName = resultSet.getString("PKCOLUMN_NAME");
-                SqlServerForeignKey foreignKey = foreignKeyMap.get(fkName);
+                String mapKey = fkTableName + "." + fkName;
+                SqlServerForeignKey foreignKey = foreignKeyMap.get(mapKey);
                 if (foreignKey == null) {
                     String pkTableName = resultSet.getString("PKTABLE_NAME");
                     String pkTableCat = resultSet.getString("PKTABLE_CAT");
@@ -3921,11 +3942,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     String deleteRule = this.foreignKeyPolicy(resultSet.getString("DELETE_RULE"));
                     foreignKey = new SqlServerForeignKey();
                     foreignKey.setName(fkName);
+                    foreignKey.setTableName(fkTableName);
                     foreignKey.setUpdatePolicy(updateRule);
                     foreignKey.setDeletePolicy(deleteRule);
                     foreignKey.setReferencedTable(pkTableName);
                     foreignKey.setReferencedDatabase(pkTableCat);
-                    foreignKeyMap.put(fkName, foreignKey);
+                    foreignKeyMap.put(mapKey, foreignKey);
                 }
                 foreignKey.addColumn(fkColumnName);
                 foreignKey.addReferencedColumn(pkColumnName);
