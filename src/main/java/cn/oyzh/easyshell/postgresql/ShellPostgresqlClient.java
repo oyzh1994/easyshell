@@ -4113,20 +4113,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //    }
 
     /**
-     * 判断触发器是否存在（指定库）
-     *
-     * @param database    库名称
-     * @param scope       模式名称
-     * @param triggerName 触发器名称
-     * @return 是否存在
-     */
-    public boolean existTrigger(String database, String scope, String triggerName) {
-        DBTriggerSelectParam param = new DBTriggerSelectParam(scope, scope, triggerName);
-        param.setDbName(database);
-        return !this.selectTriggers(param).isEmpty();
-    }
-
-    /**
      * 删除触发器（指定库）
      *
      * @param database    库名称
@@ -4265,6 +4251,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 }
                 PostgresqlTypeDefinition definition = new PostgresqlTypeDefinition();
                 definition.setName(type.name());
+                // 模式与库必须回填：dropType/existType 依赖定义对象自带的作用域
+                definition.setDbName(param.getDbName());
+                definition.setSchema(param.getScope());
                 definition.setObjectType(objectType);
                 definition.setCreateDefinition(builder.toString());
                 typeDefinitions.add(definition);
@@ -5385,18 +5374,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param schema        模式名称
      * @param sqlList       SQL列表
      * @param newConnection 是否使用新连接
-     * @return 受影响的行数
-     */
-    public int insertBatch(String schema, List<String> sqlList, boolean newConnection) {
-        return this.insertBatch(null, schema, sqlList, newConnection);
-    }
-
-    /**
-     * 批量插入
-     *
-     * @param schema        模式名称
-     * @param sqlList       SQL列表
-     * @param newConnection 是否使用新连接
      * @param database      库名称
      * @return 受影响的行数
      */
@@ -6373,19 +6350,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param schema      模式名称
      * @param routineName 例程名称
      * @param routineType 例程类型
-     * @return 例程参数列表
-     * @throws Exception 异常
-     */
-    public List<PostgresqlRoutineParam> listRoutineParam(String schema, String routineName, String routineType) throws Exception {
-        return this.listRoutineParam(null, schema, routineName, routineType);
-    }
-
-    /**
-     * 查询例程参数列表
-     *
-     * @param schema      模式名称
-     * @param routineName 例程名称
-     * @param routineType 例程类型
      * @param database    库名称
      * @return 例程参数列表
      * @throws Exception 异常
@@ -6582,18 +6546,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询函数参数列表
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 参数列表
-     * @throws Exception 异常
-     */
-    public List<PostgresqlRoutineParam> listFunctionParam(String schema, String functionName) throws Exception {
-        return listRoutineParam(schema, functionName, "FUNCTION");
-    }
-
-    /**
      * 按函数OID查询参数
      *
      * @param oid 函数OID
@@ -6602,18 +6554,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     public List<PostgresqlRoutineParam> listFunctionParam(long oid) throws Exception {
         return this.listRoutineParamByOid(oid, "FUNCTION");
-    }
-
-    /**
-     * 查询过程参数列表
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 参数列表
-     * @throws Exception 异常
-     */
-    public List<PostgresqlRoutineParam> listProcedureParam(String schema, String procedureName) throws Exception {
-        return listRoutineParam(schema, procedureName, "PROCEDURE");
     }
 
     /**

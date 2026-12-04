@@ -200,11 +200,12 @@ fail inside fx-db rather than in the dialect client. Check these first.
   throws. Use the mutable bases `cn.oyzh.fx.db.DBIndexBase` /
   `cn.oyzh.fx.db.DBTypeDefinitionBase` (they extend `DBObject`) whenever fx-db needs
   a temporary object for a by-name operation such as `dropIndex`.
-- `DROP INDEX` syntax error near the qualified index name: MySQL/MariaDB accept
-  `DROP INDEX idx ON db.table` and reject a qualified index name. Override
-  `dropIndex(DBIndex)` in the dialect client instead of qualifying the index name in
-  the shared template; the lookup of the owning table must stay for the three-argument
-  form.
+- `DROP INDEX` syntax error near the qualified index name: MySQL/MariaDB/SQL Server
+  accept `DROP INDEX idx ON db.table` and reject a qualified index name, while
+  PostgreSQL/H2/Oracle/DB2/DM want `DROP INDEX db.idx`. Do not override
+  `dropIndex(DBIndex)` per dialect; the shared template branches on
+  `DBDialect.indexDropOnTable()`, and the `ON`-table branch looks up the owning table
+  when the caller supplied only an index name.
 - Event DDL ends with `+ INTERVAL '0' null`: a single-occurrence event read back from
   `INFORMATION_SCHEMA.EVENTS` can carry `INTERVAL_VALUE=0` with a null
   `INTERVAL_FIELD`. Emit an interval clause only when both the value is positive and
@@ -219,6 +220,25 @@ fail inside fx-db rather than in the dialect client. Check these first.
   before querying, otherwise a caller passing only `(database, null)` leaves the
   dialect's scope field empty. When the template is fixed, delete the per-dialect
   override instead of keeping two implementations.
+- `Cannot invoke "Object.hashCode()" because "key" is null` in `DBConnManager`: the
+  scope cache keyed by `(database, schema)` returned `null` when both were null, and a
+  `ConcurrentHashMap` rejects a null key. PostgreSQL `existSchema(null, schema)` hits
+  this first. The key helper must return an internal empty-key constant, never `null`.
+- `NullPointerException` in `DBColumnUtil.isIdentityAutoIncrementType` while dumping
+  types: the identity-type sets are built with `Set.of(...)`, whose `contains(null)`
+  throws instead of returning false. Guard the type name for null first.
+- Exported JSON/JSONB column value comes back with doubled quotes or backslashes
+  (`assertTrue(value.endsWith("\""))` fails): the formatter already runs
+  `TextUtil.escape` and then the type-aware serialization escapes again. The writer
+  should call `ShellDBDataFormatter.jsonRawValue(column, value, config)`; the base
+  implementation delegates to `parameterized`, and a dialect whose driver already
+  returns raw JSON text for such columns overrides it to apply only its value
+  normalization.
+- Format round-trip assertion fails on a NULL source row: `String.valueOf(null)` is the
+  string `"null"`, so a "must look like JSON text" assertion misfires. Check the source
+  column for NULLs, assert the imported NULL count matches for structured formats
+  (json/xml/excel), and treat `null`, blank and `"null"` as equivalent empty values for
+  csv/txt, which cannot distinguish NULL from an empty string.
 
 ## Commands
 

@@ -1,0 +1,365 @@
+package cn.oyzh.easyshell.postgresql;
+
+import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
+import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
+import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
+import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
+import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
+import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
+import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
+import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
+import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
+import cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition;
+import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
+import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
+import org.junit.AfterClass;
+import org.junit.Assume;
+import org.junit.BeforeClass;
+import org.junit.Test;
+
+import java.math.BigInteger;
+import java.net.InetSocketAddress;
+import java.net.Socket;
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+/**
+ * PostgreSQL 客户端契约集成测试。
+ *
+ * <p>PostgreSQL 是库 + 模式分层方言，连接按库划分：契约入口以
+ * {@code (database, schema, ...)} 三级参数调用，模式级对象全部落在测试模式内。
+ * 覆盖表/视图/索引/触发器/序列/类型/例程生命周期、外键父表模板与批量插入四参。</p>
+ */
+public class PostgresqlClientContractIntegrationTest {
+
+    private static final String HOST = property("pg.host", "PG_HOST", "127.0.0.1");
+    private static final int PORT = Integer.parseInt(property("pg.port", "PG_PORT", "15432"));
+    private static final String USER = property("pg.user", "PG_USER", "postgres");
+    private static final String PASSWORD = property("pg.password", "PG_PASSWORD", "postgres@2026");
+    private static final String DATABASE = property("pg.database", "PG_DATABASE", "postgres");
+    private static final String SCHEMA = "easyshell_pg_contract";
+
+    private static ShellPostgresqlClient client;
+
+    @BeforeClass
+    public static void setUp() throws Throwable {
+        Assume.assumeTrue("PostgreSQL endpoint is not reachable", isReachable(HOST, PORT));
+        ShellJdbcDriverContext.initialize();
+        ShellPostgresqlColumnUtil.init();
+        client = openClient();
+        recreateSchema();
+    }
+
+    @AfterClass
+    public static void tearDown() {
+        try {
+            if (client != null && client.existSchema(DATABASE, SCHEMA)) {
+                client.dropSchema(DATABASE, SCHEMA);
+            }
+        } catch (Exception ignored) {
+        } finally {
+            if (client != null) {
+                client.close();
+            }
+        }
+    }
+
+    /**
+     * 表创建/查询/重命名/克隆/删除，及数量统计。
+     */
+    @Test
+    public void tableLifecycle() {
+        String tableName = "contract_table";
+        client.createTable(table(tableName, "id", "name"));
+
+        assertNotNull(client.selectTable(DATABASE, SCHEMA, tableName));
+        assertTrue(client.selectTablesSimple(DATABASE, SCHEMA).stream()
+                .anyMatch(item -> tableName.equalsIgnoreCase(item.getName())));
+        assertFalse(client.selectColumns(new DBColumnSelectParam(DATABASE, SCHEMA, tableName)).isEmpty());
+
+        String ddl = client.showCreateTable(DATABASE, SCHEMA, tableName);
+        assertTrue(ddl, ddl.toUpperCase().contains("CREATE TABLE"));
+
+        client.renameTable(DATABASE, SCHEMA, tableName, "contract_table_renamed");
+        assertNotNull(client.selectTable(DATABASE, SCHEMA, "contract_table_renamed"));
+
+        String cloneName = client.cloneTable(DATABASE, SCHEMA, "contract_table_renamed", "contract_table_clone", false);
+        assertNotNull(cloneName);
+        assertNotNull(client.selectTable(DATABASE, SCHEMA, cloneName));
+
+        assertTrue(client.tableSize(DATABASE, SCHEMA) >= 1);
+        client.dropTable(DATABASE, SCHEMA, cloneName);
+        client.dropTable(DATABASE, SCHEMA, "contract_table_renamed");
+    }
+
+    /**
+     * 视图创建/查询/列/重命名/克隆/删除。
+     */
+    @Test
+    public void viewLifecycle() {
+        String tableName = "contract_view_base";
+        client.createTable(table(tableName, "id", "name"));
+
+        PostgresqlView view = new PostgresqlView();
+        view.setDbName(DATABASE);
+        view.setSchema(SCHEMA);
+        view.setName("contract_view");
+        view.setDefinition("SELECT id, name FROM " + SCHEMA + "." + tableName);
+        DBViewCreateParam<PostgresqlView> param = new DBViewCreateParam<>(view);
+        client.createView(param);
+
+        assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view")));
+        assertTrue(client.existView(DATABASE, SCHEMA, "contract_view"));
+        assertFalse(client.viewColumns(new DBColumnSelectParam(DATABASE, SCHEMA, "contract_view")).isEmpty());
+        assertTrue(client.viewSize(DATABASE, SCHEMA) >= 1);
+        String ddl = client.showCreateView(DATABASE, SCHEMA, "contract_view");
+        assertTrue(ddl, ddl.toUpperCase().contains("VIEW"));
+
+        client.renameView(DATABASE, SCHEMA, "contract_view", "contract_view_renamed");
+        assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_renamed")));
+
+        client.cloneView(DATABASE, SCHEMA, "contract_view_renamed", "contract_view_clone");
+        assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_clone")));
+
+        client.dropView(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_clone")));
+        client.dropView(client.selectView(new DBViewSelectParam(DATABASE, SCHEMA, "contract_view_renamed")));
+        client.dropTable(DATABASE, SCHEMA, tableName);
+    }
+
+    /**
+     * 索引与触发器：验证 {@code dropIndex} / {@code existTrigger} 模板在模式级方言的表现。
+     */
+    @Test
+    public void indexAndTrigger() throws Exception {
+        String tableName = "contract_index_base";
+        String functionName = "contract_trigger_fn";
+        client.createTable(table(tableName, "id", "name"));
+
+        client.executeIndexSql(DATABASE, SCHEMA, List.of(
+                "CREATE INDEX idx_contract_name ON " + SCHEMA + "." + tableName + " (name)"));
+        assertTrue(client.existIndex(DATABASE, SCHEMA, "idx_contract_name"));
+        assertFalse(client.selectIndexes(new DBIndexSelectParam(DATABASE, SCHEMA, "idx_contract_name")).isEmpty());
+        assertNotNull(client.selectIndexDefinition(DATABASE, SCHEMA, "idx_contract_name"));
+
+        // PostgreSQL 触发器必须绑定函数
+        client.executeSqlSimple(DATABASE, SCHEMA, "CREATE FUNCTION " + SCHEMA + "." + functionName
+                + "() RETURNS trigger AS $$ BEGIN RETURN NEW; END; $$ LANGUAGE plpgsql");
+        client.executeSqlSimple(DATABASE, SCHEMA, "CREATE TRIGGER trg_contract BEFORE INSERT ON "
+                + SCHEMA + "." + tableName + " FOR EACH ROW EXECUTE FUNCTION " + SCHEMA + "." + functionName + "()");
+        assertTrue(client.existTrigger(DATABASE, SCHEMA, "trg_contract"));
+        assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DATABASE, SCHEMA, tableName)).isEmpty());
+        String triggerDdl = client.showCreateTrigger(DATABASE, SCHEMA, "trg_contract");
+        assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
+
+        client.dropTrigger(DATABASE, SCHEMA, "trg_contract", tableName);
+        assertFalse(client.existTrigger(DATABASE, SCHEMA, "trg_contract"));
+
+        // 模式级方言：DROP INDEX 只接受模式限定的索引名，不带 ON 表名
+        client.dropIndex(DATABASE, SCHEMA, "idx_contract_name", tableName);
+        assertFalse(client.existIndex(DATABASE, SCHEMA, "idx_contract_name"));
+
+        client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, functionName)));
+        client.dropTable(DATABASE, SCHEMA, tableName);
+    }
+
+    /**
+     * 外键父表（DBClient 模板）与检查约束。
+     */
+    @Test
+    public void foreignKeyParentTables() {
+        String parent = "contract_parent";
+        String child = "contract_child";
+        client.createTable(table(parent, "id", "name"));
+        client.executeSqlSimple(DATABASE, SCHEMA, "CREATE TABLE " + SCHEMA + "." + child + " ("
+                + "id BIGINT PRIMARY KEY,"
+                + "parent_id BIGINT,"
+                + "CONSTRAINT chk_contract_parent CHECK (parent_id > 0),"
+                + "CONSTRAINT fk_contract_parent FOREIGN KEY (parent_id) REFERENCES "
+                + SCHEMA + "." + parent + " (id))");
+
+        List<String> parents = client.selectParentTables(DATABASE, SCHEMA, child);
+        assertTrue(parents.toString(), parents.stream().anyMatch(item -> item.equalsIgnoreCase(parent)));
+        assertFalse(client.selectForeignKeys(new DBForeignKeySelectParam(DATABASE, SCHEMA, child)).isEmpty());
+        assertFalse(client.selectChecks(DATABASE, SCHEMA, child).isEmpty());
+
+        client.dropTable(DATABASE, SCHEMA, child);
+        client.dropTable(DATABASE, SCHEMA, parent);
+    }
+
+    /**
+     * 序列与自定义类型生命周期。
+     */
+    @Test
+    public void sequenceAndTypeLifecycle() throws Exception {
+        PostgresqlSequence sequence = new PostgresqlSequence();
+        sequence.setSchema(SCHEMA);
+        sequence.setName("seq_contract");
+        sequence.setCurrentVal(BigInteger.valueOf(10));
+        sequence.setIncrementBy(BigInteger.ONE);
+        DBSequenceCreateParam<PostgresqlSequence> createParam = new DBSequenceCreateParam<>(DATABASE, SCHEMA);
+        createParam.setSequence(sequence);
+        client.createSequence(createParam);
+
+        assertNotNull(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_contract")));
+        assertTrue(client.sequenceSize(DATABASE, SCHEMA) >= 1);
+
+        client.renameSequence(DATABASE, SCHEMA, "seq_contract", "seq_contract_renamed");
+        assertNotNull(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_contract_renamed")));
+        client.dropSequence(client.selectSequence(new DBSequenceSelectParam(DATABASE, SCHEMA, "seq_contract_renamed")));
+
+        // 枚举类型：创建定义由方言拼装，查询走 DBTypeSelectParam
+        client.executeSqlSimple(DATABASE, SCHEMA,
+                "CREATE TYPE " + SCHEMA + ".mood AS ENUM ('sad', 'ok', 'happy')");
+        List<PostgresqlTypeDefinition> types = client.selectTypes(new DBTypeSelectParam(DATABASE, SCHEMA));
+        assertTrue(types.toString(), types.stream().anyMatch(item -> "mood".equalsIgnoreCase(item.getName())));
+        assertTrue(client.existType(DATABASE, SCHEMA, "mood"));
+        client.dropType(client.<PostgresqlTypeDefinition>selectTypes(new DBTypeSelectParam(DATABASE, SCHEMA)).stream()
+                .filter(item -> "mood".equalsIgnoreCase(item.getName()))
+                .findFirst()
+                .orElseThrow());
+        assertFalse(client.existType(DATABASE, SCHEMA, "mood"));
+    }
+
+    /**
+     * 例程创建/查询/参数（库+模式+名称）/删除。
+     */
+    @Test
+    public void routineLifecycle() throws Exception {
+        PostgresqlFunction function = new PostgresqlFunction();
+        function.setDbName(DATABASE);
+        function.setSchema(SCHEMA);
+        function.setName("contract_function");
+        function.setDefinition("BEGIN RETURN 42; END;");
+        PostgresqlRoutineParam returnParam = new PostgresqlRoutineParam();
+        returnParam.setType("integer");
+        function.setReturnParam(returnParam);
+        DBFunctionCreateParam<PostgresqlFunction> functionParam = new DBFunctionCreateParam<>(DATABASE, SCHEMA);
+        functionParam.setFunction(function);
+        client.createFunction(functionParam);
+
+        assertNotNull(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "contract_function")));
+        assertFalse(client.selectFunctions(DATABASE, SCHEMA).isEmpty());
+        assertTrue(client.functionSize(DATABASE, SCHEMA) >= 1);
+        String ddl = client.showCreateFunction(DATABASE, SCHEMA, "contract_function");
+        assertTrue(ddl, ddl.toUpperCase().contains("FUNCTION"));
+        assertNotNull(client.listFunctionParam(DATABASE, SCHEMA, "contract_function"));
+
+        PostgresqlProcedure procedure = new PostgresqlProcedure();
+        procedure.setDbName(DATABASE);
+        procedure.setSchema(SCHEMA);
+        procedure.setName("contract_procedure");
+        procedure.setDefinition("BEGIN\nEND;");
+        DBProcedureCreateParam<PostgresqlProcedure> procedureParam = new DBProcedureCreateParam<>(DATABASE, SCHEMA);
+        procedureParam.setProcedure(procedure);
+        client.createProcedure(procedureParam);
+
+        assertNotNull(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_procedure")));
+        assertFalse(client.selectProcedures(DATABASE, SCHEMA).isEmpty());
+        assertTrue(client.procedureSize(DATABASE, SCHEMA) >= 1);
+        assertNotNull(client.listProcedureParam(DATABASE, SCHEMA, "contract_procedure"));
+
+        client.dropProcedure(client.selectProcedure(new DBProcedureSelectParam(DATABASE, SCHEMA, "contract_procedure")));
+        client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, "contract_function")));
+    }
+
+    /**
+     * 批量插入四参入口。
+     */
+    @Test
+    public void batchInsert() {
+        String tableName = "contract_batch";
+        client.createTable(table(tableName, "id", "name"));
+        int result = client.insertBatch(DATABASE, SCHEMA, List.of(
+                "INSERT INTO " + SCHEMA + "." + tableName + " (id, name) VALUES (1, 'a')",
+                "INSERT INTO " + SCHEMA + "." + tableName + " (id, name) VALUES (2, 'b')"), false);
+        assertTrue("insertBatch result=" + result, result >= 2);
+        String count = client.queryString(DATABASE, SCHEMA, "SELECT COUNT(*) FROM " + SCHEMA + "." + tableName);
+        assertTrue(count, "2".equals(count));
+        client.dropTable(DATABASE, SCHEMA, tableName);
+    }
+
+    private static DBTableCreateParam<PostgresqlTable> table(String tableName, String... columnNames) {
+        PostgresqlTable table = new PostgresqlTable();
+        table.setDbName(DATABASE);
+        table.setSchema(SCHEMA);
+        table.setName(tableName);
+        List<PostgresqlColumn> columns = new ArrayList<>();
+        for (String columnName : columnNames) {
+            PostgresqlColumn column = new PostgresqlColumn();
+            column.setName(columnName);
+            column.setSchema(SCHEMA);
+            column.setTableName(tableName);
+            if ("id".equals(columnName)) {
+                column.setType("BIGINT");
+                column.setNullable(false);
+                column.setPrimaryKey(true);
+            } else {
+                column.setType("VARCHAR");
+                column.setSize(100);
+            }
+            columns.add(column);
+        }
+        DBTableCreateParam<PostgresqlTable> param = new DBTableCreateParam<>(table);
+        param.setTable(table);
+        param.setColumns(DBColumns.of(columns));
+        return param;
+    }
+
+    private static void recreateSchema() {
+        if (client.existSchema(DATABASE, SCHEMA)) {
+            client.dropSchema(DATABASE, SCHEMA);
+        }
+        PostgresqlSchema schema = new PostgresqlSchema();
+        schema.setDbName(DATABASE);
+        schema.setName(SCHEMA);
+        client.createSchema(schema);
+    }
+
+    private static ShellPostgresqlClient openClient() throws Throwable {
+        ShellConnect connect = new ShellConnect();
+        connect.setType(ShellPrototype.POSTGRESQL);
+        connect.setHost(HOST + ":" + PORT);
+        connect.setUser(USER);
+        connect.setPassword(PASSWORD);
+        connect.setDatabase(DATABASE);
+        connect.setConnectTimeOut(5);
+        ShellPostgresqlClient shellClient = new ShellPostgresqlClient(connect);
+        shellClient.start(5000);
+        assertTrue(shellClient.isConnected());
+        return shellClient;
+    }
+
+    private static String property(String property, String environment, String defaultValue) {
+        return System.getProperty(property, System.getenv().getOrDefault(environment, defaultValue));
+    }
+
+    private static boolean isReachable(String host, int port) {
+        try (Socket socket = new Socket()) {
+            socket.connect(new InetSocketAddress(host, port), 1000);
+            return true;
+        } catch (Exception ex) {
+            return false;
+        }
+    }
+}

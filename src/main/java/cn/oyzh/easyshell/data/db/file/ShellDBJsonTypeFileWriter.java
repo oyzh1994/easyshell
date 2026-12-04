@@ -75,7 +75,7 @@ public class ShellDBJsonTypeFileWriter extends ShellDBTypeFileWriter {
             builder.append("   \"").append(entry.getKey()).append("\" : ");
             // 值处理
             DBColumn column = this.columns.column(entry.getKey());
-            Object val = this.parameterized(column, entry.getValue());
+            Object val = this.formatter.jsonRawValue(column, entry.getValue(), this.config);
             builder.append(this.formatter.jsonValue(column, val, this.config));
             if (--size != 0) {
                 builder.append(",\n");

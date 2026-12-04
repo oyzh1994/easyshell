@@ -131,7 +131,7 @@
 | MariaDB | 完成 | 完成 | 完成 | 完成 |
 | H2 | 完成 | 完成 | 完成 | 完成 |
 | SQLite | 完成 | 完成 | 完成 | 完成 |
-| PostgreSQL | 待办 | 待办 | 待办 | 待办 |
+| PostgreSQL | 完成 | 完成 | 完成 | 完成 |
 | SQL Server | 待办 | 待办 | 待办 | 待办 |
 | Oracle | 待办 | 待办 | 待办 | 待办 |
 | DB2 | 待办 | 待办 | 待办 | 待办 |
@@ -216,3 +216,31 @@
 
 - `SqliteClientContractIntegrationTest` 5 例（表/视图/索引触发器/外键父表/批量插入）
 - SQLite 全量 97 例通过，1 例跳过（`SQLiteComplexDataFixtureTest` 依赖外部夹具）
+
+### 7.5 PostgreSQL（2026-12-05）
+
+改动摘要：
+
+- 方言层：删除四处遗留两级入口 `insertBatch(schema, sqlList, newConnection)`、
+  `listRoutineParam(schema, ...)`、`listFunctionParam(schema, name)`、`listProcedureParam(schema, name)`，
+  保留 OID 版本的 `listFunctionParam(long)` / `listProcedureParam(long)`（语义不同，无法上提）；
+  删除与模板等价的 `existTrigger` 覆写。
+- 方言层：`selectTypes` 未回填作用域，导致 `dropType` 拼出 `DROP TYPE null.mood`；改为从 param 回填
+  `dbName` / `schema`。
+- 共享层：`DBConnManager.scopeKey(database, schema)` 在库与模式同时为空时返回 `null`，
+  直接进 `ConcurrentHashMap` 抛 `Cannot invoke "Object.hashCode()" because "key" is null`；
+  改为返回内部空键常量 `""`（PG 的 `existSchema(null, schema)` 首次触发）。
+- 共享层：`DBColumnUtil.isIdentityAutoIncrementType` 对 `null` 类型调用 `Set.of(...).contains(null)`
+  抛 NPE，改为先判空（PG 类型转储触发）。
+- 共享层：新增 `ShellDBDataFormatter.jsonRawValue(column, value, config)` 钩子，
+  `ShellDBJsonTypeFileWriter` 改调用它；PG 覆写为 JSON 列只做 `valueStandardization`，
+  不再叠加 `TextUtil.escape` + `jsonValue` 的二次序列化（导出值多出反斜杠、`endsWith("\"")` 断言失败）。
+
+测试类与用例数：
+
+- `PostgresqlClientContractIntegrationTest` 7 例（表/视图/索引触发器/外键父表/序列与自定义类型/例程/批量插入）
+- PG 全量 46 例通过（含 `PostgresqlDataFormatIntegrationTest` 5 种格式往返、
+  `PostgresqlCustomTypeIntegrationTest`、`PostgresqlInsertBatchSqlTest`）
+- 数据格式往返用例的 NULL 语义：源表 `dt_demo_misc.c_jsonpath` 存在 NULL 行，JSON 导出保留
+  `null` 并回读为 `null`（断言源/导入 NULL 计数一致）；csv/txt 无法区分 NULL 与空串，
+  按等价空值处理，仅校验非空值是未二次转义的原始 JSON 文本。

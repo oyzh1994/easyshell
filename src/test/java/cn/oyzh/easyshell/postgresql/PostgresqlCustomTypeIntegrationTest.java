@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataDumpHandler;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataRunSqlFileHandler;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
@@ -44,6 +45,7 @@ public class PostgresqlCustomTypeIntegrationTest {
         String password = System.getProperty("pg.password", System.getenv().getOrDefault("PG_PASSWORD", ""));
         Assume.assumeTrue("PostgreSQL endpoint is not reachable", isReachable(host, port));
         Assume.assumeFalse("PostgreSQL password was not provided", password.isBlank());
+        ShellJdbcDriverContext.initialize();
 
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.POSTGRESQL);

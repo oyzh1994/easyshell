@@ -115,6 +115,24 @@ public abstract class ShellDBDataFormatter {
     }
 
     /**
+     * JSON 导出前的原始值处理
+     * <p>
+     * JSON 文件的值最终由 {@link #jsonValue} 序列化，序列化过程自带转义；
+     * 若此处按文本/SQL 语境先行转义（例如把 {@code "} 转成 {@code \"}），
+     * 序列化会再转义一次反斜杠，导入端拿到的值就与导出前不一致。
+     * 因此方言需要转义文本时必须覆写本方法，把「文本格式转义」与
+     * 「JSON 序列化」区分开。
+     *
+     * @param column 字段
+     * @param value  值
+     * @param config 导出配置
+     * @return 处理后的值
+     */
+    public Object jsonRawValue(DBColumn column, Object value, DBDataExportConfig config) {
+        return this.parameterized(column, value, config);
+    }
+
+    /**
      * XML 值处理，默认与值模式一致
      *
      * @param column 字段

@@ -14,6 +14,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
@@ -68,6 +69,7 @@ public class PostgresqlDataFormatIntegrationTest {
         sourceTable = System.getProperty("pg.table", "dt_demo_misc");
         Assume.assumeTrue("PostgreSQL endpoint is not reachable", isReachable());
         Assume.assumeFalse("PostgreSQL password was not provided", password.isBlank());
+        ShellJdbcDriverContext.initialize();
 
         ShellConnect connect = new ShellConnect();
         connect.setType(ShellPrototype.POSTGRESQL);
@@ -139,9 +141,19 @@ public class PostgresqlDataFormatIntegrationTest {
 
             assertEquals(format, "$.\"row1\".\"name\"", firstValue(format, file, "c_jsonpath"));
             List<Map<String, Object>> importedRows = allValues(format, file);
+            // 源数据内 c_jsonpath 本身存在 NULL 行，非 NULL 行必须是未二次转义的原始 JSON 文本
             for (Map<String, Object> importedRow : importedRows) {
-                String path = String.valueOf(importedRow.get("c_jsonpath"));
-                assertTrue(format, path.endsWith("\""));
+                Object value = importedRow.get("c_jsonpath");
+                if (PostgresqlDataFormatIntegrationTest.isNullish(value)) {
+                    continue;
+                }
+                assertTrue(format + ":" + value, String.valueOf(value).endsWith("\""));
+            }
+            // JSON 是结构化格式，源 NULL 必须被完整保留；文本格式无法区分 NULL 与空串，不做该断言
+            if ("json".equals(format)) {
+                long sourceNulls = records.stream().filter(record -> record.toMap().get("c_jsonpath") == null).count();
+                long importedNulls = importedRows.stream().filter(row -> PostgresqlDataFormatIntegrationTest.isNullish(row.get("c_jsonpath"))).count();
+                assertEquals(format, sourceNulls, importedNulls);
             }
 
             ShellDataImportFile importFile = new ShellDataImportFile();
@@ -173,6 +185,17 @@ public class PostgresqlDataFormatIntegrationTest {
 
     private Object firstValue(String format, File file, String column) throws Exception {
         return allValues(format, file).get(0).get(column);
+    }
+
+    /**
+     * 判定导入值是否等价于空值，文本格式（csv/txt）无法区分 NULL 与空串，会读回空串。
+     */
+    private static boolean isNullish(Object value) {
+        if (value == null) {
+            return true;
+        }
+        String text = String.valueOf(value).trim();
+        return text.isEmpty() || "null".equalsIgnoreCase(text);
     }
 
     private List<Map<String, Object>> allValues(String format, File file) throws Exception {
