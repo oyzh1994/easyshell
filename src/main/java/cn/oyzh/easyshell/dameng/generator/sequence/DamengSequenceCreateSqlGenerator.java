@@ -33,8 +33,9 @@ public class DamengSequenceCreateSqlGenerator extends DBSqlGenerator {
         if (sequence.getMinVal() != null) {
             this.sqlBuilder.append(" MINVALUE ").append(sequence.getMinVal());
         }
+        // 达梦建序列只认 START WITH，CURRENT VALUE 会报「第 1 行, 第 N 列附近出现错误」
         if (sequence.getCurrentVal() != null) {
-            this.sqlBuilder.append(" CURRENT VALUE ").append(sequence.getCurrentVal());
+            this.sqlBuilder.append(" START WITH ").append(sequence.getCurrentVal());
         }
         if (sequence.getCacheSize() != null) {
             this.sqlBuilder.append(" CACHE ").append(sequence.getCacheSize());

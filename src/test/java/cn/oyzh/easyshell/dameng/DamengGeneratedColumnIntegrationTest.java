@@ -11,6 +11,7 @@ import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
@@ -44,6 +45,7 @@ public class DamengGeneratedColumnIntegrationTest {
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("Dameng endpoint is not reachable", isReachable(HOST, PORT));
+        ShellJdbcDriverContext.initialize();
         ShellDamengColumnUtil.init();
         client = openClient();
         if (client.existSchema(SCHEMA)) {

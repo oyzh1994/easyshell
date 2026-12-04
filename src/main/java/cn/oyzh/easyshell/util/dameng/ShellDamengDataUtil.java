@@ -854,9 +854,33 @@ public class ShellDamengDataUtil {
         }
     }
 
+    /**
+     * 转换复杂类型属性为可嵌入 SQL 的字面量
+     * <p>
+     * 达梦驱动把结构体属性交给调用方时只保留 Java 值，字符串属性必须按字符类型判定
+     * 加引号；仅靠类型的描述信息（可能反射不到）会漏掉引号，导出的构造表达式在导入时
+     * 报「第 1 行, 第 N 列[xxx]附近出现错误」。
+     *
+     * @param value    属性值
+     * @param typeName 属性类型名称，可为空
+     * @return 字面量
+     */
     private static String complexAttributeLiteral(Object value, String typeName) {
         if (value == null) {
             return "NULL";
+        }
+        if (value instanceof CharSequence || value instanceof Character) {
+            return DBUtil.wrapString(value.toString(), DBDialect.DAMENG);
+        }
+        if (value instanceof java.util.Date || value instanceof java.time.temporal.Temporal) {
+            return DBUtil.wrapString(value.toString(), DBDialect.DAMENG);
+        }
+        if (value instanceof byte[] bytes) {
+            return "0x" + cn.oyzh.common.util.HexUtil.encodeHexStr(bytes, false);
+        }
+        if (value instanceof Struct || value instanceof Array) {
+            Object nested = valueStandardization(value);
+            return nested == null ? "NULL" : nested.toString();
         }
         if (typeName != null && StringUtil.containsAnyIgnoreCase(typeName,
                 "CHAR", "CLOB", "TEXT")) {

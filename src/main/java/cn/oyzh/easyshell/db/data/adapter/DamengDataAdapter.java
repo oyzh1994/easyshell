@@ -31,6 +31,7 @@ import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
@@ -69,7 +70,7 @@ public class DamengDataAdapter implements ShellDataAdapter {
             case FUNCTION -> dbClient.selectFunctions(null, schema);
             case PROCEDURE -> dbClient.selectProcedures(null, schema);
             case TRIGGER -> dbClient.selectTriggers(DBTriggerSelectParam.of(null, schema, null));
-            case SEQUENCE -> dbClient.selectSequences(schema);
+            case SEQUENCE -> dbClient.selectSequences(new DBSequenceSelectParam(null, schema, null));
             case CUSTOM_TYPE -> dbClient.selectTypes(new DBTypeSelectParam(null, schema));
             default -> List.of();
         };

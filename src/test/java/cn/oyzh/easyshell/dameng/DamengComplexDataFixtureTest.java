@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
@@ -90,6 +91,7 @@ public class DamengComplexDataFixtureTest {
         Assume.assumeTrue("Set -Ddameng.complex.fixture=true to create persistent fixture data",
                 Boolean.getBoolean("dameng.complex.fixture"));
         Assume.assumeTrue("Dameng endpoint is not reachable", isReachable(HOST, PORT));
+        ShellJdbcDriverContext.initialize();
         ShellDamengColumnUtil.init();
     }
 

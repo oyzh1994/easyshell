@@ -309,6 +309,43 @@ fail inside fx-db rather than in the dialect client. Check these first.
   and remember HTML output escapes `'` as `&apos;`, so HTML assertions must use the
   escaped form.
 
+- Dameng two-level legacy entries (`selectSequences(String schema)`) survive a rewrite:
+  replace call sites with `selectSequences(new DBSequenceSelectParam(null, schema, null))`
+  or `selectSequencesSimple(database, schema)` and delete the shell, otherwise the
+  three-level contract has two ways to do the same thing.
+- `DROP SCHEMA null."SCHEMA" CASCADE` / `SQLException 语法分析出错` on `dropSchema(null, schema)`:
+  Dameng passes `(database, schema)` to the three-argument `DBUtil.wrap`, which prefixes a
+  literal `null`. Resolve `scopeOf(database, schema)` first and execute on the default
+  connection.
+- `CREATE SEQUENCE ... CURRENT VALUE 10` fails with `第 1 行, 第 N 列附近出现错误`:
+  Dameng accepts only `START WITH n` when creating a sequence (`CURRENT VALUE` is not
+  part of its grammar). Check the create generator separately from the alert generator.
+- `SET IDENTITY_INSERT` fails with a bare `第1 行附近出现错误` while cloning a table that has
+  no identity column: emit the statement only when the cloned table actually has an
+  auto-increment column, and qualify the table name.
+- Exported user-defined values look like `ADDRESS_T(alpha St,24680)` and the import fails
+  with `第 1 行, 第 N 列[St]附近出现错误`: the Dameng driver returns `DmdbStruct` whose
+  attributes are raw Java values, so textual `toString()` drops the quotes. Quote
+  `CharSequence`/`Character` attributes, recurse into nested `Struct`/`Array`, and keep
+  numbers unquoted.
+- `createDefinition` is null for Dameng types and type dump/transport silently skips them
+  (or `NullPointerException` in `dumpsUserDefinedTypesBeforeTables`): `DBMS_METADATA.GET_DDL('TYPE', ...)`
+  fails for `CLASS`-backed object types with 「未找到对象或不允许查询系统定义的内部索引」.
+  Read `ALL_SOURCE` (`NAME`, `TEXT` where `TYPE IN ('TYPE','CLASS')`) inside `selectTypes`
+  and fall back to `DBMS_METADATA` for VARRAY/nested-table types.
+- `existXxx` (or a delete flow) thinks a dropped object still exists: Dameng's
+  `selectTable`/`selectView`/`selectSequence`/`selectFunction`/`selectProcedure` used to
+  pre-create the result object and return it even with no row. Return `null` when the
+  catalog query yields nothing.
+- `ALTER SCHEMA old RENAME TO new` fails at column 6 [`SCHEMA`]: Dameng has no schema
+  rename. Reject `alterSchema` explicitly instead of returning `true`.
+- Routine body extraction NPE/越界 while reading functions and procedures: do not use
+  `createDefinition.substring(indexOf("\nAS\n") + 4)`; match a `^AS$`/`^IS$` separator
+  line and fall back to the whole definition.
+- Dameng live tests fail alone but pass with the whole package: `ShellJdbcDriverContext.initialize()`
+  is missing. Run one test class on its own (`-Dtest=<Class>`) to catch this, since class
+  ordering otherwise hides the missing driver context.
+
 ## Commands
 
 Use targeted tests during development:

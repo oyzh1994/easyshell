@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.oracle;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.db.ShellDdlHelper;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
@@ -53,14 +54,6 @@ public class ShellOracleHelper {
      */
     private static final Pattern DROP_INDEX_PATTERN = Pattern.compile(
             "(?is)^\\s*DROP\\s+INDEX\\s+");
-
-    /**
-     * CREATE 语句中的对象名称匹配模式
-     * <p>
-     * 允许名称前出现 OR REPLACE、FORCE、EDITIONABLE 等修饰词，名称本身不含空格与括号。
-     */
-    private static final Pattern CREATE_OBJECT_NAME_PATTERN = Pattern.compile(
-            "(?is)^\\s*CREATE\\s+(?:OR\\s+REPLACE\\s+)?(?:[A-Z]+\\s+)*?(?:VIEW|SEQUENCE)\\s+([^\\s(]+)");
 
     /**
      * 是否创建索引语句
@@ -832,16 +825,7 @@ public class ShellOracleHelper {
      * @return 改写后的创建语句，无法解析名称时原样返回
      */
     public static String renameCreateDefinition(String definition, String schema, String newName) {
-        if (StringUtil.isBlank(definition)) {
-            return definition;
-        }
-        Matcher matcher = CREATE_OBJECT_NAME_PATTERN.matcher(definition);
-        if (!matcher.find()) {
-            return definition;
-        }
-        return definition.substring(0, matcher.start(1))
-                + DBUtil.wrap(schema, newName, DBDialect.ORACLE)
-                + definition.substring(matcher.end(1));
+        return ShellDdlHelper.renameCreateDefinition(definition, schema, newName, DBDialect.ORACLE);
     }
 
     /**

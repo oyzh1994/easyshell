@@ -50,7 +50,7 @@
 | DB2 | 5610 | 98 |
 | H2 | 3922 | 88 |
 | SQLite | 2788 | 44 |
-| 达梦 | 4442 | 74 |
+| 达梦 | 3646 | 93 |
 
 注：部分方法实现了接口但未写 `@Override`（如 MySQL 的 `tableSize`、`selectTables(param)`），统计时按方法名补充识别。
 
@@ -89,7 +89,7 @@
 
 | 方言 | 位置 | 现象 | 判定 |
 | --- | --- | --- | --- |
-| 达梦 | `alterSchema` | `try { return true; }`，不执行任何 DDL | 假成功，需改为真实 `ALTER USER` 或明确抛不支持 |
+| 达梦 | `alterSchema` | `try { return true; }`，不执行任何 DDL | 已确认达梦无 `ALTER SCHEMA ... RENAME`，改为显式抛 `ShellException` |
 | DB2 | `createDatabase/alterDatabase/dropDatabase` | 抛 `ShellException`（DB2 无 `CREATE DATABASE` 语句，库由实例级 `db2 create db` 创建） | 已确认属明确不支持，非假成功，保留 |
 | MySQL | 集成测试 `MysqlComplexDataIntegrationTest` | `JDBC provider manager is not configured` | 测试未触发 `ShellJdbcDriverContext` 静态初始化 |
 | MySQL | `MysqlTableCreateLengthTest` | 文本断言 `suggestSize` 全方言缺失 | 既有失败，与本轮 client 契约无关，单独记录 |
@@ -135,7 +135,7 @@
 | SQL Server | 完成 | 完成 | 完成 | 完成 |
 | Oracle | 完成 | 完成 | 完成 | 完成 |
 | DB2 | 完成 | 完成 | 完成 | 完成 |
-| 达梦 | 待办 | 待办 | 待办 | 待办 |
+| 达梦 | 完成 | 完成 | 完成 | 完成 |
 
 ## 7. 验证记录
 
@@ -368,3 +368,52 @@
 - DB2 全量 96 例通过（`mvn -o test -Dtest='cn.oyzh.easyshell.db2.**'`）
 - 契约测试的模式（`ESDB2`/`ESDB2DST`）需按 VIEW/TABLE/SEQUENCE/TYPE 逐类清理，
   `DROP SCHEMA ... RESTRICT` 要求模式为空
+
+### 7.9 达梦（2026-12-05）
+
+改动摘要：
+
+- 方言层：清理注释死代码约 800 行（整块旧实现 + 方法体内残留的旧 SQL 分支、`isDbaRole()`
+  死分支、`existIndex` 的块注释实现），`ShellDamengClient` 4442 → 3646 行；
+  补齐 19 处缺失的 `@Override`（`alertFunction`、`selectTriggers/selectSequences/selectTables/
+  selectColumns/selectRecords/insertRecord/updateRecord/showCreateXxx/selectTable/selectView/
+  selectIndexDefinition/dropTrigger` 等），让契约签名由编译器校验。
+- 方言层：下线遗留两级入口 `selectSequences(String schema)`，调用点改为参数化查询
+  （`DamengDataAdapter`、`ShellDamengDataDumpHandler`）。
+- 方言层：`selectTypes` 只查 NAME/OBJECT_TYPE，`createDefinition` 恒空，导致
+  `showCreateType` 返回 null、类型转储/传输静默跳过、`dumpsUserDefinedTypesBeforeTables` 直接 NPE；
+  改为在 `selectTypes` 内用 `ALL_SOURCE`（类与对象类型均适用）回填建类型语句，
+  `DBMS_METADATA.GET_DDL('TYPE', ...)` 兜底（VARRAY/嵌套表），并按依赖关系排序。
+  实测 `DBMS_METADATA` 对 `CLASS` 类型报「未找到对象或不允许查询系统定义的内部索引」。
+- 方言层：克隆视图/函数/过程/序列/表改为统一的正则改名助手
+  （新增 `db/ShellDdlHelper`，Oracle 助手改为委派同一实现），不再按固定文本替换对象名称；
+  表克隆额外改写自引用（外键、检查约束）。
+- 方言层：`alterSchema` 原本 `return true` 假成功；实测达梦不支持 `ALTER SCHEMA ... RENAME`，
+  改为显式抛 `ShellException("达梦不支持修改模式，请删除后重建")`。
+- 方言层：`dropSchema` 把 `(dbName, schema)` 误传给三参 `DBUtil.wrap`，生成
+  `DROP SCHEMA null."SCHEMA" CASCADE`（语法错误），改为先 `scopeOf` 再包装、走默认连接。
+- 方言层：`dropTrigger` 改 `scopeOf` + 两段名；`cloneTable` 仅在存在自增列时开关
+  `SET IDENTITY_INSERT`（普通表执行该语句直接语法错误），并使用限定表名。
+- 方言层：`CREATE SEQUENCE` 生成器把起始值写成 `CURRENT VALUE n`（达梦只认 `START WITH n`），
+  建序列直接报「第 1 行, 第 N 列附近出现错误」，已修正。
+- 方言层：字段字典对复杂类型只给出 Java 值时，结构体属性未按字符类型加引号
+  （导出为 `ADDRESS_T(alpha St,24680)`），导入/传输抛「第 1 行, 第 N 列[St]附近出现错误」；
+  `ShellDamengDataUtil.complexAttributeLiteral` 改为按 Java 类型判定并递归处理嵌套结构体/数组。
+- 方言层：`selectTable`/`selectView`/`selectSequence`/`selectFunction`/`selectProcedure`
+  查不到时返回空对象而不是 null（`existXxx` 与删除流程会误判为存在），统一改为返回 null；
+  例程体按 `AS/IS` 分隔行提取，避免 `substring(indexOf+4)` 在 DDL 不含分隔行时越界。
+- 测试：新增 `DamengClientContractIntegrationTest` 8 例（表/视图/索引触发器/外键父表/
+  序列与类型/例程/批量插入/模式改名显式拒绝）；三个达梦集成测试类补
+  `ShellJdbcDriverContext.initialize()`（此前单独运行必报 `JDBC provider manager is not configured`，
+  仅在全包运行时被其它测试类顺带初始化）。
+
+测试类与用例数：
+
+- `DamengClientContractIntegrationTest` 8 例
+- `DamengComplexDataIntegrationTest` 7 例（复杂列编辑、全格式导入导出、UDT 导入导出/传输/转储顺序）
+- `DamengGeneratedColumnIntegrationTest` 2 例、`DamengGeneratedColumnTest` 6 例、
+  `DamengComplexDataUnitTest` 1 例、`ShellDamengQueryCompletionTest` 7 例
+- 达梦全量 32 例通过，1 例跳过（`DamengComplexDataFixtureTest` 依赖外部夹具）
+- 达梦基线对比：改动前 `transportsUserDefinedTypes`、`exportsAndImportsUserDefinedTypes` 已失败，
+  `dumpsUserDefinedTypesBeforeTables` NPE，`tearDown` 因 `DROP SCHEMA null."SCHEMA"` 失败，均在本次修复
+- 共享层回归：Oracle 11g/23c 各 51 例通过（`ShellOracleHelper` 改名助手改为委派共享实现后复跑）

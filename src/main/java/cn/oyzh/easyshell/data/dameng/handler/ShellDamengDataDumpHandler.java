@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
 import cn.oyzh.easyshell.dameng.view.DamengView;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -478,7 +479,8 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpSequence() throws Exception {
-        List<DamengSequence> sequences = this.dbClient.selectSequences(this.schema);
+        List<DamengSequence> sequences = this.dbClient.selectSequences(
+                new DBSequenceSelectParam(null, this.schema, null));
         if (CollectionUtil.isNotEmpty(sequences)) {
             for (DamengSequence trigger : sequences) {
                 try {
