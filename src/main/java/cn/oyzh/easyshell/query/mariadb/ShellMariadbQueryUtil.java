@@ -283,7 +283,7 @@ public class ShellMariadbQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 String database = INDEX.currentScope();
-                List<MariadbEvent> events = client.selectEventsSimple(database);
+                List<MariadbEvent> events = client.selectEventsSimple(database, null);
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -310,7 +310,7 @@ public class ShellMariadbQueryUtil {
             List<MariadbView> views = client.selectViewsSimple(database, null);
             List<MariadbFunction> functions = client.selectFunctionsSimple(database, null);
             List<MariadbProcedure> procedures = client.selectProceduresSimple(database, null);
-            List<MariadbEvent> events = client.selectEventsSimple(database);
+            List<MariadbEvent> events = client.selectEventsSimple(database, null);
             if (!isAvailable(client)) {
                 return;
             }

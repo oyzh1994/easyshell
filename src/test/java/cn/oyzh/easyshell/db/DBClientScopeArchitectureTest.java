@@ -3,7 +3,10 @@ package cn.oyzh.easyshell.db;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBConnectionScope;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBEvent;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBEventAlertParam;
+import cn.oyzh.fx.db.param.DBEventCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
@@ -332,6 +335,42 @@ public class DBClientScopeArchitectureTest {
         }
         Class<?> superType = type.getSuperclass();
         return superType == null ? null : this.findMethodRecursive(superType, name, params);
+    }
+
+    /**
+     * 事件入口：查询保留（库、模式）双入参，创建/修改只保留参数对象入口，删除只保留事件对象入口
+     */
+    @Test
+    public void testEventEntryDeclaresDatabaseAndSchema() {
+        for (Class<?> client : List.of(cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
+                cn.oyzh.easyshell.mariadb.ShellMariadbClient.class)) {
+            assertNotNull(client.getSimpleName() + " 缺少 selectEvents(database, schema)",
+                    this.findMethodRecursive(client, "selectEvents", String.class, String.class));
+            assertNotNull(client.getSimpleName() + " 缺少 selectEvent(database, schema, eventName)",
+                    this.findMethodRecursive(client, "selectEvent", String.class, String.class, String.class));
+            assertNotNull(client.getSimpleName() + " 缺少 createEvent(DBEventCreateParam)",
+                    this.findMethodRecursive(client, "createEvent", DBEventCreateParam.class));
+            assertNotNull(client.getSimpleName() + " 缺少 alertEvent(DBEventAlertParam)",
+                    this.findMethodRecursive(client, "alertEvent", DBEventAlertParam.class));
+            assertNotNull(client.getSimpleName() + " 缺少 dropEvent(event)",
+                    this.findMethodRecursive(client, "dropEvent", DBEvent.class));
+            assertNotNull(client.getSimpleName() + " 缺少 showCreateEvent(database, schema, eventName)",
+                    this.findMethodRecursive(client, "showCreateEvent", String.class, String.class, String.class));
+            assertTrue(client.getSimpleName() + " 不应再声明 selectEvents(database)",
+                    this.findMethodRecursive(client, "selectEvents", String.class) == null);
+            assertTrue(client.getSimpleName() + " 不应再声明 selectEvent(database, eventName)",
+                    this.findMethodRecursive(client, "selectEvent", String.class, String.class) == null);
+            assertTrue(client.getSimpleName() + " 不应再声明 eventSize(database)",
+                    this.findMethodRecursive(client, "eventSize", String.class) == null);
+            assertTrue(client.getSimpleName() + " 不应再声明 showCreateEvent(database, eventName)",
+                    this.findMethodRecursive(client, "showCreateEvent", String.class, String.class) == null);
+            assertTrue(client.getSimpleName() + " 不应再声明 createEvent(database, schema, event)",
+                    this.findMethodRecursive(client, "createEvent", String.class, String.class, DBEvent.class) == null);
+            assertTrue(client.getSimpleName() + " 不应再声明 alertEvent(database, schema, event)",
+                    this.findMethodRecursive(client, "alertEvent", String.class, String.class, DBEvent.class) == null);
+            assertTrue(client.getSimpleName() + " 不应再声明 dropEvent(database, schema, event)",
+                    this.findMethodRecursive(client, "dropEvent", String.class, String.class, DBEvent.class) == null);
+        }
     }
 
     /**

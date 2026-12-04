@@ -17,14 +17,14 @@ import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBEventCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
-import cn.oyzh.fx.db.param.DBViewCreateParam;
-import cn.oyzh.fx.db.query.DBQueryResults;
+import cn.oyzh.fx.db.param.DBViewCreateParam;import cn.oyzh.fx.db.query.DBQueryResults;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -208,8 +208,10 @@ public class MariadbClientIntegrationTest {
         event.setExecuteAt(Date.from(Instant.now().plus(1, ChronoUnit.DAYS)));
         event.setOnCompletion("NOT PRESERVE");
         event.setDefinition("UPDATE `items` SET `name` = 'scheduled'");
-        client.createEvent(DB_NAME, event);
-        assertNotNull(client.selectEvent(DB_NAME, "mariadb_it_event"));
+        DBEventCreateParam<MariadbEvent> eventParam = new DBEventCreateParam<>(DB_NAME, null);
+        eventParam.setEvent(event);
+        client.createEvent(eventParam);
+        assertNotNull(client.selectEvent(DB_NAME, null, "mariadb_it_event"));
 
         DBQueryResults<ShellMariadbExecuteResult> queryResults = client.executeSql(DB_NAME,null,
                 "SELECT `id`, `name` FROM `items`; SELECT COUNT(*) AS `count` FROM `items`");

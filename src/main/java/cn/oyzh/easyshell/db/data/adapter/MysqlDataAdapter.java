@@ -69,7 +69,7 @@ public class MysqlDataAdapter implements ShellDataAdapter {
             case FUNCTION -> dbClient.selectFunctions(dbName, null);
             case PROCEDURE -> dbClient.selectProcedures(dbName, null);
             case TRIGGER -> dbClient.selectTriggers(DBTriggerSelectParam.of(dbName, null, null));
-            case EVENT -> dbClient.selectEvents(dbName);
+            case EVENT -> dbClient.selectEvents(dbName, null);
             default -> List.of();
         };
     }

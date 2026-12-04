@@ -323,7 +323,7 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
             this.processedIncr();
 
             // 创建事件
-            String createEvent = this.sourceClient.showCreateEvent(this.sourceDatabase, eventName);
+            String createEvent = this.sourceClient.showCreateEvent(this.sourceDatabase, null, eventName);
             this.targetClient.executeSqlSimple(this.targetDatabase, null, createEvent);
             this.message("Create Event " + eventName);
             this.processedIncr();

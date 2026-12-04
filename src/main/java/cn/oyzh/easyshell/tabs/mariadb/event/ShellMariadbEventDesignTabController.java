@@ -5,13 +5,13 @@ import cn.oyzh.easyshell.fx.mariadb.event.ShellMariadbEventIntervalTypeCombobox;
 import cn.oyzh.easyshell.fx.mariadb.event.ShellMariadbEventOnCompletionCombobox;
 import cn.oyzh.easyshell.fx.mariadb.event.ShellMariadbEventStatusCombobox;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
-import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventAlertSqlGenerator;
-import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventCreateSqlGenerator;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.DBEventAlertParam;
+import cn.oyzh.fx.db.param.DBEventCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -698,9 +698,13 @@ public class ShellMariadbEventDesignTabController extends RichTabController {
             if (StringUtil.isBlank(tempEvent.getName())) {
                 tempEvent.setName("Unnamed_Event");
             }
-            sql = MariadbEventCreateSqlGenerator.generateSql(tempEvent);
+            DBEventCreateParam<MariadbEvent> param = new DBEventCreateParam<>(this.dbItem.dbName(), null);
+            param.setEvent(tempEvent);
+            sql = this.dbItem.client().eventCreateSql(param);
         } else {
-            sql = MariadbEventAlertSqlGenerator.generateSql(tempEvent);
+            DBEventAlertParam<MariadbEvent> param = new DBEventAlertParam<>(this.dbItem.dbName(), null);
+            param.setEvent(tempEvent);
+            sql = this.dbItem.client().eventAlertSql(param);
         }
         this.preview.text(sql);
     }

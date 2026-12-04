@@ -5,13 +5,13 @@ import cn.oyzh.easyshell.fx.mysql.event.ShellMysqlEventIntervalTypeCombobox;
 import cn.oyzh.easyshell.fx.mysql.event.ShellMysqlEventOnCompletionCombobox;
 import cn.oyzh.easyshell.fx.mysql.event.ShellMysqlEventStatusCombobox;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
-import cn.oyzh.easyshell.mysql.generator.event.MysqlEventAlertSqlGenerator;
-import cn.oyzh.easyshell.mysql.generator.event.MysqlEventCreateSqlGenerator;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.DBEventAlertParam;
+import cn.oyzh.fx.db.param.DBEventCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -698,9 +698,13 @@ public class ShellMysqlEventDesignTabController extends RichTabController {
             if (StringUtil.isBlank(tempEvent.getName())) {
                 tempEvent.setName("Unnamed_Event");
             }
-            sql = MysqlEventCreateSqlGenerator.generateSql(tempEvent);
+            DBEventCreateParam<MysqlEvent> param = new DBEventCreateParam<>(this.dbItem.dbName(), null);
+            param.setEvent(tempEvent);
+            sql = this.dbItem.client().eventCreateSql(param);
         } else {
-            sql = MysqlEventAlertSqlGenerator.generateSql(tempEvent);
+            DBEventAlertParam<MysqlEvent> param = new DBEventAlertParam<>(this.dbItem.dbName(), null);
+            param.setEvent(tempEvent);
+            sql = this.dbItem.client().eventAlertSql(param);
         }
         this.preview.text(sql);
     }

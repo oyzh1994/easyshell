@@ -336,7 +336,7 @@ public class ShellMariadbDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpEvent() throws Exception {
-        List<MariadbEvent> events = this.dbClient.selectEvents(this.dbName);
+        List<MariadbEvent> events = this.dbClient.selectEvents(this.dbName, null);
         if (CollectionUtil.isNotEmpty(events)) {
             for (MariadbEvent event : events) {
                 try {

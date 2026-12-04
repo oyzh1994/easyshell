@@ -27,8 +27,6 @@ import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
-import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventAlertSqlGenerator;
-import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureAlertSqlGenerator;
@@ -65,7 +63,6 @@ import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
-import cn.oyzh.fx.db.param.DBEventSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
@@ -112,6 +109,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import cn.oyzh.fx.db.DBEvent;
 
 /**
  * MariaDB数据库客户端封装，提供数据库连接、表/视图/函数/过程/事件/触发器等对象的CRUD操作，
@@ -821,350 +819,13 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 删除事件
+     * 创建方言的事件模型
      *
-     * @param dbName 数据库名称
-     * @param event  事件
+     * @return 事件实例
      */
-    public void dropEvent(String dbName, MariadbEvent event) {
-        try {
-            String sql = "DROP EVENT " + DBUtil.wrap(event.getDbName(), event.getName(), this.dialect());
-            this.printSql(sql);
-            Statement statement = this.connection(dbName, null).createStatement();
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 创建事件
-     *
-     * @param dbName 数据库名称
-     * @param event  事件
-     */
-    public void createEvent(String dbName, MariadbEvent event) {
-        try {
-            String sql = MariadbEventCreateSqlGenerator.generateSql(event);
-            this.printSql(sql);
-            Statement statement = this.connection(dbName, null).createStatement();
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 修改事件
-     *
-     * @param dbName 数据库名称
-     * @param event  事件
-     */
-    public void alertEvent(String dbName, MariadbEvent event) {
-        try {
-            String sql = MariadbEventAlertSqlGenerator.generateSql(event);
-            this.printSql(sql);
-            Statement statement = this.connection(dbName, null).createStatement();
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 查询事件数量
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 事件数量
-     */
-    public Integer eventSize(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        int count = 0;
-        try {
-            String sql = """
-                    SELECT
-                        COUNT(*)
-                    FROM
-                        `INFORMATION_SCHEMA`.`EVENTS`
-                    WHERE
-                        `EVENT_SCHEMA` = ?
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
-            statement.setString(1, dbName);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            while (resultSet.next()) {
-                count = resultSet.getInt(1);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        return count;
-    }
-
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 查询事件数量
-     *
-     * @param dbName 数据库名称
-     * @return 事件数量
-     */
-    public Integer eventSize(String dbName) {
-        return this.eventSize(dbName, null);
-    }
-
-
-    /**
-     * 查询事件
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param eventName 事件名
-     * @return 结果
-     */
-    public MariadbEvent selectEvent(String database, String schema, String eventName) {
-        String dbName = this.scopeOf(database, schema);
-        DBEventSelectParam param = new DBEventSelectParam(dbName, null, eventName);
-        param.setFull(true);
-        param.setDbName(dbName);
-        param.setEventName(eventName);
-        return this.selectEvent(param);
-    }
-
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 查询事件
-     *
-     * @param dbName    数据库
-     * @param eventName 事件名
-     * @return 结果
-     */
-    public MariadbEvent selectEvent(String dbName, String eventName) {
-        return this.selectEvent(dbName, null, eventName);
-    }
-
-
-    /**
-     * 查询事件
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param eventName 事件名
-     * @return 结果
-     */
-    public MariadbEvent selectEventSimple(String database, String schema, String eventName) {
-        String dbName = this.scopeOf(database, schema);
-        DBEventSelectParam param = new DBEventSelectParam(dbName, null, eventName);
-        param.setFull(false);
-        param.setDbName(dbName);
-        param.setEventName(eventName);
-        return this.selectEvent(param);
-    }
-
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 查询事件
-     *
-     * @param dbName    数据库
-     * @param eventName 事件名
-     * @return 结果
-     */
-    public MariadbEvent selectEventSimple(String dbName, String eventName) {
-        return this.selectEventSimple(dbName, null, eventName);
-    }
-
-
-    /**
-     * 查询事件
-     *
-     * @param param 参数
-     * @return 结果
-     */
-    public MariadbEvent selectEvent(DBEventSelectParam param) {
-        try {
-            String dbName = param.getDbName();
-            String eventName = param.getEventName();
-            String sql = """
-                    SELECT
-                        *
-                    FROM
-                        `INFORMATION_SCHEMA`.`EVENTS`
-                    WHERE
-                        `EVENT_SCHEMA` = ?
-                    AND
-                        `EVENT_NAME` = ?
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql);
-            statement.setString(1, dbName);
-            statement.setString(2, eventName);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            MariadbEvent event = new MariadbEvent();
-            event.setName(eventName);
-            event.setDbName(dbName);
-            while (resultSet.next()) {
-                Date ends = resultSet.getDate("ENDS");
-                Date starts = resultSet.getDate("STARTS");
-                String status = resultSet.getString("STATUS");
-                String type = resultSet.getString("EVENT_TYPE");
-                Date executeAt = resultSet.getDate("EXECUTE_AT");
-                String comment = resultSet.getString("EVENT_COMMENT");
-                int intervalValue = resultSet.getInt("INTERVAL_VALUE");
-                String onCompletion = resultSet.getString("ON_COMPLETION");
-                String definition = resultSet.getString("EVENT_DEFINITION");
-                String intervalField = resultSet.getString("INTERVAL_FIELD");
-                if (param.isFull()) {
-                    String createDefinition = this.showCreateEvent(dbName, eventName);
-                    event.setCreateDefinition(createDefinition);
-                }
-                event.setType(type);
-                event.setEnds(ends);
-                event.setStarts(starts);
-                event.setComment(comment);
-                event.setEventStatus(status);
-                event.setDefinition(definition);
-                event.setExecuteAt(executeAt);
-                event.setOnCompletion(onCompletion);
-                event.setIntervalValue(intervalValue);
-                event.setIntervalField(intervalField);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return event;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 查询事件列表
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 结果
-     */
-    public List<MariadbEvent> selectEvents(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        DBEventSelectParam param = new DBEventSelectParam(dbName, null, null);
-        param.setFull(true);
-        param.setDbName(dbName);
-        return this.selectEvents(param);
-    }
-
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 查询事件列表
-     *
-     * @param dbName 数据库
-     * @return 结果
-     */
-    public List<MariadbEvent> selectEvents(String dbName) {
-        return this.selectEvents(dbName, null);
-    }
-
-
-    /**
-     * 查询事件列表
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 结果
-     */
-    public List<MariadbEvent> selectEventsSimple(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        DBEventSelectParam param = new DBEventSelectParam(dbName, null, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        return this.selectEvents(param);
-    }
-
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 查询事件列表
-     *
-     * @param dbName 数据库
-     * @return 结果
-     */
-    public List<MariadbEvent> selectEventsSimple(String dbName) {
-        return this.selectEventsSimple(dbName, null);
-    }
-
-
-    /**
-     * 查询事件列表
-     *
-     * @param param 参数
-     * @return 结果
-     */
-    public List<MariadbEvent> selectEvents(DBEventSelectParam param) {
-        List<MariadbEvent> list = new ArrayList<>();
-        try {
-            String dbName = param.getDbName();
-            String sql = """
-                    SELECT
-                        *
-                    FROM
-                        `INFORMATION_SCHEMA`.`EVENTS`
-                    WHERE
-                        `EVENT_SCHEMA` = ?
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql);
-            statement.setString(1, dbName);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            while (resultSet.next()) {
-                MariadbEvent event = new MariadbEvent();
-                Date ends = resultSet.getDate("ENDS");
-                Date starts = resultSet.getDate("STARTS");
-                String status = resultSet.getString("STATUS");
-                String name = resultSet.getString("EVENT_NAME");
-                String type = resultSet.getString("EVENT_TYPE");
-                Date executeAt = resultSet.getDate("EXECUTE_AT");
-                String comment = resultSet.getString("EVENT_COMMENT");
-                int intervalValue = resultSet.getInt("INTERVAL_VALUE");
-                String onCompletion = resultSet.getString("ON_COMPLETION");
-                String definition = resultSet.getString("EVENT_DEFINITION");
-                String intervalField = resultSet.getString("INTERVAL_FIELD");
-                if (param.isFull()) {
-                    String createDefinition = this.showCreateEvent(dbName, name);
-                    event.setCreateDefinition(createDefinition);
-                }
-                event.setName(name);
-                event.setType(type);
-                event.setEnds(ends);
-                event.setStarts(starts);
-                event.setDbName(dbName);
-                event.setComment(comment);
-                event.setEventStatus(status);
-                event.setExecuteAt(executeAt);
-                event.setDefinition(definition);
-                event.setOnCompletion(onCompletion);
-                event.setIntervalValue(intervalValue);
-                event.setIntervalField(intervalField);
-                list.add(event);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            DBName.sortItems(list);
-            return list;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
+    @Override
+    public DBEvent newEvent() {
+        return new MariadbEvent();
     }
 
     @Override
@@ -1869,48 +1530,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
-
-    /**
-     * 查询事件的建事件语句
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param eventName 事件名称
-     * @return 建事件语句
-     */
-    public String showCreateEvent(String database, String schema, String eventName) {
-        String dbName = this.scopeOf(database, schema);
-        try {
-            Connection connection = this.connection(database, schema);
-            String sql = "SHOW CREATE EVENT " + DBUtil.wrap(eventName, this.dialect());
-            this.printSql(sql);
-            Statement statement = connection.createStatement();
-            ResultSet resultSet = statement.executeQuery(sql);
-            String createDefinition = "";
-            if (resultSet.next()) {
-                createDefinition = resultSet.getString("Create Event");
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return createDefinition;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 查询事件的建事件语句
-     *
-     * @param dbName    数据库名称
-     * @param eventName 事件名称
-     * @return 建事件语句
-     */
-    public String showCreateEvent(String dbName, String eventName) {
-        return this.showCreateEvent(dbName, null, eventName);
-    }
-
 
     /**
      * 查询支持的存储引擎列表
@@ -3344,45 +2963,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param oldViewName 原视图名称
      * @param newViewName 新视图名称
      */
-        /**
-     * 重命名事件
-     *
-     * @param database     库名称
-     * @param schema       模式名称
-     * @param oldEventName 事件名称
-     * @param newEventName 新事件名称
-     */
-    public void renameEvent(String database, String schema, String oldEventName, String newEventName) {
-        String dbName = this.scopeOf(database, schema);
-        try {
-            StringBuilder builder = new StringBuilder("ALTER EVENT ");
-            builder.append(DBUtil.wrap(dbName, oldEventName, this.dialect()))
-                    .append(" RENAME TO ")
-                    .append(DBUtil.wrap(dbName, newEventName, this.dialect()));
-            String sql = builder.toString();
-            this.printSql(sql);
-            Connection connection = this.connection(database, schema);
-            Statement statement = connection.createStatement();
-            statement.execute(sql);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 重命名事件
-     *
-     * @param dbName       库名称
-     * @param oldEventName 事件名称
-     * @param newEventName 新事件名称
-     */
-    public void renameEvent(String dbName, String oldEventName, String newEventName) {
-        this.renameEvent(dbName, null, oldEventName, newEventName);
-    }
-
 
     /**
      * 重命名函数
@@ -4575,43 +4155,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param procedureName    过程名称
      * @param newProcedureName 新过程名称
      */
-        /**
-     * 克隆事件
-     *
-     * @param database     库名称
-     * @param schema       模式名称
-     * @param eventName    事件名称
-     * @param newEventName 新事件名称
-     */
-    public void cloneEvent(String database, String schema, String eventName, String newEventName) {
-        String dbName = this.scopeOf(database, schema);
-        String sql = this.showCreateEvent(dbName, eventName);
-        try {
-            sql = sql.replace("EVENT " + DBUtil.wrap(eventName, DBDialect.MARIADB), "EVENT " + DBUtil.wrap(newEventName, DBDialect.MARIADB));
-            sql = sql.replace("EVENT " + DBUtil.wrap(dbName, eventName, DBDialect.MARIADB), "EVENT " + DBUtil.wrap(dbName, newEventName, DBDialect.MARIADB));
-            this.printSql(sql);
-            Connection connection = this.connection(database, schema);
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.execute();
-            IOUtil.close(stmt);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 克隆事件
-     *
-     * @param dbName       数据库
-     * @param eventName    事件名称
-     * @param newEventName 新事件名称
-     */
-    public void cloneEvent(String dbName, String eventName, String newEventName) {
-        this.cloneEvent(dbName, null, eventName, newEventName);
-    }
-
 
     /**
      * 查询例程参数列表

@@ -211,3 +211,48 @@
 - 新增 `SINGLE_SCOPE_ONLY_METHODS = {executeSql, executeSqlSimple}`，反向断言 9 个客户端不再声明 `(String, String)`；另断言 `insertBatch(String, List)` 已不存在。
 
 回归：`h2.** + sqlite.** + db.** + driver.**` → **319 例，0 失败，1 例既有 Skip**。
+
+## 14. 事件（调度器事件）上提到 DBClient（第八轮）
+
+MySQL、MariaDB 的事件处理原本各写一份，仅 SQL 生成器里的方言常量不同。按「方言无差异的逻辑下沉、方言有差异的保留」统一上提。
+
+**fx-db**
+- `DBEvent` 接口补全：名称/库/模式（复用 `DBNameObject`、`DBDatabaseObject`、`DBSchemaObject`）+ 调度类型、循环值/类型、执行时间、起止时间、起止循环值/类型、事件状态、定义者、完成时动作、注释、事件主体、创建定义；派生 `isOnTimeType`/`isRecurringType`/`isEnable`/`isPreserve`，格式化 `executeAt(dialect)`/`starts(dialect)`/`ends(dialect)`，以及 `initStatus`/`copyEvent`。
+- `DBClient` 新增事件区块：`newEvent()` 工厂、`selectEvents(param)`、`selectEvents/selectEventsSimple(database, schema)`、`selectEvent(param)`、`selectEvent/selectEventSimple(database, schema, name)`、`eventSize`、`showCreateEvent`、`createEvent`、`alertEvent`、`dropEvent`、`renameEvent`、`cloneEvent`，以及 `eventCreateSql`/`eventAlertSql`/`eventDefinitionSql`/`eventStatusClause`（DDL 拼装）。
+- 单作用域入口（`selectEvents(dbName)`、`selectEvent(dbName, name)`、`eventSize(dbName)`、`showCreateEvent(dbName, name)`、`renameEvent(dbName, ...)`、`cloneEvent(dbName, ...)`）不再保留。
+
+**easyshell**
+- `MysqlEvent`、`MariadbEvent` 薄化为 `extends DBObject implements DBEvent, ObjectCopier, ObjectComparator`，只保留 `copy`/`compare`，字段与访问器全部由 `DBEvent` 提供。
+- 8 个客户端 Event 方法全部删除，只保留 `newEvent()` 返回本方言的实例。
+- 删除 4 个重复的 SQL 生成器（`MysqlEventCreateSqlGenerator`、`MysqlEventAlertSqlGenerator`、`MariadbEventCreateSqlGenerator`、`MariadbEventAlertSqlGenerator`），设计页签改用 `client.eventCreateSql(...)` / `eventAlertSql(...)`。
+- 树节点、数据适配器、Dump/Transport handler、Query 索引、集成测试共 20 余处调用改为（库、模式）双参。
+- `ShellDBEventTreeItem`、`ShellDBEventGroupTreeItem` 的泛型上界由 `DBName` 收紧为 `DBEvent`。
+
+**顺带修复**
+- 生成建/改事件语句时原来取 `event.getStatus()`（`DBBaseObject` 的变更标识，恒为 null），状态子句从未生成；已改为 `event.getEventStatus()` 并规范化 `ENABLED/DISABLED/SLAVESIDE_DISABLED` → `ENABLE/DISABLE/DISABLE ON SLAVE`。
+- `isEnable()` 原为 `equalsIgnoreCase("ENABLE", status)`，库里取到的 `ENABLED` 判不中；改为 `equalsAnyIgnoreCase(status, "ENABLE", "ENABLED")`。
+
+**契约测试**：新增 `testEventEntryDeclaresDatabaseAndSchema`，断言 MySQL/MariaDB 存在双参入口、单作用域入口不存在。
+
+回归：`h2.** + sqlite.** + db.** + driver.**` → **320 例，0 失败，1 例既有 Skip**。
+
+## 15. 事件创建/修改改为参数入口（第九轮）
+
+事件查询（`DBEventSelectParam`）在第八轮已经是参数入口，创建/修改仍沿用「库、模式、事件对象」三参，与表/视图/函数/过程/序列的设计入口不一致。
+
+**fx-db**
+- 新增 `param/DBEventCreateParam<T extends DBEvent>`（`DBScopeBase` 子类，持有 `event`，提供 `getEvent`/`event()`/`setEvent`/`getEventName`/`setEventName`），构造方式与 `DBFunctionCreateParam`、`DBProcedureCreateParam`、`DBSequenceCreateParam` 一致：`(String dbName, String schema)` + `setEvent`。
+- 新增 `param/DBEventAlertParam<T extends DBEvent> extends DBEventCreateParam<T>`，与 `DBFunctionAlertParam`、`DBViewAlertParam` 同构（无额外字段时留空子类）。
+- `createEvent(DBEventCreateParam<?>)`、`alertEvent(DBEventAlertParam<?>)` 取代三参入口；库/模式直接从参数对象取。
+- `dropEvent(DBEvent)` 改为只接收事件对象，与 `dropView(DBView)`、`dropSequence(DBSequence)`、`dropFunction/Procedure(...)` 对齐。
+- DDL 拼装同样收参数：`eventCreateSql(DBEventCreateParam<?>)`、`eventAlertSql(DBEventAlertParam<?>)`、`eventDefinitionSql(String, DBEventCreateParam<?>)`；库名优先取参数对象的 `dbName`，为空时回退到事件自身，保证 UI 新建尚未落库时也能拼出完整限定名。`eventStatusClause(DBEvent)` 保持对象入参（纯状态映射）。
+- `renameEvent`/`cloneEvent` 保持「库、模式、旧名、新名」，与 `renameView`/`cloneView`/`renameSequence` 等一致。
+
+**easyshell**
+- `ShellMysqlDatabaseTreeItem`、`ShellMariadbDatabaseTreeItem` 的 `createEvent`/`alertEvent` 内部构造参数对象，`dropEvent` 直接转事件对象。
+- MySQL/MariaDB 事件设计页签的预览改为构造 `DBEventCreateParam`/`DBEventAlertParam` 再调 `eventCreateSql`/`eventAlertSql`。
+- `MariadbClientIntegrationTest` 同步改为参数入口。
+
+**契约测试**：`testEventEntryDeclaresDatabaseAndSchema` 增加 `createEvent(DBEventCreateParam)`、`alertEvent(DBEventAlertParam)`、`dropEvent(event)` 的存在性断言，以及三个旧入口（`create/alert/drop(database, schema, event)`）的反向断言。
+
+回归：`h2.** + sqlite.** + db.** + driver.**` → **320 例，0 失败，1 例既有 Skip**。

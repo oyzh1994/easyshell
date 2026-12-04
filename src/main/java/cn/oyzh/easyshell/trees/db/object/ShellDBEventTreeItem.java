@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.db.DBClient;
-import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBEvent;
 import cn.oyzh.fx.db.object.DBNameObject;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
@@ -30,7 +30,7 @@ import java.util.Objects;
  * @author oyzh
  * @since 2026-12-02
  */
-public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extends DBName, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
+public abstract class ShellDBEventTreeItem<V extends RichTreeItemValue, T extends DBEvent, C extends ShellBaseClient & DBClient, P extends ShellDBTreeItem<?, C>>
         extends ShellDBTreeItem<V, C> {
 
     /**

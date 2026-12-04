@@ -336,7 +336,7 @@ public class ShellMysqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpEvent() throws Exception {
-        List<MysqlEvent> events = this.dbClient.selectEvents(this.dbName);
+        List<MysqlEvent> events = this.dbClient.selectEvents(this.dbName, null);
         if (CollectionUtil.isNotEmpty(events)) {
             for (MysqlEvent event : events) {
                 try {

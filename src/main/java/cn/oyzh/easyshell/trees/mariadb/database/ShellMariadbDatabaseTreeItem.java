@@ -45,6 +45,8 @@ import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBEventAlertParam;
+import cn.oyzh.fx.db.param.DBEventCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
@@ -420,7 +422,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param newEventName 新事件名称
      */
     public void renameEvent(String oldEventName, String newEventName) {
-        this.client().renameEvent(this.dbName(), oldEventName, newEventName);
+        this.client().renameEvent(this.dbName(), null, oldEventName, newEventName);
     }
 
     /**
@@ -656,7 +658,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 事件对象
      */
     public MariadbEvent selectEvent(String eventName) {
-        return this.client().selectEvent(this.dbName(), eventName);
+        return this.client().selectEvent(this.dbName(), null, eventName);
     }
 
     /**
@@ -665,7 +667,9 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param event 事件对象
      */
     public void alertEvent(MariadbEvent event) {
-        this.client().alertEvent(this.dbName(), event);
+        DBEventAlertParam<MariadbEvent> param = new DBEventAlertParam<>(this.dbName(), null);
+        param.setEvent(event);
+        this.client().alertEvent(param);
     }
 
     /**
@@ -674,7 +678,9 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param event 事件对象
      */
     public void createEvent(MariadbEvent event) {
-        this.client().createEvent(this.dbName(), event);
+        DBEventCreateParam<MariadbEvent> param = new DBEventCreateParam<>(this.dbName(), null);
+        param.setEvent(event);
+        this.client().createEvent(param);
     }
 
     /**
@@ -683,7 +689,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param event 事件对象
      */
     public void dropEvent(MariadbEvent event) {
-        this.client().dropEvent(this.dbName(), event);
+        this.client().dropEvent(event);
     }
 
     /**
@@ -816,7 +822,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param newEventName 新事件名称
      */
     public void cloneEvent(String eventName, String newEventName) {
-        this.client().cloneEvent(this.dbName(), eventName, newEventName);
+        this.client().cloneEvent(this.dbName(), null, eventName, newEventName);
     }
 
     @Override
