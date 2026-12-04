@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.dameng.check.DamengCheck;
 import cn.oyzh.easyshell.dameng.check.DamengCheckControl;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumnControl;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
 import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKeyControl;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableAlertSqlGenerator;
@@ -187,7 +187,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
         }
 
         // 字段处理
-        DamengColumns columns = new DamengColumns();
+        DBColumns<DamengColumn> columns = new DBColumns<>();
         for (DamengColumn column : this.columnTable.getItems()) {
             if (!column.isInvalid()) {
                 columns.add(column);

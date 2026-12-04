@@ -18,7 +18,7 @@ import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlAlertFunctionParam;
@@ -1472,7 +1472,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             String database = param.getDbName();
             String tableName = param.getTableName();
-            PostgresqlColumns columns = new PostgresqlColumns();
+            DBColumns<PostgresqlColumn> columns = new DBColumns<>();
             String sql;
             //            if (this.isDbaRole()) {
             //                sql = """
@@ -1672,7 +1672,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param columns    字段列表
      * @throws SQLException 异常
      */
-    private void initAutoIncrement(Connection connection, String schema, String name, PostgresqlColumns columns, boolean isView) throws SQLException {
+    private void initAutoIncrement(Connection connection, String schema, String name, DBColumns<PostgresqlColumn> columns, boolean isView) throws SQLException {
         if (isView) {
             this.initViewAutoIncrement(connection, schema, name, columns);
             return;
@@ -1745,7 +1745,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param columns    视图字段列表
      * @throws SQLException 异常
      */
-    private void initViewAutoIncrement(Connection connection, String schema, String viewName, PostgresqlColumns columns) throws SQLException {
+    private void initViewAutoIncrement(Connection connection, String schema, String viewName, DBColumns<PostgresqlColumn> columns) throws SQLException {
         String sql = """
                 SELECT DISTINCT
                     U.COLUMN_NAME AS "COLUMN_NAME"
@@ -1795,7 +1795,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @throws SQLException 异常
      */
     private void initViewGeneratedColumns(Connection connection, String schema, String viewName,
-                                          PostgresqlColumns columns) throws SQLException {
+                                          DBColumns<PostgresqlColumn> columns) throws SQLException {
         String sql = """
                 SELECT DISTINCT
                     U.COLUMN_NAME AS "COLUMN_NAME"
@@ -4683,7 +4683,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     public List<PostgresqlColumn> viewColumns(String database, String schema, String viewName) {
         try {
-            PostgresqlColumns columns = new PostgresqlColumns();
+            DBColumns<PostgresqlColumn> columns = new DBColumns<>();
             String sql = """
                     SELECT
                         A.ATTNAME AS "Field",
@@ -4832,9 +4832,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             List<PostgresqlRecord> records = new ArrayList<>();
             boolean updatable = ShellPostgresqlHelper.isViewUpdatable(connection, schema, viewName);
-            PostgresqlColumns recordColumns = columns == null || columns.isEmpty()
-                    ? new PostgresqlColumns(this.viewColumns(database, schema, viewName))
-                    : new PostgresqlColumns(columns);
+            DBColumns<PostgresqlColumn> recordColumns = columns == null || columns.isEmpty()
+                    ? new DBColumns<>(this.viewColumns(database, schema, viewName))
+                    : new DBColumns<>(columns);
             for (PostgresqlColumn column : recordColumns) {
                 column.setTableName(viewName);
             }
@@ -4862,7 +4862,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
         PostgresqlCreateTableParam param = (PostgresqlCreateTableParam) p;
         String database = param.dbName();
         Connection connection = null;
@@ -6159,7 +6159,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             statement.setObject(1, primaryKey.data());
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
-            PostgresqlColumns columns = ShellPostgresqlHelper.parseColumns(resultSet);
+            DBColumns<PostgresqlColumn> columns = ShellPostgresqlHelper.parseColumns(resultSet);
             PostgresqlRecord record = new PostgresqlRecord(columns);
             while (resultSet.next()) {
                 for (PostgresqlColumn column : columns) {

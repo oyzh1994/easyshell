@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.query.oracle;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
@@ -29,15 +29,15 @@ import java.util.regex.Pattern;
  * @since 2025-11-06
  */
 public abstract class ShellOracleQueryResult
-        extends DBExecuteResult<OracleColumn, OracleColumns, OracleRecord> {
+        extends DBExecuteResult<OracleColumn, OracleRecord> {
 
     private static final Pattern FROM_SOURCE = Pattern.compile(
             "\\bFROM\\s+((?:\"[^\"]+\"|[A-Za-z][A-Za-z0-9_$#]*)(?:\\s*\\.\\s*(?:\"[^\"]+\"|[A-Za-z][A-Za-z0-9_$#]*))?)",
             Pattern.CASE_INSENSITIVE);
 
     @Override
-    public OracleColumns getColumns() {
-        return (OracleColumns) super.getColumns();
+    public DBColumns<OracleColumn> getColumns() {
+        return (DBColumns<OracleColumn>) super.getColumns();
     }
 
     @Override
@@ -46,12 +46,12 @@ public abstract class ShellOracleQueryResult
     }
 
     @Override
-    protected OracleColumns parseColumns(ResultSet resultSet) throws Exception {
+    protected DBColumns<OracleColumn> parseColumns(ResultSet resultSet) throws Exception {
         return ShellOracleHelper.parseColumns(resultSet);
     }
 
     @Override
-    protected OracleRecord createRecord(OracleColumns columns, boolean readonly) {
+    protected OracleRecord createRecord(DBColumns<OracleColumn> columns, boolean readonly) {
         return new OracleRecord(columns, readonly);
     }
 
@@ -233,7 +233,7 @@ public abstract class ShellOracleQueryResult
 //    /**
 //     * 字段列表
 //     */
-//    protected OracleColumns columns;
+//    protected DBColumns<OracleColumn> columns;
 //
 //    /**
 //     * 行列表
@@ -325,7 +325,7 @@ public abstract class ShellOracleQueryResult
 //     *
 //     * @return 字段列表
 //     */
-//    public OracleColumns getColumns() {
+//    public DBColumns<OracleColumn> getColumns() {
 //        return columns;
 //    }
 //
@@ -334,7 +334,7 @@ public abstract class ShellOracleQueryResult
 //     *
 //     * @param columns 字段列表
 //     */
-//    public void setColumns(OracleColumns columns) {
+//    public void setColumns(DBColumns<OracleColumn> columns) {
 //        this.columns = columns;
 //    }
 //

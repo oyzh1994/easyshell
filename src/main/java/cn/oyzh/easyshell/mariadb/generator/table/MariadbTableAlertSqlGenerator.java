@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.mariadb.generator.table;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
 import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
 import cn.oyzh.easyshell.mariadb.table.MariadbAlertTableParam;
@@ -182,7 +182,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
         // 删除语句先执行，否则可能异常
         for (MariadbColumn column : param.getColumns()) {
             // 删除字段
-            if (MariadbColumns.isDeleted(column)) {
+            if (DBObjectList.isDeleted(column)) {
                 builder.append(" DROP COLUMN ")
                         .append(DBUtil.wrap(column.getName(), DBDialect.MARIADB))
                         .append(",\n");
@@ -191,7 +191,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
         }
         for (MariadbColumn column : param.getColumns()) {
             // 修改或者新增字段
-            if (MariadbColumns.isChanged(column) || MariadbColumns.isCreated(column)) {
+            if (DBObjectList.isChanged(column) || DBObjectList.isCreated(column)) {
                 if (column.requiresGeneratedColumnRebuild()) {
                     builder.append(" DROP COLUMN ")
                             .append(DBUtil.wrap(StringUtil.blankToDefault(
@@ -309,7 +309,7 @@ public class MariadbTableAlertSqlGenerator extends DBSqlGenerator {
         }
         MariadbColumn previous = null;
         for (MariadbColumn candidate : param.getColumns()) {
-            if (candidate == column || MariadbColumns.isDeleted(candidate)
+            if (candidate == column || DBObjectList.isDeleted(candidate)
                     || candidate.getPosition() == null
                     || candidate.getPosition() >= position) {
                 continue;

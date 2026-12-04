@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.postgresql.table;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
@@ -15,7 +15,7 @@ import cn.oyzh.fx.db.object.DBObjects;
  * @author oyzh
  * @since 2025-11-06
  */
-public class PostgresqlAlertTableParam extends ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlColumns, PostgresqlCheck, DBObjects<PostgresqlCheck>, PostgresqlIndex, DBObjects<PostgresqlIndex>, PostgresqlTrigger, DBObjects<PostgresqlTrigger>, PostgresqlForeignKey, DBObjects<PostgresqlForeignKey>> {
+public class PostgresqlAlertTableParam extends ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, DBObjects<PostgresqlCheck>, PostgresqlIndex, DBObjects<PostgresqlIndex>, PostgresqlTrigger, DBObjects<PostgresqlTrigger>, PostgresqlForeignKey, DBObjects<PostgresqlForeignKey>> {
     /**
      * 构造参数
      *

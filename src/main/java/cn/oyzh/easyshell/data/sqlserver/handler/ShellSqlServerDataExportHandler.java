@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.sqlserver.handler;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -18,7 +19,6 @@ import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataFormatter;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
@@ -99,7 +99,7 @@ public class ShellSqlServerDataExportHandler extends DBDataExportHandler {
      * @return 类型文件写入器
      * @throws IOException IO异常
      */
-    private ShellDBTypeFileWriter initWriter(String filePath, SqlServerColumns columns) throws IOException {
+    private ShellDBTypeFileWriter initWriter(String filePath, DBColumns<SqlServerColumn> columns) throws IOException {
         ShellDBDataFormatter formatter = new ShellSqlServerDataFormatter();
         if (this.isSqlType()) {
             return new ShellDBSqlTypeFileWriter(filePath, this.config, columns, formatter);
@@ -140,7 +140,7 @@ public class ShellSqlServerDataExportHandler extends DBDataExportHandler {
         for (DBColumn column : table.selectedColumns()) {
             columnList.add((SqlServerColumn) column);
         }
-        SqlServerColumns columns = new SqlServerColumns(columnList);
+        DBColumns<SqlServerColumn> columns = new DBColumns<>(columnList);
         try (ShellDBTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
             this.writeHeader(writer, table, columns);
             if (!columns.isEmpty()) {
@@ -196,7 +196,7 @@ public class ShellSqlServerDataExportHandler extends DBDataExportHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, SqlServerColumns columns) throws Exception {
+    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DBColumns<SqlServerColumn> columns) throws Exception {
         if (writer instanceof ShellDBSqlTypeFileWriter sqlTypeFileWriter) {
             sqlTypeFileWriter.setTable(table.getName());
         }
@@ -225,7 +225,7 @@ public class ShellSqlServerDataExportHandler extends DBDataExportHandler {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, SqlServerColumns columns, List<SqlServerRecord> records) throws Exception {
+    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DBColumns<SqlServerColumn> columns, List<SqlServerRecord> records) throws Exception {
         List<Map<String, Object>> objects = new ArrayList<>();
         for (SqlServerRecord object : records) {
             objects.add(object.toMap());

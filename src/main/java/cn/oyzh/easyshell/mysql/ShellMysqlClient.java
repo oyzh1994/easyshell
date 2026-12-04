@@ -17,7 +17,7 @@ import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.mysql.check.MysqlCheck;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
@@ -1348,7 +1348,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         try {
             String dbName = param.getDbName();
             String tableName = param.getTableName();
-            MysqlColumns columns = new MysqlColumns();
+            DBColumns<MysqlColumn> columns = new DBColumns<>();
             Connection connection = this.connection(dbName, null);
             String sql = "SHOW FULL COLUMNS FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
             PreparedStatement statement = connection.prepareStatement(sql);
@@ -3013,7 +3013,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         //            PreparedStatement statement1 = this.connection(database, schema).prepareStatement(sql);
         //            ResultSet resultSet1 = statement1.executeQuery();
         //            DBUtil.printMetaData(resultSet1);
-        //            MysqlColumns dbColumns = ShellMysqlHelper.parseColumns(resultSet1);
+        //            DBColumns<MysqlColumn> dbColumns = ShellMysqlHelper.parseColumns(resultSet1);
         //            IOUtil.close(resultSet1);
         //            IOUtil.close(statement1);
         //
@@ -3215,9 +3215,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             List<MysqlRecord> records = new ArrayList<>();
             boolean updatable = ShellMysqlHelper.isViewUpdatable(connection, dbName, viewName);
-            MysqlColumns recordColumns = columns == null || columns.isEmpty()
-                    ? new MysqlColumns(this.viewColumns(dbName, viewName))
-                    : new MysqlColumns(columns);
+            DBColumns<MysqlColumn> recordColumns = columns == null || columns.isEmpty()
+                    ? new DBColumns<>(this.viewColumns(dbName, viewName))
+                    : new DBColumns<>(columns);
             List<Object[]> rows = new ArrayList<>();
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
@@ -3257,7 +3257,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
         MysqlCreateTableParam param = (MysqlCreateTableParam) p;
         Connection connection = null;
         try {
@@ -4420,7 +4420,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             statement.setObject(1, primaryKey.data());
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
-            MysqlColumns columns = ShellMysqlHelper.parseColumns(resultSet);
+            DBColumns<MysqlColumn> columns = ShellMysqlHelper.parseColumns(resultSet);
             MysqlRecord record = new MysqlRecord(columns);
             while (resultSet.next()) {
                 for (MysqlColumn column : columns) {
@@ -4516,7 +4516,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         // ShellColumnSelectParam selectColumnParam = new ShellColumnSelectParam();
         // selectColumnParam.setDbName(dbName);
         // selectColumnParam.setTableName(tableName);
-        // MysqlColumns columns = this.selectColumns(selectColumnParam);
+        // DBColumns<MysqlColumn> columns = this.selectColumns(selectColumnParam);
         if (checks != null) {
             for (MysqlCheck check : checks) {
                 check.setName(check.getName() + DBUtil.genCloneName());

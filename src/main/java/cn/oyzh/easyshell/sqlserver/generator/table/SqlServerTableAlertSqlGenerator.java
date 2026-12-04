@@ -4,7 +4,6 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerAlertTableParam;
@@ -120,7 +119,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 字段重命名，SqlServer每列一条语句
         for (SqlServerColumn column : param.getColumns()) {
-            if (SqlServerColumns.isChanged(column) && column.isNameChanged()) {
+            if (DBObjectList.isChanged(column) && column.isNameChanged()) {
                 builder = new StringBuilder();
                 builder.append("EXEC sp_rename ")
                         .append(DBUtil.wrapString(fullName + "." + DBUtil.wrap(
@@ -134,7 +133,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 删除字段，SqlServer不支持在一条语句中混合其他列操作
         for (SqlServerColumn column : param.getColumns()) {
-            if (SqlServerColumns.isDeleted(column)) {
+            if (DBObjectList.isDeleted(column)) {
                 builder = new StringBuilder();
                 builder.append("ALTER TABLE ")
                         .append(fullName)
@@ -147,7 +146,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 修改字段
         for (SqlServerColumn column : param.getColumns()) {
-            if (SqlServerColumns.isChanged(column)) {
+            if (DBObjectList.isChanged(column)) {
                 if (column.requiresGeneratedColumnRebuild()) {
                     String originalColumn = StringUtil.blankToDefault(
                             column.originalName(), column.getName());
@@ -213,7 +212,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 新增字段放在既有字段修改之后，避免新增计算列依赖的列尚未完成类型变更
         for (SqlServerColumn column : param.getColumns()) {
-            if (SqlServerColumns.isCreated(column)) {
+            if (DBObjectList.isCreated(column)) {
                 builder = new StringBuilder();
                 builder.append("ALTER TABLE ")
                         .append(fullName)
@@ -227,8 +226,8 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 注释
         for (SqlServerColumn column : param.getColumns()) {
-            if (SqlServerColumns.isChanged(column) || SqlServerColumns.isCreated(column)) {
-                if (column.hasComment() && (column.isCommentChanged() || SqlServerColumns.isCreated(column))) {
+            if (DBObjectList.isChanged(column) || DBObjectList.isCreated(column)) {
+                if (column.hasComment() && (column.isCommentChanged() || DBObjectList.isCreated(column))) {
                     this.sqlList.add(this.commentSql(param.getSchema(), param.tableName(),
                             column.getName(), column.getComment()));
                 }
@@ -312,7 +311,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
             return false;
         }
         for (SqlServerColumn column : param.primaryKeys()) {
-            if (SqlServerColumns.isChanged(column) && (column.requiresGeneratedColumnRebuild()
+            if (DBObjectList.isChanged(column) && (column.requiresGeneratedColumnRebuild()
                     || !StringUtil.equalsIgnoreCase(column.getTypeOriginal(), column.getType())
                     || column.isSizeChanged()
                     || column.isDigitsChanged()

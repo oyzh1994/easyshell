@@ -6,7 +6,6 @@ import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 import cn.oyzh.easyshell.sqlserver.check.SqlServerCheckControl;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumnControl;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
 import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKeyControl;
 import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableAlertSqlGenerator;
@@ -21,6 +20,7 @@ import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTriggerControl;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -187,7 +187,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
         }
 
         // 字段处理
-        SqlServerColumns columns = new SqlServerColumns();
+        DBColumns<SqlServerColumn> columns = new DBColumns<SqlServerColumn>();
         for (SqlServerColumn column : this.columnTable.getItems()) {
             if (!column.isInvalid()) {
                 columns.add(column);

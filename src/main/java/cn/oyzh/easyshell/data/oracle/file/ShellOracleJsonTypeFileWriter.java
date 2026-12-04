@@ -1,9 +1,10 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.oracle.file;
 
 //import cn.oyzh.common.file.LineFileWriter;
 //import cn.oyzh.common.json.JSONUtil;
 //import cn.oyzh.easyshell.oracle.column.OracleColumn;
-//import cn.oyzh.easyshell.oracle.column.OracleColumns;
+//import DBColumns<OracleColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 
 //import java.io.FileNotFoundException;
@@ -21,7 +22,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private OracleColumns columns;
+//    private DBColumns<OracleColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -46,7 +47,7 @@
 //     * @param columns  字段列表
 //     * @throws FileNotFoundException 文件未找到异常
 //     */
-//    public ShellOracleJsonTypeFileWriter(String filePath, DBDataExportConfig config, OracleColumns columns) throws FileNotFoundException {
+//    public ShellOracleJsonTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<OracleColumn> columns) throws FileNotFoundException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.writer = LineFileWriter.create(filePath, config.getCharset());

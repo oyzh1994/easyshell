@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.trees.oracle.table;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -10,7 +11,6 @@ import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.record.OracleDeleteRecordParam;
@@ -46,7 +46,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     /**
      * 表列信息缓存
      */
-    private OracleColumns columns;
+    private DBColumns<OracleColumn> columns;
 
     /**
      * 构造Oracle数据库树表节点
@@ -308,7 +308,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public OracleColumn getPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new OracleColumns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         OracleColumn dbColumn = null;
         for (OracleColumn column : this.columns.primaryKeys()) {
@@ -332,7 +332,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public boolean hasPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new OracleColumns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         return !this.columns.primaryKeys().isEmpty();
     }

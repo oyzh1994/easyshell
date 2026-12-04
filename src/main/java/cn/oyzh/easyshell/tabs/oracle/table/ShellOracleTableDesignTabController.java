@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.check.OracleCheckControl;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumnControl;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKeyControl;
 import cn.oyzh.easyshell.oracle.generator.table.OracleTableAlertSqlGenerator;
@@ -187,7 +187,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
         }
 
         // 字段处理
-        OracleColumns columns = new OracleColumns();
+        DBColumns<OracleColumn> columns = new DBColumns<>();
         for (OracleColumn column : this.columnTable.getItems()) {
             if (!column.isInvalid()) {
                 columns.add(column);

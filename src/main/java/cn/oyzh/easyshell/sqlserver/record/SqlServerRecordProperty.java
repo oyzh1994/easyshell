@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.sqlserver.record;
 
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerNodeUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerRecordUtil;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.record.DBRecordProperty;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -124,7 +124,7 @@ public class SqlServerRecordProperty extends DBRecordProperty {
      * 复制为insert语句
      */
     public void vCopyAsInsertSql() {
-        SqlServerColumns columns = this.record.getColumns();
+        DBColumns<SqlServerColumn> columns = this.record.getColumns();
         String sql = ShellSqlServerDataUtil.toInsertSql(columns, this.record, true);
         ClipboardUtil.copy(sql);
     }
@@ -133,7 +133,7 @@ public class SqlServerRecordProperty extends DBRecordProperty {
      * 复制为update语句
      */
     public void vCopyAsUpdateSql() {
-        SqlServerColumns columns = this.record.getColumns();
+        DBColumns<SqlServerColumn> columns = this.record.getColumns();
         String sql = ShellSqlServerDataUtil.toUpdateSql(columns, this.record);
         ClipboardUtil.copy(sql);
     }

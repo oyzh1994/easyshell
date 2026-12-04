@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.postgresql.view;
 
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.object.DBObject;
 
@@ -19,8 +20,8 @@ import cn.oyzh.fx.db.object.DBObject;
 public class PostgresqlView extends DBObject implements DBView, ObjectCopier<PostgresqlView>, ObjectComparator<PostgresqlView> {
 
     @Override
-    public PostgresqlColumns newColumns() {
-        return new PostgresqlColumns();
+    public DBColumns<PostgresqlColumn> newColumns() {
+        return new DBColumns<>();
     }
 
     @Override

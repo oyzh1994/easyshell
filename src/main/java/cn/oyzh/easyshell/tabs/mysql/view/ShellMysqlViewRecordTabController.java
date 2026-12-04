@@ -1,3 +1,4 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.mysql.view;
 //
 //import cn.oyzh.common.dto.Paging;
@@ -6,7 +7,7 @@
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+//import DBColumns<MysqlColumn>;
 //import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 //import cn.oyzh.easyshell.mysql.record.MysqlRecordFilter;
 //import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
@@ -119,7 +120,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private MysqlColumns columns;
+//    private DBColumns<MysqlColumn> columns;
 //
 //    /**
 //     * 设置
@@ -219,7 +220,7 @@
 //     *
 //     * @param columns 列数据
 //     */
-//    private void initColumns(MysqlColumns columns) {
+//    private void initColumns(DBColumns<MysqlColumn> columns) {
 //        // 设置字段列表
 //        this.columns = columns;
 //        // 数据列集合
@@ -248,7 +249,7 @@
 //     */
 //    @FXML
 //    private void addRecord() {
-//        MysqlRecord record = new MysqlRecord(new MysqlColumns(this.columns));
+//        MysqlRecord record = new MysqlRecord(new DBColumns<>(this.columns));
 //        record.setCreated(true);
 //        for (MysqlColumn column : record.getColumns()) {
 //            Object val = null;

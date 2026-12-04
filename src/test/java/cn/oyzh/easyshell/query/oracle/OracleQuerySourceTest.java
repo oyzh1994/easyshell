@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query.oracle;
 
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.query.DBQuerySource;
 import org.junit.Test;
 
@@ -34,7 +34,7 @@ public class OracleQuerySourceTest {
     }
 
     private ShellOracleExecuteResult resultWithColumns() {
-        OracleColumns columns = new OracleColumns();
+        DBColumns<OracleColumn> columns = new DBColumns<>();
         columns.add(new OracleColumn("ID"));
         columns.add(new OracleColumn("EMAIL"));
 

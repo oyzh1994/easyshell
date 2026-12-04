@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.data.mariadb.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
@@ -139,7 +139,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
                 List<MariadbColumn> columns = this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, this.sourceDatabase, tableName));
-                MariadbColumns dbColumns = new MariadbColumns(columns);
+                DBColumns<MariadbColumn> dbColumns = new DBColumns<>(columns);
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();

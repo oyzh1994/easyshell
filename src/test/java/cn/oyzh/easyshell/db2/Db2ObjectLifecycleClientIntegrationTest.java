@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.db2;
 
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
 import cn.oyzh.easyshell.db2.function.Db2AlertFunctionParam;
 import cn.oyzh.easyshell.db2.function.Db2CreateFunctionParam;
@@ -184,7 +184,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         try {
             execute("CREATE TABLE " + quoted(table)
                     + " (\"CODE\" VARCHAR(1) NOT NULL PRIMARY KEY, \"LABEL\" VARCHAR(40))");
-            Db2Columns columns = new Db2Columns(client.selectColumns(
+            DBColumns<Db2Column> columns = new DBColumns<>(client.selectColumns(
                     new ShellColumnSelectParam(SCHEMA, SCHEMA, table)));
             Db2Record record = new Db2Record(columns);
             record.putValue("CODE", "C");
@@ -260,7 +260,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                     + "(\"name\") VALUES ('renamed trigger')");
             Db2CreateTableParam sourceParam = new Db2CreateTableParam(table);
             sourceParam.setTable(table);
-            sourceParam.setColumns(new Db2Columns(List.of(id, parentIdColumn, age)));
+            sourceParam.setColumns(new DBColumns<>(List.of(id, parentIdColumn, age)));
             sourceParam.setChecks(new DBObjects<>(List.of(check)));
             sourceParam.setForeignKeys(new DBObjects<>(List.of(outbound)));
             sourceParam.setTriggers(new DBObjects<>(List.of(trigger)));
@@ -287,7 +287,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             inbound.setDeletePolicy("CASCADE");
             Db2CreateTableParam childParam = new Db2CreateTableParam(childTable);
             childParam.setTable(childTable);
-            childParam.setColumns(new Db2Columns(List.of(childId, sourceId)));
+            childParam.setColumns(new DBColumns<>(List.of(childId, sourceId)));
             childParam.setForeignKeys(new DBObjects<>(List.of(inbound)));
             client.createTable(childParam);
 
@@ -502,7 +502,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                 client.existObject("DEMO", "v1", "VIEW"));
                 Db2View view = client.selectView(null, "DEMO", "v1");
         assertTrue(view.isUpdatable());
-        Db2Columns columns = new Db2Columns(
+        DBColumns<Db2Column> columns = new DBColumns<>(
                 client.viewColumns("DEMO", "v1"));
         assertEquals(1, columns.primaryKeys().size());
         assertTrue(columns.column("ID").isPrimaryKey());
@@ -681,7 +681,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         dropType(clone);
         dropType(renamed);
         try {
-            client.createType(SCHEMA, type(type, "INTEGER"));
+            client.createType(typeInSchema(SCHEMA, type(type, "INTEGER")));
             assertTrue(client.existType(null, SCHEMA, type));
             assertTrue(client.selectTypeDefinition(null, SCHEMA, type).toUpperCase()
                     .contains("INTEGER"));
@@ -722,7 +722,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         value.setNullable(true);
         Db2CreateTableParam param = new Db2CreateTableParam(table);
         param.setTable(table);
-        param.setColumns(new Db2Columns(List.of(id, value)));
+        param.setColumns(new DBColumns<>(List.of(id, value)));
         if (withObjects) {
             Db2Check check = new Db2Check();
             check.setCreated(true);
@@ -820,6 +820,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         param.setMode(mode);
         param.setPosition(position);
         return param;
+    }
+
+    private static Db2TypeDefinition typeInSchema(String schema, Db2TypeDefinition type) {
+        type.setSchema(schema);
+        return type;
     }
 
     private static Db2TypeDefinition type(String name, String sourceType) {

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.mysql;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -247,7 +247,7 @@ public class ShellMysqlHelper {
      * @return 字段列表
      * @throws SQLException 异常
      */
-    public static MysqlColumns parseColumns(ResultSet resultSet) throws SQLException {
+    public static DBColumns<MysqlColumn> parseColumns(ResultSet resultSet) throws SQLException {
         return parseColumns(resultSet, Collections.emptyList());
     }
 
@@ -259,10 +259,10 @@ public class ShellMysqlHelper {
      * @return 字段列表
      * @throws SQLException 异常
      */
-    public static MysqlColumns parseColumns(ResultSet resultSet, List<String> excludes) throws SQLException {
+    public static DBColumns<MysqlColumn> parseColumns(ResultSet resultSet, List<String> excludes) throws SQLException {
         ResultSetMetaData resultSetMetaData = resultSet.getMetaData();
         int columnCount = resultSetMetaData.getColumnCount();
-        MysqlColumns columns = new MysqlColumns();
+        DBColumns<MysqlColumn> columns = new DBColumns<>();
         // 遍历结果集并输出列名
         for (int i = 1; i <= columnCount; i++) {
             // 获取列名
@@ -338,7 +338,7 @@ public class ShellMysqlHelper {
      * @throws SQLException 异常
      */
     public static void enrichColumnMetadata(Connection connection, String dbName, String tableName,
-                                            MysqlColumns columns) throws SQLException {
+                                            DBColumns<MysqlColumn> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(dbName)
                 || StringUtil.isBlank(tableName) || columns == null || columns.isEmpty()) {
             return;

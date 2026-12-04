@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.db2;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
@@ -174,7 +174,7 @@ public class Db2TableDesignClientIntegrationTest {
 
             Db2Table loaded = client.selectTable(null, SCHEMA, tableName);
             assertEquals("complete design table", loaded.getComment());
-            Db2Columns columns = columns(tableName);
+            DBColumns<Db2Column> columns = columns(tableName);
             assertEquals(4, columns.size());
             assertTrue(columns.column("id").isPrimaryKey());
             assertTrue(columns.column("id").isAutoIncrement());
@@ -270,7 +270,7 @@ public class Db2TableDesignClientIntegrationTest {
 
             Db2Table loadedTable = client.selectTable(null, SCHEMA, tableName);
             assertEquals("columns updated", loadedTable.getComment());
-            Db2Columns updated = columns(tableName);
+            DBColumns<Db2Column> updated = columns(tableName);
             assertNull(updated.column("obsolete"));
             assertNotNull(updated.column("legacy_name"));
             assertNotNull(updated.column("note"));
@@ -319,7 +319,7 @@ public class Db2TableDesignClientIntegrationTest {
             param.setExistAutoIncrement(client.existAutoIncrement(null, SCHEMA, tableName));
             client.alertTable(param);
 
-            Db2Columns alteredColumns = columns(tableName);
+            DBColumns<Db2Column> alteredColumns = columns(tableName);
             assertFalse(alteredColumns.column("id").isPrimaryKey());
             assertTrue(alteredColumns.column("code").isPrimaryKey());
             execute("INSERT INTO " + quoted(tableName)
@@ -633,7 +633,7 @@ public class Db2TableDesignClientIntegrationTest {
                 assertTrue(expected.getMessage(), expected.getMessage().contains("SQL"));
             }
 
-            Db2Columns loadedColumns = columns(tableName);
+            DBColumns<Db2Column> loadedColumns = columns(tableName);
             assertNull(loadedColumns.column("note"));
             assertEquals("rollback original",
             client.selectTable(null, SCHEMA, tableName).getComment());
@@ -725,14 +725,14 @@ public class Db2TableDesignClientIntegrationTest {
         }
         Db2CreateTableParam param = new Db2CreateTableParam(table);
         param.setTable(table);
-        param.setColumns(new Db2Columns(columns));
+        param.setColumns(new DBColumns<>(columns));
         return param;
     }
 
     private static Db2AlertTableParam alterParam(Db2Table table, List<Db2Column> columns) {
         Db2AlertTableParam param = new Db2AlertTableParam(table);
         param.setTable(table);
-        param.setColumns(new Db2Columns(columns));
+        param.setColumns(new DBColumns<>(columns));
         param.setPrimaryKeys(client.selectPrimaryKeys(null, SCHEMA, table.getName()));
         param.setExistAutoIncrement(client.existAutoIncrement(null, SCHEMA, table.getName()));
         return param;
@@ -751,8 +751,8 @@ public class Db2TableDesignClientIntegrationTest {
                 + " ORDER BY \"id\" DESC FETCH FIRST 1 ROW ONLY");
     }
 
-    private static Db2Columns columns(String tableName) {
-        return new Db2Columns(client.selectColumns(
+    private static DBColumns<Db2Column> columns(String tableName) {
+        return new DBColumns<>(client.selectColumns(
                 new ShellColumnSelectParam(SCHEMA, SCHEMA, tableName)));
     }
 

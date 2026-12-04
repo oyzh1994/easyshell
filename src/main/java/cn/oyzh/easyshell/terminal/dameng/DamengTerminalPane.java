@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.terminal.dameng;
 
+import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -342,7 +343,7 @@ public class DamengTerminalPane extends DBTerminalPane {
 //     */
 //    private String formatResultSet(ShellDamengExecuteResult result) {
 //        StringBuilder sb = new StringBuilder();
-//        DamengColumns columns = result.getColumns();
+//        DBColumns<DamengColumn> columns = result.getColumns();
 //        List<DamengRecord> records = result.getRecords();
 //        if (columns == null || records == null) {
 //            return "";

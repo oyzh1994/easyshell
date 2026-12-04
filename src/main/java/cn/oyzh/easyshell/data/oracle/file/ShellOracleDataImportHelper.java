@@ -6,7 +6,7 @@ import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -225,7 +225,7 @@ public class ShellOracleDataImportHelper {
      * @return 插入sql
      * @throws Exception 异常
      */
-    public static List<String> toInsertSql(OracleColumns columns, List<OracleRecord> records, DBDataImportConfig config) throws Exception {
+    public static List<String> toInsertSql(DBColumns<OracleColumn> columns, List<OracleRecord> records, DBDataImportConfig config) throws Exception {
         List<String> insertSql = new ArrayList<>();
         List<OracleColumn> columnList = columns.stream()
                 .filter(OracleColumn::isDmlWritable)

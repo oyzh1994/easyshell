@@ -9,7 +9,7 @@ import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.db.type.ShellTypeHelper;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.database.Db2Database;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
 import cn.oyzh.easyshell.db2.function.Db2AlertFunctionParam;
@@ -65,7 +65,6 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.DBSequence;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -1318,7 +1317,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();
-            Db2Columns columns = new Db2Columns();
+            DBColumns<Db2Column> columns = new DBColumns<>();
             String sql = """
                     SELECT
                         C.TYPENAME AS "Type",
@@ -1440,7 +1439,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param columns    字段列表
      * @throws SQLException 异常
      */
-    private void initAutoIncrement(Connection connection, String schema, String name, Db2Columns columns, boolean isView) throws SQLException {
+    private void initAutoIncrement(Connection connection, String schema, String name, DBColumns<Db2Column> columns, boolean isView) throws SQLException {
         // 判断自增
         DatabaseMetaData dbmd = connection.getMetaData();
         ResultSet resultSet = dbmd.getColumns(null, schema, name, null);
@@ -3509,14 +3508,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         this.executeTypeSql(null, scope, List.of(sql));
     }
 
-    /**
-     * 创建类型。
-     */
-    public void createType(String scope, Db2TypeDefinition type) {
-        if (type == null || StringUtil.isBlank(type.getCreateDefinition())) {
-            throw new ShellException("Type definition is empty");
-        }
-        this.executeTypeSql(null, scope, List.of(type.getCreateDefinition()));
+    @Override
+    public void createType(DBTypeDefinition type) {
+        this.executeTypeSql(type.getDbName(), type.getSchema(), List.of(type.getCreateDefinition()));
     }
 
     /**
@@ -3827,7 +3821,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public List<Db2Column> viewColumns(String database, String schema, String viewName) {
         schema = this.scopeOf(database, schema);
         try {
-            Db2Columns columns = new Db2Columns();
+            DBColumns<Db2Column> columns = new DBColumns<>();
             String sql = """
                     SELECT
                         C.TYPENAME AS "Type",
@@ -3953,7 +3947,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * 对只依赖单张表的简单视图，按同名列补全只读和主键元数据。
      */
     private void initViewDerivedMetadata(Connection connection, String schema,
-                                         String viewName, Db2Columns columns) throws SQLException {
+                                         String viewName, DBColumns<Db2Column> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(viewName)
                 || columns == null || columns.isEmpty()) {
             return;
@@ -3986,7 +3980,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             return;
         }
         Db2ViewBaseTable base = baseTables.values().iterator().next();
-        Db2Columns baseColumns = new Db2Columns(this.selectColumns(
+        DBColumns<Db2Column> baseColumns = new DBColumns<>(this.selectColumns(
                 new ShellColumnSelectParam(base.schema(), base.schema(), base.name())));
         for (Db2Column column : columns) {
             Db2Column baseColumn = baseColumns.column(column.getName());
@@ -4059,9 +4053,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // Db2的LONG字段依赖结果集流。可更新性检查会执行另一条语句，
             // 必须放在主查询之前，否则同一连接上的结果集流会被关闭。
             boolean updatable = ShellDb2Helper.isViewUpdatable(connection, schema, viewName);
-            Db2Columns recordColumns = columns == null || columns.isEmpty()
-                    ? new Db2Columns(this.viewColumns(schema, viewName))
-                    : new Db2Columns(columns);
+            DBColumns<Db2Column> recordColumns = columns == null || columns.isEmpty()
+                    ? new DBColumns<>(this.viewColumns(schema, viewName))
+                    : new DBColumns<>(columns);
             for (Db2Column column : recordColumns) {
                 column.setTableName(viewName);
             }
@@ -4117,7 +4111,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
         Db2CreateTableParam param = (Db2CreateTableParam) p;
         Connection connection = null;
         try {
@@ -5632,7 +5626,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         primaryKey.data(), 1);
                 try (ResultSet resultSet = statement.executeQuery()) {
                     DBUtil.printMetaData(resultSet);
-                    Db2Columns columns = ShellDb2Helper.parseColumns(resultSet);
+                    DBColumns<Db2Column> columns = ShellDb2Helper.parseColumns(resultSet);
                     Db2Record record = new Db2Record(columns);
                     while (resultSet.next()) {
                         for (Db2Column column : columns) {
@@ -5766,7 +5760,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         // 查询外键
         List<Db2ForeignKey> foreignKeys = this.selectForeignKeys(null, schema, tableName);
         Db2Table sourceTable = this.selectTableSimple(null, schema, tableName);
-        Db2Columns sourceColumns = new Db2Columns(this.selectColumns(
+        DBColumns<Db2Column> sourceColumns = new DBColumns<>(this.selectColumns(
                 new ShellColumnSelectParam(schema, schema, tableName)));
         checks = ShellDb2Client.filterCloneChecksReferencingGeneratedColumns(
                 schema, tableName, checks, sourceColumns);
@@ -5830,7 +5824,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // 克隆表结构的检查、外键、触发器
             Db2AlertTableParam alertTableParam = new Db2AlertTableParam(table);
             alertTableParam.setTable(table);
-            alertTableParam.setColumns(new Db2Columns(this.selectColumns(
+            alertTableParam.setColumns(new DBColumns<>(this.selectColumns(
                     new ShellColumnSelectParam(schema, schema, newTableName))));
             alertTableParam.setChecks(DBObjects.of(filterConstraintsAlreadyInTableSql(checks, sql)));
             alertTableParam.setIndexes(DBObjects.of(indexes));
@@ -5843,7 +5837,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 ShellColumnSelectParam param = new ShellColumnSelectParam(null, schema, newTableName);
                 param.setSchema(schema);
                 param.setTableName(newTableName);
-                Db2Columns columns = new Db2Columns(this.selectColumns(param));
+                DBColumns<Db2Column> columns = new DBColumns<>(this.selectColumns(param));
                 // 虚拟列、BFILE、ANYDATA等不可直接写入的列不参与数据复制
                 List<Db2Column> copyColumns = columns.stream()
                         .filter(Db2Column::isDmlWritable)
@@ -5875,7 +5869,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * 克隆时只跳过这些无法重建的约束，避免整张表克隆失败。
      */
     static List<Db2Check> filterCloneChecksReferencingGeneratedColumns(
-            String schema, String tableName, List<Db2Check> checks, Db2Columns columns) {
+            String schema, String tableName, List<Db2Check> checks, DBColumns<Db2Column> columns) {
         if (CollectionUtil.isEmpty(checks) || columns == null || columns.isEmpty()) {
             return checks;
         }
@@ -5919,7 +5913,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     private void copyCloneComments(Connection connection, String schema, String tableName,
-                                   Db2Table sourceTable, Db2Columns sourceColumns)
+                                   Db2Table sourceTable, DBColumns<Db2Column> sourceColumns)
             throws SQLException {
         try (Statement statement = connection.createStatement()) {
             if (sourceTable != null && StringUtil.isNotBlank(sourceTable.getComment())) {

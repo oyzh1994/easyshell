@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.dameng;
 
+import cn.oyzh.fx.db.column.DBColumns;
+
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
@@ -31,7 +32,7 @@ public class DamengComplexDataUnitTest {
         DamengColumn generated = column("C_VIRTUAL", "VARCHAR");
         generated.setGeneratedExpression("CONCAT(\"C_XML\", '-v')");
 
-        DamengColumns columns = new DamengColumns(List.of(id, binary, xml, generated));
+        DBColumns<DamengColumn> columns = new DBColumns<>(List.of(id, binary, xml, generated));
         DamengRecord record = new DamengRecord(columns);
         record.putValue("ID", 1L);
         record.putValue("C_LONGVARBINARY", new byte[]{1, 2, 3});

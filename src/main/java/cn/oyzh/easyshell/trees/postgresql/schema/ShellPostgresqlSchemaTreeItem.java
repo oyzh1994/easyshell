@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.trees.postgresql.schema;
 
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
@@ -8,7 +9,6 @@ import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlAlertFunctionParam;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlCreateFunctionParam;
@@ -334,7 +334,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void createTable(PostgresqlTable table, PostgresqlColumns columns, DBObjects<PostgresqlIndex> indexes, DBObjects<PostgresqlForeignKey> foreignKeys, DBObjects<PostgresqlTrigger> triggers, DBObjects<PostgresqlCheck> checks) {
+    public void createTable(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBObjects<PostgresqlIndex> indexes, DBObjects<PostgresqlForeignKey> foreignKeys, DBObjects<PostgresqlTrigger> triggers, DBObjects<PostgresqlCheck> checks) {
         this.client().createTable(this.createTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -358,7 +358,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public PostgresqlCreateTableParam createTableParam(PostgresqlTable table, PostgresqlColumns columns, DBObjects<PostgresqlIndex> indexes, DBObjects<PostgresqlForeignKey> foreignKeys, DBObjects<PostgresqlTrigger> triggers, DBObjects<PostgresqlCheck> checks) {
+    public PostgresqlCreateTableParam createTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBObjects<PostgresqlIndex> indexes, DBObjects<PostgresqlForeignKey> foreignKeys, DBObjects<PostgresqlTrigger> triggers, DBObjects<PostgresqlCheck> checks) {
         PostgresqlCreateTableParam param = new PostgresqlCreateTableParam(table);
         param.setTable(table);
         param.setChecks(checks);
@@ -379,7 +379,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void alterTable(PostgresqlTable table, PostgresqlColumns columns, DBObjects<PostgresqlIndex> indexes, DBObjects<PostgresqlForeignKey> foreignKeys, DBObjects<PostgresqlTrigger> triggers, DBObjects<PostgresqlCheck> checks) {
+    public void alterTable(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBObjects<PostgresqlIndex> indexes, DBObjects<PostgresqlForeignKey> foreignKeys, DBObjects<PostgresqlTrigger> triggers, DBObjects<PostgresqlCheck> checks) {
         this.client().alertTable(this.alterTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -403,7 +403,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public PostgresqlAlertTableParam alterTableParam(PostgresqlTable table, PostgresqlColumns columns, DBObjects<PostgresqlIndex> indexes, DBObjects<PostgresqlForeignKey> foreignKeys, DBObjects<PostgresqlTrigger> triggers, DBObjects<PostgresqlCheck> checks) {
+    public PostgresqlAlertTableParam alterTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBObjects<PostgresqlIndex> indexes, DBObjects<PostgresqlForeignKey> foreignKeys, DBObjects<PostgresqlTrigger> triggers, DBObjects<PostgresqlCheck> checks) {
         PostgresqlAlertTableParam param = new PostgresqlAlertTableParam(table);
         param.setTable(table);
         param.setChecks(checks);

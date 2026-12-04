@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.trees.mysql.database;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.check.MysqlCheck;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
@@ -298,7 +298,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void createTable(MysqlTable table, MysqlColumns columns, DBObjects<MysqlIndex> indexes, DBObjects<MysqlForeignKey> foreignKeys, DBObjects<MysqlTrigger> triggers, DBObjects<MysqlCheck> checks) {
+    public void createTable(MysqlTable table, DBColumns<MysqlColumn> columns, DBObjects<MysqlIndex> indexes, DBObjects<MysqlForeignKey> foreignKeys, DBObjects<MysqlTrigger> triggers, DBObjects<MysqlCheck> checks) {
         this.client().createTable(this.createTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -322,7 +322,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public MysqlCreateTableParam createTableParam(MysqlTable table, MysqlColumns columns, DBObjects<MysqlIndex> indexes, DBObjects<MysqlForeignKey> foreignKeys, DBObjects<MysqlTrigger> triggers, DBObjects<MysqlCheck> checks) {
+    public MysqlCreateTableParam createTableParam(MysqlTable table, DBColumns<MysqlColumn> columns, DBObjects<MysqlIndex> indexes, DBObjects<MysqlForeignKey> foreignKeys, DBObjects<MysqlTrigger> triggers, DBObjects<MysqlCheck> checks) {
         MysqlCreateTableParam param = new MysqlCreateTableParam(table);
         param.setTable(table);
         param.setChecks(checks);
@@ -343,7 +343,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void alterTable(MysqlTable table, MysqlColumns columns, DBObjects<MysqlIndex> indexes, DBObjects<MysqlForeignKey> foreignKeys, DBObjects<MysqlTrigger> triggers, DBObjects<MysqlCheck> checks) {
+    public void alterTable(MysqlTable table, DBColumns<MysqlColumn> columns, DBObjects<MysqlIndex> indexes, DBObjects<MysqlForeignKey> foreignKeys, DBObjects<MysqlTrigger> triggers, DBObjects<MysqlCheck> checks) {
         this.client().alertTable(this.alterTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -367,7 +367,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public MysqlAlertTableParam alterTableParam(MysqlTable table, MysqlColumns columns, DBObjects<MysqlIndex> indexes, DBObjects<MysqlForeignKey> foreignKeys, DBObjects<MysqlTrigger> triggers, DBObjects<MysqlCheck> checks) {
+    public MysqlAlertTableParam alterTableParam(MysqlTable table, DBColumns<MysqlColumn> columns, DBObjects<MysqlIndex> indexes, DBObjects<MysqlForeignKey> foreignKeys, DBObjects<MysqlTrigger> triggers, DBObjects<MysqlCheck> checks) {
         MysqlAlertTableParam param = new MysqlAlertTableParam(table);
         param.setTable(table);
         param.setChecks(checks);

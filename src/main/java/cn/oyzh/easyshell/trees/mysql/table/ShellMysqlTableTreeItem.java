@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.trees.mysql.table;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
@@ -11,7 +12,6 @@ import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.check.MysqlCheck;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
 import cn.oyzh.easyshell.mysql.index.MysqlIndex;
 import cn.oyzh.easyshell.mysql.record.MysqlDeleteRecordParam;
@@ -48,7 +48,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
     /**
      * 表列信息缓存
      */
-    private MysqlColumns columns;
+    private DBColumns<MysqlColumn> columns;
 
     /**
      * 构造表节点
@@ -314,7 +314,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      */
     public MysqlColumn getPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new MysqlColumns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         MysqlColumn dbColumn = null;
         for (MysqlColumn column : this.columns.primaryKeys()) {
@@ -338,7 +338,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      */
     public boolean hasPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new MysqlColumns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         return !this.columns.primaryKeys().isEmpty();
     }

@@ -11,7 +11,7 @@ import cn.oyzh.easyshell.mysql.check.MysqlCheck;
 import cn.oyzh.easyshell.mysql.check.MysqlCheckControl;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumnControl;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKeyControl;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableAlertSqlGenerator;
@@ -257,7 +257,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
         }
 
         // 字段处理
-        MysqlColumns columns = new MysqlColumns();
+        DBColumns<MysqlColumn> columns = new DBColumns<>();
         for (MysqlColumn column : this.columnTable.getItems()) {
             if (!column.isInvalid()) {
                 columns.add(column);

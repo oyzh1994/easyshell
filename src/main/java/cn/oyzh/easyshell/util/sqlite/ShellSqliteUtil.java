@@ -4,7 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.ShellSqliteConnConfig;
@@ -74,7 +74,7 @@ public final class ShellSqliteUtil {
      * @param record  记录
      * @return 主键
      */
-    public static SQLiteRecordPrimaryKey initPrimaryKey(SQLiteColumns columns, SQLiteRecord record) {
+    public static SQLiteRecordPrimaryKey initPrimaryKey(DBColumns<SQLiteColumn> columns, SQLiteRecord record) {
         if (columns == null || columns.isEmpty()) {
             return null;
         }

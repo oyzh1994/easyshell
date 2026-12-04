@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.db2.record;
 
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2NodeUtil;
@@ -119,7 +119,7 @@ public class Db2RecordProperty extends DBRecordProperty {
      * 复制为insert语句
      */
     public void vCopyAsInsertSql() {
-        Db2Columns columns = this.record.getColumns();
+        DBColumns<Db2Column> columns = this.record.getColumns();
         String sql = ShellDb2DataUtil.toInsertSql(columns, this.record, true);
         ClipboardUtil.copy(sql);
     }
@@ -128,7 +128,7 @@ public class Db2RecordProperty extends DBRecordProperty {
      * 复制为update语句
      */
     public void vCopyAsUpdateSql() {
-        Db2Columns columns = this.record.getColumns();
+        DBColumns<Db2Column> columns = this.record.getColumns();
         String sql = ShellDb2DataUtil.toUpdateSql(columns, this.record);
         ClipboardUtil.copy(sql);
     }

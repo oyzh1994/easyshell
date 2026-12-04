@@ -7,7 +7,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
@@ -61,7 +61,7 @@ public class ShellPostgresqlDataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static String toInsertSql(PostgresqlColumns columns, PostgresqlRecord record, boolean includeFields) {
+    public static String toInsertSql(DBColumns<PostgresqlColumn> columns, PostgresqlRecord record, boolean includeFields) {
         List<String> list = toInsertSql(columns, List.of(record), includeFields);
         return CollectionUtil.getFirst(list);
     }
@@ -73,7 +73,7 @@ public class ShellPostgresqlDataUtil {
      * @param records 记录
      * @return 插入sql
      */
-    public static List<String> toInsertSql(PostgresqlColumns columns, List<PostgresqlRecord> records) {
+    public static List<String> toInsertSql(DBColumns<PostgresqlColumn> columns, List<PostgresqlRecord> records) {
         return toInsertSql(columns, records, false);
     }
 
@@ -85,7 +85,7 @@ public class ShellPostgresqlDataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static List<String> toInsertSql(PostgresqlColumns columns, List<PostgresqlRecord> records, boolean includeFields) {
+    public static List<String> toInsertSql(DBColumns<PostgresqlColumn> columns, List<PostgresqlRecord> records, boolean includeFields) {
         List<String> list = new ArrayList<>();
         List<PostgresqlColumn> columnList = columns.sortOfPosition();
         final String sqlBase = "INSERT INTO " + tableFullName(columns);
@@ -129,7 +129,7 @@ public class ShellPostgresqlDataUtil {
      * @param record  记录
      * @return 修改sql
      */
-    public static String toUpdateSql(PostgresqlColumns columns, PostgresqlRecord record) {
+    public static String toUpdateSql(DBColumns<PostgresqlColumn> columns, PostgresqlRecord record) {
         PostgresqlRecordPrimaryKey primaryKey = ShellPostgresqlUtil.initPrimaryKey(columns, record);
         StringBuilder builder = new StringBuilder();
         builder.append("UPDATE ")
@@ -190,7 +190,7 @@ public class ShellPostgresqlDataUtil {
      * @param columns 字段列表
      * @return 表全名
      */
-    public static String tableFullName(PostgresqlColumns columns) {
+    public static String tableFullName(DBColumns<PostgresqlColumn> columns) {
         String tableName = columns.tableName();
         String schema = columns.schema();
         if (StringUtil.isBlank(schema)) {

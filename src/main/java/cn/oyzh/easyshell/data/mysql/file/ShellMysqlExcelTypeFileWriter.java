@@ -1,9 +1,10 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.mysql.file;
 
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.common.xls.WorkbookHelper;
 //import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+//import DBColumns<MysqlColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import org.apache.poi.ss.usermodel.Cell;
 //import org.apache.poi.ss.usermodel.Row;
@@ -31,7 +32,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private MysqlColumns columns;
+//    private DBColumns<MysqlColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -61,7 +62,7 @@
 //     * @param columns  字段列表
 //     * @throws IOException IO异常
 //     */
-//    public ShellMysqlExcelTypeFileWriter(String filePath, DBDataExportConfig config, MysqlColumns columns) throws IOException {
+//    public ShellMysqlExcelTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<MysqlColumn> columns) throws IOException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.filePath = filePath;

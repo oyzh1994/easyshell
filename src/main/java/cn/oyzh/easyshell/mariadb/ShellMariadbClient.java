@@ -17,7 +17,7 @@ import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
@@ -1340,7 +1340,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         try {
             String dbName = param.getDbName();
             String tableName = param.getTableName();
-            MariadbColumns columns = new MariadbColumns();
+            DBColumns<MariadbColumn> columns = new DBColumns<>();
             Connection connection = this.connection(dbName, null);
             String sql = "SHOW FULL COLUMNS FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
             PreparedStatement statement = connection.prepareStatement(sql);
@@ -3023,7 +3023,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         //            PreparedStatement statement1 = this.connection(database, schema).prepareStatement(sql);
         //            ResultSet resultSet1 = statement1.executeQuery();
         //            DBUtil.printMetaData(resultSet1);
-        //            MariadbColumns dbColumns = ShellMariadbHelper.parseColumns(resultSet1);
+        //            DBColumns<MariadbColumn> dbColumns = ShellMariadbHelper.parseColumns(resultSet1);
         //            IOUtil.close(resultSet1);
         //            IOUtil.close(statement1);
         //
@@ -3224,9 +3224,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             List<MariadbRecord> records = new ArrayList<>();
             boolean updatable = ShellMariadbHelper.isViewUpdatable(connection, dbName, viewName);
-            MariadbColumns recordColumns = columns == null || columns.isEmpty()
-                    ? new MariadbColumns(this.viewColumns(dbName, viewName))
-                    : new MariadbColumns(columns);
+            DBColumns<MariadbColumn> recordColumns = columns == null || columns.isEmpty()
+                    ? new DBColumns<>(this.viewColumns(dbName, viewName))
+                    : new DBColumns<>(columns);
             List<Object[]> rows = new ArrayList<>();
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
@@ -3265,7 +3265,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
         MariadbCreateTableParam param = (MariadbCreateTableParam) p;
         Connection connection = null;
         try {
@@ -4424,7 +4424,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             statement.setObject(1, primaryKey.data());
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
-            MariadbColumns columns = ShellMariadbHelper.parseColumns(resultSet);
+            DBColumns<MariadbColumn> columns = ShellMariadbHelper.parseColumns(resultSet);
             MariadbRecord record = new MariadbRecord(columns);
             while (resultSet.next()) {
                 for (MariadbColumn column : columns) {
@@ -4520,7 +4520,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         // ShellColumnSelectParam selectColumnParam = new ShellColumnSelectParam();
         // selectColumnParam.setDbName(dbName);
         // selectColumnParam.setTableName(tableName);
-        // MariadbColumns columns = this.selectColumns(selectColumnParam);
+        // DBColumns<MariadbColumn> columns = this.selectColumns(selectColumnParam);
         if (checks != null) {
             for (MariadbCheck check : checks) {
                 check.setName(check.getName() + DBUtil.genCloneName());

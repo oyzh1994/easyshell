@@ -1,3 +1,4 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.h2.view;
 //
 //import cn.oyzh.common.dto.Paging;
@@ -7,7 +8,7 @@
 //import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
 //import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 //import cn.oyzh.easyshell.h2.column.H2Column;
-//import cn.oyzh.easyshell.h2.column.H2Columns;
+//import DBColumns<H2Column>;
 //import cn.oyzh.easyshell.h2.record.H2Record;
 //import cn.oyzh.easyshell.h2.record.H2RecordFilter;
 //import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
@@ -115,7 +116,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private H2Columns columns;
+//    private DBColumns<H2Column> columns;
 //
 //    /**
 //     * 当前视图是否可写回基表
@@ -216,7 +217,7 @@
 //     *
 //     * @param columns 列数据
 //     */
-//    private void initColumns(H2Columns columns) {
+//    private void initColumns(DBColumns<H2Column> columns) {
 //        this.columns = columns;
 //        this.recordTable.setRecordColumns(columns);
 //    }
@@ -235,7 +236,7 @@
 //     */
 //    @FXML
 //    private void addRecord() {
-//        H2Record record = new H2Record(new H2Columns(this.columns));
+//        H2Record record = new H2Record(new DBColumns<>(this.columns));
 //        record.setCreated(true);
 //        for (H2Column column : record.getColumns()) {
 //            record.putValue(column, null);

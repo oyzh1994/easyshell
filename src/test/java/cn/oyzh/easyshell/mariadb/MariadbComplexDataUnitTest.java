@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.mariadb;
 
 import cn.oyzh.easyshell.data.mariadb.ShellMariadbDataImportHelper;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.easyshell.util.db.ShellDBSetValueUtil;
@@ -31,7 +31,7 @@ public class MariadbComplexDataUnitTest {
     @Test
     public void stringPutValueKeepsColumnMetadata() {
         MariadbColumn point = column("c_point", "POINT", "complex_types");
-        MariadbRecord record = new MariadbRecord(new MariadbColumns(List.of(point)));
+        MariadbRecord record = new MariadbRecord(new DBColumns<>(List.of(point)));
         record.putValue("c_point", "POINT(1 2)");
 
         assertTrue(record.getRecordData().isTypeGeometry("c_point"));
@@ -75,7 +75,7 @@ public class MariadbComplexDataUnitTest {
         MariadbColumn generated = column("c_virtual", "VARCHAR(100)", "complex_types");
         generated.parseExtra("VIRTUAL GENERATED");
 
-        MariadbColumns columns = new MariadbColumns(List.of(id, bit, bool, json, point, generated));
+        DBColumns<MariadbColumn> columns = new DBColumns<>(List.of(id, bit, bool, json, point, generated));
         MariadbRecord record = new MariadbRecord(columns);
         record.putValue("id", "1");
         record.putValue("c_bit", "b'0001101000101011'");

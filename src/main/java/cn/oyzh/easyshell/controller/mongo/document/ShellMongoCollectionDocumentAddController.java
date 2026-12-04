@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.controller.mongo.document;
 
+import cn.oyzh.fx.db.column.DBColumns;
+
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
 import cn.oyzh.easyshell.util.mongo.ShellMongoDataUtil;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -57,7 +58,7 @@ public class ShellMongoCollectionDocumentAddController extends StageController {
     @Override
     public void onWindowShown(WindowEvent event) {
         super.onWindowShown(event);
-        MongoColumns columns = this.getProp("columns");
+        DBColumns<MongoColumn> columns = this.getProp("columns");
         if (columns.isEmpty()) {
             this.doc.setText("""
                     {

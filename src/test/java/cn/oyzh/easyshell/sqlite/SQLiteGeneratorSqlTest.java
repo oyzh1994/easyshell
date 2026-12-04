@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.sqlite;
 
+import cn.oyzh.fx.db.column.DBColumns;
+
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
 import cn.oyzh.easyshell.sqlite.function.SQLiteAlertFunctionParam;
 import cn.oyzh.easyshell.sqlite.function.SQLiteCreateFunctionParam;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
@@ -89,7 +90,7 @@ public class SQLiteGeneratorSqlTest {
 
         SQLiteAlertTableParam alertParam = new SQLiteAlertTableParam(table);
         alertParam.setTable(table);
-        alertParam.setColumns(new SQLiteColumns(List.of(renamed)));
+        alertParam.setColumns(new DBColumns<>(List.of(renamed)));
         String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(alertParam);
 
         assertTrue(sql.contains("CHECK (\"aget\" > 5)"));
@@ -182,7 +183,7 @@ public class SQLiteGeneratorSqlTest {
         SQLiteTable table = new SQLiteTable("sample");
         SQLiteCreateTableParam param = new SQLiteCreateTableParam(table);
         param.setTable(table);
-        param.setColumns(new SQLiteColumns(List.of(id)));
+        param.setColumns(new DBColumns<>(List.of(id)));
         return param;
     }
 

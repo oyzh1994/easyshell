@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.oracle.handler;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -11,7 +12,6 @@ import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataImportHelper;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
@@ -96,13 +96,13 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
             if (this.config.isCopyMode()) {
                 this.dbClient.clearTable(null, this.schema, tableName);
             }
-            OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), file.getScope(), tableName)));
+            DBColumns<OracleColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), file.getScope(), tableName)));
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {
                     return;
                 }
                 // 获取数据库表字段
-                OracleColumns dbColumns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, tableName)));
+                DBColumns<OracleColumn> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -183,7 +183,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
      * @throws Exception 异常
      */
     private List<OracleRecord> readRecords(DBDataTypeFileReader reader, int count,
-                                           OracleColumns columns) throws Exception {
+                                           DBColumns<OracleColumn> columns) throws Exception {
         List<OracleRecord> records = new ArrayList<>();
         List<Map<String, Object>> list = reader.readRecords(count);
         for (Map<String, Object> objectMap : list) {
@@ -206,7 +206,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(OracleColumns columns, List<OracleRecord> records) throws Exception {
+    private void writeRecord(DBColumns<OracleColumn> columns, List<OracleRecord> records) throws Exception {
         if (this.requiresBindingImport(columns)) {
             for (OracleRecord record : records) {
                 DBRecordData data = new DBRecordData();
@@ -231,7 +231,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
         this.addInsert(sqlList);
     }
 
-    private boolean requiresBindingImport(OracleColumns columns) {
+    private boolean requiresBindingImport(DBColumns<OracleColumn> columns) {
         for (OracleColumn column : columns) {
             String type = column.getType() == null ? "" : column.getType().toUpperCase();
             if (column.supportText() || column.supportBinary() || column.isComplexType()

@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.util.mongo;
 
+import cn.oyzh.easyshell.mongo.column.MongoColumn;
+import cn.oyzh.fx.db.column.DBColumns;
+
 // import cn.oyzh.easyshell.controller.mongo.data.ShellMongoDataDumpController;
 // import cn.oyzh.easyshell.controller.mongo.data.ShellMongoDataExportController;
 // import cn.oyzh.easyshell.controller.mongo.data.ShellMongoDataImportController;
@@ -17,7 +20,6 @@ import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.bucket.MongoBucketFile;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
 import cn.oyzh.easyshell.trees.mongo.database.ShellMongoDatabaseTreeItem;
 import cn.oyzh.easyshell.trees.mongo.collection.ShellMongoCollectionTreeItem;
@@ -41,7 +43,7 @@ public class ShellMongoViewFactory {
      * @param columns 字段列表
      * @return 页面
      */
-    public static StageAdapter collectionDocumentAdd(MongoColumns columns) {
+    public static StageAdapter collectionDocumentAdd(DBColumns<MongoColumn> columns) {
         try {
             StageAdapter adapter = StageManager.parseStage(ShellMongoCollectionDocumentAddController.class, StageManager.getPrimaryStage());
             adapter.setProp("columns", columns);

@@ -1,9 +1,10 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.db2.view;
 //
 //import cn.oyzh.common.dto.Paging;
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.easyshell.db2.column.Db2Column;
-//import cn.oyzh.easyshell.db2.column.Db2Columns;
+//import DBColumns<Db2Column>;
 //import cn.oyzh.easyshell.db2.record.Db2Record;
 //import cn.oyzh.easyshell.db2.record.Db2RecordFilter;
 //import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
@@ -119,7 +120,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private Db2Columns columns;
+//    private DBColumns<Db2Column> columns;
 //
 //    /**
 //     * 设置
@@ -220,7 +221,7 @@
 //     *
 //     * @param columns 列数据
 //     */
-//    private void initColumns(Db2Columns columns) {
+//    private void initColumns(DBColumns<Db2Column> columns) {
 //        // 设置字段列表
 //        this.columns = columns;
 //        // 数据列集合
@@ -249,7 +250,7 @@
 //     */
 //    @FXML
 //    private void addRecord() {
-//        Db2Record record = new Db2Record(new Db2Columns(this.columns));
+//        Db2Record record = new Db2Record(new DBColumns<>(this.columns));
 //        record.setCreated(true);
 //        for (Db2Column column : record.getColumns()) {
 //            Object val = null;

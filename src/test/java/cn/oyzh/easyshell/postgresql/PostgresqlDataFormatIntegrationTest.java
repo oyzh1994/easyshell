@@ -10,12 +10,12 @@ import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataFormatter;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
 import cn.oyzh.easyshell.data.postgresql.handler.ShellPostgresqlDataImportHandler;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
@@ -54,7 +54,7 @@ public class PostgresqlDataFormatIntegrationTest {
     private static String sourceSchema;
     private static String sourceTable;
     private static ShellPostgresqlClient client;
-    private static PostgresqlColumns columns;
+    private static DBColumns<PostgresqlColumn> columns;
     private static List<PostgresqlRecord> records;
 
     @BeforeClass
@@ -78,7 +78,7 @@ public class PostgresqlDataFormatIntegrationTest {
         client = new ShellPostgresqlClient(connect);
         client.start(5000);
         Assume.assumeTrue("Source table does not exist", client.selectTable(null, sourceSchema, sourceTable) != null);
-        columns = new PostgresqlColumns(client.selectColumns(new ShellColumnSelectParam(sourceSchema, sourceSchema, sourceTable)));
+        columns = new DBColumns<>(client.selectColumns(new ShellColumnSelectParam(sourceSchema, sourceSchema, sourceTable)));
         ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, sourceSchema);
         param.setSchema(sourceSchema);
         param.setTableName(sourceTable);

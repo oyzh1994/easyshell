@@ -3,13 +3,13 @@ package cn.oyzh.easyshell.trees.mongo.collection;
 import cn.oyzh.easyshell.mongo.record.MongoRecordPrimaryKey;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.mongo.ShellMongoEventUtil;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.collection.MongoCollection;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
 import cn.oyzh.easyshell.mongo.record.MongoRecordFilter;
 import cn.oyzh.easyshell.trees.mongo.ShellMongoTreeItem;
@@ -290,7 +290,7 @@ public class ShellMongoCollectionTreeItem extends ShellMongoTreeItem<ShellMongoC
      * @param columns 列信息
      * @return 分页结果
      */
-    public Paging<MongoRecord> recordPage(long pageNo, long limit, List<MongoRecordFilter> filters, MongoColumns columns) throws Exception {
+    public Paging<MongoRecord> recordPage(long pageNo, long limit, List<MongoRecordFilter> filters, DBColumns<MongoColumn> columns) throws Exception {
         ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setFilters(filters);

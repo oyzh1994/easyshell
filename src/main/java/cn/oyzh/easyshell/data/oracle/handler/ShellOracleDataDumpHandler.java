@@ -4,13 +4,13 @@ import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
@@ -250,7 +250,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
         this.message("Dumping Table " + table.getName());
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTable, createDefinition));
         // 查询字段
-        OracleColumns columns = new OracleColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, table.getName())));
+        DBColumns<OracleColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, table.getName())));
         // 设置字段注释
         for (OracleColumn column : columns) {
             String tableComment = """
@@ -292,7 +292,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    protected Map<String, BigDecimal> dumpRecord(OracleTable table, OracleColumns columns) throws Exception {
+    protected Map<String, BigDecimal> dumpRecord(OracleTable table, DBColumns<OracleColumn> columns) throws Exception {
         String tableName = table.getName();
         long start = 0;
         List<OracleColumn> identityColumns = columns.stream()
@@ -357,7 +357,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
         }
     }
 
-    private void dumpIdentityRestart(OracleTable table, String tableDefinition, OracleColumns columns,
+    private void dumpIdentityRestart(OracleTable table, String tableDefinition, DBColumns<OracleColumn> columns,
                                      Map<String, BigDecimal> maxValues) throws IOException {
         if (maxValues.isEmpty()) {
             return;

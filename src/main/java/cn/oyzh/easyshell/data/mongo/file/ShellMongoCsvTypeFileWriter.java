@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.data.mongo.file;
 
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.store.file.CsvFileWriter;
 
@@ -19,7 +19,7 @@ public class ShellMongoCsvTypeFileWriter extends ShellMongoTypeFileWriter {
     /**
      * 字段列表
      */
-    private MongoColumns columns;
+    private DBColumns<MongoColumn> columns;
 
     /**
      * 导出配置
@@ -39,7 +39,7 @@ public class ShellMongoCsvTypeFileWriter extends ShellMongoTypeFileWriter {
      * @param columns  字段列表
      * @throws IOException IO 异常
      */
-    public ShellMongoCsvTypeFileWriter(String filePath, DBDataExportConfig config, MongoColumns columns) throws IOException {
+    public ShellMongoCsvTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<MongoColumn> columns) throws IOException {
         this.columns = columns;
         this.config = config;
         this.writer = new CsvFileWriter(filePath, config);

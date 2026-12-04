@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.util.mongo;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
 import cn.oyzh.easyshell.mongo.record.MongoRecordProperty;
 import cn.oyzh.easyshell.fx.mongo.ShellMongoCodeTextFiled;
@@ -243,7 +243,7 @@ public class ShellMongoRecordUtil {
     //     */
     //    public static MongoRecord docToRecord(String doc, String dbName, String collectionName) {
     //        JSONObject object = JSONObject.parseObject(doc);
-    //        MongoColumns columns = new MongoColumns();
+    //        DBColumns<MongoColumn> columns = new DBColumns<>();
     //        for (String col : object.keySet()) {
     //            MongoColumn column = new MongoColumn(col);
     //            column.setDbName(dbName);
@@ -340,8 +340,8 @@ public class ShellMongoRecordUtil {
      * @param records 记录
      * @return 字段列表
      */
-    public static MongoColumns columns(List<MongoRecord> records) {
-        MongoColumns columns = new MongoColumns();
+    public static DBColumns<MongoColumn> columns(List<MongoRecord> records) {
+        DBColumns<MongoColumn> columns = new DBColumns<>();
         for (MongoRecord record : records) {
             for (String column : record.columns()) {
                 if (columns.column(column) == null) {
@@ -358,8 +358,8 @@ public class ShellMongoRecordUtil {
      * @param columns 字段列表
      * @return 复制后的字段列表
      */
-    public static MongoColumns copyColumns(MongoColumns columns) {
-        MongoColumns list = new MongoColumns();
+    public static DBColumns<MongoColumn> copyColumns(DBColumns<MongoColumn> columns) {
+        DBColumns<MongoColumn> list = new DBColumns<>();
         if (columns != null) {
             for (MongoColumn column : columns) {
                 MongoColumn copy = new MongoColumn();
@@ -401,7 +401,7 @@ public class ShellMongoRecordUtil {
     public static MongoRecord docToRecord(String dbName, String collectionName, Document document) {
         Set<String> cols = document.keySet();
         if (!cols.isEmpty()) {
-            MongoColumns columns = new MongoColumns();
+            DBColumns<MongoColumn> columns = new DBColumns<>();
             MongoRecord record = new MongoRecord(columns);
             for (String col : cols) {
                 Object val = document.get(col);

@@ -3,9 +3,9 @@ package cn.oyzh.easyshell.query.sqlserver;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.query.DBExecuteResult;
 import cn.oyzh.fx.db.query.DBQuerySource;
 
@@ -21,11 +21,11 @@ import java.util.List;
  * @since 2025-11-06
  */
 public abstract class ShellSqlServerQueryResult
-        extends DBExecuteResult<SqlServerColumn, SqlServerColumns, SqlServerRecord> {
+        extends DBExecuteResult<SqlServerColumn, SqlServerRecord> {
 
     @Override
-    public SqlServerColumns getColumns() {
-        return (SqlServerColumns) super.getColumns();
+    public DBColumns<SqlServerColumn> getColumns() {
+        return (DBColumns<SqlServerColumn>) super.getColumns();
     }
 
     @Override
@@ -44,12 +44,12 @@ public abstract class ShellSqlServerQueryResult
     }
 
     @Override
-    protected SqlServerColumns parseColumns(ResultSet resultSet) throws Exception {
+    protected DBColumns<SqlServerColumn> parseColumns(ResultSet resultSet) throws Exception {
         return ShellSqlServerHelper.parseColumns(resultSet);
     }
 
     @Override
-    protected SqlServerRecord createRecord(SqlServerColumns columns, boolean readonly) {
+    protected SqlServerRecord createRecord(DBColumns<SqlServerColumn> columns, boolean readonly) {
         return new SqlServerRecord(columns, readonly);
     }
 
@@ -91,7 +91,7 @@ public abstract class ShellSqlServerQueryResult
 //    /**
 //     * 字段列表
 //     */
-//    protected SqlServerColumns columns;
+//    protected DBColumns<SqlServerColumn> columns;
 //
 //    /**
 //     * 行列表
@@ -183,7 +183,7 @@ public abstract class ShellSqlServerQueryResult
 //     *
 //     * @return 字段列表
 //     */
-//    public SqlServerColumns getColumns() {
+//    public DBColumns<SqlServerColumn> getColumns() {
 //        return columns;
 //    }
 //
@@ -192,7 +192,7 @@ public abstract class ShellSqlServerQueryResult
 //     *
 //     * @param columns 字段列表
 //     */
-//    public void setColumns(SqlServerColumns columns) {
+//    public void setColumns(DBColumns<SqlServerColumn> columns) {
 //        this.columns = columns;
 //    }
 //

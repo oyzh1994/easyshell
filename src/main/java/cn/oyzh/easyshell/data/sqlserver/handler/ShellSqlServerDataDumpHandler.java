@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.sqlserver.handler;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -11,7 +12,6 @@ import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
@@ -299,7 +299,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3,
                 "GO", createDefinition, "GO"));
         // 查询字段
-        SqlServerColumns columns = new SqlServerColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.schema, table.getName())));
+        DBColumns<SqlServerColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.schema, table.getName())));
         if (this.isDumpRecord()) {
             this.message("Dumping Records of Table " + table.getName());
             this.dumpRecord(table, columns);
@@ -316,7 +316,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    protected void dumpRecord(SqlServerTable table, SqlServerColumns columns) throws Exception {
+    protected void dumpRecord(SqlServerTable table, DBColumns<SqlServerColumn> columns) throws Exception {
         String tableName = table.getName();
         long start = 0;
         String line0 = "-- ----------------------------";

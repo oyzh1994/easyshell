@@ -6,7 +6,7 @@ import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
@@ -162,7 +162,7 @@ public class ShellPostgresqlDataImportHelper {
      * @return 插入sql
      * @throws Exception 异常
      */
-    public static List<String> toInsertSql(PostgresqlColumns columns, List<PostgresqlRecord> records, DBDataImportConfig config) throws Exception {
+    public static List<String> toInsertSql(DBColumns<PostgresqlColumn> columns, List<PostgresqlRecord> records, DBDataImportConfig config) throws Exception {
         List<String> insertSql = new ArrayList<>();
         // PostgreSQL使用"schema"."table"定位表
         String table = StringUtil.isBlank(columns.schema())
@@ -281,7 +281,7 @@ public class ShellPostgresqlDataImportHelper {
      * @param schema  模式名称，为空则不限定模式
      * @return 插入sql
      */
-    public static List<String> toInsertSql(PostgresqlColumns columns, List<PostgresqlRecord> records, String schema) {
+    public static List<String> toInsertSql(DBColumns<PostgresqlColumn> columns, List<PostgresqlRecord> records, String schema) {
         List<String> insertSql = new ArrayList<>();
         String table = StringUtil.isBlank(schema)
                 ? DBUtil.wrap(columns.tableName(), DBDialect.POSTGRESQL)
@@ -316,7 +316,7 @@ public class ShellPostgresqlDataImportHelper {
      * @param columns 字段列表
      * @return 可插入字段
      */
-    private static List<PostgresqlColumn> insertableColumns(PostgresqlColumns columns) {
+    private static List<PostgresqlColumn> insertableColumns(DBColumns<PostgresqlColumn> columns) {
         return columns.sortOfPosition().stream()
                 .filter(column -> !column.isGenerated())
                 .toList();
@@ -473,7 +473,7 @@ public class ShellPostgresqlDataImportHelper {
      * @param schema  模式名称，null则使用字段中的模式，空字符串表示不限定模式
      * @return 重置sql列表
      */
-    public static List<String> buildSequenceResetSql(PostgresqlColumns columns, String schema) {
+    public static List<String> buildSequenceResetSql(DBColumns<PostgresqlColumn> columns, String schema) {
         List<String> sqlList = new ArrayList<>();
         if (columns == null || columns.isEmpty()) {
             return sqlList;

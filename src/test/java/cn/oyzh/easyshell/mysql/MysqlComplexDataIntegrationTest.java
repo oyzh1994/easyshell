@@ -7,12 +7,12 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataExportHandler;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataImportHandler;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataTransportHandler;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.record.MysqlInsertRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
@@ -375,7 +375,7 @@ public class MysqlComplexDataIntegrationTest {
         }
 
         MysqlRecordPrimaryKey primaryKey = new MysqlRecordPrimaryKey();
-        primaryKey.init(new MysqlColumns(columns).column("id"), record);
+        primaryKey.init(new DBColumns<>(columns).column("id"), record);
         MysqlInsertRecordParam param = new MysqlInsertRecordParam(database, null);
         param.setDbName(database);
         param.setTableName(tableName);

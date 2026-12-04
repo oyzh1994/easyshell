@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.terminal.mysql;
 
+import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExecuteResult;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -303,7 +304,7 @@ public class MysqlTerminalPane extends DBTerminalPane {
 //     */
 //    private String formatResultSet(ShellMysqlExecuteResult result) {
 //        StringBuilder sb = new StringBuilder();
-//        MysqlColumns columns = result.getColumns();
+//        DBColumns<MysqlColumn> columns = result.getColumns();
 //        List<MysqlRecord> records = result.getRecords();
 //        if (columns == null || records == null) {
 //            return "";

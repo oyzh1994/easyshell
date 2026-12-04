@@ -4,7 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
@@ -199,7 +199,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                DamengColumns columns = new DamengColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
+                DBColumns<DamengColumn> columns = new DBColumns<>(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
                 boolean hasIdentity = columns.hasAutoIncrement() && !StringUtil.containsIgnoreCase(createDefinition, " AUTO_INCREMENT ");
                 if (hasIdentity) {
                     String line0 = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " ON;";

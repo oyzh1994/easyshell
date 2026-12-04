@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.fx.mongo.ShellMongoRecordColumn;
 import cn.oyzh.easyshell.fx.mongo.ShellMongoRecordTableView;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
 import cn.oyzh.easyshell.query.mongo.ShellMongoExecuteResult;
 import cn.oyzh.easyshell.trees.mongo.database.ShellMongoDatabaseTreeItem;
@@ -120,7 +120,7 @@ public class ShellMongoQuerySelectTabController extends RichTabController {
     /**
      * 字段列表
      */
-    private MongoColumns columns;
+    private DBColumns<MongoColumn> columns;
 
     /**
      * 执行初始化
@@ -192,15 +192,15 @@ public class ShellMongoQuerySelectTabController extends RichTabController {
      */
     private void updateColumns(List<MongoRecord> records) {
         boolean changed = false;
-        MongoColumns columnList = this.columns;
+        DBColumns<MongoColumn> columnList = this.columns;
         if (columnList == null) {
-            columnList = new MongoColumns();
+            columnList = new DBColumns<>();
             changed = true;
         }
 
         Set<String> colNames = new HashSet<>();
         for (MongoRecord record : records) {
-            MongoColumns mongoColumns = record.getColumns();
+            DBColumns<MongoColumn> mongoColumns = record.getColumns();
             for (MongoColumn mongoColumn : mongoColumns) {
                 MongoColumn column = columnList.column(mongoColumn.getName());
                 if (column == null) {
@@ -242,7 +242,7 @@ public class ShellMongoQuerySelectTabController extends RichTabController {
      *
      * @param columns 列数据
      */
-    private void initColumns(MongoColumns columns) {
+    private void initColumns(DBColumns<MongoColumn> columns) {
         // 设置字段列表
         this.columns = columns;
         if (this.columns == null) {
@@ -291,7 +291,7 @@ public class ShellMongoQuerySelectTabController extends RichTabController {
             if (lastItem != null) {
 //                this.addDocument();
 //            } else {
-                MongoColumns columns = ShellMongoRecordUtil.copyColumns(this.columns);
+                DBColumns<MongoColumn> columns = ShellMongoRecordUtil.copyColumns(this.columns);
                 MongoRecord record = new MongoRecord(columns);
                 record.setCreated(true);
                 for (MongoColumn column : columns) {

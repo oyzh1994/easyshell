@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.dameng;
 
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
@@ -222,7 +222,7 @@ public class DamengComplexDataIntegrationTest {
         record.putValue("ADDRESS_VALUE", "ADDRESS_T('Imported St',24680)");
         record.putValue("NUMBER_VALUES", "INT_ARRAY(7,8,9)");
         DamengRecordPrimaryKey primaryKey = new DamengRecordPrimaryKey();
-        primaryKey.init(new DamengColumns(columns).column("ID"), record);
+        primaryKey.init(new DBColumns<>(columns).column("ID"), record);
         DamengInsertRecordParam insertParam = new DamengInsertRecordParam(null, SCHEMA);
         insertParam.setSchema(SCHEMA);
         insertParam.setTableName(UDT_TABLE);
@@ -261,7 +261,7 @@ public class DamengComplexDataIntegrationTest {
         record.putValue("ADDRESS_VALUE", "ADDRESS_T('Transport St',13579)");
         record.putValue("NUMBER_VALUES", "INT_ARRAY(11,12,13)");
         DamengRecordPrimaryKey primaryKey = new DamengRecordPrimaryKey();
-        primaryKey.init(new DamengColumns(columns).column("ID"), record);
+        primaryKey.init(new DBColumns<>(columns).column("ID"), record);
         DamengInsertRecordParam insertParam = new DamengInsertRecordParam(null, SCHEMA);
         insertParam.setSchema(SCHEMA);
         insertParam.setTableName(UDT_TABLE);
@@ -408,7 +408,7 @@ public class DamengComplexDataIntegrationTest {
         record.putValue("ADDRESS_VALUE", "ADDRESS_T('Main St',12345)");
         record.putValue("NUMBER_VALUES", "INT_ARRAY(1,2,3)");
         DamengRecordPrimaryKey primaryKey = new DamengRecordPrimaryKey();
-        primaryKey.init(new DamengColumns(columns).column("ID"), record);
+        primaryKey.init(new DBColumns<>(columns).column("ID"), record);
         DamengInsertRecordParam param = new DamengInsertRecordParam(null, SCHEMA);
         param.setSchema(SCHEMA);
         param.setTableName("UDT_TYPES");
@@ -433,7 +433,7 @@ public class DamengComplexDataIntegrationTest {
         inserted.getProperty("ADDRESS_VALUE").setChanged(true);
         inserted.getProperty("NUMBER_VALUES").setChanged(true);
         primaryKey = new DamengRecordPrimaryKey();
-        primaryKey.init(new DamengColumns(columns).column("ID"), inserted);
+        primaryKey.init(new DBColumns<>(columns).column("ID"), inserted);
         DamengUpdateRecordParam updateParam = new DamengUpdateRecordParam(null, SCHEMA);
         updateParam.setSchema(SCHEMA);
         updateParam.setTableName("UDT_TYPES");
@@ -558,7 +558,7 @@ public class DamengComplexDataIntegrationTest {
         assertTrue(record.getProperty("C_VIRTUAL").isReadonly());
 
         DamengRecordPrimaryKey primaryKey = new DamengRecordPrimaryKey();
-        primaryKey.init(new DamengColumns(columns).column("ID"), record);
+        primaryKey.init(new DBColumns<>(columns).column("ID"), record);
         DamengInsertRecordParam param = new DamengInsertRecordParam(null, SCHEMA);
         param.setSchema(SCHEMA);
         param.setTableName(TABLE);

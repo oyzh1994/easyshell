@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.tabs.mongo.bucket;
 
+import cn.oyzh.easyshell.mongo.column.MongoColumn;
+import cn.oyzh.fx.db.column.DBColumns;
+
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellSetting;
@@ -12,7 +15,6 @@ import cn.oyzh.easyshell.fx.mongo.ShellMongoBucketFileTableView;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.ShellMongoHelper;
 import cn.oyzh.easyshell.mongo.bucket.MongoBucketFile;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecordFilter;
 import cn.oyzh.easyshell.popups.mongo.ShellMongoPageSettingPopupController;
 import cn.oyzh.easyshell.popups.mongo.ShellMongoRecordFilterPopupController;
@@ -124,7 +126,7 @@ public class ShellMongoBucketRecordTabController extends RichTabController {
     /**
      * 字段列表
      */
-    private MongoColumns columns;
+    private DBColumns<MongoColumn> columns;
 
     /**
      * 设置
@@ -245,7 +247,7 @@ public class ShellMongoBucketRecordTabController extends RichTabController {
     //     *
     //     * @param columns 列数据
     //     */
-    //    private void initColumns(MongoColumns columns) {
+    //    private void initColumns(DBColumns<MongoColumn> columns) {
     //        // 非首次，忽略
     //        if (this.columns != null) {
     //            return;

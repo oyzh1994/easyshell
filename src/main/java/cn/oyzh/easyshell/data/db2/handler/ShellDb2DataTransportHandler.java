@@ -3,11 +3,11 @@ package cn.oyzh.easyshell.data.db2.handler;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
@@ -252,8 +252,8 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                Db2Columns columns = new Db2Columns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
-                Db2Columns targetColumns = new Db2Columns(this.targetClient.selectColumns(
+                DBColumns<Db2Column> columns = new DBColumns<>(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
+                DBColumns<Db2Column> targetColumns = new DBColumns<>(this.targetClient.selectColumns(
                         new ShellColumnSelectParam(this.targetSchema, this.targetSchema, tableName)));
                 long start = 0;
                 while (true) {
@@ -299,7 +299,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
     /**
      * 通过客户端新增入口传输单条记录，确保LOB、复杂类型和特殊标量使用真实参数绑定。
      */
-    private void transportRecord(String tableName, Db2Columns targetColumns,
+    private void transportRecord(String tableName, DBColumns<Db2Column> targetColumns,
                                  Db2Record sourceRecord) {
         DBRecordData data = new DBRecordData();
         for (Db2Column column : targetColumns) {

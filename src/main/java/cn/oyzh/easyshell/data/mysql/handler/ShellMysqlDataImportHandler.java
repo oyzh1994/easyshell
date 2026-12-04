@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.data.mysql.handler;
 
+import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -8,7 +10,6 @@ import cn.oyzh.easyshell.data.mysql.ShellMysqlDataImportHelper;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
@@ -90,7 +91,7 @@ public class ShellMysqlDataImportHandler extends DBDataImportHandler<String> {
             }
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 // 获取数据库表字段
-                MysqlColumns dbColumns = new MysqlColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.dbName, tableName)));
+                DBColumns<MysqlColumn> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.dbName, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -189,7 +190,7 @@ public class ShellMysqlDataImportHandler extends DBDataImportHandler<String> {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(MysqlColumns columns, List<MysqlRecord> records) throws Exception {
+    private void writeRecord(DBColumns<MysqlColumn> columns, List<MysqlRecord> records) throws Exception {
         List<String> sqlList = ShellMysqlDataImportHelper.toInsertSql(columns, records, this.config);
         this.addInsert(sqlList);
     }

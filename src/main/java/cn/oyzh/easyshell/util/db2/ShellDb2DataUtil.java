@@ -4,7 +4,7 @@ import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
@@ -99,7 +99,7 @@ public class ShellDb2DataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static String toInsertSql(Db2Columns columns, Db2Record record, boolean includeFields) {
+    public static String toInsertSql(DBColumns<Db2Column> columns, Db2Record record, boolean includeFields) {
         List<String> list = toInsertSql(columns, List.of(record), includeFields);
         return CollectionUtil.getFirst(list);
     }
@@ -111,7 +111,7 @@ public class ShellDb2DataUtil {
      * @param records 记录
      * @return 插入sql
      */
-    public static List<String> toInsertSql(Db2Columns columns, List<Db2Record> records) {
+    public static List<String> toInsertSql(DBColumns<Db2Column> columns, List<Db2Record> records) {
         return toInsertSql(columns, records, false);
     }
 
@@ -123,7 +123,7 @@ public class ShellDb2DataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static List<String> toInsertSql(Db2Columns columns, List<Db2Record> records, boolean includeFields) {
+    public static List<String> toInsertSql(DBColumns<Db2Column> columns, List<Db2Record> records, boolean includeFields) {
         List<String> list = new ArrayList<>();
         for (Db2Record record : records) {
             list.add(ShellDb2InsertSqlBuilder.build(columns, record.toMap(), includeFields));
@@ -138,7 +138,7 @@ public class ShellDb2DataUtil {
      * @param record  记录
      * @return 修改sql
      */
-    public static String toUpdateSql(Db2Columns columns, Db2Record record) {
+    public static String toUpdateSql(DBColumns<Db2Column> columns, Db2Record record) {
         Db2RecordPrimaryKey primaryKey = ShellDb2Util.initPrimaryKey(columns, record);
         String tableName = columns.tableName();
         StringBuilder builder = new StringBuilder();

@@ -3,11 +3,11 @@ package cn.oyzh.easyshell.data.oracle.handler;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
@@ -256,8 +256,8 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                OracleColumns columns = new OracleColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
-                OracleColumns targetColumns = new OracleColumns(this.targetClient.selectColumns(
+                DBColumns<OracleColumn> columns = new DBColumns<>(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
+                DBColumns<OracleColumn> targetColumns = new DBColumns<>(this.targetClient.selectColumns(
                         new ShellColumnSelectParam(this.targetSchema, this.targetSchema, tableName)));
                 long start = 0;
                 while (true) {
@@ -303,7 +303,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
     /**
      * 通过客户端新增入口传输单条记录，确保LOB、复杂类型和特殊标量使用真实参数绑定。
      */
-    private void transportRecord(String tableName, OracleColumns targetColumns,
+    private void transportRecord(String tableName, DBColumns<OracleColumn> targetColumns,
                                  OracleRecord sourceRecord) {
         DBRecordData data = new DBRecordData();
         for (OracleColumn column : targetColumns) {

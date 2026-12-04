@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.mysql;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.record.MysqlInsertRecordParam;
@@ -91,7 +91,7 @@ public class MysqlGeneratedColumnIntegrationTest {
         MysqlTable table = table(tableName);
         MysqlCreateTableParam param = new MysqlCreateTableParam(table);
         param.setTable(table);
-        param.setColumns(new MysqlColumns(List.of(id, source, virtual, stored)));
+        param.setColumns(new DBColumns<>(List.of(id, source, virtual, stored)));
         String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("GENERATED ALWAYS AS"));
         client.createTable(param);
@@ -196,7 +196,7 @@ public class MysqlGeneratedColumnIntegrationTest {
         MysqlRecord record = new MysqlRecord(columns);
         record.putValue("source", "alpha");
         MysqlRecordPrimaryKey primaryKey = new MysqlRecordPrimaryKey();
-        primaryKey.init(new MysqlColumns(columns).column("id"), record);
+        primaryKey.init(new DBColumns<>(columns).column("id"), record);
         MysqlInsertRecordParam param = new MysqlInsertRecordParam(DATABASE, null);
         param.setDbName(DATABASE);
         param.setTableName(tableName);
@@ -228,7 +228,7 @@ public class MysqlGeneratedColumnIntegrationTest {
                 ? column : candidate);
         MysqlAlertTableParam param = new MysqlAlertTableParam(table(tableName));
         param.setTable(table(tableName));
-        param.setColumns(new MysqlColumns(columns));
+        param.setColumns(new DBColumns<>(columns));
         client.alertTable(param);
     }
 

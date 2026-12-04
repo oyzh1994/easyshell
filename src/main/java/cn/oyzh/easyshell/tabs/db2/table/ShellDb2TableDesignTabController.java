@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.check.Db2CheckControl;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2ColumnControl;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKeyControl;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
@@ -187,7 +187,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
         }
 
         // 字段处理
-        Db2Columns columns = new Db2Columns();
+        DBColumns<Db2Column> columns = new DBColumns<>();
         for (Db2Column column : this.columnTable.getItems()) {
             if (!column.isInvalid()) {
                 columns.add(column);

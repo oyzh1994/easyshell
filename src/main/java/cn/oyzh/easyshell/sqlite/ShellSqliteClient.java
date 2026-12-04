@@ -1781,7 +1781,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
         SQLiteCreateTableParam param = (SQLiteCreateTableParam) p;
         List<String> sqlList = SQLiteTableCreateSqlGenerator.generateSql(param);
         for (String sql : sqlList) {

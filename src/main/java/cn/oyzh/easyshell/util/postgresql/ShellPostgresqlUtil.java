@@ -6,7 +6,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
@@ -297,7 +297,7 @@ public class ShellPostgresqlUtil {
      * @param record  记录
      * @return 主键
      */
-    public static PostgresqlRecordPrimaryKey initPrimaryKey(PostgresqlColumns columns, PostgresqlRecord record) {
+    public static PostgresqlRecordPrimaryKey initPrimaryKey(DBColumns<PostgresqlColumn> columns, PostgresqlRecord record) {
         if (columns == null || columns.isEmpty()) {
             return null;
         }

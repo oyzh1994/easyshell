@@ -1,3 +1,4 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.h2.query;
 //
 //import cn.oyzh.common.util.TextUtil;
@@ -6,7 +7,7 @@
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.h2.column.H2Column;
-//import cn.oyzh.easyshell.h2.column.H2Columns;
+//import DBColumns<H2Column>;
 //import cn.oyzh.easyshell.h2.record.H2DeleteRecordParam;
 //import cn.oyzh.easyshell.h2.record.H2InsertRecordParam;
 //import cn.oyzh.easyshell.h2.record.H2Record;
@@ -127,7 +128,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private H2Columns columns;
+//    private DBColumns<H2Column> columns;
 //
 //    /**
 //     * 执行初始化
@@ -198,7 +199,7 @@
 //     */
 //    private void initColumns(List<H2Column> columns) {
 //        // 设置字段列表
-//        this.columns = new H2Columns(columns);
+//        this.columns = new DBColumns<>(columns);
 //        // 数据列集合
 //        List<FXTableColumn<H2Record, Object>> columnList = new ArrayList<>();
 //        DBStatusColumn<H2Record> statusColumn = new DBStatusColumn<>();
@@ -225,7 +226,7 @@
 //     */
 //    @FXML
 //    private void addRecord() {
-//        H2Record record = new H2Record(new H2Columns(this.columns));
+//        H2Record record = new H2Record(new DBColumns<>(this.columns));
 //        record.setCreated(true);
 //        for (H2Column column : this.columns) {
 //            record.putValue(column, null);

@@ -6,7 +6,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
@@ -443,7 +443,7 @@ public class ShellDamengUtil {
 //     * @param columns 字段列表
 //     * @param record  记录
 //     */
-//    public static DamengInsertRecordParam toInsertRecordParam(DamengColumns columns, DamengRecord record) {
+//    public static DamengInsertRecordParam toInsertRecordParam(DBColumns<DamengColumn> columns, DamengRecord record) {
 //        DamengColumn column = columns.getFirst();
 //        DamengRecordData recordData = record.getRecordData();
 //        DamengRecordPrimaryKey primaryKey = initPrimaryKey(columns, record);
@@ -462,7 +462,7 @@ public class ShellDamengUtil {
      * @param record  记录
      * @return 主键
      */
-    public static DamengRecordPrimaryKey initPrimaryKey(DamengColumns columns, DamengRecord record) {
+    public static DamengRecordPrimaryKey initPrimaryKey(DBColumns<DamengColumn> columns, DamengRecord record) {
         if (columns == null || columns.isEmpty()) {
             return null;
         }

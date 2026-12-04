@@ -1,8 +1,9 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.db2.file;
 
 //import cn.oyzh.common.file.LineFileWriter;
 //import cn.oyzh.easyshell.db2.column.Db2Column;
-//import cn.oyzh.easyshell.db2.column.Db2Columns;
+//import DBColumns<Db2Column>;
 //import cn.oyzh.easyshell.util.db2.ShellDb2InsertSqlBuilder;
 //import cn.oyzh.easyshell.util.db2.ShellDb2ComplexValueUtil;
 //import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
@@ -23,7 +24,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private Db2Columns columns;
+//    private DBColumns<Db2Column> columns;
 
 //    /**
 //     * 导出配置
@@ -43,7 +44,7 @@
 //     * @param columns  字段列表
 //     * @throws FileNotFoundException 文件未找到异常
 //     */
-//    public ShellDb2SqlTypeFileWriter(String filePath, DBDataExportConfig config, Db2Columns columns) throws FileNotFoundException {
+//    public ShellDb2SqlTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<Db2Column> columns) throws FileNotFoundException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.writer = LineFileWriter.create(filePath, config.getCharset());

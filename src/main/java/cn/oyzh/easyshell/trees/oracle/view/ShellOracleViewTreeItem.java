@@ -3,12 +3,12 @@ package cn.oyzh.easyshell.trees.oracle.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.record.OracleDeleteRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
@@ -179,9 +179,9 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      *
      * @return 视图列
      */
-    public OracleColumns viewColumns() {
-        this.value().setColumns(new OracleColumns(this.columns()));
-        return (OracleColumns) this.value().getColumns();
+    public DBColumns<OracleColumn> viewColumns() {
+        this.value().setColumns(new DBColumns<>(this.columns()));
+        return (DBColumns<OracleColumn>) this.value().getColumns();
     }
 
     /**
@@ -189,8 +189,8 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      *
      * @return 列
      */
-    public OracleColumns columns() {
-        return new OracleColumns(this.client().viewColumns(this.dbName(), this.viewName()));
+    public DBColumns<OracleColumn> columns() {
+        return new DBColumns<>(this.client().viewColumns(this.dbName(), this.viewName()));
     }
 
     /**

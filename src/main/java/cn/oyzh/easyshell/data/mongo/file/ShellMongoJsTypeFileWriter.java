@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.data.mongo.file;
 
 import cn.oyzh.common.file.LineFileWriter;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
 import cn.oyzh.easyshell.util.mongo.ShellMongoDataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
@@ -22,7 +22,7 @@ public class ShellMongoJsTypeFileWriter extends ShellMongoTypeFileWriter {
     /**
      * 字段列表
      */
-    private MongoColumns columns;
+    private DBColumns<MongoColumn> columns;
 
     /**
      * 导出配置
@@ -42,7 +42,7 @@ public class ShellMongoJsTypeFileWriter extends ShellMongoTypeFileWriter {
      * @param columns  字段列表
      * @throws FileNotFoundException 文件未找到异常
      */
-    public ShellMongoJsTypeFileWriter(String filePath, DBDataExportConfig config, MongoColumns columns) throws FileNotFoundException {
+    public ShellMongoJsTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<MongoColumn> columns) throws FileNotFoundException {
         this.columns = columns;
         this.config = config;
         this.writer = LineFileWriter.create(filePath, config.getCharset());

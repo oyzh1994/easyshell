@@ -1,7 +1,8 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.mariadb.file;
 
 //import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+//import DBColumns<MariadbColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import cn.oyzh.store.file.CsvFileWriter;
 
@@ -19,7 +20,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private MariadbColumns columns;
+//    private DBColumns<MariadbColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -39,7 +40,7 @@
 //     * @param columns  字段列表
 //     * @throws IOException IO 异常
 //     */
-//    public ShellMariadbCsvTypeFileWriter(String filePath, DBDataExportConfig config, MariadbColumns columns) throws IOException {
+//    public ShellMariadbCsvTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<MariadbColumn> columns) throws IOException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.writer = new CsvFileWriter(filePath, config, config.getFieldSeparator());

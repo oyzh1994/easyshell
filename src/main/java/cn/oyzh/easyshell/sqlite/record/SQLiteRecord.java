@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.sqlite.record;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -36,26 +36,26 @@ public class SQLiteRecord extends DBObject implements DBRecord, ObjectCopier<SQL
     /**
      * 字段列表
      */
-    private SQLiteColumns columns;
+    private DBColumns<SQLiteColumn> columns;
 
     /**
      * 记录属性集合
      */
     private HashMap<String, SQLiteRecordProperty> properties = new HashMap<>();
 
-    public SQLiteRecord(SQLiteColumns columns) {
+    public SQLiteRecord(DBColumns<SQLiteColumn> columns) {
         this(columns, false);
     }
 
     public SQLiteRecord(List<SQLiteColumn> columns) {
-        this(new SQLiteColumns(columns), false);
+        this(new DBColumns<>(columns), false);
     }
 
     public SQLiteRecord(List<SQLiteColumn> columns, boolean readonly) {
-        this(new SQLiteColumns(columns), readonly);
+        this(new DBColumns<>(columns), readonly);
     }
 
-    public SQLiteRecord(SQLiteColumns columns, boolean readonly) {
+    public SQLiteRecord(DBColumns<SQLiteColumn> columns, boolean readonly) {
         this.columns = columns;
         this.readonly = readonly;
     }
@@ -88,7 +88,7 @@ public class SQLiteRecord extends DBObject implements DBRecord, ObjectCopier<SQL
         return result;
     }
 
-    public SQLiteColumns getColumns() {
+    public DBColumns<SQLiteColumn> getColumns() {
         return this.columns;
     }
 

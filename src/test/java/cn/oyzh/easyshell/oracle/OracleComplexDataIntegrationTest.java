@@ -7,13 +7,13 @@ import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataExportHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataImportHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataTransportHandler;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
@@ -187,7 +187,7 @@ public class OracleComplexDataIntegrationTest {
         this.sourceClient.executeSqlSimple(this.sourceSchema,
                 "CREATE VIEW \"" + this.sourceSchema + "\".\"COMPLEX_TYPES_VIEW\" AS "
                         + "SELECT * FROM \"" + this.sourceSchema + "\".\"" + TABLE + "\"");
-        OracleColumns viewColumns = new OracleColumns(
+        DBColumns<OracleColumn> viewColumns = new DBColumns<>(
                 this.sourceClient.viewColumns(this.sourceSchema, "COMPLEX_TYPES_VIEW"));
         assertTrue(viewColumns.column("C_JSON").supportJson());
         assertTrue(viewColumns.column("C_VIRTUAL").isGenerated());
@@ -358,7 +358,7 @@ public class OracleComplexDataIntegrationTest {
                         + "SELECT \"ID\", \"C_OBJECT\", \"C_VARRAY\", \"C_NESTED_TAB\" FROM \""
                         + this.sourceSchema + "\".\"" + UDT_TABLE + "\"");
 
-        OracleColumns viewColumns = new OracleColumns(
+        DBColumns<OracleColumn> viewColumns = new DBColumns<>(
                 this.sourceClient.viewColumns(this.sourceSchema, "UDT_TYPES_VIEW"));
         List<OracleRecord> records = this.sourceClient.viewRecords(
                 this.sourceSchema, "UDT_TYPES_VIEW", 0L, 10L, null, viewColumns);
@@ -451,11 +451,11 @@ public class OracleComplexDataIntegrationTest {
 
         OracleCreateTableParam createParam = new OracleCreateTableParam(table);
         createParam.setTable(table);
-        createParam.setColumns(new OracleColumns(List.of(id, base, virtual)));
+        createParam.setColumns(new DBColumns<>(List.of(id, base, virtual)));
         createParam.setTriggers(new DBObjects<>());
         this.sourceClient.createTable(createParam);
 
-        OracleColumns columns = this.columns(this.sourceClient, this.sourceSchema, tableName);
+        DBColumns<OracleColumn> columns = this.columns(this.sourceClient, this.sourceSchema, tableName);
         OracleColumn createdVirtual = columns.column("VIRTUAL_TEXT");
         assertTrue(createdVirtual.isGenerated());
         assertEquals("UPPER(\"BASE_TEXT\")",
@@ -485,7 +485,7 @@ public class OracleComplexDataIntegrationTest {
         createdVirtual.setGeneratedExpression("UPPER(\"BASE_TEXT\") || '-V2'");
         OracleAlertTableParam alertParam = new OracleAlertTableParam(table);
         alertParam.setTable(table);
-        alertParam.setColumns(new OracleColumns(columns));
+        alertParam.setColumns(new DBColumns<>(columns));
         this.sourceClient.alertTable(alertParam);
         OracleColumn updatedVirtual = this.columns(this.sourceClient, this.sourceSchema, tableName)
                 .column("VIRTUAL_TEXT");
@@ -497,7 +497,7 @@ public class OracleComplexDataIntegrationTest {
         columns = this.columns(this.sourceClient, this.sourceSchema, tableName);
         OracleColumn normal = columns.column("VIRTUAL_TEXT");
         normal.setGenerated(false);
-        alertParam.setColumns(new OracleColumns(columns));
+        alertParam.setColumns(new DBColumns<>(columns));
         this.sourceClient.alertTable(alertParam);
         OracleColumn normalColumn = this.columns(this.sourceClient, this.sourceSchema, tableName)
                 .column("VIRTUAL_TEXT");
@@ -510,7 +510,7 @@ public class OracleComplexDataIntegrationTest {
         OracleColumn virtualAgain = columns.column("VIRTUAL_TEXT");
         virtualAgain.setGenerated(true);
         virtualAgain.setGeneratedExpression("UPPER(\"BASE_TEXT\") || '-V3'");
-        alertParam.setColumns(new OracleColumns(columns));
+        alertParam.setColumns(new DBColumns<>(columns));
         this.sourceClient.alertTable(alertParam);
         OracleColumn convertedVirtual = this.columns(this.sourceClient, this.sourceSchema, tableName)
                 .column("VIRTUAL_TEXT");
@@ -558,7 +558,7 @@ public class OracleComplexDataIntegrationTest {
         OracleTable table = new OracleTable();
         table.setSchema(this.sourceSchema);
         table.setName(tableName);
-        OracleColumns columns = this.columns(this.sourceClient, this.sourceSchema, tableName);
+        DBColumns<OracleColumn> columns = this.columns(this.sourceClient, this.sourceSchema, tableName);
         OracleColumn id = columns.column("ID");
         id.setType("INT");
         id.setAutoIncrement(true);
@@ -566,10 +566,10 @@ public class OracleComplexDataIntegrationTest {
 
         OracleAlertTableParam alertParam = new OracleAlertTableParam(table);
         alertParam.setTable(table);
-        alertParam.setColumns(new OracleColumns(columns));
+        alertParam.setColumns(new DBColumns<>(columns));
         this.sourceClient.alertTable(alertParam);
 
-        OracleColumns updatedColumns = this.columns(this.sourceClient, this.sourceSchema, tableName);
+        DBColumns<OracleColumn> updatedColumns = this.columns(this.sourceClient, this.sourceSchema, tableName);
         OracleColumn updatedId = updatedColumns.column("ID");
         assertTrue(updatedId.isAutoIncrement());
         assertEquals("SEQUENCE_TRIGGER", updatedId.getAutoIncrementType());
@@ -610,14 +610,14 @@ public class OracleComplexDataIntegrationTest {
         OracleTable table = new OracleTable();
         table.setSchema(this.sourceSchema);
         table.setName(tableName);
-        OracleColumns columns = this.columns(this.sourceClient, this.sourceSchema, tableName);
+        DBColumns<OracleColumn> columns = this.columns(this.sourceClient, this.sourceSchema, tableName);
         columns.column("BASE_NUMBER").setType("INT");
         OracleAlertTableParam alertParam = new OracleAlertTableParam(table);
         alertParam.setTable(table);
-        alertParam.setColumns(new OracleColumns(columns));
+        alertParam.setColumns(new DBColumns<>(columns));
         this.sourceClient.alertTable(alertParam);
 
-        OracleColumns updatedColumns = this.columns(this.sourceClient, this.sourceSchema, tableName);
+        DBColumns<OracleColumn> updatedColumns = this.columns(this.sourceClient, this.sourceSchema, tableName);
         OracleColumn doubled = updatedColumns.column("DOUBLED");
         assertTrue(doubled.isGenerated());
         assertTrue(doubled.getGeneratedExpression().contains("BASE_NUMBER"));
@@ -691,7 +691,7 @@ public class OracleComplexDataIntegrationTest {
             this.sourceClient.cloneTable(
                     this.sourceSchema, UDT_TABLE, cloneTable, true);
 
-            OracleColumns columns = this.columns(
+            DBColumns<OracleColumn> columns = this.columns(
                     this.sourceClient, this.sourceSchema, cloneTable);
             OracleColumn objectColumn = columns.column("C_OBJECT");
             OracleColumn varrayColumn = columns.column("C_VARRAY");
@@ -806,7 +806,7 @@ public class OracleComplexDataIntegrationTest {
 
     private OracleRecord insertComplexRecord(ShellOracleClient client, String schema,
                                              String tableName, int suffix) {
-        OracleColumns columns = this.columns(client, schema, tableName);
+        DBColumns<OracleColumn> columns = this.columns(client, schema, tableName);
         OracleColumn idColumn = columns.column("ID");
         assertTrue(columns.column("C_CLOB").supportText());
         assertTrue(columns.column("C_BLOB").supportBinary());
@@ -834,7 +834,7 @@ public class OracleComplexDataIntegrationTest {
     }
 
     private void insertUdtRecord(ShellOracleClient client, String schema, String tableName) {
-        OracleColumns columns = this.columns(client, schema, tableName);
+        DBColumns<OracleColumn> columns = this.columns(client, schema, tableName);
         OracleColumn objectColumn = columns.column("C_OBJECT");
         assertEquals(2, objectColumn.getTypeMeta().attributes().size());
         try {
@@ -975,8 +975,8 @@ public class OracleComplexDataIntegrationTest {
         }
     }
 
-    private OracleColumns columns(ShellOracleClient client, String schema, String tableName) {
-        return new OracleColumns(client.selectColumns(
+    private DBColumns<OracleColumn> columns(ShellOracleClient client, String schema, String tableName) {
+        return new DBColumns<>(client.selectColumns(
                 new ShellColumnSelectParam(schema, schema, tableName)));
     }
 

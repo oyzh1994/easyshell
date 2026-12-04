@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.query.mariadb;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbHelper;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
 import cn.oyzh.fx.db.query.DBExecuteResult;
@@ -22,11 +22,11 @@ import java.util.List;
  * @since 2026-10-09
  */
 public abstract class ShellMariadbQueryResult
-        extends DBExecuteResult<MariadbColumn, MariadbColumns, MariadbRecord> {
+        extends DBExecuteResult<MariadbColumn, MariadbRecord> {
 
     @Override
-    public MariadbColumns getColumns() {
-        return (MariadbColumns) super.getColumns();
+    public DBColumns<MariadbColumn> getColumns() {
+        return (DBColumns<MariadbColumn>) super.getColumns();
     }
 
     @Override
@@ -35,12 +35,12 @@ public abstract class ShellMariadbQueryResult
     }
 
     @Override
-    protected MariadbColumns parseColumns(ResultSet resultSet) throws Exception {
+    protected DBColumns<MariadbColumn> parseColumns(ResultSet resultSet) throws Exception {
         return ShellMariadbHelper.parseColumns(resultSet);
     }
 
     @Override
-    protected MariadbRecord createRecord(MariadbColumns columns, boolean readonly) {
+    protected MariadbRecord createRecord(DBColumns<MariadbColumn> columns, boolean readonly) {
         return new MariadbRecord(columns, readonly);
     }
 

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.dameng.record;
 
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengNodeUtil;
@@ -119,7 +119,7 @@ public class DamengRecordProperty extends DBRecordProperty {
      * 复制为insert语句
      */
     public void vCopyAsInsertSql() {
-        DamengColumns columns = this.record.getColumns();
+        DBColumns<DamengColumn> columns = this.record.getColumns();
         String sql = ShellDamengDataUtil.toInsertSql(columns, this.record, true);
         ClipboardUtil.copy(sql);
     }
@@ -128,7 +128,7 @@ public class DamengRecordProperty extends DBRecordProperty {
      * 复制为update语句
      */
     public void vCopyAsUpdateSql() {
-        DamengColumns columns = this.record.getColumns();
+        DBColumns<DamengColumn> columns = this.record.getColumns();
         String sql = ShellDamengDataUtil.toUpdateSql(columns, this.record);
         ClipboardUtil.copy(sql);
     }

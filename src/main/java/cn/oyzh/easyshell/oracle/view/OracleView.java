@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.oracle.view;
 
+import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.object.DBObject;
 
@@ -19,8 +20,8 @@ import cn.oyzh.fx.db.object.DBObject;
 public class OracleView extends DBObject implements DBView, ObjectCopier<OracleView>, ObjectComparator<OracleView> {
 
     @Override
-    public OracleColumns newColumns() {
-        return new OracleColumns();
+    public DBColumns<OracleColumn> newColumns() {
+        return new DBColumns<>();
     }
 
     @Override

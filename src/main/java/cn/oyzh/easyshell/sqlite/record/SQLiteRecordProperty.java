@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.sqlite.record;
 
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteNodeUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteRecordUtil;
@@ -125,7 +125,7 @@ public class SQLiteRecordProperty extends DBRecordProperty {
      * 复制为insert语句
      */
     public void vCopyAsInsertSql() {
-        SQLiteColumns columns = this.record.getColumns();
+        DBColumns<SQLiteColumn> columns = this.record.getColumns();
         String sql = ShellSqliteDataUtil.toInsertSql(columns, this.record, true);
         ClipboardUtil.copy(sql);
     }
@@ -134,7 +134,7 @@ public class SQLiteRecordProperty extends DBRecordProperty {
      * 复制为update语句
      */
     public void vCopyAsUpdateSql() {
-        SQLiteColumns columns = this.record.getColumns();
+        DBColumns<SQLiteColumn> columns = this.record.getColumns();
         String sql = ShellSqliteDataUtil.toUpdateSql(columns, this.record);
         ClipboardUtil.copy(sql);
     }

@@ -1,9 +1,10 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.dameng.file;
 
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.common.xls.WorkbookHelper;
 //import cn.oyzh.easyshell.dameng.column.DamengColumn;
-//import cn.oyzh.easyshell.dameng.column.DamengColumns;
+//import DBColumns<DamengColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import org.apache.poi.ss.usermodel.Cell;
 //import org.apache.poi.ss.usermodel.Row;
@@ -31,7 +32,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private DamengColumns columns;
+//    private DBColumns<DamengColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -61,7 +62,7 @@
 //     * @param columns  字段列表
 //     * @throws IOException IO异常
 //     */
-//    public ShellDamengExcelTypeFileWriter(String filePath, DBDataExportConfig config, DamengColumns columns) throws IOException {
+//    public ShellDamengExcelTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<DamengColumn> columns) throws IOException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.filePath = filePath;

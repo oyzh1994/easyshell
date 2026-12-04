@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query.sqlserver;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
@@ -80,7 +80,7 @@ public class SqlServerQuerySourceTest {
     private ShellSqlServerExecuteResult resultWithIdentityColumn(String sql) {
         SqlServerColumn id = new SqlServerColumn("id");
         id.setAutoIncrement(true);
-        SqlServerColumns columns = new SqlServerColumns();
+        DBColumns<SqlServerColumn> columns = new DBColumns<>();
         columns.add(id);
 
         ShellSqlServerExecuteResult result = new ShellSqlServerExecuteResult();

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.record;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.h2.column.H2Column;
@@ -64,8 +65,8 @@ public class ManualPrimaryKeyRecordDataTest {
         assertManualKey(postgresql.getRecordData());
 
         SqlServerColumn sqlServerCode = column(new SqlServerColumn("CODE"));
-        SqlServerRecord sqlServer = new SqlServerRecord(List.of(
-                sqlServerCode, column(new SqlServerColumn("LABEL"))));
+        SqlServerRecord sqlServer = new SqlServerRecord(DBColumns.of(List.of(
+                sqlServerCode, column(new SqlServerColumn("LABEL")))));
         sqlServer.putValue("CODE", "C");
         sqlServer.putValue("LABEL", "aa");
         assertManualKey(sqlServer.getRecordData());

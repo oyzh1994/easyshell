@@ -7,12 +7,12 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataExportHandler;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataImportHandler;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataTransportHandler;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
@@ -375,7 +375,7 @@ public class MariadbComplexDataIntegrationTest {
         }
 
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
-        primaryKey.init(new MariadbColumns(columns).column("id"), record);
+        primaryKey.init(new DBColumns<>(columns).column("id"), record);
         MariadbInsertRecordParam param = new MariadbInsertRecordParam(database, null);
         param.setDbName(database);
         param.setTableName(tableName);

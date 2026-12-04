@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.util.db2;
 
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -31,7 +31,7 @@ public final class ShellDb2InsertSqlBuilder {
      * @param includeFields 包含字段
      * @return 插入SQL
      */
-    public static String build(Db2Columns columns, Map<String, Object> record, boolean includeFields) {
+    public static String build(DBColumns<Db2Column> columns, Map<String, Object> record, boolean includeFields) {
         List<Db2Column> columnList = columns.sortOfPosition().stream()
                 .filter(Db2Column::isDmlWritable)
                 .toList();

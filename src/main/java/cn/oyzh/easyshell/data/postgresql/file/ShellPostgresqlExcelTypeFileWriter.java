@@ -1,9 +1,10 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.postgresql.file;
 
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.common.xls.WorkbookHelper;
 //import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+//import DBColumns<PostgresqlColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import org.apache.poi.ss.usermodel.Cell;
 //import org.apache.poi.ss.usermodel.Row;
@@ -29,7 +30,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private PostgresqlColumns columns;
+//    private DBColumns<PostgresqlColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -59,7 +60,7 @@
 //     * @param columns  字段列表
 //     * @throws IOException IO异常
 //     */
-//    public ShellPostgresqlExcelTypeFileWriter(String filePath, DBDataExportConfig config, PostgresqlColumns columns) throws IOException {
+//    public ShellPostgresqlExcelTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<PostgresqlColumn> columns) throws IOException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.filePath = filePath;

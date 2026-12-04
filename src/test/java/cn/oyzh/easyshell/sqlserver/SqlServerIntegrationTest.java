@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlserver;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.sqlserver.handler.ShellSqlServerDataDumpHandler;
@@ -14,7 +15,6 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryObject;
 import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerAlertFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerCreateFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
@@ -186,7 +186,7 @@ public class SqlServerIntegrationTest {
         assertEquals("PERSISTED", byName.get("C_COMPUTED").getGeneratedStorage());
         assertTrue(client.showCreateTable(null, SOURCE_SCHEMA, table).contains("[C_COMPUTED] AS"));
 
-        SqlServerColumns recordColumns = new SqlServerColumns(columns);
+        DBColumns<SqlServerColumn> recordColumns = new DBColumns<>(columns);
         SqlServerRecord insert = new SqlServerRecord(recordColumns);
         insert.putValue("C_INT", 7);
         insert.putValue("C_DECIMAL", new java.math.BigDecimal("12.500000"));
@@ -261,14 +261,13 @@ public class SqlServerIntegrationTest {
         client.executeSqlSimple(SOURCE_SCHEMA, "INSERT INTO [EASYSHELL_SRC].["
                 + table + "]([ID], [SOURCE]) VALUES(1, N'view-value')");
 
-        List<SqlServerColumn> viewColumns = client.viewColumns(SOURCE_SCHEMA, view);
+        List<SqlServerColumn> viewColumns = client.viewColumns(new ShellColumnSelectParam(null, SOURCE_SCHEMA, view));
         SqlServerColumn calculated = viewColumns.stream()
                 .filter(column -> "CALCULATED".equals(column.getName()))
                 .findFirst().orElseThrow();
         assertTrue(calculated.isGenerated());
 
-        SqlServerRecord record = client.viewRecords(
-                SOURCE_SCHEMA, view, 0L, 10L, null, viewColumns).getFirst();
+        SqlServerRecord record = client.viewRecords(viewParam(SOURCE_SCHEMA, view, 0L, 10L, viewColumns)).getFirst();
         assertTrue(record.getColumns().column("CALCULATED").isGenerated());
         assertTrue(record.getProperty("CALCULATED").isReadonly());
     }
@@ -292,7 +291,7 @@ public class SqlServerIntegrationTest {
         assertEquals(table, queryResult.tableName());
         assertTrue(queryResult.isUpdatable());
 
-        SqlServerColumns columns = queryResult.getColumns();
+        DBColumns<SqlServerColumn> columns = queryResult.getColumns();
         SqlServerColumn computedColumn = columns.column("LOG_LENGTH");
         assertNotNull(computedColumn);
         assertTrue(computedColumn.isGenerated());
@@ -405,7 +404,7 @@ public class SqlServerIntegrationTest {
         viewParam.setView(view);
         client.createView(viewParam);
         assertTrue(client.existView(null, SOURCE_SCHEMA, viewName));
-        assertEquals(1, client.viewRecords(SOURCE_SCHEMA, viewName, 0L, 10L, null).size());
+        assertEquals(1, client.viewRecords(viewParam(SOURCE_SCHEMA, viewName, 0L, 10L, null)).size());
         assertEquals("视图注释", client.selectView(null, SOURCE_SCHEMA, viewName).getComment());
 
         SqlServerFunction function = new SqlServerFunction();
@@ -445,7 +444,7 @@ public class SqlServerIntegrationTest {
         alertViewParam.setSchema(SOURCE_SCHEMA);
         alertViewParam.setView(selectedView);
         client.alertView(alertViewParam);
-        assertEquals(1, client.viewRecords(SOURCE_SCHEMA, viewName, 0L, 10L, null).size());
+        assertEquals(1, client.viewRecords(viewParam(SOURCE_SCHEMA, viewName, 0L, 10L, null)).size());
         assertEquals("新视图注释", client.selectView(null, SOURCE_SCHEMA, viewName).getComment());
 
         SqlServerFunction selectedFunction = client.<SqlServerFunction>selectFunction(null, SOURCE_SCHEMA, functionName);
@@ -661,7 +660,7 @@ public class SqlServerIntegrationTest {
                     (10,-0.2500,0,N'',0x,'2024-02-29',
                      '2024-02-29T23:59:59.987',NULL,'87654321-4321-8765-4321-876543218765')
                 """);
-        SqlServerColumns columns = new SqlServerColumns(client.selectColumns(
+        DBColumns<SqlServerColumn> columns = new DBColumns<>(client.selectColumns(
                 new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, source)));
         Path directory = Files.createTempDirectory("easyshell-sqlserver-export-");
         for (String type : List.of("csv", "json", "xml", "txt", "xls", "xlsx", "sql", "html")) {
@@ -732,7 +731,7 @@ public class SqlServerIntegrationTest {
                     [C_ROWVERSION] ROWVERSION
                 )
                 """);
-        SqlServerColumns columns = new SqlServerColumns(client.selectColumns(
+        DBColumns<SqlServerColumn> columns = new DBColumns<>(client.selectColumns(
                 new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, table)));
         SqlServerRecord record = new SqlServerRecord(columns);
         record.putValue("C_BIT", false);
@@ -807,7 +806,7 @@ public class SqlServerIntegrationTest {
                 );
                 """);
 
-        SqlServerColumns sourceColumns = new SqlServerColumns(client.selectColumns(
+        DBColumns<SqlServerColumn> sourceColumns = new DBColumns<>(client.selectColumns(
                 new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, sourceTable)));
         Path file = Files.createTempFile("easyshell-sqlserver-sequence-", ".csv");
         ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
@@ -1128,7 +1127,7 @@ public class SqlServerIntegrationTest {
                 .getFirst().getValue("DOUBLE_VALUE")).intValue());
                 assertEquals("迁移注释", client.selectTable(null, TARGET_SCHEMA, parent).getComment());
         assertTrue(client.existView(null, TARGET_SCHEMA, view));
-        assertEquals(1, client.viewRecords(TARGET_SCHEMA, view, 0L, 10L, null).size());
+        assertEquals(1, client.viewRecords(viewParam(TARGET_SCHEMA, view, 0L, 10L, null)).size());
         assertTrue(client.selectFunctionsSimple(TARGET_SCHEMA).stream()
                 .anyMatch(item -> function.equals(item.getName())));
         assertTrue(client.selectProceduresSimple(null, TARGET_SCHEMA).stream()
@@ -1192,7 +1191,7 @@ public class SqlServerIntegrationTest {
 
         SqlServerCreateTableParam createParam = new SqlServerCreateTableParam(table);
         createParam.setTable(table);
-        createParam.setColumns(new SqlServerColumns(List.of(id, name, amount, computed)));
+        createParam.setColumns(new DBColumns<>(List.of(id, name, amount, computed)));
         createParam.setIndexes(DBObjects.of(List.of(index)));
         createParam.setChecks(DBObjects.of(List.of(check)));
         createParam.setTriggers(DBObjects.of(List.of(trigger)));
@@ -1254,7 +1253,7 @@ public class SqlServerIntegrationTest {
         alertTable.setName(tableName);
         SqlServerAlertTableParam alertParam = new SqlServerAlertTableParam(alertTable);
         alertParam.setTable(alertTable);
-        alertParam.setColumns(new SqlServerColumns(createdColumns));
+        alertParam.setColumns(new DBColumns<>(createdColumns));
         alertParam.setIndexes(DBObjects.of(List.of(addedIndex)));
         alertParam.setChecks(DBObjects.of(List.of(addedCheck)));
         alertParam.setTriggers(DBObjects.of(List.of(createdTrigger)));
@@ -1303,7 +1302,7 @@ public class SqlServerIntegrationTest {
         SqlServerAlertTableParam param = new SqlServerAlertTableParam(table);
         List<String> originalPrimaryKeys = client.selectPrimaryKeys(null, SOURCE_SCHEMA, tableName);
         param.setTable(table);
-        param.setColumns(new SqlServerColumns(columns));
+        param.setColumns(new DBColumns<>(columns));
         param.setIndexes(new DBObjects<>());
         param.setForeignKeys(new DBObjects<>());
         param.setChecks(new DBObjects<>());
@@ -1343,14 +1342,14 @@ public class SqlServerIntegrationTest {
 
         SqlServerView selectedView = client.selectView(null, SOURCE_SCHEMA, viewName);
         assertTrue(selectedView.isUpdatable());
-        List<SqlServerColumn> viewColumns = client.viewColumns(SOURCE_SCHEMA, viewName);
+        List<SqlServerColumn> viewColumns = client.viewColumns(new ShellColumnSelectParam(null, SOURCE_SCHEMA, viewName));
         SqlServerColumn idColumn = viewColumns.stream()
                 .filter(column -> "ID".equals(column.getName()))
                 .findFirst().orElseThrow();
         assertTrue(idColumn.isPrimaryKey());
         assertTrue(idColumn.isAutoIncrement());
 
-        SqlServerRecord insert = new SqlServerRecord(new SqlServerColumns(viewColumns));
+        SqlServerRecord insert = new SqlServerRecord(new DBColumns<>(viewColumns));
         insert.putValue(idColumn, null);
         insert.putValue(viewColumns.stream()
                 .filter(column -> "LOG".equals(column.getName()))
@@ -1361,7 +1360,7 @@ public class SqlServerIntegrationTest {
         insertParam.setRecord(insert.getRecordData());
         assertEquals(1, client.insertRecord(insertParam));
 
-        SqlServerRecord selected = client.viewRecords(SOURCE_SCHEMA, viewName, 0L, 10L, null)
+        SqlServerRecord selected = client.viewRecords(viewParam(SOURCE_SCHEMA, viewName, 0L, 10L, null))
                 .stream().filter(record -> "b".equals(record.getValue("LOG")))
                 .findFirst().orElseThrow();
         selected.putValue("LOG", "c");
@@ -1489,4 +1488,17 @@ public class SqlServerIntegrationTest {
         param.setLimit(100L);
         return param;
     }
+
+    private static ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> viewParam(
+            String schema, String view, Long start, Long limit, List<SqlServerColumn> columns) {
+        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param =
+                new ShellRecordSelectParam<>(null, schema, view);
+        param.setStart(start);
+        param.setLimit(limit);
+        if (columns != null) {
+            param.columns(columns);
+        }
+        return param;
+    }
+
 }

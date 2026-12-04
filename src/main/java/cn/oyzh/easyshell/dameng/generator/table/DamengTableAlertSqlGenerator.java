@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.dameng.generator.table;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
 import cn.oyzh.easyshell.dameng.index.DamengIndex;
 import cn.oyzh.easyshell.dameng.table.DamengAlertTableParam;
@@ -130,7 +130,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
                 .append(" ");
         len = builder.length();
         for (DamengColumn column : param.getColumns()) {
-            if (DamengColumns.isChanged(column) && column.isNameChanged()) {
+            if (DBObjectList.isChanged(column) && column.isNameChanged()) {
                 // 达梦 RENAME COLUMN 只支持 old TO new，不含类型信息
                 builder.append(" RENAME COLUMN ")
                         .append(DBUtil.wrap(column.originalName(), DBDialect.DAMENG))
@@ -154,7 +154,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
                 .append(" ");
         len = builder.length();
         for (DamengColumn column : param.getColumns()) {
-            if (DamengColumns.isDeleted(column)) {
+            if (DBObjectList.isDeleted(column)) {
                 builder.append(" DROP COLUMN ")
                         .append(DBUtil.wrap(column.getName(), DBDialect.DAMENG))
                         .append(",\n");
@@ -187,7 +187,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
         for (DamengColumn column : param.getColumns()) {
-            if (DamengColumns.isCreated(column) || column.requiresGeneratedColumnRebuild()) {
+            if (DBObjectList.isCreated(column) || column.requiresGeneratedColumnRebuild()) {
                 builder.append("\t");
                 builder.append(DBUtil.wrap(column.getName(), DBDialect.DAMENG));
                 this.appendColumnType(builder, column, true);
@@ -203,7 +203,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 修改字段
         for (DamengColumn column : param.getColumns()) {
-            if (DamengColumns.isChanged(column) && !column.requiresGeneratedColumnRebuild()) {
+            if (DBObjectList.isChanged(column) && !column.requiresGeneratedColumnRebuild()) {
                 StringUtil.clear(builder);
                 if (param.isExistAutoIncrement()) {
                     boolean dropIdentity = false;
@@ -255,7 +255,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 注释
         for (DamengColumn column : param.getColumns()) {
-            if (DamengColumns.isChanged(column) || DamengColumns.isCreated(column)) {
+            if (DBObjectList.isChanged(column) || DBObjectList.isCreated(column)) {
                 if (column.hasComment() && column.isCommentChanged()) {
                     String commentSql = """
                             COMMENT ON COLUMN "$1"."$2"."$3" IS $4;

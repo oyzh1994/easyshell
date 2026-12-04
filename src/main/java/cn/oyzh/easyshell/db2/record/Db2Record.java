@@ -4,7 +4,7 @@ package cn.oyzh.easyshell.db2.record;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -35,14 +35,14 @@ public class Db2Record extends DBObject implements DBRecord, ObjectCopier<Db2Rec
     /**
      * 字段列表
      */
-    private Db2Columns columns;
+    private DBColumns<Db2Column> columns;
 
     /**
      * 构造记录
      *
      * @param columns 字段列表
      */
-    public Db2Record(Db2Columns columns) {
+    public Db2Record(DBColumns<Db2Column> columns) {
         this(columns, false);
     }
 
@@ -52,7 +52,7 @@ public class Db2Record extends DBObject implements DBRecord, ObjectCopier<Db2Rec
      * @param columns 字段列表
      */
     public Db2Record(List<Db2Column> columns) {
-        this(new Db2Columns(columns), false);
+        this(new DBColumns<>(columns), false);
     }
 
     /**
@@ -62,7 +62,7 @@ public class Db2Record extends DBObject implements DBRecord, ObjectCopier<Db2Rec
      * @param readonly 是否只读
      */
     public Db2Record(List<Db2Column> columns, boolean readonly) {
-        this(new Db2Columns(columns), readonly);
+        this(new DBColumns<>(columns), readonly);
     }
 
     /**
@@ -71,7 +71,7 @@ public class Db2Record extends DBObject implements DBRecord, ObjectCopier<Db2Rec
      * @param columns  字段列表
      * @param readonly 是否只读
      */
-    public Db2Record(Db2Columns columns, boolean readonly) {
+    public Db2Record(DBColumns<Db2Column> columns, boolean readonly) {
         this.columns = columns;
         this.readonly = readonly;
     }
@@ -81,7 +81,7 @@ public class Db2Record extends DBObject implements DBRecord, ObjectCopier<Db2Rec
      *
      * @return 字段列表
      */
-    public Db2Columns getColumns() {
+    public DBColumns<Db2Column> getColumns() {
         return columns;
     }
 

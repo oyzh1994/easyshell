@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.oracle.record;
 
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleNodeUtil;
@@ -119,7 +119,7 @@ public class OracleRecordProperty extends DBRecordProperty {
      * 复制为insert语句
      */
     public void vCopyAsInsertSql() {
-        OracleColumns columns = this.record.getColumns();
+        DBColumns<OracleColumn> columns = this.record.getColumns();
         String sql = ShellOracleDataUtil.toInsertSql(columns, this.record, true);
         ClipboardUtil.copy(sql);
     }
@@ -128,7 +128,7 @@ public class OracleRecordProperty extends DBRecordProperty {
      * 复制为update语句
      */
     public void vCopyAsUpdateSql() {
-        OracleColumns columns = this.record.getColumns();
+        DBColumns<OracleColumn> columns = this.record.getColumns();
         String sql = ShellOracleDataUtil.toUpdateSql(columns, this.record);
         ClipboardUtil.copy(sql);
     }

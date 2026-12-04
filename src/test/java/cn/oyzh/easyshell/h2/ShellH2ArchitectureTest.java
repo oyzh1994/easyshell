@@ -6,10 +6,10 @@ import cn.oyzh.easyshell.controller.db.info.ShellDBTableInfoController;
 import cn.oyzh.easyshell.controller.db.info.ShellDBViewInfoController;
 import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaAddController;
 import cn.oyzh.easyshell.controller.h2.schema.ShellH2SchemaUpdateController;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.column.H2Columns;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.record.H2RecordProperty;
@@ -420,7 +420,7 @@ public class ShellH2ArchitectureTest {
                         .filter(item -> "VIEW_EDIT_SIMPLE".equalsIgnoreCase(item.viewName()))
                         .findFirst().orElseThrow();
 
-                H2Columns viewColumns = view.columns();
+                DBColumns<H2Column> viewColumns = view.columns();
                 assertTrue(view.isUpdatable());
                 H2Column viewId = viewColumns.column("VIEW_ID");
                 H2Column viewName = viewColumns.column("NAME");

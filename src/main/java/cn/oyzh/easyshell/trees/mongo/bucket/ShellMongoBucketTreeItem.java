@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.trees.mongo.bucket;
 
 import cn.oyzh.easyshell.mongo.record.MongoRecordPrimaryKey;
 import cn.oyzh.common.dto.Paging;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.mongo.ShellMongoEventUtil;
@@ -9,7 +10,6 @@ import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.bucket.MongoBucket;
 import cn.oyzh.easyshell.mongo.bucket.MongoBucketFile;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecordFilter;
 import cn.oyzh.easyshell.trees.mongo.ShellMongoTreeItem;
 import cn.oyzh.easyshell.trees.mongo.database.ShellMongoDatabaseTreeItem;
@@ -173,7 +173,7 @@ public class ShellMongoBucketTreeItem extends ShellMongoTreeItem<ShellMongoBucke
         return value;
     }
 
-//    public MongoColumns bucketColumns() {
+//    public DBColumns<MongoColumn> bucketColumns() {
 //        return this.client().bucketColumns();
 //    }
 
@@ -186,7 +186,7 @@ public class ShellMongoBucketTreeItem extends ShellMongoTreeItem<ShellMongoBucke
      * @param columns 列信息
      * @return 分页结果
      */
-    public Paging<MongoBucketFile> recordPage(long pageNo, long limit, List<MongoRecordFilter> filters, MongoColumns columns) throws Exception {
+    public Paging<MongoBucketFile> recordPage(long pageNo, long limit, List<MongoRecordFilter> filters, DBColumns<MongoColumn> columns) throws Exception {
         ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setFilters(filters);

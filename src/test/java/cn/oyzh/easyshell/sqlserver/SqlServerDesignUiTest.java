@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlserver;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.controller.connect.sqlserver.ShellAddSqlServerConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlserver.ShellUpdateSqlServerConnectController;
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
@@ -13,7 +14,6 @@ import cn.oyzh.easyshell.fx.db.table.ShellDBTriggerPolicyComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerAlertFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerCreateFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
@@ -170,7 +170,7 @@ public class SqlServerDesignUiTest {
         id.setAutoIncrementType("IDENTITY");
         SqlServerCreateTableParam param = new SqlServerCreateTableParam(table);
         param.setTable(table);
-        param.setColumns(new SqlServerColumns(List.of(id)));
+        param.setColumns(new DBColumns<>(List.of(id)));
         String sql = new SqlServerTableCreateSqlGenerator().generateSingle(param);
         assertTrue(sql.contains("IDENTITY(1,1)"));
         assertFalse(sql.contains("SERIAL"));
@@ -196,7 +196,7 @@ public class SqlServerDesignUiTest {
 
         SqlServerCreateTableParam createParam = new SqlServerCreateTableParam(table);
         createParam.setTable(table);
-        createParam.setColumns(new SqlServerColumns(List.of()));
+        createParam.setColumns(new DBColumns<>(List.of()));
         createParam.setTriggers(DBObjects.of(List.of(trigger)));
         String createSql = new SqlServerTableCreateSqlGenerator().generateSingle(createParam);
         assertTrue(createSql.contains("END;"));
@@ -501,7 +501,7 @@ public class SqlServerDesignUiTest {
         CountDownLatch done = new CountDownLatch(1);
         Platform.runLater(() -> {
             try {
-                SqlServerColumns columns = new SqlServerColumns(List.of(
+                DBColumns<SqlServerColumn> columns = new DBColumns<>(List.of(
                         column("ID", "bigint(8)", 1, true),
                         column("C_INT", "int", 2, false),
                         column("C_DECIMAL", "decimal(20,6)", 3, false),
@@ -572,7 +572,7 @@ public class SqlServerDesignUiTest {
         Platform.runLater(() -> {
             try {
                 SqlServerColumn bitColumn = column("C_BIT", "bit", 1, false);
-                SqlServerRecord record = new SqlServerRecord(List.of(bitColumn));
+                SqlServerRecord record = new SqlServerRecord(DBColumns.of(List.of(bitColumn)));
                 record.putValue(bitColumn, true);
                 BooleanTextFiled node = (BooleanTextFiled) getNode(record, "C_BIT");
                 assertEquals("true", node.getText());
@@ -722,7 +722,7 @@ public class SqlServerDesignUiTest {
                             [C_XML] XML NULL
                         )
                         """);
-                SqlServerColumns columns = new SqlServerColumns(client.selectColumns(
+                DBColumns<SqlServerColumn> columns = new DBColumns<>(client.selectColumns(
                         new ShellColumnSelectParam("EASYSHELL_SRC", "EASYSHELL_SRC", table)));
                 SqlServerRecord record = new SqlServerRecord(columns);
                 for (SqlServerColumn column : columns) {

@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.dameng;
 
+import cn.oyzh.fx.db.column.DBColumns;
+
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
@@ -39,7 +40,7 @@ public class DamengGeneratedColumnTest {
 
         DamengCreateTableParam param = new DamengCreateTableParam(table());
         param.setTable(table());
-        param.setColumns(new DamengColumns(List.of(value, generated)));
+        param.setColumns(new DBColumns<>(List.of(value, generated)));
         String sql = DamengTableCreateSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("\"VALUE_PLUS\" INT GENERATED ALWAYS AS "
                 + "(\"VALUE\" + 1) VIRTUAL"));
@@ -55,7 +56,7 @@ public class DamengGeneratedColumnTest {
         generated.setChanged(true);
         DamengAlertTableParam param = new DamengAlertTableParam(table());
         param.setTable(table());
-        param.setColumns(new DamengColumns(List.of(generated)));
+        param.setColumns(new DBColumns<>(List.of(generated)));
         String sql = DamengTableAlertSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("ALTER TABLE \"SYSDBA\".\"ITEM\" DROP COLUMN \"COMPUTED\""));
         assertTrue(sql, sql.contains("ADD COLUMN (\n\t\"COMPUTED\" INT GENERATED ALWAYS AS "
@@ -67,7 +68,7 @@ public class DamengGeneratedColumnTest {
         normal.setGenerated(false);
         normal.normalizeGeneratedAttributes();
         normal.setChanged(true);
-        param.setColumns(new DamengColumns(List.of(normal)));
+        param.setColumns(new DBColumns<>(List.of(normal)));
         sql = DamengTableAlertSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("DROP COLUMN \"COMPUTED\""));
         assertTrue(sql, sql.contains("\"COMPUTED\" INT NULL"));
@@ -93,7 +94,7 @@ public class DamengGeneratedColumnTest {
         DamengColumn generated = column("COMPUTED", "INT", 0);
         generated.setGenerated(true);
         generated.setGeneratedExpression("\"VALUE\" + 1");
-        DamengRecord record = new DamengRecord(new DamengColumns(List.of(value, generated)));
+        DamengRecord record = new DamengRecord(new DBColumns<>(List.of(value, generated)));
         record.putValue("VALUE", 2);
         record.putValue("COMPUTED", 3);
         assertTrue(record.getProperty("COMPUTED").isReadonly());
@@ -106,7 +107,7 @@ public class DamengGeneratedColumnTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
         DamengColumn value = column("VALUE", "INT", 0);
-        DamengRecord record = new DamengRecord(new DamengColumns(List.of(id, value)));
+        DamengRecord record = new DamengRecord(new DBColumns<>(List.of(id, value)));
         record.putValue("ID", null);
         record.putValue("VALUE", 2);
         assertTrue(record.getProperty("ID").isReadonly());

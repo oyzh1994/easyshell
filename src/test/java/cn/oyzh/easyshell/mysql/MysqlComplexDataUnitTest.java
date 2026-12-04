@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.mysql;
 
 import cn.oyzh.easyshell.data.mysql.ShellMysqlDataImportHelper;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import cn.oyzh.easyshell.util.db.ShellDBSetValueUtil;
@@ -31,7 +31,7 @@ public class MysqlComplexDataUnitTest {
     @Test
     public void stringPutValueKeepsColumnMetadata() {
         MysqlColumn point = column("c_point", "POINT", "complex_types");
-        MysqlRecord record = new MysqlRecord(new MysqlColumns(List.of(point)));
+        MysqlRecord record = new MysqlRecord(new DBColumns<>(List.of(point)));
         record.putValue("c_point", "POINT(1 2)");
 
         assertTrue(record.getRecordData().isTypeGeometry("c_point"));
@@ -75,7 +75,7 @@ public class MysqlComplexDataUnitTest {
         MysqlColumn generated = column("c_virtual", "VARCHAR(100)", "complex_types");
         generated.parseExtra("VIRTUAL GENERATED");
 
-        MysqlColumns columns = new MysqlColumns(List.of(id, bit, bool, json, point, generated));
+        DBColumns<MysqlColumn> columns = new DBColumns<>(List.of(id, bit, bool, json, point, generated));
         MysqlRecord record = new MysqlRecord(columns);
         record.putValue("id", "1");
         record.putValue("c_bit", "b'0001101000101011'");

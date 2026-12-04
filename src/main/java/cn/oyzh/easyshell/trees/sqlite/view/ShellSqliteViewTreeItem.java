@@ -3,12 +3,12 @@ package cn.oyzh.easyshell.trees.sqlite.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
 import cn.oyzh.easyshell.sqlite.record.SQLiteDeleteRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteInsertRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
@@ -96,10 +96,10 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      *
      * @return 视图列信息
      */
-    public SQLiteColumns viewColumns() {
-        this.value().setColumns(new SQLiteColumns(
+    public DBColumns<SQLiteColumn> viewColumns() {
+        this.value().setColumns(new DBColumns<>(
         this.client().viewColumns(this.dbName(), null, this.viewName())));
-        return (SQLiteColumns) this.value().getColumns();
+        return (DBColumns<SQLiteColumn>) this.value().getColumns();
     }
 
     /**
@@ -107,7 +107,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      *
      * @return 视图列列表
      */
-    public SQLiteColumns columns() {
+    public DBColumns<SQLiteColumn> columns() {
         // 视图定义可能被设计器、终端或 SQL 修改，字段列表必须实时读取
         return this.viewColumns();
     }

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.data.dameng.file;
 import cn.oyzh.common.date.DateUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -70,7 +70,7 @@ public class ShellDamengDataImportHelper {
      * @return 插入sql
      * @throws Exception 异常
      */
-    public static List<String> toInsertSql(DamengColumns columns, List<DamengRecord> records, DBDataImportConfig config) throws Exception {
+    public static List<String> toInsertSql(DBColumns<DamengColumn> columns, List<DamengRecord> records, DBDataImportConfig config) throws Exception {
         List<String> insertSql = new ArrayList<>();
         for (DamengRecord record : records) {
             StringBuilder sql = new StringBuilder("INSERT INTO ");

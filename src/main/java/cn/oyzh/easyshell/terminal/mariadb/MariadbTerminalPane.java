@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.terminal.mariadb;
 
+import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.store.ShellSettingStore;
@@ -302,7 +303,7 @@ public class MariadbTerminalPane extends DBTerminalPane {
 //     */
 //    private String formatResultSet(ShellMariadbExecuteResult result) {
 //        StringBuilder sb = new StringBuilder();
-//        MariadbColumns columns = result.getColumns();
+//        DBColumns<MariadbColumn> columns = result.getColumns();
 //        List<MariadbRecord> records = result.getRecords();
 //        if (columns == null || records == null) {
 //            return "";

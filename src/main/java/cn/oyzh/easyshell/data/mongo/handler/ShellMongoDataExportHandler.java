@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.data.mongo.handler;
 
 import cn.oyzh.easyshell.mongo.record.MongoRecordPrimaryKey;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -17,7 +18,6 @@ import cn.oyzh.easyshell.data.mongo.file.ShellMongoXmlTypeFileWriter;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.handler.DBDataExportHandler;
@@ -84,7 +84,7 @@ public class ShellMongoDataExportHandler extends DBDataExportHandler {
      * @return 类型文件写入器
      * @throws IOException IO异常
      */
-    private ShellMongoTypeFileWriter initWriter(String filePath, MongoColumns columns) throws IOException {
+    private ShellMongoTypeFileWriter initWriter(String filePath, DBColumns<MongoColumn> columns) throws IOException {
         if (this.isExcelType()) {
             return new ShellMongoExcelTypeFileWriter(filePath, this.config, columns);
         }
@@ -120,7 +120,7 @@ public class ShellMongoDataExportHandler extends DBDataExportHandler {
         this.message("Exporting Collection " + table.getName());
         this.message("Exporting Records of Collection " + table.getName());
         long start = 0;
-        MongoColumns columns = new MongoColumns(table.selectedColumns());
+        DBColumns<MongoColumn> columns = new DBColumns<>(table.selectedColumns());
         try (ShellMongoTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
             this.writeHeader(writer);
             if (!columns.isEmpty()) {

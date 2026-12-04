@@ -4,7 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.column.H2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.ShellH2ConnConfig;
@@ -74,7 +74,7 @@ public final class ShellH2Util {
      * @param record  记录
      * @return 主键
      */
-    public static H2RecordPrimaryKey initPrimaryKey(H2Columns columns, H2Record record) {
+    public static H2RecordPrimaryKey initPrimaryKey(DBColumns<H2Column> columns, H2Record record) {
         if (columns == null || columns.isEmpty()) {
             return null;
         }

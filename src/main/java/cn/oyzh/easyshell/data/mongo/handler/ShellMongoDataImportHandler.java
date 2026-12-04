@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.mongo.handler;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.log.JulLog;
@@ -8,7 +9,6 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataImportFile;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
 import cn.oyzh.easyshell.util.mongo.ShellMongoUtil;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
@@ -176,7 +176,7 @@ public class ShellMongoDataImportHandler extends DBDataImportHandler<MongoRecord
         List<Map<String, Object>> list = reader.readRecords(count);
         for (Map<String, Object> objectMap : list) {
             objectMap = this.normalizeRecord(objectMap);
-            MongoColumns columns = new MongoColumns();
+            DBColumns<MongoColumn> columns = new DBColumns<>();
             for (String s : objectMap.keySet()) {
                 MongoColumn column = new MongoColumn();
                 column.setName(s);

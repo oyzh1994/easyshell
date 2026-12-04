@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.trees.mariadb.table;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
@@ -11,7 +12,6 @@ import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
 import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
 import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
 import cn.oyzh.easyshell.mariadb.record.MariadbDeleteRecordParam;
@@ -48,7 +48,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
     /**
      * 表列信息缓存
      */
-    private MariadbColumns columns;
+    private DBColumns<MariadbColumn> columns;
 
     /**
      * 构造表节点
@@ -314,7 +314,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      */
     public MariadbColumn getPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new MariadbColumns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         MariadbColumn dbColumn = null;
         for (MariadbColumn column : this.columns.primaryKeys()) {
@@ -338,7 +338,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      */
     public boolean hasPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new MariadbColumns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         return !this.columns.primaryKeys().isEmpty();
     }

@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.data.h2.handler.H2DataImportHandler;
 import cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.column.H2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.record.H2InsertRecordParam;
@@ -280,7 +280,7 @@ public class H2ComplexTableIntegrationTest {
         H2Table target = new H2Table("DEMO_COMPLEX_EDIT");
         H2AlertTableParam param = new H2AlertTableParam(target);
         param.setTable(target);
-        param.setColumns(new H2Columns(editColumns));
+        param.setColumns(new DBColumns<>(editColumns));
         param.getTable().setOriginalName("DEMO_COMPLEX_EDIT");
         this.client.alertTable(param);
         List<H2Column> updated = this.client.selectColumns("DEMO_COMPLEX_EDIT");

@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.column.H2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.h2.record.H2DeleteRecordParam;
 import cn.oyzh.easyshell.h2.record.H2InsertRecordParam;
 import cn.oyzh.easyshell.h2.record.H2Record;
@@ -110,8 +110,8 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      *
      * @return 视图列信息
      */
-    public H2Columns viewColumns() {
-        H2Columns columns = new H2Columns(
+    public DBColumns<H2Column> viewColumns() {
+        DBColumns<H2Column> columns = new DBColumns<>(
                 this.client().viewColumns(this.dbName(), this.viewName()));
         this.value().setColumns(columns);
         H2ViewUpdateMapping mapping = this.client().viewUpdateMapping(
@@ -120,7 +120,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         if (mapping != null) {
             mapping.applyTo(columns);
         }
-        return (H2Columns) this.value().getColumns();
+        return (DBColumns<H2Column>) this.value().getColumns();
     }
 
     /**
@@ -128,7 +128,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      *
      * @return 视图列列表
      */
-    public H2Columns columns() {
+    public DBColumns<H2Column> columns() {
         // 视图定义可能被设计器、终端或 SQL 修改，字段列表必须实时读取
         return this.viewColumns();
     }

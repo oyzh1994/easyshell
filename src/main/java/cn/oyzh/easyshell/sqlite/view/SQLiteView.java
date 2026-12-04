@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.sqlite.view;
 
+import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.object.DBObject;
 
@@ -29,8 +30,8 @@ public class SQLiteView extends DBObject implements DBView, ObjectCopier<SQLiteV
     }
 
     @Override
-    public SQLiteColumns newColumns() {
-        return new SQLiteColumns();
+    public DBColumns<SQLiteColumn> newColumns() {
+        return new DBColumns<>();
     }
 
     @Override
@@ -39,8 +40,8 @@ public class SQLiteView extends DBObject implements DBView, ObjectCopier<SQLiteV
             return;
         }
         this.copyView(view);
-        SQLiteColumns columns = (SQLiteColumns) view.getColumns();
-        this.setColumns(columns == null ? null : new SQLiteColumns(columns));
+        DBColumns<SQLiteColumn> columns = (DBColumns<SQLiteColumn>) view.getColumns();
+        this.setColumns(columns == null ? null : new DBColumns<>(columns));
     }
 
     @Override

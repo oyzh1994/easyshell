@@ -1,3 +1,4 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.oracle.table;
 //
 //import cn.oyzh.common.dto.Paging;
@@ -6,7 +7,7 @@
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.oracle.column.OracleColumn;
-//import cn.oyzh.easyshell.oracle.column.OracleColumns;
+//import DBColumns<OracleColumn>;
 //import cn.oyzh.easyshell.oracle.record.OracleRecord;
 //import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
 //import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
@@ -120,7 +121,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private OracleColumns columns;
+//    private DBColumns<OracleColumn> columns;
 //
 //    /**
 //     * 设置
@@ -215,7 +216,7 @@
 //     *
 //     * @param columns 列数据
 //     */
-//    private void initColumns(OracleColumns columns) {
+//    private void initColumns(DBColumns<OracleColumn> columns) {
 //        // 设置字段列表
 //        this.columns = columns;
 //        // 数据列集合
@@ -244,7 +245,7 @@
 //     */
 //    @FXML
 //    private void addRecord() {
-//        OracleRecord record = new OracleRecord(new OracleColumns(this.columns));
+//        OracleRecord record = new OracleRecord(new DBColumns<>(this.columns));
 //        record.setCreated(true);
 //        for (OracleColumn column : record.getColumns()) {
 //            Object val = null;
@@ -398,7 +399,7 @@
 ////                return;
 ////            }
 //            // 初始化字段
-//            this.initColumns(new OracleColumns(this.getItem().columns()));
+//            this.initColumns(new DBColumns<>(this.getItem().columns()));
 //            // 初始化数据
 //            this.initDataList(0);
 //            // 判断是否缺少主键列

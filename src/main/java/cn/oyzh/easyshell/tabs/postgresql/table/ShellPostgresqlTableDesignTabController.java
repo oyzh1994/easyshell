@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheckControl;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumnControl;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKeyControl;
 import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableAlertSqlGenerator;
@@ -187,7 +187,7 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
         }
 
         // 字段处理
-        PostgresqlColumns columns = new PostgresqlColumns();
+        DBColumns<PostgresqlColumn> columns = new DBColumns<>();
         for (PostgresqlColumn column : this.columnTable.getItems()) {
             if (!column.isInvalid()) {
                 columns.add(column);

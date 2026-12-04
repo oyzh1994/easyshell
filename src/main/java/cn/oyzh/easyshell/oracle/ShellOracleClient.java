@@ -17,7 +17,7 @@ import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
 import cn.oyzh.easyshell.oracle.function.OracleAlertFunctionParam;
 import cn.oyzh.easyshell.oracle.function.OracleCreateFunctionParam;
@@ -1042,7 +1042,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();
-            OracleColumns columns = new OracleColumns();
+            DBColumns<OracleColumn> columns = new DBColumns<>();
             String sql = """
                     SELECT
                         C.DATA_TYPE AS "Type",
@@ -1170,7 +1170,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param columns    字段列表
      * @throws SQLException 异常
      */
-    private void initAutoIncrement(Connection connection, String schema, String name, OracleColumns columns, boolean isView) throws SQLException {
+    private void initAutoIncrement(Connection connection, String schema, String name, DBColumns<OracleColumn> columns, boolean isView) throws SQLException {
         // 判断自增
         DatabaseMetaData dbmd = connection.getMetaData();
         ResultSet resultSet = dbmd.getColumns(null, schema, name, null);
@@ -3301,7 +3301,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public List<OracleColumn> viewColumns(String database, String schema, String viewName) {
         schema = this.scopeOf(database, schema);
         try {
-            OracleColumns columns = new OracleColumns();
+            DBColumns<OracleColumn> columns = new DBColumns<>();
             String sql = """
                     SELECT
                         C.DATA_TYPE AS "Type",
@@ -3419,7 +3419,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
 
 
     private void initViewGeneratedColumns(Connection connection, String schema, String viewName,
-                                          OracleColumns columns) throws SQLException {
+                                          DBColumns<OracleColumn> columns) throws SQLException {
         String sql = """
                 SELECT DISTINCT C.COLUMN_NAME
                 FROM ALL_DEPENDENCIES D
@@ -3452,7 +3452,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     private void initViewPrimaryKeys(Connection connection, String schema, String viewName,
-                                     OracleColumns columns) throws SQLException {
+                                     DBColumns<OracleColumn> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(viewName)
                 || columns == null || columns.isEmpty()) {
             return;
@@ -3537,9 +3537,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // Oracle的LONG字段依赖结果集流。可更新性检查会执行另一条语句，
             // 必须放在主查询之前，否则同一连接上的结果集流会被关闭。
             boolean updatable = ShellOracleHelper.isViewUpdatable(connection, schema, viewName);
-            OracleColumns recordColumns = columns == null || columns.isEmpty()
-                    ? new OracleColumns(this.viewColumns(schema, viewName))
-                    : new OracleColumns(columns);
+            DBColumns<OracleColumn> recordColumns = columns == null || columns.isEmpty()
+                    ? new DBColumns<>(this.viewColumns(schema, viewName))
+                    : new DBColumns<>(columns);
             for (OracleColumn column : recordColumns) {
                 column.setTableName(viewName);
             }
@@ -3586,7 +3586,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
         OracleCreateTableParam param = (OracleCreateTableParam) p;
         Connection connection = null;
         try {
@@ -4759,7 +4759,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.setObject(1, primaryKey.data());
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
-            OracleColumns columns = ShellOracleHelper.parseColumns(resultSet);
+            DBColumns<OracleColumn> columns = ShellOracleHelper.parseColumns(resultSet);
             OracleRecord record = new OracleRecord(columns);
             while (resultSet.next()) {
                 for (OracleColumn column : columns) {
@@ -4956,7 +4956,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 ShellColumnSelectParam param = new ShellColumnSelectParam(null, schema, newTableName);
                 param.setSchema(schema);
                 param.setTableName(newTableName);
-                OracleColumns columns = new OracleColumns(this.selectColumns(param));
+                DBColumns<OracleColumn> columns = new DBColumns<>(this.selectColumns(param));
                 // 虚拟列、BFILE、ANYDATA等不可直接写入的列不参与数据复制
                 List<OracleColumn> copyColumns = columns.stream()
                         .filter(OracleColumn::isDmlWritable)

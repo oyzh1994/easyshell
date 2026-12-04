@@ -6,13 +6,12 @@ import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.db.file.ShellDBDataFormatter;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleInsertSqlBuilder;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.util.DBDataUtil;
 
@@ -129,7 +128,7 @@ public class ShellOracleDataFormatter extends ShellDBDataFormatter {
 
     @Override
     public String insertSql(DBColumns<? extends DBColumn> columns, Map<String, Object> object, boolean includeTitle) {
-        return ShellOracleInsertSqlBuilder.build((OracleColumns) columns, object, includeTitle);
+        return ShellOracleInsertSqlBuilder.build((DBColumns<OracleColumn>) columns, object, includeTitle);
     }
 
     private static boolean isTimestampTz(OracleColumn column) {

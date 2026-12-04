@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.mysql.generator.table;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.check.MysqlCheck;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
 import cn.oyzh.easyshell.mysql.index.MysqlIndex;
 import cn.oyzh.easyshell.mysql.table.MysqlAlertTableParam;
@@ -182,7 +182,7 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
         // 删除语句先执行，否则可能异常
         for (MysqlColumn column : param.getColumns()) {
             // 删除字段
-            if (MysqlColumns.isDeleted(column)) {
+            if (DBObjectList.isDeleted(column)) {
                 builder.append(" DROP COLUMN ")
                         .append(DBUtil.wrap(column.getName(), DBDialect.MYSQL))
                         .append(",\n");
@@ -191,7 +191,7 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
         }
         for (MysqlColumn column : param.getColumns()) {
             // 修改或者新增字段
-            if (MysqlColumns.isChanged(column) || MysqlColumns.isCreated(column)) {
+            if (DBObjectList.isChanged(column) || DBObjectList.isCreated(column)) {
                 if (column.requiresGeneratedColumnRebuild()) {
                     builder.append(" DROP COLUMN ")
                             .append(DBUtil.wrap(StringUtil.blankToDefault(
@@ -309,7 +309,7 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
         }
         MysqlColumn previous = null;
         for (MysqlColumn candidate : param.getColumns()) {
-            if (candidate == column || MysqlColumns.isDeleted(candidate)
+            if (candidate == column || DBObjectList.isDeleted(candidate)
                     || candidate.getPosition() == null
                     || candidate.getPosition() >= position) {
                 continue;

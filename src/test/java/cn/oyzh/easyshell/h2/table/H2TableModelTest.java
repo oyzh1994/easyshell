@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.h2.table;
 import cn.oyzh.easyshell.h2.check.H2Check;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObjects;
 import org.junit.Test;
 
@@ -37,7 +38,7 @@ public class H2TableModelTest {
 
         H2CreateTableParam param = new H2CreateTableParam(table);
         param.setTable(table);
-        param.setColumns(new cn.oyzh.easyshell.h2.column.H2Columns(List.of(id)));
+        param.setColumns(new DBColumns<H2Column>(List.of(id)));
         param.setChecks(DBObjects.of(List.of(check)));
         param.setForeignKeys(DBObjects.of(List.of(foreignKey)));
 

@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.postgresql;
 
+import cn.oyzh.fx.db.column.DBColumns;
+
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
 import org.junit.Test;
 
@@ -12,7 +13,7 @@ public class PostgresqlQuerySchemaTest {
     @Test
     public void fillsMissingColumnSchemaFromExecutingSchema() {
         PostgresqlColumn column = new PostgresqlColumn("id");
-        PostgresqlColumns columns = new PostgresqlColumns();
+        DBColumns<PostgresqlColumn> columns = new DBColumns<>();
         columns.add(column);
 
         ShellPostgresqlExecuteResult result = new ShellPostgresqlExecuteResult();
@@ -26,7 +27,7 @@ public class PostgresqlQuerySchemaTest {
     public void keepsSchemaReturnedByMetadata() {
         PostgresqlColumn column = new PostgresqlColumn("id");
         column.setSchema("source_schema");
-        PostgresqlColumns columns = new PostgresqlColumns();
+        DBColumns<PostgresqlColumn> columns = new DBColumns<>();
         columns.add(column);
 
         ShellPostgresqlExecuteResult result = new ShellPostgresqlExecuteResult();

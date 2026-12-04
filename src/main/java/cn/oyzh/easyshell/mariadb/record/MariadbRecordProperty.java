@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.mariadb.record;
 
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbNodeUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbRecordUtil;
@@ -119,7 +119,7 @@ public class MariadbRecordProperty extends DBRecordProperty {
      * 复制为insert语句
      */
     public void vCopyAsInsertSql() {
-        MariadbColumns columns = this.record.getColumns();
+        DBColumns<MariadbColumn> columns = this.record.getColumns();
         String sql = ShellMariadbDataUtil.toInsertSql(columns, this.record, true);
         ClipboardUtil.copy(sql);
     }
@@ -128,7 +128,7 @@ public class MariadbRecordProperty extends DBRecordProperty {
      * 复制为update语句
      */
     public void vCopyAsUpdateSql() {
-        MariadbColumns columns = this.record.getColumns();
+        DBColumns<MariadbColumn> columns = this.record.getColumns();
         String sql = ShellMariadbDataUtil.toUpdateSql(columns, this.record);
         ClipboardUtil.copy(sql);
     }

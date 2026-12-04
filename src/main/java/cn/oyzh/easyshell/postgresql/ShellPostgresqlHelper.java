@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.postgresql;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -387,7 +387,7 @@ public class ShellPostgresqlHelper {
      * @return 字段列表
      * @throws SQLException 异常
      */
-    public static PostgresqlColumns parseColumns(ResultSet resultSet) throws SQLException {
+    public static DBColumns<PostgresqlColumn> parseColumns(ResultSet resultSet) throws SQLException {
         return parseColumns(resultSet, Collections.emptyList());
     }
 
@@ -399,10 +399,10 @@ public class ShellPostgresqlHelper {
      * @return 字段列表
      * @throws SQLException 异常
      */
-    public static PostgresqlColumns parseColumns(ResultSet resultSet, List<String> excludes) throws SQLException {
+    public static DBColumns<PostgresqlColumn> parseColumns(ResultSet resultSet, List<String> excludes) throws SQLException {
         ResultSetMetaData resultSetMetaData = resultSet.getMetaData();
         int columnCount = resultSetMetaData.getColumnCount();
-        PostgresqlColumns columns = new PostgresqlColumns();
+        DBColumns<PostgresqlColumn> columns = new DBColumns<>();
         // 遍历结果集并输出列名
         for (int i = 1; i <= columnCount; i++) {
             // 获取列名
@@ -455,7 +455,7 @@ public class ShellPostgresqlHelper {
      * @throws SQLException 异常
      */
     public static void enrichColumnMetadata(Connection connection, String schema, String tableName,
-                                            PostgresqlColumns columns) throws SQLException {
+                                            DBColumns<PostgresqlColumn> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(tableName)
                 || columns == null || columns.isEmpty()) {
             return;

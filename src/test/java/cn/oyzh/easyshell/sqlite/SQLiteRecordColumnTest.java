@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.util.db.ShellRecordHeaderUtil;
 import cn.oyzh.easyshell.fx.sqlite.SQLiteResultTableView;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordProperty;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
@@ -206,7 +206,7 @@ public class SQLiteRecordColumnTest {
         SQLiteColumn name = this.column("name", "TEXT");
         id.setTableName("item");
         name.setTableName("item");
-        SQLiteRecord record = new SQLiteRecord(new SQLiteColumns(java.util.List.of(id, name)));
+        SQLiteRecord record = new SQLiteRecord(new DBColumns<>(java.util.List.of(id, name)));
         record.putValue(id, 1L);
         record.putValue(name, "old");
 
@@ -254,7 +254,7 @@ public class SQLiteRecordColumnTest {
         SQLiteColumn id = this.column("id", "INTEGER");
         id.setDbName("main");
         id.setTableName("item");
-        SQLiteRecord record = new SQLiteRecord(new SQLiteColumns(java.util.List.of(id)));
+        SQLiteRecord record = new SQLiteRecord(new DBColumns<>(java.util.List.of(id)));
         SQLiteRecordProperty property = record.putValue(id, 1L);
         AtomicInteger changedCount = new AtomicInteger();
         DBStatusListener listener = new DBStatusListener("main:item") {

@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.data.db.file.ShellDBTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataFormatter;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -37,7 +37,7 @@ public class PostgresqlDataFormatRoundTripTest {
 
     @Test
     public void roundTripsStructuredAndDelimitedFormats() throws Exception {
-        PostgresqlColumns columns = new PostgresqlColumns(List.of(
+        DBColumns<PostgresqlColumn> columns = new DBColumns<>(List.of(
                 column("c_json", "JSON"),
                 column("c_jsonpath", "JSONPATH"),
                 column("c_xml", "XML"),
@@ -90,7 +90,7 @@ public class PostgresqlDataFormatRoundTripTest {
         PostgresqlColumn text = column("c_text", "TEXT");
         PostgresqlColumn upper = column("c_upper", "TEXT");
         upper.setGenerated(true);
-        PostgresqlColumns columns = new PostgresqlColumns(List.of(text, upper));
+        DBColumns<PostgresqlColumn> columns = new DBColumns<>(List.of(text, upper));
         Map<String, Object> values = new LinkedHashMap<>();
         values.put("c_text", "demo");
         values.put("c_upper", "DEMO");
@@ -113,7 +113,7 @@ public class PostgresqlDataFormatRoundTripTest {
 
     @Test
     public void roundTripsXmlAttributes() throws Exception {
-        PostgresqlColumns columns = new PostgresqlColumns(List.of(
+        DBColumns<PostgresqlColumn> columns = new DBColumns<>(List.of(
                 column("c_jsonpath", "JSONPATH"),
                 column("c_xml", "XML")
         ));
@@ -143,8 +143,8 @@ public class PostgresqlDataFormatRoundTripTest {
         }
     }
 
-    private void assertRoundTrip(PostgresqlColumns columns, Map<String, Object> values, String extension,
-                                 PostgresqlColumns exportColumns, FormatRoundTrip roundTrip) throws Exception {
+    private void assertRoundTrip(DBColumns<PostgresqlColumn> columns, Map<String, Object> values, String extension,
+                                 DBColumns<PostgresqlColumn> exportColumns, FormatRoundTrip roundTrip) throws Exception {
         File file = File.createTempFile("postgresql-format-", "." + extension);
         try {
             Map<String, Object> imported = roundTrip.run(file.getAbsolutePath(), new DBDataExportConfig());

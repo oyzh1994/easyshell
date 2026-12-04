@@ -3,11 +3,11 @@ package cn.oyzh.easyshell.trees.mysql.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.record.MysqlDeleteRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlInsertRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
@@ -151,9 +151,9 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
      *
      * @return 视图列信息
      */
-    public MysqlColumns viewColumns() {
-        this.value().setColumns(new MysqlColumns(this.columns()));
-        return (MysqlColumns) this.value().getColumns();
+    public DBColumns<MysqlColumn> viewColumns() {
+        this.value().setColumns(new DBColumns<>(this.columns()));
+        return (DBColumns<MysqlColumn>) this.value().getColumns();
     }
 
     /**
@@ -161,8 +161,8 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
      *
      * @return 视图列列表
      */
-    public MysqlColumns columns() {
-        return new MysqlColumns(this.client().viewColumns(this.dbName(), this.viewName()));
+    public DBColumns<MysqlColumn> columns() {
+        return new DBColumns<>(this.client().viewColumns(this.dbName(), this.viewName()));
     }
 
     /**

@@ -1,3 +1,4 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.mysql.file;
 
 //import cn.oyzh.common.date.DateUtil;
@@ -6,7 +7,7 @@
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 //import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+//import DBColumns<MysqlColumn>;
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import cn.oyzh.fx.db.util.DBDataUtil;
@@ -30,7 +31,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private MysqlColumns columns;
+//    private DBColumns<MysqlColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -50,7 +51,7 @@
 //     * @param columns  字段列表
 //     * @throws FileNotFoundException 文件未找到异常
 //     */
-//    public ShellMysqlSqlTypeFileWriter(String filePath, DBDataExportConfig config, MysqlColumns columns) throws FileNotFoundException {
+//    public ShellMysqlSqlTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<MysqlColumn> columns) throws FileNotFoundException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.writer = LineFileWriter.create(filePath, config.getCharset());

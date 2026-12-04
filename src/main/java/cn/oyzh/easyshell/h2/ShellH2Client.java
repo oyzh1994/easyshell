@@ -2986,7 +2986,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
         H2CreateTableParam param = (H2CreateTableParam) p;
         List<String> sqlList = H2TableCreateSqlGenerator.generateSql(param);
         for (String sql : sqlList) {

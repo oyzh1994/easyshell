@@ -1,7 +1,8 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.postgresql.file;
 
 //import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+//import DBColumns<PostgresqlColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import cn.oyzh.store.file.CsvFileWriter;
 
@@ -19,7 +20,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private PostgresqlColumns columns;
+//    private DBColumns<PostgresqlColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -39,7 +40,7 @@
 //     * @param columns  字段列表
 //     * @throws IOException IO 异常
 //     */
-//    public ShellPostgresqlCsvTypeFileWriter(String filePath, DBDataExportConfig config, PostgresqlColumns columns) throws IOException {
+//    public ShellPostgresqlCsvTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<PostgresqlColumn> columns) throws IOException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.writer = new CsvFileWriter(filePath, config, config.getFieldSeparator());

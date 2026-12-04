@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.util.oracle;
 
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -40,7 +40,7 @@ public final class ShellOracleInsertSqlBuilder {
      * @param includeFields 包含字段
      * @return 插入SQL
      */
-    public static String build(OracleColumns columns, Map<String, Object> record, boolean includeFields) {
+    public static String build(DBColumns<OracleColumn> columns, Map<String, Object> record, boolean includeFields) {
         List<OracleColumn> columnList = columns.sortOfPosition().stream()
                 .filter(OracleColumn::isDmlWritable)
                 .toList();

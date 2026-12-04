@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.trees.sqlserver.schema;
 
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
@@ -10,7 +11,6 @@ import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExplainResult;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerAlertFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerCreateFunctionParam;
@@ -334,7 +334,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void createTable(SqlServerTable table, SqlServerColumns columns, DBObjects<SqlServerIndex> indexes, DBObjects<SqlServerForeignKey> foreignKeys, DBObjects<SqlServerTrigger> triggers, DBObjects<SqlServerCheck> checks) {
+    public void createTable(SqlServerTable table, DBColumns<SqlServerColumn> columns, DBObjects<SqlServerIndex> indexes, DBObjects<SqlServerForeignKey> foreignKeys, DBObjects<SqlServerTrigger> triggers, DBObjects<SqlServerCheck> checks) {
         this.client().createTable(this.createTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -358,7 +358,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public SqlServerCreateTableParam createTableParam(SqlServerTable table, SqlServerColumns columns, DBObjects<SqlServerIndex> indexes, DBObjects<SqlServerForeignKey> foreignKeys, DBObjects<SqlServerTrigger> triggers, DBObjects<SqlServerCheck> checks) {
+    public SqlServerCreateTableParam createTableParam(SqlServerTable table, DBColumns<SqlServerColumn> columns, DBObjects<SqlServerIndex> indexes, DBObjects<SqlServerForeignKey> foreignKeys, DBObjects<SqlServerTrigger> triggers, DBObjects<SqlServerCheck> checks) {
         table.setDbName(this.databaseName());
         SqlServerCreateTableParam param = new SqlServerCreateTableParam(table);
         param.setTable(table);
@@ -380,7 +380,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void alterTable(SqlServerTable table, SqlServerColumns columns, DBObjects<SqlServerIndex> indexes, DBObjects<SqlServerForeignKey> foreignKeys, DBObjects<SqlServerTrigger> triggers, DBObjects<SqlServerCheck> checks) {
+    public void alterTable(SqlServerTable table, DBColumns<SqlServerColumn> columns, DBObjects<SqlServerIndex> indexes, DBObjects<SqlServerForeignKey> foreignKeys, DBObjects<SqlServerTrigger> triggers, DBObjects<SqlServerCheck> checks) {
         this.client().alertTable(this.alterTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -404,7 +404,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public SqlServerAlertTableParam alterTableParam(SqlServerTable table, SqlServerColumns columns, DBObjects<SqlServerIndex> indexes, DBObjects<SqlServerForeignKey> foreignKeys, DBObjects<SqlServerTrigger> triggers, DBObjects<SqlServerCheck> checks) {
+    public SqlServerAlertTableParam alterTableParam(SqlServerTable table, DBColumns<SqlServerColumn> columns, DBObjects<SqlServerIndex> indexes, DBObjects<SqlServerForeignKey> foreignKeys, DBObjects<SqlServerTrigger> triggers, DBObjects<SqlServerCheck> checks) {
         table.setDbName(this.databaseName());
         SqlServerAlertTableParam param = new SqlServerAlertTableParam(table);
         param.setTable(table);

@@ -5,7 +5,7 @@ import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -134,7 +134,7 @@ public class ShellMysqlDataImportHelper {
      * @return 插入sql
      * @throws Exception 异常
      */
-    public static List<String> toInsertSql(MysqlColumns columns, List<MysqlRecord> records, DBDataImportConfig config) throws Exception {
+    public static List<String> toInsertSql(DBColumns<MysqlColumn> columns, List<MysqlRecord> records, DBDataImportConfig config) throws Exception {
         List<String> insertSql = new ArrayList<>();
         for (MysqlRecord record : records) {
             StringBuilder sql = new StringBuilder("INSERT INTO ");

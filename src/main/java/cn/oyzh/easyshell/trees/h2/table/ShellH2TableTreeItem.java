@@ -3,13 +3,13 @@ package cn.oyzh.easyshell.trees.h2.table;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.column.H2Columns;
 import cn.oyzh.easyshell.h2.record.H2DeleteRecordParam;
 import cn.oyzh.easyshell.h2.record.H2InsertRecordParam;
 import cn.oyzh.easyshell.h2.record.H2Record;
@@ -45,7 +45,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
     /**
      * 最近一次加载的字段列表
      */
-    private H2Columns columns;
+    private DBColumns<H2Column> columns;
 
     /**
      * 构造表节点
@@ -101,9 +101,9 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
      *
      * @return 字段列表
      */
-    public H2Columns columns() {
+    public DBColumns<H2Column> columns() {
         // 表结构可能被设计器、终端或 SQL 修改，字段列表必须实时读取，避免记录页继续显示旧字段
-        this.columns = new H2Columns(this.client().selectColumns(
+        this.columns = new DBColumns<>(this.client().selectColumns(
                 new ShellColumnSelectParam(this.dbName(), this.dbName(), this.tableName())));
         return this.columns;
     }

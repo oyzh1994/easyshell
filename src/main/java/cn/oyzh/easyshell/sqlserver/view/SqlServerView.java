@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.sqlserver.view;
 
+import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.object.DBObject;
 
@@ -39,8 +40,8 @@ public class SqlServerView extends DBObject implements DBView, ObjectCopier<SqlS
     }
 
     @Override
-    public SqlServerColumns newColumns() {
-        return new SqlServerColumns();
+    public DBColumns<SqlServerColumn> newColumns() {
+        return new DBColumns<>();
     }
 
     @Override

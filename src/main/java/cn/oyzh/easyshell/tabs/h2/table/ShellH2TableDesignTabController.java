@@ -22,6 +22,7 @@ import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.trigger.H2TriggerControl;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.object.DBObjects;
@@ -727,14 +728,14 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      *
      * @return 字段集合
      */
-    private cn.oyzh.easyshell.h2.column.H2Columns buildColumns() {
+    private DBColumns<H2Column> buildColumns() {
         List<H2Column> columns = new ArrayList<>();
         for (H2ColumnControl column : this.columnTable.getItems()) {
             if (!column.isInvalid()) {
                 columns.add(column);
             }
         }
-        return new cn.oyzh.easyshell.h2.column.H2Columns(columns);
+        return new DBColumns<H2Column>(columns);
     }
 
     /**

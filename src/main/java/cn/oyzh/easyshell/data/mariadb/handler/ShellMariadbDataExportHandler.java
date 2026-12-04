@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.mariadb.handler;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -18,7 +19,6 @@ import cn.oyzh.easyshell.data.mariadb.file.ShellMariadbDataFormatter;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
@@ -87,7 +87,7 @@ public class ShellMariadbDataExportHandler extends DBDataExportHandler {
      * @return 类型文件写入器
      * @throws IOException IO异常
      */
-    private ShellDBTypeFileWriter initWriter(String filePath, MariadbColumns columns) throws IOException {
+    private ShellDBTypeFileWriter initWriter(String filePath, DBColumns<MariadbColumn> columns) throws IOException {
         ShellDBDataFormatter formatter = new ShellMariadbDataFormatter();
         if (this.isSqlType()) {
             return new ShellDBSqlTypeFileWriter(filePath, this.config, columns, formatter);
@@ -128,7 +128,7 @@ public class ShellMariadbDataExportHandler extends DBDataExportHandler {
         for (DBColumn column : table.selectedColumns()) {
             columnList.add((MariadbColumn) column);
         }
-        MariadbColumns columns = new MariadbColumns(columnList);
+        DBColumns<MariadbColumn> columns = new DBColumns<>(columnList);
         try (ShellDBTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
             this.writeHeader(writer, table, columns);
             if (!columns.isEmpty()) {
@@ -183,7 +183,7 @@ public class ShellMariadbDataExportHandler extends DBDataExportHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, MariadbColumns columns) throws Exception {
+    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DBColumns<MariadbColumn> columns) throws Exception {
         writer.writeHeader();
     }
 
@@ -196,7 +196,7 @@ public class ShellMariadbDataExportHandler extends DBDataExportHandler {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, MariadbColumns columns, List<MariadbRecord> records) throws Exception {
+    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DBColumns<MariadbColumn> columns, List<MariadbRecord> records) throws Exception {
         List<Map<String, Object>> objects = new ArrayList<>();
         for (MariadbRecord object : records) {
             Map<String, Object> row = object.toMap();

@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.mysql;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.record.MysqlInsertRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
@@ -119,7 +119,7 @@ public class MysqlComplexDataFixtureTest {
                     + "` LIKE `" + SOURCE_DB + "`.`" + TABLE + "`");
 
             List<MysqlColumn> columns = client.selectColumns(new ShellColumnSelectParam(SOURCE_DB, SOURCE_DB, TABLE));
-            MysqlColumns mysqlColumns = new MysqlColumns(columns);
+            DBColumns<MysqlColumn> mysqlColumns = new DBColumns<>(columns);
             for (int i = 1; i <= 10; i++) {
                 insertRow(client, mysqlColumns, i);
             }
@@ -153,7 +153,7 @@ public class MysqlComplexDataFixtureTest {
         return client.selectRecords(param);
     }
 
-    private static void insertRow(ShellMysqlClient client, MysqlColumns columns, int index) {
+    private static void insertRow(ShellMysqlClient client, DBColumns<MysqlColumn> columns, int index) {
         MysqlRecord record = new MysqlRecord(columns);
         rowValues(index).forEach(record::putValue);
 

@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.data.mariadb.handler;
 
+import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -8,7 +10,6 @@ import cn.oyzh.easyshell.data.mariadb.ShellMariadbDataImportHelper;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
@@ -90,7 +91,7 @@ public class ShellMariadbDataImportHandler extends DBDataImportHandler<String> {
             }
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 // 获取数据库表字段
-                MariadbColumns dbColumns = new MariadbColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.dbName, tableName)));
+                DBColumns<MariadbColumn> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.dbName, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -189,7 +190,7 @@ public class ShellMariadbDataImportHandler extends DBDataImportHandler<String> {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(MariadbColumns columns, List<MariadbRecord> records) throws Exception {
+    private void writeRecord(DBColumns<MariadbColumn> columns, List<MariadbRecord> records) throws Exception {
         List<String> sqlList = ShellMariadbDataImportHelper.toInsertSql(columns, records, this.config);
         this.addInsert(sqlList);
     }

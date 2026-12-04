@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.fx.mongo.ShellMongoRecordColumn;
 import cn.oyzh.easyshell.fx.mongo.ShellMongoRecordTableView;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
 import cn.oyzh.easyshell.mongo.record.MongoRecordFilter;
 import cn.oyzh.easyshell.popups.mongo.ShellMongoPageSettingPopupController;
@@ -61,7 +61,7 @@ public class ShellMongoViewRecordTabController extends RichTabController {
 
     private List<MongoRecordFilter> filters;
 
-    private MongoColumns columns;
+    private DBColumns<MongoColumn> columns;
 
     private final ShellSetting setting = ShellSettingStore.SETTING;
 
@@ -117,14 +117,14 @@ public class ShellMongoViewRecordTabController extends RichTabController {
 
     private void updateColumns(List<MongoRecord> records) {
         boolean changed = false;
-        MongoColumns columnList = this.columns;
+        DBColumns<MongoColumn> columnList = this.columns;
         if (columnList == null) {
-            columnList = new MongoColumns();
+            columnList = new DBColumns<>();
             changed = true;
         }
         Set<String> colNames = new HashSet<>();
         for (MongoRecord record : records) {
-            MongoColumns mongoColumns = record.getColumns();
+            DBColumns<MongoColumn> mongoColumns = record.getColumns();
             for (MongoColumn mongoColumn : mongoColumns) {
                 MongoColumn column = columnList.column(mongoColumn.getName());
                 if (column == null) {
@@ -149,7 +149,7 @@ public class ShellMongoViewRecordTabController extends RichTabController {
         }
     }
 
-    private void initColumns(MongoColumns columns) {
+    private void initColumns(DBColumns<MongoColumn> columns) {
         this.columns = columns;
         if (this.columns == null) {
             this.recordTable.clearColumn();

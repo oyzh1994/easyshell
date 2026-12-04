@@ -1,9 +1,10 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.postgresql.table;
 //
 //import cn.oyzh.common.dto.Paging;
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+//import DBColumns<PostgresqlColumn>;
 //import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 //import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
 //import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
@@ -120,7 +121,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private PostgresqlColumns columns;
+//    private DBColumns<PostgresqlColumn> columns;
 //
 //    /**
 //     * 设置
@@ -215,7 +216,7 @@
 //     *
 //     * @param columns 列数据
 //     */
-//    private void initColumns(PostgresqlColumns columns) {
+//    private void initColumns(DBColumns<PostgresqlColumn> columns) {
 //        // 设置字段列表
 //        this.columns = columns;
 //        // 数据列集合
@@ -244,7 +245,7 @@
 //     */
 //    @FXML
 //    private void addRecord() {
-//        PostgresqlRecord record = new PostgresqlRecord(new PostgresqlColumns(this.columns));
+//        PostgresqlRecord record = new PostgresqlRecord(new DBColumns<>(this.columns));
 //        record.setCreated(true);
 //        for (PostgresqlColumn column : record.getColumns()) {
 //            Object val = null;
@@ -397,7 +398,7 @@
 ////                return;
 ////            }
 //            // 初始化字段
-//            this.initColumns(new PostgresqlColumns(this.getItem().columns()));
+//            this.initColumns(new DBColumns<>(this.getItem().columns()));
 //            // 初始化数据
 //            this.initDataList(0);
 //            // 判断是否缺少主键列

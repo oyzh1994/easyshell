@@ -4,8 +4,9 @@ package cn.oyzh.easyshell.sqlserver.record;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -36,43 +37,24 @@ public class SqlServerRecord extends DBObject implements DBRecord, ObjectCopier<
     /**
      * 字段列表
      */
-    private SqlServerColumns columns;
+    private DBColumns<SqlServerColumn> columns;
 
     /**
      * 构造记录
      *
      * @param columns 字段列表
      */
-    public SqlServerRecord(SqlServerColumns columns) {
+    public SqlServerRecord(DBColumns<SqlServerColumn> columns) {
         this(columns, false);
     }
 
     /**
      * 构造记录
      *
-     * @param columns 字段列表
-     */
-    public SqlServerRecord(List<SqlServerColumn> columns) {
-        this(new SqlServerColumns(columns), false);
-    }
-
-    /**
-     * 构造记录
-     *
      * @param columns  字段列表
      * @param readonly 是否只读
      */
-    public SqlServerRecord(List<SqlServerColumn> columns, boolean readonly) {
-        this(new SqlServerColumns(columns), readonly);
-    }
-
-    /**
-     * 构造记录
-     *
-     * @param columns  字段列表
-     * @param readonly 是否只读
-     */
-    public SqlServerRecord(SqlServerColumns columns, boolean readonly) {
+    public SqlServerRecord(DBColumns<SqlServerColumn> columns , boolean readonly) {
         this.columns = columns;
         this.readonly = readonly;
     }
@@ -82,7 +64,7 @@ public class SqlServerRecord extends DBObject implements DBRecord, ObjectCopier<
      *
      * @return 字段列表
      */
-    public SqlServerColumns getColumns() {
+    public DBColumns<SqlServerColumn> getColumns() {
         return columns;
     }
 
@@ -187,7 +169,7 @@ public class SqlServerRecord extends DBObject implements DBRecord, ObjectCopier<
     @Override
     public DBRecordData getRecordData() {
         DBRecordData recordData = new DBRecordData();
-        for (SqlServerColumn column : this.getColumns()) {
+        for (DBColumn column : this.getColumns()) {
             if (column.isGenerated()) {
                 continue;
             }

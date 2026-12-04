@@ -1,14 +1,13 @@
 package cn.oyzh.easyshell.db.index;
 
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.index.DamengIndex;
 import cn.oyzh.easyshell.dameng.table.DamengCreateTableParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.index.MysqlIndex;
 import cn.oyzh.easyshell.mysql.index.MysqlIndexControl;
@@ -76,7 +75,7 @@ public class DBIndexUniquePropertyTest {
 
         MysqlCreateTableParam param = new MysqlCreateTableParam(table);
         param.setTable(table);
-        param.setColumns(new MysqlColumns(List.of(column)));
+        param.setColumns(new DBColumns<>(List.of(column)));
         param.setIndexes(new DBObjects<>(List.of(index)));
         param.setForeignKeys(new DBObjects<>());
         param.setChecks(new DBObjects<>());
@@ -141,7 +140,7 @@ public class DBIndexUniquePropertyTest {
 
         DamengCreateTableParam param = new DamengCreateTableParam(table);
         param.setTable(table);
-        param.setColumns(new DamengColumns(List.of(column)));
+        param.setColumns(new DBColumns<>(List.of(column)));
         param.setIndexes(new DBObjects<>(List.of(bitmap)));
         param.setForeignKeys(new DBObjects<>());
         param.setChecks(new DBObjects<>());

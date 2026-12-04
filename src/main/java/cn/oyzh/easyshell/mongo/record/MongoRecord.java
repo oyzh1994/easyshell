@@ -4,7 +4,7 @@ package cn.oyzh.easyshell.mongo.record;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.mongo.ShellMongoUtil;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.record.DBRecord;
@@ -38,26 +38,26 @@ public class MongoRecord extends DBObject implements DBRecord, ObjectCopier<Mong
     /**
      * 字段列表
      */
-    private MongoColumns columns;
+    private DBColumns<MongoColumn> columns;
 
-    public MongoRecord(MongoColumns columns) {
+    public MongoRecord(DBColumns<MongoColumn> columns) {
         this(columns, false);
     }
 
     public MongoRecord(List<MongoColumn> columns) {
-        this(new MongoColumns(columns), false);
+        this(new DBColumns<>(columns), false);
     }
 
     public MongoRecord(List<MongoColumn> columns, boolean readonly) {
-        this(new MongoColumns(columns), readonly);
+        this(new DBColumns<>(columns), readonly);
     }
 
-    public MongoRecord(MongoColumns columns, boolean readonly) {
+    public MongoRecord(DBColumns<MongoColumn> columns, boolean readonly) {
         this.columns = columns;
         this.readonly = readonly;
     }
 
-    public MongoColumns getColumns() {
+    public DBColumns<MongoColumn> getColumns() {
         return columns;
     }
 
@@ -207,7 +207,7 @@ public class MongoRecord extends DBObject implements DBRecord, ObjectCopier<Mong
      *
      * @param columns 字段列表
      */
-    public void correctColumns(MongoColumns columns) {
+    public void correctColumns(DBColumns<MongoColumn> columns) {
         if (columns != null) {
             List<MongoColumn> addList = new ArrayList<>();
             for (MongoColumn column : columns) {

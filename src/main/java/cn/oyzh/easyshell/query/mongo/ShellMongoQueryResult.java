@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query.mongo;
 
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
 import cn.oyzh.easyshell.util.mongo.ShellMongoRecordUtil;
 import cn.oyzh.fx.db.query.DBQueryResult;
@@ -18,8 +18,8 @@ import java.util.List;
 public abstract class ShellMongoQueryResult extends DBQueryResult {
 
     @Override
-    public MongoColumns getColumns() {
-        return (MongoColumns) super.getColumns();
+    public DBColumns<MongoColumn> getColumns() {
+        return (DBColumns<MongoColumn>) super.getColumns();
     }
 
     @Override

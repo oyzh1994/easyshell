@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.util.mysql;
 
+import cn.oyzh.fx.db.column.DBColumns;
+
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 
@@ -373,7 +374,7 @@ public class ShellMysqlUtil {
     //  * @param columns 字段列表
     //  * @param record  记录
     //  */
-    // public static MysqlInsertRecordParam toInsertRecordParam(MysqlColumns columns, MysqlRecord record) {
+    // public static MysqlInsertRecordParam toInsertRecordParam(DBColumns<MysqlColumn> columns, MysqlRecord record) {
     //     MysqlColumn column = columns.getFirst();
     //     MysqlRecordData recordData = record.getRecordData();
     //     MysqlRecordPrimaryKey primaryKey = initPrimaryKey(columns, record);
@@ -392,7 +393,7 @@ public class ShellMysqlUtil {
      * @param record  记录
      * @return 主键
      */
-    public static MysqlRecordPrimaryKey initPrimaryKey(MysqlColumns columns, MysqlRecord record) {
+    public static MysqlRecordPrimaryKey initPrimaryKey(DBColumns<MysqlColumn> columns, MysqlRecord record) {
         if (columns == null || columns.isEmpty()) {
             return null;
         }

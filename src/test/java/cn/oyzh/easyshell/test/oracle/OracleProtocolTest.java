@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.oracle.ShellOracleConnManager;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.column.OracleTypeMeta;
 import cn.oyzh.easyshell.oracle.generator.sequence.OracleSequenceCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.table.OracleTableAlertSqlGenerator;
@@ -187,7 +187,7 @@ public class OracleProtocolTest {
         OracleColumn virtual = column("C_VIRTUAL", "NUMBER", "DEMO", "T");
         virtual.setVirtual(true);
         OracleColumn bfile = column("C_BFILE", "BFILE", "DEMO", "T");
-        OracleColumns columns = new OracleColumns(List.of(id, virtual, bfile));
+        DBColumns<OracleColumn> columns = new DBColumns<>(List.of(id, virtual, bfile));
         OracleRecord record = new OracleRecord(columns);
         record.putValue(id, 1);
         record.putValue(virtual, 2);
@@ -204,7 +204,7 @@ public class OracleProtocolTest {
     public void escapesXmlTypeValuesInXmlExport() throws Exception {
         OracleColumn xml = column("C_XML", "XMLTYPE", "DEMO", "T");
         OracleColumn name = column("NAME", "VARCHAR2", "DEMO", "T");
-        OracleColumns columns = new OracleColumns(List.of(xml, name));
+        DBColumns<OracleColumn> columns = new DBColumns<>(List.of(xml, name));
         Path file = Files.createTempFile("oracle-xml-export-", ".xml");
         try {
             DBDataExportConfig config = new DBDataExportConfig();
@@ -230,7 +230,7 @@ public class OracleProtocolTest {
     @Test
     public void ignoresOracleTimestampDefaultExpressions() {
         OracleColumn createdAt = column("CREATED_AT", "TIMESTAMP(6)", "DEMO", "USERS");
-        OracleRecord record = new OracleRecord(new OracleColumns(List.of(createdAt)));
+        OracleRecord record = new OracleRecord(new DBColumns<>(List.of(createdAt)));
         record.putValue(createdAt, "SYSTIMESTAMP ");
 
         DBRecordData data = record.getRecordData();
@@ -242,7 +242,7 @@ public class OracleProtocolTest {
         OracleColumn id = column("ID", "NUMBER", "DEMO", "USERS");
         id.setAutoIncrement(true);
         id.setDefaultValue("\"DEMO\".\"ISEQ$$_75188\".nextval");
-        OracleRecord record = new OracleRecord(new OracleColumns(List.of(id)));
+        OracleRecord record = new OracleRecord(new DBColumns<>(List.of(id)));
         record.putValue(id, id.getDefaultValue());
 
         OracleRecordPrimaryKey primaryKey = new OracleRecordPrimaryKey();
@@ -277,7 +277,7 @@ public class OracleProtocolTest {
         anyData.setTypeOwner("SYS");
         anyData.setTypeCode("ANYDATA");
 
-        OracleColumns columns = new OracleColumns(List.of(username, virtual, bfile, xml, object, collection, anyData));
+        DBColumns<OracleColumn> columns = new DBColumns<>(List.of(username, virtual, bfile, xml, object, collection, anyData));
         assertTrue(virtual.isVirtual());
         assertTrue(virtual.isGenerated());
         assertFalse(virtual.supportDefaultValue());
@@ -376,7 +376,7 @@ public class OracleProtocolTest {
 
         OracleCreateTableParam param = new OracleCreateTableParam(table);
         param.setTable(table);
-        param.setColumns(new OracleColumns(List.of(id, name)));
+        param.setColumns(new DBColumns<>(List.of(id, name)));
         param.setTriggers(new DBObjects<>());
 
         List<String> sql = OracleTableCreateSqlGenerator.generateSql(param);
@@ -403,7 +403,7 @@ public class OracleProtocolTest {
 
         OracleCreateTableParam param = new OracleCreateTableParam(table);
         param.setTable(table);
-        param.setColumns(new OracleColumns(List.of(id)));
+        param.setColumns(new DBColumns<>(List.of(id)));
         param.setTriggers(new DBObjects<>());
 
         String ddl = String.join("\n", OracleTableCreateSqlGenerator.generateSql(param));
@@ -435,7 +435,7 @@ public class OracleProtocolTest {
 
         OracleCreateTableParam createParam = new OracleCreateTableParam(table);
         createParam.setTable(table);
-        createParam.setColumns(new OracleColumns(List.of(amount, doubled)));
+        createParam.setColumns(new DBColumns<>(List.of(amount, doubled)));
         String createSql = String.join("\n",
                 OracleTableCreateSqlGenerator.generateSql(createParam));
         assertTrue(createSql, createSql.contains(
@@ -445,13 +445,13 @@ public class OracleProtocolTest {
         doubled.setGeneratedExpression("\"AMOUNT\" * 3");
         OracleAlertTableParam alertParam = new OracleAlertTableParam(table);
         alertParam.setTable(table);
-        alertParam.setColumns(new OracleColumns(List.of(amount, doubled)));
+        alertParam.setColumns(new DBColumns<>(List.of(amount, doubled)));
         String alertSql = OracleTableAlertSqlGenerator.generateSqlSingle(alertParam);
         assertTrue(alertSql, alertSql.contains(
                 "MODIFY (\"DOUBLED\" NUMBER(20,2) GENERATED ALWAYS AS (\"AMOUNT\" * 3) VIRTUAL)"));
 
         doubled.setGenerated(false);
-        alertParam.setColumns(new OracleColumns(List.of(amount, doubled)));
+        alertParam.setColumns(new DBColumns<>(List.of(amount, doubled)));
         alertSql = String.join("\n",
                 OracleTableAlertSqlGenerator.generateSql(alertParam, false));
         assertTrue(alertSql, alertSql.contains("ADD (\"TMP_"));
@@ -465,7 +465,7 @@ public class OracleProtocolTest {
         regular.setGenerated(false);
         regular.setGenerated(true);
         regular.setGeneratedExpression("\"AMOUNT\" * 4");
-        alertParam.setColumns(new OracleColumns(List.of(amount, regular)));
+        alertParam.setColumns(new DBColumns<>(List.of(amount, regular)));
         alertSql = String.join("\n",
                 OracleTableAlertSqlGenerator.generateSql(alertParam, false));
         assertTrue(alertSql, alertSql.contains("ADD (\"TMP_"));
@@ -510,7 +510,7 @@ public class OracleProtocolTest {
 
         OracleCreateTableParam param = new OracleCreateTableParam(table);
         param.setTable(table);
-        param.setColumns(new OracleColumns(List.of(text, id)));
+        param.setColumns(new DBColumns<>(List.of(text, id)));
         param.setTriggers(new DBObjects<>());
 
         String modernDdl = String.join("\n", OracleTableCreateSqlGenerator.generateSql(param, true));
@@ -544,7 +544,7 @@ public class OracleProtocolTest {
 
         OracleAlertTableParam param = new OracleAlertTableParam(table);
         param.setTable(table);
-        param.setColumns(new OracleColumns(List.of(id)));
+        param.setColumns(new DBColumns<>(List.of(id)));
 
         String ddl = String.join("\n",
                 OracleTableAlertSqlGenerator.generateSql(param, true));
@@ -574,7 +574,7 @@ public class OracleProtocolTest {
 
         OracleAlertTableParam param = new OracleAlertTableParam(table);
         param.setTable(table);
-        param.setColumns(new OracleColumns(List.of(amount, doubled)));
+        param.setColumns(new DBColumns<>(List.of(amount, doubled)));
 
         String ddl = String.join("\n",
                 OracleTableAlertSqlGenerator.generateSql(param, true));
@@ -609,7 +609,7 @@ public class OracleProtocolTest {
 
         OracleAlertTableParam param = new OracleAlertTableParam(table);
         param.setTable(table);
-        param.setColumns(new OracleColumns(List.of(id)));
+        param.setColumns(new DBColumns<>(List.of(id)));
         param.setTriggers(new DBObjects<>());
 
         String ddl = OracleTableAlertSqlGenerator.generateSqlSingle(param);
@@ -634,7 +634,7 @@ public class OracleProtocolTest {
 
         OracleAlertTableParam param = new OracleAlertTableParam(table);
         param.setTable(table);
-        param.setColumns(new OracleColumns(List.of(username)));
+        param.setColumns(new DBColumns<>(List.of(username)));
 
         String sql = OracleTableAlertSqlGenerator.generateSqlSingle(param);
         assertFalse(sql.contains(" MODIFY ("));
@@ -654,7 +654,7 @@ public class OracleProtocolTest {
 
         OracleAlertTableParam param = new OracleAlertTableParam(table);
         param.setTable(table);
-        param.setColumns(new OracleColumns(List.of(username)));
+        param.setColumns(new DBColumns<>(List.of(username)));
 
         String sql = OracleTableAlertSqlGenerator.generateSqlSingle(param);
         assertTrue(sql.contains(" MODIFY ("));
@@ -679,7 +679,7 @@ public class OracleProtocolTest {
 
         OracleAlertTableParam param = new OracleAlertTableParam(table);
         param.setTable(table);
-        param.setColumns(new OracleColumns(List.of(id)));
+        param.setColumns(new DBColumns<>(List.of(id)));
         param.setTriggers(new DBObjects<>());
 
         String ddl = OracleTableAlertSqlGenerator.generateSqlSingle(param);

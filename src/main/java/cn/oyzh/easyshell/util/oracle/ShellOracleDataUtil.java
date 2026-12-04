@@ -5,7 +5,7 @@ import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
@@ -40,7 +40,7 @@ public class ShellOracleDataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static String toInsertSql(OracleColumns columns, OracleRecord record, boolean includeFields) {
+    public static String toInsertSql(DBColumns<OracleColumn> columns, OracleRecord record, boolean includeFields) {
         List<String> list = toInsertSql(columns, List.of(record), includeFields);
         return CollectionUtil.getFirst(list);
     }
@@ -52,7 +52,7 @@ public class ShellOracleDataUtil {
      * @param records 记录
      * @return 插入sql
      */
-    public static List<String> toInsertSql(OracleColumns columns, List<OracleRecord> records) {
+    public static List<String> toInsertSql(DBColumns<OracleColumn> columns, List<OracleRecord> records) {
         return toInsertSql(columns, records, false);
     }
 
@@ -64,7 +64,7 @@ public class ShellOracleDataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static List<String> toInsertSql(OracleColumns columns, List<OracleRecord> records, boolean includeFields) {
+    public static List<String> toInsertSql(DBColumns<OracleColumn> columns, List<OracleRecord> records, boolean includeFields) {
         List<String> list = new ArrayList<>();
         for (OracleRecord record : records) {
             list.add(ShellOracleInsertSqlBuilder.build(columns, record.toMap(), includeFields));
@@ -79,7 +79,7 @@ public class ShellOracleDataUtil {
      * @param record  记录
      * @return 修改sql
      */
-    public static String toUpdateSql(OracleColumns columns, OracleRecord record) {
+    public static String toUpdateSql(DBColumns<OracleColumn> columns, OracleRecord record) {
         OracleRecordPrimaryKey primaryKey = ShellOracleUtil.initPrimaryKey(columns, record);
         String tableName = columns.tableName();
         StringBuilder builder = new StringBuilder();

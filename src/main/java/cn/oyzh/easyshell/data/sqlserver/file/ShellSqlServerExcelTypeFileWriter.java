@@ -1,9 +1,10 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.sqlserver.file;
 
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.common.xls.WorkbookHelper;
 //import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
+//import cn.oyzh.easyshell.sqlserver.column.DBColumns<SqlServerColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import org.apache.poi.ss.usermodel.Cell;
 //import org.apache.poi.ss.usermodel.Row;
@@ -29,7 +30,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private SqlServerColumns columns;
+//    private DBColumns<SqlServerColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -59,7 +60,7 @@
 //     * @param columns  字段列表
 //     * @throws IOException IO异常
 //     */
-//    public ShellSqlServerExcelTypeFileWriter(String filePath, DBDataExportConfig config, SqlServerColumns columns) throws IOException {
+//    public ShellSqlServerExcelTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<SqlServerColumn> columns) throws IOException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.filePath = filePath;

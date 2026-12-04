@@ -3,7 +3,8 @@ package cn.oyzh.easyshell.sqlserver;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.sql.Connection;
@@ -447,7 +448,7 @@ public class ShellSqlServerHelper {
      * @return 字段列表
      * @throws SQLException 异常
      */
-    public static SqlServerColumns parseColumns(ResultSet resultSet) throws SQLException {
+    public static DBColumns<SqlServerColumn> parseColumns(ResultSet resultSet) throws SQLException {
         return parseColumns(resultSet, Collections.emptyList());
     }
 
@@ -459,10 +460,10 @@ public class ShellSqlServerHelper {
      * @return 字段列表
      * @throws SQLException 异常
      */
-    public static SqlServerColumns parseColumns(ResultSet resultSet, List<String> excludes) throws SQLException {
+    public static DBColumns<SqlServerColumn> parseColumns(ResultSet resultSet, List<String> excludes) throws SQLException {
         ResultSetMetaData resultSetMetaData = resultSet.getMetaData();
         int columnCount = resultSetMetaData.getColumnCount();
-        SqlServerColumns columns = new SqlServerColumns();
+        DBColumns<SqlServerColumn> columns = new DBColumns<>();
         // 遍历结果集并输出列名
         for (int i = 1; i <= columnCount; i++) {
             // 获取列名
@@ -530,7 +531,7 @@ public class ShellSqlServerHelper {
      * @throws SQLException 异常
      */
     public static void enrichColumnMetadata(Connection connection, String schema, String tableName,
-                                            SqlServerColumns columns) throws SQLException {
+                                            DBColumns<SqlServerColumn> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(schema)
                 || StringUtil.isBlank(tableName) || columns == null || columns.isEmpty()) {
             return;

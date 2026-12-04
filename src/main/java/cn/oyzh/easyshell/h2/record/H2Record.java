@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.h2.record;
 
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.column.H2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -36,26 +36,26 @@ public class H2Record extends DBObject implements DBRecord, ObjectCopier<H2Recor
     /**
      * 字段列表
      */
-    private H2Columns columns;
+    private DBColumns<H2Column> columns;
 
     /**
      * 记录属性集合
      */
     private HashMap<String, H2RecordProperty> properties = new HashMap<>();
 
-    public H2Record(H2Columns columns) {
+    public H2Record(DBColumns<H2Column> columns) {
         this(columns, false);
     }
 
     public H2Record(List<H2Column> columns) {
-        this(new H2Columns(columns), false);
+        this(new DBColumns<>(columns), false);
     }
 
     public H2Record(List<H2Column> columns, boolean readonly) {
-        this(new H2Columns(columns), readonly);
+        this(new DBColumns<>(columns), readonly);
     }
 
-    public H2Record(H2Columns columns, boolean readonly) {
+    public H2Record(DBColumns<H2Column> columns, boolean readonly) {
         this.columns = columns;
         this.readonly = readonly;
     }
@@ -88,7 +88,7 @@ public class H2Record extends DBObject implements DBRecord, ObjectCopier<H2Recor
         return result;
     }
 
-    public H2Columns getColumns() {
+    public DBColumns<H2Column> getColumns() {
         return this.columns;
     }
 

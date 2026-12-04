@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.mysql.record;
 
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlNodeUtil;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlRecordUtil;
@@ -119,7 +119,7 @@ public class MysqlRecordProperty extends DBRecordProperty {
      * 复制为insert语句
      */
     public void vCopyAsInsertSql() {
-        MysqlColumns columns = this.record.getColumns();
+        DBColumns<MysqlColumn> columns = this.record.getColumns();
         String sql = ShellMysqlDataUtil.toInsertSql(columns, this.record, true);
         ClipboardUtil.copy(sql);
     }
@@ -128,7 +128,7 @@ public class MysqlRecordProperty extends DBRecordProperty {
      * 复制为update语句
      */
     public void vCopyAsUpdateSql() {
-        MysqlColumns columns = this.record.getColumns();
+        DBColumns<MysqlColumn> columns = this.record.getColumns();
         String sql = ShellMysqlDataUtil.toUpdateSql(columns, this.record);
         ClipboardUtil.copy(sql);
     }

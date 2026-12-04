@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlserver.table;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
@@ -11,7 +12,6 @@ import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerDeleteRecordParam;
@@ -48,7 +48,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
     /**
      * 表列信息缓存
      */
-    private SqlServerColumns columns;
+    private DBColumns<SqlServerColumn> columns;
 
     /**
      * 构造SqlServer数据库树表节点
@@ -321,7 +321,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      */
     public SqlServerColumn getPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new SqlServerColumns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         SqlServerColumn dbColumn = null;
         for (SqlServerColumn column : this.columns.primaryKeys()) {
@@ -345,7 +345,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      */
     public boolean hasPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new SqlServerColumns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         return !this.columns.primaryKeys().isEmpty();
     }

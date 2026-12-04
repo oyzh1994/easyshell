@@ -4,7 +4,7 @@ package cn.oyzh.easyshell.postgresql.record;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.record.DBRecord;
@@ -36,14 +36,14 @@ public class PostgresqlRecord extends DBObject implements DBRecord, ObjectCopier
     /**
      * 字段列表
      */
-    private PostgresqlColumns columns;
+    private DBColumns<PostgresqlColumn> columns;
 
     /**
      * 构造记录
      *
      * @param columns 字段列表
      */
-    public PostgresqlRecord(PostgresqlColumns columns) {
+    public PostgresqlRecord(DBColumns<PostgresqlColumn> columns) {
         this(columns, false);
     }
 
@@ -53,7 +53,7 @@ public class PostgresqlRecord extends DBObject implements DBRecord, ObjectCopier
      * @param columns 字段列表
      */
     public PostgresqlRecord(List<PostgresqlColumn> columns) {
-        this(new PostgresqlColumns(columns), false);
+        this(new DBColumns<>(columns), false);
     }
 
     /**
@@ -63,7 +63,7 @@ public class PostgresqlRecord extends DBObject implements DBRecord, ObjectCopier
      * @param readonly 是否只读
      */
     public PostgresqlRecord(List<PostgresqlColumn> columns, boolean readonly) {
-        this(new PostgresqlColumns(columns), readonly);
+        this(new DBColumns<>(columns), readonly);
     }
 
     /**
@@ -72,7 +72,7 @@ public class PostgresqlRecord extends DBObject implements DBRecord, ObjectCopier
      * @param columns  字段列表
      * @param readonly 是否只读
      */
-    public PostgresqlRecord(PostgresqlColumns columns, boolean readonly) {
+    public PostgresqlRecord(DBColumns<PostgresqlColumn> columns, boolean readonly) {
         this.columns = columns;
         this.readonly = readonly;
     }
@@ -82,7 +82,7 @@ public class PostgresqlRecord extends DBObject implements DBRecord, ObjectCopier
      *
      * @return 字段列表
      */
-    public PostgresqlColumns getColumns() {
+    public DBColumns<PostgresqlColumn> getColumns() {
         return columns;
     }
 

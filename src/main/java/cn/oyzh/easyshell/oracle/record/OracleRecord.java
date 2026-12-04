@@ -4,7 +4,7 @@ package cn.oyzh.easyshell.oracle.record;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -35,14 +35,14 @@ public class OracleRecord extends DBObject implements DBRecord, ObjectCopier<Ora
     /**
      * 字段列表
      */
-    private OracleColumns columns;
+    private DBColumns<OracleColumn> columns;
 
     /**
      * 构造记录
      *
      * @param columns 字段列表
      */
-    public OracleRecord(OracleColumns columns) {
+    public OracleRecord(DBColumns<OracleColumn> columns) {
         this(columns, false);
     }
 
@@ -52,7 +52,7 @@ public class OracleRecord extends DBObject implements DBRecord, ObjectCopier<Ora
      * @param columns 字段列表
      */
     public OracleRecord(List<OracleColumn> columns) {
-        this(new OracleColumns(columns), false);
+        this(new DBColumns<>(columns), false);
     }
 
     /**
@@ -62,7 +62,7 @@ public class OracleRecord extends DBObject implements DBRecord, ObjectCopier<Ora
      * @param readonly 是否只读
      */
     public OracleRecord(List<OracleColumn> columns, boolean readonly) {
-        this(new OracleColumns(columns), readonly);
+        this(new DBColumns<>(columns), readonly);
     }
 
     /**
@@ -71,7 +71,7 @@ public class OracleRecord extends DBObject implements DBRecord, ObjectCopier<Ora
      * @param columns  字段列表
      * @param readonly 是否只读
      */
-    public OracleRecord(OracleColumns columns, boolean readonly) {
+    public OracleRecord(DBColumns<OracleColumn> columns, boolean readonly) {
         this.columns = columns;
         this.readonly = readonly;
     }
@@ -81,7 +81,7 @@ public class OracleRecord extends DBObject implements DBRecord, ObjectCopier<Ora
      *
      * @return 字段列表
      */
-    public OracleColumns getColumns() {
+    public DBColumns<OracleColumn> getColumns() {
         return columns;
     }
 

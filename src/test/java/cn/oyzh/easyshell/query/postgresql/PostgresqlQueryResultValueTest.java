@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.query.postgresql;
 
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -36,7 +36,7 @@ public class PostgresqlQueryResultValueTest {
         assertSame(bytes, parsed);
 
         PostgresqlRecord record = new PostgresqlRecord(
-                new PostgresqlColumns(List.of(column)), true);
+                new DBColumns<>(List.of(column)), true);
         record.putValue(column, parsed);
         assertSame(bytes, record.getProperty(column.getName()).get());
     }

@@ -7,13 +7,13 @@ import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataExportHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataImportHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataTransportHandler;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoRunScriptFileHandler;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.mongo.ShellMongoCodeTextFiled;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mongo.collection.MongoCollectionOptions;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
 import cn.oyzh.easyshell.mongo.index.MongoIndex;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
 import cn.oyzh.easyshell.mongo.record.MongoRecordProperty;
@@ -230,7 +230,7 @@ public class MongoComplexDataIntegrationTest {
 
     @Test
     public void insertsNewDocumentWithDefaultsAndClearsStatus() {
-        MongoColumns columns = ShellMongoRecordUtil.copyColumns(selectSourceColumns());
+        DBColumns<MongoColumn> columns = ShellMongoRecordUtil.copyColumns(selectSourceColumns());
         MongoRecord record = new MongoRecord(columns);
         record.setCreated(true);
         for (MongoColumn column : columns) {
@@ -347,7 +347,7 @@ public class MongoComplexDataIntegrationTest {
     @Test
     public void createdObjectIdUsesManualValue() throws Exception {
         initToolkit();
-        MongoColumns columns = ShellMongoRecordUtil.copyColumns(selectSourceColumns());
+        DBColumns<MongoColumn> columns = ShellMongoRecordUtil.copyColumns(selectSourceColumns());
         MongoRecord record = new MongoRecord(columns);
         record.setCreated(true);
         for (MongoColumn column : columns) {
@@ -842,9 +842,9 @@ public class MongoComplexDataIntegrationTest {
         }
     }
 
-    private static MongoColumns selectSourceColumns() {
+    private static DBColumns<MongoColumn> selectSourceColumns() {
         try {
-            return new MongoColumns(new ArrayList<>(
+            return new DBColumns<>(new ArrayList<>(
                     client.selectColumns(selectParam(SOURCE))));
         } catch (Exception ex) {
             throw new RuntimeException(ex);

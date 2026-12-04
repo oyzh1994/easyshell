@@ -1,8 +1,9 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.dameng.file;
 
 //import cn.oyzh.common.file.LineFileWriter;
 //import cn.oyzh.easyshell.dameng.column.DamengColumn;
-//import cn.oyzh.easyshell.dameng.column.DamengColumns;
+//import DBColumns<DamengColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 
 //import java.io.FileNotFoundException;
@@ -21,7 +22,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private DamengColumns columns;
+//    private DBColumns<DamengColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -41,7 +42,7 @@
 //     * @param columns  字段列表
 //     * @throws FileNotFoundException 文件未找到异常
 //     */
-//    public ShellDamengHtmlTypeFileWriter(String filePath, DBDataExportConfig config, DamengColumns columns) throws FileNotFoundException {
+//    public ShellDamengHtmlTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<DamengColumn> columns) throws FileNotFoundException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.writer = LineFileWriter.create(filePath, config.getCharset());

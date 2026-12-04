@@ -4,7 +4,7 @@ import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
 import cn.oyzh.fx.db.query.DBExecuteResult;
@@ -21,11 +21,11 @@ import java.util.List;
  * @since 2025-11-06
  */
 public abstract class ShellPostgresqlQueryResult
-        extends DBExecuteResult<PostgresqlColumn, PostgresqlColumns, PostgresqlRecord> {
+        extends DBExecuteResult<PostgresqlColumn, PostgresqlRecord> {
 
     @Override
-    public PostgresqlColumns getColumns() {
-        return (PostgresqlColumns) super.getColumns();
+    public DBColumns<PostgresqlColumn> getColumns() {
+        return (DBColumns<PostgresqlColumn>) super.getColumns();
     }
 
     @Override
@@ -34,12 +34,12 @@ public abstract class ShellPostgresqlQueryResult
     }
 
     @Override
-    protected PostgresqlColumns parseColumns(ResultSet resultSet) throws Exception {
+    protected DBColumns<PostgresqlColumn> parseColumns(ResultSet resultSet) throws Exception {
         return ShellPostgresqlHelper.parseColumns(resultSet);
     }
 
     @Override
-    protected PostgresqlRecord createRecord(PostgresqlColumns columns, boolean readonly) {
+    protected PostgresqlRecord createRecord(DBColumns<PostgresqlColumn> columns, boolean readonly) {
         return new PostgresqlRecord(columns, readonly);
     }
 
@@ -65,7 +65,7 @@ public abstract class ShellPostgresqlQueryResult
 //    /**
 //     * 字段列表
 //     */
-//    protected PostgresqlColumns columns;
+//    protected DBColumns<PostgresqlColumn> columns;
 //
 //    /**
 //     * 行列表
@@ -154,7 +154,7 @@ public abstract class ShellPostgresqlQueryResult
 //     *
 //     * @return 字段列表
 //     */
-//    public PostgresqlColumns getColumns() {
+//    public DBColumns<PostgresqlColumn> getColumns() {
 //        return columns;
 //    }
 //
@@ -163,7 +163,7 @@ public abstract class ShellPostgresqlQueryResult
 //     *
 //     * @param columns 字段列表
 //     */
-//    public void setColumns(PostgresqlColumns columns) {
+//    public void setColumns(DBColumns<PostgresqlColumn> columns) {
 //        this.columns = columns;
 //    }
 //

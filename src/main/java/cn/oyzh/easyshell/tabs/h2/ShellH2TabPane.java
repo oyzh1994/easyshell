@@ -34,8 +34,6 @@ import cn.oyzh.easyshell.query.h2.ShellH2QueryUtil;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTab;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
-import cn.oyzh.easyshell.db.record.ShellRecordTargets;
-import cn.oyzh.easyshell.tabs.db.record.ShellDBRecordTab;
 import cn.oyzh.easyshell.tabs.h2.home.ShellH2HomeTab;
 import cn.oyzh.easyshell.tabs.h2.function.ShellH2FunctionDesignTab;
 import cn.oyzh.easyshell.tabs.h2.sequence.ShellH2SequenceDesignTab;

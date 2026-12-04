@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.data.mysql.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
@@ -139,7 +139,7 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
                 List<MysqlColumn> columns = this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDatabase, this.sourceDatabase, tableName));
-                MysqlColumns dbColumns = new MysqlColumns(columns);
+                DBColumns<MysqlColumn> dbColumns = new DBColumns<>(columns);
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();

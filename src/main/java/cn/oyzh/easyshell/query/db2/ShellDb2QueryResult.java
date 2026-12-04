@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.query.db2;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.util.db2.ShellDb2ComplexValueUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
@@ -28,15 +28,15 @@ import java.util.regex.Pattern;
  * @since 2025-11-06
  */
 public abstract class ShellDb2QueryResult
-        extends DBExecuteResult<Db2Column, Db2Columns, Db2Record> {
+        extends DBExecuteResult<Db2Column, Db2Record> {
 
     private static final Pattern FROM_SOURCE = Pattern.compile(
             "\\bFROM\\s+((?:\"[^\"]+\"|[A-Za-z][A-Za-z0-9_$#]*)(?:\\s*\\.\\s*(?:\"[^\"]+\"|[A-Za-z][A-Za-z0-9_$#]*))?)",
             Pattern.CASE_INSENSITIVE);
 
     @Override
-    public Db2Columns getColumns() {
-        return (Db2Columns) super.getColumns();
+    public DBColumns<Db2Column> getColumns() {
+        return (DBColumns<Db2Column>) super.getColumns();
     }
 
     @Override
@@ -45,12 +45,12 @@ public abstract class ShellDb2QueryResult
     }
 
     @Override
-    protected Db2Columns parseColumns(ResultSet resultSet) throws Exception {
+    protected DBColumns<Db2Column> parseColumns(ResultSet resultSet) throws Exception {
         return ShellDb2Helper.parseColumns(resultSet);
     }
 
     @Override
-    protected Db2Record createRecord(Db2Columns columns, boolean readonly) {
+    protected Db2Record createRecord(DBColumns<Db2Column> columns, boolean readonly) {
         return new Db2Record(columns, readonly);
     }
 
@@ -187,7 +187,7 @@ public abstract class ShellDb2QueryResult
 //    /**
 //     * 字段列表
 //     */
-//    protected Db2Columns columns;
+//    protected DBColumns<Db2Column> columns;
 //
 //    /**
 //     * 行列表
@@ -279,7 +279,7 @@ public abstract class ShellDb2QueryResult
 //     *
 //     * @return 字段列表
 //     */
-//    public Db2Columns getColumns() {
+//    public DBColumns<Db2Column> getColumns() {
 //        return columns;
 //    }
 //
@@ -288,7 +288,7 @@ public abstract class ShellDb2QueryResult
 //     *
 //     * @param columns 字段列表
 //     */
-//    public void setColumns(Db2Columns columns) {
+//    public void setColumns(DBColumns<Db2Column> columns) {
 //        this.columns = columns;
 //    }
 

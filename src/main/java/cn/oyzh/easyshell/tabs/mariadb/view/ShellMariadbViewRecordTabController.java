@@ -1,3 +1,4 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.mariadb.view;
 //
 //import cn.oyzh.common.dto.Paging;
@@ -6,7 +7,7 @@
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+//import DBColumns<MariadbColumn>;
 //import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 //import cn.oyzh.easyshell.mariadb.record.MariadbRecordFilter;
 //import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
@@ -119,7 +120,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private MariadbColumns columns;
+//    private DBColumns<MariadbColumn> columns;
 //
 //    /**
 //     * 设置
@@ -219,7 +220,7 @@
 //     *
 //     * @param columns 列数据
 //     */
-//    private void initColumns(MariadbColumns columns) {
+//    private void initColumns(DBColumns<MariadbColumn> columns) {
 //        // 设置字段列表
 //        this.columns = columns;
 //        // 数据列集合
@@ -248,7 +249,7 @@
 //     */
 //    @FXML
 //    private void addRecord() {
-//        MariadbRecord record = new MariadbRecord(new MariadbColumns(this.columns));
+//        MariadbRecord record = new MariadbRecord(new DBColumns<>(this.columns));
 //        record.setCreated(true);
 //        for (MariadbColumn column : record.getColumns()) {
 //            Object val = null;

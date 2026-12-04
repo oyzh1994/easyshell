@@ -1,8 +1,9 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.mariadb.file;
 
 //import cn.oyzh.common.file.LineFileWriter;
 //import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+//import DBColumns<MariadbColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import com.alibaba.fastjson2.JSON;
 
@@ -21,7 +22,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private MariadbColumns columns;
+//    private DBColumns<MariadbColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -46,7 +47,7 @@
 //     * @param columns  字段列表
 //     * @throws FileNotFoundException 文件未找到异常
 //     */
-//    public ShellMariadbJsonTypeFileWriter(String filePath, DBDataExportConfig config, MariadbColumns columns) throws FileNotFoundException {
+//    public ShellMariadbJsonTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<MariadbColumn> columns) throws FileNotFoundException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.writer = LineFileWriter.create(filePath, config.getCharset());

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.postgresql;
 
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumnControl;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
@@ -40,7 +40,7 @@ public class PostgresqlSerialAutoIncrementTest {
     @Test
     public void createsSerialWithoutIdentityOrDefaultClause() {
         PostgresqlColumn id = column("id", "INTEGER", true, "SERIAL");
-        PostgresqlColumns columns = columns(id);
+        DBColumns<PostgresqlColumn> columns = columns(id);
         PostgresqlCreateTableParam param = new PostgresqlCreateTableParam(table());
         param.setTable(table());
         param.setColumns(columns);
@@ -55,7 +55,7 @@ public class PostgresqlSerialAutoIncrementTest {
     @Test
     public void explicitInsertOnlyOverridesGeneratedAlwaysIdentity() {
         PostgresqlColumn serial = column("id", "INTEGER", true, "SERIAL");
-        PostgresqlColumns serialColumns = columns(serial);
+        DBColumns<PostgresqlColumn> serialColumns = columns(serial);
         PostgresqlRecord serialRecord = new PostgresqlRecord(serialColumns);
         serialRecord.putValue(serial, 1L);
         String serialSql = ShellPostgresqlDataUtil.toInsertSql(serialColumns, serialRecord, true);
@@ -63,7 +63,7 @@ public class PostgresqlSerialAutoIncrementTest {
         assertFalse(serialSql, serialSql.contains("OVERRIDING SYSTEM VALUE"));
 
         PostgresqlColumn identity = column("id", "INTEGER", true, "GENERATED ALWAYS");
-        PostgresqlColumns identityColumns = columns(identity);
+        DBColumns<PostgresqlColumn> identityColumns = columns(identity);
         PostgresqlRecord identityRecord = new PostgresqlRecord(identityColumns);
         identityRecord.putValue(identity, 1L);
         String identitySql = ShellPostgresqlDataUtil.toInsertSql(identityColumns, identityRecord, true);
@@ -142,8 +142,8 @@ public class PostgresqlSerialAutoIncrementTest {
         return column;
     }
 
-    private static PostgresqlColumns columns(PostgresqlColumn column) {
-        return new PostgresqlColumns(List.of(column));
+    private static DBColumns<PostgresqlColumn> columns(PostgresqlColumn column) {
+        return new DBColumns<>(List.of(column));
     }
 
     private static PostgresqlTable table() {
@@ -153,7 +153,7 @@ public class PostgresqlSerialAutoIncrementTest {
         return table;
     }
 
-    private static PostgresqlAlertTableParam alertParam(PostgresqlColumns columns) {
+    private static PostgresqlAlertTableParam alertParam(DBColumns<PostgresqlColumn> columns) {
         PostgresqlAlertTableParam param = new PostgresqlAlertTableParam(table());
         param.setTable(table());
         param.setColumns(columns);

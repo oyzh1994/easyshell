@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.terminal.db2;
 
+import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -349,7 +350,7 @@ public class Db2TerminalPane extends DBTerminalPane {
 //     */
 //    private String formatResultSet(ShellDb2ExecuteResult result) {
 //        StringBuilder sb = new StringBuilder();
-//        Db2Columns columns = result.getColumns();
+//        DBColumns<Db2Column> columns = result.getColumns();
 //        List<Db2Record> records = result.getRecords();
 //        if (columns == null || records == null) {
 //            return "";

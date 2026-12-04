@@ -6,7 +6,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.table.Db2Table;
@@ -443,7 +443,7 @@ public class ShellDb2Util {
 //     * @param columns 字段列表
 //     * @param record  记录
 //     */
-//    public static Db2InsertRecordParam toInsertRecordParam(Db2Columns columns, Db2Record record) {
+//    public static Db2InsertRecordParam toInsertRecordParam(DBColumns<Db2Column> columns, Db2Record record) {
 //        Db2Column column = columns.getFirst();
 //        Db2RecordData recordData = record.getRecordData();
 //        Db2RecordPrimaryKey primaryKey = initPrimaryKey(columns, record);
@@ -462,7 +462,7 @@ public class ShellDb2Util {
      * @param record  记录
      * @return 主键
      */
-    public static Db2RecordPrimaryKey initPrimaryKey(Db2Columns columns, Db2Record record) {
+    public static Db2RecordPrimaryKey initPrimaryKey(DBColumns<Db2Column> columns, Db2Record record) {
         if (columns == null || columns.isEmpty()) {
             return null;
         }

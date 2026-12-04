@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.util.mariadb;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
@@ -389,7 +389,7 @@ public class ShellMariadbDataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static String toInsertSql(MariadbColumns columns, MariadbRecord record, boolean includeFields) {
+    public static String toInsertSql(DBColumns<MariadbColumn> columns, MariadbRecord record, boolean includeFields) {
         List<String> list = toInsertSql(columns, List.of(record), includeFields);
         return CollectionUtil.getFirst(list);
     }
@@ -401,7 +401,7 @@ public class ShellMariadbDataUtil {
      * @param records 记录
      * @return 插入sql
      */
-    public static List<String> toInsertSql(MariadbColumns columns, List<MariadbRecord> records) {
+    public static List<String> toInsertSql(DBColumns<MariadbColumn> columns, List<MariadbRecord> records) {
         return toInsertSql(columns, records, false);
     }
 
@@ -413,7 +413,7 @@ public class ShellMariadbDataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static List<String> toInsertSql(MariadbColumns columns, List<MariadbRecord> records, boolean includeFields) {
+    public static List<String> toInsertSql(DBColumns<MariadbColumn> columns, List<MariadbRecord> records, boolean includeFields) {
         List<String> list = new ArrayList<>();
         String tableName = columns.tableName();
         List<MariadbColumn> columnList = columns.sortOfPosition();
@@ -461,7 +461,7 @@ public class ShellMariadbDataUtil {
      * @param record  记录
      * @return 修改sql
      */
-    public static String toUpdateSql(MariadbColumns columns, MariadbRecord record) {
+    public static String toUpdateSql(DBColumns<MariadbColumn> columns, MariadbRecord record) {
         MariadbRecordPrimaryKey primaryKey = ShellMariadbUtil.initPrimaryKey(columns, record);
         String tableName = columns.tableName();
         StringBuilder builder = new StringBuilder();
@@ -587,7 +587,7 @@ public class ShellMariadbDataUtil {
     //     * @param records 记录
     //     * @return 插入json
     //     */
-    //    public static List<Map<String, Object>> toInsertJson(MariadbColumns columns, List<MariadbRecord> records) {
+    //    public static List<Map<String, Object>> toInsertJson(DBColumns<MariadbColumn> columns, List<MariadbRecord> records) {
     //        List<Map<String, Object>> list = new ArrayList<>();
     //        List<MariadbColumn> columnList = columns.sortOfPosition();
     //        for (MariadbRecord record : records) {
@@ -609,7 +609,7 @@ public class ShellMariadbDataUtil {
     //     * @param records 记录
     //     * @return 插入xml
     //     */
-    //    public static List<Map<String, Object>> toInsertXml(MariadbColumns columns, List<MariadbRecord> records) {
+    //    public static List<Map<String, Object>> toInsertXml(DBColumns<MariadbColumn> columns, List<MariadbRecord> records) {
     //        List<Map<String, Object>> list = new ArrayList<>();
     //        List<MariadbColumn> columnList = columns.sortOfPosition();
     //        for (MariadbRecord record : records) {
@@ -631,7 +631,7 @@ public class ShellMariadbDataUtil {
     //     * @param records 记录
     //     * @return 插入csv
     //     */
-    //    public static List<List<Object>> toInsertCsv(MariadbColumns columns, List<MariadbRecord> records) {
+    //    public static List<List<Object>> toInsertCsv(DBColumns<MariadbColumn> columns, List<MariadbRecord> records) {
     //        List<List<Object>> list = new ArrayList<>();
     //        List<MariadbColumn> columnList = columns.sortOfPosition();
     //        for (MariadbRecord record : records) {
@@ -653,7 +653,7 @@ public class ShellMariadbDataUtil {
     //     * @param records 记录
     //     * @return 插入html
     //     */
-    //    public static List<List<Object>> toInsertHtml(MariadbColumns columns, List<MariadbRecord> records) {
+    //    public static List<List<Object>> toInsertHtml(DBColumns<MariadbColumn> columns, List<MariadbRecord> records) {
     //        List<List<Object>> list = new ArrayList<>();
     //        List<MariadbColumn> columnList = columns.sortOfPosition();
     //        for (MariadbRecord record : records) {
@@ -675,7 +675,7 @@ public class ShellMariadbDataUtil {
     //     * @param records 记录
     //     * @return 插入xls
     //     */
-    //    public static List<List<Object>> toInsertXls(MariadbColumns columns, List<MariadbRecord> records) {
+    //    public static List<List<Object>> toInsertXls(DBColumns<MariadbColumn> columns, List<MariadbRecord> records) {
     //        List<List<Object>> list = new ArrayList<>();
     //        List<MariadbColumn> columnList = columns.sortOfPosition();
     //        for (MariadbRecord record : records) {

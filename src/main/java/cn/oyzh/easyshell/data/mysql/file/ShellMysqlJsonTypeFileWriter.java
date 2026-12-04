@@ -1,8 +1,9 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.mysql.file;
 
 //import cn.oyzh.common.file.LineFileWriter;
 //import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-//import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+//import DBColumns<MysqlColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import com.alibaba.fastjson2.JSON;
 
@@ -21,7 +22,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private MysqlColumns columns;
+//    private DBColumns<MysqlColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -46,7 +47,7 @@
 //     * @param columns  字段列表
 //     * @throws FileNotFoundException 文件未找到异常
 //     */
-//    public ShellMysqlJsonTypeFileWriter(String filePath, DBDataExportConfig config, MysqlColumns columns) throws FileNotFoundException {
+//    public ShellMysqlJsonTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<MysqlColumn> columns) throws FileNotFoundException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.writer = LineFileWriter.create(filePath, config.getCharset());

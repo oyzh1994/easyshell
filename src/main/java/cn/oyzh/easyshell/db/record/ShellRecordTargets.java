@@ -61,6 +61,7 @@ import cn.oyzh.easyshell.trees.sqlserver.table.ShellSqlServerTableTreeItem;
 import cn.oyzh.easyshell.trees.sqlserver.view.ShellSqlServerViewTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
@@ -442,7 +443,7 @@ public final class ShellRecordTargets {
             case DB2 -> new Db2Record(columns(columns));
             case ORACLE -> new OracleRecord(columns(columns));
             case POSTGRESQL -> new PostgresqlRecord(columns(columns));
-            case SQLSERVER -> new SqlServerRecord(columns(columns));
+            case SQLSERVER -> new SqlServerRecord(DBColumns.of(columns));
             case H2 -> new H2Record(columns(columns));
             case SQLITE -> new SQLiteRecord(columns(columns));
             default -> null;

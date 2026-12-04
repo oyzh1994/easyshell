@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.mariadb;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
@@ -119,7 +119,7 @@ public class MariadbComplexDataFixtureTest {
                     + "` LIKE `" + SOURCE_DB + "`.`" + TABLE + "`");
 
             List<MariadbColumn> columns = client.selectColumns(new ShellColumnSelectParam(SOURCE_DB, SOURCE_DB, TABLE));
-            MariadbColumns mariadbColumns = new MariadbColumns(columns);
+            DBColumns<MariadbColumn> mariadbColumns = new DBColumns<>(columns);
             for (int i = 1; i <= 10; i++) {
                 insertRow(client, mariadbColumns, i);
             }
@@ -153,7 +153,7 @@ public class MariadbComplexDataFixtureTest {
         return client.selectRecords(param);
     }
 
-    private static void insertRow(ShellMariadbClient client, MariadbColumns columns, int index) {
+    private static void insertRow(ShellMariadbClient client, DBColumns<MariadbColumn> columns, int index) {
         MariadbRecord record = new MariadbRecord(columns);
         rowValues(index).forEach(record::putValue);
 

@@ -1,9 +1,10 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.dameng.view;
 //
 //import cn.oyzh.common.dto.Paging;
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.easyshell.dameng.column.DamengColumn;
-//import cn.oyzh.easyshell.dameng.column.DamengColumns;
+//import DBColumns<DamengColumn>;
 //import cn.oyzh.easyshell.dameng.record.DamengRecord;
 //import cn.oyzh.easyshell.dameng.record.DamengRecordFilter;
 //import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
@@ -119,7 +120,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private DamengColumns columns;
+//    private DBColumns<DamengColumn> columns;
 //
 //    /**
 //     * 设置
@@ -220,7 +221,7 @@
 //     *
 //     * @param columns 列数据
 //     */
-//    private void initColumns(DamengColumns columns) {
+//    private void initColumns(DBColumns<DamengColumn> columns) {
 //        // 设置字段列表
 //        this.columns = columns;
 //        // 数据列集合
@@ -249,7 +250,7 @@
 //     */
 //    @FXML
 //    private void addRecord() {
-//        DamengRecord record = new DamengRecord(new DamengColumns(this.columns));
+//        DamengRecord record = new DamengRecord(new DBColumns<>(this.columns));
 //        record.setCreated(true);
 //        for (DamengColumn column : record.getColumns()) {
 //            Object val = null;

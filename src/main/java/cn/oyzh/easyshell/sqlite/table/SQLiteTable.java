@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.sqlite.table;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.object.DBObject;
 
@@ -110,9 +110,9 @@ public class SQLiteTable extends DBObject implements DBTable, ObjectCopier<SQLit
      *
      * @return 字段列表
      */
-    public SQLiteColumns getColumns() {
+    public DBColumns<SQLiteColumn> getColumns() {
         Object columns = this.getData("columns");
-        return columns instanceof SQLiteColumns value ? value : null;
+        return columns instanceof DBColumns ? (DBColumns<SQLiteColumn>) columns : null;
     }
 
     /**
@@ -120,7 +120,7 @@ public class SQLiteTable extends DBObject implements DBTable, ObjectCopier<SQLit
      *
      * @param columns 字段列表
      */
-    public void setColumns(SQLiteColumns columns) {
+    public void setColumns(DBColumns<SQLiteColumn> columns) {
         this.currentData().put("columns", columns);
         this.originalData().put("columns", columns);
     }
@@ -131,7 +131,7 @@ public class SQLiteTable extends DBObject implements DBTable, ObjectCopier<SQLit
      * @param columns 字段列表
      */
     public void setColumns(List<SQLiteColumn> columns) {
-        this.setColumns(columns == null ? null : new SQLiteColumns(columns));
+        this.setColumns(columns == null ? null : new DBColumns<>(columns));
     }
 
     /**
@@ -140,7 +140,7 @@ public class SQLiteTable extends DBObject implements DBTable, ObjectCopier<SQLit
      * @return 结果
      */
     public boolean hasPrimaryKey() {
-        SQLiteColumns columns = this.getColumns();
+        DBColumns<SQLiteColumn> columns = this.getColumns();
         return columns != null && columns.hasPrimaryKey();
     }
 
@@ -150,7 +150,7 @@ public class SQLiteTable extends DBObject implements DBTable, ObjectCopier<SQLit
      * @return 结果
      */
     public boolean hasAutoIncrement() {
-        SQLiteColumns columns = this.getColumns();
+        DBColumns<SQLiteColumn> columns = this.getColumns();
         return columns != null && columns.hasAutoIncrement();
     }
 
@@ -160,7 +160,7 @@ public class SQLiteTable extends DBObject implements DBTable, ObjectCopier<SQLit
      * @return 结果
      */
     public boolean isColumnChanged() {
-        SQLiteColumns columns = this.getColumns();
+        DBColumns<SQLiteColumn> columns = this.getColumns();
         if (columns != null) {
             for (SQLiteColumn column : columns) {
                 if (column.isDeleted() || column.isCreated() || column.isColumnChanged()) {
@@ -181,8 +181,8 @@ public class SQLiteTable extends DBObject implements DBTable, ObjectCopier<SQLit
         this.setWithoutRowid(table.isWithoutRowid());
         this.setStrict(table.isStrict());
         this.setConstraints(table.getConstraints());
-        SQLiteColumns columns = table.getColumns();
-        this.setColumns(columns == null ? null : new SQLiteColumns(new ArrayList<>(columns)));
+        DBColumns<SQLiteColumn> columns = table.getColumns();
+        this.setColumns(columns == null ? null : new DBColumns<>(new ArrayList<>(columns)));
     }
 
     @Override

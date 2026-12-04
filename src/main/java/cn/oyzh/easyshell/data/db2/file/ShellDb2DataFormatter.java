@@ -7,13 +7,12 @@ import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.db.file.ShellDBDataFormatter;
 import cn.oyzh.easyshell.data.db2.file.ShellDb2DataImportHelper;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.db2.ShellDb2ComplexValueUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
 import cn.oyzh.easyshell.util.db2.ShellDb2InsertSqlBuilder;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.util.DBDataUtil;
 
@@ -127,7 +126,7 @@ public class ShellDb2DataFormatter extends ShellDBDataFormatter {
 
     @Override
     public String insertSql(DBColumns<? extends DBColumn> columns, Map<String, Object> object, boolean includeTitle) {
-        return ShellDb2InsertSqlBuilder.build((Db2Columns) columns, object, includeTitle);
+        return ShellDb2InsertSqlBuilder.build((DBColumns<Db2Column>) columns, object, includeTitle);
     }
 
     @Override

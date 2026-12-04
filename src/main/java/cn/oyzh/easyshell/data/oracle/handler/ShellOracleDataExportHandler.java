@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.oracle.handler;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -18,7 +19,6 @@ import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataFormatter;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
@@ -88,7 +88,7 @@ public class ShellOracleDataExportHandler extends DBDataExportHandler {
      * @return 类型文件写入器
      * @throws IOException IO异常
      */
-    private ShellDBTypeFileWriter initWriter(String filePath, OracleColumns columns) throws IOException {
+    private ShellDBTypeFileWriter initWriter(String filePath, DBColumns<OracleColumn> columns) throws IOException {
         ShellDBDataFormatter formatter = new ShellOracleDataFormatter();
         if (this.isSqlType()) {
             return new ShellDBSqlTypeFileWriter(filePath, this.config, columns, formatter);
@@ -130,7 +130,7 @@ public class ShellOracleDataExportHandler extends DBDataExportHandler {
                 .map(column -> (OracleColumn) column)
                 .filter(OracleColumn::isDmlWritable)
                 .toList();
-        OracleColumns columns = new OracleColumns(exportColumns);
+        DBColumns<OracleColumn> columns = new DBColumns<>(exportColumns);
         try (ShellDBTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
             this.writeHeader(writer, table, columns);
             if (!columns.isEmpty()) {
@@ -185,7 +185,7 @@ public class ShellOracleDataExportHandler extends DBDataExportHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, OracleColumns columns) throws Exception {
+    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DBColumns<OracleColumn> columns) throws Exception {
         if (writer instanceof ShellDBSqlTypeFileWriter sqlTypeFileWriter) {
             sqlTypeFileWriter.setTable(table.getName());
         }
@@ -214,7 +214,7 @@ public class ShellOracleDataExportHandler extends DBDataExportHandler {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, OracleColumns columns, List<OracleRecord> records) throws Exception {
+    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DBColumns<OracleColumn> columns, List<OracleRecord> records) throws Exception {
         List<Map<String, Object>> objects = new ArrayList<>();
         for (OracleRecord object : records) {
             Map<String, Object> row = object.toMap();

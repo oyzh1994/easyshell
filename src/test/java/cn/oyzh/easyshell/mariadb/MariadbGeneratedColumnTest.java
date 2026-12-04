@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.mariadb;
 
+import cn.oyzh.fx.db.column.DBColumns;
+
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.table.MariadbAlertTableParam;
@@ -43,7 +44,7 @@ public class MariadbGeneratedColumnTest {
 
         MariadbCreateTableParam param = new MariadbCreateTableParam(table());
         param.setTable(table());
-        param.setColumns(new MariadbColumns(List.of(name, virtual, stored)));
+        param.setColumns(new DBColumns<>(List.of(name, virtual, stored)));
         String sql = MariadbTableCreateSqlGenerator.generateSqlSingle(param);
 
         assertTrue(sql, sql.contains("`name_virtual` VARCHAR(100) GENERATED ALWAYS AS "
@@ -63,7 +64,7 @@ public class MariadbGeneratedColumnTest {
 
         MariadbAlertTableParam param = new MariadbAlertTableParam(table());
         param.setTable(table());
-        param.setColumns(new MariadbColumns(List.of(generated)));
+        param.setColumns(new DBColumns<>(List.of(generated)));
         String sql = MariadbTableAlertSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains(" ADD COLUMN `name_upper` VARCHAR(100) "
                 + "GENERATED ALWAYS AS (UPPER(`name`)) VIRTUAL"));
@@ -75,7 +76,7 @@ public class MariadbGeneratedColumnTest {
         rebuilt.setGeneratedStorage("VIRTUAL");
         rebuilt.setGeneratedExpression("UPPER(`name`)");
         rebuilt.setChanged(true);
-        param.setColumns(new MariadbColumns(List.of(rebuilt)));
+        param.setColumns(new DBColumns<>(List.of(rebuilt)));
         sql = MariadbTableAlertSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains(" DROP COLUMN `name_upper`,\n"
                 + " ADD COLUMN `name_upper` VARCHAR(100) "

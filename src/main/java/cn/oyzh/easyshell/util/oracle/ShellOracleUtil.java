@@ -6,7 +6,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
@@ -443,7 +443,7 @@ public class ShellOracleUtil {
 //     * @param columns 字段列表
 //     * @param record  记录
 //     */
-//    public static OracleInsertRecordParam toInsertRecordParam(OracleColumns columns, OracleRecord record) {
+//    public static OracleInsertRecordParam toInsertRecordParam(DBColumns<OracleColumn> columns, OracleRecord record) {
 //        OracleColumn column = columns.getFirst();
 //        OracleRecordData recordData = record.getRecordData();
 //        OracleRecordPrimaryKey primaryKey = initPrimaryKey(columns, record);
@@ -462,7 +462,7 @@ public class ShellOracleUtil {
      * @param record  记录
      * @return 主键
      */
-    public static OracleRecordPrimaryKey initPrimaryKey(OracleColumns columns, OracleRecord record) {
+    public static OracleRecordPrimaryKey initPrimaryKey(DBColumns<OracleColumn> columns, OracleRecord record) {
         if (columns == null || columns.isEmpty()) {
             return null;
         }

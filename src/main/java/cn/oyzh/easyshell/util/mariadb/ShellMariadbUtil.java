@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.util.mariadb;
 
+import cn.oyzh.fx.db.column.DBColumns;
+
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 
@@ -373,7 +374,7 @@ public class ShellMariadbUtil {
     //  * @param columns 字段列表
     //  * @param record  记录
     //  */
-    // public static MariadbInsertRecordParam toInsertRecordParam(MariadbColumns columns, MariadbRecord record) {
+    // public static MariadbInsertRecordParam toInsertRecordParam(DBColumns<MariadbColumn> columns, MariadbRecord record) {
     //     MariadbColumn column = columns.getFirst();
     //     MariadbRecordData recordData = record.getRecordData();
     //     MariadbRecordPrimaryKey primaryKey = initPrimaryKey(columns, record);
@@ -392,7 +393,7 @@ public class ShellMariadbUtil {
      * @param record  记录
      * @return 主键
      */
-    public static MariadbRecordPrimaryKey initPrimaryKey(MariadbColumns columns, MariadbRecord record) {
+    public static MariadbRecordPrimaryKey initPrimaryKey(DBColumns<MariadbColumn> columns, MariadbRecord record) {
         if (columns == null || columns.isEmpty()) {
             return null;
         }

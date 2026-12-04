@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.mysql.view;
 
+import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.object.DBObject;
 
@@ -83,8 +84,8 @@ public class MysqlView extends DBObject implements DBView, ObjectCopier<MysqlVie
     }
 
     @Override
-    public MysqlColumns newColumns() {
-        return new MysqlColumns();
+    public DBColumns<MysqlColumn> newColumns() {
+        return new DBColumns<>();
     }
 
     @Override

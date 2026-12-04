@@ -1,7 +1,8 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.sqlserver.file;
 
 //import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
+//import cn.oyzh.easyshell.sqlserver.column.DBColumns<SqlServerColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import cn.oyzh.store.file.CsvFileWriter;
 
@@ -19,7 +20,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private SqlServerColumns columns;
+//    private DBColumns<SqlServerColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -39,7 +40,7 @@
 //     * @param columns  字段列表
 //     * @throws IOException IO 异常
 //     */
-//    public ShellSqlServerCsvTypeFileWriter(String filePath, DBDataExportConfig config, SqlServerColumns columns) throws IOException {
+//    public ShellSqlServerCsvTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<SqlServerColumn> columns) throws IOException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.writer = new CsvFileWriter(filePath, config, config.getFieldSeparator());

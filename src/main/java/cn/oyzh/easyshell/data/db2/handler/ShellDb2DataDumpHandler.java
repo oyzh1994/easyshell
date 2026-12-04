@@ -4,13 +4,13 @@ import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.db2.function.Db2Function;
 import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
 import cn.oyzh.easyshell.db2.record.Db2Record;
@@ -248,7 +248,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
         this.message("Dumping Table " + table.getName());
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTable, createDefinition));
         // 查询字段
-        Db2Columns columns = new Db2Columns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, table.getName())));
+        DBColumns<Db2Column> columns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, table.getName())));
         // 设置字段注释
         for (Db2Column column : columns) {
             String tableComment = """
@@ -290,7 +290,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    protected Map<String, BigDecimal> dumpRecord(Db2Table table, Db2Columns columns) throws Exception {
+    protected Map<String, BigDecimal> dumpRecord(Db2Table table, DBColumns<Db2Column> columns) throws Exception {
         String tableName = table.getName();
         long start = 0;
         List<Db2Column> identityColumns = columns.stream()
@@ -355,7 +355,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
         }
     }
 
-    private void dumpIdentityRestart(Db2Table table, Db2Columns columns,
+    private void dumpIdentityRestart(Db2Table table, DBColumns<Db2Column> columns,
                                      Map<String, BigDecimal> maxValues) throws IOException {
         if (maxValues.isEmpty()) {
             return;

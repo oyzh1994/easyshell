@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.postgresql.record;
 
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlNodeUtil;
@@ -124,7 +124,7 @@ public class PostgresqlRecordProperty extends DBRecordProperty {
      * 复制为insert语句
      */
     public void vCopyAsInsertSql() {
-        PostgresqlColumns columns = this.record.getColumns();
+        DBColumns<PostgresqlColumn> columns = this.record.getColumns();
         String sql = ShellPostgresqlDataUtil.toInsertSql(columns, this.record, true);
         ClipboardUtil.copy(sql);
     }
@@ -133,7 +133,7 @@ public class PostgresqlRecordProperty extends DBRecordProperty {
      * 复制为update语句
      */
     public void vCopyAsUpdateSql() {
-        PostgresqlColumns columns = this.record.getColumns();
+        DBColumns<PostgresqlColumn> columns = this.record.getColumns();
         String sql = ShellPostgresqlDataUtil.toUpdateSql(columns, this.record);
         ClipboardUtil.copy(sql);
     }

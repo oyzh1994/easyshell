@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.postgresql;
 import cn.oyzh.easyshell.data.db.file.ShellDBJsonTypeFileWriter;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataFormatter;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -32,7 +32,7 @@ public class PostgresqlJsonExportTest {
     public void escapesJsonpathAndByteaStrings() throws Exception {
         PostgresqlColumn jsonpath = column("c_jsonpath", "JSONPATH");
         PostgresqlColumn bytea = column("c_bytea", "BYTEA");
-        PostgresqlColumns columns = new PostgresqlColumns(List.of(jsonpath, bytea));
+        DBColumns<PostgresqlColumn> columns = new DBColumns<>(List.of(jsonpath, bytea));
         Map<String, Object> record = new LinkedHashMap<>();
         record.put("c_jsonpath", "$.\"row10\".\"name\"");
         record.put("c_bytea", "\\xD3D94468");

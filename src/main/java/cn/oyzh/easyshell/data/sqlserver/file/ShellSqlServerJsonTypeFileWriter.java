@@ -1,9 +1,10 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.sqlserver.file;
 
 //import cn.oyzh.common.file.LineFileWriter;
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
+//import cn.oyzh.easyshell.sqlserver.column.DBColumns<SqlServerColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 
 //import java.io.FileNotFoundException;
@@ -21,7 +22,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private SqlServerColumns columns;
+//    private DBColumns<SqlServerColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -46,7 +47,7 @@
 //     * @param columns  字段列表
 //     * @throws FileNotFoundException 文件未找到异常
 //     */
-//    public ShellSqlServerJsonTypeFileWriter(String filePath, DBDataExportConfig config, SqlServerColumns columns) throws FileNotFoundException {
+//    public ShellSqlServerJsonTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<SqlServerColumn> columns) throws FileNotFoundException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.writer = LineFileWriter.create(filePath, config.getCharset());

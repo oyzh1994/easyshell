@@ -1,9 +1,10 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.postgresql.file;
 
 //import cn.oyzh.common.file.LineFileWriter;
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-//import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+//import DBColumns<PostgresqlColumn>;
 //import cn.oyzh.fx.db.DBDialect;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import cn.oyzh.fx.db.util.DBUtil;
@@ -24,7 +25,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private PostgresqlColumns columns;
+//    private DBColumns<PostgresqlColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -44,7 +45,7 @@
 //     * @param columns  字段列表
 //     * @throws FileNotFoundException 文件未找到异常
 //     */
-//    public ShellPostgresqlSqlTypeFileWriter(String filePath, DBDataExportConfig config, PostgresqlColumns columns) throws FileNotFoundException {
+//    public ShellPostgresqlSqlTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<PostgresqlColumn> columns) throws FileNotFoundException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.writer = LineFileWriter.create(filePath, config.getCharset());

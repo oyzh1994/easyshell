@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.db2.handler;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -18,7 +19,6 @@ import cn.oyzh.easyshell.data.db2.file.ShellDb2DataFormatter;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.util.db2.ShellDb2DataUtil;
@@ -88,7 +88,7 @@ public class ShellDb2DataExportHandler extends DBDataExportHandler {
      * @return 类型文件写入器
      * @throws IOException IO异常
      */
-    private ShellDBTypeFileWriter initWriter(String filePath, Db2Columns columns) throws IOException {
+    private ShellDBTypeFileWriter initWriter(String filePath, DBColumns<Db2Column> columns) throws IOException {
         ShellDBDataFormatter formatter = new ShellDb2DataFormatter();
         if (this.isSqlType()) {
             return new ShellDBSqlTypeFileWriter(filePath, this.config, columns, formatter);
@@ -130,7 +130,7 @@ public class ShellDb2DataExportHandler extends DBDataExportHandler {
                 .map(column -> (Db2Column) column)
                 .filter(Db2Column::isDmlWritable)
                 .toList();
-        Db2Columns columns = new Db2Columns(exportColumns);
+        DBColumns<Db2Column> columns = new DBColumns<>(exportColumns);
         try (ShellDBTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
             this.writeHeader(writer, table, columns);
             if (!columns.isEmpty()) {
@@ -185,7 +185,7 @@ public class ShellDb2DataExportHandler extends DBDataExportHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, Db2Columns columns) throws Exception {
+    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DBColumns<Db2Column> columns) throws Exception {
         if (writer instanceof ShellDBSqlTypeFileWriter sqlTypeFileWriter) {
             sqlTypeFileWriter.setTable(table.getName());
         }
@@ -214,7 +214,7 @@ public class ShellDb2DataExportHandler extends DBDataExportHandler {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, Db2Columns columns, List<Db2Record> records) throws Exception {
+    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DBColumns<Db2Column> columns, List<Db2Record> records) throws Exception {
         List<Map<String, Object>> objects = new ArrayList<>();
         for (Db2Record object : records) {
             Map<String, Object> row = object.toMap();

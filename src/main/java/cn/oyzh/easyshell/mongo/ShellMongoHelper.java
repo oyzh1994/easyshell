@@ -1,10 +1,11 @@
 package cn.oyzh.easyshell.mongo;
 
+import cn.oyzh.fx.db.column.DBColumns;
+
 import cn.oyzh.common.security.TrustAllX509TrustManager;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellSSLConfig;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
 import cn.oyzh.i18n.I18nHelper;
 import cn.oyzh.ssh.util.PemUtil;
 
@@ -108,8 +109,8 @@ public class ShellMongoHelper {
      *
      * @return 结果
      */
-    public static MongoColumns bucketColumns() {
-        MongoColumns columns = new MongoColumns();
+    public static DBColumns<MongoColumn> bucketColumns() {
+        DBColumns<MongoColumn> columns = new DBColumns<>();
         MongoColumn idColumn = new MongoColumn("_id", I18nHelper.id());
         columns.add(idColumn);
         MongoColumn fileNameColumn = new MongoColumn("filename", I18nHelper.fileName());

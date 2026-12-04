@@ -6,7 +6,7 @@ import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.util.db2.ShellDb2ComplexValueUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -317,7 +317,7 @@ public class ShellDb2DataImportHelper {
      * @return 插入sql
      * @throws Exception 异常
      */
-    public static List<String> toInsertSql(Db2Columns columns, List<Db2Record> records, DBDataImportConfig config) throws Exception {
+    public static List<String> toInsertSql(DBColumns<Db2Column> columns, List<Db2Record> records, DBDataImportConfig config) throws Exception {
         List<String> insertSql = new ArrayList<>();
         List<Db2Column> columnList = columns.stream()
                 .filter(Db2Column::isDmlWritable)

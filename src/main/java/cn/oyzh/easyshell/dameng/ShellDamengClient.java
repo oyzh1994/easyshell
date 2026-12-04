@@ -6,7 +6,7 @@ import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
 import cn.oyzh.easyshell.dameng.function.DamengAlertFunctionParam;
 import cn.oyzh.easyshell.dameng.function.DamengCreateFunctionParam;
@@ -1058,55 +1058,55 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     //        }
     //    }
 
-    /**
-     * 查询创建类型语句
-     *
-     * @param connection 连接
-     * @param schema     模式名称
-     * @param type       类型
-     * @return 创建语句
-     */
-    private String showCreateType(Connection connection, String schema, DamengTypeDefinition type) {
-        try {
-            String sql = "SELECT DBMS_METADATA.GET_DDL(?, ?, ?) FROM DUAL";
-            this.printSql(sql);
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                statement.setString(1, type.getObjectType());
-                statement.setString(2, type.getName());
-                statement.setString(3, schema);
-                try (ResultSet resultSet = statement.executeQuery()) {
-                    String definition = resultSet.next() ? resultSet.getString(1) : "";
-                    return StringUtil.isBlank(definition) ? "" : definition.strip();
-                }
-            }
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 收集类型之间的依赖关系
-     *
-     * @param types 类型列表
-     */
-    private void collectTypeDependencies(List<DamengTypeDefinition> types) {
-        for (DamengTypeDefinition type : types) {
-            String definition = type.getCreateDefinition();
-            if (StringUtil.isBlank(definition)) {
-                continue;
-            }
-            for (DamengTypeDefinition dependency : types) {
-                if (type == dependency) {
-                    continue;
-                }
-                String dependencyName = dependency.getName().toUpperCase();
-                if (containsTypeReference(definition, dependency.getName())
-                        && !type.getDependencies().contains(dependencyName)) {
-                    type.getDependencies().add(dependencyName);
-                }
-            }
-        }
-    }
+//    /**
+//     * 查询创建类型语句
+//     *
+//     * @param connection 连接
+//     * @param schema     模式名称
+//     * @param type       类型
+//     * @return 创建语句
+//     */
+//    private String showCreateType(Connection connection, String schema, DamengTypeDefinition type) {
+//        try {
+//            String sql = "SELECT DBMS_METADATA.GET_DDL(?, ?, ?) FROM DUAL";
+//            this.printSql(sql);
+//            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+//                statement.setString(1, type.getObjectType());
+//                statement.setString(2, type.getName());
+//                statement.setString(3, schema);
+//                try (ResultSet resultSet = statement.executeQuery()) {
+//                    String definition = resultSet.next() ? resultSet.getString(1) : "";
+//                    return StringUtil.isBlank(definition) ? "" : definition.strip();
+//                }
+//            }
+//        } catch (Exception ex) {
+//            throw new ShellException(ex);
+//        }
+//    }
+//
+//    /**
+//     * 收集类型之间的依赖关系
+//     *
+//     * @param types 类型列表
+//     */
+//    private void collectTypeDependencies(List<DamengTypeDefinition> types) {
+//        for (DamengTypeDefinition type : types) {
+//            String definition = type.getCreateDefinition();
+//            if (StringUtil.isBlank(definition)) {
+//                continue;
+//            }
+//            for (DamengTypeDefinition dependency : types) {
+//                if (type == dependency) {
+//                    continue;
+//                }
+//                String dependencyName = dependency.getName().toUpperCase();
+//                if (containsTypeReference(definition, dependency.getName())
+//                        && !type.getDependencies().contains(dependencyName)) {
+//                    type.getDependencies().add(dependencyName);
+//                }
+//            }
+//        }
+//    }
 
     /**
      * 判断定义中是否引用了指定类型
@@ -1267,7 +1267,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();
-            DamengColumns columns = new DamengColumns();
+            DBColumns<DamengColumn> columns = new DBColumns<>();
             String sql;
             //            if (this.isDbaRole()) {
             //                sql = """
@@ -1422,7 +1422,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param columns    字段列表
      * @throws SQLException 异常
      */
-    private void initAutoIncrement(Connection connection, String schema, String name, DamengColumns columns, boolean isView) throws SQLException {
+    private void initAutoIncrement(Connection connection, String schema, String name, DBColumns<DamengColumn> columns, boolean isView) throws SQLException {
         // 判断自增
         DatabaseMetaData dbmd = connection.getMetaData();
         ResultSet resultSet = dbmd.getColumns(null, schema, name, null);
@@ -2830,7 +2830,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public List<DamengColumn> viewColumns(String database, String schema, String viewName) {
         schema = this.scopeOf(database, schema);
         try {
-            DamengColumns columns = new DamengColumns();
+            DBColumns<DamengColumn> columns = new DBColumns<>();
             String sql = """
                     SELECT
                         C.DATA_TYPE AS "Type",
@@ -2931,7 +2931,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param columns    视图字段列表
      */
     private void initViewGeneratedColumns(Connection connection, String schema, String viewName,
-                                          DamengColumns columns) {
+                                          DBColumns<DamengColumn> columns) {
         if (connection == null || StringUtil.isBlank(schema) || StringUtil.isBlank(viewName)
                 || columns == null || columns.isEmpty()) {
             return;
@@ -3077,9 +3077,9 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             List<DamengRecord> records = new ArrayList<>();
             boolean updatable = ShellDamengHelper.isViewUpdatable(connection, schema, viewName);
-            DamengColumns recordColumns = columns == null || columns.isEmpty()
-                    ? new DamengColumns(this.viewColumns(schema, viewName))
-                    : new DamengColumns(columns);
+            DBColumns<DamengColumn> recordColumns = columns == null || columns.isEmpty()
+                    ? new DBColumns<>(this.viewColumns(schema, viewName))
+                    : new DBColumns<>(columns);
             for (DamengColumn column : recordColumns) {
                 column.setTableName(viewName);
             }
@@ -3107,7 +3107,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
         DamengCreateTableParam param = (DamengCreateTableParam) p;
         Connection connection = null;
         try {
@@ -4135,7 +4135,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             statement.setObject(1, primaryKey.data());
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
-            DamengColumns columns = ShellDamengHelper.parseColumns(resultSet);
+            DBColumns<DamengColumn> columns = ShellDamengHelper.parseColumns(resultSet);
             DamengRecord record = new DamengRecord(columns);
             while (resultSet.next()) {
                 for (DamengColumn column : columns) {
@@ -4321,7 +4321,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 ShellColumnSelectParam param = new ShellColumnSelectParam(null, schema, newTableName);
                 param.setSchema(schema);
                 param.setTableName(newTableName);
-                DamengColumns columns = new DamengColumns(this.selectColumns(param));
+                DBColumns<DamengColumn> columns = new DBColumns<>(this.selectColumns(param));
                 StringBuilder builder = new StringBuilder();
                 for (DamengColumn column : columns) {
                     builder.append(DBUtil.wrap(column.getName(), DBDialect.DAMENG))

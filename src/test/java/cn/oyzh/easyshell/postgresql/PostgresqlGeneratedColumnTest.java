@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.postgresql;
 
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordProperty;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
@@ -21,7 +21,7 @@ public class PostgresqlGeneratedColumnTest {
         PostgresqlColumn text = column("c_text", 1);
         PostgresqlColumn upper = column("c_upper", 2);
         upper.setGenerated(true);
-        PostgresqlColumns columns = new PostgresqlColumns(List.of(text, upper));
+        DBColumns<PostgresqlColumn> columns = new DBColumns<>(List.of(text, upper));
         PostgresqlRecord record = new PostgresqlRecord(columns);
         record.putValue(text, "hello");
         PostgresqlRecordProperty property = record.putValue(upper, "HELLO");
@@ -104,7 +104,7 @@ public class PostgresqlGeneratedColumnTest {
         PostgresqlColumn text = column("c_text", 1);
         PostgresqlColumn upper = column("c_upper", 2);
         upper.setGenerated(true);
-        PostgresqlColumns columns = new PostgresqlColumns(List.of(text, upper));
+        DBColumns<PostgresqlColumn> columns = new DBColumns<>(List.of(text, upper));
         PostgresqlRecord record = new PostgresqlRecord(columns);
         record.putValue(text, "demo");
         record.putValue(upper, "DEMO");

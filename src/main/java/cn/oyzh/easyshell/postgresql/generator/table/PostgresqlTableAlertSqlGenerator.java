@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlAlertTableParam;
@@ -160,7 +160,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 字段重命名，PostgreSQL每列一条语句
         for (PostgresqlColumn column : param.getColumns()) {
-            if (PostgresqlColumns.isChanged(column) && column.isNameChanged()) {
+            if (DBObjectList.isChanged(column) && column.isNameChanged()) {
                 builder = new StringBuilder();
                 builder.append("ALTER TABLE ")
                         .append(fullName)
@@ -175,7 +175,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 删除字段，PostgreSQL不支持在一条语句中混合其他列操作
         for (PostgresqlColumn column : param.getColumns()) {
-            if (PostgresqlColumns.isDeleted(column)) {
+            if (DBObjectList.isDeleted(column)) {
                 builder = new StringBuilder();
                 builder.append("ALTER TABLE ")
                         .append(fullName)
@@ -188,7 +188,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 新增字段，PostgreSQL每列一条语句
         for (PostgresqlColumn column : param.getColumns()) {
-            if (PostgresqlColumns.isCreated(column)) {
+            if (DBObjectList.isCreated(column)) {
                 builder = new StringBuilder();
                 builder.append("ALTER TABLE ")
                         .append(fullName)
@@ -202,7 +202,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 修改字段
         for (PostgresqlColumn column : param.getColumns()) {
-            if (PostgresqlColumns.isChanged(column)) {
+            if (DBObjectList.isChanged(column)) {
                 String targetSerialType = column.getSerialType();
                 boolean isSerial = targetSerialType != null;
                 boolean isIdentity = column.isAutoIncrement() && !isSerial;
@@ -291,8 +291,8 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 注释
         for (PostgresqlColumn column : param.getColumns()) {
-            if (PostgresqlColumns.isChanged(column) || PostgresqlColumns.isCreated(column)) {
-                if (column.hasComment() && (column.isCommentChanged() || PostgresqlColumns.isCreated(column))) {
+            if (DBObjectList.isChanged(column) || DBObjectList.isCreated(column)) {
+                if (column.hasComment() && (column.isCommentChanged() || DBObjectList.isCreated(column))) {
                     StringBuilder commentBuilder = new StringBuilder();
                     commentBuilder.append("COMMENT ON COLUMN ")
                             .append(DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.POSTGRESQL))

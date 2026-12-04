@@ -4,7 +4,7 @@ package cn.oyzh.easyshell.mysql.record;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -35,14 +35,14 @@ public class MysqlRecord extends DBObject implements DBRecord, ObjectCopier<Mysq
     /**
      * 字段列表
      */
-    private MysqlColumns columns;
+    private DBColumns<MysqlColumn> columns;
 
     /**
      * 构造记录
      *
      * @param columns 字段列表
      */
-    public MysqlRecord(MysqlColumns columns) {
+    public MysqlRecord(DBColumns<MysqlColumn> columns) {
         this(columns, false);
     }
 
@@ -52,7 +52,7 @@ public class MysqlRecord extends DBObject implements DBRecord, ObjectCopier<Mysq
      * @param columns 字段列表
      */
     public MysqlRecord(List<MysqlColumn> columns) {
-        this(new MysqlColumns(columns), false);
+        this(new DBColumns<>(columns), false);
     }
 
     /**
@@ -62,7 +62,7 @@ public class MysqlRecord extends DBObject implements DBRecord, ObjectCopier<Mysq
      * @param readonly 是否只读
      */
     public MysqlRecord(List<MysqlColumn> columns, boolean readonly) {
-        this(new MysqlColumns(columns), readonly);
+        this(new DBColumns<>(columns), readonly);
     }
 
     /**
@@ -71,7 +71,7 @@ public class MysqlRecord extends DBObject implements DBRecord, ObjectCopier<Mysq
      * @param columns  字段列表
      * @param readonly 是否只读
      */
-    public MysqlRecord(MysqlColumns columns, boolean readonly) {
+    public MysqlRecord(DBColumns<MysqlColumn> columns, boolean readonly) {
         this.columns = columns;
         this.readonly = readonly;
     }
@@ -81,7 +81,7 @@ public class MysqlRecord extends DBObject implements DBRecord, ObjectCopier<Mysq
      *
      * @return 字段列表
      */
-    public MysqlColumns getColumns() {
+    public DBColumns<MysqlColumn> getColumns() {
         return columns;
     }
 

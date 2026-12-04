@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.query.dameng;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengHelper;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.fx.db.query.DBExecuteResult;
@@ -21,11 +21,11 @@ import java.util.List;
  * @since 2025-11-06
  */
 public abstract class ShellDamengQueryResult
-        extends DBExecuteResult<DamengColumn, DamengColumns, DamengRecord> {
+        extends DBExecuteResult<DamengColumn, DamengRecord> {
 
     @Override
-    public DamengColumns getColumns() {
-        return (DamengColumns) super.getColumns();
+    public DBColumns<DamengColumn> getColumns() {
+        return (DBColumns<DamengColumn>) super.getColumns();
     }
 
     @Override
@@ -34,12 +34,12 @@ public abstract class ShellDamengQueryResult
     }
 
     @Override
-    protected DamengColumns parseColumns(ResultSet resultSet) throws Exception {
+    protected DBColumns<DamengColumn> parseColumns(ResultSet resultSet) throws Exception {
         return ShellDamengHelper.parseColumns(resultSet);
     }
 
     @Override
-    protected DamengRecord createRecord(DamengColumns columns, boolean readonly) {
+    protected DamengRecord createRecord(DBColumns<DamengColumn> columns, boolean readonly) {
         return new DamengRecord(columns, readonly);
     }
 

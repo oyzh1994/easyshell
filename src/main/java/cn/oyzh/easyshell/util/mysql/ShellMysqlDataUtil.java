@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.util.mysql;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 import cn.oyzh.fx.db.DBDialect;
@@ -388,7 +388,7 @@ public class ShellMysqlDataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static String toInsertSql(MysqlColumns columns, MysqlRecord record, boolean includeFields) {
+    public static String toInsertSql(DBColumns<MysqlColumn> columns, MysqlRecord record, boolean includeFields) {
         List<String> list = toInsertSql(columns, List.of(record), includeFields);
         return CollectionUtil.getFirst(list);
     }
@@ -400,7 +400,7 @@ public class ShellMysqlDataUtil {
      * @param records 记录
      * @return 插入sql
      */
-    public static List<String> toInsertSql(MysqlColumns columns, List<MysqlRecord> records) {
+    public static List<String> toInsertSql(DBColumns<MysqlColumn> columns, List<MysqlRecord> records) {
         return toInsertSql(columns, records, false);
     }
 
@@ -412,7 +412,7 @@ public class ShellMysqlDataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static List<String> toInsertSql(MysqlColumns columns, List<MysqlRecord> records, boolean includeFields) {
+    public static List<String> toInsertSql(DBColumns<MysqlColumn> columns, List<MysqlRecord> records, boolean includeFields) {
         List<String> list = new ArrayList<>();
         String tableName = columns.tableName();
         List<MysqlColumn> columnList = columns.sortOfPosition();
@@ -460,7 +460,7 @@ public class ShellMysqlDataUtil {
      * @param record  记录
      * @return 修改sql
      */
-    public static String toUpdateSql(MysqlColumns columns, MysqlRecord record) {
+    public static String toUpdateSql(DBColumns<MysqlColumn> columns, MysqlRecord record) {
         MysqlRecordPrimaryKey primaryKey = ShellMysqlUtil.initPrimaryKey(columns, record);
         String tableName = columns.tableName();
         StringBuilder builder = new StringBuilder();
@@ -579,7 +579,7 @@ public class ShellMysqlDataUtil {
     //     * @param records 记录
     //     * @return 插入json
     //     */
-    //    public static List<Map<String, Object>> toInsertJson(MysqlColumns columns, List<MysqlRecord> records) {
+    //    public static List<Map<String, Object>> toInsertJson(DBColumns<MysqlColumn> columns, List<MysqlRecord> records) {
     //        List<Map<String, Object>> list = new ArrayList<>();
     //        List<MysqlColumn> columnList = columns.sortOfPosition();
     //        for (MysqlRecord record : records) {
@@ -601,7 +601,7 @@ public class ShellMysqlDataUtil {
     //     * @param records 记录
     //     * @return 插入xml
     //     */
-    //    public static List<Map<String, Object>> toInsertXml(MysqlColumns columns, List<MysqlRecord> records) {
+    //    public static List<Map<String, Object>> toInsertXml(DBColumns<MysqlColumn> columns, List<MysqlRecord> records) {
     //        List<Map<String, Object>> list = new ArrayList<>();
     //        List<MysqlColumn> columnList = columns.sortOfPosition();
     //        for (MysqlRecord record : records) {
@@ -623,7 +623,7 @@ public class ShellMysqlDataUtil {
     //     * @param records 记录
     //     * @return 插入csv
     //     */
-    //    public static List<List<Object>> toInsertCsv(MysqlColumns columns, List<MysqlRecord> records) {
+    //    public static List<List<Object>> toInsertCsv(DBColumns<MysqlColumn> columns, List<MysqlRecord> records) {
     //        List<List<Object>> list = new ArrayList<>();
     //        List<MysqlColumn> columnList = columns.sortOfPosition();
     //        for (MysqlRecord record : records) {
@@ -645,7 +645,7 @@ public class ShellMysqlDataUtil {
     //     * @param records 记录
     //     * @return 插入html
     //     */
-    //    public static List<List<Object>> toInsertHtml(MysqlColumns columns, List<MysqlRecord> records) {
+    //    public static List<List<Object>> toInsertHtml(DBColumns<MysqlColumn> columns, List<MysqlRecord> records) {
     //        List<List<Object>> list = new ArrayList<>();
     //        List<MysqlColumn> columnList = columns.sortOfPosition();
     //        for (MysqlRecord record : records) {
@@ -667,7 +667,7 @@ public class ShellMysqlDataUtil {
     //     * @param records 记录
     //     * @return 插入xls
     //     */
-    //    public static List<List<Object>> toInsertXls(MysqlColumns columns, List<MysqlRecord> records) {
+    //    public static List<List<Object>> toInsertXls(DBColumns<MysqlColumn> columns, List<MysqlRecord> records) {
     //        List<List<Object>> list = new ArrayList<>();
     //        List<MysqlColumn> columnList = columns.sortOfPosition();
     //        for (MysqlRecord record : records) {

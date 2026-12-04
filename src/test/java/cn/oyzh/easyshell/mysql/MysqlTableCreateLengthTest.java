@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.mysql;
 
+import cn.oyzh.fx.db.column.DBColumns;
+
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.table.MysqlCreateTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
@@ -77,7 +78,7 @@ public class MysqlTableCreateLengthTest {
 
         MysqlCreateTableParam param = new MysqlCreateTableParam(table);
         param.setTable(table);
-        param.setColumns(new MysqlColumns(List.of(columns)));
+        param.setColumns(new DBColumns<>(List.of(columns)));
         return param;
     }
 

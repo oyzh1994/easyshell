@@ -1,3 +1,4 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.sqlite.table;
 //
 //import cn.oyzh.common.dto.Paging;
@@ -7,7 +8,7 @@
 //import cn.oyzh.easyshell.popups.db.ShellDBPageSettingPopupController;
 //import cn.oyzh.easyshell.popups.db.ShellDBRecordFilterPopupController;
 //import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
+//import DBColumns<SQLiteColumn>;
 //import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 //import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
 //import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
@@ -116,7 +117,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private SQLiteColumns columns;
+//    private DBColumns<SQLiteColumn> columns;
 //
 //    /**
 //     * 设置
@@ -212,7 +213,7 @@
 //     *
 //     * @param columns 列数据
 //     */
-//    private void initColumns(SQLiteColumns columns) {
+//    private void initColumns(DBColumns<SQLiteColumn> columns) {
 //        this.columns = columns;
 //        this.recordTable.setRecordColumns(columns);
 //    }
@@ -231,7 +232,7 @@
 //     */
 //    @FXML
 //    private void addRecord() {
-//        SQLiteRecord record = new SQLiteRecord(new SQLiteColumns(this.columns));
+//        SQLiteRecord record = new SQLiteRecord(new DBColumns<>(this.columns));
 //        record.setCreated(true);
 //        for (SQLiteColumn column : record.getColumns()) {
 //            Object val = null;

@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.terminal.oracle;
 
+import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -349,7 +350,7 @@ public class OracleTerminalPane extends DBTerminalPane {
 //     */
 //    private String formatResultSet(ShellOracleExecuteResult result) {
 //        StringBuilder sb = new StringBuilder();
-//        OracleColumns columns = result.getColumns();
+//        DBColumns<OracleColumn> columns = result.getColumns();
 //        List<OracleRecord> records = result.getRecords();
 //        if (columns == null || records == null) {
 //            return "";

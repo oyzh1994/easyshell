@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.query.h2;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.ShellH2Helper;
 import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.column.H2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;
@@ -25,11 +25,11 @@ import java.util.Map;
  * @since 2026-11-02
  */
 public abstract class ShellH2QueryResult
-        extends DBExecuteResult<H2Column, H2Columns, H2Record> {
+        extends DBExecuteResult<H2Column, H2Record> {
 
     @Override
-    public H2Columns getColumns() {
-        return (H2Columns) super.getColumns();
+    public DBColumns<H2Column> getColumns() {
+        return (DBColumns<H2Column>) super.getColumns();
     }
 
     @Override
@@ -38,8 +38,8 @@ public abstract class ShellH2QueryResult
     }
 
     @Override
-    protected H2Columns parseColumns(ResultSet resultSet) throws Exception {
-        H2Columns columns = new H2Columns();
+    protected DBColumns<H2Column> parseColumns(ResultSet resultSet) throws Exception {
+        DBColumns<H2Column> columns = new DBColumns<>();
         ResultSetMetaData metaData = resultSet.getMetaData();
         for (int index = 1; index <= metaData.getColumnCount(); index++) {
             H2Column column = new H2Column();
@@ -64,7 +64,7 @@ public abstract class ShellH2QueryResult
     }
 
     @Override
-    protected H2Record createRecord(H2Columns columns, boolean readonly) {
+    protected H2Record createRecord(DBColumns<H2Column> columns, boolean readonly) {
         return new H2Record(columns, readonly);
     }
 
@@ -133,7 +133,7 @@ public abstract class ShellH2QueryResult
 //    /**
 //     * 字段列表
 //     */
-//    protected H2Columns columns;
+//    protected DBColumns<H2Column> columns;
 //
 //    /**
 //     * 行列表
@@ -220,8 +220,8 @@ public abstract class ShellH2QueryResult
 //     *
 //     * @return 字段列表
 //     */
-//    public H2Columns getColumns() {
-//        return this.columns == null ? new H2Columns() : this.columns;
+//    public DBColumns<H2Column> getColumns() {
+//        return this.columns == null ? new DBColumns<>() : this.columns;
 //    }
 //
 //    /**
@@ -229,7 +229,7 @@ public abstract class ShellH2QueryResult
 //     *
 //     * @param columns 字段列表
 //     */
-//    public void setColumns(H2Columns columns) {
+//    public void setColumns(DBColumns<H2Column> columns) {
 //        this.columns = columns;
 //    }
 //

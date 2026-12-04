@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.h2.view;
 
+import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
-import cn.oyzh.easyshell.h2.column.H2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.object.DBObject;
 
@@ -48,8 +49,8 @@ public class H2View extends DBObject implements DBView, ObjectCopier<H2View>, Ob
     }
 
     @Override
-    public H2Columns newColumns() {
-        return new H2Columns();
+    public DBColumns<H2Column> newColumns() {
+        return new DBColumns<>();
     }
 
     @Override
@@ -58,8 +59,8 @@ public class H2View extends DBObject implements DBView, ObjectCopier<H2View>, Ob
             return;
         }
         this.copyView(view);
-        H2Columns columns = (H2Columns) view.getColumns();
-        this.setColumns(columns == null ? null : new H2Columns(new ArrayList<>(columns)));
+        DBColumns<H2Column> columns = (DBColumns<H2Column>) view.getColumns();
+        this.setColumns(columns == null ? null : new DBColumns<>(new ArrayList<>(columns)));
         this.setUpdateMapping(view.getUpdateMapping());
     }
 

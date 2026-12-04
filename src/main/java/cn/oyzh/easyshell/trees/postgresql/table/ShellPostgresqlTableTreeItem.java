@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.trees.postgresql.table;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
@@ -11,7 +12,6 @@ import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlDeleteRecordParam;
@@ -58,7 +58,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
     /**
      * 表列信息缓存
      */
-    private PostgresqlColumns columns;
+    private DBColumns<PostgresqlColumn> columns;
 
     /**
      * 构造Postgresql数据库树表节点
@@ -321,7 +321,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
      */
     public PostgresqlColumn getPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new PostgresqlColumns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         PostgresqlColumn dbColumn = null;
         for (PostgresqlColumn column : this.columns.primaryKeys()) {
@@ -345,7 +345,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
      */
     public boolean hasPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new PostgresqlColumns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         return !this.columns.primaryKeys().isEmpty();
     }

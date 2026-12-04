@@ -3,12 +3,12 @@ package cn.oyzh.easyshell.trees.db2.table;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
 import cn.oyzh.easyshell.db2.index.Db2Index;
 import cn.oyzh.easyshell.db2.record.Db2DeleteRecordParam;
@@ -47,7 +47,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
     /**
      * 表列信息缓存
      */
-    private Db2Columns columns;
+    private DBColumns<Db2Column> columns;
 
     /**
      * 构造Db2数据库树表节点
@@ -309,7 +309,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      */
     public Db2Column getPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new Db2Columns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         Db2Column dbColumn = null;
         for (Db2Column column : this.columns.primaryKeys()) {
@@ -333,7 +333,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      */
     public boolean hasPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new Db2Columns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         return !this.columns.primaryKeys().isEmpty();
     }

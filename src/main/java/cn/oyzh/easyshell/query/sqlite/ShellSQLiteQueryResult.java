@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.query.sqlite;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.ShellSqliteHelper;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
@@ -25,11 +25,11 @@ import java.util.Map;
  * @since 2026-11-02
  */
 public abstract class ShellSQLiteQueryResult
-        extends DBExecuteResult<SQLiteColumn, SQLiteColumns, SQLiteRecord> {
+        extends DBExecuteResult<SQLiteColumn, SQLiteRecord> {
 
     @Override
-    public SQLiteColumns getColumns() {
-        return (SQLiteColumns) super.getColumns();
+    public DBColumns<SQLiteColumn> getColumns() {
+        return (DBColumns<SQLiteColumn>) super.getColumns();
     }
 
     @Override
@@ -38,8 +38,8 @@ public abstract class ShellSQLiteQueryResult
     }
 
     @Override
-    protected SQLiteColumns parseColumns(ResultSet resultSet) throws Exception {
-        SQLiteColumns columns = new SQLiteColumns();
+    protected DBColumns<SQLiteColumn> parseColumns(ResultSet resultSet) throws Exception {
+        DBColumns<SQLiteColumn> columns = new DBColumns<>();
         ResultSetMetaData metaData = resultSet.getMetaData();
         for (int index = 1; index <= metaData.getColumnCount(); index++) {
             SQLiteColumn column = new SQLiteColumn();
@@ -70,7 +70,7 @@ public abstract class ShellSQLiteQueryResult
     }
 
     @Override
-    protected SQLiteRecord createRecord(SQLiteColumns columns, boolean readonly) {
+    protected SQLiteRecord createRecord(DBColumns<SQLiteColumn> columns, boolean readonly) {
         return new SQLiteRecord(columns, readonly);
     }
 
@@ -128,7 +128,7 @@ public abstract class ShellSQLiteQueryResult
 //    /**
 //     * 字段列表
 //     */
-//    protected SQLiteColumns columns;
+//    protected DBColumns<SQLiteColumn> columns;
 //
 //    /**
 //     * 行列表
@@ -215,8 +215,8 @@ public abstract class ShellSQLiteQueryResult
 //     *
 //     * @return 字段列表
 //     */
-//    public SQLiteColumns getColumns() {
-//        return this.columns == null ? new SQLiteColumns() : this.columns;
+//    public DBColumns<SQLiteColumn> getColumns() {
+//        return this.columns == null ? new DBColumns<>() : this.columns;
 //    }
 //
 //    /**
@@ -224,7 +224,7 @@ public abstract class ShellSQLiteQueryResult
 //     *
 //     * @param columns 字段列表
 //     */
-//    public void setColumns(SQLiteColumns columns) {
+//    public void setColumns(DBColumns<SQLiteColumn> columns) {
 //        this.columns = columns;
 //    }
 //

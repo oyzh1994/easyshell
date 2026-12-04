@@ -1,9 +1,10 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.oracle.view;
 //
 //import cn.oyzh.common.dto.Paging;
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.easyshell.oracle.column.OracleColumn;
-//import cn.oyzh.easyshell.oracle.column.OracleColumns;
+//import DBColumns<OracleColumn>;
 //import cn.oyzh.easyshell.oracle.record.OracleRecord;
 //import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
 //import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
@@ -119,7 +120,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private OracleColumns columns;
+//    private DBColumns<OracleColumn> columns;
 //
 //    /**
 //     * 设置
@@ -220,7 +221,7 @@
 //     *
 //     * @param columns 列数据
 //     */
-//    private void initColumns(OracleColumns columns) {
+//    private void initColumns(DBColumns<OracleColumn> columns) {
 //        // 设置字段列表
 //        this.columns = columns;
 //        // 数据列集合
@@ -249,7 +250,7 @@
 //     */
 //    @FXML
 //    private void addRecord() {
-//        OracleRecord record = new OracleRecord(new OracleColumns(this.columns));
+//        OracleRecord record = new OracleRecord(new DBColumns<>(this.columns));
 //        record.setCreated(true);
 //        for (OracleColumn column : record.getColumns()) {
 //            Object val = null;

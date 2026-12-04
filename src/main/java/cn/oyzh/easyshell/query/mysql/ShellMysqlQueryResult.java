@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.query.mysql;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlHelper;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
 import cn.oyzh.fx.db.query.DBExecuteResult;
@@ -22,11 +22,11 @@ import java.util.List;
  * @since 2025-11-06
  */
 public abstract class ShellMysqlQueryResult
-        extends DBExecuteResult<MysqlColumn, MysqlColumns, MysqlRecord> {
+        extends DBExecuteResult<MysqlColumn, MysqlRecord> {
 
     @Override
-    public MysqlColumns getColumns() {
-        return (MysqlColumns) super.getColumns();
+    public DBColumns<MysqlColumn> getColumns() {
+        return (DBColumns<MysqlColumn>) super.getColumns();
     }
 
     @Override
@@ -35,12 +35,12 @@ public abstract class ShellMysqlQueryResult
     }
 
     @Override
-    protected MysqlColumns parseColumns(ResultSet resultSet) throws Exception {
+    protected DBColumns<MysqlColumn> parseColumns(ResultSet resultSet) throws Exception {
         return ShellMysqlHelper.parseColumns(resultSet);
     }
 
     @Override
-    protected MysqlRecord createRecord(MysqlColumns columns, boolean readonly) {
+    protected MysqlRecord createRecord(DBColumns<MysqlColumn> columns, boolean readonly) {
         return new MysqlRecord(columns, readonly);
     }
 

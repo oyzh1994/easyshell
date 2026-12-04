@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.oracle.generator.table;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
@@ -132,7 +132,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 字段重命名
         for (OracleColumn column : param.getColumns()) {
-            if (OracleColumns.isChanged(column) && column.isNameChanged()) {
+            if (DBObjectList.isChanged(column) && column.isNameChanged()) {
                 String renameSql = "ALTER TABLE " + fullName + " RENAME COLUMN "
                         + DBUtil.wrap(column.originalName(), DBDialect.ORACLE) + " TO "
                         + DBUtil.wrap(column.getName(), DBDialect.ORACLE) + ";";
@@ -142,7 +142,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 删除字段
         for (OracleColumn column : param.getColumns()) {
-            if (OracleColumns.isDeleted(column)) {
+            if (DBObjectList.isDeleted(column)) {
                 this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
                         + DBUtil.wrap(column.getName(), DBDialect.ORACLE) + ";");
             }
@@ -156,7 +156,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         builder.append(" ADD (\n");
         len = builder.length();
         for (OracleColumn column : param.getColumns()) {
-            if (OracleColumns.isCreated(column)) {
+            if (DBObjectList.isCreated(column)) {
                 builder.append("\t");
                 builder.append(DBUtil.wrap(column.getName(), DBDialect.ORACLE));
                 this.appendColumnType(builder, column, true);
@@ -180,7 +180,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 修改字段
         for (OracleColumn column : param.getColumns()) {
-            if (OracleColumns.isChanged(column) && this.hasDefinitionChanged(column)) {
+            if (DBObjectList.isChanged(column) && this.hasDefinitionChanged(column)) {
                 if (dependentVirtualColumns.contains(column)) {
                     continue;
                 }
@@ -210,7 +210,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         for (OracleColumn column : param.getColumns()) {
-            if (OracleColumns.isCreated(column)) {
+            if (DBObjectList.isCreated(column)) {
                 this.autoIncrementHandle(param, column);
             }
         }
@@ -227,7 +227,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
 
         // 注释
         for (OracleColumn column : param.getColumns()) {
-            if (OracleColumns.isChanged(column) || OracleColumns.isCreated(column)) {
+            if (DBObjectList.isChanged(column) || DBObjectList.isCreated(column)) {
                 if (column.hasComment() && column.isCommentChanged()) {
                     String commentSql = "COMMENT ON COLUMN "
                             + DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE)
@@ -321,17 +321,17 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      */
     private List<OracleColumn> dependentVirtualColumns(OracleAlertTableParam param) {
         List<OracleColumn> changedBaseColumns = param.getColumns().stream()
-                .filter(column -> !OracleColumns.isCreated(column))
-                .filter(column -> !OracleColumns.isDeleted(column))
-                .filter(column -> OracleColumns.isChanged(column) && this.hasDefinitionChanged(column))
+                .filter(column -> !DBObjectList.isCreated(column))
+                .filter(column -> !DBObjectList.isDeleted(column))
+                .filter(column -> DBObjectList.isChanged(column) && this.hasDefinitionChanged(column))
                 .toList();
         if (changedBaseColumns.isEmpty()) {
             return List.of();
         }
         List<OracleColumn> virtualColumns = param.getColumns().stream()
                 .filter(column -> column.isGenerated()
-                        && !OracleColumns.isCreated(column)
-                        && !OracleColumns.isDeleted(column))
+                        && !DBObjectList.isCreated(column)
+                        && !DBObjectList.isDeleted(column))
                 .toList();
         Set<OracleColumn> dependent = new HashSet<>();
         for (OracleColumn virtualColumn : virtualColumns) {
@@ -469,7 +469,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      * 维护兼容Oracle 11g的序列和触发器式自增。
      */
     protected void autoIncrementHandle(OracleAlertTableParam param, OracleColumn column) {
-        if (!OracleColumns.isCreated(column) && !column.isAutoIncrementChanged()
+        if (!DBObjectList.isCreated(column) && !column.isAutoIncrementChanged()
                 && !column.isNameChanged() && !column.isAutoIncrementTypeChanged()) {
             return;
         }
@@ -477,7 +477,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         // Oracle不支持把已有普通列通过MODIFY转换为IDENTITY列。
         // 对已有列使用等价的序列和触发器实现，新建列仍保留原生IDENTITY。
         boolean targetIdentity = this.isIdentity(column)
-                && (OracleColumns.isCreated(column) || originalIdentity);
+                && (DBObjectList.isCreated(column) || originalIdentity);
         String sourceColumnName = column.isNameChanged() ? column.originalName() : column.getName();
         String generatedSequenceName = autoIncrementObjectName(param.tableName(), sourceColumnName, "SEQ");
         String generatedTriggerName = autoIncrementObjectName(param.tableName(), sourceColumnName, "TRG");
@@ -496,7 +496,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
         String targetColumnName = DBUtil.wrap(column.getName(), DBDialect.ORACLE);
         if (targetIdentity && !originalIdentity) {
-            if (!OracleColumns.isCreated(column)) {
+            if (!DBObjectList.isCreated(column)) {
                 if (column.isAutoIncrementOriginal()) {
                     this.dropAutoIncrementTrigger(param, oldTriggerName);
                     if (!customSequence) {
@@ -534,11 +534,11 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
         boolean createSequence = !customSequence
-                && (OracleColumns.isCreated(column) || !column.isAutoIncrementOriginal()
+                && (DBObjectList.isCreated(column) || !column.isAutoIncrementOriginal()
                 || !oldSequenceName.equals(targetSequenceName));
         if (createSequence) {
             this.createAutoIncrementSequence(param, targetSequenceName, column.getName(),
-                    OracleColumns.isCreated(column));
+                    DBObjectList.isCreated(column));
         }
         this.sqlList.add("CREATE OR REPLACE TRIGGER " + DBUtil.wrap(param.getSchema(), targetTriggerName, DBDialect.ORACLE)
                 + " BEFORE INSERT ON " + tableFullName

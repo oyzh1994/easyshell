@@ -1,14 +1,15 @@
 package cn.oyzh.easyshell.data.sqlserver.handler;
 
+import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
@@ -105,7 +106,7 @@ public class ShellSqlServerDataImportHandler extends DBDataImportHandler<String>
                     return;
                 }
                 // 获取数据库表字段
-                SqlServerColumns dbColumns = new SqlServerColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.schema, tableName)));
+                DBColumns<SqlServerColumn> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.schema, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -208,7 +209,7 @@ public class ShellSqlServerDataImportHandler extends DBDataImportHandler<String>
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(SqlServerColumns columns, List<SqlServerRecord> records) throws Exception {
+    private void writeRecord(DBColumns<SqlServerColumn> columns, List<SqlServerRecord> records) throws Exception {
         List<String> sqlList = ShellSqlServerDataImportHelper.toInsertSql(columns, records, this.config);
          this.addInsert(sqlList);
     }

@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.util.h2;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.column.H2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
@@ -71,7 +71,7 @@ public final class ShellH2DataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static String toInsertSql(H2Columns columns, H2Record record, boolean includeFields) {
+    public static String toInsertSql(DBColumns<H2Column> columns, H2Record record, boolean includeFields) {
         List<String> sqlList = toInsertSql(columns, List.of(record), includeFields);
         return CollectionUtil.getFirst(sqlList);
     }
@@ -83,7 +83,7 @@ public final class ShellH2DataUtil {
      * @param records 记录
      * @return 插入sql
      */
-    public static List<String> toInsertSql(H2Columns columns, List<H2Record> records) {
+    public static List<String> toInsertSql(DBColumns<H2Column> columns, List<H2Record> records) {
         return toInsertSql(columns, records, false);
     }
 
@@ -95,7 +95,7 @@ public final class ShellH2DataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static List<String> toInsertSql(H2Columns columns, List<H2Record> records, boolean includeFields) {
+    public static List<String> toInsertSql(DBColumns<H2Column> columns, List<H2Record> records, boolean includeFields) {
         List<String> list = new ArrayList<>();
         String tableName = columns.tableName();
         List<H2Column> columnList = columns.sortOfPosition().stream()
@@ -140,7 +140,7 @@ public final class ShellH2DataUtil {
      * @param record  记录
      * @return 修改sql
      */
-    public static String toUpdateSql(H2Columns columns, H2Record record) {
+    public static String toUpdateSql(DBColumns<H2Column> columns, H2Record record) {
         H2RecordPrimaryKey primaryKey = ShellH2Util.initPrimaryKey(columns, record);
         String tableName = columns.tableName();
         StringBuilder builder = new StringBuilder();

@@ -1,7 +1,8 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.oracle.file;
 
 //import cn.oyzh.easyshell.oracle.column.OracleColumn;
-//import cn.oyzh.easyshell.oracle.column.OracleColumns;
+//import DBColumns<OracleColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import cn.oyzh.store.file.CsvFileWriter;
 
@@ -19,7 +20,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private OracleColumns columns;
+//    private DBColumns<OracleColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -39,7 +40,7 @@
 //     * @param columns  字段列表
 //     * @throws IOException IO 异常
 //     */
-//    public ShellOracleCsvTypeFileWriter(String filePath, DBDataExportConfig config, OracleColumns columns) throws IOException {
+//    public ShellOracleCsvTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<OracleColumn> columns) throws IOException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.writer = new CsvFileWriter(filePath, config);

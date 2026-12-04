@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.dameng.table;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;
 import cn.oyzh.easyshell.dameng.index.DamengIndex;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
@@ -15,7 +15,7 @@ import cn.oyzh.fx.db.object.DBObjects;
  * @author oyzh
  * @since 2025-11-06
  */
-public class DamengAlertTableParam extends ShellTableAlertParam<DamengTable, DamengColumn, DamengColumns, DamengCheck, DBObjects<DamengCheck>, DamengIndex, DBObjects<DamengIndex>, DamengTrigger, DBObjects<DamengTrigger>, DamengForeignKey, DBObjects<DamengForeignKey>> {
+public class DamengAlertTableParam extends ShellTableAlertParam<DamengTable, DamengColumn, DamengCheck, DBObjects<DamengCheck>, DamengIndex, DBObjects<DamengIndex>, DamengTrigger, DBObjects<DamengTrigger>, DamengForeignKey, DBObjects<DamengForeignKey>> {
     /**
      * 构造参数
      *

@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.db2.view;
 
+import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.object.DBObject;
 
@@ -19,8 +20,8 @@ import cn.oyzh.fx.db.object.DBObject;
 public class Db2View extends DBObject implements DBView, ObjectCopier<Db2View>, ObjectComparator<Db2View> {
 
     @Override
-    public Db2Columns newColumns() {
-        return new Db2Columns();
+    public DBColumns<Db2Column> newColumns() {
+        return new DBColumns<>();
     }
 
     @Override

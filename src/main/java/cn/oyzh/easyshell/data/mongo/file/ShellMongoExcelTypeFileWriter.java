@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.data.mongo.file;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.xls.WorkbookHelper;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.Row;
@@ -29,7 +29,7 @@ public class ShellMongoExcelTypeFileWriter extends ShellMongoTypeFileWriter {
     /**
      * 字段列表
      */
-    private MongoColumns columns;
+    private DBColumns<MongoColumn> columns;
 
     /**
      * 导出配置
@@ -59,7 +59,7 @@ public class ShellMongoExcelTypeFileWriter extends ShellMongoTypeFileWriter {
      * @param columns  字段列表
      * @throws IOException IO异常
      */
-    public ShellMongoExcelTypeFileWriter(String filePath, DBDataExportConfig config, MongoColumns columns) throws IOException {
+    public ShellMongoExcelTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<MongoColumn> columns) throws IOException {
         this.columns = columns;
         this.config = config;
         this.filePath = filePath;

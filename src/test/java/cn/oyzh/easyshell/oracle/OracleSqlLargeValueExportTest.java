@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.oracle;
 import cn.oyzh.easyshell.data.db.file.ShellDBSqlTypeFileWriter;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataFormatter;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
@@ -28,7 +28,7 @@ public class OracleSqlLargeValueExportTest {
         column.setTableName("T_LARGE");
         column.setPosition(1);
         column.setType("CLOB");
-        OracleColumns columns = new OracleColumns(List.of(column));
+        DBColumns<OracleColumn> columns = new DBColumns<>(List.of(column));
         DBDataExportConfig config = new DBDataExportConfig();
         Map<String, Object> record = new HashMap<>();
         record.put("C_CLOB", new SerialClob("x".repeat(5000).toCharArray()));
@@ -54,7 +54,7 @@ public class OracleSqlLargeValueExportTest {
         clob.setTableName("T_LARGE");
         clob.setPosition(2);
         clob.setType("CLOB");
-        OracleColumns columns = new OracleColumns(List.of(id, clob));
+        DBColumns<OracleColumn> columns = new DBColumns<>(List.of(id, clob));
         OracleRecord record = new OracleRecord(columns);
         record.putValue("ID", 1);
         record.putValue("C_CLOB", "C".repeat(4000));

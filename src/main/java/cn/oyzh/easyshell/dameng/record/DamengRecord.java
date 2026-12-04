@@ -4,7 +4,7 @@ package cn.oyzh.easyshell.dameng.record;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -35,14 +35,14 @@ public class DamengRecord extends DBObject implements DBRecord, ObjectCopier<Dam
     /**
      * 字段列表
      */
-    private DamengColumns columns;
+    private DBColumns<DamengColumn> columns;
 
     /**
      * 构造记录
      *
      * @param columns 字段列表
      */
-    public DamengRecord(DamengColumns columns) {
+    public DamengRecord(DBColumns<DamengColumn> columns) {
         this(columns, false);
     }
 
@@ -52,7 +52,7 @@ public class DamengRecord extends DBObject implements DBRecord, ObjectCopier<Dam
      * @param columns 字段列表
      */
     public DamengRecord(List<DamengColumn> columns) {
-        this(new DamengColumns(columns), false);
+        this(new DBColumns<>(columns), false);
     }
 
     /**
@@ -62,7 +62,7 @@ public class DamengRecord extends DBObject implements DBRecord, ObjectCopier<Dam
      * @param readonly 是否只读
      */
     public DamengRecord(List<DamengColumn> columns, boolean readonly) {
-        this(new DamengColumns(columns), readonly);
+        this(new DBColumns<>(columns), readonly);
     }
 
     /**
@@ -71,7 +71,7 @@ public class DamengRecord extends DBObject implements DBRecord, ObjectCopier<Dam
      * @param columns  字段列表
      * @param readonly 是否只读
      */
-    public DamengRecord(DamengColumns columns, boolean readonly) {
+    public DamengRecord(DBColumns<DamengColumn> columns, boolean readonly) {
         this.columns = columns;
         this.readonly = readonly;
     }
@@ -81,7 +81,7 @@ public class DamengRecord extends DBObject implements DBRecord, ObjectCopier<Dam
      *
      * @return 字段列表
      */
-    public DamengColumns getColumns() {
+    public DBColumns<DamengColumn> getColumns() {
         return columns;
     }
 

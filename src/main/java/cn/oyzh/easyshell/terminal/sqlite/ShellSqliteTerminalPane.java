@@ -1,10 +1,11 @@
 package cn.oyzh.easyshell.terminal.sqlite;
 
+import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellSetting;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.store.ShellSettingStore;
 import cn.oyzh.easyshell.terminal.ShellTerminalHistoryHandler;
@@ -242,7 +243,7 @@ public class ShellSqliteTerminalPane extends DBTerminalPane {
 //     */
 //    private String formatResultSet(ShellSQLiteExecuteResult result) {
 //        StringBuilder sb = new StringBuilder();
-//        SQLiteColumns columns = result.getColumns();
+//        DBColumns<SQLiteColumn> columns = result.getColumns();
 //        List<SQLiteRecord> records = result.getRecords();
 //        if (columns == null || records == null) {
 //            return "";

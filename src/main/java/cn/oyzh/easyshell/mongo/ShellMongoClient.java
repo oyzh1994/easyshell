@@ -9,6 +9,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.Competitor;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
@@ -29,7 +30,6 @@ import cn.oyzh.easyshell.mongo.bucket.MongoBucketFile;
 import cn.oyzh.easyshell.mongo.collection.MongoCollection;
 import cn.oyzh.easyshell.mongo.collection.MongoCollectionOptions;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
-import cn.oyzh.easyshell.mongo.column.MongoColumns;
 import cn.oyzh.easyshell.mongo.condition.MongoConditionUtil;
 import cn.oyzh.easyshell.mongo.database.MongoDatabase;
 import cn.oyzh.easyshell.mongo.function.MongoFunction;
@@ -1264,7 +1264,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
     //     * @param file    文件
     //     * @return 结果
     //     */
-    //    private MongoRecord toBucketRecord(MongoColumns columns, GridFSFile file) {
+    //    private MongoRecord toBucketRecord(DBColumns<MongoColumn> columns, GridFSFile file) {
     //        MongoRecord record = new MongoRecord(columns, true);
     //        BsonValue id = file.getId();
     //        long length = file.getLength();
@@ -1297,7 +1297,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
     //        Bson filters = MongoConditionUtil.buildCondition(param.getFilters());
     //        GridFSFindIterable iterable = bucket.find(filters).limit(limit).skip(skip);
     //        List<MongoRecord> records = new ArrayList<>();
-    //        MongoColumns columns = this.bucketColumns();
+    //        DBColumns<MongoColumn> columns = this.bucketColumns();
     //        for (MongoColumn column : columns) {
     //            column.setDbName(dbName);
     //            column.setCollectionName(bucketName);
@@ -1324,7 +1324,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
     //        Bson filters = MongoConditionUtil.buildCondition(param.getFilters());
     //        GridFSFindIterable iterable = bucket.find(filters).limit(limit).skip(skip);
     //        List<MongoRecord> records = new ArrayList<>();
-    //        MongoColumns columns = this.bucketColumns();
+    //        DBColumns<MongoColumn> columns = this.bucketColumns();
     //        for (MongoColumn column : columns) {
     //            column.setDbName(dbName);
     //            column.setCollectionName(bucketName);
@@ -1375,7 +1375,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
     //        GridFSBucket bucket = this.bucket(dbName, bucketName);
     //        Bson filters = Filters.eq(ShellMongoUtil.ID, _id);
     //        GridFSFindIterable iterable = bucket.find(filters).limit(1);
-    //        MongoColumns columns = this.bucketColumns();
+    //        DBColumns<MongoColumn> columns = this.bucketColumns();
     //        for (MongoColumn column : columns) {
     //            column.setDbName(dbName);
     //            column.setCollectionName(bucketName);
@@ -1402,7 +1402,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
         GridFSBucket bucket = this.bucket(dbName, bucketName);
         Bson filters = Filters.eq(ShellMongoUtil.ID, _id);
         GridFSFindIterable iterable = bucket.find(filters).limit(1);
-        //        MongoColumns columns = this.bucketColumns();
+        //        DBColumns<MongoColumn> columns = this.bucketColumns();
         //        for (MongoColumn column : columns) {
         //            column.setDbName(dbName);
         //            column.setCollectionName(bucketName);
@@ -1436,8 +1436,8 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
     //     *
     //     * @return 结果
     //     */
-    //    public MongoColumns bucketColumns() {
-    //        MongoColumns columns = new MongoColumns();
+    //    public DBColumns<MongoColumn> bucketColumns() {
+    //        DBColumns<MongoColumn> columns = new DBColumns<>();
     //        MongoColumn idColumn = new MongoColumn("_id", I18nHelper.id());
     //        columns.add(idColumn);
     //        MongoColumn fileNameColumn = new MongoColumn("filename", I18nHelper.fileName());
@@ -1806,7 +1806,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
             return ShellMongoRecordUtil.docToRecord(dbName, collectionName, document);
         }
         if (obj != null) {
-            MongoColumns columns = new MongoColumns();
+            DBColumns<MongoColumn> columns = new DBColumns<>();
             MongoColumn column = new MongoColumn(I18nHelper.result());
             column.setDbName(dbName);
             column.setTableName(collectionName);

@@ -4,7 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -454,7 +454,7 @@ public class ShellOracleHelper {
      * @return 字段列表
      * @throws SQLException 异常
      */
-    public static OracleColumns parseColumns(ResultSet resultSet) throws SQLException {
+    public static DBColumns<OracleColumn> parseColumns(ResultSet resultSet) throws SQLException {
         return parseColumns(resultSet, Collections.emptyList());
     }
 
@@ -466,10 +466,10 @@ public class ShellOracleHelper {
      * @return 字段列表
      * @throws SQLException 异常
      */
-    public static OracleColumns parseColumns(ResultSet resultSet, List<String> excludes) throws SQLException {
+    public static DBColumns<OracleColumn> parseColumns(ResultSet resultSet, List<String> excludes) throws SQLException {
         ResultSetMetaData resultSetMetaData = resultSet.getMetaData();
         int columnCount = resultSetMetaData.getColumnCount();
-        OracleColumns columns = new OracleColumns();
+        DBColumns<OracleColumn> columns = new DBColumns<>();
         // 遍历结果集并输出列名
         for (int i = 1; i <= columnCount; i++) {
             // 获取列名

@@ -6,6 +6,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataDumpHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataTransportHandler;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -15,7 +16,6 @@ import cn.oyzh.easyshell.oracle.ShellOracleConnManager;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
 import cn.oyzh.easyshell.oracle.function.OracleAlertFunctionParam;
 import cn.oyzh.easyshell.oracle.function.OracleCreateFunctionParam;
@@ -515,7 +515,7 @@ public class OracleDockerIntegrationTest {
             ShellColumnSelectParam columnParam = new ShellColumnSelectParam(null, schema, tableName);
             columnParam.setSchema(schema);
             columnParam.setTableName(tableName);
-            OracleColumns columns = new OracleColumns(client.selectColumns(columnParam));
+            DBColumns<OracleColumn> columns = new DBColumns<>(client.selectColumns(columnParam));
             OracleRecord record = new OracleRecord(columns);
             record.putValue("ID", 1);
             record.putValue("C_OBJECT", null);
@@ -695,7 +695,7 @@ public class OracleDockerIntegrationTest {
             assertTrue(queryArray instanceof List);
 
             String insertSql = ShellOracleDataUtil.toInsertSql(
-                    new OracleColumns(columns), records.get(0), true);
+                    new DBColumns<>(columns), records.get(0), true);
             assertTrue(insertSql.contains("\"T_ADDR\"("));
             assertTrue(insertSql.contains("\"T_NUM_ARRAY\"("));
             assertTrue(insertSql.contains("\"T_TAG_LIST\"("));
@@ -1067,7 +1067,7 @@ public class OracleDockerIntegrationTest {
 
         OracleCreateTableParam createParam = new OracleCreateTableParam(table);
         createParam.setTable(table);
-        createParam.setColumns(new OracleColumns(List.of(text, id)));
+        createParam.setColumns(new DBColumns<>(List.of(text, id)));
         createParam.setTriggers(new DBObjects<>());
         try {
             dropGeneratedAutoIncrementObjects(client, tableName);
@@ -1141,7 +1141,7 @@ public class OracleDockerIntegrationTest {
 
             OracleAlertTableParam alertParam = new OracleAlertTableParam(table);
             alertParam.setTable(table);
-            alertParam.setColumns(new OracleColumns(List.of(createdText, createdId, createdAt)));
+            alertParam.setColumns(new DBColumns<>(List.of(createdText, createdId, createdAt)));
             OracleCheck check = new OracleCheck();
             check.setName("T1_CHECK_SMOKE");
             check.setClause("\"a\" IS NOT NULL");
@@ -1211,7 +1211,7 @@ public class OracleDockerIntegrationTest {
 
         OracleCreateTableParam createParam = new OracleCreateTableParam(childTable);
         createParam.setTable(childTable);
-        createParam.setColumns(new OracleColumns(List.of(parentId)));
+        createParam.setColumns(new DBColumns<>(List.of(parentId)));
         createParam.setForeignKeys(new DBObjects<>(List.of(foreignKey)));
         OracleCheck childCheck = new OracleCheck();
         childCheck.setName("E2E_FK_CHILD_PARENT_CHECK");
@@ -1281,7 +1281,7 @@ public class OracleDockerIntegrationTest {
 
         OracleAlertTableParam alertParam = new OracleAlertTableParam(table);
         alertParam.setTable(table);
-        alertParam.setColumns(new OracleColumns(client.selectColumns(columnParam)));
+        alertParam.setColumns(new DBColumns<>(client.selectColumns(columnParam)));
         alertParam.setForeignKeys(new DBObjects<>(List.of(foreignKey)));
         alertParam.setChecks(new DBObjects<>());
         alertParam.setIndexes(new DBObjects<>());

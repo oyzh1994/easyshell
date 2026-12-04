@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.db2.handler;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -11,7 +12,6 @@ import cn.oyzh.easyshell.data.db2.file.ShellDb2DataImportHelper;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
@@ -96,13 +96,13 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
             if (this.config.isCopyMode()) {
                 this.dbClient.clearTable(null, this.schema, tableName);
             }
-            Db2Columns columns = new Db2Columns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), file.getScope(), tableName)));
+            DBColumns<Db2Column> columns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), file.getScope(), tableName)));
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {
                     return;
                 }
                 // 获取数据库表字段
-                Db2Columns dbColumns = new Db2Columns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, tableName)));
+                DBColumns<Db2Column> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -183,7 +183,7 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
      * @throws Exception 异常
      */
     private List<Db2Record> readRecords(DBDataTypeFileReader reader, int count,
-                                           Db2Columns columns) throws Exception {
+                                           DBColumns<Db2Column> columns) throws Exception {
         List<Db2Record> records = new ArrayList<>();
         List<Map<String, Object>> list = reader.readRecords(count);
         for (Map<String, Object> objectMap : list) {
@@ -206,7 +206,7 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(Db2Columns columns, List<Db2Record> records) throws Exception {
+    private void writeRecord(DBColumns<Db2Column> columns, List<Db2Record> records) throws Exception {
         if (this.requiresBindingImport(columns)) {
             for (Db2Record record : records) {
                 DBRecordData data = new DBRecordData();
@@ -231,7 +231,7 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
         this.addInsert(sqlList);
     }
 
-    private boolean requiresBindingImport(Db2Columns columns) {
+    private boolean requiresBindingImport(DBColumns<Db2Column> columns) {
         for (Db2Column column : columns) {
             String type = column.getType() == null ? "" : column.getType().toUpperCase();
             if (column.supportText() || column.supportBinary() || column.isComplexType()

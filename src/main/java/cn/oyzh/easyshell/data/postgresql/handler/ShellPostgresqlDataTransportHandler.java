@@ -4,11 +4,11 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
 import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
@@ -238,7 +238,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                PostgresqlColumns columns = new PostgresqlColumns(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDbName, this.sourceSchema, tableName)));
+                DBColumns<PostgresqlColumn> columns = new DBColumns<>(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDbName, this.sourceSchema, tableName)));
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();

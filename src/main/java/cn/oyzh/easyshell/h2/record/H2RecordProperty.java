@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.h2.record;
 
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.h2.column.H2Column;
-import cn.oyzh.easyshell.h2.column.H2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2NodeUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2RecordUtil;
@@ -125,7 +125,7 @@ public class H2RecordProperty extends DBRecordProperty {
      * 复制为insert语句
      */
     public void vCopyAsInsertSql() {
-        H2Columns columns = this.record.getColumns();
+        DBColumns<H2Column> columns = this.record.getColumns();
         String sql = ShellH2DataUtil.toInsertSql(columns, this.record, true);
         ClipboardUtil.copy(sql);
     }
@@ -134,7 +134,7 @@ public class H2RecordProperty extends DBRecordProperty {
      * 复制为update语句
      */
     public void vCopyAsUpdateSql() {
-        H2Columns columns = this.record.getColumns();
+        DBColumns<H2Column> columns = this.record.getColumns();
         String sql = ShellH2DataUtil.toUpdateSql(columns, this.record);
         ClipboardUtil.copy(sql);
     }

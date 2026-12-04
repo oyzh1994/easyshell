@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.dameng;
 
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
@@ -80,7 +80,7 @@ public class DamengGeneratedColumnIntegrationTest {
 
         DamengCreateTableParam param = new DamengCreateTableParam(table(tableName));
         param.setTable(table(tableName));
-        param.setColumns(new DamengColumns(List.of(id, source, generated)));
+        param.setColumns(new DBColumns<>(List.of(id, source, generated)));
         client.createTable(param);
 
         DamengColumn selected = selectedColumn(tableName, "GENERATED_VALUE");
@@ -153,7 +153,7 @@ public class DamengGeneratedColumnIntegrationTest {
                 ? column : candidate);
         DamengAlertTableParam param = new DamengAlertTableParam(table(tableName));
         param.setTable(table(tableName));
-        param.setColumns(new DamengColumns(columns));
+        param.setColumns(new DBColumns<>(columns));
         client.alertTable(param);
     }
 

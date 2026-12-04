@@ -4,7 +4,7 @@ package cn.oyzh.easyshell.mariadb.record;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.object.DBObject;
 import cn.oyzh.fx.db.record.DBRecord;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -35,14 +35,14 @@ public class MariadbRecord extends DBObject implements DBRecord, ObjectCopier<Ma
     /**
      * 字段列表
      */
-    private MariadbColumns columns;
+    private DBColumns<MariadbColumn> columns;
 
     /**
      * 构造记录
      *
      * @param columns 字段列表
      */
-    public MariadbRecord(MariadbColumns columns) {
+    public MariadbRecord(DBColumns<MariadbColumn> columns) {
         this(columns, false);
     }
 
@@ -52,7 +52,7 @@ public class MariadbRecord extends DBObject implements DBRecord, ObjectCopier<Ma
      * @param columns 字段列表
      */
     public MariadbRecord(List<MariadbColumn> columns) {
-        this(new MariadbColumns(columns), false);
+        this(new DBColumns<>(columns), false);
     }
 
     /**
@@ -62,7 +62,7 @@ public class MariadbRecord extends DBObject implements DBRecord, ObjectCopier<Ma
      * @param readonly 是否只读
      */
     public MariadbRecord(List<MariadbColumn> columns, boolean readonly) {
-        this(new MariadbColumns(columns), readonly);
+        this(new DBColumns<>(columns), readonly);
     }
 
     /**
@@ -71,7 +71,7 @@ public class MariadbRecord extends DBObject implements DBRecord, ObjectCopier<Ma
      * @param columns  字段列表
      * @param readonly 是否只读
      */
-    public MariadbRecord(MariadbColumns columns, boolean readonly) {
+    public MariadbRecord(DBColumns<MariadbColumn> columns, boolean readonly) {
         this.columns = columns;
         this.readonly = readonly;
     }
@@ -81,7 +81,7 @@ public class MariadbRecord extends DBObject implements DBRecord, ObjectCopier<Ma
      *
      * @return 字段列表
      */
-    public MariadbColumns getColumns() {
+    public DBColumns<MariadbColumn> getColumns() {
         return columns;
     }
 

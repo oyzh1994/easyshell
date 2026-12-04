@@ -11,7 +11,7 @@ import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.check.MariadbCheckControl;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumnControl;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
 import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKeyControl;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableAlertSqlGenerator;
@@ -257,7 +257,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
         }
 
         // 字段处理
-        MariadbColumns columns = new MariadbColumns();
+        DBColumns<MariadbColumn> columns = new DBColumns<>();
         for (MariadbColumn column : this.columnTable.getItems()) {
             if (!column.isInvalid()) {
                 columns.add(column);

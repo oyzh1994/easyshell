@@ -3,13 +3,13 @@ package cn.oyzh.easyshell.trees.sqlite.table;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
 import cn.oyzh.easyshell.sqlite.record.SQLiteDeleteRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteInsertRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
@@ -44,7 +44,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     /**
      * 最近一次加载的字段列表
      */
-    private SQLiteColumns columns;
+    private DBColumns<SQLiteColumn> columns;
 
     /**
      * 构造表节点
@@ -99,9 +99,9 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      *
      * @return 字段列表
      */
-    public SQLiteColumns columns() {
+    public DBColumns<SQLiteColumn> columns() {
         // 表结构可能被设计器、终端或 SQL 修改，字段列表必须实时读取，避免记录页继续显示旧字段
-        this.columns = new SQLiteColumns(this.client().selectColumns(
+        this.columns = new DBColumns<>(this.client().selectColumns(
                 new ShellColumnSelectParam(this.dbName(), this.dbName(), this.tableName())));
         return this.columns;
     }

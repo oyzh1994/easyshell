@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.postgresql.handler;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -18,7 +19,6 @@ import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataFormatter;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
@@ -99,7 +99,7 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
      * @return 类型文件写入器
      * @throws IOException IO异常
      */
-    private ShellDBTypeFileWriter initWriter(String filePath, PostgresqlColumns columns) throws IOException {
+    private ShellDBTypeFileWriter initWriter(String filePath, DBColumns<PostgresqlColumn> columns) throws IOException {
         ShellDBDataFormatter formatter = new ShellPostgresqlDataFormatter();
         if (this.isSqlType()) {
             return new ShellDBSqlTypeFileWriter(filePath, this.config, columns, formatter);
@@ -140,7 +140,7 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
         for (DBColumn column : table.selectedColumns()) {
             columnList.add((PostgresqlColumn) column);
         }
-        PostgresqlColumns columns = new PostgresqlColumns(columnList);
+        DBColumns<PostgresqlColumn> columns = new DBColumns<>(columnList);
         try (ShellDBTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
             this.writeHeader(writer, table, columns);
             if (!columns.isEmpty()) {
@@ -196,7 +196,7 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, PostgresqlColumns columns) throws Exception {
+    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DBColumns<PostgresqlColumn> columns) throws Exception {
         if (writer instanceof ShellDBSqlTypeFileWriter sqlTypeFileWriter) {
             sqlTypeFileWriter.setTable(table.getName());
         }
@@ -225,7 +225,7 @@ public class ShellPostgresqlDataExportHandler extends DBDataExportHandler {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, PostgresqlColumns columns, List<PostgresqlRecord> records) throws Exception {
+    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DBColumns<PostgresqlColumn> columns, List<PostgresqlRecord> records) throws Exception {
         List<Map<String, Object>> objects = new ArrayList<>();
         for (PostgresqlRecord object : records) {
             objects.add(object.toMap());

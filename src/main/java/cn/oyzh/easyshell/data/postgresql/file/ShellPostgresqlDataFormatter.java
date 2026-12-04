@@ -6,11 +6,10 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.data.db.file.ShellDBDataFormatter;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -141,7 +140,7 @@ public class ShellPostgresqlDataFormatter extends ShellDBDataFormatter {
         // PostgreSQL序列值重置，保证后续插入不会与已导入的自增值冲突
         List<String> lines = new ArrayList<>();
         if (columns != null && !columns.isEmpty()) {
-            lines.addAll(ShellPostgresqlDataImportHelper.buildSequenceResetSql((PostgresqlColumns) columns, columns.schema()));
+            lines.addAll(ShellPostgresqlDataImportHelper.buildSequenceResetSql((DBColumns<PostgresqlColumn>) columns, columns.schema()));
         }
         return lines;
     }

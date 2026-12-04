@@ -1,9 +1,10 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.data.mariadb.file;
 
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.common.xls.WorkbookHelper;
 //import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+//import DBColumns<MariadbColumn>;
 //import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 //import org.apache.poi.ss.usermodel.Cell;
 //import org.apache.poi.ss.usermodel.Row;
@@ -31,7 +32,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private MariadbColumns columns;
+//    private DBColumns<MariadbColumn> columns;
 
 //    /**
 //     * 导出配置
@@ -61,7 +62,7 @@
 //     * @param columns  字段列表
 //     * @throws IOException IO异常
 //     */
-//    public ShellMariadbExcelTypeFileWriter(String filePath, DBDataExportConfig config, MariadbColumns columns) throws IOException {
+//    public ShellMariadbExcelTypeFileWriter(String filePath, DBDataExportConfig config, DBColumns<MariadbColumn> columns) throws IOException {
 //        this.columns = columns;
 //        this.config = config;
 //        this.filePath = filePath;

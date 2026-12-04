@@ -4,7 +4,7 @@ import cn.oyzh.common.util.BooleanUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
 import cn.oyzh.easyshell.db2.index.Db2Index;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
@@ -129,7 +129,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
 
         // 字段重命名
         for (Db2Column column : param.getColumns()) {
-            if (Db2Columns.isChanged(column) && column.isNameChanged()) {
+            if (DBObjectList.isChanged(column) && column.isNameChanged()) {
                 String renameSql = "ALTER TABLE " + fullName + " RENAME COLUMN "
                         + DBUtil.wrap(column.originalName(), DBDialect.DB2) + " TO "
                         + DBUtil.wrap(column.getName(), DBDialect.DB2) + ";";
@@ -139,7 +139,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
 
         // 删除字段
         for (Db2Column column : param.getColumns()) {
-            if (Db2Columns.isDeleted(column)) {
+            if (DBObjectList.isDeleted(column)) {
                 this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
                         + DBUtil.wrap(column.getName(), DBDialect.DB2) + ";");
             }
@@ -148,7 +148,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         // 新增字段
         // DB2 LUW 不支持 ALTER TABLE ... ADD (c1,c2,...) 的多列写法，每条 ADD COLUMN 单独执行
         for (Db2Column column : param.getColumns()) {
-            if (Db2Columns.isCreated(column)) {
+            if (DBObjectList.isCreated(column)) {
                 this.sqlList.add(this.buildAddColumnSql(fullName, column));
             }
         }
@@ -163,7 +163,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
 
         // 修改字段
         for (Db2Column column : param.getColumns()) {
-            if (Db2Columns.isChanged(column) && this.hasDefinitionChanged(column)) {
+            if (DBObjectList.isChanged(column) && this.hasDefinitionChanged(column)) {
                 if (dependentVirtualColumns.contains(column)) {
                     continue;
                 }
@@ -186,7 +186,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         for (Db2Column column : param.getColumns()) {
-            if (Db2Columns.isCreated(column)) {
+            if (DBObjectList.isCreated(column)) {
                 this.autoIncrementHandle(param, column);
             }
         }
@@ -198,9 +198,9 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
 
         // 注释
         for (Db2Column column : param.getColumns()) {
-            if (Db2Columns.isChanged(column) || Db2Columns.isCreated(column)) {
+            if (DBObjectList.isChanged(column) || DBObjectList.isCreated(column)) {
                 if (column.hasComment()
-                        && (Db2Columns.isCreated(column) || column.isCommentChanged())) {
+                        && (DBObjectList.isCreated(column) || column.isCommentChanged())) {
                     String commentSql = "COMMENT ON COLUMN "
                             + DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2)
                             + "." + DBUtil.wrap(column.getName(), DBDialect.DB2) + " IS "
@@ -221,7 +221,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      */
     private boolean requiresReorg(Db2AlertTableParam param) {
         for (Db2Column column : param.getColumns()) {
-            if (Db2Columns.isChanged(column)
+            if (DBObjectList.isChanged(column)
                     && (column.isTypeChanged()
                     || column.isSizeChanged()
                     || column.isDigitsChanged()
@@ -315,17 +315,17 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      */
     private List<Db2Column> dependentVirtualColumns(Db2AlertTableParam param) {
         List<Db2Column> changedBaseColumns = param.getColumns().stream()
-                .filter(column -> !Db2Columns.isCreated(column))
-                .filter(column -> !Db2Columns.isDeleted(column))
-                .filter(column -> Db2Columns.isChanged(column) && this.hasDefinitionChanged(column))
+                .filter(column -> !DBObjectList.isCreated(column))
+                .filter(column -> !DBObjectList.isDeleted(column))
+                .filter(column -> DBObjectList.isChanged(column) && this.hasDefinitionChanged(column))
                 .toList();
         if (changedBaseColumns.isEmpty()) {
             return List.of();
         }
         List<Db2Column> virtualColumns = param.getColumns().stream()
                 .filter(column -> column.isGenerated()
-                        && !Db2Columns.isCreated(column)
-                        && !Db2Columns.isDeleted(column))
+                        && !DBObjectList.isCreated(column)
+                        && !DBObjectList.isDeleted(column))
                 .toList();
         Set<Db2Column> dependent = new HashSet<>();
         for (Db2Column virtualColumn : virtualColumns) {
@@ -466,12 +466,12 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      * IDENTITY 列，不需要 Oracle 那种“序列 + 触发器”的模拟方案，也不需要新建序列。
      */
     protected void autoIncrementHandle(Db2AlertTableParam param, Db2Column column) {
-        if (!Db2Columns.isCreated(column) && !column.isAutoIncrementChanged()
+        if (!DBObjectList.isCreated(column) && !column.isAutoIncrementChanged()
                 && !column.isAutoIncrementTypeChanged()) {
             return;
         }
         // 新增列的 IDENTITY 定义已写在 ADD COLUMN 语句中，无需额外处理
-        if (Db2Columns.isCreated(column)) {
+        if (DBObjectList.isCreated(column)) {
             return;
         }
         boolean originalIdentity = StringUtil.equalsIgnoreCase(column.getAutoIncrementTypeOriginal(), "IDENTITY");
@@ -628,8 +628,8 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         }
         Set<String> affectedColumns = new HashSet<>();
         for (Db2Column column : param.getColumns()) {
-            boolean structuralChange = Db2Columns.isDeleted(column)
-                    || (Db2Columns.isChanged(column)
+            boolean structuralChange = DBObjectList.isDeleted(column)
+                    || (DBObjectList.isChanged(column)
                     && (column.isNameChanged()
                     || column.isTypeChanged()
                     || column.isSizeChanged()

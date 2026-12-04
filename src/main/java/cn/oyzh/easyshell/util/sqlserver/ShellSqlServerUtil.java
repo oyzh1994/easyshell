@@ -6,12 +6,12 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.db.data.handler.DataHandler;
@@ -170,7 +170,7 @@ public class ShellSqlServerUtil {
      * @param record  记录
      * @return 主键
      */
-    public static SqlServerRecordPrimaryKey initPrimaryKey(SqlServerColumns columns, SqlServerRecord record) {
+    public static SqlServerRecordPrimaryKey initPrimaryKey(DBColumns<SqlServerColumn> columns, SqlServerRecord record) {
         if (columns == null || columns.isEmpty()) {
             return null;
         }

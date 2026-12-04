@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.mariadb;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -325,7 +325,7 @@ public class ShellMariadbHelper {
      * @return 字段列表
      * @throws SQLException 异常
      */
-    public static MariadbColumns parseColumns(ResultSet resultSet) throws SQLException {
+    public static DBColumns<MariadbColumn> parseColumns(ResultSet resultSet) throws SQLException {
         return parseColumns(resultSet, Collections.emptyList());
     }
 
@@ -337,10 +337,10 @@ public class ShellMariadbHelper {
      * @return 字段列表
      * @throws SQLException 异常
      */
-    public static MariadbColumns parseColumns(ResultSet resultSet, List<String> excludes) throws SQLException {
+    public static DBColumns<MariadbColumn> parseColumns(ResultSet resultSet, List<String> excludes) throws SQLException {
         ResultSetMetaData resultSetMetaData = resultSet.getMetaData();
         int columnCount = resultSetMetaData.getColumnCount();
-        MariadbColumns columns = new MariadbColumns();
+        DBColumns<MariadbColumn> columns = new DBColumns<>();
         // 遍历结果集并输出列名
         for (int i = 1; i <= columnCount; i++) {
             // 获取列名
@@ -416,7 +416,7 @@ public class ShellMariadbHelper {
      * @throws SQLException 异常
      */
     public static void enrichColumnMetadata(Connection connection, String dbName, String tableName,
-                                            MariadbColumns columns) throws SQLException {
+                                            DBColumns<MariadbColumn> columns) throws SQLException {
         if (connection == null || StringUtil.isBlank(dbName)
                 || StringUtil.isBlank(tableName) || columns == null || columns.isEmpty()) {
             return;

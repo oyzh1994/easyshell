@@ -1,10 +1,11 @@
 package cn.oyzh.easyshell.data.dameng.handler;
 
+import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.dameng.file.ShellDamengDataImportHelper;
@@ -89,7 +90,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
             if (this.config.isCopyMode()) {
                 this.dbClient.clearTable(null, this.schema, tableName);
             }
-            DamengColumns columns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), file.getScope(), tableName)));
+            DBColumns<DamengColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), file.getScope(), tableName)));
             if (columns.isIdentityAutoIncrementType()) {
                 String line = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " ON;";
                 this.addInsert(line);
@@ -99,7 +100,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
                     return;
                 }
                 // 获取数据库表字段
-                DamengColumns dbColumns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, tableName)));
+                DBColumns<DamengColumn> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -202,7 +203,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(DamengColumns columns, List<DamengRecord> records) throws Exception {
+    private void writeRecord(DBColumns<DamengColumn> columns, List<DamengRecord> records) throws Exception {
         List<String> sqlList = ShellDamengDataImportHelper.toInsertSql(columns, records, this.config);
          this.addInsert(sqlList);
     }

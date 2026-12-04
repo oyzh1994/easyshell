@@ -4,7 +4,7 @@ import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
 import cn.oyzh.easyshell.dameng.index.DamengIndex;
 import cn.oyzh.easyshell.dameng.record.DamengDeleteRecordParam;
@@ -47,7 +47,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     /**
      * 表列信息缓存
      */
-    private DamengColumns columns;
+    private DBColumns<DamengColumn> columns;
 
     /**
      * 构造Dameng数据库树表节点
@@ -309,7 +309,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public DamengColumn getPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new DamengColumns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         DamengColumn dbColumn = null;
         for (DamengColumn column : this.columns.primaryKeys()) {
@@ -333,7 +333,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public boolean hasPrimaryKey() {
         if (this.columns == null) {
-            this.columns = new DamengColumns(this.columns());
+            this.columns = new DBColumns<>(this.columns());
         }
         return !this.columns.primaryKeys().isEmpty();
     }

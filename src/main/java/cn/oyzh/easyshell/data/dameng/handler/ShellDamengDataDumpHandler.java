@@ -6,7 +6,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.function.DamengFunction;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
@@ -247,7 +247,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
         this.message("Dumping Table " + table.getName());
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTable, createDefinition));
         // 查询字段
-        DamengColumns columns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, table.getName())));
+        DBColumns<DamengColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, table.getName())));
         // 设置字段注释
         for (DamengColumn column : columns) {
             String tableComment = """
@@ -287,7 +287,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    protected void dumpRecord(DamengTable table, DamengColumns columns) throws Exception {
+    protected void dumpRecord(DamengTable table, DBColumns<DamengColumn> columns) throws Exception {
         String tableName = table.getName();
         long start = 0;
         String line0 = "-- ----------------------------";

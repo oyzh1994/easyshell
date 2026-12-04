@@ -3,12 +3,12 @@ package cn.oyzh.easyshell.trees.postgresql.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.column.PostgresqlColumns;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlDeleteRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlInsertRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
@@ -189,9 +189,9 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      *
      * @return 视图列
      */
-    public PostgresqlColumns viewColumns() {
-        this.value().setColumns(new PostgresqlColumns(this.columns()));
-        return (PostgresqlColumns) this.value().getColumns();
+    public DBColumns<PostgresqlColumn> viewColumns() {
+        this.value().setColumns(new DBColumns<>(this.columns()));
+        return (DBColumns<PostgresqlColumn>) this.value().getColumns();
     }
 
     /**
@@ -199,8 +199,8 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      *
      * @return 列
      */
-    public PostgresqlColumns columns() {
-        return new PostgresqlColumns(this.client().viewColumns(this.ownerDbName(), this.dbName(), this.viewName()));
+    public DBColumns<PostgresqlColumn> columns() {
+        return new DBColumns<>(this.client().viewColumns(this.ownerDbName(), this.dbName(), this.viewName()));
     }
 
     /**

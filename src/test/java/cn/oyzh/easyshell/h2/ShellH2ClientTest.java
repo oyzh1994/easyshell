@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.check.H2Check;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
-import cn.oyzh.easyshell.h2.column.H2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.h2.database.H2Database;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.index.H2IndexControl;
@@ -306,7 +306,7 @@ public class ShellH2ClientTest {
         target.setDbName("PUBLIC");
         H2AlertTableParam param = new H2AlertTableParam(target);
         param.setTable(target);
-        param.setColumns(new H2Columns(client.selectColumns(null, "PUBLIC", "T")));
+        param.setColumns(new DBColumns<>(client.selectColumns(null, "PUBLIC", "T")));
         param.setChecks(DBObjects.of(List.of(check)));
         param.getTable().setOriginalName("T");
         client.alertTable(param);
@@ -332,7 +332,7 @@ public class ShellH2ClientTest {
         table.setComment("table comment");
         H2CreateTableParam createParam = new H2CreateTableParam(table);
         createParam.setTable(table);
-        createParam.setColumns(new H2Columns(List.of(id, name)));
+        createParam.setColumns(new DBColumns<>(List.of(id, name)));
         client.createTable(createParam);
 
         H2Table loaded = client.selectTable("PUBLIC", null, "COMMENT_TABLE");
@@ -357,7 +357,7 @@ public class ShellH2ClientTest {
         H2AlertTableParam alertParam = new H2AlertTableParam(target);
         alertParam.setTable(target);
         alertParam.setComment(target.getComment());
-        alertParam.setColumns(new H2Columns(columns));
+        alertParam.setColumns(new DBColumns<>(columns));
         alertParam.getTable().setOriginalName("COMMENT_TABLE");
         client.alertTable(alertParam);
 
@@ -391,7 +391,7 @@ public class ShellH2ClientTest {
         table.setDbName("PUBLIC");
         H2CreateTableParam createParam = new H2CreateTableParam(table);
         createParam.setTable(table);
-        createParam.setColumns(new H2Columns(List.of(id, amount)));
+        createParam.setColumns(new DBColumns<>(List.of(id, amount)));
         client.createTable(createParam);
 
         H2Table loaded = client.selectTable("PUBLIC", null, "COLUMN_CHECK");
@@ -409,7 +409,7 @@ public class ShellH2ClientTest {
         target.setDbName("PUBLIC");
         H2AlertTableParam alertParam = new H2AlertTableParam(target);
         alertParam.setTable(target);
-        alertParam.setColumns(new H2Columns(loadedColumns));
+        alertParam.setColumns(new DBColumns<>(loadedColumns));
         alertParam.getTable().setOriginalName("COLUMN_CHECK");
         client.alertTable(alertParam);
         H2Column updated = client.selectColumns(null, "PUBLIC", "COLUMN_CHECK").stream()
@@ -628,7 +628,7 @@ public class ShellH2ClientTest {
         H2Table target = new H2Table("T");
         H2AlertTableParam param = new H2AlertTableParam(target);
         param.setTable(target);
-        param.setColumns(new H2Columns(columns));
+        param.setColumns(new DBColumns<>(columns));
         param.setChecks(DBObjects.of(List.of(check)));
         param.getTable().setOriginalName("t");
         client.alertTable(param);
@@ -658,7 +658,7 @@ public class ShellH2ClientTest {
         H2Table target = new H2Table("T1");
         H2AlertTableParam param = new H2AlertTableParam(target);
         param.setTable(target);
-        param.setColumns(new H2Columns(client.selectColumns("t1")));
+        param.setColumns(new DBColumns<>(client.selectColumns("t1")));
         param.getTable().setOriginalName("t1");
         client.alertTable(param);
 

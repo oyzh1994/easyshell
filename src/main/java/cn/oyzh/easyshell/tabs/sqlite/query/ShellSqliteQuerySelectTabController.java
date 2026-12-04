@@ -1,3 +1,4 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.sqlite.query;
 //
 //import cn.oyzh.common.util.TextUtil;
@@ -7,7 +8,7 @@
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 //import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-//import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
+//import DBColumns<SQLiteColumn>;
 //import cn.oyzh.easyshell.sqlite.record.SQLiteDeleteRecordParam;
 //import cn.oyzh.easyshell.sqlite.record.SQLiteInsertRecordParam;
 //import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
@@ -122,7 +123,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private SQLiteColumns columns;
+//    private DBColumns<SQLiteColumn> columns;
 //
 //    /**
 //     * 执行初始化
@@ -188,7 +189,7 @@
 //     */
 //    private void initColumns(List<SQLiteColumn> columns) {
 //        // 设置字段列表
-//        this.columns = new SQLiteColumns(columns);
+//        this.columns = new DBColumns<>(columns);
 //        // 数据列集合
 //        List<FXTableColumn<SQLiteRecord, Object>> columnList = new ArrayList<>();
 //        DBStatusColumn<SQLiteRecord> statusColumn = new DBStatusColumn<>();
@@ -215,7 +216,7 @@
 //     */
 //    @FXML
 //    private void addRecord() {
-//        SQLiteRecord record = new SQLiteRecord(new SQLiteColumns(this.columns));
+//        SQLiteRecord record = new SQLiteRecord(new DBColumns<>(this.columns));
 //        record.setCreated(true);
 //        for (SQLiteColumn column : this.columns) {
 //            Object val = null;

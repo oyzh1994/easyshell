@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.data.sqlserver.file;
 
 import cn.oyzh.common.date.DateUtil;
+import cn.oyzh.fx.db.column.DBColumns;
 import com.alibaba.fastjson2.JSON;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
@@ -170,7 +170,7 @@ public class ShellSqlServerDataImportHelper {
      * @return 插入sql
      * @throws Exception 异常
      */
-    public static List<String> toInsertSql(SqlServerColumns columns, List<SqlServerRecord> records, DBDataImportConfig config) throws Exception {
+    public static List<String> toInsertSql(DBColumns<SqlServerColumn> columns, List<SqlServerRecord> records, DBDataImportConfig config) throws Exception {
         List<String> insertSql = new ArrayList<>();
         // SqlServer使用"schema"."table"定位表
         String table = StringUtil.isBlank(columns.schema())
@@ -288,7 +288,7 @@ public class ShellSqlServerDataImportHelper {
      * @param schema  模式名称，为空则不限定模式
      * @return 插入sql
      */
-    public static List<String> toInsertSql(SqlServerColumns columns, List<SqlServerRecord> records, String schema) {
+    public static List<String> toInsertSql(DBColumns<SqlServerColumn> columns, List<SqlServerRecord> records, String schema) {
         List<String> insertSql = new ArrayList<>();
         String table = StringUtil.isBlank(schema)
                 ? DBUtil.wrap(columns.tableName(), DBDialect.SQLSERVER)
@@ -323,7 +323,7 @@ public class ShellSqlServerDataImportHelper {
      * @param columns 字段列表
      * @return 可插入字段
      */
-    private static List<SqlServerColumn> insertableColumns(SqlServerColumns columns) {
+    private static List<SqlServerColumn> insertableColumns(DBColumns<SqlServerColumn> columns) {
         return columns.sortOfPosition().stream()
                 .filter(column -> !column.isGenerated() && !column.isRowVersion())
                 .toList();
@@ -479,7 +479,7 @@ public class ShellSqlServerDataImportHelper {
      * @param schema  模式名称，null则使用字段中的模式，空字符串表示不限定模式
      * @return 重置sql列表
      */
-    public static List<String> buildSequenceResetSql(SqlServerColumns columns, String schema) {
+    public static List<String> buildSequenceResetSql(DBColumns<SqlServerColumn> columns, String schema) {
         List<String> sqlList = new ArrayList<>();
         if (columns == null || columns.isEmpty()) {
             return sqlList;

@@ -4,7 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.index.Db2Index;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -470,7 +470,7 @@ public class ShellDb2Helper {
      * @return 字段列表
      * @throws SQLException 异常
      */
-    public static Db2Columns parseColumns(ResultSet resultSet) throws SQLException {
+    public static DBColumns<Db2Column> parseColumns(ResultSet resultSet) throws SQLException {
         return parseColumns(resultSet, Collections.emptyList());
     }
 
@@ -482,10 +482,10 @@ public class ShellDb2Helper {
      * @return 字段列表
      * @throws SQLException 异常
      */
-    public static Db2Columns parseColumns(ResultSet resultSet, List<String> excludes) throws SQLException {
+    public static DBColumns<Db2Column> parseColumns(ResultSet resultSet, List<String> excludes) throws SQLException {
         ResultSetMetaData resultSetMetaData = resultSet.getMetaData();
         int columnCount = resultSetMetaData.getColumnCount();
-        Db2Columns columns = new Db2Columns();
+        DBColumns<Db2Column> columns = new DBColumns<>();
         // 遍历结果集并输出列名
         for (int i = 1; i <= columnCount; i++) {
             // 获取列名

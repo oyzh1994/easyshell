@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.trees.dameng.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.record.DamengDeleteRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
@@ -179,9 +179,9 @@ public class ShellDamengViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      *
      * @return 视图列
      */
-    public DamengColumns viewColumns() {
-        this.value().setColumns(new DamengColumns(this.columns()));
-        return (DamengColumns) this.value().getColumns();
+    public DBColumns<DamengColumn> viewColumns() {
+        this.value().setColumns(new DBColumns<>(this.columns()));
+        return (DBColumns<DamengColumn>) this.value().getColumns();
     }
 
     /**
@@ -189,8 +189,8 @@ public class ShellDamengViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      *
      * @return 列
      */
-    public DamengColumns columns() {
-        return new DamengColumns(this.client().viewColumns(this.dbName(), this.viewName()));
+    public DBColumns<DamengColumn> columns() {
+        return new DBColumns<>(this.client().viewColumns(this.dbName(), this.viewName()));
     }
 
     /**

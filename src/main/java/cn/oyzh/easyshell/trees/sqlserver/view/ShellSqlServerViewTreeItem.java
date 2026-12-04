@@ -3,12 +3,12 @@ package cn.oyzh.easyshell.trees.sqlserver.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerDeleteRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerInsertRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
@@ -189,9 +189,9 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
      *
      * @return 视图列
      */
-    public SqlServerColumns viewColumns() {
-        this.value().setColumns(new SqlServerColumns(this.columns()));
-        return (SqlServerColumns) this.value().getColumns();
+    public DBColumns<SqlServerColumn> viewColumns() {
+        this.value().setColumns(this.columns());
+        return (DBColumns<SqlServerColumn>) this.value().getColumns();
     }
 
     /**
@@ -199,8 +199,8 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
      *
      * @return 列
      */
-    public SqlServerColumns columns() {
-        return new SqlServerColumns(this.client().viewColumns(this.databaseName(), this.dbName(), this.viewName()));
+    public  DBColumns<SqlServerColumn> columns() {
+        return DBColumns.of(this.client().viewColumns(this.databaseName(), this.dbName(), this.viewName()));
     }
 
     /**
@@ -242,8 +242,7 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
         param.setDbName(this.databaseName());
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
-        List<SqlServerRecord> records = this.client().viewRecords(
-                this.databaseName(), this.dbName(), this.viewName(), pageNo * limit, limit, filters, columns);
+        List<SqlServerRecord> records = this.client().viewRecords(param);
         long count = this.client().selectRecordCount(param);
         Paging<SqlServerRecord> paging = new Paging<>(records, limit, count);
         paging.currentPage(pageNo);

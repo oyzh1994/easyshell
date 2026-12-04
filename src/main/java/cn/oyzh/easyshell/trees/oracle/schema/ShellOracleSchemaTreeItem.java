@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.oracle.schema;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
@@ -7,7 +8,6 @@ import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.column.OracleColumns;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
 import cn.oyzh.easyshell.oracle.function.OracleAlertFunctionParam;
 import cn.oyzh.easyshell.oracle.function.OracleCreateFunctionParam;
@@ -316,7 +316,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void createTable(OracleTable table, OracleColumns columns, DBObjects<OracleIndex> indexes, DBObjects<OracleForeignKey> foreignKeys, DBObjects<OracleTrigger> triggers, DBObjects<OracleCheck> checks) {
+    public void createTable(OracleTable table, DBColumns<OracleColumn> columns, DBObjects<OracleIndex> indexes, DBObjects<OracleForeignKey> foreignKeys, DBObjects<OracleTrigger> triggers, DBObjects<OracleCheck> checks) {
         this.client().createTable(this.createTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -340,7 +340,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public OracleCreateTableParam createTableParam(OracleTable table, OracleColumns columns, DBObjects<OracleIndex> indexes, DBObjects<OracleForeignKey> foreignKeys, DBObjects<OracleTrigger> triggers, DBObjects<OracleCheck> checks) {
+    public OracleCreateTableParam createTableParam(OracleTable table, DBColumns<OracleColumn> columns, DBObjects<OracleIndex> indexes, DBObjects<OracleForeignKey> foreignKeys, DBObjects<OracleTrigger> triggers, DBObjects<OracleCheck> checks) {
         OracleCreateTableParam param = new OracleCreateTableParam(table);
         param.setTable(table);
         param.setChecks(checks);
@@ -361,7 +361,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void alterTable(OracleTable table, OracleColumns columns, DBObjects<OracleIndex> indexes, DBObjects<OracleForeignKey> foreignKeys, DBObjects<OracleTrigger> triggers, DBObjects<OracleCheck> checks) {
+    public void alterTable(OracleTable table, DBColumns<OracleColumn> columns, DBObjects<OracleIndex> indexes, DBObjects<OracleForeignKey> foreignKeys, DBObjects<OracleTrigger> triggers, DBObjects<OracleCheck> checks) {
         this.client().alertTable(this.alterTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -385,7 +385,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public OracleAlertTableParam alterTableParam(OracleTable table, OracleColumns columns, DBObjects<OracleIndex> indexes, DBObjects<OracleForeignKey> foreignKeys, DBObjects<OracleTrigger> triggers, DBObjects<OracleCheck> checks) {
+    public OracleAlertTableParam alterTableParam(OracleTable table, DBColumns<OracleColumn> columns, DBObjects<OracleIndex> indexes, DBObjects<OracleForeignKey> foreignKeys, DBObjects<OracleTrigger> triggers, DBObjects<OracleCheck> checks) {
         OracleAlertTableParam param = new OracleAlertTableParam(table);
         param.setTable(table);
         param.setChecks(checks);

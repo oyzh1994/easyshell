@@ -1,9 +1,10 @@
+import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.sqlserver.table;
 //
 //import cn.oyzh.common.dto.Paging;
 //import cn.oyzh.common.util.CollectionUtil;
 //import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-//import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
+//import cn.oyzh.easyshell.sqlserver.column.DBColumns<SqlServerColumn>;
 //import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 //import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordFilter;
 //import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
@@ -120,7 +121,7 @@
 //    /**
 //     * 字段列表
 //     */
-//    private SqlServerColumns columns;
+//    private DBColumns<SqlServerColumn> columns;
 //
 //    /**
 //     * 设置
@@ -215,7 +216,7 @@
 //     *
 //     * @param columns 列数据
 //     */
-//    private void initColumns(SqlServerColumns columns) {
+//    private void initColumns(DBColumns<SqlServerColumn> columns) {
 //        // 设置字段列表
 //        this.columns = columns;
 //        // 数据列集合
@@ -244,7 +245,7 @@
 //     */
 //    @FXML
 //    private void addRecord() {
-//        SqlServerRecord record = new SqlServerRecord(new SqlServerColumns(this.columns));
+//        SqlServerRecord record = new SqlServerRecord(new DBColumns<>(this.columns));
 //        record.setCreated(true);
 //        for (SqlServerColumn column : record.getColumns()) {
 //            Object val = null;
@@ -397,7 +398,7 @@
 ////                return;
 ////            }
 //            // 初始化字段
-//            this.initColumns(new SqlServerColumns(this.getItem().columns()));
+//            this.initColumns(new DBColumns<>(this.getItem().columns()));
 //            // 初始化数据
 //            this.initDataList(0);
 //            // 判断是否缺少主键列

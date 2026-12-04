@@ -7,11 +7,11 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumns;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.util.DBUtil;
 import com.alibaba.fastjson2.JSON;
 
@@ -59,7 +59,7 @@ public class ShellSqlServerDataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static String toInsertSql(SqlServerColumns columns, SqlServerRecord record, boolean includeFields) {
+    public static String toInsertSql(DBColumns<SqlServerColumn>  columns, SqlServerRecord record, boolean includeFields) {
         List<String> list = toInsertSql(columns, List.of(record), includeFields);
         return CollectionUtil.getFirst(list);
     }
@@ -71,7 +71,7 @@ public class ShellSqlServerDataUtil {
      * @param records 记录
      * @return 插入sql
      */
-    public static List<String> toInsertSql(SqlServerColumns columns, List<SqlServerRecord> records) {
+    public static List<String> toInsertSql(DBColumns<SqlServerColumn>  columns, List<SqlServerRecord> records) {
         return toInsertSql(columns, records, false);
     }
 
@@ -83,7 +83,7 @@ public class ShellSqlServerDataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static List<String> toInsertSql(SqlServerColumns columns, List<SqlServerRecord> records, boolean includeFields) {
+    public static List<String> toInsertSql(DBColumns<SqlServerColumn> columns, List<SqlServerRecord> records, boolean includeFields) {
         List<String> list = new ArrayList<>();
         List<SqlServerColumn> columnList = columns.sortOfPosition();
         final String sqlBase = "INSERT INTO " + tableFullName(columns);
@@ -122,7 +122,7 @@ public class ShellSqlServerDataUtil {
      * @param record  记录
      * @return 修改sql
      */
-    public static String toUpdateSql(SqlServerColumns columns, SqlServerRecord record) {
+    public static String toUpdateSql(DBColumns<SqlServerColumn> columns, SqlServerRecord record) {
         SqlServerRecordPrimaryKey primaryKey = ShellSqlServerUtil.initPrimaryKey(columns, record);
         StringBuilder builder = new StringBuilder();
         builder.append("UPDATE ")
@@ -183,7 +183,7 @@ public class ShellSqlServerDataUtil {
      * @param columns 字段列表
      * @return 表全名
      */
-    public static String tableFullName(SqlServerColumns columns) {
+    public static String tableFullName(DBColumns<SqlServerColumn>  columns) {
         String tableName = columns.tableName();
         String schema = columns.schema();
         if (StringUtil.isBlank(schema)) {

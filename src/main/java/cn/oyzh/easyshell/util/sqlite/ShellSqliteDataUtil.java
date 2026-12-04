@@ -4,7 +4,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
@@ -45,7 +45,7 @@ public final class ShellSqliteDataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static String toInsertSql(SQLiteColumns columns, SQLiteRecord record, boolean includeFields) {
+    public static String toInsertSql(DBColumns<SQLiteColumn> columns, SQLiteRecord record, boolean includeFields) {
         List<String> sqlList = toInsertSql(columns, List.of(record), includeFields);
         return CollectionUtil.getFirst(sqlList);
     }
@@ -57,7 +57,7 @@ public final class ShellSqliteDataUtil {
      * @param records 记录
      * @return 插入sql
      */
-    public static List<String> toInsertSql(SQLiteColumns columns, List<SQLiteRecord> records) {
+    public static List<String> toInsertSql(DBColumns<SQLiteColumn> columns, List<SQLiteRecord> records) {
         return toInsertSql(columns, records, false);
     }
 
@@ -69,7 +69,7 @@ public final class ShellSqliteDataUtil {
      * @param includeFields 包含字段
      * @return 插入sql
      */
-    public static List<String> toInsertSql(SQLiteColumns columns, List<SQLiteRecord> records, boolean includeFields) {
+    public static List<String> toInsertSql(DBColumns<SQLiteColumn> columns, List<SQLiteRecord> records, boolean includeFields) {
         List<String> list = new ArrayList<>();
         String tableName = columns.tableName();
         List<SQLiteColumn> columnList = columns.sortOfPosition().stream()
@@ -114,7 +114,7 @@ public final class ShellSqliteDataUtil {
      * @param record  记录
      * @return 修改sql
      */
-    public static String toUpdateSql(SQLiteColumns columns, SQLiteRecord record) {
+    public static String toUpdateSql(DBColumns<SQLiteColumn> columns, SQLiteRecord record) {
         SQLiteRecordPrimaryKey primaryKey = ShellSqliteUtil.initPrimaryKey(columns, record);
         String tableName = columns.tableName();
         StringBuilder builder = new StringBuilder();

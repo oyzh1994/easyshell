@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.dameng.view;
 
+import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.column.DamengColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.object.DBObject;
 
@@ -19,8 +20,8 @@ import cn.oyzh.fx.db.object.DBObject;
 public class DamengView extends DBObject implements DBView, ObjectCopier<DamengView>, ObjectComparator<DamengView> {
 
     @Override
-    public DamengColumns newColumns() {
-        return new DamengColumns();
+    public DBColumns<DamengColumn> newColumns() {
+        return new DBColumns<>();
     }
 
     @Override

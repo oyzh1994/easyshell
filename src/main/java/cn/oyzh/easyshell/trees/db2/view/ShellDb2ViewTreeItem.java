@@ -3,10 +3,10 @@ package cn.oyzh.easyshell.trees.db2.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.column.Db2Columns;
 import cn.oyzh.easyshell.db2.record.Db2DeleteRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
@@ -179,9 +179,9 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      *
      * @return 视图列
      */
-    public Db2Columns viewColumns() {
-        this.value().setColumns(new Db2Columns(this.columns()));
-        return (Db2Columns) this.value().getColumns();
+    public DBColumns<Db2Column> viewColumns() {
+        this.value().setColumns(new DBColumns<>(this.columns()));
+        return (DBColumns<Db2Column>) this.value().getColumns();
     }
 
     /**
@@ -189,8 +189,8 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      *
      * @return 列
      */
-    public Db2Columns columns() {
-        return new Db2Columns(this.client().viewColumns(this.dbName(), this.viewName()));
+    public DBColumns<Db2Column> columns() {
+        return new DBColumns<>(this.client().viewColumns(this.dbName(), this.viewName()));
     }
 
     /**

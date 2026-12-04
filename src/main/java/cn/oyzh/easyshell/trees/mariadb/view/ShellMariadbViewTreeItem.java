@@ -3,11 +3,11 @@ package cn.oyzh.easyshell.trees.mariadb.view;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
 import cn.oyzh.easyshell.mariadb.record.MariadbDeleteRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
@@ -151,9 +151,9 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
      *
      * @return 视图列信息
      */
-    public MariadbColumns viewColumns() {
-        this.value().setColumns(new MariadbColumns(this.columns()));
-        return (MariadbColumns) this.value().getColumns();
+    public DBColumns<MariadbColumn> viewColumns() {
+        this.value().setColumns(new DBColumns<>(this.columns()));
+        return (DBColumns<MariadbColumn>) this.value().getColumns();
     }
 
     /**
@@ -161,8 +161,8 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
      *
      * @return 视图列列表
      */
-    public MariadbColumns columns() {
-        return new MariadbColumns(this.client().viewColumns(this.dbName(), this.viewName()));
+    public DBColumns<MariadbColumn> columns() {
+        return new DBColumns<>(this.client().viewColumns(this.dbName(), this.viewName()));
     }
 
     /**

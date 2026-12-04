@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.mariadb.view;
 
+import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.common.object.ObjectComparator;
 import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumns;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.object.DBObject;
 
@@ -83,8 +84,8 @@ public class MariadbView extends DBObject implements DBView, ObjectCopier<Mariad
     }
 
     @Override
-    public MariadbColumns newColumns() {
-        return new MariadbColumns();
+    public DBColumns<MariadbColumn> newColumns() {
+        return new DBColumns<>();
     }
 
     @Override

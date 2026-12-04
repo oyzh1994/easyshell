@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.mysql.handler;
 
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -18,7 +19,6 @@ import cn.oyzh.easyshell.data.mysql.file.ShellMysqlDataFormatter;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.column.MysqlColumns;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlDataUtil;
@@ -87,7 +87,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
      * @return 类型文件写入器
      * @throws IOException IO异常
      */
-    private ShellDBTypeFileWriter initWriter(String filePath, MysqlColumns columns) throws IOException {
+    private ShellDBTypeFileWriter initWriter(String filePath, DBColumns<MysqlColumn> columns) throws IOException {
         ShellDBDataFormatter formatter = new ShellMysqlDataFormatter();
         if (this.isSqlType()) {
             return new ShellDBSqlTypeFileWriter(filePath, this.config, columns, formatter);
@@ -128,7 +128,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
         for (DBColumn column : table.selectedColumns()) {
             columnList.add((MysqlColumn) column);
         }
-        MysqlColumns columns = new MysqlColumns(columnList);
+        DBColumns<MysqlColumn> columns = new DBColumns<>(columnList);
         try (ShellDBTypeFileWriter writer = this.initWriter(table.getFilePath(), columns)) {
             this.writeHeader(writer, table, columns);
             if (!columns.isEmpty()) {
@@ -183,7 +183,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, MysqlColumns columns) throws Exception {
+    private void writeHeader(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DBColumns<MysqlColumn> columns) throws Exception {
         writer.writeHeader();
     }
 
@@ -196,7 +196,7 @@ public class ShellMysqlDataExportHandler extends DBDataExportHandler {
      * @param records 记录列表
      * @throws Exception 异常
      */
-    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, MysqlColumns columns, List<MysqlRecord> records) throws Exception {
+    private void writeRecord(ShellDBTypeFileWriter writer, ShellDBDataExportTable table, DBColumns<MysqlColumn> columns, List<MysqlRecord> records) throws Exception {
         List<Map<String, Object>> objects = new ArrayList<>();
         for (MysqlRecord object : records) {
             Map<String, Object> row = object.toMap();
