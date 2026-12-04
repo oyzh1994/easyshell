@@ -102,12 +102,13 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
             }
         }
         for (H2Trigger trigger : this.client.<H2Trigger>selectTriggers(null, this.schema, null)) {
-            if (StringUtil.isBlank(trigger.getDefinition())) {
+            String definition = triggerDefinition(trigger);
+            if (StringUtil.isBlank(definition)) {
                 continue;
             }
             this.checkInterrupt();
             try {
-                this.writeSql(trigger.getDefinition());
+                this.writeSql(definition);
                 this.processedIncr();
             } catch (Exception ex) {
                 this.handleDumpError(ex);
@@ -182,13 +183,28 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
      */
     private void dumpTableTriggers(String tableName) throws Exception {
         for (H2Trigger trigger : this.client.<H2Trigger>selectTriggers(null, this.schema, tableName)) {
-            if (StringUtil.isBlank(trigger.getDefinition())) {
+            String definition = triggerDefinition(trigger);
+            if (StringUtil.isBlank(definition)) {
                 continue;
             }
             this.checkInterrupt();
-            this.writeSql(trigger.getDefinition());
+            this.writeSql(definition);
             this.processedIncr();
         }
+    }
+
+    /**
+     * 取触发器的完整创建语句。
+     *
+     * <p>{@code definition} 只是用户编写的触发动作主体（如 {@code SELECT 1;}），
+     * 直接执行不会创建触发器；落库/落文件必须用完整 CREATE TRIGGER。</p>
+     *
+     * @param trigger 触发器
+     * @return 完整创建语句，可为空
+     */
+    private static String triggerDefinition(H2Trigger trigger) {
+        String definition = trigger.getCreateDefinition();
+        return StringUtil.isBlank(definition) ? trigger.getDefinition() : definition;
     }
 
     /**

@@ -2826,7 +2826,9 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
         for (H2Trigger trigger : this.loadTriggers(schema)) {
             if (StringUtil.equalsIgnoreCase(trigger.getName(), objectName)) {
-                return trigger.getDefinition();
+                // definition 仅是触发动作主体，对象 DDL 必须是完整 CREATE TRIGGER
+                String definition = trigger.getCreateDefinition();
+                return StringUtil.isBlank(definition) ? trigger.getDefinition() : definition;
             }
         }
         return null;

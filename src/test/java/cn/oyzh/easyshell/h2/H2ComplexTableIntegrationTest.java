@@ -232,7 +232,7 @@ public class H2ComplexTableIntegrationTest {
         exportTable.setFilePath(csv.toString());
         exportTable.columns(columns);
         H2DataExportHandler exportHandler = new H2DataExportHandler(
-                this.client, "DEMO_COMPLEX_EDIT");
+                this.client, this.client.schema());
         exportHandler.setFileType("csv");
         exportHandler.includeTitle(true);
         exportHandler.fieldSeparator(",");
@@ -247,7 +247,7 @@ public class H2ComplexTableIntegrationTest {
         importFile.setFile(csv.toFile());
         importFile.setTargetTableName("DEMO_COMPLEX_COPY");
         H2DataImportHandler importHandler = new H2DataImportHandler(
-                this.client, "DEMO_COMPLEX_COPY");
+                this.client, this.client.schema());
         importHandler.setFileType("csv");
         importHandler.importMode("2");
         importHandler.columnIndex(0);

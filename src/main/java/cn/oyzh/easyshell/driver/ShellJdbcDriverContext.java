@@ -49,6 +49,11 @@ public final class ShellJdbcDriverContext {
 
     static {
         MANAGER.addClassPath(codeSource(ShellJdbcDriverContext.class));
+        // H2 会在运行期编译触发器/聚合的 Java 源码，编译用系统 ClassLoader 解析这些接口；
+        // 应用类路径上已有 H2 时要复用同一份接口，否则驱动隔离加载器里会出现两份 Trigger
+        MANAGER.addSharedWithParentClass("org.h2.api.Trigger");
+        MANAGER.addSharedWithParentClass("org.h2.api.Aggregate");
+        MANAGER.addSharedWithParentClass("org.h2.api.AggregateFunction");
         DBConnManager.configureProvider(MANAGER, ShellJdbcDriverContext::onMissingDriver);
     }
 

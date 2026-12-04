@@ -217,8 +217,11 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
             return;
         }
         for (H2Trigger trigger : this.sourceClient.<H2Trigger>selectTriggers(null, sourceSchema, objectName)) {
+            // definition 只是触发动作主体，重建触发器必须用完整 CREATE TRIGGER
+            String definition = trigger.getCreateDefinition();
             this.transportDependency(sourceSchema, targetSchema, "TRIGGER",
-                    trigger.getName(), trigger.getDefinition());
+                    trigger.getName(),
+                    StringUtil.isBlank(definition) ? trigger.getDefinition() : definition);
         }
     }
 
