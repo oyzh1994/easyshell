@@ -37,7 +37,7 @@ public class ShellSqliteTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDB
 
     @Override
     protected List<SQLiteTable> selectItems() {
-        return this.client().selectTables();
+        return this.client().<SQLiteTable>selectTables(null, null);
     }
 
     @Override

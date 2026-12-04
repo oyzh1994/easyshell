@@ -72,19 +72,20 @@ public class ShellH2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObje
     }
 
     @Override
-    protected void dropObject() {
-        this.client().dropSequence(this.dbName(), this.sequenceName());
+    protected void dropObject() throws Exception {
+        this.client().dropSequence(this.value());
     }
 
     @Override
     protected void onDropped() {
-        this.schemaItem().parent().tabPane().closeSequenceDesignTabs(this.dbName(), this.sequenceName());
+        this.schemaItem().parent().tabPane().closeSequenceDesignTabs(this.schema(), this.sequenceName());
     }
 
     @Override
     protected void renameObject(String oldName, String newName) {
-        H2Sequence sequence = this.client().renameSequence(this.dbName(), oldName, newName);
-        this.schemaItem().parent().tabPane().closeSequenceDesignTabs(this.dbName(), oldName);
+        this.client().renameSequence(this.dbName(), this.schema(), oldName, newName);
+        H2Sequence sequence = this.value();
+        this.schemaItem().parent().tabPane().closeSequenceDesignTabs(this.schema(), oldName);
         this.value().setName(sequence.getName());
     }
 
@@ -98,7 +99,7 @@ public class ShellH2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObje
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.sequenceName() + DBUtil.genCloneName();
-                this.client().cloneSequence(this.dbName(), null, this.sequenceName(), cloneName);
+                this.client().cloneSequence(this.dbName(), this.schema(), this.sequenceName(), cloneName);
                 this.parent().reloadChild();
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());

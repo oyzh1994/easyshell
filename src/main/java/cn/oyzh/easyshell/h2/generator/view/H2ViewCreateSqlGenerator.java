@@ -23,7 +23,8 @@ public class H2ViewCreateSqlGenerator extends DBSqlGenerator {
      */
     private void _generate(ShellViewCreateParam<?> param) {
         this.sqlBuilder.append(createView(
-                param.getView().getDbName(), param.getViewName(), param.getView().getDefinition()));
+                StringUtil.blankToDefault(param.getView().getSchema(), param.getView().getDbName()),
+                param.getViewName(), param.getView().getDefinition()));
     }
 
     /**
@@ -122,7 +123,8 @@ public class H2ViewCreateSqlGenerator extends DBSqlGenerator {
      * @return SQL语句
      */
     public static String createView(H2View view) {
-        return createView(view.getDbName(), view.getName(), view.getDefinition());
+        return createView(StringUtil.blankToDefault(view.getSchema(), view.getDbName()),
+                view.getName(), view.getDefinition());
     }
 
     /**

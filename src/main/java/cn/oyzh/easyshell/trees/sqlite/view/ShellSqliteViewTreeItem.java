@@ -290,14 +290,14 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 视图信息
      */
     private ShellInfoDefinition loadViewInfo() {
-        SQLiteView view = this.client().selectView(this.viewName());
+        SQLiteView view = this.client().<SQLiteView>selectView(this.dbName(), null, this.viewName());
         if (view == null) {
             return null;
         }
         return ShellInfoDefinition.of(DBDialect.SQLITE, view.getName())
                 .comment(view.getComment())
                 .definition(view.getDefinition())
-                .createDefinition(this.client().showCreate(view.getName()));
+                .createDefinition(this.client().showCreate(this.dbName(), view.getName()));
     }
 
     @Override
@@ -305,7 +305,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.viewName() + DBUtil.genCloneName();
-                this.client().cloneView(this.viewName(), cloneName);
+                this.client().cloneView(this.dbName(), null, this.viewName(), cloneName);
                 ShellSqliteEventUtil.viewChanged(this.client(), null, cloneName);
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
@@ -320,7 +320,10 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
 
     @Override
     protected void dropObject() {
-        this.client().dropView(this.viewName());
+        SQLiteView view = new SQLiteView();
+        view.setDbName(this.dbName());
+        view.setName(this.viewName());
+        this.client().dropView(view);
     }
 
     @Override
@@ -330,7 +333,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
 
     @Override
     protected void renameObject(String oldName, String newName) {
-        this.client().renameView(oldName, newName);
+        this.client().renameView(this.dbName(), null, oldName, newName);
     }
 
     @Override

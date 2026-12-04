@@ -349,7 +349,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
                 return;
             }
         }
-        SQLiteTable table = tableName == null ? null : this.getClient().selectTable(tableName);
+        SQLiteTable table = tableName == null ? null
+                : this.getClient().<SQLiteTable>selectTable(null, null, tableName);
         ShellSqliteTableDesignTab tab = new ShellSqliteTableDesignTab();
         this.addTab(tab);
         tab.init(table, this.treeView.root());
@@ -369,7 +370,8 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
                 return;
             }
         }
-        SQLiteView view = viewName == null ? null : this.getClient().selectView(viewName);
+        SQLiteView view = viewName == null ? null
+                : this.getClient().<SQLiteView>selectView(null, null, viewName);
         ShellSqliteViewDesignTab tab = new ShellSqliteViewDesignTab();
         this.addTab(tab);
         tab.init(view, this.treeView.root());
@@ -391,7 +393,7 @@ public class ShellSqliteTabPane extends RichTabPane implements FXEventListener {
         }
         SQLiteFunction function = null;
         if (functionName != null) {
-            function = this.getClient().selectFunctions().stream()
+            function = this.getClient().<SQLiteFunction>selectFunctions(null, null).stream()
                     .filter(item -> functionName.equals(item.getName()))
                     .findFirst().orElse(null);
         }

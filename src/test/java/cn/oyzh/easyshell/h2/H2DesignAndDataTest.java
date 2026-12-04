@@ -79,14 +79,14 @@ public class H2DesignAndDataTest {
             client.executeSql(null, client.schema(), "CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
             client.executeSql(null, client.schema(), "ALTER TABLE t ADD COLUMN age INT");
             client.executeSql(null, client.schema(), "ALTER TABLE t ADD COLUMN score DECIMAL(10,2) DEFAULT 0");
-            List<H2Column> columns = client.selectColumns("t");
+            List<H2Column> columns = client.<H2Column>selectColumns(null, client.schema(), "t");
             Assert.assertEquals(4, columns.size());
 
             client.executeSql(null, client.schema(), "ALTER TABLE t DROP COLUMN age");
-            Assert.assertEquals(3, client.selectColumns("t").size());
+            Assert.assertEquals(3, client.<H2Column>selectColumns(null, client.schema(), "t").size());
 
             client.executeSql(null, client.schema(), "ALTER TABLE t RENAME COLUMN name TO full_name");
-            List<String> names = client.selectColumns("t").stream().map(H2Column::getName).toList();
+            List<String> names = client.<H2Column>selectColumns(null, client.schema(), "t").stream().map(H2Column::getName).toList();
             // H2 未加引号标识符自动转为大写
             Assert.assertTrue(names.contains("FULL_NAME"));
 
@@ -118,7 +118,7 @@ public class H2DesignAndDataTest {
             // SQL 导出
             H2DataExportTable exportTable = new H2DataExportTable();
             exportTable.setName("item");
-            exportTable.columns(client.selectColumns("item"));
+            exportTable.columns(client.<H2Column>selectColumns(null, client.schema(), "item"));
             exportTable.setFilePath(directory.resolve("item.sql").toString());
             H2DataExportHandler exportHandler = new H2DataExportHandler(client, client.defaultDatabaseName());
             exportHandler.setFileType("sql");
@@ -135,7 +135,7 @@ public class H2DesignAndDataTest {
             // 视图 CSV 导出
             H2DataExportTable viewExportTable = new H2DataExportTable();
             viewExportTable.setName("item_view");
-            viewExportTable.columns(client.selectColumns("item_view"));
+            viewExportTable.columns(client.<H2Column>selectColumns(null, client.schema(), "item_view"));
             viewExportTable.setFilePath(directory.resolve("item-view.csv").toString());
             H2DataExportHandler viewExportHandler = new H2DataExportHandler(client, client.defaultDatabaseName());
             viewExportHandler.setFileType("csv");
@@ -229,7 +229,7 @@ public class H2DesignAndDataTest {
             Path json = this.tempDir.resolve("JSON_SOURCE.json");
             H2DataExportTable exportTable = new H2DataExportTable();
             exportTable.setName("JSON_SOURCE");
-            exportTable.columns(client.selectColumns("JSON_SOURCE"));
+            exportTable.columns(client.<H2Column>selectColumns(null, client.schema(), "JSON_SOURCE"));
             exportTable.setFilePath(json.toString());
             H2DataExportHandler export = new H2DataExportHandler(client, "PUBLIC");
             export.setFileType("json");
@@ -260,7 +260,7 @@ public class H2DesignAndDataTest {
             importHandler.importMode("2");
             importHandler.doAction();
 
-            ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>("PUBLIC", null);
+            ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(null, "PUBLIC");
             param.setDbName("PUBLIC");
             param.setTableName("JSON_TARGET");
             Assert.assertEquals(2, client.selectRecords(param).size());
@@ -268,7 +268,7 @@ public class H2DesignAndDataTest {
             Path xml = this.tempDir.resolve("JSON_SOURCE.xml");
             H2DataExportTable xmlExportTable = new H2DataExportTable();
             xmlExportTable.setName("JSON_SOURCE");
-            xmlExportTable.columns(client.selectColumns("JSON_SOURCE"));
+            xmlExportTable.columns(client.<H2Column>selectColumns(null, client.schema(), "JSON_SOURCE"));
             xmlExportTable.setFilePath(xml.toString());
             H2DataExportHandler xmlExport = new H2DataExportHandler(client, "PUBLIC");
             xmlExport.setFileType("xml");
@@ -419,7 +419,7 @@ public class H2DesignAndDataTest {
             run.file(dumpFile.toFile());
             run.doAction();
 
-            ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>("TGT", null);
+            ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(null, "TGT");
             param.setDbName("TGT");
             param.setTableName("ITEM");
             Assert.assertEquals(1, client.selectRecords(param).size());
@@ -521,7 +521,7 @@ public class H2DesignAndDataTest {
             transport.setTables(List.of(table));
             transport.doAction();
 
-            ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>("TGT", null);
+            ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(null, "TGT");
             param.setDbName("TGT");
             param.setTableName("ITEM");
             Assert.assertEquals(1, client.selectRecords(param).size());
@@ -543,7 +543,7 @@ public class H2DesignAndDataTest {
             client.executeSql(null, client.schema(), "CREATE INDEX idx_src_name ON src(name)");
             client.executeSql(null, client.schema(), "INSERT INTO src VALUES(1, 'a'),(2, 'b')");
 
-            client.cloneTable("src", "dst", true);
+            client.cloneTable(null, client.schema(), "src", "dst", true);
             Assert.assertEquals(2, client.selectRowCount("dst"));
             H2Table dst = client.selectTable(null, null, "dst");
             Assert.assertNotNull(dst);

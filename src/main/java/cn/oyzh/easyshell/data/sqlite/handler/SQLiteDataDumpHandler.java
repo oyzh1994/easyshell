@@ -80,7 +80,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
         for (SQLiteView view : this.client.<SQLiteView>selectViewsSimple(this.dbName, null)) {
             this.checkInterrupt();
             try {
-                String definition = this.client.showCreate(view.getName());
+                String definition = this.client.showCreate(this.dbName, view.getName());
                 if (StringUtil.isBlank(definition)) {
                     continue;
                 }
@@ -109,7 +109,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
     }
 
     private void dumpTable(String tableName, boolean writeDependencies) throws Exception {
-        SQLiteTable table = this.client.selectTable(tableName);
+        SQLiteTable table = this.client.<SQLiteTable>selectTable(this.dbName, null, tableName);
         if (table == null) {
             throw new IllegalArgumentException("SQLite table does not exist: " + tableName);
         }
@@ -160,7 +160,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
     }
 
     private void dumpRecords(String tableName) throws Exception {
-        List<SQLiteColumn> columns = this.client.selectColumns(tableName).stream()
+        List<SQLiteColumn> columns = this.client.selectColumns(this.dbName, null, tableName).stream()
                 .filter(column -> !column.isGenerated())
                 .toList();
         if (columns.isEmpty()) {
@@ -170,7 +170,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
         while (true) {
             this.checkInterrupt();
             List<Map<String, Object>> records =
-                    this.client.selectRecords(tableName, columns, offset, this.queryLimit);
+                    this.client.selectRecords(this.dbName, null, tableName, columns, offset, this.queryLimit);
             if (records.isEmpty()) {
                 break;
             }

@@ -19,6 +19,8 @@ import javafx.fxml.FXML;
 
 import java.math.BigInteger;
 import java.util.List;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 
 /**
  * H2 序列设计器控制器。
@@ -77,7 +79,7 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
         try {
             if (!this.newData && this.originalName != null) {
                 H2Sequence current = this.group.client().selectSequence(
-                        this.group.schema(), this.originalName);
+                        this.group.dbName(), this.group.schema(), this.originalName);
                 if (current != null) {
                     this.sequence = current;
                 }
@@ -138,16 +140,28 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
                     return;
                 }
                 this.pendingName = targetName;
-                if (this.group.client().selectSequence(this.group.schema(), targetName) != null) {
+                if (this.group.client().selectSequence(this.group.dbName(), this.group.schema(), targetName) != null) {
                     MessageBox.warn(ShellI18nHelper.alreadyExists(targetName), this.getWindow());
                     return;
                 }
             }
             H2Sequence target = this.targetData(targetName);
             H2SequenceSqlGenerator.validate(target, this.newData ? null : this.sequence);
-            H2Sequence saved = this.newData
-                    ? this.group.client().createSequence(target)
-                    : this.group.client().alterSequence(this.originalName, target);
+            H2Sequence saved;
+            if (this.newData) {
+                ShellSequenceCreateParam<H2Sequence> param = new ShellSequenceCreateParam<>(
+                        this.group.dbName(), this.group.schema());
+                param.setSequence(target);
+                this.group.client().createSequence(param);
+            } else {
+                ShellSequenceAlertParam<H2Sequence> param = new ShellSequenceAlertParam<>(
+                        this.group.dbName(), this.group.schema());
+                param.setSequence(target);
+                param.setOriginalSequence(this.sequence);
+                this.group.client().alertSequence(param);
+            }
+            saved = this.group.client().selectSequence(
+                    this.group.dbName(), this.group.schema(), targetName);
             this.sequence = saved;
             this.originalName = targetName;
             this.pendingName = targetName;
@@ -171,7 +185,7 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
             return;
         }
         H2Sequence current = this.group.client().selectSequence(
-                this.group.schema(), this.originalName);
+                this.group.dbName(), this.group.schema(), this.originalName);
         if (current == null) {
             MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             return;

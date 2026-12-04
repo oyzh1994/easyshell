@@ -36,7 +36,7 @@ public class ShellSqliteFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<S
 
     @Override
     protected List<SQLiteFunction> selectItems() {
-        return this.client().selectFunctions();
+        return this.client().<SQLiteFunction>selectFunctions(null, null);
     }
 
     @Override

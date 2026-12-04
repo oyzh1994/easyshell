@@ -265,7 +265,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
             return;
         }
         try {
-            this.client().clearTable(this.tableName());
+            this.client().clearTable(this.dbName(), null, this.tableName());
             ShellSqliteEventUtil.tableChanged(this.client(), this.tableName(), this.tableName());
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -278,7 +278,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
             return;
         }
         try {
-            this.client().truncateTable(this.tableName());
+            this.client().truncateTable(this.dbName(), null, this.tableName());
             ShellSqliteEventUtil.tableChanged(this.client(), this.tableName(), this.tableName());
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -292,7 +292,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
 
     @Override
     protected void dropObject() {
-        this.client().dropTable(this.tableName());
+        this.client().dropTable(this.dbName(), null, this.tableName());
     }
 
     @Override
@@ -302,7 +302,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
 
     @Override
     protected void renameObject(String oldName, String newName) {
-        this.client().renameTable(oldName, newName);
+        this.client().renameTable(this.dbName(), null, oldName, newName);
     }
 
     @Override
@@ -327,7 +327,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.tableName() + DBUtil.genCloneName();
-                this.client().cloneTable(this.tableName(), cloneName, includeRecords);
+                this.client().cloneTable(this.dbName(), null, this.tableName(), cloneName, includeRecords);
                 ShellSqliteEventUtil.tableChanged(this.client(), null, cloneName);
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
@@ -349,7 +349,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 表信息
      */
     private ShellInfoTable loadTableInfo() {
-        SQLiteTable table = this.client().selectTable(this.tableName());
+        SQLiteTable table = this.client().<SQLiteTable>selectTable(this.dbName(), null, this.tableName());
         if (table == null) {
             return null;
         }
@@ -358,7 +358,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
                 .withoutRowid(String.valueOf(table.isWithoutRowid()))
                 .strict(String.valueOf(table.isStrict()))
                 .comment(table.getComment())
-                .createDefinition(this.client().showCreate(table.getName()));
+                .createDefinition(this.client().showCreate(this.dbName(), table.getName()));
     }
 
     @Override

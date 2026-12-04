@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.trees.sqlite.root;
 
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBDatabaseScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
@@ -43,7 +44,7 @@ import java.util.List;
  * @since 2026-11-02
  */
 public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellSqliteClient>
-        implements ShellDBScopeItem, ShellIndexTarget, ShellTriggerTarget {
+        implements ShellDBScopeItem, ShellDBDatabaseScopeItem, ShellIndexTarget, ShellTriggerTarget {
 
     /**
      * SQLite 默认数据库名称
@@ -68,6 +69,27 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
 
     @Override
     public String scopeName() {
+        return DEFAULT_DB_NAME;
+    }
+
+    /**
+     * 获取数据库名称。
+     * <p>SQLite 单文件数据库没有独立数据库节点，根节点即默认库 main。</p>
+     *
+     * @return 数据库名称
+     */
+    @Override
+    public String databaseName() {
+        return DEFAULT_DB_NAME;
+    }
+
+    /**
+     * 获取库名称。
+     *
+     * @return 库名称
+     */
+    @Override
+    public String dbName() {
         return DEFAULT_DB_NAME;
     }
 
@@ -97,7 +119,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      * @return 执行结果
      */
     public ShellSQLiteExecuteResult executeSingleSql(String sql) {
-        return this.client().executeSingleSql(sql);
+        return this.client().executeSingleSql(null, null, sql);
     }
 
     /**
@@ -183,7 +205,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      * @param viewName 视图名称
      */
     public void addView(String viewName) {
-        this.addView(this.client().selectView(viewName));
+        this.addView(this.client().<SQLiteView>selectView(null, null, viewName));
     }
 
     /**
@@ -204,7 +226,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      * @param tableName 表名称
      */
     public void addTable(String tableName) {
-        this.addTable(this.client().selectTable(tableName));
+        this.addTable(this.client().<SQLiteTable>selectTable(null, null, tableName));
     }
 
     /**

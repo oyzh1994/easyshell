@@ -104,7 +104,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
     public DBColumns<H2Column> columns() {
         // 表结构可能被设计器、终端或 SQL 修改，字段列表必须实时读取，避免记录页继续显示旧字段
         this.columns = new DBColumns<>(this.client().selectColumns(
-                new ShellColumnSelectParam(this.dbName(), this.dbName(), this.tableName())));
+                new ShellColumnSelectParam(this.dbName(), this.schema(), this.tableName())));
         return this.columns;
     }
 
@@ -142,6 +142,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
         param.setFilters(filters);
         param.setColumns(columns);
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.tableName());
         List<H2Record> records = this.client().selectRecords(param);
         long count = this.client().selectRecordCount(param);
@@ -171,6 +172,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
         ShellRecordInsertParam<H2RecordPrimaryKey> param = new ShellRecordInsertParam<>(this.dbName(), null);
         param.setRecord(recordData);
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setPrimaryKey(primaryKey);
         param.setTableName(this.tableName());
         return this.client().insertRecord(param);
@@ -185,6 +187,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
     public long deleteRecord(DBRecordData recordData) {
         ShellRecordDeleteParam<H2RecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
         return this.client().deleteRecord(param);
@@ -199,6 +202,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
     public long deleteRecord(H2RecordPrimaryKey primaryKey) {
         ShellRecordDeleteParam<H2RecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         return this.client().deleteRecord(param);
@@ -213,6 +217,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
     public H2Record selectRecord(H2RecordPrimaryKey primaryKey) {
         ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.tableName());
         param.setColumns(this.columns());
         param.setPrimaryKey(primaryKey);
@@ -229,6 +234,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
     public long updateRecord(DBRecordData recordData, H2RecordPrimaryKey primaryKey) {
         ShellRecordUpdateParam<H2RecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         param.setUpdateRecord(recordData);
@@ -245,6 +251,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
         ShellRecordUpdateParam<H2RecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);
         param.setRecord(originalRecordData);
@@ -253,12 +260,12 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
 
     @Override
     public void open() {
-        ShellH2EventUtil.tableOpen(this.client(), this.dbName(), this.tableName());
+        ShellH2EventUtil.tableOpen(this.client(), this.schema(), this.tableName());
     }
 
     @Override
     public void design() {
-        ShellH2EventUtil.designTable(this.client(), this.dbName(), this.tableName());
+        ShellH2EventUtil.designTable(this.client(), this.schema(), this.tableName());
     }
 
     @Override
@@ -267,8 +274,8 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
             return;
         }
         try {
-            this.client().clearTable(null, this.dbName(), this.tableName());
-            ShellH2EventUtil.tableChanged(this.client(), this.dbName(),
+            this.client().clearTable(this.dbName(), this.schema(), this.tableName());
+            ShellH2EventUtil.tableChanged(this.client(), this.schema(),
                     this.tableName(), this.tableName());
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -281,8 +288,8 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
             return;
         }
         try {
-            this.client().truncateTable(null, this.dbName(), this.tableName());
-            ShellH2EventUtil.tableChanged(this.client(), this.dbName(),
+            this.client().truncateTable(this.dbName(), this.schema(), this.tableName());
+            ShellH2EventUtil.tableChanged(this.client(), this.schema(),
                     this.tableName(), this.tableName());
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -296,29 +303,29 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
 
     @Override
     protected void dropObject() {
-        this.client().dropTable(null, this.dbName(), this.tableName());
+        this.client().dropTable(this.dbName(), this.schema(), this.tableName());
     }
 
     @Override
     protected void onDropped() {
-        ShellH2EventUtil.tableChanged(this.client(), this.dbName(), this.tableName(), null);
+        ShellH2EventUtil.tableChanged(this.client(), this.schema(), this.tableName(), null);
     }
 
     @Override
     protected void renameObject(String oldName, String newName) {
-        this.client().renameTable(null, this.dbName(), oldName, newName);
+        this.client().renameTable(this.dbName(), this.schema(), oldName, newName);
     }
 
     @Override
     protected void onRenamed(String oldName, String newName) {
         this.clearColumns();
         this.parent().doSort();
-        ShellH2EventUtil.tableChanged(this.client(), this.dbName(), oldName, newName);
+        ShellH2EventUtil.tableChanged(this.client(), this.schema(), oldName, newName);
     }
 
     @Override
     public void dump() {
-        ShellH2ViewFactory.dumpData(this.client(), this.dbName(), this.tableName(), 2, 0);
+        ShellH2ViewFactory.dumpData(this.client(), this.schema(), this.tableName(), 2, 0);
     }
 
     @Override
@@ -331,8 +338,8 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.tableName() + DBUtil.genCloneName();
-                this.client().cloneTable(this.tableName(), cloneName, includeRecords);
-                ShellH2EventUtil.tableChanged(this.client(), this.dbName(), null, cloneName);
+                this.client().cloneTable(this.dbName(), this.schema(), this.tableName(), cloneName, includeRecords);
+                ShellH2EventUtil.tableChanged(this.client(), this.schema(), null, cloneName);
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }
@@ -353,7 +360,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
      * @return 表信息
      */
     private ShellInfoTable loadTableInfo() {
-        H2Table table = this.client().selectTable(null, null, this.tableName());
+        H2Table table = this.client().selectTable(this.dbName(), this.schema(), this.tableName());
         if (table == null) {
             return null;
         }

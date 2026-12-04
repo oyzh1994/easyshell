@@ -107,7 +107,7 @@ public class ShellSqliteViewDesignTabController extends RichTabController {
             }
             SQLiteView view = this.buildView(targetName);
             String previousName = this.originalName;
-            this.client.saveView(previousName, view);
+            this.client.saveView(null, null, previousName, view);
             this.originalName = targetName;
             this.pendingName = targetName;
             this.unsaved = false;
@@ -129,7 +129,7 @@ public class ShellSqliteViewDesignTabController extends RichTabController {
             return;
         }
         try {
-            SQLiteView view = this.client.selectView(this.originalName);
+            SQLiteView view = this.client.<SQLiteView>selectView(null, null, this.originalName);
             if (view == null) {
                 MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
                 return;

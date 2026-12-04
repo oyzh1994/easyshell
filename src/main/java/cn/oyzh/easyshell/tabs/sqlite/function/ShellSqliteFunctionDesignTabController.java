@@ -112,7 +112,7 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
         String functionKind = StringUtil.blankToDefault(this.function.getKind(), SQLiteFunction.KIND_SQL_EXPRESSION);
         this.kind.select(this.kind.getItems().contains(functionKind)
                 ? functionKind : SQLiteFunction.KIND_SQL_EXPRESSION);
-        this.targetTable.setTables(this.client.selectTables()
+        this.targetTable.setTables(this.client.<SQLiteTable>selectTables(null, null)
                 .stream()
                 .map(SQLiteTable::getName)
                 .toList());
@@ -223,7 +223,7 @@ public class ShellSqliteFunctionDesignTabController extends RichTabController {
             }
             SQLiteFunction target = this.buildFunction(targetName);
             String previousName = this.originalName;
-            this.client.saveFunction(previousName, target);
+            this.client.saveFunction(null, null, previousName, target);
             this.function = target;
             this.originalName = targetName;
             this.functionName = targetName;

@@ -76,7 +76,7 @@ public class SQLiteDataExportHandler extends DBDataExportHandler {
                 while (true) {
                     this.checkInterrupt();
                     List<Map<String, Object>> records =
-                            this.client.selectRecords(table.getName(), columns, offset, this.queryLimit);
+                            this.client.selectRecords(null, null, table.getName(), columns, offset, this.queryLimit);
                     if (records.isEmpty()) {
                         break;
                     }

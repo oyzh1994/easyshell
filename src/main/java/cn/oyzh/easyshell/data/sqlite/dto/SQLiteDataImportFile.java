@@ -65,7 +65,8 @@ public class SQLiteDataImportFile {
 
     public FXComboBox<String> getTargetTableControl() {
         FXComboBox<String> comboBox = new FXComboBox<>();
-        List<SQLiteTable> tables = this.client == null ? List.of() : this.client.selectTables();
+        List<SQLiteTable> tables = this.client == null ? List.of()
+                : this.client.<SQLiteTable>selectTables(null, null);
         for (SQLiteTable table : tables) {
             comboBox.addItem(table.getName());
         }

@@ -112,10 +112,10 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public DBColumns<H2Column> viewColumns() {
         DBColumns<H2Column> columns = new DBColumns<>(
-                this.client().viewColumns(this.dbName(), this.viewName()));
+                this.client().viewColumns(this.dbName(), this.schema(), this.viewName()));
         this.value().setColumns(columns);
         H2ViewUpdateMapping mapping = this.client().viewUpdateMapping(
-                this.dbName(), this.viewName(), columns);
+                this.dbName(), this.schema(), this.viewName(), columns);
         this.value().setUpdateMapping(mapping);
         if (mapping != null) {
             mapping.applyTo(columns);
@@ -174,6 +174,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         param.setFilters(filters);
         param.setColumns(columns);
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setStart(pageNo * limit);
         param.setTableName(this.viewName());
         List<H2Record> records = this.client().selectRecords(param);
@@ -206,6 +207,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         ShellRecordInsertParam<H2RecordPrimaryKey> param = new ShellRecordInsertParam<>(this.dbName(), null);
         param.setRecord(this.mapRecordData(recordData, mapping));
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setPrimaryKey(sourcePrimaryKey);
         param.setTableName(mapping.getTableName());
         long result = this.client().insertRecord(param);
@@ -225,6 +227,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
         ShellRecordDeleteParam<H2RecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(mapping.getTableName());
         param.setRecord(this.mapRecordData(recordData, mapping));
         return this.client().deleteRecord(param);
@@ -240,6 +243,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
         ShellRecordDeleteParam<H2RecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(mapping.getTableName());
         param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));
         return this.client().deleteRecord(param);
@@ -255,6 +259,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
         ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(mapping.getTableName());
         param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));
         return this.client().selectRecord(param);
@@ -271,6 +276,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
         ShellRecordUpdateParam<H2RecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(mapping.getTableName());
         param.setPrimaryKey(this.mapPrimaryKey(primaryKey, mapping));
         param.setUpdateRecord(this.mapRecordData(recordData, mapping));
@@ -288,6 +294,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
         ShellRecordUpdateParam<H2RecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(mapping.getTableName());
         param.setUpdateRecord(this.mapRecordData(recordData, mapping));
         param.setRecord(this.mapRecordData(originalRecordData, mapping));
@@ -358,7 +365,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         result.setData(primaryKey.getData());
         result.setOriginalData(primaryKey.getOriginalData());
         result.setAutoIncrement(this.client().selectColumns(
-                null, this.dbName(), mapping.getTableName()).stream()
+                null, this.schema(), mapping.getTableName()).stream()
                 .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), sourceName))
                 .findFirst()
                 .map(DBColumn::isAutoIncrement)
@@ -368,12 +375,12 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
 
     @Override
     public void open() {
-        ShellH2EventUtil.viewOpen(this.client(), this.dbName(), this.viewName());
+        ShellH2EventUtil.viewOpen(this.client(), this.schema(), this.viewName());
     }
 
     @Override
     public void design() {
-        ShellH2EventUtil.designView(this.client(), this.dbName(), this.viewName());
+        ShellH2EventUtil.designView(this.client(), this.schema(), this.viewName());
     }
 
     @Override
@@ -410,8 +417,8 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.viewName() + DBUtil.genCloneName();
-                this.client().cloneView(this.viewName(), cloneName);
-                ShellH2EventUtil.viewChanged(this.client(), this.dbName(), null, cloneName);
+                this.client().cloneView(this.dbName(), this.schema(), this.viewName(), cloneName);
+                ShellH2EventUtil.viewChanged(this.client(), this.schema(), null, cloneName);
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());
             }
@@ -425,12 +432,12 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
 
     @Override
     protected void dropObject() {
-        this.client().dropView(this.dbName(), this.value());
+        this.client().dropView(this.value());
     }
 
     @Override
     protected void onDropped() {
-        ShellH2EventUtil.viewChanged(this.client(), this.dbName(), this.viewName(), null);
+        ShellH2EventUtil.viewChanged(this.client(), this.schema(), this.viewName(), null);
     }
 
     @Override
@@ -442,7 +449,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
     protected void onRenamed(String oldName, String newName) {
         this.value().setColumns(null);
         this.parent().doSort();
-        ShellH2EventUtil.viewChanged(this.client(), this.dbName(), oldName, newName);
+        ShellH2EventUtil.viewChanged(this.client(), this.schema(), oldName, newName);
     }
 
     /**

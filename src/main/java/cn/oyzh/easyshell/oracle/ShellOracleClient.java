@@ -1,10 +1,5 @@
 package cn.oyzh.easyshell.oracle;
-import cn.oyzh.easyshell.exception.ShellException;
 
-import cn.oyzh.fx.db.DBChecks;
-import cn.oyzh.fx.db.DBForeignKeys;
-import cn.oyzh.fx.db.DBIndexs;
-import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -16,12 +11,12 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.event.ShellEventUtil;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
 import cn.oyzh.easyshell.oracle.generator.function.OracleFunctionAlertSqlGenerator;
@@ -37,7 +32,6 @@ import cn.oyzh.easyshell.oracle.generator.view.OracleViewCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
-import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
 import cn.oyzh.easyshell.oracle.schema.OracleSchema;
@@ -52,18 +46,22 @@ import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
+import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
+import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.DBView;
-import cn.oyzh.fx.db.DBSchema;
-import cn.oyzh.fx.db.DBProcedure;
-import cn.oyzh.fx.db.DBSequence;
-import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
@@ -94,6 +92,7 @@ import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.sql.DBOraclePagination;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.util.DBDataUtil;
@@ -451,28 +450,28 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return results;
     }
 
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 执行SQL语句
-//     *
-//     * @param schema 模式名称
-//     * @param sql    SQL语句
-//     * @return 执行结果
-//     */
-//    public DBQueryResults<ShellOracleExecuteResult> executeSql(String schema, String sql) {
-//        return this.executeSql(null, schema, sql);
-//    }
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 执行SQL语句
+    //     *
+    //     * @param schema 模式名称
+    //     * @param sql    SQL语句
+    //     * @return 执行结果
+    //     */
+    //    public DBQueryResults<ShellOracleExecuteResult> executeSql(String schema, String sql) {
+    //        return this.executeSql(null, schema, sql);
+    //    }
 
 
-//    /**
-//     * 执行SQL语句
-//     *
-//     * @param sql SQL语句
-//     * @return 执行结果
-//     */
-//    public DBQueryResults<ShellOracleExecuteResult> executeSql(String sql) {
-//        return this.executeSql(null, sql);
-//    }
+    //    /**
+    //     * 执行SQL语句
+    //     *
+    //     * @param sql SQL语句
+    //     * @return 执行结果
+    //     */
+    //    public DBQueryResults<ShellOracleExecuteResult> executeSql(String sql) {
+    //        return this.executeSql(null, sql);
+    //    }
 
     public int insertBatch(String database, String schema, List<String> sqlList) {
         schema = this.scopeOf(database, schema);
@@ -917,14 +916,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-//    /**
-//     * 是否支持检查约束特性
-//     *
-//     * @return 支持返回true，否则返回false
-//     */
-//    public boolean isSupportCheckFeature() {
-//        return this.isSupportFeature(DBFeature.CHECK);
-//    }
+    //    /**
+    //     * 是否支持检查约束特性
+    //     *
+    //     * @return 支持返回true，否则返回false
+    //     */
+    //    public boolean isSupportCheckFeature() {
+    //        return this.isSupportFeature(DBFeature.CHECK);
+    //    }
 
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
@@ -2031,7 +2030,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * Oracle 11g 同一 UPDATE 中不能同时绑定 LOB 和 LONG，按普通列、LOB 分组更新。
      */
     private long updateRecordSplit(Connection connection, ShellRecordUpdateParam<?> param,
-                                  List<Map.Entry<DBColumn, Object>> entries) {
+                                   List<Map.Entry<DBColumn, Object>> entries) {
         List<Map.Entry<DBColumn, Object>> baseEntries = entries.stream()
                 .filter(entry -> !this.isLongColumn(entry.getKey())
                         && !this.isDeferredLobColumn(entry.getKey()))
@@ -2052,7 +2051,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     private long updateRecordEntries(Connection connection, ShellRecordUpdateParam<?> param,
-                                    List<Map.Entry<DBColumn, Object>> entries) {
+                                     List<Map.Entry<DBColumn, Object>> entries) {
         DBRecordData data = new DBRecordData();
         for (Map.Entry<DBColumn, Object> entry : entries) {
             data.put(entry.getKey(), entry.getValue());
@@ -2224,10 +2223,11 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public OracleSchema schema(String schema) {
+    public OracleSchema schema(String dbName, String schema) {
         try {
             OracleSchema dbSchema = new OracleSchema();
             dbSchema.setName(schema);
+            dbSchema.setDbName(dbName);
             return dbSchema;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -4124,16 +4124,16 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 简单执行SQL
-//     *
-//     * @param schema 模式名称
-//     * @param sql    SQL语句
-//     */
-//    public void executeSqlSimple(String schema, String sql) {
-//        this.executeSqlSimple(null, schema, sql);
-//    }
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 简单执行SQL
+    //     *
+    //     * @param schema 模式名称
+    //     * @param sql    SQL语句
+    //     */
+    //    public void executeSqlSimple(String schema, String sql) {
+    //        this.executeSqlSimple(null, schema, sql);
+    //    }
 
 
     /**
@@ -4180,20 +4180,20 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return DBDialect.ORACLE;
     }
 
-//    /**
-//     * 查询函数列表(简要信息)
-//     *
-//     * @param database 库名称
-//     * @param schema   模式名称
-//     * @return 函数列表
-//     */
-//    public List<OracleFunction> selectFunctionsSimple(String database, String schema) {
-//        schema = this.scopeOf(database, schema);
-//        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, null);
-//        param.setFull(false);
-//        param.setSchema(schema);
-//        return this.selectFunctions(param);
-//    }
+    //    /**
+    //     * 查询函数列表(简要信息)
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @return 函数列表
+    //     */
+    //    public List<OracleFunction> selectFunctionsSimple(String database, String schema) {
+    //        schema = this.scopeOf(database, schema);
+    //        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, null);
+    //        param.setFull(false);
+    //        param.setSchema(schema);
+    //        return this.selectFunctions(param);
+    //    }
 
     /**
      * 查询函数列表
@@ -4392,20 +4392,20 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 查询存储过程信息(简要信息)
-//     *
-//     * @param schema        模式名称
-//     * @param procedureName 过程名称
-//     * @return 存储过程对象
-//     */
-//    public OracleProcedure selectProcedureSimple(String schema, String procedureName) {
-//        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, procedureName);
-//        param.setFull(false);
-//        param.setSchema(schema);
-//        param.setProcedureName(procedureName);
-//        return this.selectProcedure(param);
-//    }
+    //    /**
+    //     * 查询存储过程信息(简要信息)
+    //     *
+    //     * @param schema        模式名称
+    //     * @param procedureName 过程名称
+    //     * @return 存储过程对象
+    //     */
+    //    public OracleProcedure selectProcedureSimple(String schema, String procedureName) {
+    //        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, procedureName);
+    //        param.setFull(false);
+    //        param.setSchema(schema);
+    //        param.setProcedureName(procedureName);
+    //        return this.selectProcedure(param);
+    //    }
 
     /**
      * 查询存储过程信息
@@ -5543,14 +5543,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return size;
     }
 
-//    @Override
-//    public List<OracleSequence> selectSequencesSimple(String database, String schema) {
-//        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
-//        param.setFull(false);
-//        param.setSchema(schema);
-//        param.setDbName(database);
-//        return this.selectSequences(param);
-//    }
+    //    @Override
+    //    public List<OracleSequence> selectSequencesSimple(String database, String schema) {
+    //        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
+    //        param.setFull(false);
+    //        param.setSchema(schema);
+    //        param.setDbName(database);
+    //        return this.selectSequences(param);
+    //    }
 
     @Override
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {

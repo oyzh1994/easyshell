@@ -65,7 +65,7 @@ public class H2DataImportFile {
 
     public FXComboBox<String> getTargetTableControl() {
         FXComboBox<String> comboBox = new FXComboBox<>();
-        List<H2Table> tables = this.client == null ? List.of() : this.client.selectTables();
+        List<H2Table> tables = this.client == null ? List.of() : this.client.selectTables(null, this.client.schema());
         for (H2Table table : tables) {
             comboBox.addItem(table.getName());
         }

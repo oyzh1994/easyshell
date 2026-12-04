@@ -171,8 +171,11 @@ public class ShellH2TableDesignTabController extends ParentTabController {
         this.dbItem = dbItem;
         this.client = dbItem.client();
         this.table = table == null ? new H2Table() : table;
+        if (StringUtil.isBlank(this.table.getSchema())) {
+            this.table.setSchema(this.dbItem == null ? this.client.schema() : this.dbItem.schema());
+        }
         if (StringUtil.isBlank(this.table.getDbName())) {
-            this.table.setDbName(this.client.schema());
+            this.table.setDbName(this.client.defaultDatabaseName());
         }
         // 更新新数据标志位（刷新新建表时，表对象不为空但表名仍为空）
         this.newData = table == null || StringUtil.isBlank(table.getName());
@@ -202,7 +205,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
                 this.initNew();
             } else {// 已有数据
                 this.table = this.client.selectTable(
-                        null, this.table.getDbName(), this.table.getName());
+                        null, this.schema(), this.table.getName());
                 this.initNormal();
             }
         } catch (Exception ex) {
@@ -240,11 +243,13 @@ public class ShellH2TableDesignTabController extends ParentTabController {
 
         // 基本信息
         String createSql = this.client.showCreate(
-                this.table.getDbName(), this.table.getName());
+                this.schema(), this.table.getName());
         this.constraints.setText(StringUtil.blankToDefault(
                 H2ColumnDefinitionParser.baseTableConstraints(createSql), ""));
 
-        List<H2Column> columns = this.client.selectColumns(table.getName());
+        List<H2Column> columns = this.client.selectColumns(new cn.oyzh.fx.db.param.ShellColumnSelectParam(
+                null, StringUtil.blankToDefault(table.getSchema(), this.client.schema()),
+                table.getName()));
         // 检查器
         this.checkTable.setItem(H2CheckControl.of(
                 H2ColumnDefinitionParser.checksExcludingColumns(
@@ -269,13 +274,13 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     }
 
     private List<H2IndexControl> loadIndexes() {
-        return H2IndexControl.of(this.client.<H2Index>selectIndexes(null, this.table.getDbName(), this.originalName).stream()
+        return H2IndexControl.of(this.client.<H2Index>selectIndexes(null, this.table.getSchema(), this.originalName).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }
 
     private List<H2TriggerControl> loadTriggers() {
-        return H2TriggerControl.of(new ArrayList<>(this.client.<H2Trigger>selectTriggers(null, this.table.getDbName(), this.originalName)).stream()
+        return H2TriggerControl.of(new ArrayList<>(this.client.<H2Trigger>selectTriggers(null, this.table.getSchema(), this.originalName)).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }
@@ -689,6 +694,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
         H2Table result = new H2Table();
         result.setName(name);
         result.setDbName(this.table.getDbName());
+        result.setSchema(this.schema());
         result.setComment(this.tableComment.getTextTrim());
         result.setConstraints(this.buildConstraints());
         return result;
@@ -907,7 +913,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
             StringBuilder sql = new StringBuilder(
                     H2TableCreateSqlGenerator.generateSqlSingle(param));
             for (String commentSql : H2TableCreateSqlGenerator.commentSql(
-                    param.getTable().getDbName(), name,
+                    param.getTable().getSchema(), name,
                     param.getTable().getComment(), param.getColumns())) {
                 sql.append('\n').append(commentSql).append(';');
             }
@@ -942,9 +948,10 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * @return 模式名称
      */
     public String schema() {
-        return this.table == null
-                ? (this.dbItem == null ? null : this.dbItem.schema())
-                : this.table.getDbName();
+        if (this.table != null && StringUtil.isNotBlank(this.table.getSchema())) {
+            return this.table.getSchema();
+        }
+        return this.dbItem == null ? (this.table == null ? null : this.table.getDbName()) : this.dbItem.schema();
     }
 
     private String designTableName() {

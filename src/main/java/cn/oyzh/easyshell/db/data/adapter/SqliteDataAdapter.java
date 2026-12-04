@@ -2,6 +2,8 @@ package cn.oyzh.easyshell.db.data.adapter;
 
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
+import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportColumn;
@@ -68,15 +70,15 @@ public class SqliteDataAdapter implements ShellDataAdapter {
     @Override
     public List<? extends DBName> exportObjects(Object client, String dbName) {
         List<DBName> list = new ArrayList<>();
-        list.addAll(((ShellSqliteClient) client).selectTables());
-        list.addAll(((ShellSqliteClient) client).selectViews());
+        list.addAll(((ShellSqliteClient) client).<SQLiteTable>selectTables(dbName, null));
+        list.addAll(((ShellSqliteClient) client).<SQLiteView>selectViews(dbName, null));
         return list;
     }
 
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
         List<SQLiteDataExportColumn> list = new ArrayList<>();
-        for (SQLiteColumn column : ((ShellSqliteClient) client).selectColumns(objectName)) {
+        for (SQLiteColumn column : ((ShellSqliteClient) client).selectColumns(dbName, null, objectName)) {
             SQLiteDataExportColumn exportColumn = new SQLiteDataExportColumn();
             exportColumn.copy(column);
             list.add(exportColumn);

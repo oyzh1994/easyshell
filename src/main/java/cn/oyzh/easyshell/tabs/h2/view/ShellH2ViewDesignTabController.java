@@ -60,8 +60,10 @@ public class ShellH2ViewDesignTabController extends RichTabController {
     public void init(H2View view, ShellH2SchemaTreeItem dbItem) {
         this.dbItem = dbItem;
         this.client = dbItem.client();
-        this.schema = view == null || StringUtil.isBlank(view.getDbName())
-                ? this.client.schema() : view.getDbName();
+        this.schema = view == null
+                ? this.client.schema()
+                : StringUtil.blankToDefault(view.getSchema(),
+                        StringUtil.blankToDefault(view.getDbName(), this.client.schema()));
         this.originalName = view == null ? null : view.getName();
         this.pendingName = this.originalName;
         this.definition.text(view == null ? "" : StringUtil.blankToDefault(view.getDefinition(), ""));

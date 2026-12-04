@@ -85,12 +85,18 @@ public class DBClientScopeArchitectureTest {
     );
 
     /**
-     * 双入参必须存在的作用域级方法
+     * 双入参（库、模式）必须存在的作用域级方法
      */
     private static final String[] SCOPE_METHODS = {
             "tableSize", "viewSize", "functionSize", "procedureSize",
             "selectTables", "selectTablesSimple",
-            "selectViews", "selectViewsSimple",
+            "selectViews", "selectViewsSimple"
+    };
+
+    /**
+     * 双入参（库、模式、表名）必须存在的对象级方法
+     */
+    private static final String[] OBJECT_SCOPE_METHODS = {
             "selectIndexes", "selectTriggers"
     };
 
@@ -104,12 +110,17 @@ public class DBClientScopeArchitectureTest {
     @Test
     public void testClientDeclaresDatabaseAndSchemaOverloads() {
         for (Class<?> client : CLIENTS) {
-            // 双入参与单入参都必须可调用（实现可位于 DBClient 模版层）
+            // 契约收敛后只保留双入参入口，实现可位于 DBClient 模版层
             for (String name : SCOPE_METHODS) {
                 assertNotNull(client.getSimpleName() + " 缺少 " + name + "(database, schema)",
                         this.findMethodRecursive(client, name, String.class, String.class));
-                assertNotNull(client.getSimpleName() + " 缺少单作用域 " + name + "(scope)",
-                        this.findMethodRecursive(client, name, String.class));
+                // 不允许再自行实现单作用域入口
+                assertTrue(client.getSimpleName() + " 不应声明单作用域 " + name + "(scope)",
+                        this.findMethodRecursive(client, name, String.class) == null);
+            }
+            for (String name : OBJECT_SCOPE_METHODS) {
+                assertNotNull(client.getSimpleName() + " 缺少 " + name + "(database, schema, objectName)",
+                        this.findMethodRecursive(client, name, String.class, String.class, String.class));
             }
         }
     }
@@ -184,12 +195,25 @@ public class DBClientScopeArchitectureTest {
 
     @Test
     public void testDbClientDeclaresPairs() {
-        assertNotNull(this.findMethod(DBClient.class, "selectTables", String.class));
-        assertNotNull(this.findMethod(DBClient.class, "selectTables", String.class, String.class));
-        assertNotNull(this.findMethod(DBClient.class, "selectColumns", String.class, String.class));
+        // 作用域级：库 + 模式
+        for (String name : SCOPE_METHODS) {
+            assertNotNull("DBClient 缺少 " + name + "(database, schema)",
+                    this.findMethod(DBClient.class, name, String.class, String.class));
+        }
+        // 对象级：库 + 模式 + 对象名
         assertNotNull(this.findMethod(DBClient.class, "selectColumns", String.class, String.class, String.class));
+        for (String name : OBJECT_SCOPE_METHODS) {
+            assertNotNull("DBClient 缺少 " + name + "(database, schema, objectName)",
+                    this.findMethod(DBClient.class, name, String.class, String.class, String.class));
+        }
+        // 连接：单参由双参折算，双参为唯一实现
         assertNotNull(this.findMethod(DBClient.class, "connection", String.class));
         assertNotNull(this.findMethod(DBClient.class, "connection", String.class, String.class));
+        // 单作用域作用域级入口必须已被移除，避免库/模式语义被二次折叠
+        for (String name : SCOPE_METHODS) {
+            assertTrue("DBClient 不应保留单作用域 " + name + "(scope)",
+                    this.findMethod(DBClient.class, name, String.class) == null);
+        }
     }
 
     @Test

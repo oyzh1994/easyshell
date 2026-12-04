@@ -103,7 +103,7 @@ public class ShellSqliteFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
      * @return 函数信息
      */
     private ShellInfoDefinition loadFunctionInfo() {
-        SQLiteFunction function = this.client().selectFunction(this.functionName());
+        SQLiteFunction function = this.client().<SQLiteFunction>selectFunction(null, null, this.functionName());
         if (function == null) {
             return null;
         }

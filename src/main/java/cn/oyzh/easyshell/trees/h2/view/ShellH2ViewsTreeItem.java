@@ -36,7 +36,7 @@ public class ShellH2ViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObject
 
     @Override
     protected List<H2View> selectItems() {
-        return this.client().selectViewsSimple(null, this.dbName());
+        return this.client().selectViewsSimple(this.dbName(), this.schema());
     }
 
     @Override
@@ -53,7 +53,7 @@ public class ShellH2ViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObject
 
     @Override
     protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addView(() -> ShellH2EventUtil.designView(this.client(), this.dbName(), null));
+        return MenuItemHelper.addView(() -> ShellH2EventUtil.designView(this.client(), this.schema(), null));
     }
 
     /**

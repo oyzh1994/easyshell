@@ -39,7 +39,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
         String originalName = StringUtil.blankToDefault(
                 param.getTable().originalName(), param.tableName());
         String targetTableName = param.tableName();
-        String schema = param.getTable().getDbName();
+        String schema = StringUtil.blankToDefault(param.getTable().getSchema(), param.getTable().getDbName());
         String tableName = originalName;
         String qualifiedTable = H2GeneratorUtil.qualified(schema, tableName);
         Map<String, String> renamedColumns = renamedColumns(new ArrayList<>(param.getColumns()));

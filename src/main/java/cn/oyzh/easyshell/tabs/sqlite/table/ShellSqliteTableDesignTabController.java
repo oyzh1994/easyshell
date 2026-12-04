@@ -199,7 +199,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
                 this.unsaved = true;
                 this.initNew();
             } else {// 已有数据
-                this.table = this.client.selectTable(this.table.getName());
+                this.table = this.client.<SQLiteTable>selectTable(null, null, this.table.getName());
                 this.initNormal();
             }
         } catch (Exception ex) {
@@ -641,12 +641,12 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
             } else {
                 this.dropChangedIndexes();
                 this.dropChangedTriggers();
-                this.client.updateTable(previousName, target);
+                this.client.updateTable(null, null, previousName, target);
             }
             this.createChangedIndexes(previousName, targetName);
             this.createChangedTriggers(previousName, targetName);
             this.originalName = targetName;
-            this.table = this.client.selectTable(targetName);
+            this.table = this.client.<SQLiteTable>selectTable(null, null, targetName);
             if (this.newData) {
                 this.dbItem.addTable(this.table);
             }

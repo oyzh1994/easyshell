@@ -230,7 +230,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
         while (true) {
             this.checkInterrupt();
             List<Map<String, Object>> records =
-                    this.client.selectRecords(this.schema, tableName, columns,
+                    this.client.selectRecords(null, this.schema, tableName, columns,
                             offset, this.queryLimit);
             if (records.isEmpty()) {
                 break;

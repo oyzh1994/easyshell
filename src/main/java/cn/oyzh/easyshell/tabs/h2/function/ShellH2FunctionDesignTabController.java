@@ -66,7 +66,7 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
         try {
             if (!this.newData && this.originalName != null) {
                 H2Routine current = this.group.client().selectRoutine(
-                        this.group.schema(), this.originalName);
+                        this.group.dbName(), this.group.schema(), this.originalName);
                 if (current != null) {
                     this.function = current;
                 }
@@ -147,7 +147,7 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
                             : I18nHelper.pleaseInputFunctionName(), this.getWindow());
                     return;
                 }
-                if (this.group.client().selectRoutine(this.group.schema(), targetName) != null) {
+                if (this.group.client().selectRoutine(this.group.dbName(), this.group.schema(), targetName) != null) {
                     MessageBox.warn(ShellI18nHelper.alreadyExists(targetName), this.getWindow());
                     return;
                 }
@@ -186,7 +186,7 @@ public class ShellH2FunctionDesignTabController extends RichTabController {
             return;
         }
         H2Routine current = this.group.client().selectRoutine(
-                this.group.schema(), this.originalName);
+                this.group.dbName(), this.group.schema(), this.originalName);
         if (current == null) {
             MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             return;

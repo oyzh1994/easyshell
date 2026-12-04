@@ -148,6 +148,13 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
                     return scope;
                 }
             }
+            // 无独立数据库节点时（如 H2 单库多模式）由标记接口提供库名称
+            if (item != this && item instanceof ShellDBDatabaseScopeItem owner) {
+                String scope = owner.databaseName();
+                if (scope != null) {
+                    return scope;
+                }
+            }
             TreeItem<?> parent = item.getParent();
             item = parent instanceof RichTreeItem<?> value ? value : null;
         }

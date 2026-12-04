@@ -22,7 +22,6 @@ import cn.oyzh.easyshell.h2.generator.view.H2ViewAlertSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.record.H2Record;
-import cn.oyzh.easyshell.h2.record.H2RecordFilter;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
 import cn.oyzh.easyshell.h2.schema.H2Schema;
@@ -41,6 +40,11 @@ import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
+import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBRawQueryResults;
@@ -191,40 +195,71 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 获取当前管理的 schema 名称（默认 PUBLIC）。
+     * 获取数据库名称。
+     * <p>H2 为单库，未显式指定时使用连接对应的默认库。</p>
      *
-     * @return schema 名称
+     * @param dbName 库名称，可为空
+     * @return 库名称
+     */
+    public String databaseName(String dbName) {
+        return StringUtil.blankToDefault(dbName, this.defaultDatabaseName());
+    }
+
+    /**
+     * 获取当前默认模式名称。
+     * <p>H2 的对象归属模式层级，默认模式固定为 PUBLIC。</p>
+     *
+     * @return 默认模式名称
      */
     public String schema() {
         return "PUBLIC";
     }
 
     /**
-     * 将树节点中的模式参数规范化为 H2 schema 名称。
-     * 兼容旧调用中传入的 main/数据库文件名。
+     * 解析对象归属的模式名称。
+     * <p>模式优先；模式缺失时兼容旧调用把库名/模式名混在 dbName 中的写法，
+     * 均缺省时回退默认模式 PUBLIC。库名本身（默认库、main）不视为模式。</p>
      *
-     * @param dbName 模式或旧数据库标识
-     * @return schema 名称
+     * @param dbName 库名称
+     * @param schema 模式名称
+     * @return 模式名称
      */
-    public String schemaName(String dbName) {
-        String value = StringUtil.blankToDefault(dbName, "").trim();
-        if (value.isEmpty() || "main".equalsIgnoreCase(value)
+    public String schemaName(String dbName, String schema) {
+        String value = StringUtil.blankToDefault(schema, "").trim();
+        if (value.isEmpty()) {
+            String fallback = StringUtil.blankToDefault(dbName, "").trim();
+            if (!fallback.isEmpty()
+                    && !"main".equalsIgnoreCase(fallback)
+                    && !fallback.equalsIgnoreCase(this.defaultDatabaseName())) {
+                value = fallback;
+            }
+        }
+        return value.isEmpty() ? this.schema() : value;
+    }
+
+    /**
+     * 解析对象归属的模式名称。
+     * <p>兼容旧调用：入参可能是模式名，也可能是默认库名或 main，后两者均视为默认模式。</p>
+     *
+     * @param scope 作用域名称
+     * @return 模式名称
+     */
+    public String schemaName(String scope) {
+        String value = StringUtil.blankToDefault(scope, "").trim();
+        if (value.isEmpty()
+                || "main".equalsIgnoreCase(value)
                 || value.equalsIgnoreCase(this.defaultDatabaseName())) {
             return this.schema();
         }
         return value;
     }
 
-    /**
-     * 查询指定模式
-     *
-     * @param name 模式名称
-     * @return 模式对象
-     */
     @Override
-    @SuppressWarnings("unchecked")
-    public H2Schema schema(String name) {
-        return this.findSchema(this.schemaName(name));
+    public H2Schema schema(String dbName, String schema) {
+        return this.<H2Schema>selectSchemas(dbName).stream()
+                .filter(s -> StringUtil.equalsIgnoreCase(s.getName(), schema))
+                .findFirst()
+                .orElse(null);
     }
 
     @Override
@@ -267,11 +302,12 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         if (StringUtil.isBlank(name)) {
             return null;
         }
-        return this.<H2Schema>selectSchemas().stream()
+        return this.<H2Schema>selectSchemas(null).stream()
                 .filter(schema -> StringUtil.equalsIgnoreCase(schema.getName(), name))
                 .findFirst()
                 .orElse(null);
     }
+
 
     @Override
     public void createSchema(DBSchema schema) {
@@ -311,7 +347,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public boolean dropSchema(String dbName, String schema) {
-        this.dropSchema(this.scopeOf(dbName, schema));
+        this.dropSchema(this.schemaName(dbName, schema));
         return true;
     }
 
@@ -329,7 +365,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public List<H2Routine> selectFunctions(ShellFunctionSelectParam param) {
-        List<H2Routine> routines = this.selectRoutines(param.getDbName(), "FUNCTION");
+        List<H2Routine> routines = this.selectRoutines(param.getDbName(), param.getSchema(), "FUNCTION");
         if (StringUtil.isNotBlank(param.getFunctionName())) {
             routines = routines.stream()
                     .filter(function -> StringUtil.equalsIgnoreCase(function.getName(), param.getFunctionName()))
@@ -340,7 +376,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public List<H2Routine> selectProcedures(ShellProcedureSelectParam param) {
-        List<H2Routine> routines = this.selectRoutines(param.getDbName(), "PROCEDURE");
+        List<H2Routine> routines = this.selectRoutines(param.getDbName(), param.getSchema(), "PROCEDURE");
         if (StringUtil.isNotBlank(param.getProcedureName())) {
             routines = routines.stream()
                     .filter(procedure -> StringUtil.equalsIgnoreCase(procedure.getName(), param.getProcedureName()))
@@ -359,19 +395,19 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return this.selectProcedures(param).stream().findFirst().orElse(null);
     }
 
-    private List<H2Routine> selectRoutines(String dbName, String routineType) {
+    private List<H2Routine> selectRoutines(String dbName, String schema, String routineType) {
         String sql = """
                 SELECT
                     ROUTINE_SCHEMA, ROUTINE_NAME, ROUTINE_TYPE, DATA_TYPE,
                     ROUTINE_BODY, ROUTINE_DEFINITION, EXTERNAL_NAME,
                     IS_DETERMINISTIC
                 FROM INFORMATION_SCHEMA.ROUTINES
-                WHERE ROUTINE_SCHEMA = ? AND ROUTINE_TYPE = ?
+                WHERE UPPER(ROUTINE_SCHEMA) = UPPER(?) AND ROUTINE_TYPE = ?
                 ORDER BY ROUTINE_NAME
                 """;
         List<H2Routine> routines = new ArrayList<>();
         try {
-            String schema = this.schemaName(dbName);
+            schema = this.schemaName(dbName, schema);
             Connection connection = this.getConnManager().connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setString(1, schema);
@@ -400,13 +436,14 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     /**
      * 查询函数或过程。
      *
-     * @param dbName 模式
+     * @param dbName 库名称
+     * @param schema 模式名称
      * @param name   名称
      * @return 例程
      */
-    public H2Routine selectRoutine(String dbName, String name) {
-        H2Routine routine = this.selectFunction(null, dbName, name);
-        return routine != null ? routine : this.selectProcedure(null, dbName, name);
+    public H2Routine selectRoutine(String dbName, String schema, String name) {
+        H2Routine routine = this.selectFunction(dbName, schema, name);
+        return routine != null ? routine : this.selectProcedure(dbName, schema, name);
     }
 
     /**
@@ -417,7 +454,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     public H2Routine createFunction(H2Routine function) {
         this.executeSqlSimple(H2FunctionSqlGenerator.create(function));
-        return this.selectRoutine(function.getSchema(), function.getName());
+        return this.selectRoutine(null, function.getSchema(), function.getName());
     }
 
     /**
@@ -428,7 +465,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 修改后的函数
      */
     public H2Routine alterFunction(String originalName, H2Routine function) {
-        this.dropFunction(function.getSchema(), originalName);
+        this.dropFunctionInternal(function.getSchema(), originalName);
         return this.createFunction(function);
     }
 
@@ -446,8 +483,28 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param schema       模式
      * @param functionName 函数名称
      */
-    public void dropFunction(String schema, String functionName) {
+    private void dropFunctionInternal(String schema, String functionName) {
         this.executeSqlSimple(H2FunctionSqlGenerator.drop(schema, functionName));
+    }
+
+    /**
+     * 删除函数。
+     *
+     * @param function 函数
+     */
+    @Override
+    public void dropFunction(DBFunction function) throws Exception {
+        this.dropFunctionInternal(function.getSchema(), function.getName());
+    }
+
+    /**
+     * 删除过程。H2 的函数与过程同为 ALIAS，共用删除逻辑。
+     *
+     * @param procedure 过程
+     */
+    @Override
+    public void dropProcedure(DBProcedure procedure) throws Exception {
+        this.dropFunctionInternal(procedure.getSchema(), procedure.getName());
     }
 
     /**
@@ -458,17 +515,30 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param targetName   新函数名
      * @return 新函数
      */
-    public H2Routine renameFunction(String schema, String originalName, String targetName) {
-        H2Routine source = this.selectRoutine(schema, originalName);
+    private H2Routine renameFunctionInternal(String schema, String originalName, String targetName) {
+        H2Routine source = this.selectRoutine(null, schema, originalName);
         if (source == null) {
             throw new IllegalArgumentException("H2 function does not exist: " + originalName);
         }
-        if (this.selectRoutine(schema, targetName) != null) {
+        if (this.selectRoutine(null, schema, targetName) != null) {
             throw new IllegalArgumentException("H2 function already exists: " + targetName);
         }
         source.setName(targetName);
-        this.dropFunction(schema, originalName);
+        this.dropFunctionInternal(schema, originalName);
         return this.createFunction(source);
+    }
+
+    /**
+     * 重命名函数。
+     *
+     * @param database        库名称
+     * @param schema          模式名称
+     * @param oldFunctionName 原函数名称
+     * @param newFunctionName 新函数名称
+     */
+    @Override
+    public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
+        this.renameFunctionInternal(this.schemaName(database, schema), oldFunctionName, newFunctionName);
     }
 
     /**
@@ -479,12 +549,12 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param targetName 新函数名
      * @return 新函数
      */
-    public H2Routine cloneFunction(String schema, String sourceName, String targetName) {
-        H2Routine source = this.selectRoutine(schema, sourceName);
+    private H2Routine cloneFunctionInternal(String schema, String sourceName, String targetName) {
+        H2Routine source = this.selectRoutine(null, schema, sourceName);
         if (source == null) {
             throw new IllegalArgumentException("H2 function does not exist: " + sourceName);
         }
-        if (this.selectRoutine(schema, targetName) != null) {
+        if (this.selectRoutine(null, schema, targetName) != null) {
             throw new IllegalArgumentException("H2 function already exists: " + targetName);
         }
         source.setName(targetName);
@@ -501,7 +571,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
-        this.cloneFunction(this.scopeOf(database, schema), functionName, newFunctionName);
+        this.cloneFunctionInternal(this.schemaName(database, schema), functionName, newFunctionName);
     }
 
     /**
@@ -514,7 +584,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
-        String scope = this.scopeOf(database, schema);
+        String scope = this.schemaName(database, schema);
         H2Routine source = this.selectProcedure(new ShellProcedureSelectParam(null, scope, procedureName));
         if (source == null) {
             throw new IllegalArgumentException("H2 procedure does not exist: " + procedureName);
@@ -529,21 +599,22 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     /**
      * 查询指定模式中的序列。
      *
-     * @param dbName 模式名称
+     * @param param 查询参数
      * @return 序列列表
      */
-    public List<H2Sequence> selectSequences(String dbName) {
+    @Override
+    public List<H2Sequence> selectSequences(ShellSequenceSelectParam param) {
         String sql = """
                 SELECT
                     SEQUENCE_SCHEMA, SEQUENCE_NAME, BASE_VALUE, START_VALUE,
                     MINIMUM_VALUE, MAXIMUM_VALUE, INCREMENT, CACHE, CYCLE_OPTION
                 FROM INFORMATION_SCHEMA.SEQUENCES
-                WHERE SEQUENCE_SCHEMA = ?
+                WHERE UPPER(SEQUENCE_SCHEMA) = UPPER(?)
                 ORDER BY SEQUENCE_NAME
                 """;
         List<H2Sequence> sequences = new ArrayList<>();
         try {
-            String schema = this.schemaName(dbName);
+            String schema = this.schemaName(param.getDbName(), param.getSchema());
             Connection connection = this.getConnManager().connection();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
                 statement.setString(1, schema);
@@ -565,60 +636,112 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         } catch (Exception ex) {
             throw new ShellException(ex);
         }
-        return sequences;
+        String sequenceName = param.getSequenceName();
+        return sequences.stream()
+                .filter(sequence -> StringUtil.isBlank(sequenceName)
+                        || StringUtil.equalsIgnoreCase(sequence.getName(), sequenceName))
+                .toList();
     }
 
-    public H2Sequence selectSequence(String dbName, String sequenceName) {
-        return this.selectSequences(dbName).stream()
-                .filter(sequence -> StringUtil.equalsIgnoreCase(
-                        sequence.getName(), sequenceName))
+    private H2Sequence selectSequenceInternal(String schema, String sequenceName) {
+        ShellSequenceSelectParam param = new ShellSequenceSelectParam(null, schema, sequenceName);
+        return this.selectSequences(param).stream()
+                .filter(sequence -> StringUtil.equalsIgnoreCase(sequence.getName(), sequenceName))
                 .findFirst()
                 .orElse(null);
     }
 
-    public H2Sequence createSequence(H2Sequence sequence) {
-        this.executeSqlSimple(H2SequenceSqlGenerator.create(sequence));
-        return this.selectSequence(sequence.getSchema(), sequence.getName());
+    @Override
+    public H2Sequence selectSequence(String database, String schema, String sequenceName) {
+        return this.selectSequenceInternal(this.schemaName(database, schema), sequenceName);
     }
 
-    public H2Sequence alterSequence(String originalName, H2Sequence sequence) {
-        H2Sequence original = this.selectSequence(sequence.getSchema(), originalName);
+    @Override
+    public H2Sequence selectSequence(ShellSequenceSelectParam param) {
+        return this.selectSequences(param).stream()
+                .filter(sequence -> StringUtil.equalsIgnoreCase(sequence.getName(), param.getSequenceName()))
+                .findFirst()
+                .orElse(null);
+    }
+
+    private H2Sequence createSequenceInternal(H2Sequence sequence) {
+        this.executeSqlSimple(H2SequenceSqlGenerator.create(sequence));
+        return this.selectSequenceInternal(sequence.getSchema(), sequence.getName());
+    }
+
+    @Override
+    public void createSequence(ShellSequenceCreateParam<?> param) {
+        H2Sequence sequence = param.sequence();
+        sequence.setSchema(this.schemaName(param.getDbName(), param.getSchema()));
+        this.createSequenceInternal(sequence);
+    }
+
+    private H2Sequence alterSequenceInternal(String originalName, H2Sequence sequence) {
+        H2Sequence original = this.selectSequenceInternal(sequence.getSchema(), originalName);
         for (String sql : H2SequenceSqlGenerator.alter(originalName, original, sequence)) {
             this.executeSqlSimple(sql);
         }
-        return this.selectSequence(sequence.getSchema(), sequence.getName());
+        return this.selectSequenceInternal(sequence.getSchema(), sequence.getName());
     }
 
-    public void dropSequence(String schema, String sequenceName) {
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
+        H2Sequence sequence = param.sequence();
+        sequence.setSchema(this.schemaName(param.getDbName(), param.getSchema()));
+        this.alterSequenceInternal(param.originalSequence().getName(), sequence);
+    }
+
+    private void dropSequenceInternal(String schema, String sequenceName) {
         this.executeSqlSimple(H2SequenceSqlGenerator.drop(schema, sequenceName));
     }
 
-    public H2Sequence renameSequence(String schema, String originalName, String targetName) {
-        H2Sequence source = this.selectSequence(schema, originalName);
+    @Override
+    public void dropSequence(DBSequence sequence) throws SQLException {
+        this.dropSequenceInternal(sequence.getSchema(), sequence.getName());
+    }
+
+    private H2Sequence renameSequenceInternal(String schema, String originalName, String targetName) {
+        H2Sequence source = this.selectSequenceInternal(schema, originalName);
         if (source == null) {
             throw new IllegalArgumentException("H2 sequence does not exist: " + originalName);
         }
-        if (this.selectSequence(schema, targetName) != null) {
+        if (this.selectSequenceInternal(schema, targetName) != null) {
             throw new IllegalArgumentException("H2 sequence already exists: " + targetName);
         }
         source.setName(targetName);
-        source.setCurrentVal(source.getCurrentVal());
-        H2Sequence renamed = this.createSequence(source);
-        this.dropSequence(schema, originalName);
+        H2Sequence renamed = this.createSequenceInternal(source);
+        this.dropSequenceInternal(schema, originalName);
         return renamed;
     }
 
     @Override
+    public void renameSequence(String dbName, String schema, String oldSequenceName, String newSequenceName) {
+        this.renameSequenceInternal(this.schemaName(dbName, schema), oldSequenceName, newSequenceName);
+    }
+
+    @Override
     public void cloneSequence(String database, String schema, String sourceName, String targetName) {
-        H2Sequence source = this.selectSequence(schema, sourceName);
+        String scope = this.schemaName(database, schema);
+        H2Sequence source = this.selectSequenceInternal(scope, sourceName);
         if (source == null) {
             throw new IllegalArgumentException("H2 sequence does not exist: " + sourceName);
         }
-        if (this.selectSequence(schema, targetName) != null) {
+        if (this.selectSequenceInternal(scope, targetName) != null) {
             throw new IllegalArgumentException("H2 sequence already exists: " + targetName);
         }
         source.setName(targetName);
-        this.createSequence(source);
+        this.createSequenceInternal(source);
+    }
+
+    @Override
+    public long sequenceSize(String dbName, String schema) {
+        return this.selectSequences(new ShellSequenceSelectParam(dbName, schema, null)).size();
+    }
+
+    @Override
+    public String showCreateSequence(String database, String schema, String sequenceName) {
+        H2Sequence sequence = this.selectSequence(database, schema, sequenceName);
+        return sequence == null ? null : ShellIndexHelper.stripTerminator(H2SequenceSqlGenerator.create(sequence));
     }
 
     /**
@@ -643,7 +766,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         viewName = this.canonicalObjectName(schema, viewName);
         String sql = """
                 SELECT VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS
-                WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?
+                WHERE UPPER(TABLE_SCHEMA) = UPPER(?) AND TABLE_NAME = ?
                 """;
         try {
             Connection connection = this.getConnManager().connection();
@@ -687,7 +810,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         String schema = this.schemaName(dbName);
         String sql = """
                 SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES
-                WHERE TABLE_SCHEMA = ? AND UPPER(TABLE_NAME) = ?
+                WHERE UPPER(TABLE_SCHEMA) = UPPER(?) AND UPPER(TABLE_NAME) = ?
                 """;
         try {
             Connection connection = this.getConnManager().connection();
@@ -759,47 +882,39 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * H2 以 {@code dbName} 字段承载模式名称，此处置入库字段以兼容既有查询实现。
-     */
-    @Override
-    public void applyScope(DBScope param, String database, String schema) {
-        param.setDbName(this.scopeOf(database, schema));
-    }
-
     @Override
     public DBDialect dialect() {
         return DBDialect.H2;
     }
 
+    @Override
     public int tableSize(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        String sql = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE'";
-        return this.count(database, schema, sql, this.schemaName(dbName));
+        String sql = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE UPPER(TABLE_SCHEMA) = UPPER(?) AND TABLE_TYPE = 'BASE TABLE'";
+        return this.count(database, schema, sql, this.schemaName(database, schema));
     }
 
+    @Override
     public int viewSize(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        String sql = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'VIEW'";
-        return this.count(database, schema, sql, this.schemaName(dbName));
+        String sql = "SELECT COUNT(*) FROM INFORMATION_SCHEMA.TABLES WHERE UPPER(TABLE_SCHEMA) = UPPER(?) AND TABLE_TYPE = 'VIEW'";
+        return this.count(database, schema, sql, this.schemaName(database, schema));
     }
 
+    @Override
     public int procedureSize(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
         String sql = """
                 SELECT COUNT(*) FROM INFORMATION_SCHEMA.ROUTINES
-                WHERE ROUTINE_SCHEMA = ? AND ROUTINE_TYPE = 'PROCEDURE'
+                WHERE UPPER(ROUTINE_SCHEMA) = UPPER(?) AND ROUTINE_TYPE = 'PROCEDURE'
                 """;
-        return this.count(database, schema, sql, this.schemaName(dbName));
+        return this.count(database, schema, sql, this.schemaName(database, schema));
     }
 
+    @Override
     public int functionSize(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
         String sql = """
                 SELECT COUNT(*) FROM INFORMATION_SCHEMA.ROUTINES
-                WHERE ROUTINE_SCHEMA = ? AND ROUTINE_TYPE = 'FUNCTION'
+                WHERE UPPER(ROUTINE_SCHEMA) = UPPER(?) AND ROUTINE_TYPE = 'FUNCTION'
                 """;
-        return this.count(database, schema, sql, this.schemaName(dbName));
+        return this.count(database, schema, sql, this.schemaName(database, schema));
     }
 
     @Override
@@ -877,15 +992,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询表。
-     *
-     * @return 表列表
-     */
-    public List<H2Table> selectTables() {
-        return this.selectTablesSimple(null, this.defaultDatabaseName());
-    }
-
     //    /**
     //     * 查询表列表(简要信息)
     //     *
@@ -907,15 +1013,16 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 表列表
      */
+    @Override
     public List<H2Table> selectTables(ShellTableSelectParam param) {
-        String schema = this.schemaName(param.getDbName());
+        String schema = this.schemaName(param.getDbName(), param.getSchema());
         String sql = """
                 SELECT
                     TABLE_NAME, REMARKS
                 FROM
                     INFORMATION_SCHEMA.TABLES
                 WHERE
-                    TABLE_SCHEMA = ?
+                    UPPER(TABLE_SCHEMA) = UPPER(?)
                 AND
                     TABLE_TYPE = 'BASE TABLE'
                 ORDER BY
@@ -934,7 +1041,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                             continue;
                         }
                         H2Table table = new H2Table();
-                        table.setDbName(schema);
+                        table.setSchema(schema);
                         table.setName(tableName);
                         table.setComment(resultSet.getString("REMARKS"));
                         tables.add(table);
@@ -948,44 +1055,21 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询视图。
-     *
-     * @return 视图列表
-     */
-    public List<H2View> selectViews() {
-        return this.selectViewsSimple(null, this.defaultDatabaseName());
-    }
-
-    /**
-     * 查询视图列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 视图列表
-     */
-    public List<H2View> selectViewsSimple(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        ShellViewSelectParam param = new ShellViewSelectParam(dbName, null, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        return this.selectViews(param);
-    }
-
-    /**
      * 查询视图列表
      *
      * @param param 参数
      * @return 视图列表
      */
+    @Override
     public List<H2View> selectViews(ShellViewSelectParam param) {
-        String schema = this.schemaName(param.getDbName());
+        String schema = this.schemaName(param.getDbName(), param.getSchema());
         String sql = """
                 SELECT
                     TABLE_NAME, REMARKS
                 FROM
                     INFORMATION_SCHEMA.TABLES
                 WHERE
-                    TABLE_SCHEMA = ?
+                    UPPER(TABLE_SCHEMA) = UPPER(?)
                 AND
                     TABLE_TYPE = 'VIEW'
                 ORDER BY
@@ -1004,7 +1088,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                             continue;
                         }
                         H2View view = new H2View();
-                        view.setDbName(schema);
+                        view.setSchema(schema);
                         view.setName(viewName);
                         view.setComment(resultSet.getString("REMARKS"));
                         // 视图 SQL 定义由设计器编辑保存，完整模式加载定义
@@ -1056,9 +1140,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public H2Table selectTable(ShellTableSelectParam param) {
-        String dbName = StringUtil.blankToDefault(param.getDbName(), this.defaultDatabaseName());
-        ShellTableSelectParam selectParam = new ShellTableSelectParam(dbName, null);
-        selectParam.setDbName(dbName);
+        ShellTableSelectParam selectParam = new ShellTableSelectParam(param.getDbName(), param.getSchema());
         selectParam.setTableName(param.getTableName());
         selectParam.setFull(param.isFull());
         List<H2Table> tables = this.selectTables(selectParam);
@@ -1083,18 +1165,15 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public H2View selectViewSimple(String database, String schema, String viewName) {
-        String dbName = this.scopeOf(database, schema);
-        ShellViewSelectParam param = new ShellViewSelectParam(dbName, null, viewName);
+        ShellViewSelectParam param = new ShellViewSelectParam(database, schema, viewName);
         param.setFull(false);
-        param.setDbName(dbName);
         return this.selectView(param);
     }
 
     @Override
     public H2View selectView(ShellViewSelectParam param) {
-        String dbName = StringUtil.blankToDefault(param.getDbName(), this.defaultDatabaseName());
-        ShellViewSelectParam selectParam = new ShellViewSelectParam(dbName, null, param.getViewName());
-        selectParam.setDbName(dbName);
+        ShellViewSelectParam selectParam = new ShellViewSelectParam(param.getDbName(), param.getSchema(),
+                param.getViewName());
         selectParam.setViewName(param.getViewName());
         selectParam.setFull(param.isFull());
         List<H2View> views = this.selectViews(selectParam);
@@ -1107,15 +1186,16 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     /**
      * 解析简单视图到基表的更新映射。
      *
-     * @param dbName      模式名称
+     * @param dbName      库名称
+     * @param schema      模式名称
      * @param viewName    视图名称
      * @param viewColumns 视图字段
      * @return 更新映射，复杂视图返回 null
      */
-    public H2ViewUpdateMapping viewUpdateMapping(String dbName, String viewName,
+    public H2ViewUpdateMapping viewUpdateMapping(String dbName, String schema, String viewName,
                                                  DBColumns<?> viewColumns) {
         try {
-            String schema = this.schemaName(dbName);
+            schema = this.schemaName(dbName, schema);
             Connection connection = this.getConnManager().connection();
             return this.resolveViewUpdateMapping(connection, dbName, schema, viewName, viewColumns);
         } catch (Exception ex) {
@@ -1135,12 +1215,12 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * 加载视图字段。视图依赖的表不存在时仍保留视图定义，供设计器修正 SQL。
      *
      * @param view   视图
-     * @param dbName 库名称
+     * @param schema 模式名称
      */
-    private void loadViewColumns(H2View view, String dbName) {
+    private void loadViewColumns(H2View view, String schema) {
         try {
             view.setColumns(this.selectColumns(
-                    new ShellColumnSelectParam(dbName, dbName, view.getName())));
+                    new ShellColumnSelectParam(null, schema, view.getName())));
         } catch (Exception ex) {
             JulLog.warn("Load h2 columns for view [{}] failed: {}", view.getName(), ex.getMessage());
         }
@@ -1228,7 +1308,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 FROM
                     INFORMATION_SCHEMA.TRIGGERS
                 WHERE
-                    TRIGGER_SCHEMA = ?
+                    UPPER(TRIGGER_SCHEMA) = UPPER(?)
                 ORDER BY
                     TRIGGER_NAME
                 """;
@@ -1408,12 +1488,12 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     @Override
     public List<H2Index> selectIndexes(ShellIndexSelectParam param) {
         String idxName = param.getIndexName();
-        String schema = this.schemaName(param.getScope());
+        String schema = this.schemaName(param.getDbName(), param.getSchema());
         List<H2Index> indexes = new ArrayList<>();
         // INFORMATION_SCHEMA.INDEXES 无定义列，定义由 DatabaseMetaData 按需构建；
         // IS_GENERATED=TRUE 标记主键等自动生成的索引，直接在查询中排除
         String sql = "SELECT INDEX_NAME, TABLE_NAME, INDEX_TYPE_NAME FROM INFORMATION_SCHEMA.INDEXES"
-                + " WHERE INDEX_SCHEMA = ? AND IS_GENERATED = FALSE ORDER BY INDEX_NAME";
+                + " WHERE UPPER(INDEX_SCHEMA) = UPPER(?) AND IS_GENERATED = FALSE ORDER BY INDEX_NAME";
         try (PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql)) {
             statement.setString(1, schema);
             try (ResultSet resultSet = statement.executeQuery()) {
@@ -1447,26 +1527,28 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param indexName 索引名称
      * @return 索引定义
      */
+    @Override
     public String selectIndexDefinition(String database, String schema, String indexName) {
-        String dbName = this.scopeOf(database, schema);
-        return ShellIndexHelper.stripTerminator(this.showCreate(dbName, indexName));
+        return ShellIndexHelper.stripTerminator(
+                this.showCreate(this.schemaName(database, schema), indexName));
     }
 
     /**
      * 判断索引是否存在
+     * <p>
+     * 由 {@link DBClient#existIndex(String, String, String)} 模版统一实现：
+     * 模版负责把库/模式写入参数，客户端只提供 {@link #selectIndexes(ShellIndexSelectParam)}。
      *
      * @param database  库名称
      * @param schema    模式名称
      * @param indexName 索引名称
      * @return 是否存在
      */
-    /*
-    public boolean existIndex(String database, String schema, String indexName) {
-        String dbName = this.scopeOf(database, schema);
-        return this.selectIndexes(new ShellIndexSelectParam(database, schema, indexName)).stream()
-                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName));
-    }
-    */
+    //    @Override
+    //    public boolean existIndex(String database, String schema, String indexName) {
+    //        return this.selectIndexes(new ShellIndexSelectParam(database, schema, indexName)).stream()
+    //                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName));
+    //    }
 
     //    @Override
     //    public void dropIndex(String database, String schema, String indexName) {
@@ -1494,9 +1576,10 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param triggerName 触发器名称
      * @return 触发器定义
      */
+    @Override
     public String selectTriggerDefinition(String database, String schema, String triggerName) {
-        String scope = this.scopeOf(database, schema);
-        return ShellTriggerHelper.stripTerminator(this.showCreate(null, scope, triggerName));
+        return ShellTriggerHelper.stripTerminator(
+                this.showCreate(null, this.schemaName(database, schema), triggerName));
     }
 
     /**
@@ -1507,9 +1590,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param triggerName 触发器名称
      * @return 是否存在
      */
+    @Override
     public boolean existTrigger(String database, String schema, String triggerName) {
-        String scope = this.scopeOf(database, schema);
-        return !this.selectTriggers(new ShellTriggerSelectParam(scope, scope, triggerName)).isEmpty();
+        return this.selectTriggers(new ShellTriggerSelectParam(database, schema, triggerName))
+                .stream()
+                .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), triggerName));
     }
 
     /**
@@ -1520,11 +1605,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param triggerName 触发器名称
      * @param tableName   所属表名称
      */
+    @Override
     public void dropTrigger(String database, String schema, String triggerName, String tableName) {
-        String scope = this.scopeOf(database, schema);
         String sql = "DROP TRIGGER IF EXISTS "
-                + H2GeneratorUtil.qualified(this.schemaName(scope), triggerName);
-        this.executeTriggerSql(null, scope, List.of(sql));
+                + H2GeneratorUtil.qualified(this.schemaName(database, schema), triggerName);
+        this.executeTriggerSql(database, schema, List.of(sql));
     }
 
     /**
@@ -1534,11 +1619,12 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param schema   模式名称
      * @param sqlList  SQL列表
      */
+    @Override
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
         if (sqlList == null || sqlList.isEmpty()) {
             return;
         }
-        this.executeSqlSimple(String.join(";\n", sqlList));
+        this.executeSqlSimple(database, schema, String.join(";\n", sqlList));
     }
 
     //    /**
@@ -1570,9 +1656,10 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 触发器列表
      */
+    @Override
     public List<H2Trigger> selectTriggers(ShellTriggerSelectParam param) {
         DBObjects<H2Trigger> triggers = new DBObjects<>();
-        for (H2Trigger trigger : this.loadTriggers(this.schemaName(param.getDbName()))) {
+        for (H2Trigger trigger : this.loadTriggers(this.schemaName(param.getDbName(), param.getSchema()))) {
             if (StringUtil.isNotBlank(param.getTableName())
                     && !StringUtil.equalsIgnoreCase(trigger.getTableName(), param.getTableName())) {
                 continue;
@@ -1599,12 +1686,13 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      * @return 检查约束列表
      */
+    @Override
     public List<H2Check> selectChecks(DBCheckSelectParam param) {
         String database = param.getDbName();
         String schema = param.getSchema();
         String tableName = param.getTableName();
-        String dbName = this.scopeOf(database, schema);
-        schema = this.schemaName(dbName);
+        schema = this.schemaName(database, schema);
+        String dbName = this.databaseName(database);
         tableName = this.canonicalObjectName(schema, tableName);
         List<H2Check> checks = new ArrayList<>();
         String sql = """
@@ -1616,7 +1704,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                     INFORMATION_SCHEMA.CHECK_CONSTRAINTS CC
                     ON TC.CONSTRAINT_NAME = CC.CONSTRAINT_NAME
                 WHERE
-                    TC.TABLE_SCHEMA = ?
+                    UPPER(TC.TABLE_SCHEMA) = UPPER(?)
                 AND
                     TC.TABLE_NAME = ?
                 AND
@@ -1663,8 +1751,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         String database = param.getDbName();
         String schema = param.getSchema();
         String tableName = param.getTableName();
-        String dbName = this.scopeOf(database, schema);
-        schema = this.schemaName(dbName);
+        schema = this.schemaName(database, schema);
         tableName = this.canonicalObjectName(schema, tableName);
         List<H2ForeignKey> foreignKeys = H2ColumnDefinitionParser.foreignKeys(
                 this.showCreate(schema, tableName));
@@ -1686,7 +1773,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     public List<Map<String, Object>> selectRecords(String objectName, List<H2Column> columns,
                                                    long offset, int limit) {
-        return this.selectRecords(objectName, columns, offset, limit, null);
+        return this.selectRecords(null, this.schema(), objectName, columns, offset, limit, null);
     }
 
     /**
@@ -1701,28 +1788,30 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     public List<Map<String, Object>> selectRecords(String objectName, List<H2Column> columns,
                                                    long offset, int limit, String filter) {
-        return this.selectRecords(this.schema(), objectName, columns, offset, limit, filter);
+        return this.selectRecords(null, this.schema(), objectName, columns, offset, limit, filter);
     }
 
     /**
      * 分页查询指定模式中的记录。
      *
-     * @param dbName     模式名称
+     * @param database   库名称
+     * @param schema     模式名称
      * @param objectName 表或视图名称
      * @param columns    字段列表
      * @param offset     起始位置
      * @param limit      数量限制
      * @return 记录列表
      */
-    public List<Map<String, Object>> selectRecords(String dbName, String objectName,
+    public List<Map<String, Object>> selectRecords(String database, String schema, String objectName,
                                                    List<H2Column> columns, long offset, int limit) {
-        return this.selectRecords(dbName, objectName, columns, offset, limit, null);
+        return this.selectRecords(database, schema, objectName, columns, offset, limit, null);
     }
 
     /**
      * 分页查询指定模式中的记录。
      *
-     * @param dbName     模式名称
+     * @param database   库名称
+     * @param schema     模式名称
      * @param objectName 表或视图名称
      * @param columns    字段列表
      * @param offset     起始位置
@@ -1730,13 +1819,13 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param filter     过滤条件
      * @return 记录列表
      */
-    public List<Map<String, Object>> selectRecords(String dbName, String objectName,
+    public List<Map<String, Object>> selectRecords(String database, String schema, String objectName,
                                                    List<H2Column> columns, long offset, int limit,
                                                    String filter) {
         if (columns == null || columns.isEmpty()) {
             return List.of();
         }
-        String schema = this.schemaName(dbName);
+        schema = this.schemaName(database, schema);
         objectName = this.canonicalObjectName(schema, objectName);
         String columnSql = columns.stream()
                 .map(column -> ShellH2Helper.quote(column.getName()))
@@ -1773,10 +1862,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 记录列表
      */
+    @Override
     public List<H2Record> selectRecords(ShellRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
         ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = (ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>) p;
-        String schema = this.schemaName(param.getDbName());
+        String schema = this.schemaName(param.getDbName(), param.getSchema());
         param.setTableName(this.canonicalObjectName(schema, param.getTableName()));
         List<H2Column> columns = param.getColumns();
         if (columns == null || columns.isEmpty()) {
@@ -1830,7 +1920,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param filters  过滤条件
      * @return 记录列表
      */
-        /**
+    /**
      * 查询视图记录
      *
      * @param param 查询参数
@@ -1841,21 +1931,23 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     public List<H2Record> viewRecords(ShellRecordSelectParam<?, ?> param) {
         ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> selectParam =
                 (ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>) param;
-        String dbName = selectParam.getDbName();
-        selectParam.setColumns(this.viewColumns(dbName, selectParam.getTableName()));
+        selectParam.setColumns(this.viewColumns(selectParam.getDbName(), selectParam.getSchema(),
+                selectParam.getTableName()));
         selectParam.setReadonly(true);
         return this.selectRecords(selectParam);
     }
+
     /**
      * 查询记录数量
      *
      * @param param 参数
      * @return 记录数量
      */
+    @Override
     public long selectRecordCount(ShellRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
         ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = (ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>) p;
-        String schema = this.schemaName(param.getDbName());
+        String schema = this.schemaName(param.getDbName(), param.getSchema());
         StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ")
                 .append(H2GeneratorUtil.qualified(schema,
                         this.canonicalObjectName(schema, param.getTableName())));
@@ -1882,11 +1974,12 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 记录
      */
+    @Override
     public H2Record selectRecord(ShellRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
         ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param =
                 (ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>) p;
-        String schema = this.schemaName(param.getDbName());
+        String schema = this.schemaName(param.getDbName(), param.getSchema());
         List<H2Column> columns = param.getColumns();
         if (columns == null || columns.isEmpty()) {
             columns = this.selectColumns(param.getDbName(), schema, param.getTableName());
@@ -1940,13 +2033,14 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 受影响行数
      */
+    @Override
     public long insertRecord(ShellRecordInsertParam<?> p) {
         @SuppressWarnings("unchecked")
         ShellRecordInsertParam<?> param = (ShellRecordInsertParam<?>) p;
         if (param == null || param.getRecord() == null || param.getRecord().isEmpty()) {
             return 0;
         }
-        String schema = this.schemaName(param.getDbName());
+        String schema = this.schemaName(param.getDbName(), param.getSchema());
         param.setTableName(this.canonicalObjectName(schema, param.getTableName()));
         String table = H2GeneratorUtil.qualified(schema, param.getTableName());
         StringBuilder builder = new StringBuilder("INSERT INTO ")
@@ -1992,13 +2086,14 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 受影响行数
      */
+    @Override
     public long updateRecord(ShellRecordUpdateParam<?> p) {
         @SuppressWarnings("unchecked")
         ShellRecordUpdateParam<?> param = (ShellRecordUpdateParam<?>) p;
         if (param == null || param.getUpdateRecord() == null || param.getUpdateRecord().isEmpty()) {
             return 0;
         }
-        String schema = this.schemaName(param.getDbName());
+        String schema = this.schemaName(param.getDbName(), param.getSchema());
         param.setTableName(this.canonicalObjectName(schema, param.getTableName()));
         List<DBColumnValue> values = this.recordValues(param.getUpdateRecord());
         if (values.isEmpty()) {
@@ -2049,13 +2144,14 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 受影响行数
      */
+    @Override
     public long deleteRecord(ShellRecordDeleteParam<?> p) {
         @SuppressWarnings("unchecked")
         ShellRecordDeleteParam<?> param = (ShellRecordDeleteParam<?>) p;
         if (param == null) {
             return 0;
         }
-        String schema = this.schemaName(param.getDbName());
+        String schema = this.schemaName(param.getDbName(), param.getSchema());
         param.setTableName(this.canonicalObjectName(schema, param.getTableName()));
         List<DBColumnValue> conditions = new ArrayList<>();
         if (param.getPrimaryKey() != null && StringUtil.isNotBlank(param.getPrimaryKey().getColumnName())) {
@@ -2157,7 +2253,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param sql SQL
      */
     public void executeSqlSimple(String sql) {
-        DBQueryResults<ShellH2ExecuteResult> results = (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(null, this.schema(), sql);
+        DBQueryResults<ShellH2ExecuteResult> results =
+                (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(null, this.schema(), sql);
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
         }
@@ -2170,9 +2267,10 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param schema   模式名称
      * @param sql      SQL
      */
+    @Override
     public void executeSqlSimple(String database, String schema, String sql) {
-        String dbName = this.scopeOf(database, schema);
-        DBQueryResults<ShellH2ExecuteResult> results = (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(null, dbName, sql);
+        DBQueryResults<ShellH2ExecuteResult> results =
+                (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(database, schema, sql);
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
         }
@@ -2197,7 +2295,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 执行结果
      */
     public ShellH2ExecuteResult executeSingleSql(String sql) {
-        DBQueryResults<ShellH2ExecuteResult> results = (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(null, this.schema(), sql);
+        DBQueryResults<ShellH2ExecuteResult> results =
+                (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(null, this.schema(), sql);
         return this.firstExecuteResult(results);
     }
 
@@ -2210,11 +2309,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public ShellH2ExecuteResult executeSingleSql(String dbName, String schema, String sql) {
-        return this.executeSingleSql(this.scopeOf(dbName, schema), sql);
-    }
-
-    public ShellH2ExecuteResult executeSingleSql(String dbName, String sql) {
-        DBQueryResults<ShellH2ExecuteResult> results = (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(null, dbName, sql);
+        DBQueryResults<ShellH2ExecuteResult> results =
+                (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(dbName, schema, sql);
         return this.firstExecuteResult(results);
     }
 
@@ -2233,21 +2329,9 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return results.getResults().getFirst();
     }
 
-    /**
-     * 查询字段。
-     *
-     * @param objectName 表或视图名称
-     * @return 字段列表
-     */
-    public List<H2Column> selectColumns(String objectName) {
-        return this.selectColumns(null, this.schema(), objectName);
-    }
-
     @Override
     public List<H2Column> selectColumns(String dbName, String schema, String objectName) {
-        if (schema == null) {
-            schema = this.schemaName(dbName);
-        }
+        schema = this.schemaName(dbName, schema);
         objectName = this.canonicalObjectName(schema, objectName);
         String sql = """
                 SELECT
@@ -2257,7 +2341,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 FROM
                     INFORMATION_SCHEMA.COLUMNS
                 WHERE
-                    TABLE_SCHEMA = ?
+                    UPPER(TABLE_SCHEMA) = UPPER(?)
                 AND
                     TABLE_NAME = ?
                 ORDER BY
@@ -2331,14 +2415,14 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 FROM
                     INFORMATION_SCHEMA.KEY_COLUMN_USAGE KCU
                 WHERE
-                    KCU.TABLE_SCHEMA = ?
+                    UPPER(KCU.TABLE_SCHEMA) = UPPER(?)
                 AND
                     KCU.TABLE_NAME = ?
                 AND
                     KCU.CONSTRAINT_NAME IN (
                         SELECT CONSTRAINT_NAME
                         FROM INFORMATION_SCHEMA.TABLE_CONSTRAINTS
-                        WHERE TABLE_SCHEMA = ?
+                        WHERE UPPER(TABLE_SCHEMA) = UPPER(?)
                         AND TABLE_NAME = ?
                         AND CONSTRAINT_TYPE = 'PRIMARY KEY'
                     )
@@ -2369,7 +2453,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     private boolean isView(Connection connection, String schema, String objectName) {
         String sql = """
                 SELECT TABLE_TYPE FROM INFORMATION_SCHEMA.TABLES
-                WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?
+                WHERE UPPER(TABLE_SCHEMA) = UPPER(?) AND TABLE_NAME = ?
                 """;
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
             statement.setString(1, schema);
@@ -2651,12 +2735,15 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 字段列表
      */
+    @Override
     public List<H2Column> selectColumns(ShellColumnSelectParam param) {
-        String schema = this.schemaName(param.getDbName());
+        String schema = this.schemaName(param.getDbName(), param.getSchema());
+        String dbName = this.databaseName(param.getDbName());
         String tableName = param.getTableName();
-        List<H2Column> columns = this.selectColumns(param.getDbName(), schema, tableName);
+        List<H2Column> columns = this.selectColumns(dbName, schema, tableName);
         for (H2Column column : columns) {
-            column.setDbName(schema);
+            column.setDbName(dbName);
+            column.setSchema(schema);
             column.setTableName(tableName);
         }
         return columns;
@@ -2672,21 +2759,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public List<H2Column> viewColumns(String database, String schema, String viewName) {
-        String dbName = this.scopeOf(database, schema);
-        ShellColumnSelectParam param = new ShellColumnSelectParam(dbName, dbName, viewName);
-        return this.selectColumns(param);
-    }
-
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 查询视图字段
-     *
-     * @param dbName   库名称
-     * @param viewName 视图名称
-     * @return 字段列表
-     */
-    public List<H2Column> viewColumns(String dbName, String viewName) {
-        return this.viewColumns(null, dbName, viewName);
+        return this.selectColumns(new ShellColumnSelectParam(database, schema, viewName));
     }
 
 
@@ -2710,8 +2783,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return SQL 定义
      */
     public String showCreate(String database, String schema, String objectName) {
-        String dbName = this.scopeOf(database, schema);
-        schema = this.schemaName(dbName);
+        schema = this.schemaName(database, schema);
         objectName = this.canonicalObjectName(schema, objectName);
         H2Table table = this.selectTableSimple(null, schema, objectName);
         if (table != null) {
@@ -2720,7 +2792,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 return scriptDefinition;
             }
             return H2TableCreateSqlGenerator.createTable(
-                    table.getName(), this.selectColumns(dbName, schema, objectName), null);
+                    table.getName(), this.selectColumns(database, schema, objectName), null);
         }
         H2View view = this.selectViewSimple(null, schema, objectName);
         if (view != null) {
@@ -2917,13 +2989,12 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public String showCreateTable(String database, String schema, String tableName) {
-        String dbName = this.scopeOf(database, schema);
-        H2Table table = this.selectTable(null, dbName, tableName);
+        H2Table table = this.selectTableSimple(database, schema, tableName);
         if (table == null) {
             return null;
         }
         return H2TableCreateSqlGenerator.createTable(
-                table.getName(), this.selectColumns(null, dbName, tableName), null);
+                table.getName(), this.selectColumns(database, schema, tableName), null);
     }
 
     //    /**
@@ -2947,7 +3018,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public String showCreateView(String database, String schema, String viewName) {
-        return this.showCreate(null, this.scopeOf(database, schema), viewName);
+        return this.showCreate(database, schema, viewName);
     }
 
     /**
@@ -2986,7 +3057,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public List<String> selectPrimaryKeys(String dbName, String schema, String tableName) {
-        return this.selectColumns(null, dbName, tableName).stream()
+        return this.selectColumns(dbName, schema, tableName).stream()
                 .filter(DBColumn::isPrimaryKey)
                 .map(DBColumn::getName)
                 .toList();
@@ -3011,8 +3082,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     @Override
     public void alertFunction(ShellFunctionAlertParam<?> param) {
         H2Routine function = (H2Routine) param.getFunction();
-        String schema = this.scopeOf(param.getDbName(), param.getSchema());
-        this.alterFunction(schema, function);
+        function.setSchema(this.schemaName(param.getDbName(), param.getSchema()));
+        this.alterFunction(function.getName(), function);
     }
 
     /**
@@ -3020,15 +3091,20 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
+    @Override
     public void createTable(ShellTableCreateParam<?> p) {
         ShellTableCreateParam<H2Table> param = (ShellTableCreateParam<H2Table>) p;
+        H2Table table = param.getTable();
+        String schema = this.schemaName(param.getDbName(), param.getSchema());
+        if (StringUtil.isBlank(table.getSchema())) {
+            table.setSchema(schema);
+        }
         List<String> sqlList = H2TableCreateSqlGenerator.generateSql(param);
         for (String sql : sqlList) {
             this.executeSqlSimple(sql);
         }
-        H2Table table = ((ShellTableCreateParam<H2Table>) param).getTable();
         for (String commentSql : H2TableCreateSqlGenerator.commentSql(
-                table.getDbName(), table.getName(), table.getComment(), param.getColumns())) {
+                schema, table.getName(), table.getComment(), param.getColumns())) {
             this.executeSqlSimple(commentSql);
         }
     }
@@ -3044,7 +3120,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     @Override
     public void alertTable(ShellTableAlertParam<?> param) {
         H2Table target = (H2Table) param.getTable();
-        String schema = this.schemaName(target.getDbName());
+        String schema = this.schemaName(target.getDbName(), target.getSchema());
         String originalName = target.originalName();
         // 无原始名称视为新建
         if (StringUtil.isBlank(originalName)) {
@@ -3335,13 +3411,20 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     /**
      * 克隆表。
      *
-     * @param sourceName     源表名
-     * @param targetName     目标表名
-     * @param includeRecords 是否复制数据
+     * @param dbName         库名称
+     * @param schema         模式名称
+     * @param tableName      源表名
+     * @param newTableName   目标表名
+     * @param includeRecord  是否复制数据
+     * @return 新表名
      */
-    public void cloneTable(String sourceName, String targetName, boolean includeRecords) {
-        String schema = this.schema();
-        sourceName = this.requireExistingObject(schema, sourceName, "table");
+    @Override
+    public String cloneTable(String dbName, String schema, String tableName,
+                             String newTableName, boolean includeRecord) {
+        schema = this.schemaName(dbName, schema);
+        String sourceName = this.requireExistingObject(schema, tableName, "table");
+        String targetName = newTableName;
+        boolean includeRecords = includeRecord;
         if (StringUtil.isBlank(targetName)) {
             throw new IllegalArgumentException("H2 table name is empty");
         }
@@ -3394,16 +3477,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             script.append(indexSql).append(";\n");
         }
         this.executeSqlSimple(script.toString());
-    }
-
-    /**
-     * 重命名视图。
-     *
-     * @param oldName 原视图名
-     * @param newName 新视图名
-     */
-    public void renameView(String oldName, String newName) {
-        this.renameView(null, this.schema(), oldName, newName);
+        return targetName;
     }
 
     /**
@@ -3416,21 +3490,10 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public void renameView(String database, String schema, String oldName, String newName) {
-        String scope = this.schemaName(this.scopeOf(database, schema));
+        String scope = this.schemaName(database, schema);
         oldName = this.requireExistingObject(scope, oldName, "view");
         this.executeSqlSimple("ALTER TABLE " + H2GeneratorUtil.qualified(scope, oldName)
                 + " RENAME TO " + H2GeneratorUtil.quote(newName));
-    }
-
-    /**
-     * 删除视图。
-     *
-     * @param viewName 视图名
-     */
-    public void dropView(String viewName) {
-        String schema = this.schema();
-        viewName = this.requireExistingObject(schema, viewName, "view");
-        this.executeSqlSimple("DROP VIEW " + H2GeneratorUtil.qualified(schema, viewName));
     }
 
     /**
@@ -3440,39 +3503,19 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public void dropView(DBView view) {
-        this.dropView(view.getDbName(), (H2View) view);
+        this.dropView(view.getSchema(), (H2View) view);
     }
 
     /**
      * 删除视图。
      *
-     * @param dbName 库名称
+     * @param schema 模式名称
      * @param view   视图
      */
-    public void dropView(String dbName, H2View view) {
-        String schema = this.schemaName(dbName);
+    private void dropView(String schema, H2View view) {
+        schema = this.schemaName(schema);
         String viewName = this.requireExistingObject(schema, view.getName(), "view");
         this.executeSqlSimple("DROP VIEW " + H2GeneratorUtil.qualified(schema, viewName));
-    }
-
-    /**
-     * 克隆视图。
-     *
-     * @param sourceName 源视图名
-     * @param targetName 目标视图名
-     */
-    public void cloneView(String sourceName, String targetName) {
-        String schema = this.schema();
-        sourceName = this.requireExistingObject(schema, sourceName, "view");
-        H2View source = this.selectView(null, schema, sourceName);
-        if (this.selectView(null, schema, targetName) != null) {
-            throw new IllegalArgumentException("H2 view already exists: " + targetName);
-        }
-        if (source == null || StringUtil.isBlank(source.getDefinition())) {
-            throw new IllegalArgumentException("H2 view definition is unavailable: " + sourceName);
-        }
-        this.executeSqlSimple(H2ViewCreateSqlGenerator.createView(
-                schema, targetName, source.getDefinition()));
     }
 
     /**
@@ -3485,7 +3528,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public void cloneView(String database, String schema, String viewName, String newViewName) {
-        String scope = this.scopeOf(database, schema);
+        String scope = this.schemaName(database, schema);
         H2View source = this.selectView(null, scope, viewName);
         if (source == null || StringUtil.isBlank(source.getDefinition())) {
             throw new IllegalArgumentException("H2 view definition is unavailable: " + viewName);
@@ -3551,7 +3594,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         try {
             this.printSql(sql);
             List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
-            schema = this.schemaName(this.scopeOf(dbName, schema));
+            schema = this.schemaName(dbName, schema);
             connection = this.connection(dbName, schema);
             oldSchema = connection.getSchema();
             if (!StringUtil.equalsIgnoreCase(oldSchema, schema)) {
@@ -3664,23 +3707,17 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param sql SQL
      * @return 分析结果
      */
-    public DBQueryResults<ShellH2ExecuteResult> explainSql(String sql) {
-        return this.explainSql(this.schema(), sql);
-    }
-
     /**
-     * 在指定模式中执行 H2 查询计划分析。
+     * 执行 H2 查询计划分析。
      *
-     * @param dbName 模式名称
-     * @param sql    SQL
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sql      SQL
      * @return 分析结果
      */
     @Override
-    public DBQueryResults<ShellH2ExecuteResult> explainSql(String dbName, String schema, String sql) {
-        return this.explainSql(this.scopeOf(dbName, schema), sql);
-    }
-
-    public DBQueryResults<ShellH2ExecuteResult> explainSql(String dbName, String sql) {
+    public DBQueryResults<ShellH2ExecuteResult> explainSql(String database, String schema, String sql) {
+        String scope = this.schemaName(database, schema);
         DBQueryResults<ShellH2ExecuteResult> results = new DBQueryResults<>();
         List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());
         for (String statement : sqlList) {
@@ -3689,7 +3726,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             }
             String explain = statement.trim().toUpperCase(Locale.ROOT).startsWith("EXPLAIN")
                     ? statement : "EXPLAIN PLAN FOR " + statement;
-            DBQueryResults<ShellH2ExecuteResult> one = (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(null, dbName, explain);
+            DBQueryResults<ShellH2ExecuteResult> one =
+                    (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(database, scope, explain);
             if (one.getResults() != null) {
                 for (ShellH2ExecuteResult result : one.getResults()) {
                     result.setContent(statement);
@@ -3769,7 +3807,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public int insertBatch(String dbName, List<String> sqlList) {
+    public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
         if (sqlList == null || sqlList.isEmpty()) {
             return 0;
         }
@@ -3781,9 +3819,9 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         try {
             connection = this.getConnManager().connection();
             oldSchema = connection.getSchema();
-            String schema = this.schemaName(dbName);
-            if (!StringUtil.equalsIgnoreCase(oldSchema, schema)) {
-                connection.setSchema(schema);
+            String scope = this.schemaName(database, schema);
+            if (!StringUtil.equalsIgnoreCase(oldSchema, scope)) {
+                connection.setSchema(scope);
             }
             oldAutoCommit = connection.getAutoCommit();
             connection.setAutoCommit(false);
@@ -3825,18 +3863,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         } catch (SQLException ex) {
             JulLog.warn("Restore h2 schema failed: {}", ex.getMessage());
         }
-    }
-
-    /**
-     * 批量执行SQL。
-     *
-     * @param dbName   数据库名称
-     * @param sqlList  SQL列表
-     * @param parallel 是否并行，当前实现固定串行执行
-     * @return 更新数量
-     */
-    public int insertBatch(String dbName, List<String> sqlList, boolean parallel) {
-        return this.insertBatch(dbName, sqlList);
     }
 
     @Override
@@ -3886,11 +3912,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             this.addStateListener(this.stateListener);
             this.stateListenerRegistered = true;
         }
-    }
-
-    @Override
-    public void alertSequence(ShellSequenceAlertParam<?> param) {
-        // H2 序列修改走 alterSequence 专用入口
     }
 
 }

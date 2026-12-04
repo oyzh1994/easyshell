@@ -207,10 +207,10 @@ public class SQLiteDesignAndDataTest {
             client.executeSqlSimple("PRAGMA legacy_alter_table=OFF");
             client.executeSqlSimple("CREATE TABLE T_FILE_COLLECT (id INTEGER PRIMARY KEY)");
 
-            client.renameTable("T_FILE_COLLECT", "T_FILE_COLLECT1");
+            client.renameTable(null, null, "T_FILE_COLLECT", "T_FILE_COLLECT1");
 
-            assertNotNull(client.selectTable("T_FILE_COLLECT1"));
-            assertNull(client.selectTable("T_FILE_COLLECT"));
+            assertNotNull(client.<SQLiteTable>selectTable(null, null, "T_FILE_COLLECT1"));
+            assertNull(client.<SQLiteTable>selectTable(null, null, "T_FILE_COLLECT"));
             assertNotNull(client.showCreate("func5"));
             assertTrue(client.selectTriggers("main", null, null).stream()
                     .anyMatch(item -> "trg_func5".equals(item.getName())));
@@ -229,16 +229,16 @@ public class SQLiteDesignAndDataTest {
             client.executeSqlSimple("CREATE TABLE view_source (id INTEGER PRIMARY KEY, name TEXT)");
             client.executeSqlSimple("CREATE VIEW broken_view AS SELECT * FROM missing_view_source");
 
-            SQLiteView view = client.selectView("broken_view");
+            SQLiteView view = client.<SQLiteView>selectView(null, null, "broken_view");
 
             assertNotNull(view);
             assertEquals("SELECT * FROM missing_view_source", view.getDefinition());
             assertNull(view.getColumns());
 
             view.setDefinition("SELECT id, name FROM view_source");
-            client.saveView("broken_view", view);
+            client.saveView(null, null, "broken_view", view);
 
-            assertEquals(2, client.selectColumns("broken_view").size());
+            assertEquals(2, client.selectColumns(null, null, "broken_view").size());
             assertTrue(client.showCreate("broken_view").contains("view_source"));
         } finally {
             client.close();
@@ -257,7 +257,7 @@ public class SQLiteDesignAndDataTest {
             client.executeSqlSimple("INSERT INTO filter_item (name, age, note) VALUES "
                     + "('Alice', 30, 'red'), ('Bob', 20, NULL), ('Carol', 40, ''), "
                     + "('Dave', 25, 'blue'), ('Eve', 35, NULL)");
-            List<SQLiteColumn> columns = client.selectColumns("filter_item");
+            List<SQLiteColumn> columns = client.selectColumns(null, null, "filter_item");
 
             SQLiteRecordFilter contains = this.filter(columns, "name",
                     CONTAINS, "a", "AND");
@@ -280,7 +280,7 @@ public class SQLiteDesignAndDataTest {
                     BETWEEN, List.of(20, 30), "AND");
             assertEquals(3, client.selectRowCount("filter_item",
                     DBUtil.buildCondition(List.of(between))));
-            assertEquals(2, client.selectRecords("filter_item", columns, 1, 2,
+            assertEquals(2, client.selectRecords(null, null, "filter_item", columns, 1, 2,
                     DBUtil.buildCondition(List.of(between))).size());
 
             SQLiteRecordFilter blank = this.filter(columns, "name",
@@ -326,28 +326,28 @@ public class SQLiteDesignAndDataTest {
 
             SQLiteColumn note = this.column("note", "TEXT", false, false, false);
             table.setColumns(new ArrayList<>(List.of(id, name, price, quantity, amount, note)));
-            client.updateTable("person", table);
+            client.updateTable(null, null, "person", table);
             assertEquals(1, client.selectRowCount("person"));
-            assertNotNull(client.selectColumns("person").stream()
+            assertNotNull(client.selectColumns(null, null, "person").stream()
                     .filter(column -> "amount".equals(column.getName())).findFirst().orElse(null));
 
             SQLiteView view = new SQLiteView();
             view.setName("person_view");
             view.setDefinition("SELECT name, amount FROM person");
-            client.saveView(null, view);
-            assertNotNull(client.selectView("person_view"));
+            client.saveView(null, null, null, view);
+            assertNotNull(client.<SQLiteView>selectView(null, null, "person_view"));
 
             SQLiteView dependent = new SQLiteView();
             dependent.setName("person_view_dependent");
             dependent.setDefinition("SELECT * FROM person_view");
-            client.saveView(null, dependent);
+            client.saveView(null, null, null, dependent);
             client.executeSqlSimple("CREATE TRIGGER person_dependent_insert INSTEAD OF INSERT ON "
                     + "person_view_dependent BEGIN SELECT NEW.name; END");
             SQLiteView renamed = new SQLiteView();
             renamed.setName("person_renamed");
             renamed.setDefinition("SELECT name, amount FROM person");
-            client.saveView("person_view", renamed);
-            assertNotNull(client.selectView("person_renamed"));
+            client.saveView(null, null, "person_view", renamed);
+            assertNotNull(client.<SQLiteView>selectView(null, null, "person_renamed"));
             assertTrue(client.showCreate("person_view_dependent").contains("person_renamed"));
             assertTrue(client.showCreate("person_dependent_insert").contains("ON person_view_dependent"));
 
@@ -355,16 +355,16 @@ public class SQLiteDesignAndDataTest {
             function.setKind(SQLiteFunction.KIND_TABLE_VIEW);
             function.setName("person_function");
             function.setDefinition("SELECT name FROM person");
-            client.saveFunction(null, function);
-            assertNotNull(client.selectView("person_function"));
+            client.saveFunction(null, null, null, function);
+            assertNotNull(client.<SQLiteView>selectView(null, null, "person_function"));
 
             function.setKind(SQLiteFunction.KIND_GENERATED_COLUMN);
             function.setName("discount");
             function.setTargetTable("person");
             function.setReturnType("REAL");
             function.setExpression("price * 0.9");
-            client.saveFunction(null, function);
-            assertTrue(client.selectColumns("person").stream()
+            client.saveFunction(null, null, null, function);
+            assertTrue(client.selectColumns(null, null, "person").stream()
                     .anyMatch(column -> "discount".equals(column.getName())));
         } finally {
             client.close();
@@ -559,8 +559,8 @@ public class SQLiteDesignAndDataTest {
                     + "\"age\" TEXT CHECK (age > 5))");
             client.executeSqlSimple("INSERT INTO \"aa\" (\"age\") VALUES ('6')");
 
-            SQLiteTable table = client.selectTable("aa");
-            List<SQLiteColumn> columns = client.selectColumns("aa");
+            SQLiteTable table = client.<SQLiteTable>selectTable(null, null, "aa");
+            List<SQLiteColumn> columns = client.selectColumns(null, null, "aa");
             SQLiteColumn renamed = columns.stream()
                     .filter(column -> "age".equalsIgnoreCase(column.getName()))
                     .findFirst()
@@ -570,12 +570,12 @@ public class SQLiteDesignAndDataTest {
             table.setColumns(columns);
             table.setConstraints("CHECK (age > 5)");
 
-            client.updateTable("aa", table);
+            client.updateTable(null, null, "aa", table);
 
             String ddl = client.showCreate("aa");
             assertTrue(ddl.contains("\"aget\" TEXT CHECK (\"aget\" > 5)"));
-            List<SQLiteColumn> savedColumns = client.selectColumns("aa");
-            assertEquals("6", String.valueOf(client.selectRecords("aa", savedColumns, 0, 10)
+            List<SQLiteColumn> savedColumns = client.selectColumns(null, null, "aa");
+            assertEquals("6", String.valueOf(client.selectRecords(null, null, "aa", savedColumns, 0, 10)
                     .getFirst().get("aget")));
         } finally {
             client.close();
@@ -595,8 +595,8 @@ public class SQLiteDesignAndDataTest {
                     + "t2_id INTEGER, a TEXT, id INTEGER PRIMARY KEY)");
             client.executeSqlSimple("INSERT INTO test2 (t2_id, a, id) VALUES (1, 'value', 1)");
 
-            SQLiteTable table = client.selectTable("test2");
-            table.setColumns(client.selectColumns("test2"));
+            SQLiteTable table = client.<SQLiteTable>selectTable(null, null, "test2");
+            table.setColumns(client.selectColumns(null, null, "test2"));
             SQLiteForeignKey foreignKey = new SQLiteForeignKey();
             foreignKey.setName("fk_test2_t2");
             foreignKey.setColumns(List.of("t2_id", "a"));
@@ -604,10 +604,10 @@ public class SQLiteDesignAndDataTest {
             foreignKey.setReferencedColumns(List.of("id", "a"));
             table.setConstraints(foreignKey.toConstraintSql());
 
-            client.updateTable("test2", table);
+            client.updateTable(null, null, "test2", table);
 
-            List<SQLiteColumn> columns = client.selectColumns("test2");
-            assertEquals("value", String.valueOf(client.selectRecords("test2", columns, 0, 10)
+            List<SQLiteColumn> columns = client.selectColumns(null, null, "test2");
+            assertEquals("value", String.valueOf(client.selectRecords(null, null, "test2", columns, 0, 10)
                     .getFirst().get("a")));
         } finally {
             client.close();
@@ -625,7 +625,7 @@ public class SQLiteDesignAndDataTest {
             SQLiteView view = new SQLiteView();
             view.setName("item_view");
             view.setDefinition("SELECT id FROM item");
-            client.saveView(null, view);
+            client.saveView(null, null, null, view);
             assertFalse(client.database().isForeignKeys());
         } finally {
             client.close();
@@ -645,7 +645,7 @@ public class SQLiteDesignAndDataTest {
             Path directory = Files.createTempDirectory("easyshell-sqlite-generated-output-");
             SQLiteDataExportTable exportTable = new SQLiteDataExportTable();
             exportTable.setName("generated");
-            exportTable.columns(client.selectColumns("generated"));
+            exportTable.columns(client.selectColumns(null, null, "generated"));
             exportTable.setRecords(List.of(Map.of("id", 1, "price", 3.0, "amount", 6.0)));
             exportTable.setFilePath(directory.resolve("generated.sql").toString());
             SQLiteDataExportHandler exportHandler = new SQLiteDataExportHandler(client, "main");
@@ -676,7 +676,7 @@ public class SQLiteDesignAndDataTest {
             Path directory = Files.createTempDirectory("easyshell-sqlite-output-");
             SQLiteDataExportTable exportTable = new SQLiteDataExportTable();
             exportTable.setName("item");
-            exportTable.columns(client.selectColumns("item"));
+            exportTable.columns(client.selectColumns(null, null, "item"));
             exportTable.setFilePath(directory.resolve("item.sql").toString());
             SQLiteDataExportHandler exportHandler = new SQLiteDataExportHandler(client, "main");
             exportHandler.setFileType("sql");
@@ -691,7 +691,7 @@ public class SQLiteDesignAndDataTest {
 
             SQLiteDataExportTable viewExportTable = new SQLiteDataExportTable();
             viewExportTable.setName("item_view");
-            viewExportTable.columns(client.selectColumns("item_view"));
+            viewExportTable.columns(client.selectColumns(null, null, "item_view"));
             viewExportTable.setFilePath(directory.resolve("item-view.csv").toString());
             SQLiteDataExportHandler viewExportHandler = new SQLiteDataExportHandler(client, "main");
             viewExportHandler.setFileType("csv");
@@ -731,7 +731,7 @@ public class SQLiteDesignAndDataTest {
             try {
                 restore.executeSqlSimple(dumpSql);
                 assertEquals(2, restore.selectRowCount("item"));
-                assertNotNull(restore.selectView("item_view"));
+                assertNotNull(restore.<SQLiteView>selectView(null, null, "item_view"));
                 assertNotNull(restore.showCreate("item_view_insert"));
             } finally {
                 restore.close();
@@ -747,7 +747,7 @@ public class SQLiteDesignAndDataTest {
             runHandler.setMessageHandler(messages::add);
             runHandler.file(script.toFile());
             runHandler.doAction();
-            assertNotNull(client.selectTable("run_sql_table"));
+            assertNotNull(client.<SQLiteTable>selectTable(null, null, "run_sql_table"));
             assertEquals(2, client.selectRowCount("run_sql_table"));
             assertTrue(client.selectRowCount("item") >= 2);
             assertFalse(messages.stream().anyMatch(message -> message != null && message.startsWith("Executed SQL:")));

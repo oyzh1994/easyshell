@@ -14,6 +14,7 @@ import cn.oyzh.i18n.I18nHelper;
 import javafx.scene.control.MenuItem;
 
 import java.util.List;
+import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
 
 /**
  * H2 序列分组节点。
@@ -44,7 +45,7 @@ public class ShellH2SequencesTreeItem extends ShellDBSequenceGroupTreeItem<Shell
 
     @Override
     protected List<H2Sequence> selectItems() {
-        return this.client().selectSequences(this.dbName());
+        return this.client().selectSequences(new ShellSequenceSelectParam(this.dbName(), this.schema(), null));
     }
 
     @Override

@@ -37,7 +37,7 @@ public class ShellH2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObje
 
     @Override
     protected List<H2Table> selectItems() {
-        return this.client().selectTablesSimple(null, this.dbName());
+        return this.client().selectTablesSimple(this.dbName(), this.schema());
     }
 
     @Override
@@ -54,7 +54,7 @@ public class ShellH2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObje
 
     @Override
     protected MenuItem createAddMenuItem() {
-        return MenuItemHelper.addTable(() -> ShellH2EventUtil.designTable(this.client(), this.dbName(), null));
+        return MenuItemHelper.addTable(() -> ShellH2EventUtil.designTable(this.client(), this.schema(), null));
     }
 
     @Override

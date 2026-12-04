@@ -136,7 +136,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
             while (true) {
                 this.checkInterrupt();
                 List<Map<String, Object>> records = this.sourceClient.selectRecords(
-                        sourceSchema, sourceTableName, insertColumns, offset, this.selectLimit);
+                        null, sourceSchema, sourceTableName, insertColumns, offset, this.selectLimit);
                 if (records.isEmpty()) {
                     break;
                 }
@@ -272,7 +272,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
             for (String sql : list) {
                 try {
                     int result = this.targetClient.insertBatch(
-                            this.targetDatabase, List.of(sql), false);
+                            this.targetDatabase, null, List.of(sql), false);
                     this.processedIncr(result);
                 } catch (Exception ex) {
                     this.handleFailure(ex, true);
@@ -280,7 +280,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
             }
         } else {
             try {
-                int result = this.targetClient.insertBatch(this.targetDatabase, list, false);
+                int result = this.targetClient.insertBatch(this.targetDatabase, null, list, false);
                 this.processedIncr(result);
             } catch (Exception ex) {
                 this.handleFailure(ex, false);

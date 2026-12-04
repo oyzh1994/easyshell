@@ -112,7 +112,7 @@ public class SQLiteComplexDataFixtureTest {
     }
 
     private static void insert(ShellSqliteClient client, String table, Map<String, Object> values) {
-        List<SQLiteColumn> columns = client.selectColumns(table);
+        List<SQLiteColumn> columns = client.selectColumns(null, null, table);
         SQLiteRecord record = new SQLiteRecord(columns);
         values.forEach(record::putValue);
         SQLiteRecordPrimaryKey primaryKey = new SQLiteRecordPrimaryKey();

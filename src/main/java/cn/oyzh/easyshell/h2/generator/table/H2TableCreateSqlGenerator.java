@@ -39,7 +39,8 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
     private void _generate(ShellTableCreateParam<?> param) {
         this.sqlList = new ArrayList<>();
         this.sqlBuilder = new StringBuilder(createTable(
-                param.getTable().getDbName(), param.tableName(), new ArrayList<>(param.getColumns()),
+                StringUtil.blankToDefault(param.getTable().getSchema(), param.getTable().getDbName()),
+                param.tableName(), new ArrayList<>(param.getColumns()),
                 this.constraints(param)));
         if (param.hasIndex()) {
             for (DBIndex index : param.getIndexes()) {

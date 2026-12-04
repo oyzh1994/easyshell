@@ -61,7 +61,8 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
     private void importFile(H2DataImportFile file) throws Exception {
         // 目标表名可能来自文件名或用户输入，归一化为数据库中的实际名称
         String tableName = this.client.canonicalObjectName(file.getTargetTableName());
-        List<H2Column> columns = this.client.selectColumns(tableName);
+        List<H2Column> columns = this.client.selectColumns(
+                new cn.oyzh.fx.db.param.ShellColumnSelectParam(null, this.schema, tableName));
         if (columns.isEmpty()) {
             throw new IllegalArgumentException("H2 target table has no columns: " + tableName);
         }
@@ -107,7 +108,7 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
         if (this.isContinueWithErrors()) {
             for (String sql : list) {
                 try {
-                    int count = this.client.insertBatch(this.dbName, List.of(sql), false);
+                    int count = this.client.insertBatch(null, this.schema, List.of(sql), false);
                     this.processedIncr(count);
                 } catch (Exception ex) {
                     this.processedDecr();
@@ -116,7 +117,7 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
             }
         } else {
             try {
-                int count = this.client.insertBatch(this.dbName, list, false);
+                int count = this.client.insertBatch(null, this.schema, list, false);
                 this.processedIncr(count);
             } catch (Exception ex) {
                 this.processedDecr(list.size());

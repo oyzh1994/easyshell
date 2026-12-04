@@ -59,7 +59,7 @@ public class SQLiteDataImportHandler extends DBDataImportHandler<String> {
 
     private void importFile(SQLiteDataImportFile file) throws Exception {
         String tableName = file.getTargetTableName();
-        List<SQLiteColumn> columns = this.client.selectColumns(tableName);
+        List<SQLiteColumn> columns = this.client.selectColumns(null, null, tableName);
         if (columns.isEmpty()) {
             throw new IllegalArgumentException("SQLite target table has no columns: " + tableName);
         }

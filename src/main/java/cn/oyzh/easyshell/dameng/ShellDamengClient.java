@@ -49,13 +49,10 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBForeignKeys;
-import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBName;
-import cn.oyzh.fx.db.DBProcedure;
 import cn.oyzh.fx.db.DBSchema;
-import cn.oyzh.fx.db.DBSequence;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.DBView;
@@ -1929,16 +1926,12 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询模式信息
-     *
-     * @param schema 模式名称
-     * @return 模式对象
-     */
-    public DamengSchema schema(String schema) {
+    @Override
+    public DamengSchema schema(String dbName, String schema) {
         try {
             DamengSchema dbSchema = new DamengSchema();
             dbSchema.setName(schema);
+            dbSchema.setDbName(dbName);
             return dbSchema;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -3704,20 +3697,20 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
-//
-//    @Override
-//    public void dropProcedure(DBProcedure procedure) {
-//        try {
-//            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(procedure.getDbName(), procedure.getSchema(), routine.getName(), DBDialect.DAMENG);
-//            this.printSql(sql);
-//            Statement statement = this.connection(procedure.getDbName(), procedure.getSchema()).createStatement();
-//            statement.executeUpdate(sql);
-//            IOUtil.close(statement);
-//        } catch (Exception ex) {
-//            ex.printStackTrace();
-//            throw new ShellException(ex);
-//        }
-//    }
+    //
+    //    @Override
+    //    public void dropProcedure(DBProcedure procedure) {
+    //        try {
+    //            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(procedure.getDbName(), procedure.getSchema(), routine.getName(), DBDialect.DAMENG);
+    //            this.printSql(sql);
+    //            Statement statement = this.connection(procedure.getDbName(), procedure.getSchema()).createStatement();
+    //            statement.executeUpdate(sql);
+    //            IOUtil.close(statement);
+    //        } catch (Exception ex) {
+    //            ex.printStackTrace();
+    //            throw new ShellException(ex);
+    //        }
+    //    }
 
     @Override
     public void createProcedure(ShellProcedureCreateParam<?> param) {
@@ -3747,19 +3740,19 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    @Override
-//    public void dropFunction(DBFunction function) {
-//        try {
-//            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.DAMENG);
-//            this.printSql(sql);
-//            Statement statement = this.connection(null, function.getSchema()).createStatement();
-//            statement.executeUpdate(sql);
-//            IOUtil.close(statement);
-//        } catch (Exception ex) {
-//            ex.printStackTrace();
-//            throw new ShellException(ex);
-//        }
-//    }
+    //    @Override
+    //    public void dropFunction(DBFunction function) {
+    //        try {
+    //            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.DAMENG);
+    //            this.printSql(sql);
+    //            Statement statement = this.connection(null, function.getSchema()).createStatement();
+    //            statement.executeUpdate(sql);
+    //            IOUtil.close(statement);
+    //        } catch (Exception ex) {
+    //            ex.printStackTrace();
+    //            throw new ShellException(ex);
+    //        }
+    //    }
 
     //    /**
     //     * 查询函数信息(简要信息)
@@ -3871,7 +3864,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-   @Override
+    @Override
     public DamengRecord selectRecord(ShellRecordSelectParam<?, ?> param) {
         try {
             String schema = param.getSchema();
@@ -4106,7 +4099,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-   @Override
+    @Override
     public void cloneFunction(String dbName, String schema, String functionName, String newFunctionName) {
         String sql = this.showCreateFunction(null, schema, functionName);
         try {
@@ -4369,19 +4362,19 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    @Override
-//    public void dropSequence(DBSequence sequence) {
-//        try {
-//            String sql = "DROP Sequence IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.DAMENG);
-//            this.printSql(sql);
-//            Statement statement = this.getConnManager().getConnection(sequence.getSchema()).createStatement();
-//            statement.executeUpdate(sql);
-//            IOUtil.close(statement);
-//        } catch (Exception ex) {
-//            ex.printStackTrace();
-//            throw new ShellException(ex);
-//        }
-//    }
+    //    @Override
+    //    public void dropSequence(DBSequence sequence) {
+    //        try {
+    //            String sql = "DROP Sequence IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.DAMENG);
+    //            this.printSql(sql);
+    //            Statement statement = this.getConnManager().getConnection(sequence.getSchema()).createStatement();
+    //            statement.executeUpdate(sql);
+    //            IOUtil.close(statement);
+    //        } catch (Exception ex) {
+    //            ex.printStackTrace();
+    //            throw new ShellException(ex);
+    //        }
+    //    }
 
     @Override
     public void renameSequence(String dbName, String schema, String oldSequenceName, String newSequenceName) {

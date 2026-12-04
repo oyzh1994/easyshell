@@ -54,10 +54,10 @@ public final class ShellH2QueryUtil {
                 Set<String> databases = new CopyOnWriteArraySet<>(client.databaseNames());
                 Set<String> tables = new CopyOnWriteArraySet<>();
                 Set<String> views = new CopyOnWriteArraySet<>();
-                for (H2Table table : client.selectTables()) {
+                for (H2Table table : client.<H2Table>selectTables(null, client.schema())) {
                     tables.add(table.getName());
                 }
-                for (H2View view : client.selectViews()) {
+                for (H2View view : client.<H2View>selectViews(null, client.schema())) {
                     views.add(view.getName());
                 }
                 if (!isAvailable(client)) {
@@ -119,7 +119,7 @@ public final class ShellH2QueryUtil {
         ThreadUtil.start(() -> {
             try {
                 Set<String> tables = new CopyOnWriteArraySet<>();
-                for (H2Table table : client.selectTables()) {
+                for (H2Table table : client.<H2Table>selectTables(null, client.schema())) {
                     tables.add(table.getName());
                 }
                 if (!isAvailable(client)) {
@@ -145,7 +145,7 @@ public final class ShellH2QueryUtil {
         ThreadUtil.start(() -> {
             try {
                 Set<String> views = new CopyOnWriteArraySet<>();
-                for (H2View view : client.selectViews()) {
+                for (H2View view : client.<H2View>selectViews(null, client.schema())) {
                     views.add(view.getName());
                 }
                 if (!isAvailable(client)) {

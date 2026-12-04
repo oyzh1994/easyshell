@@ -36,7 +36,7 @@ public class ShellSqliteViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBOb
 
     @Override
     protected List<SQLiteView> selectItems() {
-        return this.client().selectViews();
+        return this.client().<SQLiteView>selectViews(null, null);
     }
 
     @Override

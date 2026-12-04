@@ -229,7 +229,7 @@ public class SQLiteComplexDataIntegrationTest {
 
         ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>("main", null);
         param.setTableName("legacy_csv");
-        param.setColumns(this.targetClient.selectColumns("legacy_csv"));
+        param.setColumns(this.targetClient.selectColumns(null, null, "legacy_csv"));
         param.setStart(0L);
         param.setLimit(10L);
         SQLiteRecord record = this.targetClient.selectRecords(param).getFirst();
@@ -274,8 +274,8 @@ public class SQLiteComplexDataIntegrationTest {
         insertSeed(this.sourceClient, seedValues(1));
         insertSeed(this.sourceClient, seedValues(2));
 
-        SQLiteTable table = this.sourceClient.selectTable(TABLE);
-        table.setColumns(this.sourceClient.selectColumns(TABLE));
+        SQLiteTable table = this.sourceClient.<SQLiteTable>selectTable(null, null, TABLE);
+        table.setColumns(this.sourceClient.selectColumns(null, null, TABLE));
         SQLiteColumn any = table.getColumns().stream()
                 .filter(column -> "c_any".equals(column.getName()))
                 .findFirst()
@@ -283,36 +283,36 @@ public class SQLiteComplexDataIntegrationTest {
         any.setGeneratedExpression("lower(c_varchar)");
         any.setGeneratedStorage("VIRTUAL");
         any.normalizeGeneratedAttributes();
-        this.sourceClient.updateTable(TABLE, table);
+        this.sourceClient.updateTable(null, null, TABLE, table);
         assertGeneratedColumn("c_any", "VIRTUAL", "lower(c_varchar)");
         assertGeneratedValues(loadSingle(this.sourceClient, 1L),
                 "ALPHA-VALUE-1", "Alpha-Value-1-stored");
         assertEquals("alpha-value-1",
                 loadSingle(this.sourceClient, 1L).getValue("c_any"));
 
-        table = this.sourceClient.selectTable(TABLE);
-        table.setColumns(this.sourceClient.selectColumns(TABLE));
+        table = this.sourceClient.<SQLiteTable>selectTable(null, null, TABLE);
+        table.setColumns(this.sourceClient.selectColumns(null, null, TABLE));
         any = table.getColumns().stream()
                 .filter(column -> "c_any".equals(column.getName()))
                 .findFirst()
                 .orElseThrow();
         any.setGeneratedExpression("upper(c_varchar) || ':stored'");
         any.setGeneratedStorage("STORED");
-        this.sourceClient.updateTable(TABLE, table);
+        this.sourceClient.updateTable(null, null, TABLE, table);
         assertGeneratedColumn("c_any", "STORED", "upper(c_varchar) || ':stored'");
         assertEquals("ALPHA-VALUE-1:stored",
                 loadSingle(this.sourceClient, 1L).getValue("c_any"));
 
-        table = this.sourceClient.selectTable(TABLE);
-        table.setColumns(this.sourceClient.selectColumns(TABLE));
+        table = this.sourceClient.<SQLiteTable>selectTable(null, null, TABLE);
+        table.setColumns(this.sourceClient.selectColumns(null, null, TABLE));
         any = table.getColumns().stream()
                 .filter(column -> "c_any".equals(column.getName()))
                 .findFirst()
                 .orElseThrow();
         any.setGenerated(false);
         any.normalizeGeneratedAttributes();
-        this.sourceClient.updateTable(TABLE, table);
-        SQLiteColumn normal = this.sourceClient.selectColumns(TABLE).stream()
+        this.sourceClient.updateTable(null, null, TABLE, table);
+        SQLiteColumn normal = this.sourceClient.selectColumns(null, null, TABLE).stream()
                 .filter(column -> "c_any".equals(column.getName()))
                 .findFirst()
                 .orElseThrow();
@@ -326,7 +326,7 @@ public class SQLiteComplexDataIntegrationTest {
         SQLiteDataExportTable table = new SQLiteDataExportTable();
         table.setName(TABLE);
         table.setFilePath(file.toString());
-        table.columns(this.sourceClient.selectColumns(TABLE));
+        table.columns(this.sourceClient.selectColumns(null, null, TABLE));
         SQLiteDataExportHandler handler = new SQLiteDataExportHandler(this.sourceClient, "main");
         handler.setContinueWithErrors(false);
         handler.setFileType(format);
@@ -369,7 +369,7 @@ public class SQLiteComplexDataIntegrationTest {
                              new DBDataExcelTypeFileReader(file.toFile(), config)) {
                     List<Map<String, Object>> records = reader.readRecords(2);
                     List<String> sqlList = SQLiteDataImportHelper.toInsertSql(
-                            TABLE, this.targetClient.selectColumns(TABLE), records);
+                            TABLE, this.targetClient.selectColumns(null, null, TABLE), records);
                     throw new AssertionError(format + " handled SQL: " + importedSql
                             + "\ndebug SQL: " + sqlList + "\nrecords: " + records, ex);
                 }
@@ -379,7 +379,7 @@ public class SQLiteComplexDataIntegrationTest {
     }
 
     private static SQLiteRecord insertSeed(ShellSqliteClient client, Map<String, Object> values) {
-        List<SQLiteColumn> columns = client.selectColumns(TABLE);
+        List<SQLiteColumn> columns = client.selectColumns(null, null, TABLE);
         SQLiteRecord record = new SQLiteRecord(columns);
         values.forEach(record::putValue);
         record.putValue("c_virtual", "ignored");
@@ -408,7 +408,7 @@ public class SQLiteComplexDataIntegrationTest {
     private static List<SQLiteRecord> selectAll(ShellSqliteClient client) {
         ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>("main", null);
         param.setTableName(TABLE);
-        param.setColumns(client.selectColumns(TABLE));
+        param.setColumns(client.selectColumns(null, null, TABLE));
         param.setStart(0L);
         param.setLimit(100L);
         return client.selectRecords(param);
@@ -419,7 +419,7 @@ public class SQLiteComplexDataIntegrationTest {
     }
 
     private void assertGeneratedColumn(String name, String storage, String expression) {
-        SQLiteColumn column = this.sourceClient.selectColumns(TABLE).stream()
+        SQLiteColumn column = this.sourceClient.selectColumns(null, null, TABLE).stream()
                 .filter(item -> name.equals(item.getName()))
                 .findFirst()
                 .orElseThrow();

@@ -80,7 +80,7 @@ public class H2DataExportHandler extends DBDataExportHandler {
                     this.checkInterrupt();
                     List<Map<String, Object>> records =
                             this.client.selectRecords(
-                                    this.schema, objectName, columns, offset, this.queryLimit);
+                                    null, this.schema, objectName, columns, offset, this.queryLimit);
                     if (records.isEmpty()) {
                         break;
                     }

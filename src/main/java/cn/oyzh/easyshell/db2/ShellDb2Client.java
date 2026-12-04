@@ -2574,16 +2574,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询模式信息
-     *
-     * @param schema 模式名称
-     * @return 模式对象
-     */
-    public Db2Schema schema(String schema) {
+    @Override
+    public Db2Schema schema(String dbName,String schema) {
         try {
             Db2Schema dbSchema = new Db2Schema();
             dbSchema.setName(schema);
+            dbSchema.setDbName(dbName);
             return dbSchema;
         } catch (Exception ex) {
             ex.printStackTrace();

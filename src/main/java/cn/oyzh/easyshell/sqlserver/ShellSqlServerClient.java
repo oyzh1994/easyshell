@@ -3025,10 +3025,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param schema 模式名称
      * @return 模式对象
      */
-    public SqlServerSchema schema(String schema) {
+    public SqlServerSchema schema(String dbName,String schema) {
         try {
             SqlServerSchema dbSchema = new SqlServerSchema();
             dbSchema.setName(schema);
+            dbSchema.setDbName(dbName);
             return dbSchema;
         } catch (Exception ex) {
             ex.printStackTrace();

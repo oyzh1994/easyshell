@@ -108,7 +108,8 @@ public class H2ForeignKeyControl extends H2ForeignKey {
         if (this.dbClient == null || StringUtil.isBlank(this.getReferencedTable())) {
             return new ArrayList<>();
         }
-        return this.dbClient.selectColumns(this.getReferencedTable());
+        return this.dbClient.selectColumns(new cn.oyzh.fx.db.param.ShellColumnSelectParam(
+                null, this.dbClient.schema(), this.getReferencedTable()));
     }
 
     private void refreshReferencedColumns() {

@@ -108,7 +108,7 @@ public class SQLiteForeignKeyControl extends SQLiteForeignKey {
         if (this.dbClient == null || StringUtil.isBlank(this.getReferencedTable())) {
             return new ArrayList<>();
         }
-        return this.dbClient.selectColumns(this.getReferencedTable());
+        return this.dbClient.selectColumns(null, null, this.getReferencedTable());
     }
 
     private void refreshReferencedColumns() {

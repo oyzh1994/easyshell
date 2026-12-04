@@ -428,7 +428,7 @@ public class ShellH2ArchitectureTest {
                 assertTrue(viewId.isPrimaryKey());
                 assertTrue(titleUpper.isGenerated());
 
-                ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> page = new ShellRecordSelectParam<>("PUBLIC", null);
+                ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> page = new ShellRecordSelectParam<>(null, "PUBLIC");
                 page.setDbName("PUBLIC");
                 page.setTableName("VIEW_EDIT_SIMPLE");
                 page.setColumns(viewColumns);
@@ -453,9 +453,9 @@ public class ShellH2ArchitectureTest {
                 insertedKey.setOriginalData(2);
                 assertEquals(1, view.deleteRecord(insertedKey));
 
-                List<H2Column> baseColumns = client.selectColumns("VIEW_EDIT");
+                List<H2Column> baseColumns = client.<H2Column>selectColumns(null, client.schema(), "VIEW_EDIT");
                 List<java.util.Map<String, Object>> records =
-                        client.selectRecords("VIEW_EDIT", baseColumns, 0, 10);
+                        client.selectRecords(null, client.schema(), "VIEW_EDIT", baseColumns, 0, 10);
                 assertEquals(1, records.size());
                 assertEquals("after", records.getFirst().get("NAME"));
                 assertEquals("keep", records.getFirst().get("NOTE"));

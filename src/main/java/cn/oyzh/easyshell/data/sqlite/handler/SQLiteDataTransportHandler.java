@@ -81,11 +81,11 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
     }
 
     private void transportTable(String tableName) throws Exception {
-        SQLiteTable source = this.sourceClient.selectTable(tableName);
+        SQLiteTable source = this.sourceClient.<SQLiteTable>selectTable(null, null, tableName);
         if (source == null) {
             throw new IllegalArgumentException("Source SQLite table does not exist: " + tableName);
         }
-        List<SQLiteColumn> columns = this.sourceClient.selectColumns(tableName);
+        List<SQLiteColumn> columns = this.sourceClient.selectColumns(null, null, tableName);
         source.setColumns(columns);
         this.targetClient.executeSqlSimple("DROP TABLE IF EXISTS " + SQLiteGeneratorUtil.quote(tableName));
         if (source.getDefinition() == null || source.getDefinition().isBlank()) {
@@ -100,7 +100,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
             while (true) {
                 this.checkInterrupt();
                 List<Map<String, Object>> records = this.sourceClient.selectRecords(
-                        tableName, insertColumns, offset, this.selectLimit);
+                        null, null, tableName, insertColumns, offset, this.selectLimit);
                 if (records.isEmpty()) {
                     break;
                 }

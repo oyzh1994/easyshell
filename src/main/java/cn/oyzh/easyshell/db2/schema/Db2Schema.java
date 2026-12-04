@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.db2.schema;
 
 
 import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.fx.db.object.DBDatabaseObject;
 import cn.oyzh.fx.db.object.DBObject;
 
 /**

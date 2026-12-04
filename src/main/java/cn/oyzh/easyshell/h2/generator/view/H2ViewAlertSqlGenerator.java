@@ -29,7 +29,7 @@ public class H2ViewAlertSqlGenerator extends DBSqlGenerator {
                 param.getView().originalName(), param.getView().getName());
         this.sqlBuilder.append("DROP VIEW IF EXISTS ")
                 .append(H2GeneratorUtil.qualified(
-                        param.getView().getDbName(), originalName))
+                        StringUtil.blankToDefault(param.getView().getSchema(), param.getView().getDbName()), originalName))
                 .append(";");
         this.sqlList.add(H2ViewCreateSqlGenerator.createView((H2View) param.getView()));
     }

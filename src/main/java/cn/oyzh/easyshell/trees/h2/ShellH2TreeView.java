@@ -108,7 +108,7 @@ public class ShellH2TreeView extends ShellDBTreeView<ShellH2Client> {
         for (TreeItem<?> child : parent.getChildren()) {
             if (child instanceof ShellH2TableTreeItem item
                     && item.tableName().equals(tableName)
-                    && (schema == null || item.dbName().equalsIgnoreCase(schema))) {
+                    && (schema == null || schema.equalsIgnoreCase(item.schema()))) {
                 return item;
             }
             ShellH2TableTreeItem result = this.findTableItem(child, schema, tableName);
@@ -162,7 +162,7 @@ public class ShellH2TreeView extends ShellDBTreeView<ShellH2Client> {
         for (TreeItem<?> child : parent.getChildren()) {
             if (child instanceof ShellH2ViewTreeItem item
                     && item.viewName().equals(viewName)
-                    && (schema == null || item.dbName().equalsIgnoreCase(schema))) {
+                    && (schema == null || schema.equalsIgnoreCase(item.schema()))) {
                 return item;
             }
             ShellH2ViewTreeItem result = this.findViewItem(child, schema, viewName);

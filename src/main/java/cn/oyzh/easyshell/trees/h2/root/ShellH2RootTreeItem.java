@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.trees.h2.root;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBDatabaseScopeItem;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -34,7 +35,8 @@ import java.util.ArrayList;
  * @author oyzh
  * @since 2026-11-02
  */
-public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellH2Client> implements ShellDBScopeItem {
+public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellH2Client>
+        implements ShellDBScopeItem, ShellDBDatabaseScopeItem {
 
     /**
      * 构造H2树根节点
@@ -49,25 +51,36 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
 
     /**
      * 获取数据库名称
+     * <p>H2 单库，根节点承载连接对应的默认库。</p>
+     *
+     * @return 数据库名称
+     */
+    @Override
+    public String databaseName() {
+        ShellH2Client client = this.client();
+        return client == null ? null : client.defaultDatabaseName();
+    }
+
+    /**
+     * 获取数据库名称
      *
      * @return 数据库名称
      */
     @Override
     public String dbName() {
-        ShellH2Client client = this.client();
-        return client == null ? null : client.schema();
+        return this.databaseName();
     }
 
     /**
      * 获取作用域名称
-     * <p>
-     * 根节点即连接默认模式，避免沿父链查找。
+     * <p>根节点的作用域为连接默认模式。</p>
      *
      * @return 作用域名称
      */
     @Override
     public String scopeName() {
-        return this.dbName();
+        ShellH2Client client = this.client();
+        return client == null ? null : client.schema();
     }
 
     @Override
@@ -91,18 +104,19 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @return 执行结果
      */
     public DBQueryResults<ShellH2ExecuteResult> executeSql(String sql) {
-        return (DBQueryResults<ShellH2ExecuteResult>) this.client().executeSql(null, this.client().schema(), sql);
+        return (DBQueryResults<ShellH2ExecuteResult>) this.client().executeSql(
+                this.dbName(), this.scopeName(), sql);
     }
 
     /**
      * 执行SQL
      *
-     * @param dbName 数据库名称
+     * @param schema 模式名称
      * @param sql    SQL
      * @return 执行结果
      */
-    public DBQueryResults<ShellH2ExecuteResult> executeSql(String dbName, String sql) {
-        return (DBQueryResults<ShellH2ExecuteResult>) this.client().executeSql(null, dbName, sql);
+    public DBQueryResults<ShellH2ExecuteResult> executeSql(String schema, String sql) {
+        return (DBQueryResults<ShellH2ExecuteResult>) this.client().executeSql(this.dbName(), schema, sql);
     }
 
     /**
@@ -112,18 +126,18 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @return 执行结果
      */
     public ShellH2ExecuteResult executeSingleSql(String sql) {
-        return this.client().executeSingleSql(sql);
+        return this.client().executeSingleSql(this.dbName(), this.scopeName(), sql);
     }
 
     /**
      * 执行单条SQL
      *
-     * @param dbName 数据库名称
+     * @param schema 模式名称
      * @param sql    SQL
      * @return 执行结果
      */
-    public ShellH2ExecuteResult executeSingleSql(String dbName, String sql) {
-        return this.client().executeSingleSql(dbName, sql);
+    public ShellH2ExecuteResult executeSingleSql(String schema, String sql) {
+        return this.client().executeSingleSql(this.dbName(), schema, sql);
     }
 
     /**
@@ -133,18 +147,18 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @return 解释结果
      */
     public DBQueryResults<ShellH2ExecuteResult> explainSql(String sql) {
-        return this.client().explainSql(sql);
+        return this.client().explainSql(this.dbName(), this.scopeName(), sql);
     }
 
     /**
      * 解释SQL
      *
-     * @param dbName 数据库名称
+     * @param schema 模式名称
      * @param sql    SQL
      * @return 解释结果
      */
-    public DBQueryResults<ShellH2ExecuteResult> explainSql(String dbName, String sql) {
-        return this.client().explainSql(dbName, sql);
+    public DBQueryResults<ShellH2ExecuteResult> explainSql(String schema, String sql) {
+        return this.client().explainSql(this.dbName(), schema, sql);
     }
 
     protected List<H2Schema> loadScopes() {
@@ -333,7 +347,8 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @param view 视图对象
      */
     public void addView(H2View view) {
-        String schema = view == null ? this.client().schema() : view.getDbName();
+        String schema = view == null ? this.client().schema()
+                : StringUtil.blankToDefault(view.getSchema(), this.client().schema());
         ShellH2ViewsTreeItem viewGroup = this.viewGroup(schema);
         if (viewGroup != null && view != null) {
             viewGroup.addView(view);
@@ -365,7 +380,8 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @param table 表对象
      */
     public void addTable(H2Table table) {
-        String schema = table == null ? this.client().schema() : table.getDbName();
+        String schema = table == null ? this.client().schema()
+                : StringUtil.blankToDefault(table.getSchema(), this.client().schema());
         ShellH2TablesTreeItem tableGroup = this.tableGroup(schema);
         if (tableGroup != null && table != null) {
             tableGroup.addTable(table);

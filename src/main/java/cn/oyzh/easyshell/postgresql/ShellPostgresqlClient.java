@@ -3496,15 +3496,15 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询模式信息
-     *
-     * @param schema 模式名称
-     * @return 模式对象
-     */
-    public PostgresqlSchema schema(String schema) {
-        return this.schema(null, schema);
-    }
+//    /**
+//     * 查询模式信息
+//     *
+//     * @param schema 模式名称
+//     * @return 模式对象
+//     */
+//    public PostgresqlSchema schema(String schema) {
+//        return this.schema(null, schema);
+//    }
 
     /**
      * 查询模式信息

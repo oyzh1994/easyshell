@@ -81,13 +81,13 @@ public class ShellSqliteClientTest {
         client.start();
         assertTrue(client.isConnected());
         assertEquals(1, client.tableSize("main", null));
-        assertEquals(2, client.selectColumns("item").size());
+        assertEquals(2, client.selectColumns(null, null, "item").size());
         client.close();
 
         ShellSqliteClient readOnly = this.client(file, true, false);
         readOnly.start();
         assertTrue(readOnly.isConnected());
-        assertEquals(1, readOnly.selectTables().size());
+        assertEquals(1, readOnly.<SQLiteTable>selectTables(null, null).size());
         DBQueryResults<?> failed = readOnly.executeSql("INSERT INTO item(name) VALUES('blocked')");
         assertFalse(failed.isSuccess());
         readOnly.close();
@@ -102,13 +102,13 @@ public class ShellSqliteClientTest {
                 "CREATE TABLE \"order\" (\"select\" TEXT NOT NULL DEFAULT 'x', \"a\"\"b\" BLOB);"
                         + "CREATE VIEW \"view order\" AS SELECT \"select\" FROM \"order\";"));
 
-        assertEquals(List.of("order"), client.selectTables().stream().map(SQLiteTable::getName).toList());
-        assertEquals(List.of("view order"), client.selectViews().stream().map(SQLiteView::getName).toList());
+        assertEquals(List.of("order"), client.<SQLiteTable>selectTables(null, null).stream().map(SQLiteTable::getName).toList());
+        assertEquals(List.of("view order"), client.<SQLiteView>selectViews(null, null).stream().map(SQLiteView::getName).toList());
         assertEquals(1, client.tableSize("main", null));
         assertEquals(1, client.viewSize("main", null));
-        assertNull(client.selectTable("view order"));
-        assertNull(client.selectView("order"));
-        List<SQLiteColumn> columns = client.selectColumns("order");
+        assertNull(client.<SQLiteTable>selectTable(null, null, "view order"));
+        assertNull(client.<SQLiteView>selectView(null, null, "order"));
+        List<SQLiteColumn> columns = client.selectColumns(null, null, "order");
         assertEquals(2, columns.size());
         assertEquals("select", columns.get(0).getName());
         assertFalse(columns.get(0).isNullable());
@@ -138,7 +138,7 @@ public class ShellSqliteClientTest {
                         + "CREATE VIEW item_view AS SELECT name FROM item;"
                         + "INSERT INTO item(name, age) VALUES('first', 18);"));
 
-        ShellSQLiteExecuteResult allColumns = client.executeSingleSql("SELECT * FROM item");
+        ShellSQLiteExecuteResult allColumns = client.executeSingleSql(null, null, "SELECT * FROM item");
         assertTrue(allColumns.isUpdatable());
         assertTrue(allColumns.isFullColumn());
         assertEquals("main", allColumns.dbName());
@@ -152,7 +152,7 @@ public class ShellSqliteClientTest {
                         + "real_value DOUBLE, numeric_value DECIMAL(10,2), blob_value BLOB, "
                         + "date_value DATE, time_value TIME, datetime_value DATETIME, "
                         + "boolean_value BOOLEAN, json_value JSON);"));
-        ShellSQLiteExecuteResult typedResult = client.executeSingleSql("SELECT * FROM jdbc_types");
+        ShellSQLiteExecuteResult typedResult = client.executeSingleSql(null, null, "SELECT * FROM jdbc_types");
         assertEquals("VARCHAR", typedResult.getColumns().column("text_value").getType());
         assertEquals(Integer.valueOf(20), typedResult.getColumns().column("text_value").getSize());
         assertEquals("BIGINT", typedResult.getColumns().column("integer_value").getType());
@@ -165,21 +165,21 @@ public class ShellSqliteClientTest {
         assertEquals("BOOLEAN", typedResult.getColumns().column("boolean_value").getType());
         assertEquals("JSON", typedResult.getColumns().column("json_value").getType());
 
-        ShellSQLiteExecuteResult withoutPrimaryKey = client.executeSingleSql("SELECT name FROM item");
+        ShellSQLiteExecuteResult withoutPrimaryKey = client.executeSingleSql(null, null, "SELECT name FROM item");
         assertFalse(withoutPrimaryKey.isUpdatable());
         assertFalse(withoutPrimaryKey.isFullColumn());
 
-        ShellSQLiteExecuteResult partialColumns = client.executeSingleSql("SELECT id, name FROM item");
+        ShellSQLiteExecuteResult partialColumns = client.executeSingleSql(null, null, "SELECT id, name FROM item");
         assertTrue(partialColumns.isUpdatable());
         assertFalse(partialColumns.isFullColumn());
 
-        ShellSQLiteExecuteResult nonAutoIncrementKey = client.executeSingleSql("SELECT * FROM typed_item");
+        ShellSQLiteExecuteResult nonAutoIncrementKey = client.executeSingleSql(null, null, "SELECT * FROM typed_item");
         assertTrue(nonAutoIncrementKey.isUpdatable());
         assertNotNull(nonAutoIncrementKey.getPrimaryKey());
         assertEquals("code", nonAutoIncrementKey.getPrimaryKey().getName());
         assertFalse(nonAutoIncrementKey.getPrimaryKey().isAutoIncrement());
 
-        ShellSQLiteExecuteResult viewResult = client.executeSingleSql("SELECT * FROM item_view");
+        ShellSQLiteExecuteResult viewResult = client.executeSingleSql(null, null, "SELECT * FROM item_view");
         assertFalse(viewResult.isUpdatable());
         assertTrue(viewResult.isFullColumn());
         client.close();
@@ -244,7 +244,7 @@ public class ShellSqliteClientTest {
             assertTrue(total.isReadonly());
             assertFalse(total.getValue() instanceof javafx.scene.Node);
 
-            ShellSQLiteExecuteResult result = client.executeSingleSql("SELECT * FROM item");
+            ShellSQLiteExecuteResult result = client.executeSingleSql(null, null, "SELECT * FROM item");
             assertTrue(result.getColumns().column("total").isGenerated());
             SQLiteRecord queryRecord = result.getRecords().getFirst();
             DBRecordProperty queryPrice = queryRecord.getProperty("price");
@@ -268,7 +268,7 @@ public class ShellSqliteClientTest {
                         + "CONSTRAINT amount_positive CHECK (amount >= 0)) WITHOUT ROWID; "
                         + "CREATE VIEW report_view AS SELECT id, total FROM report;"));
 
-        SQLiteTable table = client.selectTable("report");
+        SQLiteTable table = client.<SQLiteTable>selectTable(null, null, "report");
         assertNotNull(table);
         assertEquals("report", table.getName());
         assertEquals("table", table.getType());
@@ -276,18 +276,18 @@ public class ShellSqliteClientTest {
         assertFalse(table.isStrict());
         assertEquals(3, table.getColumns().size());
         assertTrue(table.getConstraints().contains("CONSTRAINT amount_positive CHECK"));
-        assertEquals(3, client.selectColumns(table.getName()).size());
+        assertEquals(3, client.selectColumns(null, null, table.getName()).size());
         assertEquals(0, client.selectRowCount(table.getName()));
         assertNotNull(client.showCreate(table.getName()));
 
-        SQLiteView view = client.selectView("report_view");
+        SQLiteView view = client.<SQLiteView>selectView(null, null, "report_view");
         assertNotNull(view);
         assertEquals("report_view", view.getName());
         assertEquals("SELECT id, total FROM report", view.getDefinition());
-        assertEquals(2, client.selectColumns(view.getName()).size());
+        assertEquals(2, client.selectColumns(null, null, view.getName()).size());
         assertEquals("CREATE VIEW report_view AS SELECT id, total FROM report", client.showCreate(view.getName()));
 
-        List<SQLiteFunction> functions = client.selectFunctions();
+        List<SQLiteFunction> functions = client.<SQLiteFunction>selectFunctions(null, null);
         assertFalse(functions.isEmpty());
         SQLiteFunction function = functions.stream()
                 .filter(item -> "abs".equals(item.getName()))
@@ -454,37 +454,37 @@ public class ShellSqliteClientTest {
                         + "CREATE INDEX idx_item_name ON item(name);"
                         + "INSERT INTO item(name) VALUES ('one');"));
 
-        client.renameTable("item", "renamed");
-        assertNotNull(client.selectTable("renamed"));
+        client.renameTable(null, null, "item", "renamed");
+        assertNotNull(client.<SQLiteTable>selectTable(null, null, "renamed"));
         assertTrue(client.showCreate("idx_item_name").contains("renamed"));
 
-        client.clearTable("renamed");
+        client.clearTable(null, null, "renamed");
         assertEquals(0, client.selectRowCount("renamed"));
         client.executeSqlSimple("DELETE FROM sqlite_sequence WHERE name = 'renamed'");
         client.executeSqlSimple("INSERT INTO renamed(name) VALUES ('before truncate')");
-        client.truncateTable("renamed");
+        client.truncateTable(null, null, "renamed");
         assertEquals(0, client.selectRowCount("renamed"));
         client.executeSqlSimple("INSERT INTO renamed(name) VALUES ('after truncate')");
         List<Map<String, Object>> records = client.selectRecords(
-                "renamed", client.selectColumns("renamed"), 0, 10);
+                null, null, "renamed", client.selectColumns(null, null, "renamed"), 0, 10);
         assertEquals(1, records.size());
         assertEquals(1L, ((Number) records.getFirst().get("id")).longValue());
         assertEquals(1, client.selectRowCount("renamed", "name LIKE 'after%'"));
-        assertEquals(1, client.selectRecords("renamed", client.selectColumns("renamed"),
+        assertEquals(1, client.selectRecords(null, null, "renamed", client.selectColumns(null, null, "renamed"),
                 0, 10, "name LIKE 'after%'").size());
 
-        client.cloneTable("renamed", "renamed_empty", false);
+        client.cloneTable(null, null, "renamed", "renamed_empty", false);
         assertEquals(0, client.selectRowCount("renamed_empty"));
-        client.cloneTable("renamed", "renamed_copy", true);
+        client.cloneTable(null, null, "renamed", "renamed_copy", true);
         assertEquals(1, client.selectRowCount("renamed_copy"));
         assertEquals(1, client.<SQLiteIndex>selectIndexes("main", null, null).stream()
                 .filter(index -> "renamed_copy".equalsIgnoreCase(index.getTableName()))
                 .count());
 
-        client.dropTable("renamed_copy");
-        assertNull(client.selectTable("renamed_copy"));
-        client.dropTable("renamed_empty");
-        assertNull(client.selectTable("renamed_empty"));
+        client.dropTable(null, null, "renamed_copy");
+        assertNull(client.<SQLiteTable>selectTable(null, null, "renamed_copy"));
+        client.dropTable(null, null, "renamed_empty");
+        assertNull(client.<SQLiteTable>selectTable(null, null, "renamed_empty"));
         client.close();
     }
 
@@ -502,19 +502,22 @@ public class ShellSqliteClientTest {
                         + "CREATE TRIGGER item_view_dependent_insert INSTEAD OF INSERT ON item_view_dependent "
                         + "BEGIN INSERT INTO item(name) VALUES (NEW.name); END;"));
 
-        client.renameView("item_view", "renamed_view");
-        assertNull(client.selectView("item_view"));
-        assertNotNull(client.selectView("renamed_view"));
+        client.renameView(null, null, "item_view", "renamed_view");
+        assertNull(client.<SQLiteView>selectView(null, null, "item_view"));
+        assertNotNull(client.<SQLiteView>selectView(null, null, "renamed_view"));
         assertTrue(client.showCreate("item_view_dependent").contains("renamed_view"));
         assertTrue(client.showCreate("item_view_insert").contains("ON renamed_view"));
         assertTrue(client.showCreate("item_view_dependent_insert").contains("ON item_view_dependent"));
         client.executeSqlSimple("INSERT INTO renamed_view(name) VALUES ('through trigger')");
         assertEquals(1, client.selectRowCount("item"));
 
-        client.cloneView("renamed_view", "renamed_view_copy");
-        assertNotNull(client.selectView("renamed_view_copy"));
-        client.dropView("renamed_view_copy");
-        assertNull(client.selectView("renamed_view_copy"));
+        client.cloneView(null, null, "renamed_view", "renamed_view_copy");
+        assertNotNull(client.<SQLiteView>selectView(null, null, "renamed_view_copy"));
+        SQLiteView dropTarget = new SQLiteView();
+        dropTarget.setDbName("main");
+        dropTarget.setName("renamed_view_copy");
+        client.dropView(dropTarget);
+        assertNull(client.<SQLiteView>selectView(null, null, "renamed_view_copy"));
         client.close();
     }
 
@@ -526,7 +529,7 @@ public class ShellSqliteClientTest {
         this.assertSuccess(client.executeSql(
                 "CREATE TABLE value_item (id INTEGER PRIMARY KEY, name TEXT DEFAULT 'fallback', "
                         + "empty_text TEXT, nullable_text TEXT, data BLOB)"));
-        List<SQLiteColumn> columns = client.selectColumns("value_item");
+        List<SQLiteColumn> columns = client.selectColumns(null, null, "value_item");
         String insert = ShellSqliteDataUtil.toInsertSql("value_item", columns, List.of(Map.of(
                 "name", "",
                 "empty_text", "",
@@ -535,7 +538,7 @@ public class ShellSqliteClientTest {
         ))).getFirst();
         assertTrue(insert.contains("\"name\""));
         client.executeSqlSimple(insert);
-        Map<String, Object> record = client.selectRecords("value_item", columns, 0, 1).getFirst();
+        Map<String, Object> record = client.selectRecords(null, null, "value_item", columns, 0, 1).getFirst();
         assertEquals("", record.get("name"));
         assertEquals("", record.get("empty_text"));
         assertEquals("NULL", record.get("nullable_text"));
@@ -545,7 +548,7 @@ public class ShellSqliteClientTest {
                 "value_item", columns, List.of(new java.util.HashMap<>())).getFirst();
         assertEquals("INSERT INTO \"value_item\" DEFAULT VALUES;", defaults);
         client.executeSqlSimple(defaults);
-        List<Map<String, Object>> rows = client.selectRecords("value_item", columns, 0, 10);
+        List<Map<String, Object>> rows = client.selectRecords(null, null, "value_item", columns, 0, 10);
         assertEquals("fallback", rows.get(1).get("name"));
         assertNotNull(rows.get(1).get("id"));
         client.close();

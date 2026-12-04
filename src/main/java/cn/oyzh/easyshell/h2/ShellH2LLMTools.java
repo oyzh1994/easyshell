@@ -92,7 +92,7 @@ public class ShellH2LLMTools implements LLMTools {
         String dbName = database == null || database.isBlank() ? this.client.defaultDatabaseName() : database.trim();
         try {
             List<String> names = new ArrayList<>();
-            for (var table : this.client.selectTablesSimple(null, dbName)) {
+            for (var table : this.client.selectTablesSimple(dbName, dbName)) {
                 names.add(table.getName());
             }
             return LLMDBToolsUtil.formatList("table", names, filter, maxResults);
@@ -112,7 +112,7 @@ public class ShellH2LLMTools implements LLMTools {
         String dbName = database == null || database.isBlank() ? this.client.defaultDatabaseName() : database.trim();
         try {
             List<String> names = new ArrayList<>();
-            for (var view : this.client.selectViewsSimple(null, dbName)) {
+            for (var view : this.client.selectViewsSimple(dbName, dbName)) {
                 names.add(view.getName());
             }
             return LLMDBToolsUtil.formatList("view", names, filter, maxResults);
@@ -133,7 +133,7 @@ public class ShellH2LLMTools implements LLMTools {
         }
         String dbName = database == null || database.isBlank() ? this.client.defaultDatabaseName() : database.trim();
         try {
-            String result = this.client.showCreateTable(null, dbName, table);
+            String result = this.client.showCreateTable(dbName, dbName, table);
             return result == null || result.isBlank() ? "Not found: " + table : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
@@ -152,7 +152,7 @@ public class ShellH2LLMTools implements LLMTools {
         }
         String dbName = database == null || database.isBlank() ? this.client.defaultDatabaseName() : database.trim();
         try {
-            String result = this.client.showCreateView(null, dbName, view);
+            String result = this.client.showCreateView(dbName, dbName, view);
             return result == null || result.isBlank() ? "Not found: " + view : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
@@ -172,7 +172,7 @@ public class ShellH2LLMTools implements LLMTools {
         String dbName = database == null || database.isBlank() ? this.client.defaultDatabaseName() : database.trim();
         try {
             List<String> indexes = new ArrayList<>();
-        for (var index : this.client.selectIndexes(null, dbName, table)) {
+        for (var index : this.client.selectIndexes(dbName, dbName, table)) {
                 indexes.add(index.getName() + " | table: " + index.getTableName()
                         + " | definition: " + index.getCreateDefinition());
             }
@@ -191,7 +191,7 @@ public class ShellH2LLMTools implements LLMTools {
             return "SQL is required.";
         }
         try {
-            return LLMDBToolsUtil.format(this.client.explainSql(sql));
+            return LLMDBToolsUtil.format(this.client.explainSql(null, null, sql));
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }

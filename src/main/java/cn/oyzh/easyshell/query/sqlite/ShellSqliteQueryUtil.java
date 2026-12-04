@@ -54,10 +54,10 @@ public final class ShellSqliteQueryUtil {
                 Set<String> databases = new CopyOnWriteArraySet<>(client.databaseNames());
                 Set<String> tables = new CopyOnWriteArraySet<>();
                 Set<String> views = new CopyOnWriteArraySet<>();
-                for (SQLiteTable table : client.selectTables()) {
+                for (SQLiteTable table : client.<SQLiteTable>selectTables(null, null)) {
                     tables.add(table.getName());
                 }
-                for (SQLiteView view : client.selectViews()) {
+                for (SQLiteView view : client.<SQLiteView>selectViews(null, null)) {
                     views.add(view.getName());
                 }
                 if (!isAvailable(client)) {
@@ -119,7 +119,7 @@ public final class ShellSqliteQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 Set<String> tables = new CopyOnWriteArraySet<>();
-                for (SQLiteTable table : client.selectTables()) {
+                for (SQLiteTable table : client.<SQLiteTable>selectTables(null, null)) {
                     tables.add(table.getName());
                 }
                 if (!isAvailable(client)) {
@@ -145,7 +145,7 @@ public final class ShellSqliteQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 Set<String> views = new CopyOnWriteArraySet<>();
-                for (SQLiteView view : client.selectViews()) {
+                for (SQLiteView view : client.<SQLiteView>selectViews(null, null)) {
                     views.add(view.getName());
                 }
                 if (!isAvailable(client)) {
