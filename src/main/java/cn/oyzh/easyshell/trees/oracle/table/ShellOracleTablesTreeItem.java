@@ -36,7 +36,7 @@ public class ShellOracleTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDB
 
     @Override
     protected List<OracleTable> selectItems() {
-        return this.client().selectTablesSimple(this.dbName());
+        return this.client().selectTablesSimple(null, this.dbName());
     }
 
     @Override

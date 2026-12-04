@@ -131,7 +131,7 @@ public class ShellMysqlLLMTools implements LLMTools {
         }
         try {
             List<String> names = new ArrayList<>();
-            for (var table : this.client.selectTablesSimple(database)) {
+            for (var table : this.client.selectTablesSimple(database, null)) {
                 names.add(table.getName());
             }
             return LLMDBToolsUtil.formatList("table", names, filter, maxResults);
@@ -153,7 +153,7 @@ public class ShellMysqlLLMTools implements LLMTools {
         }
         try {
             List<String> names = new ArrayList<>();
-            for (var view : this.client.selectViewsSimple(database)) {
+            for (var view : this.client.selectViewsSimple(database, null)) {
                 names.add(view.getName());
             }
             return LLMDBToolsUtil.formatList("view", names, filter, maxResults);
@@ -173,7 +173,7 @@ public class ShellMysqlLLMTools implements LLMTools {
             return "Database and table are required.";
         }
         try {
-            String result = this.client.showCreateTable(database, table);
+            String result = this.client.showCreateTable(database, null, table);
             return result == null || result.isBlank() ? "Not found: " + database + "." + table : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
@@ -191,7 +191,7 @@ public class ShellMysqlLLMTools implements LLMTools {
             return "Database and view are required.";
         }
         try {
-            String result = this.client.showCreateView(database, view);
+            String result = this.client.showCreateView(database, null, view);
             return result == null || result.isBlank() ? "Not found: " + database + "." + view : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
@@ -210,7 +210,7 @@ public class ShellMysqlLLMTools implements LLMTools {
         }
         try {
             List<String> indexes = new ArrayList<>();
-            for (var index : this.client.selectIndexes(database, table)) {
+            for (var index : this.client.selectIndexes(database, null, table)) {
                 StringBuilder columns = new StringBuilder();
                 for (var column : index.getColumns()) {
                     if (!columns.isEmpty()) {

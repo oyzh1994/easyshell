@@ -67,8 +67,8 @@ public class H2DataAdapter implements ShellDataAdapter {
     public List<? extends DBName> objects(Object client, String dbName, ShellDataObjectType type) {
         ShellH2Client dbClient = (ShellH2Client) client;
         return switch (type) {
-            case TABLE -> dbClient.selectTables(dbName);
-            case VIEW -> dbClient.selectViews(dbName);
+            case TABLE -> dbClient.selectTables(null, dbName);
+            case VIEW -> dbClient.selectViews(null, dbName);
             default -> List.of();
         };
     }
@@ -76,8 +76,8 @@ public class H2DataAdapter implements ShellDataAdapter {
     @Override
     public List<? extends DBName> exportObjects(Object client, String dbName) {
         List<DBName> list = new ArrayList<>();
-        list.addAll(((ShellH2Client) client).selectTables(dbName));
-        list.addAll(((ShellH2Client) client).selectViews(dbName));
+        list.addAll(((ShellH2Client) client).selectTables(null, dbName));
+        list.addAll(((ShellH2Client) client).selectViews(null, dbName));
         return list;
     }
 

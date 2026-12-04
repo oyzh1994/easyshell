@@ -6,6 +6,7 @@ import cn.oyzh.easyshell.db2.view.Db2CreateViewParam;
 import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -23,8 +24,8 @@ public class Db2ViewCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建视图参数
      */
-    private void _generate(Db2CreateViewParam param) {
-        Db2View view = param.getView();
+    private void _generate(ShellViewCreateParam<?> param) {
+        Db2View view = param.view();
         String schema = param.getSchema();
         String viewName = param.getViewName();
         String viewFullName = DBUtil.wrap(schema, viewName, DBDialect.DB2);
@@ -55,7 +56,7 @@ public class Db2ViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL列表
      */
-    public List<String> generate(Db2CreateViewParam param) {
+    public List<String> generate(ShellViewCreateParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -66,7 +67,7 @@ public class Db2ViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public String generateSingle(Db2CreateViewParam param) {
+    public String generateSingle(ShellViewCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -77,7 +78,7 @@ public class Db2ViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL列表
      */
-    public static List<String> generateSql(Db2CreateViewParam param) {
+    public static List<String> generateSql(ShellViewCreateParam<?> param) {
         return new Db2ViewCreateSqlGenerator().generate(param);
     }
 
@@ -87,7 +88,7 @@ public class Db2ViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(Db2CreateViewParam param) {
+    public static String generateSqlSingle(ShellViewCreateParam<?> param) {
         return new Db2ViewCreateSqlGenerator().generateSingle(param);
     }
 }

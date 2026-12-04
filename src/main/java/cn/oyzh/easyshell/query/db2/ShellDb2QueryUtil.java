@@ -185,7 +185,7 @@ public class ShellDb2QueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<Db2Table> tables = client.selectTablesSimple(INDEX.currentScope());
+                List<Db2Table> tables = client.selectTablesSimple(null, INDEX.currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -208,7 +208,7 @@ public class ShellDb2QueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<Db2View> views = client.selectViewsSimple(INDEX.currentScope());
+                List<Db2View> views = client.selectViewsSimple(null, INDEX.currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -254,7 +254,7 @@ public class ShellDb2QueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<Db2Procedure> procedures = client.selectProceduresSimple(INDEX.currentScope());
+                List<Db2Procedure> procedures = client.selectProceduresSimple(null, INDEX.currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -300,10 +300,10 @@ public class ShellDb2QueryUtil {
                                   ShellQueryIndex.Scope<Db2Table, Db2View, Db2Function,
                                           Db2Procedure, Db2Sequence, Object> index) {
         try {
-            List<Db2Table> tables = client.selectTablesSimple(schema);
-            List<Db2View> views = client.selectViewsSimple(schema);
+            List<Db2Table> tables = client.selectTablesSimple(null, schema);
+            List<Db2View> views = client.selectViewsSimple(null, schema);
             List<Db2Function> functions = client.selectFunctionsSimple(schema);
-            List<Db2Procedure> procedures = client.selectProceduresSimple(schema);
+            List<Db2Procedure> procedures = client.selectProceduresSimple(null, schema);
             List<Db2Sequence> sequences = client.<Db2Sequence>selectSequencesSimple(schema);
             if (!isAvailable(client)) {
                 return;

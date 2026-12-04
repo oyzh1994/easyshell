@@ -297,7 +297,7 @@ public class ShellSqlServerUtil {
         }
         String schema = tables.getFirst().getSchema();
         // 有外键的表名称
-        Set<String> fTables = new HashSet<>(dbClient.selectForeignKeyTables(schema));
+        Set<String> fTables = new HashSet<>(dbClient.selectForeignKeyTables(null, schema));
         // 表名 -> 表对象映射
         Map<String, SqlServerTable> tableMap = tables.stream()
                 .collect(Collectors.toMap(SqlServerTable::getName, t -> t, (a, b) -> a));

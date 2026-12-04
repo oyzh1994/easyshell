@@ -100,7 +100,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
             } else if (this.dumpType == 2) {
                 try {
                     this.dumpType();
-                    DamengTable table = this.dbClient.selectTable(this.schema, this.tableName);
+                    DamengTable table = this.dbClient.selectTable(null, this.schema, this.tableName);
                     this.dumpTable(table);
                     this.processedIncr();
                 } catch (Exception ex) {
@@ -167,7 +167,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpType() throws Exception {
-        List<DamengTypeDefinition> types = this.dbClient.selectTypes(this.schema);
+        List<DamengTypeDefinition> types = this.dbClient.selectTypes(null, this.schema);
         if (CollectionUtil.isEmpty(types)) {
             return;
         }
@@ -340,7 +340,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpView() throws Exception {
-        List<DamengView> views = this.dbClient.selectViews(this.schema);
+        List<DamengView> views = this.dbClient.selectViews(null, this.schema);
         if (CollectionUtil.isNotEmpty(views)) {
             for (DamengView view : views) {
                 try {
@@ -374,7 +374,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpFunction() throws Exception {
-        List<DamengFunction> functions = this.dbClient.selectFunctions(this.schema);
+        List<DamengFunction> functions = this.dbClient.selectFunctions(null, this.schema);
         if (CollectionUtil.isNotEmpty(functions)) {
             for (DamengFunction function : functions) {
                 try {
@@ -408,7 +408,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpProcedure() throws Exception {
-        List<DamengProcedure> procedures = this.dbClient.selectProcedures(this.schema);
+        List<DamengProcedure> procedures = this.dbClient.selectProcedures(null, this.schema);
         if (CollectionUtil.isNotEmpty(procedures)) {
             for (DamengProcedure procedure : procedures) {
                 try {
@@ -442,7 +442,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<DamengTrigger> triggers = this.dbClient.selectTriggers(this.schema);
+        List<DamengTrigger> triggers = this.dbClient.selectTriggers(null, this.schema, null);
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (DamengTrigger trigger : triggers) {
                 try {

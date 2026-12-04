@@ -299,20 +299,21 @@ public class ShellTypeSharedTest {
                 cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class,
                 cn.oyzh.easyshell.dameng.ShellDamengClient.class
         );
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("selectTypes", String.class));
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
+                "selectTypes", String.class, String.class));
         for (Class<?> client : clients) {
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("selectTypes", String.class));
+                    client.getMethod("selectTypes", String.class, String.class));
             assertNotNull(client.getSimpleName(),
                     client.getDeclaredMethod("selectTypes", ShellTypeSelectParam.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("selectTypeDefinition", String.class, String.class));
+                    client.getMethod("selectTypeDefinition", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("existType", String.class, String.class));
+                    client.getMethod("existType", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("dropType", String.class, String.class, String.class));
+                    client.getMethod("dropType", String.class, String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("executeTypeSql", String.class, List.class));
+                    client.getMethod("executeTypeSql", String.class, String.class, List.class));
         }
     }
 

@@ -35,7 +35,7 @@ public class ShellMysqlViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObj
 
     @Override
     protected List<MysqlView> selectItems() {
-        return this.client().selectViewsSimple(this.dbName());
+        return this.client().selectViewsSimple(this.dbName(), null);
     }
 
     @Override

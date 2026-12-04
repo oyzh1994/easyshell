@@ -187,7 +187,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
      * @throws Exception 异常
      */
     private boolean transportTypes() throws Exception {
-        List<OracleTypeDefinition> types = this.sourceClient.selectTypes(this.sourceSchema);
+        List<OracleTypeDefinition> types = this.sourceClient.selectTypes(null, this.sourceSchema);
         if (CollectionUtil.isEmpty(types)) {
             return true;
         }
@@ -245,7 +245,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("TABLE", tableName, "Table");
 
             // 创建表
-            String createDefinition = this.sourceClient.showCreateTable(this.sourceSchema, tableName);
+            String createDefinition = this.sourceClient.showCreateTable(null, this.sourceSchema, tableName);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -332,7 +332,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("VIEW", viewName, "View");
 
             // 创建视图
-            String createDefinition = this.sourceClient.showCreateView(this.sourceSchema, viewName);
+            String createDefinition = this.sourceClient.showCreateView(null, this.sourceSchema, viewName);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -363,7 +363,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("FUNCTION", functionName, "Function");
 
             // 创建函数
-            String createDefinition = this.sourceClient.showCreateFunction(this.sourceSchema, functionName);
+            String createDefinition = this.sourceClient.showCreateFunction(null, this.sourceSchema, functionName);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -394,7 +394,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("PROCEDURE", procedureName, "Procedure");
 
             // 创建过程
-            String createDefinition = this.sourceClient.showCreateProcedure(this.sourceSchema, procedureName);
+            String createDefinition = this.sourceClient.showCreateProcedure(null, this.sourceSchema, procedureName);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -425,7 +425,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("TRIGGER", triggerName, "Trigger");
 
             // 创建触发器
-            String createDefinition = this.sourceClient.showCreateTrigger(this.sourceSchema, triggerName);
+            String createDefinition = this.sourceClient.showCreateTrigger(null, this.sourceSchema, triggerName);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -456,7 +456,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetObject("SEQUENCE", sequenceName, "Sequence");
 
             // 创建触发器
-            String createDefinition = this.sourceClient.showCreateSequence(this.sourceSchema, sequenceName);
+            String createDefinition = this.sourceClient.showCreateSequence(null, this.sourceSchema, sequenceName);
             // TODO: 去除特定架构
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);

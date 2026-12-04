@@ -77,7 +77,7 @@ public class PostgresqlDataFormatIntegrationTest {
         connect.setConnectTimeOut(5);
         client = new ShellPostgresqlClient(connect);
         client.start(5000);
-        Assume.assumeTrue("Source table does not exist", client.selectTable(sourceSchema, sourceTable) != null);
+        Assume.assumeTrue("Source table does not exist", client.selectTable(null, sourceSchema, sourceTable) != null);
         columns = new PostgresqlColumns(client.selectColumns(new ShellColumnSelectParam(sourceSchema, sourceSchema, sourceTable)));
         ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, sourceSchema);
         param.setSchema(sourceSchema);
@@ -117,7 +117,7 @@ public class PostgresqlDataFormatIntegrationTest {
             statement.execute("CREATE SCHEMA \"" + targetSchema + "\"");
             for (String sql : ShellPostgresqlDataImportHelper.splitSql(
                     ShellPostgresqlUtil.replaceSchema(
-                            client.showCreateTable(sourceSchema, sourceTable), sourceSchema, targetSchema))) {
+                    client.showCreateTable(null, sourceSchema, sourceTable), sourceSchema, targetSchema))) {
                 statement.execute(sql);
             }
 

@@ -267,7 +267,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
             return;
         }
         try {
-            this.client().clearTable(this.dbName(), this.tableName());
+            this.client().clearTable(null, this.dbName(), this.tableName());
             ShellH2EventUtil.tableChanged(this.client(), this.dbName(),
                     this.tableName(), this.tableName());
         } catch (Exception ex) {
@@ -281,7 +281,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
             return;
         }
         try {
-            this.client().truncateTable(this.dbName(), this.tableName());
+            this.client().truncateTable(null, this.dbName(), this.tableName());
             ShellH2EventUtil.tableChanged(this.client(), this.dbName(),
                     this.tableName(), this.tableName());
         } catch (Exception ex) {
@@ -296,7 +296,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
 
     @Override
     protected void dropObject() {
-        this.client().dropTable(this.dbName(), this.tableName());
+        this.client().dropTable(null, this.dbName(), this.tableName());
     }
 
     @Override
@@ -306,7 +306,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
 
     @Override
     protected void renameObject(String oldName, String newName) {
-        this.client().renameTable(this.dbName(), oldName, newName);
+        this.client().renameTable(null, this.dbName(), oldName, newName);
     }
 
     @Override

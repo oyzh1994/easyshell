@@ -174,21 +174,21 @@ public class OracleDockerIntegrationTest {
             } catch (Throwable ex) {
                 throw new RuntimeException(ex);
             }
-            if (client.selectTablesSimple("DEMO").stream()
+            if (client.selectTablesSimple("DEMO", null).stream()
                     .anyMatch(table -> tableName.equals(table.getName()))) {
-                client.dropTable("DEMO", tableName);
+                        client.dropTable("DEMO", null, tableName);
             }
             try (Statement statement = client.getConnManager().connection("DEMO").createStatement()) {
                 statement.executeUpdate("CREATE TABLE \"DEMO\".\"" + tableName
                         + "\" (\"ID\" NUMBER(10) PRIMARY KEY)");
             }
-            assertTrue(client.selectTablesSimple("DEMO").stream()
+            assertTrue(client.selectTablesSimple("DEMO", null).stream()
                     .anyMatch(table -> tableName.equals(table.getName())));
-            assertEquals(client.tableSize("DEMO"), client.selectTablesSimple("DEMO").size());
+                    assertEquals(client.tableSize("DEMO"), client.selectTablesSimple("DEMO", null).size());
         } finally {
-            if (client.selectTablesSimple("DEMO").stream()
+            if (client.selectTablesSimple("DEMO", null).stream()
                     .anyMatch(table -> tableName.equals(table.getName()))) {
-                client.dropTable("DEMO", tableName);
+                        client.dropTable("DEMO", null, tableName);
             }
             client.close();
         }
@@ -363,7 +363,7 @@ public class OracleDockerIntegrationTest {
 
             client = openShellClient(schema, password);
             client.cloneTable(schema, sourceTable, cloneTable, true);
-            assertTrue(client.selectTablesSimple(schema).stream()
+            assertTrue(client.selectTablesSimple(null, schema).stream()
                     .anyMatch(table -> cloneTable.equals(table.getName())));
             try (Connection connection = open(url, schema, password);
                  PreparedStatement statement = connection.prepareStatement("SELECT COUNT(*) FROM \""
@@ -936,26 +936,26 @@ public class OracleDockerIntegrationTest {
             assertEquals("DEMO", unqualifiedQueryResult.schema());
             assertEquals("USERS", unqualifiedQueryResult.tableName());
             assertTrue(unqualifiedQueryResult.isUpdatable());
-            assertTrue(client.selectTablesSimple("DEMO").stream()
+            assertTrue(client.selectTablesSimple("DEMO", null).stream()
                     .allMatch(table -> StringUtil.isBlank(table.getCreateDefinition())));
-            assertTrue(client.selectTables("DEMO").stream().anyMatch(table -> "USERS".equals(table.getName())
+                    assertTrue(client.selectTables("DEMO", null).stream().anyMatch(table -> "USERS".equals(table.getName())
                     && !table.getCreateDefinition().isBlank()));
-            assertTrue(client.selectViewsSimple("DEMO").stream()
+                    assertTrue(client.selectViewsSimple("DEMO", null).stream()
                     .allMatch(view -> StringUtil.isBlank(view.getDefinition())
                             && StringUtil.isBlank(view.getCreateDefinition())));
-            var views = client.selectViews("DEMO");
+                            var views = client.selectViews("DEMO", null);
             assertTrue(views.size() >= 3);
             assertTrue(views.stream().anyMatch(view -> "V_USERS".equals(view.getName())
                     && !view.getDefinition().isBlank() && !view.getCreateDefinition().isBlank()));
             assertTrue(views.stream().allMatch(view -> !view.getCreateDefinition().isBlank()));
-            assertTrue(client.<OracleProcedure>selectProcedures("DEMO").stream().anyMatch(procedure -> "ADD_USER".equals(procedure.getName())
+            assertTrue(client.<OracleProcedure>selectProcedures("DEMO", null).stream().anyMatch(procedure -> "ADD_USER".equals(procedure.getName())
                     && !procedure.getCreateDefinition().isBlank()));
-            assertTrue(client.<OracleFunction>selectFunctions("DEMO").stream().anyMatch(function -> "USER_COUNT".equals(function.getName())
+                    assertTrue(client.<OracleFunction>selectFunctions("DEMO", null).stream().anyMatch(function -> "USER_COUNT".equals(function.getName())
                     && !function.getCreateDefinition().isBlank()));
-            assertTrue(client.selectTriggers("DEMO").stream()
+            assertTrue(client.selectTriggers("DEMO", null, null).stream()
                     .allMatch(trigger -> StringUtil.isBlank(trigger.getDefinition())
                             && StringUtil.isBlank(trigger.getCreateDefinition())));
-            assertTrue(client.selectTriggers("DEMO").stream().anyMatch(trigger -> "USERS_UPDATED_AT_TRG".equals(trigger.getName())
+            assertTrue(client.selectTriggers("DEMO", null, null).stream().anyMatch(trigger -> "USERS_UPDATED_AT_TRG".equals(trigger.getName())
                     && !trigger.getCreateDefinition().isBlank()));
 
             OracleSequence sequence = client.selectSequence("DEMO", "DEMO_SEQ");
@@ -983,7 +983,7 @@ public class OracleDockerIntegrationTest {
             columnParam.setTableName("USERS");
             List<OracleColumn> columns = client.selectColumns(columnParam);
             assertTrue(columns.stream().anyMatch(column -> "ID".equals(column.getName())));
-            assertTrue(client.selectForeignKeys("DEMO", "ORDERS").stream()
+            assertTrue(client.selectForeignKeys("DEMO", null, "ORDERS").stream()
                     .anyMatch(foreignKey -> "ORDERS_USER_FK".equals(foreignKey.getName())
                             && "NO ACTION".equals(foreignKey.getUpdatePolicy())
                             && "NO ACTION".equals(foreignKey.getDeletePolicy())));
@@ -1029,9 +1029,9 @@ public class OracleDockerIntegrationTest {
 
     private static void assertMetadataReloadStability(ShellOracleClient client) {
         for (int attempt = 0; attempt < 2; attempt++) {
-            assertTrue(client.selectTables("DEMO").stream()
+            assertTrue(client.selectTables("DEMO", null).stream()
                     .anyMatch(table -> "USERS".equals(table.getName())));
-            assertTrue(client.selectViews("DEMO").stream()
+                    assertTrue(client.selectViews("DEMO", null).stream()
                     .anyMatch(view -> "V_USERS".equals(view.getName())
                             && !view.getDefinition().isBlank()
                             && !view.getCreateDefinition().isBlank()));
@@ -1158,7 +1158,7 @@ public class OracleDockerIntegrationTest {
                     .getSize());
             assertTrue(createdColumns.stream().anyMatch(column ->
                     "created_at".equals(column.getName()) && column.isDateTimeType()));
-            assertTrue(client.selectChecks("DEMO", tableName).stream()
+                    assertTrue(client.selectChecks("DEMO", null, tableName).stream()
                     .anyMatch(item -> "T1_CHECK_SMOKE".equals(item.getName())
                             && "\"a\" IS NOT NULL".equalsIgnoreCase(item.getClause())));
         } finally {
@@ -1169,9 +1169,9 @@ public class OracleDockerIntegrationTest {
                 } catch (SQLException ignored) {
                 }
             }
-            if (client.selectTablesSimple("DEMO").stream()
+            if (client.selectTablesSimple("DEMO", null).stream()
                     .anyMatch(existing -> tableName.equals(existing.getName()))) {
-                client.dropTable("DEMO", tableName);
+                        client.dropTable("DEMO", null, tableName);
             }
             dropGeneratedAutoIncrementObjects(client, tableName);
         }
@@ -1233,13 +1233,13 @@ public class OracleDockerIntegrationTest {
             }
             try {
                 client.cloneTable("DEMO", childName, cloneName, false);
-                assertTrue(client.selectTablesSimple("DEMO").stream()
+                assertTrue(client.selectTablesSimple("DEMO", null).stream()
                         .anyMatch(table -> cloneName.equals(table.getName())));
-                List<OracleForeignKey> clonedForeignKeys = client.selectForeignKeys("DEMO", cloneName);
+                        List<OracleForeignKey> clonedForeignKeys = client.selectForeignKeys("DEMO", null, cloneName);
                 assertEquals(1, clonedForeignKeys.size());
                 assertFalse(constraintName.equals(clonedForeignKeys.get(0).getName()));
                 assertEquals(parentName, clonedForeignKeys.get(0).getReferencedTable());
-                var clonedChecks = client.selectChecks("DEMO", cloneName);
+                var clonedChecks = client.selectChecks("DEMO", null, cloneName);
                 assertEquals(1, clonedChecks.size());
                 assertFalse(childCheck.getName().equals(clonedChecks.get(0).getName()));
                 assertEquals("\"parent_id\" > 0", clonedChecks.get(0).getClause());
@@ -1252,7 +1252,7 @@ public class OracleDockerIntegrationTest {
                 }
             }
 
-            OracleForeignKey loaded = client.<OracleForeignKey>selectForeignKeys("DEMO", childName).stream()
+            OracleForeignKey loaded = client.<OracleForeignKey>selectForeignKeys("DEMO", null, childName).stream()
                     .filter(item -> constraintName.equals(item.getName()))
                     .findFirst()
                     .orElseThrow();
@@ -1260,7 +1260,7 @@ public class OracleDockerIntegrationTest {
             alertForeignKeyPolicy(client, childTable, loaded);
             assertForeignKeyPolicies(client, childName, "CASCADE", "NO ACTION");
 
-            loaded = client.<OracleForeignKey>selectForeignKeys("DEMO", childName).stream()
+            loaded = client.<OracleForeignKey>selectForeignKeys("DEMO", null, childName).stream()
                     .filter(item -> constraintName.equals(item.getName()))
                     .findFirst()
                     .orElseThrow();
@@ -1291,7 +1291,7 @@ public class OracleDockerIntegrationTest {
 
     private static void assertForeignKeyPolicies(ShellOracleClient client, String tableName,
                                                  String deletePolicy, String updatePolicy) {
-        OracleForeignKey foreignKey = client.<OracleForeignKey>selectForeignKeys("DEMO", tableName).stream()
+                                                     OracleForeignKey foreignKey = client.<OracleForeignKey>selectForeignKeys("DEMO", null, tableName).stream()
                 .filter(item -> "E2E_FK_CHILD_PARENT_FK".equals(item.getName()))
                 .findFirst()
                 .orElseThrow();
@@ -1411,22 +1411,22 @@ public class OracleDockerIntegrationTest {
             } catch (Throwable ex) {
                 throw new RuntimeException(ex);
             }
-            if (client.selectTablesSimple(schema).stream().anyMatch(table -> tableName.equals(table.getName()))) {
+            if (client.selectTablesSimple(null, schema).stream().anyMatch(table -> tableName.equals(table.getName()))) {
                 client.executeSqlSimple(schema, "DROP TABLE \"" + tableName + "\";");
             }
             if (client.selectSequencesSimple(schema).stream().anyMatch(sequence -> sequenceName.equals(sequence.getName()))) {
                 client.executeSqlSimple(schema, "DROP SEQUENCE \"" + sequenceName + "\";");
             }
-            if (client.selectTriggers(schema).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
+            if (client.selectTriggers(null, schema, null).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
                 client.executeSqlSimple(schema, "DROP TRIGGER \"" + triggerName + "\";");
             }
-            if (targetClient.selectTablesSimple(targetSchema).stream().anyMatch(table -> tableName.equals(table.getName()))) {
+            if (targetClient.selectTablesSimple(null, targetSchema).stream().anyMatch(table -> tableName.equals(table.getName()))) {
                 targetClient.executeSqlSimple(targetSchema, "DROP TABLE \"" + tableName + "\";");
             }
             if (targetClient.selectSequencesSimple(targetSchema).stream().anyMatch(sequence -> sequenceName.equals(sequence.getName()))) {
                 targetClient.executeSqlSimple(targetSchema, "DROP SEQUENCE \"" + sequenceName + "\";");
             }
-            if (targetClient.selectTriggers(targetSchema).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
+            if (targetClient.selectTriggers(null, targetSchema, null).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
                 targetClient.executeSqlSimple(targetSchema, "DROP TRIGGER \"" + triggerName + "\";");
             }
             assertFalse(targetClient.existObject(targetSchema, tableName, "TABLE"));
@@ -1457,7 +1457,7 @@ public class OracleDockerIntegrationTest {
             handler.setMessageHandler(messages::add);
             handler.doAction();
             assertTrue(messages.stream().noneMatch(message -> message != null && message.contains("ORA-")));
-            assertTrue(client.selectTablesSimple(schema).stream()
+            assertTrue(client.selectTablesSimple(null, schema).stream()
                     .anyMatch(item -> tableName.equals(item.getName())));
             assertTrue(client.selectSequencesSimple(schema).stream()
                     .anyMatch(item -> sequenceName.equals(item.getName())));
@@ -1465,22 +1465,22 @@ public class OracleDockerIntegrationTest {
             assertTrue(targetClient.existObject(targetSchema, sequenceName, "SEQUENCE"));
             assertTrue(targetClient.existObject(targetSchema, triggerName, "TRIGGER"));
         } finally {
-            if (client.selectTablesSimple(schema).stream().anyMatch(table -> tableName.equals(table.getName()))) {
+            if (client.selectTablesSimple(null, schema).stream().anyMatch(table -> tableName.equals(table.getName()))) {
                 client.executeSqlSimple(schema, "DROP TABLE \"" + tableName + "\";");
             }
             if (client.selectSequencesSimple(schema).stream().anyMatch(sequence -> sequenceName.equals(sequence.getName()))) {
                 client.executeSqlSimple(schema, "DROP SEQUENCE \"" + sequenceName + "\";");
             }
-            if (client.selectTriggers(schema).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
+            if (client.selectTriggers(null, schema, null).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
                 client.executeSqlSimple(schema, "DROP TRIGGER \"" + triggerName + "\";");
             }
-            if (targetClient.selectTablesSimple(targetSchema).stream().anyMatch(table -> tableName.equals(table.getName()))) {
+            if (targetClient.selectTablesSimple(null, targetSchema).stream().anyMatch(table -> tableName.equals(table.getName()))) {
                 targetClient.executeSqlSimple(targetSchema, "DROP TABLE \"" + tableName + "\";");
             }
             if (targetClient.selectSequencesSimple(targetSchema).stream().anyMatch(sequence -> sequenceName.equals(sequence.getName()))) {
                 targetClient.executeSqlSimple(targetSchema, "DROP SEQUENCE \"" + sequenceName + "\";");
             }
-            if (targetClient.selectTriggers(targetSchema).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
+            if (targetClient.selectTriggers(null, targetSchema, null).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
                 targetClient.executeSqlSimple(targetSchema, "DROP TRIGGER \"" + triggerName + "\";");
             }
             targetClient.close();
@@ -1609,13 +1609,13 @@ public class OracleDockerIntegrationTest {
 
             assertTrue(messages.stream().noneMatch(message -> message != null && message.contains("ORA-")));
             if (mode.equals("23c")) {
-                assertTrue(targetClient.selectTypes(targetSchema).stream()
+                assertTrue(targetClient.selectTypes(null, targetSchema).stream()
                         .anyMatch(type -> "T_ADDR".equals(type.getName())));
             }
-            assertTrue(targetClient.selectViews(targetSchema).stream().anyMatch(view -> "V_USERS".equals(view.getName())));
-            assertTrue(targetClient.selectProcedures(targetSchema).stream()
+            assertTrue(targetClient.selectViews(null, targetSchema).stream().anyMatch(view -> "V_USERS".equals(view.getName())));
+            assertTrue(targetClient.selectProcedures(null, targetSchema).stream()
                     .anyMatch(procedure -> "ADD_USER".equals(procedure.getName())));
-            assertTrue(targetClient.selectForeignKeys(targetSchema, "ORDERS").stream()
+                    assertTrue(targetClient.selectForeignKeys(null, targetSchema, "ORDERS").stream()
                     .anyMatch(foreignKey -> "ORDERS_USER_FK".equals(foreignKey.getName())));
             targetClient.executeSqlSimple(targetSchema, "UPDATE USERS SET EMAIL = EMAIL WHERE ROWNUM = 1");
         } finally {
@@ -1678,7 +1678,7 @@ public class OracleDockerIntegrationTest {
         param.setView(view);
         client.createView(param);
         try {
-            OracleView created = client.selectView("DEMO", viewName);
+            OracleView created = client.selectView("DEMO", null, viewName);
             assertFalse("created view should be read only", created.isUpdatable());
             if (mode.equals("11g")) {
                 assertTrue(StringUtil.isBlank(created.getSecurityType()));
@@ -1697,7 +1697,7 @@ public class OracleDockerIntegrationTest {
             alertParam.setView(view);
             client.alertView(alertParam);
 
-            OracleView altered = client.selectView("DEMO", viewName);
+            OracleView altered = client.selectView("DEMO", null, viewName);
             assertFalse("altered view should be read only", altered.isUpdatable());
             if (mode.equals("11g")) {
                 assertTrue(StringUtil.isBlank(altered.getSecurityType()));
@@ -1725,11 +1725,11 @@ public class OracleDockerIntegrationTest {
         try {
             client.renameProcedure(schema, oldName, newName);
             renamed = true;
-            assertTrue(client.selectProceduresSimple(schema).stream()
+            assertTrue(client.selectProceduresSimple(null, schema).stream()
                     .anyMatch(procedure -> newName.equals(procedure.getName())));
             client.renameProcedure(schema, newName, oldName);
             renamed = false;
-            assertTrue(client.selectProceduresSimple(schema).stream()
+            assertTrue(client.selectProceduresSimple(null, schema).stream()
                     .anyMatch(procedure -> oldName.equals(procedure.getName())));
         } finally {
             if (renamed) {
@@ -1741,7 +1741,7 @@ public class OracleDockerIntegrationTest {
     }
 
     private static void dropProcedureIfPresent(ShellOracleClient client, String schema, String name) {
-        if (client.selectProceduresSimple(schema).stream().anyMatch(procedure -> name.equals(procedure.getName()))) {
+        if (client.selectProceduresSimple(null, schema).stream().anyMatch(procedure -> name.equals(procedure.getName()))) {
             OracleProcedure procedure = new OracleProcedure();
             procedure.setSchema(schema);
             procedure.setName(name);
@@ -1779,7 +1779,7 @@ public class OracleDockerIntegrationTest {
             alertParam.setFunction(function);
             client.alertFunction(alertParam);
 
-            OracleFunction loaded = client.selectFunction(schema, name);
+            OracleFunction loaded = client.selectFunction(null, schema, name);
             assertEquals(3, loaded.getParams().size());
             assertEquals("NUMBER", loaded.getReturnType());
             assertTrue(loaded.getParams().stream().anyMatch(item ->
@@ -1817,7 +1817,7 @@ public class OracleDockerIntegrationTest {
         param.setFunction(function);
         client.createFunction(param);
         try {
-            OracleFunction loaded = client.selectFunction(schema, name);
+            OracleFunction loaded = client.selectFunction(null, schema, name);
             assertEquals(3, loaded.getParams().size());
             assertEquals("NUMBER", loaded.getReturnType());
             assertTrue(loaded.getParams().stream().anyMatch(item ->
@@ -1856,7 +1856,7 @@ public class OracleDockerIntegrationTest {
         createParam.setFunction(function);
         client.createFunction(createParam);
         try {
-            OracleFunction created = client.selectFunction(schema, name);
+            OracleFunction created = client.selectFunction(null, schema, name);
             assertEquals("CURRENT_USER", created.getSecurityType());
             assertEquals(2, created.getParams().size());
             assertEquals("NUMBER", created.getReturnType());
@@ -1867,7 +1867,7 @@ public class OracleDockerIntegrationTest {
             alertParam.setFunction(function);
             client.alertFunction(alertParam);
 
-            OracleFunction altered = client.selectFunction(schema, name);
+            OracleFunction altered = client.selectFunction(null, schema, name);
             assertEquals("DEFINER", altered.getSecurityType());
             assertEquals(2, altered.getParams().size());
             assertEquals("NUMBER", altered.getReturnType());
@@ -1905,7 +1905,7 @@ public class OracleDockerIntegrationTest {
                     + " RETURN NUMBER PIPELINED AUTHID DEFINER AS BEGIN RETURN; END;");
         }
         try {
-            OracleFunction loaded = client.selectFunction(schema, name);
+            OracleFunction loaded = client.selectFunction(null, schema, name);
             assertEquals("DEFINER", loaded.getSecurityType());
             assertTrue(loaded.getCharacteristic().contains("PIPELINED"));
         } finally {

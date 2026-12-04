@@ -185,7 +185,7 @@ public class ShellOracleQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<OracleTable> tables = client.selectTablesSimple(INDEX.currentScope());
+                List<OracleTable> tables = client.selectTablesSimple(INDEX.currentScope(), null);
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -208,7 +208,7 @@ public class ShellOracleQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<OracleView> views = client.selectViewsSimple(INDEX.currentScope());
+                List<OracleView> views = client.selectViewsSimple(INDEX.currentScope(), null);
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -254,7 +254,7 @@ public class ShellOracleQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<OracleProcedure> procedures = client.selectProceduresSimple(INDEX.currentScope());
+                List<OracleProcedure> procedures = client.selectProceduresSimple(null, INDEX.currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -300,10 +300,10 @@ public class ShellOracleQueryUtil {
                                   ShellQueryIndex.Scope<OracleTable, OracleView, OracleFunction,
                                           OracleProcedure, OracleSequence, Object> index) {
         try {
-            List<OracleTable> tables = client.selectTablesSimple(schema);
-            List<OracleView> views = client.selectViewsSimple(schema);
+            List<OracleTable> tables = client.selectTablesSimple(null, schema);
+            List<OracleView> views = client.selectViewsSimple(null, schema);
             List<OracleFunction> functions = client.selectFunctionsSimple(schema);
-            List<OracleProcedure> procedures = client.selectProceduresSimple(schema);
+            List<OracleProcedure> procedures = client.selectProceduresSimple(null, schema);
             List<OracleSequence> sequences = client.<OracleSequence>selectSequencesSimple(schema);
             if (!isAvailable(client)) {
                 return;

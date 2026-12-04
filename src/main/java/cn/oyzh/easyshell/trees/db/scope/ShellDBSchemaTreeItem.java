@@ -275,7 +275,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     public String selectIndexDefinition(String indexName) {
         String database = this.scopeDatabase();
         if (database == null) {
-            return this.client().selectIndexDefinition(this.indexScope(), indexName);
+            return this.client().selectIndexDefinition(this.scopeDatabase(), this.indexScope(), indexName);
         }
         return this.client().selectIndexDefinition(database, this.indexScope(), indexName);
     }
@@ -284,7 +284,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     public void executeIndexSql(List<String> sqlList) {
         String database = this.scopeDatabase();
         if (database == null) {
-            this.client().executeIndexSql(this.indexScope(), sqlList);
+            this.client().executeIndexSql(this.scopeDatabase(), this.indexScope(), sqlList);
             return;
         }
         this.client().executeIndexSql(database, this.indexScope(), sqlList);
@@ -294,7 +294,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     public boolean existIndex(String indexName) {
         String database = this.scopeDatabase();
         if (database == null) {
-            return this.client().existIndex(this.indexScope(), indexName);
+            return this.client().existIndex(this.scopeDatabase(), this.indexScope(), indexName);
         }
         return this.client().existIndex(database, this.indexScope(), indexName);
     }
@@ -351,7 +351,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     public String selectTriggerDefinition(String triggerName) {
         String database = this.scopeDatabase();
         if (database == null) {
-            return this.client().selectTriggerDefinition(this.triggerScope(), triggerName);
+            return this.client().selectTriggerDefinition(this.scopeDatabase(), this.triggerScope(), triggerName);
         }
         return this.client().selectTriggerDefinition(database, this.triggerScope(), triggerName);
     }
@@ -360,7 +360,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     public void executeTriggerSql(List<String> sqlList) {
         String database = this.scopeDatabase();
         if (database == null) {
-            this.client().executeTriggerSql(this.triggerScope(), sqlList);
+            this.client().executeTriggerSql(this.scopeDatabase(), this.triggerScope(), sqlList);
             return;
         }
         this.client().executeTriggerSql(database, this.triggerScope(), sqlList);
@@ -370,7 +370,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     public boolean existTrigger(String triggerName) {
         String database = this.scopeDatabase();
         if (database == null) {
-            return this.client().existTrigger(this.triggerScope(), triggerName);
+            return this.client().existTrigger(this.scopeDatabase(), this.triggerScope(), triggerName);
         }
         return this.client().existTrigger(database, this.triggerScope(), triggerName);
     }
@@ -379,7 +379,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     public void dropTrigger(String triggerName, String tableName) {
         String database = this.scopeDatabase();
         if (database == null) {
-            this.client().dropTrigger(this.triggerScope(), triggerName, tableName);
+            this.client().dropTrigger(this.scopeDatabase(), this.triggerScope(), triggerName, tableName);
             return;
         }
         this.client().dropTrigger(database, this.triggerScope(), triggerName, tableName);

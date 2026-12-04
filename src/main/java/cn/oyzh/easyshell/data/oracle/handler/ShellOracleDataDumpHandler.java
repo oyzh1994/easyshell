@@ -106,7 +106,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
             } else if (this.dumpType == 2) {
                 try {
                     this.dumpType();
-                    OracleTable table = this.dbClient.selectTable(this.schema, this.tableName);
+                    OracleTable table = this.dbClient.selectTable(null, this.schema, this.tableName);
                     this.dumpTable(table);
                     this.processedIncr();
                 } catch (Exception ex) {
@@ -173,7 +173,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpType() throws Exception {
-        List<OracleTypeDefinition> types = this.dbClient.selectTypes(this.schema);
+        List<OracleTypeDefinition> types = this.dbClient.selectTypes(null, this.schema);
         for (OracleTypeDefinition type : types) {
             this.checkInterrupt();
             this.message("Dumping Type " + type.getName());
@@ -410,7 +410,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpView() throws Exception {
-        List<OracleView> views = this.dbClient.selectViews(this.schema);
+        List<OracleView> views = this.dbClient.selectViews(null, this.schema);
         if (CollectionUtil.isNotEmpty(views)) {
             for (OracleView view : views) {
                 try {
@@ -444,7 +444,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpFunction() throws Exception {
-        List<OracleFunction> functions = this.dbClient.selectFunctions(this.schema);
+        List<OracleFunction> functions = this.dbClient.selectFunctions(null, this.schema);
         if (CollectionUtil.isNotEmpty(functions)) {
             for (OracleFunction function : functions) {
                 try {
@@ -475,7 +475,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpProcedure() throws Exception {
-        List<OracleProcedure> procedures = this.dbClient.selectProcedures(this.schema);
+        List<OracleProcedure> procedures = this.dbClient.selectProcedures(null, this.schema);
         if (CollectionUtil.isNotEmpty(procedures)) {
             for (OracleProcedure procedure : procedures) {
                 try {
@@ -506,7 +506,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<OracleTrigger> triggers = this.dbClient.selectTriggers(this.schema);
+        List<OracleTrigger> triggers = this.dbClient.selectTriggers(null, this.schema, null);
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (OracleTrigger trigger : triggers) {
                 try {

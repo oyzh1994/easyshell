@@ -573,7 +573,7 @@ public class ShellDamengUtil {
 
         // 查询外键，构建依赖图：子表 -> 父表（子表依赖父表）
         // 查询有外键的表名称
-        List<String> fTables = dbClient.selectForeignKeyTables(tables.getFirst().getSchema());
+        List<String> fTables = dbClient.selectForeignKeyTables(tables.getFirst().getSchema(), null);
         for (DamengTable table : tables) {
             if (!fTables.contains(table.getName())) {
                 continue;
@@ -642,7 +642,7 @@ public class ShellDamengUtil {
         }
         String schema = tables.getFirst().getSchema();
         // 有外键的表名称
-        Set<String> fTables = new HashSet<>(dbClient.selectForeignKeyTables(schema));
+        Set<String> fTables = new HashSet<>(dbClient.selectForeignKeyTables(null, schema));
         // 表名 -> 表对象映射
         Map<String, DamengTable> tableMap = tables.stream()
                 .collect(Collectors.toMap(DamengTable::getName, t -> t, (a, b) -> a));

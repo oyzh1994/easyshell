@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.mongo.handler;
 
+import cn.oyzh.easyshell.mongo.record.MongoRecordPrimaryKey;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -131,7 +132,7 @@ public class ShellMongoDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>(this.dbName, null);
+                            ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName, null);
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

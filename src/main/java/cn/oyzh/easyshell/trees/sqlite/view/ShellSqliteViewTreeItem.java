@@ -98,7 +98,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      */
     public SQLiteColumns viewColumns() {
         this.value().setColumns(new SQLiteColumns(
-                this.client().viewColumns(this.dbName(), this.viewName())));
+        this.client().viewColumns(this.dbName(), null, this.viewName())));
         return (SQLiteColumns) this.value().getColumns();
     }
 

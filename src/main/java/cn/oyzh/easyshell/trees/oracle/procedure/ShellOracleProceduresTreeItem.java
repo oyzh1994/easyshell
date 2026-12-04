@@ -35,7 +35,7 @@ public class ShellOracleProceduresTreeItem extends ShellDBProcedureGroupTreeItem
 
     @Override
     protected List<OracleProcedure> selectItems() {
-        return this.client().selectProceduresSimple(this.dbName());
+        return this.client().selectProceduresSimple(null, this.dbName());
     }
 
     @Override

@@ -152,7 +152,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
      * @throws Exception 异常
      */
     private void transportTypes() throws Exception {
-        List<DamengTypeDefinition> types = this.sourceClient.selectTypes(this.sourceSchema);
+        List<DamengTypeDefinition> types = this.sourceClient.selectTypes(null, this.sourceSchema);
         if (CollectionUtil.isEmpty(types)) {
             return;
         }
@@ -188,7 +188,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.processedIncr();
 
             // 创建表
-            String createDefinition = this.sourceClient.showCreateTable(this.sourceSchema, tableName);
+            String createDefinition = this.sourceClient.showCreateTable(null, this.sourceSchema, tableName);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -269,7 +269,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.processedIncr();
 
             // 创建视图
-            String createDefinition = this.sourceClient.showCreateView(this.sourceSchema, viewName);
+            String createDefinition = this.sourceClient.showCreateView(null, this.sourceSchema, viewName);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -303,7 +303,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.processedIncr();
 
             // 创建函数
-            String createDefinition = this.sourceClient.showCreateFunction(this.sourceSchema, functionName);
+            String createDefinition = this.sourceClient.showCreateFunction(null, this.sourceSchema, functionName);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -337,7 +337,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.processedIncr();
 
             // 创建过程
-            String createDefinition = this.sourceClient.showCreateProcedure(this.sourceSchema, procedureName);
+            String createDefinition = this.sourceClient.showCreateProcedure(null, this.sourceSchema, procedureName);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -371,7 +371,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.processedIncr();
 
             // 创建触发器
-            String createDefinition = this.sourceClient.showCreateTrigger(this.sourceSchema, triggerName);
+            String createDefinition = this.sourceClient.showCreateTrigger(null, this.sourceSchema, triggerName);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -405,7 +405,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.processedIncr();
 
             // 创建触发器
-            String createDefinition = this.sourceClient.showCreateSequence(this.sourceSchema, sequenceName);
+            String createDefinition = this.sourceClient.showCreateSequence(null, this.sourceSchema, sequenceName);
             // TODO: 去除特定架构
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);

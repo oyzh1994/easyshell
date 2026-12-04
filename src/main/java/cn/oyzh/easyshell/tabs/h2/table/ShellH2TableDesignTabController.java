@@ -199,7 +199,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
                 this.initNew();
             } else {// 已有数据
                 this.table = this.client.selectTable(
-                        this.table.getDbName(), this.table.getName());
+                        null, this.table.getDbName(), this.table.getName());
                 this.initNormal();
             }
         } catch (Exception ex) {
@@ -266,13 +266,13 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     }
 
     private List<H2IndexControl> loadIndexes() {
-        return H2IndexControl.of(this.client.<H2Index>selectIndexes(this.table.getDbName(), this.originalName).stream()
+        return H2IndexControl.of(this.client.<H2Index>selectIndexes(null, this.table.getDbName(), this.originalName).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }
 
     private List<H2TriggerControl> loadTriggers() {
-        return H2TriggerControl.of(new ArrayList<>(this.client.<H2Trigger>selectTriggers(this.table.getDbName(), null, this.originalName)).stream()
+        return H2TriggerControl.of(new ArrayList<>(this.client.<H2Trigger>selectTriggers(null, this.table.getDbName(), this.originalName)).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }

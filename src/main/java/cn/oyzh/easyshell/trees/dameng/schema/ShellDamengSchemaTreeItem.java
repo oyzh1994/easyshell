@@ -425,7 +425,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newTableName 新表名称
      */
     public void renameTable(String oldTableName, String newTableName) {
-        this.client().renameTable(this.schema(), oldTableName, newTableName);
+        this.client().renameTable(this.scopeDatabase(), this.schema(), oldTableName, newTableName);
     }
 
     /**
@@ -464,7 +464,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param tableName 表名称
      */
     public void clearTable(String tableName) {
-        this.client().clearTable(this.schema(), tableName);
+        this.client().clearTable(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -473,7 +473,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param tableName 表名称
      */
     public void truncateTable(String tableName) {
-        this.client().truncateTable(this.schema(), tableName);
+        this.client().truncateTable(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -482,7 +482,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param tableName 表名称
      */
     public void dropTable(String tableName) {
-        this.client().dropTable(this.schema(), tableName);
+        this.client().dropTable(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -555,7 +555,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 函数对象
      */
     public DamengFunction selectFunction(String functionName) {
-        return this.client().selectFunction(this.schema(), functionName);
+        return this.client().selectFunction(this.scopeDatabase(), this.schema(), functionName);
     }
 
     /**
@@ -565,7 +565,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 过程对象
      */
     public DamengProcedure selectProcedure(String procedureName) {
-        return this.client().selectProcedure(this.schema(), procedureName);
+        return this.client().selectProcedure(this.scopeDatabase(), this.schema(), procedureName);
     }
 
     /**
@@ -608,7 +608,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 视图对象
      */
     public DamengView selectView(String viewName) {
-        return this.client().selectView(this.schema(), viewName);
+        return this.client().selectView(this.scopeDatabase(), this.schema(), viewName);
     }
 
     /**
@@ -618,7 +618,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表对象
      */
     public DamengTable selectTable(String tableName) {
-        return this.client().selectTable(this.schema(), tableName);
+        return this.client().selectTable(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -690,7 +690,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表检查约束列表
      */
     public List<DamengCheck> checks(String tableName) {
-        return this.client().selectChecks(this.schema(), tableName);
+        return this.client().selectChecks(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -700,7 +700,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表触发器列表
      */
     public List<DamengTrigger> triggers(String tableName) {
-        return this.client().selectTriggers(this.schema(), tableName);
+        return this.client().selectTriggers(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -723,7 +723,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表索引列表
      */
     public List<DamengIndex> indexes(String tableName) {
-        return this.client().selectIndexes(this.schema(), tableName);
+        return this.client().selectIndexes(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -733,7 +733,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表外键列表
      */
     public List<DamengForeignKey> foreignKeys(String tableName) {
-        return this.client().selectForeignKeys(this.schema(), tableName);
+        return this.client().selectForeignKeys(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -794,7 +794,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newSequenceName 新序列名称
      */
     public void cloneSequence(String sequenceName, String newSequenceName) {
-        this.client().cloneSequence(this.schema(), sequenceName, newSequenceName);
+        this.client().cloneSequence(this.scopeDatabase(), this.schema(), sequenceName, newSequenceName);
     }
 
     /**
@@ -879,27 +879,27 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectTypes(this.typeScope());
+        return this.client().selectTypes(this.scopeDatabase(), this.typeScope());
     }
 
     @Override
     public String selectTypeDefinition(String typeName) {
-        return this.client().selectTypeDefinition(this.typeScope(), typeName);
+        return this.client().selectTypeDefinition(this.scopeDatabase(), this.typeScope(), typeName);
     }
 
     @Override
     public void executeTypeSql(List<String> sqlList) {
-        this.client().executeTypeSql(this.typeScope(), sqlList);
+        this.client().executeTypeSql(this.scopeDatabase(), this.typeScope(), sqlList);
     }
 
     @Override
     public boolean existType(String typeName) {
-        return this.client().existType(this.typeScope(), typeName);
+        return this.client().existType(this.scopeDatabase(), this.typeScope(), typeName);
     }
 
     @Override
     public void dropType(String typeName, String objectType) {
-        this.client().dropType(this.typeScope(), typeName, objectType);
+        this.client().dropType(this.scopeDatabase(), this.typeScope(), typeName, objectType);
     }
 
     @Override

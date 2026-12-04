@@ -103,8 +103,8 @@ public class Db2TableDesignClientIntegrationTest {
                             connection.setAutoCommit(true);
                         }
                     }
-                    for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(SCHEMA)) {
-                        client.dropTrigger(SCHEMA, trigger.getName(), trigger.getTableName());
+                    for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(null, SCHEMA, null)) {
+                        client.dropTrigger(null, SCHEMA, trigger.getName(), trigger.getTableName());
                     }
                     client.dropSchema(SCHEMA);
                 } catch (Exception ignored) {
@@ -172,7 +172,7 @@ public class Db2TableDesignClientIntegrationTest {
 
             client.createTable(param);
 
-            Db2Table loaded = client.selectTable(SCHEMA, tableName);
+            Db2Table loaded = client.selectTable(null, SCHEMA, tableName);
             assertEquals("complete design table", loaded.getComment());
             Db2Columns columns = columns(tableName);
             assertEquals(4, columns.size());
@@ -184,24 +184,24 @@ public class Db2TableDesignClientIntegrationTest {
             assertEquals(1, columns.primaryKeys().size());
             assertTrue(equalsName(columns.primaryKeys().getFirst().getName(), "id"));
 
-            Db2Index loadedIndex = findIndex(client.indexes(SCHEMA, tableName), "idx_design_name");
+            Db2Index loadedIndex = findIndex(client.selectIndexes(null, SCHEMA, tableName), "idx_design_name");
             assertNotNull(loadedIndex);
             assertEquals(List.of("name"), loadedIndex.getColumns().stream()
                     .map(DBIndexColumn::getColumnName).toList());
 
-            Db2Check loadedCheck = findCheck(client.selectChecks(SCHEMA, tableName), "check_design_age");
+                    Db2Check loadedCheck = findCheck(client.selectChecks(null, SCHEMA, tableName), "check_design_age");
             assertNotNull(loadedCheck);
             assertTrue(loadedCheck.getClause().toUpperCase().contains("AGE"));
 
             Db2ForeignKey loadedForeignKey = findForeignKey(
-                    client.selectForeignKeys(SCHEMA, tableName), "fk_design_parent");
+            client.selectForeignKeys(null, SCHEMA, tableName), "fk_design_parent");
             assertNotNull(loadedForeignKey);
             assertEquals(List.of("parent_id"), loadedForeignKey.getColumns());
             assertEquals(parentName, loadedForeignKey.getReferencedTable());
             assertEquals("CASCADE", loadedForeignKey.getDeletePolicy().toUpperCase());
 
             Db2Trigger loadedTrigger = findTrigger(
-                    client.selectTriggers(SCHEMA, tableName), "trg_design_after_insert");
+            client.selectTriggers(null, SCHEMA, tableName), "trg_design_after_insert");
             assertNotNull(loadedTrigger);
             assertEquals("AFTER INSERT", loadedTrigger.getPolicy());
 
@@ -239,7 +239,7 @@ public class Db2TableDesignClientIntegrationTest {
             execute("INSERT INTO " + quoted(tableName)
                     + "(\"name\",\"obsolete\",\"drop_me\") VALUES ('alpha','remove',7)");
 
-            Db2Table alteredTable = client.selectTable(SCHEMA, tableName);
+                    Db2Table alteredTable = client.selectTable(null, SCHEMA, tableName);
             alteredTable.setComment("columns updated");
             List<Db2Column> allColumns = new ArrayList<>(client.selectColumns(
                     new ShellColumnSelectParam(SCHEMA, SCHEMA, tableName)));
@@ -268,7 +268,7 @@ public class Db2TableDesignClientIntegrationTest {
             assertTrue(preview, preview.contains("REORG TABLE"));
             client.alertTable(param);
 
-            Db2Table loadedTable = client.selectTable(SCHEMA, tableName);
+            Db2Table loadedTable = client.selectTable(null, SCHEMA, tableName);
             assertEquals("columns updated", loadedTable.getComment());
             Db2Columns updated = columns(tableName);
             assertNull(updated.column("obsolete"));
@@ -314,9 +314,9 @@ public class Db2TableDesignClientIntegrationTest {
             loadedCode.setPrimaryKey(true);
 
             Db2AlertTableParam param = alterParam(
-                    client.selectTable(SCHEMA, tableName), allColumns);
-            param.setPrimaryKeys(client.selectePrimaryKeys(SCHEMA, tableName));
-            param.setExistAutoIncrement(client.existAutoIncrement(SCHEMA, tableName));
+            client.selectTable(null, SCHEMA, tableName), allColumns);
+            param.setPrimaryKeys(client.selectPrimaryKeys(null, SCHEMA, tableName));
+            param.setExistAutoIncrement(client.existAutoIncrement(null, SCHEMA, tableName));
             client.alertTable(param);
 
             Db2Columns alteredColumns = columns(tableName);
@@ -349,7 +349,7 @@ public class Db2TableDesignClientIntegrationTest {
             createParam.setIndexes(new DBObjects<>(List.of(nameIndex, ageIndex)));
             client.createTable(createParam);
 
-            List<Db2Index> indexes = new ArrayList<>(client.indexes(SCHEMA, tableName));
+            List<Db2Index> indexes = new ArrayList<>(client.selectIndexes(null, SCHEMA, tableName));
             Db2Index changed = findIndex(indexes, "idx_design_col_name");
             assertNotNull(changed);
             changed.setName("idx_design_col_name_v2");
@@ -364,11 +364,11 @@ public class Db2TableDesignClientIntegrationTest {
             indexes.add(created);
 
             Db2AlertTableParam param = alterParam(
-                    client.selectTable(SCHEMA, tableName), columns(tableName));
+            client.selectTable(null, SCHEMA, tableName), columns(tableName));
             param.setIndexes(new DBObjects<>(indexes));
             client.alertTable(param);
 
-            List<Db2Index> loaded = client.indexes(SCHEMA, tableName);
+            List<Db2Index> loaded = client.selectIndexes(null, SCHEMA, tableName);
             assertNull(findIndex(loaded, "idx_design_col_name"));
             assertNull(findIndex(loaded, "idx_design_col_age"));
             Db2Index loadedChanged = findIndex(loaded, "idx_design_col_name_v2");
@@ -404,7 +404,7 @@ public class Db2TableDesignClientIntegrationTest {
             createParam.setChecks(new DBObjects<>(List.of(ageCheck, nameCheck)));
             client.createTable(createParam);
 
-            List<Db2Check> checks = new ArrayList<>(client.selectChecks(SCHEMA, tableName));
+            List<Db2Check> checks = new ArrayList<>(client.selectChecks(null, SCHEMA, tableName));
             Db2Check changed = findCheck(checks, "check_design_min_age");
             assertNotNull(changed);
             changed.setName("check_design_min_age_v2");
@@ -413,11 +413,11 @@ public class Db2TableDesignClientIntegrationTest {
             checks.add(check("check_design_name_length", "LENGTH(\"name\") >= 2"));
 
             Db2AlertTableParam param = alterParam(
-                    client.selectTable(SCHEMA, tableName), columns(tableName));
+            client.selectTable(null, SCHEMA, tableName), columns(tableName));
             param.setChecks(new DBObjects<>(checks));
             client.alertTable(param);
 
-            List<Db2Check> loaded = client.selectChecks(SCHEMA, tableName);
+            List<Db2Check> loaded = client.selectChecks(null, SCHEMA, tableName);
             assertNull(findCheck(loaded, "check_design_min_age"));
             assertNull(findCheck(loaded, "check_design_name"));
             assertNotNull(findCheck(loaded, "check_design_min_age_v2"));
@@ -475,7 +475,7 @@ public class Db2TableDesignClientIntegrationTest {
                     + "(\"parent_1_id\") VALUES (999999)").isSuccess());
 
             List<Db2ForeignKey> foreignKeys = new ArrayList<>(
-                    client.selectForeignKeys(SCHEMA, child));
+            client.selectForeignKeys(null, SCHEMA, child));
             Db2ForeignKey changed = findForeignKey(foreignKeys, "fk_design_parent_1");
             assertNotNull(changed);
             changed.setDeletePolicy("RESTRICT");
@@ -486,11 +486,11 @@ public class Db2TableDesignClientIntegrationTest {
                     "parent_3_id", parentThree, "id", "CASCADE"));
 
             Db2AlertTableParam param = alterParam(
-                    client.selectTable(SCHEMA, child), columns(child));
+            client.selectTable(null, SCHEMA, child), columns(child));
             param.setForeignKeys(new DBObjects<>(foreignKeys));
             client.alertTable(param);
 
-            List<Db2ForeignKey> loaded = client.selectForeignKeys(SCHEMA, child);
+            List<Db2ForeignKey> loaded = client.selectForeignKeys(null, SCHEMA, child);
             assertNotNull(findForeignKey(loaded, "fk_design_parent_1"));
             assertNull(findForeignKey(loaded, "fk_design_parent_2"));
             Db2ForeignKey cascade = findForeignKey(loaded, "fk_design_parent_3");
@@ -548,7 +548,7 @@ public class Db2TableDesignClientIntegrationTest {
             createParam.setTriggers(new DBObjects<>(triggers));
             client.createTable(createParam);
 
-            List<Db2Trigger> initial = client.selectTriggers(SCHEMA, source);
+            List<Db2Trigger> initial = client.selectTriggers(null, SCHEMA, source);
             Set<String> expectedTriggerNames = Set.of("trg_design_bi", "trg_design_ai",
                     "trg_design_bu", "trg_design_au", "trg_design_bd", "trg_design_ad");
             assertTrue(initial.stream().map(Db2Trigger::getName)
@@ -569,7 +569,7 @@ public class Db2TableDesignClientIntegrationTest {
 
             execute("DELETE FROM " + quoted(log));
             List<Db2Trigger> changedTriggers = new ArrayList<>(
-                    client.selectTriggers(SCHEMA, source));
+            client.selectTriggers(null, SCHEMA, source));
             Db2Trigger changed = findTrigger(changedTriggers, "trg_design_bi");
             assertNotNull(changed);
             changed.setDefinition(insertLog(log, "BI2"));
@@ -579,12 +579,12 @@ public class Db2TableDesignClientIntegrationTest {
             changedTriggers.add(trigger("trg_design_au2", "AFTER UPDATE",
                     insertLog(log, "AU2")));
 
-            Db2AlertTableParam param = new Db2AlertTableParam(client.selectTable(SCHEMA, source));
-            param.setTable(client.selectTable(SCHEMA, source));
+                    Db2AlertTableParam param = new Db2AlertTableParam(client.selectTable(null, SCHEMA, source));
+                    param.setTable(client.selectTable(null, SCHEMA, source));
             param.setTriggers(new DBObjects<>(changedTriggers));
             client.alertTable(param);
 
-            List<Db2Trigger> loaded = client.selectTriggers(SCHEMA, source);
+            List<Db2Trigger> loaded = client.selectTriggers(null, SCHEMA, source);
             assertNotNull(findTrigger(loaded, "trg_design_bi"));
             assertNull(findTrigger(loaded, "trg_design_ad"));
             assertNotNull(findTrigger(loaded, "trg_design_au2"));
@@ -615,7 +615,7 @@ public class Db2TableDesignClientIntegrationTest {
             Db2Column name = column("name", "VARCHAR", 40, true, null);
             client.createTable(createParam(table, List.of(id, name)));
 
-            Db2Table alteredTable = client.selectTable(SCHEMA, tableName);
+            Db2Table alteredTable = client.selectTable(null, SCHEMA, tableName);
             alteredTable.setComment("must roll back");
             List<Db2Column> allColumns = new ArrayList<>(client.selectColumns(
                     new ShellColumnSelectParam(SCHEMA, SCHEMA, tableName)));
@@ -636,7 +636,7 @@ public class Db2TableDesignClientIntegrationTest {
             Db2Columns loadedColumns = columns(tableName);
             assertNull(loadedColumns.column("note"));
             assertEquals("rollback original",
-                    client.selectTable(SCHEMA, tableName).getComment());
+            client.selectTable(null, SCHEMA, tableName).getComment());
         } finally {
             dropObject(tableName);
         }
@@ -733,8 +733,8 @@ public class Db2TableDesignClientIntegrationTest {
         Db2AlertTableParam param = new Db2AlertTableParam(table);
         param.setTable(table);
         param.setColumns(new Db2Columns(columns));
-        param.setPrimaryKeys(client.selectePrimaryKeys(SCHEMA, table.getName()));
-        param.setExistAutoIncrement(client.existAutoIncrement(SCHEMA, table.getName()));
+        param.setPrimaryKeys(client.selectPrimaryKeys(null, SCHEMA, table.getName()));
+        param.setExistAutoIncrement(client.existAutoIncrement(null, SCHEMA, table.getName()));
         return param;
     }
 

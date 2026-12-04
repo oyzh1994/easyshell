@@ -277,7 +277,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      * @return 表索引列表
      */
     public List<MariadbIndex> indexes() {
-        return this.client().selectIndexes(this.dbName(), this.tableName());
+        return this.client().selectIndexes(this.dbName(), null, this.tableName());
     }
 
     /**
@@ -286,7 +286,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      * @return 表检查约束列表
      */
     public List<MariadbCheck> checks() {
-        return this.client().selectChecks(this.dbName(), this.tableName());
+        return this.client().selectChecks(this.dbName(), null, this.tableName());
     }
 
     /**
@@ -295,7 +295,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      * @return 表外键列表
      */
     public List<MariadbForeignKey> foreignKeys() {
-        return this.client().selectForeignKeys(this.dbName(), this.tableName());
+        return this.client().selectForeignKeys(this.dbName(), null, this.tableName());
     }
 
     /**
@@ -304,7 +304,7 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
      * @return 表触发器列表
      */
     public List<MariadbTrigger> triggers() {
-        return this.client().selectTriggers(this.dbName(), this.tableName());
+        return this.client().selectTriggers(this.dbName(), null, this.tableName());
     }
 
     /**

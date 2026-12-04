@@ -104,7 +104,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
             } else if (this.dumpType == 2) {
                 try {
                     this.dumpType();
-                    Db2Table table = this.dbClient.selectTable(this.schema, this.tableName);
+                    Db2Table table = this.dbClient.selectTable(null, this.schema, this.tableName);
                     this.dumpTable(table);
                     this.processedIncr();
                 } catch (Exception ex) {
@@ -171,7 +171,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpType() throws Exception {
-        List<Db2TypeDefinition> types = this.dbClient.selectTypes(this.schema);
+        List<Db2TypeDefinition> types = this.dbClient.selectTypes(null, this.schema);
         for (Db2TypeDefinition type : types) {
             this.checkInterrupt();
             this.message("Dumping Type " + type.getName());
@@ -397,7 +397,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpView() throws Exception {
-        List<Db2View> views = this.dbClient.selectViews(this.schema);
+        List<Db2View> views = this.dbClient.selectViews(null, this.schema);
         if (CollectionUtil.isNotEmpty(views)) {
             for (Db2View view : views) {
                 try {
@@ -431,7 +431,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpFunction() throws Exception {
-        List<Db2Function> functions = this.dbClient.selectFunctions(this.schema);
+        List<Db2Function> functions = this.dbClient.selectFunctions(null, this.schema);
         if (CollectionUtil.isNotEmpty(functions)) {
             for (Db2Function function : functions) {
                 try {
@@ -462,7 +462,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpProcedure() throws Exception {
-        List<Db2Procedure> procedures = this.dbClient.selectProcedures(this.schema);
+        List<Db2Procedure> procedures = this.dbClient.selectProcedures(null, this.schema);
         if (CollectionUtil.isNotEmpty(procedures)) {
             for (Db2Procedure procedure : procedures) {
                 try {
@@ -493,7 +493,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<Db2Trigger> triggers = this.dbClient.selectTriggers(this.schema);
+        List<Db2Trigger> triggers = this.dbClient.selectTriggers(null, this.schema, null);
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (Db2Trigger trigger : triggers) {
                 try {

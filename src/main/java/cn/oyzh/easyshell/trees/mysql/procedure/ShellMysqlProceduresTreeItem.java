@@ -35,7 +35,7 @@ public class ShellMysqlProceduresTreeItem extends ShellDBProcedureGroupTreeItem<
 
     @Override
     protected List<MysqlProcedure> selectItems() {
-        return this.client().selectProceduresSimple(this.dbName());
+        return this.client().selectProceduresSimple(this.dbName(), null);
     }
 
     @Override

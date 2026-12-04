@@ -212,7 +212,7 @@ public class SQLiteDesignAndDataTest {
             assertNotNull(client.selectTable("T_FILE_COLLECT1"));
             assertNull(client.selectTable("T_FILE_COLLECT"));
             assertNotNull(client.showCreate("func5"));
-            assertTrue(client.selectTriggers("main").stream()
+            assertTrue(client.selectTriggers("main", null, null).stream()
                     .anyMatch(item -> "trg_func5".equals(item.getName())));
         } finally {
             client.close();

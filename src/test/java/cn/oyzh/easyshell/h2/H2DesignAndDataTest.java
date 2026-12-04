@@ -339,7 +339,7 @@ public class H2DesignAndDataTest {
                         new ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>("SRC", null);
                 restoreParam.setTableName("ITEM");
                 Assert.assertEquals(1, restore.selectRecords(restoreParam).size());
-                Assert.assertNotNull(restore.selectView("SRC", "ITEM_VIEW"));
+                Assert.assertNotNull(restore.selectView("SRC", null, "ITEM_VIEW"));
             } finally {
                 restore.close();
             }
@@ -350,8 +350,8 @@ public class H2DesignAndDataTest {
             H2DataRunSqlFileHandler runHandler = new H2DataRunSqlFileHandler(source, "SRC");
             runHandler.file(script.toFile());
             runHandler.doAction();
-            Assert.assertNotNull(source.selectTable("SRC", "FROM_SCRIPT"));
-            Assert.assertNull(source.selectTable("PUBLIC", "FROM_SCRIPT"));
+            Assert.assertNotNull(source.selectTable("SRC", null, "FROM_SCRIPT"));
+            Assert.assertNull(source.selectTable("PUBLIC", null, "FROM_SCRIPT"));
 
             Path targetFile = this.tempDir.resolve("schema-target");
             ShellH2Client target = new ShellH2Client(this.connect(targetFile));
@@ -374,8 +374,8 @@ public class H2DesignAndDataTest {
                         new ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>("TGT", null);
                 targetParam.setTableName("ITEM");
                 Assert.assertEquals(1, target.selectRecords(targetParam).size());
-                Assert.assertNotNull(target.selectView("TGT", "ITEM_VIEW"));
-                Assert.assertEquals(1, target.selectTriggers("TGT", "ITEM").size());
+                Assert.assertNotNull(target.selectView("TGT", null, "ITEM_VIEW"));
+                Assert.assertEquals(1, target.selectTriggers("TGT", null, "ITEM").size());
                 DBQueryResults<ShellH2ExecuteResult> viewResult =
                         target.executeSql("SELECT * FROM TGT.ITEM_VIEW");
                 Assert.assertTrue(viewResult.getErrMsg(), viewResult.isSuccess());
@@ -423,9 +423,9 @@ public class H2DesignAndDataTest {
             param.setDbName("TGT");
             param.setTableName("ITEM");
             Assert.assertEquals(1, client.selectRecords(param).size());
-            Assert.assertNotNull(client.selectView("TGT", "ITEM_VIEW"));
-            Assert.assertEquals(1, client.selectTriggers("TGT", "ITEM").size());
-            Assert.assertNull(client.selectTable("PUBLIC", "ITEM"));
+            Assert.assertNotNull(client.selectView("TGT", null, "ITEM_VIEW"));
+            Assert.assertEquals(1, client.selectTriggers("TGT", null, "ITEM").size());
+            Assert.assertNull(client.selectTable("PUBLIC", null, "ITEM"));
         } finally {
             client.close();
         }
@@ -454,7 +454,7 @@ public class H2DesignAndDataTest {
             run.file(script.toFile());
             run.doAction();
 
-            Assert.assertEquals(1, client.selectTriggers("TGT", "ITEM").size());
+            Assert.assertEquals(1, client.selectTriggers("TGT", null, "ITEM").size());
             Assert.assertFalse(messages.toString(),
                     messages.stream().anyMatch(item -> item.contains("already exists")));
         } finally {
@@ -525,7 +525,7 @@ public class H2DesignAndDataTest {
             param.setDbName("TGT");
             param.setTableName("ITEM");
             Assert.assertEquals(1, client.selectRecords(param).size());
-            Assert.assertEquals(1, client.selectTriggers("TGT", "ITEM").size());
+            Assert.assertEquals(1, client.selectTriggers("TGT", null, "ITEM").size());
         } finally {
             client.close();
         }

@@ -769,7 +769,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 trigger.setDefinition(actionStatement);
                 trigger.setPolicy(timing, manipulation);
                 if (param.isFull()) {
-                    trigger.setCreateDefinition(this.showCreateTrigger(dbName, name));
+                    trigger.setCreateDefinition(this.showCreateTrigger(dbName, null, name));
                 }
                 list.add(trigger);
             }
@@ -1299,7 +1299,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String tableComment = resultSet.getString("TABLE_COMMENT");
                 String tableCollation = resultSet.getString("TABLE_COLLATION");
                 if (param.isFull()) {
-                    String showCreateTable = this.showCreateTable(dbName, tableName);
+                    String showCreateTable = this.showCreateTable(dbName, null, tableName);
                     table.setCreateDefinition(showCreateTable);
                 }
                 table.setDbName(dbName);
@@ -2072,7 +2072,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 table.setCharsetAndCollation(tableCollation);
             }
             if (param.isFull()) {
-                String showCreateTable = this.showCreateTable(dbName, tableName);
+                String showCreateTable = this.showCreateTable(dbName, null, tableName);
                 table.setCreateDefinition(showCreateTable);
             }
             IOUtil.close(resultSet);
@@ -2121,7 +2121,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //         statement.setString(2, tableName);
     //         ResultSet resultSet = statement.executeQuery();
     //         DBUtil.printMetaData(resultSet);
-    //         String showCreateTable = this.showCreateTable(dbName, tableName);
+    //         String showCreateTable = this.showCreateTable(dbName, null, tableName);
     //         while (resultSet.next()) {
     //             String tableEngine = resultSet.getString("ENGINE");
     //             String rowFormat = resultSet.getString("ROW_FORMAT");
@@ -2220,7 +2220,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                     //view.setSecurityType(info.get("SECURITY_TYPE"));
                     //view.setCreateDefinition(info.get("CREATE_VIEW"));
                     //view.setUpdatable(StringUtil.equalsIgnoreCase("YES", info.get("UPDATABLE")));
-                    String createView = this.showCreateView(dbName, name);
+                    String createView = this.showCreateView(dbName, null, name);
                     String[] arr = createView.split(" ");
                     for (String string : arr) {
                         if (StringUtil.startWithIgnoreCase(string, "DEFINER=")) {
@@ -2321,7 +2321,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                     //view.setSecurityType(info.get("SECURITY_TYPE"));
                     //view.setCreateDefinition(info.get("CREATE_VIEW"));
                     //view.setUpdatable(StringUtil.equalsIgnoreCase("YES", info.get("UPDATABLE")));
-                    String createView = this.showCreateView(dbName, name);
+                    String createView = this.showCreateView(dbName, null, name);
                     String[] arr = createView.split(" ");
                     for (String string : arr) {
                         if (StringUtil.startWithIgnoreCase(string, "DEFINER=")) {
@@ -2676,7 +2676,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         String dbName = this.scopeOf(database, schema);
         String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.MYSQL)
                 + " ON " + DBUtil.wrap(dbName, tableName, DBDialect.MYSQL);
-        this.executeIndexSql(dbName, List.of(sql));
+        this.executeIndexSql(dbName, null, List.of(sql));
     }
 
     /**
@@ -2712,7 +2712,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     public String selectTriggerDefinition(String database, String schema, String triggerName) {
         String scope = this.scopeOf(database, schema);
-        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(scope, triggerName));
+        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(scope, null, triggerName));
     }
 
     /**
@@ -2739,7 +2739,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     public void dropTrigger(String database, String schema, String triggerName, String tableName) {
         String scope = this.scopeOf(database, schema);
         String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, DBDialect.MYSQL);
-        this.executeTriggerSql(scope, List.of(sql));
+        this.executeTriggerSql(scope, null, List.of(sql));
     }
 
     /**
@@ -3360,7 +3360,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     public void renameView(String database, String schema, String oldViewName, String newViewName) {
         String dbName = this.scopeOf(database, schema);
-        this.renameTable(dbName, oldViewName, newViewName);
+        this.renameTable(dbName, null, oldViewName, newViewName);
     }
 
     /**
@@ -3969,7 +3969,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 if (param.isFull()) {
                     List<MysqlRoutineParam> params = this.listFunctionParam(dbName, functionName);
                     function.setParams(params);
-                    String createDefinition = this.showCreateFunction(dbName, functionName);
+                    String createDefinition = this.showCreateFunction(dbName, null, functionName);
                     function.setCreateDefinition(createDefinition);
                 }
                 function.setDbName(dbName);
@@ -4041,7 +4041,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 if (param.isFull()) {
                     List<MysqlRoutineParam> params = this.listFunctionParam(dbName, name);
                     function.setParams(params);
-                    String createDefinition = this.showCreateFunction(dbName, name);
+                    String createDefinition = this.showCreateFunction(dbName, null, name);
                     function.setCreateDefinition(createDefinition);
                 }
                 function.setName(name);
@@ -4122,7 +4122,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 if (param.isFull()) {
                     List<MysqlRoutineParam> params = this.listProcedureParam(dbName, procedureName);
                     procedure.setParams(params);
-                    String createDefinition = this.showCreateProcedure(dbName, procedureName);
+                    String createDefinition = this.showCreateProcedure(dbName, null, procedureName);
                     procedure.setCreateDefinition(createDefinition);
                 }
                 procedure.setDefinition(definition);
@@ -4194,7 +4194,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 if (param.isFull()) {
                     List<MysqlRoutineParam> params = this.listProcedureParam(dbName, name);
                     procedure.setParams(params);
-                    String createDefinition = this.showCreateProcedure(dbName, name);
+                    String createDefinition = this.showCreateProcedure(dbName, null, name);
                     procedure.setCreateDefinition(createDefinition);
                 }
                 procedure.setName(name);
@@ -4356,7 +4356,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //             String definition = resultSet.getString("ROUTINE_DEFINITION");
     //             String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
     //             List<MysqlRoutineParam> params = ShellMysqlHelper.listFunctionParam(this.getConnManager().connection(), dbName, functionName);
-    //             String createDefinition = this.showCreateFunction(dbName, functionName);
+    //             String createDefinition = this.showCreateFunction(dbName, null, functionName);
     //             function.setDbName(dbName);
     //             function.setParams(params);
     //             function.setDefinition(definition);
@@ -4398,7 +4398,10 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 记录
      */
-    public MysqlRecord selectRecord(ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param) {
+    public MysqlRecord selectRecord(ShellRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param =
+                (ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey>) p;
         try {
 
             String dbName = param.getDbName();
@@ -4492,7 +4495,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param newTableName  新表名称
      * @param includeRecord 是否包含数据
      */
-    public void cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
+    public String cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
         String dbName = this.scopeOf(database, schema);
         // // 查询表
         // ShellTableSelectParam selectTableParam = new ShellTableSelectParam();
@@ -4501,13 +4504,13 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         // selectTableParam.setTableName(tableName);
         // MysqlTable table = this.selectTable(selectTableParam);
         // 查询检查
-        List<MysqlCheck> checks = this.selectChecks(dbName, tableName);
+        List<MysqlCheck> checks = this.selectChecks(dbName, null, tableName);
         // // 查询索引
         // DBObjects<MysqlIndex> indexes = this.indexes(dbName, tableName);
         // 查询触发器
-        List<MysqlTrigger> triggers = this.selectTriggers(dbName, tableName);
+        List<MysqlTrigger> triggers = this.selectTriggers(dbName, null, tableName);
         // 查询外键
-        List<MysqlForeignKey> foreignKeys = this.selectForeignKeys(dbName, tableName);
+        List<MysqlForeignKey> foreignKeys = this.selectForeignKeys(dbName, null, tableName);
         // // 查询字段
         // ShellColumnSelectParam selectColumnParam = new ShellColumnSelectParam();
         // selectColumnParam.setDbName(dbName);
@@ -4577,6 +4580,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+        return newTableName;
     }
 
     /**
@@ -4603,7 +4607,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     public void cloneView(String database, String schema, String viewName, String newViewName) {
         String dbName = this.scopeOf(database, schema);
-        String sql = this.showCreateView(dbName, viewName);
+        String sql = this.showCreateView(dbName, null, viewName);
         try {
             sql = sql.replace("VIEW " + DBUtil.wrap(viewName, DBDialect.MYSQL), "VIEW " + DBUtil.wrap(newViewName, DBDialect.MYSQL));
             sql = sql.replace("VIEW " + DBUtil.wrap(dbName, viewName, DBDialect.MYSQL), "VIEW " + DBUtil.wrap(dbName, newViewName, DBDialect.MYSQL));
@@ -4641,7 +4645,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
         String dbName = this.scopeOf(database, schema);
-        String sql = this.showCreateFunction(dbName, functionName);
+        String sql = this.showCreateFunction(dbName, null, functionName);
         try {
             sql = sql.replace("FUNCTION " + DBUtil.wrap(functionName, DBDialect.MYSQL), "FUNCTION " + DBUtil.wrap(newFunctionName, DBDialect.MYSQL));
             sql = sql.replace("FUNCTION " + DBUtil.wrap(dbName, functionName, DBDialect.MYSQL), "FUNCTION " + DBUtil.wrap(dbName, newFunctionName, DBDialect.MYSQL));
@@ -4679,7 +4683,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
         String dbName = this.scopeOf(database, schema);
-        String sql = this.showCreateProcedure(dbName, procedureName);
+        String sql = this.showCreateProcedure(dbName, null, procedureName);
         try {
             sql = sql.replace("PROCEDURE " + DBUtil.wrap(procedureName, DBDialect.MYSQL), "PROCEDURE " + DBUtil.wrap(newProcedureName, DBDialect.MYSQL));
             sql = sql.replace("PROCEDURE " + DBUtil.wrap(dbName, procedureName, DBDialect.MYSQL), "PROCEDURE " + DBUtil.wrap(dbName, newProcedureName, DBDialect.MYSQL));

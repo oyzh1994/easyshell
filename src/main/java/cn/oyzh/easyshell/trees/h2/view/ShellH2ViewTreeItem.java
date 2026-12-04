@@ -358,7 +358,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         result.setData(primaryKey.getData());
         result.setOriginalData(primaryKey.getOriginalData());
         result.setAutoIncrement(this.client().selectColumns(
-                        this.dbName(), mapping.getTableName()).stream()
+                null, this.dbName(), mapping.getTableName()).stream()
                 .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), sourceName))
                 .findFirst()
                 .map(DBColumn::isAutoIncrement)

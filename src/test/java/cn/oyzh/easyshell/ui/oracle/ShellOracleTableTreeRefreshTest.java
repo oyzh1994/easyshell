@@ -80,9 +80,9 @@ public class ShellOracleTableTreeRefreshTest {
             } catch (Throwable ex) {
                 throw new RuntimeException(ex);
             }
-            if (client.selectTablesSimple("DEMO").stream()
+            if (client.selectTablesSimple("DEMO", null).stream()
                     .anyMatch(table -> tableName.equals(table.getName()))) {
-                client.dropTable("DEMO", tableName);
+                        client.dropTable("DEMO", null, tableName);
             }
 
             ShellOracleTreeView treeView = new ShellOracleTreeView();
@@ -111,9 +111,9 @@ public class ShellOracleTableTreeRefreshTest {
                             && tableName.equals(table.tableName())));
             assertEquals(client.tableSize("DEMO"), tablesItem.unfilteredChildrenSize());
         } finally {
-            if (client.selectTablesSimple("DEMO").stream()
+            if (client.selectTablesSimple("DEMO", null).stream()
                     .anyMatch(table -> tableName.equals(table.getName()))) {
-                client.dropTable("DEMO", tableName);
+                        client.dropTable("DEMO", null, tableName);
             }
             client.close();
         }

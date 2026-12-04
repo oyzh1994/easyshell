@@ -35,7 +35,7 @@ public class ShellDamengProceduresTreeItem extends ShellDBProcedureGroupTreeItem
 
     @Override
     protected List<DamengProcedure> selectItems() {
-        return this.client().selectProceduresSimple(this.dbName());
+        return this.client().selectProceduresSimple(null, this.dbName());
     }
 
     @Override

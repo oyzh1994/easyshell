@@ -62,11 +62,11 @@ public class MariadbDataAdapter implements ShellDataAdapter {
     public List<? extends DBName> objects(Object client, String dbName, ShellDataObjectType type) {
         ShellMariadbClient dbClient = (ShellMariadbClient) client;
         return switch (type) {
-            case TABLE -> dbClient.selectTables(dbName);
-            case VIEW -> dbClient.selectViews(dbName);
-            case FUNCTION -> dbClient.selectFunctions(dbName);
-            case PROCEDURE -> dbClient.selectProcedures(dbName);
-            case TRIGGER -> dbClient.selectTriggers(dbName);
+            case TABLE -> dbClient.selectTables(dbName, null);
+            case VIEW -> dbClient.selectViews(dbName, null);
+            case FUNCTION -> dbClient.selectFunctions(dbName, null);
+            case PROCEDURE -> dbClient.selectProcedures(dbName, null);
+            case TRIGGER -> dbClient.selectTriggers(dbName, null, null);
             case EVENT -> dbClient.selectEvents(dbName);
             default -> List.of();
         };
@@ -74,7 +74,7 @@ public class MariadbDataAdapter implements ShellDataAdapter {
 
     @Override
     public List<? extends DBName> exportObjects(Object client, String dbName) {
-        return ((ShellMariadbClient) client).selectTables(dbName);
+        return ((ShellMariadbClient) client).selectTables(dbName, null);
     }
 
     @Override

@@ -105,8 +105,9 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         String sourceSchema = this.sourceClient.schemaName(this.sourceDatabase);
         String targetSchema = this.targetClient.schemaName(this.targetDatabase);
         String sourceTableName = this.sourceClient.canonicalObjectName(sourceSchema, tableName);
-        String targetTableName = this.targetClient.canonicalObjectName(targetSchema, tableName);
-        H2Table source = this.sourceClient.selectTable(sourceSchema, sourceTableName);
+        // 目标端沿用来源库中的实际存储名，避免引号化后与来源 DDL/视图定义中的标识符大小写不一致
+        String targetTableName = this.targetClient.canonicalObjectName(targetSchema, sourceTableName);
+        H2Table source = this.sourceClient.selectTable(null, sourceSchema, sourceTableName);
         if (source == null) {
             throw new IllegalArgumentException("Source H2 table does not exist: " + sourceTableName);
         }
@@ -163,7 +164,8 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         String sourceSchema = this.sourceClient.schemaName(this.sourceDatabase);
         String targetSchema = this.targetClient.schemaName(this.targetDatabase);
         String sourceViewName = this.sourceClient.canonicalObjectName(sourceSchema, viewName);
-        String targetViewName = this.targetClient.canonicalObjectName(targetSchema, viewName);
+        // 目标端沿用来源库中的实际存储名，保持视图定义中的标识符可解析
+        String targetViewName = this.targetClient.canonicalObjectName(targetSchema, sourceViewName);
         String definition = this.sourceClient.viewDefinition(sourceSchema, sourceViewName);
         if (definition == null) {
             throw new IllegalArgumentException("Source H2 view does not exist: " + viewName);
@@ -208,7 +210,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
     private void transportDependencies(String sourceSchema, String targetSchema,
                                        String objectName, String type) {
         if (StringUtil.equalsIgnoreCase(type, "index")) {
-            for (H2Index index : this.sourceClient.<H2Index>selectIndexes(sourceSchema, objectName)) {
+            for (H2Index index : this.sourceClient.<H2Index>selectIndexes(null, sourceSchema, objectName)) {
                 this.transportDependency(sourceSchema, targetSchema, "INDEX",
                         index.getName(), index.getDefinition());
             }

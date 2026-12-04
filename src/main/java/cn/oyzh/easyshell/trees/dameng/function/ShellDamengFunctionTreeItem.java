@@ -164,7 +164,7 @@ public class ShellDamengFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
         try {
             this.setLoaded(true);
             this.setLoading(true);
-            DamengFunction function = this.client().selectFunction(this.dbName(), this.functionName());
+            DamengFunction function = this.client().selectFunction(null, this.dbName(), this.functionName());
             if (function != null) {
                 this.value().copy(function);
             }

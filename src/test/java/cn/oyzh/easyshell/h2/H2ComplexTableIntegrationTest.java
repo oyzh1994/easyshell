@@ -439,7 +439,7 @@ public class H2ComplexTableIntegrationTest {
             Assert.assertEquals(2, target.selectRowCount("DEMO_PROJECT"));
             Assert.assertEquals(3, target.selectRowCount("DEMO_ASSIGNMENT"));
             Assert.assertFalse(target.selectForeignKeys(
-                    target.defaultDatabaseName(), "DEMO_COMPLEX_EDIT").isEmpty());
+                    target.defaultDatabaseName(), null, "DEMO_COMPLEX_EDIT").isEmpty());
             Assert.assertNotNull(target.selectView("DEMO_V_COMPLEX_DEPARTMENT"));
         } finally {
             target.close();

@@ -108,8 +108,8 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                             connection.setAutoCommit(true);
                         }
                     }
-                    for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(SCHEMA)) {
-                        client.dropTrigger(SCHEMA, trigger.getName(), trigger.getTableName());
+                    for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(null, SCHEMA, null)) {
+                        client.dropTrigger(null, SCHEMA, trigger.getName(), trigger.getTableName());
                     }
                     client.dropSchema(SCHEMA);
                 } catch (Exception ignored) {
@@ -140,33 +140,33 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             execute("INSERT INTO " + quoted(source) + "(\"name\") VALUES ('one')");
             execute("INSERT INTO " + quoted(source) + "(\"name\") VALUES ('two')");
 
-            client.cloneTable(SCHEMA, source, structure, false);
-            client.cloneTable(SCHEMA, source, data, true);
+            client.cloneTable(null, SCHEMA, source, structure, false);
+            client.cloneTable(null, SCHEMA, source, data, true);
             assertEquals(0, rowCount(structure));
             assertEquals(2, rowCount(data));
-            assertTrue(client.indexes(SCHEMA, structure).stream()
+            assertTrue(client.selectIndexes(null, SCHEMA, structure).stream()
                     .anyMatch(item -> item.getName().toUpperCase().startsWith("OBJ_TABLE_INDEX")));
-            assertTrue(client.selectTriggers(SCHEMA, structure).stream()
+                    assertTrue(client.selectTriggers(null, SCHEMA, structure).stream()
                     .anyMatch(item -> item.getName().toUpperCase().startsWith("OBJ_TRIGGER")));
-            assertEquals("cloned table", client.selectTable(SCHEMA, structure).getComment());
-            assertTrue(client.selectChecks(SCHEMA, structure).stream()
+                    assertEquals("cloned table", client.selectTable(null, SCHEMA, structure).getComment());
+                    assertTrue(client.selectChecks(null, SCHEMA, structure).stream()
                     .anyMatch(item -> item.getName().toUpperCase().startsWith("OBJ_CHECK")));
 
-            client.renameTable(SCHEMA, structure, renamed);
+                    client.renameTable(null, SCHEMA, structure, renamed);
             assertTrue(client.existObject(SCHEMA, renamed, "TABLE"));
             assertFalse(client.existObject(SCHEMA, structure, "TABLE"));
             execute("INSERT INTO " + quoted(renamed) + "(\"name\") VALUES ('renamed')");
             assertEquals(1, rowCount(renamed));
 
-            client.clearTable(SCHEMA, source);
+            client.clearTable(null, SCHEMA, source);
             assertEquals(0, rowCount(source));
             execute("INSERT INTO " + quoted(source) + "(\"name\") VALUES ('three')");
-            client.truncateTable(SCHEMA, source);
+            client.truncateTable(null, SCHEMA, source);
             assertEquals(0, rowCount(source));
 
-            client.dropTable(SCHEMA, renamed);
-            client.dropTable(SCHEMA, data);
-            client.dropTable(SCHEMA, source);
+            client.dropTable(null, SCHEMA, renamed);
+            client.dropTable(null, SCHEMA, data);
+            client.dropTable(null, SCHEMA, source);
             assertFalse(client.existObject(SCHEMA, source, "TABLE"));
         } finally {
             dropTable(source);
@@ -305,11 +305,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertEquals(1, rowCount(view));
             assertEquals(1, rowCount(derivedView));
 
-            client.renameTable(SCHEMA, source, renamed);
+            client.renameTable(null, SCHEMA, source, renamed);
 
             assertFalse(client.existObject(SCHEMA, source, "TABLE"));
             assertTrue(client.existObject(SCHEMA, renamed, "TABLE"));
-            assertEquals("rename source", client.selectTable(SCHEMA, renamed).getComment());
+            assertEquals("rename source", client.selectTable(null, SCHEMA, renamed).getComment());
             assertEquals(1, rowCount(renamed));
             assertEquals("valid age", client.selectColumns(
                     new ShellColumnSelectParam(SCHEMA, SCHEMA, renamed))
@@ -317,14 +317,14 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                     .findFirst().orElseThrow().getComment());
             assertEquals(1, rowCount(view));
             assertEquals(1, rowCount(derivedView));
-            assertTrue(client.selectChecks(SCHEMA, renamed).stream()
+            assertTrue(client.selectChecks(null, SCHEMA, renamed).stream()
                     .anyMatch(item -> item.getName().equals("OBJ_RENAME_CHECK")));
-            assertTrue(client.selectForeignKeys(SCHEMA, renamed).stream()
+                    assertTrue(client.selectForeignKeys(null, SCHEMA, renamed).stream()
                     .anyMatch(item -> item.getName().equals("OBJ_RENAME_FK_OUT")));
-            assertTrue(client.selectForeignKeys(SCHEMA, child).stream()
+                    assertTrue(client.selectForeignKeys(null, SCHEMA, child).stream()
                     .anyMatch(item -> item.getName().equals("OBJ_RENAME_FK_IN")
                             && item.getReferencedTable().equals(renamed)));
-            assertTrue(client.selectTriggers(SCHEMA, renamed).stream()
+                            assertTrue(client.selectTriggers(null, SCHEMA, renamed).stream()
                     .anyMatch(item -> item.getName().equals("OBJ_RENAME_TRIGGER")));
 
             execute("INSERT INTO " + quoted(renamed)
@@ -362,20 +362,20 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         try {
             createSimpleTable(table, false, null, null);
             execute("CREATE INDEX " + quoted(index) + " ON " + quoted(table) + "(\"name\")");
-            assertTrue(client.existIndex(SCHEMA, index));
-            String definition = client.selectIndexDefinition(SCHEMA, index);
+            assertTrue(client.existIndex(null, SCHEMA, index));
+            String definition = client.selectIndexDefinition(null, SCHEMA, index);
             assertTrue(definition.toUpperCase().contains("CREATE"));
 
             String cloneDefinition = ShellIndexHelper.renameDefinition(definition, clone);
             try {
-                client.executeIndexSql(SCHEMA,
+                client.executeIndexSql(null, SCHEMA,
                         ShellIndexHelper.parseSqlList(cloneDefinition, DBDialect.DB2));
                 throw new AssertionError("DB2 should reject an index with a matching definition");
             } catch (cn.oyzh.easyshell.exception.ShellException expected) {
                 assertTrue(expected.getMessage(), expected.getMessage().contains("SQL0605W")
                         || expected.getMessage().contains("01550"));
             }
-            assertFalse(client.existIndex(SCHEMA, clone));
+            assertFalse(client.existIndex(null, SCHEMA, clone));
 
             execute("CREATE UNIQUE INDEX " + quoted(modified) + " ON " + quoted(table)
                     + "(\"name\")");
@@ -384,17 +384,17 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                     + "(\"name\") VALUES ('unique')").isSuccess());
 
             String renamedDefinition = ShellIndexHelper.renameDefinition(
-                    client.selectIndexDefinition(SCHEMA, modified), renamed);
-            client.dropIndex(client.selectIndex(SCHEMA, modified));
-            client.executeIndexSql(SCHEMA,
+            client.selectIndexDefinition(null, SCHEMA, modified), renamed);
+            client.dropIndex(selectIndex(SCHEMA, modified));
+            client.executeIndexSql(null, SCHEMA,
                     ShellIndexHelper.parseSqlList(renamedDefinition, DBDialect.DB2));
-            assertFalse(client.existIndex(SCHEMA, modified));
-            assertTrue(client.existIndex(SCHEMA, renamed));
+                    assertFalse(client.existIndex(null, SCHEMA, modified));
+                    assertTrue(client.existIndex(null, SCHEMA, renamed));
 
-            client.dropIndex(client.selectIndex(SCHEMA, index));
-            client.dropIndex(client.selectIndex(SCHEMA, renamed));
-            assertFalse(client.existIndex(SCHEMA, index));
-            assertFalse(client.existIndex(SCHEMA, renamed));
+            client.dropIndex(selectIndex(SCHEMA, index));
+            client.dropIndex(selectIndex(SCHEMA, renamed));
+            assertFalse(client.existIndex(null, SCHEMA, index));
+            assertFalse(client.existIndex(null, SCHEMA, renamed));
         } finally {
             dropIndex(index);
             dropIndex(clone);
@@ -421,37 +421,37 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             createSimpleTable(log, false, null, null);
             String original = ShellDb2Helper.buildTriggerDdl(SCHEMA, trigger, "AFTER INSERT",
                     table, "INSERT INTO " + quoted(log) + "(\"name\") VALUES ('original')");
-            client.executeTriggerSql(SCHEMA, List.of(original));
+                    client.executeTriggerSql(null, SCHEMA, List.of(original));
             execute("INSERT INTO " + quoted(table) + "(\"name\") VALUES ('one')");
             assertEquals("original", scalarString("SELECT \"name\" AS \"value\" FROM "
                     + quoted(log)));
 
-            client.dropTrigger(SCHEMA, trigger, table);
+                    client.dropTrigger(null, SCHEMA, trigger, table);
             String modified = ShellDb2Helper.buildTriggerDdl(SCHEMA, trigger, "AFTER INSERT",
                     table, "INSERT INTO " + quoted(log) + "(\"name\") VALUES ('modified')");
-            client.executeTriggerSql(SCHEMA, List.of(modified));
+                    client.executeTriggerSql(null, SCHEMA, List.of(modified));
             execute("INSERT INTO " + quoted(table) + "(\"name\") VALUES ('two')");
             assertEquals("modified", scalarString("SELECT \"name\" AS \"value\" FROM "
                     + quoted(log) + " ORDER BY \"id\" DESC FETCH FIRST 1 ROW ONLY"));
 
             String cloneDefinition = ShellTriggerHelper.renameDefinition(
-                    client.selectTriggerDefinition(SCHEMA, trigger), clone);
-            client.executeTriggerSql(SCHEMA,
+            client.selectTriggerDefinition(null, SCHEMA, trigger), clone);
+            client.executeTriggerSql(null, SCHEMA,
                     ShellIndexHelper.parseSqlList(cloneDefinition, DBDialect.DB2));
-            assertTrue(client.existTrigger(SCHEMA, clone));
+                    assertTrue(client.existTrigger(null, SCHEMA, clone));
 
             String renamedDefinition = ShellTriggerHelper.renameDefinition(
-                    client.selectTriggerDefinition(SCHEMA, clone), renamed);
-            client.dropTrigger(SCHEMA, clone, table);
-            client.executeTriggerSql(SCHEMA,
+            client.selectTriggerDefinition(null, SCHEMA, clone), renamed);
+            client.dropTrigger(null, SCHEMA, clone, table);
+            client.executeTriggerSql(null, SCHEMA,
                     ShellIndexHelper.parseSqlList(renamedDefinition, DBDialect.DB2));
-            assertFalse(client.existTrigger(SCHEMA, clone));
-            assertTrue(client.existTrigger(SCHEMA, renamed));
+                    assertFalse(client.existTrigger(null, SCHEMA, clone));
+                    assertTrue(client.existTrigger(null, SCHEMA, renamed));
 
-            client.dropTrigger(SCHEMA, trigger, table);
-            client.dropTrigger(SCHEMA, renamed, table);
-            assertFalse(client.existTrigger(SCHEMA, trigger));
-            assertFalse(client.existTrigger(SCHEMA, renamed));
+                    client.dropTrigger(null, SCHEMA, trigger, table);
+                    client.dropTrigger(null, SCHEMA, renamed, table);
+                    assertFalse(client.existTrigger(null, SCHEMA, trigger));
+                    assertFalse(client.existTrigger(null, SCHEMA, renamed));
         } finally {
             dropTrigger(trigger);
             dropTrigger(clone);
@@ -482,7 +482,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         Assume.assumeTrue("DEMO.COMPLEX_TYPES fixture is not available",
                 client.existObject("DEMO", "COMPLEX_TYPES", "TABLE"));
         try {
-            client.cloneTable("DEMO", "COMPLEX_TYPES", clone, false);
+            client.cloneTable(null, "DEMO", "COMPLEX_TYPES", clone, false);
             assertTrue(client.existObject("DEMO", clone, "TABLE"));
             Db2Column generated = client.selectColumns(
                     new ShellColumnSelectParam("DEMO", "DEMO", clone))
@@ -500,7 +500,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     public void recognizesDemoViewPrimaryKeyAndGeneratedColumn() {
         Assume.assumeTrue("DEMO.v1 fixture is not available",
                 client.existObject("DEMO", "v1", "VIEW"));
-        Db2View view = client.selectView("DEMO", "v1");
+                Db2View view = client.selectView(null, "DEMO", "v1");
         assertTrue(view.isUpdatable());
         Db2Columns columns = new Db2Columns(
                 client.viewColumns("DEMO", "v1"));
@@ -526,14 +526,14 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             createSimpleTable(table, false, null, null);
             execute("INSERT INTO " + quoted(table) + "(\"name\") VALUES ('alpha')");
             createView(view, "SELECT \"id\", \"name\" FROM " + quoted(table), "view original");
-            assertTrue(client.selectView(SCHEMA, view).isUpdatable());
+            assertTrue(client.selectView(null, SCHEMA, view).isUpdatable());
             assertEquals("alpha", scalarString("SELECT \"name\" AS \"value\" FROM "
                     + quoted(view)));
 
             createView(readOnly, "SELECT MAX(\"id\") AS \"id\" FROM " + quoted(table), null);
-            assertFalse(client.selectView(SCHEMA, readOnly).isUpdatable());
+            assertFalse(client.selectView(null, SCHEMA, readOnly).isUpdatable());
 
-            Db2View changed = client.selectView(SCHEMA, view);
+            Db2View changed = client.selectView(null, SCHEMA, view);
             changed.setDefinition("SELECT \"id\", UPPER(\"name\") AS \"name\" FROM "
                     + quoted(table));
             changed.setComment("view updated");
@@ -543,14 +543,14 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             client.alertView(alert);
             assertEquals("ALPHA", scalarString("SELECT \"name\" AS \"value\" FROM "
                     + quoted(view)));
-            assertEquals("view updated", client.selectView(SCHEMA, view).getComment());
+                    assertEquals("view updated", client.selectView(null, SCHEMA, view).getComment());
 
-            client.cloneView(SCHEMA, view, clone);
+                    client.cloneView(null, SCHEMA, view, clone);
             assertEquals("ALPHA", scalarString("SELECT \"name\" AS \"value\" FROM "
                     + quoted(clone)));
             client.renameView(SCHEMA, clone, renamed);
             assertTrue(client.existView(SCHEMA, renamed));
-            client.dropView(client.selectView(SCHEMA, renamed));
+            client.dropView(client.selectView(null, SCHEMA, renamed));
             assertFalse(client.existView(SCHEMA, renamed));
         } finally {
             dropView(view);
@@ -575,7 +575,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertEquals(101, nextSequence(sequence));
             assertEquals(103, nextSequence(sequence));
 
-            Db2Sequence changed = client.selectSequence(SCHEMA, sequence);
+            Db2Sequence changed = client.selectSequence(null, SCHEMA, sequence);
             changed.setIncrementBy(BigInteger.valueOf(5));
             changed.setCurrentVal(BigInteger.valueOf(500));
             changed.setCacheSize(BigInteger.TEN);
@@ -585,11 +585,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             client.alertSequence(alert);
             assertEquals(500, nextSequence(sequence));
 
-            client.cloneSequence(SCHEMA, sequence, clone);
-            assertNotNull(client.selectSequence(SCHEMA, clone));
+            client.cloneSequence(null, SCHEMA, sequence, clone);
+            assertNotNull(client.selectSequence(null, SCHEMA, clone));
             client.renameSequence(SCHEMA, clone, renamed);
             assertTrue(client.existObject(SCHEMA, renamed, "SEQUENCE"));
-            client.dropSequence(client.selectSequence(SCHEMA, renamed));
+            client.dropSequence(client.selectSequence(null, SCHEMA, renamed));
             assertFalse(client.existObject(SCHEMA, renamed, "SEQUENCE"));
         } finally {
             dropSequence(sequence);
@@ -609,7 +609,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         try {
             createFunction(function, 1);
             assertEquals(6, scalar("VALUES " + routineName(function) + "(5)"));
-            Db2Function loaded = client.selectFunction(SCHEMA, function);
+            Db2Function loaded = client.selectFunction(null, SCHEMA, function);
             assertNotNull(loaded.getCreateDefinition());
 
             Db2Function changed = function(function, 2);
@@ -619,11 +619,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             client.alertFunction(alert);
             assertEquals(7, scalar("VALUES " + routineName(function) + "(5)"));
 
-            client.cloneFunction(SCHEMA, function, clone);
+            client.cloneFunction(null, SCHEMA, function, clone);
             assertEquals(7, scalar("VALUES " + routineName(clone) + "(5)"));
             client.renameFunction(SCHEMA, clone, renamed);
             assertEquals(7, scalar("VALUES " + routineName(renamed) + "(5)"));
-            client.dropFunction(client.selectFunction(SCHEMA, renamed));
+            client.dropFunction(client.selectFunction(null, SCHEMA, renamed));
             assertFalse(client.existObject(SCHEMA, renamed, "FUNCTION"));
         } finally {
             dropFunction(function);
@@ -656,13 +656,13 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             execute("CALL " + routineName(procedure) + "(10)");
             assertEquals(12, scalar("SELECT MAX(\"id\") AS \"value\" FROM " + quoted(table)));
 
-            client.cloneProcedure(SCHEMA, procedure, clone);
+            client.cloneProcedure(null, SCHEMA, procedure, clone);
             execute("CALL " + routineName(clone) + "(20)");
             assertEquals(22, scalar("SELECT MAX(\"id\") AS \"value\" FROM " + quoted(table)));
             client.renameProcedure(SCHEMA, clone, renamed);
             execute("CALL " + routineName(renamed) + "(30)");
             assertEquals(32, scalar("SELECT MAX(\"id\") AS \"value\" FROM " + quoted(table)));
-            client.dropProcedure(client.selectProcedure(SCHEMA, renamed));
+            client.dropProcedure(client.selectProcedure(null, SCHEMA, renamed));
             assertFalse(client.existObject(SCHEMA, renamed, "PROCEDURE"));
         } finally {
             dropProcedure(procedure);
@@ -682,19 +682,19 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         dropType(renamed);
         try {
             client.createType(SCHEMA, type(type, "INTEGER"));
-            assertTrue(client.existType(SCHEMA, type));
-            assertTrue(client.selectTypeDefinition(SCHEMA, type).toUpperCase()
+            assertTrue(client.existType(null, SCHEMA, type));
+            assertTrue(client.selectTypeDefinition(null, SCHEMA, type).toUpperCase()
                     .contains("INTEGER"));
 
             client.alertType(SCHEMA, type, type(type, "BIGINT"));
-            assertTrue(client.selectTypeDefinition(SCHEMA, type).toUpperCase()
+            assertTrue(client.selectTypeDefinition(null, SCHEMA, type).toUpperCase()
                     .contains("BIGINT"));
             client.cloneType(SCHEMA, type, clone);
-            assertTrue(client.existType(SCHEMA, clone));
+            assertTrue(client.existType(null, SCHEMA, clone));
             client.renameType(SCHEMA, clone, renamed);
-            assertTrue(client.existType(SCHEMA, renamed));
-            client.dropType(SCHEMA, renamed, "T");
-            assertFalse(client.existType(SCHEMA, renamed));
+            assertTrue(client.existType(null, SCHEMA, renamed));
+            client.dropType(null, SCHEMA, renamed, "T");
+            assertFalse(client.existType(null, SCHEMA, renamed));
         } finally {
             dropType(type);
             dropType(clone);
@@ -884,11 +884,11 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     private static void dropTable(String name) {
-        try { client.dropTable(SCHEMA, name); } catch (Exception ignored) { }
+        try { client.dropTable(null, SCHEMA, name); } catch (Exception ignored) { }
     }
 
     private static void dropDemoTable(String name) {
-        try { client.dropTable("DEMO", name); } catch (Exception ignored) { }
+        try { client.dropTable(null, "DEMO", name); } catch (Exception ignored) { }
     }
 
     private static void dropView(String name) {
@@ -902,7 +902,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
 
     private static void dropIndex(String name) {
         try {
-            Db2Index index = client.selectIndex(SCHEMA, name);
+            Db2Index index = selectIndex(SCHEMA, name);
             if (index != null) {
                 client.dropIndex(index);
             }
@@ -911,7 +911,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     private static void dropTrigger(String name) {
-        try { client.dropTrigger(SCHEMA, name, null); } catch (Exception ignored) { }
+        try { client.dropTrigger(null, SCHEMA, name, null); } catch (Exception ignored) { }
     }
 
     private static void dropSequence(String name) {
@@ -941,7 +941,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     private static void dropType(String name) {
-        try { client.dropType(SCHEMA, name, "T"); } catch (Exception ignored) { }
+        try { client.dropType(null, SCHEMA, name, "T"); } catch (Exception ignored) { }
     }
 
     private static ShellDb2Client openClient() throws Throwable {
@@ -972,4 +972,19 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             return false;
         }
     }
+
+    /**
+     * 按名称查询索引
+     *
+     * @param schema 模式名称
+     * @param name   索引名称
+     * @return 索引，不存在时返回null
+     */
+    private static Db2Index selectIndex(String schema, String name) {
+        return client.<Db2Index>selectIndexes(null, schema, null).stream()
+                .filter(index -> name.equalsIgnoreCase(index.getName()))
+                .findFirst()
+                .orElse(null);
+    }
+
 }

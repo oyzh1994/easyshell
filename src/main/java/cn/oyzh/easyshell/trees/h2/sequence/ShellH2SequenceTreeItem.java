@@ -98,7 +98,7 @@ public class ShellH2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObje
         StageManager.showMask(this.getWindow(), () -> {
             try {
                 String cloneName = this.sequenceName() + DBUtil.genCloneName();
-                this.client().cloneSequence(this.dbName(), this.sequenceName(), cloneName);
+                this.client().cloneSequence(this.dbName(), null, this.sequenceName(), cloneName);
                 this.parent().reloadChild();
             } catch (Exception ex) {
                 MessageBox.exception(ex, this.getWindow());

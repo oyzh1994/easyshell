@@ -92,7 +92,7 @@ public class ShellSqliteLLMTools implements LLMTools {
         String dbName = database == null || database.isBlank() ? "main" : database.trim();
         try {
             List<String> names = new ArrayList<>();
-            for (var table : this.client.selectTablesSimple(dbName)) {
+            for (var table : this.client.selectTablesSimple(dbName, null)) {
                 names.add(table.getName());
             }
             return LLMDBToolsUtil.formatList("table", names, filter, maxResults);
@@ -112,7 +112,7 @@ public class ShellSqliteLLMTools implements LLMTools {
         String dbName = database == null || database.isBlank() ? "main" : database.trim();
         try {
             List<String> names = new ArrayList<>();
-            for (var view : this.client.selectViewsSimple(dbName)) {
+            for (var view : this.client.selectViewsSimple(dbName, null)) {
                 names.add(view.getName());
             }
             return LLMDBToolsUtil.formatList("view", names, filter, maxResults);
@@ -133,7 +133,7 @@ public class ShellSqliteLLMTools implements LLMTools {
         }
         String dbName = database == null || database.isBlank() ? "main" : database.trim();
         try {
-            String result = this.client.showCreateTable(dbName, table);
+            String result = this.client.showCreateTable(dbName, null, table);
             return result == null || result.isBlank() ? "Not found: " + table : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
@@ -152,7 +152,7 @@ public class ShellSqliteLLMTools implements LLMTools {
         }
         String dbName = database == null || database.isBlank() ? "main" : database.trim();
         try {
-            String result = this.client.showCreateView(dbName, view);
+            String result = this.client.showCreateView(dbName, null, view);
             return result == null || result.isBlank() ? "Not found: " + view : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
@@ -172,7 +172,7 @@ public class ShellSqliteLLMTools implements LLMTools {
         String dbName = database == null || database.isBlank() ? "main" : database.trim();
         try {
             List<String> indexes = new ArrayList<>();
-            for (var index : this.client.selectIndexes(dbName, table)) {
+            for (var index : this.client.selectIndexes(dbName, null, table)) {
                 indexes.add(index.getName() + " | table: " + index.getTableName()
                         + " | definition: " + index.getCreateDefinition());
             }

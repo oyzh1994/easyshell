@@ -223,7 +223,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     @Override
     public void loadChild() {
         try {
-            OracleTable table = this.client().selectTable(this.dbName(), this.tableName());
+            OracleTable table = this.client().selectTable(null, this.dbName(), this.tableName());
             if (table != null) {
                 this.value().copy(table);
             }
@@ -280,7 +280,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 检查约束列表
      */
     public List<OracleCheck> checks() {
-        return this.client().selectChecks(this.dbName(), this.tableName());
+        return this.client().selectChecks(null, this.dbName(), this.tableName());
     }
 
     /**
@@ -289,7 +289,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 外键列表
      */
     public List<OracleForeignKey> foreignKeys() {
-        return this.client().selectForeignKeys(this.dbName(), this.tableName());
+        return this.client().selectForeignKeys(null, this.dbName(), this.tableName());
     }
 
     /**
@@ -298,7 +298,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 触发器列表
      */
     public List<OracleTrigger> triggers() {
-        return this.client().selectTriggers(this.dbName(), this.tableName());
+        return this.client().selectTriggers(null, this.dbName(), this.tableName());
     }
 
     /**

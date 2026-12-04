@@ -37,7 +37,7 @@ public class ShellMysqlTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBO
 
     @Override
     protected List<MysqlTable> selectItems() {
-        return this.client().selectTablesSimple(this.dbName());
+        return this.client().selectTablesSimple(this.dbName(), null);
     }
 
     @Override

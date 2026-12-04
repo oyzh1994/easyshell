@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mongo;
 
+import cn.oyzh.easyshell.mongo.record.MongoRecordPrimaryKey;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataExportCollection;
 import cn.oyzh.easyshell.data.mongo.dto.ShellMongoDataImportFile;
 import cn.oyzh.easyshell.data.mongo.handler.ShellMongoDataExportHandler;
@@ -550,7 +551,7 @@ public class MongoComplexDataIntegrationTest {
 
     @Test
     public void exportsAndImportsCsvWithoutId() throws Exception {
-        ShellRecordSelectParam<MongoColumn, Object> selectParam = selectParam(SOURCE);
+        ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> selectParam = selectParam(SOURCE);
         List<MongoColumn> columns = new ArrayList<>(client.selectColumns(selectParam));
         columns.removeIf(column -> !List.of("name", "int32", "double", "bool")
                 .contains(column.getName()));
@@ -568,7 +569,7 @@ public class MongoComplexDataIntegrationTest {
 
     @Test
     public void exportsAndImportsTxt() throws Exception {
-        ShellRecordSelectParam<MongoColumn, Object> selectParam = selectParam(SOURCE);
+        ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> selectParam = selectParam(SOURCE);
         List<MongoColumn> columns = new ArrayList<>(client.selectColumns(selectParam));
         columns.removeIf(column -> !List.of("name", "int32", "double", "bool")
                 .contains(column.getName()));
@@ -879,8 +880,8 @@ public class MongoComplexDataIntegrationTest {
         handler.doAction();
     }
 
-    private static ShellRecordSelectParam<MongoColumn, Object> selectParam(String collectionName) {
-        ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>(DB, null);
+    private static ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> selectParam(String collectionName) {
+        ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param = new ShellRecordSelectParam<>(DB, null);
         param.setDbName(DB);
         param.setCollectionName(collectionName);
         param.setStart(0L);

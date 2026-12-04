@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.mongo.handler;
 
+import cn.oyzh.easyshell.mongo.record.MongoRecordPrimaryKey;
 import cn.oyzh.common.date.DateHelper;
 import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.log.JulLog;
@@ -149,7 +150,7 @@ public class ShellMongoDataDumpHandler extends DBDataDumpHandler {
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>(this.dbName, null);
+                ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName, null);
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setDbName(this.dbName);

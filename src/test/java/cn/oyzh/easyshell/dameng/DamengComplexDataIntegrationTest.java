@@ -295,7 +295,7 @@ public class DamengComplexDataIntegrationTest {
     @Test
     public void dumpsUserDefinedTypesBeforeTables() throws Exception {
         prepareUdtSource();
-        List<DamengTypeDefinition> types = client.selectTypes(SCHEMA);
+        List<DamengTypeDefinition> types = client.selectTypes(null, SCHEMA);
         assertEquals(2, types.size());
         DamengTypeDefinition address = types.stream()
                 .filter(type -> "ADDRESS_T".equals(type.getName()))
@@ -339,7 +339,7 @@ public class DamengComplexDataIntegrationTest {
         runHandler.setFile(file.toFile());
         runHandler.doAction();
 
-        List<DamengTypeDefinition> targetTypes = targetClient.selectTypes(TARGET_SCHEMA);
+        List<DamengTypeDefinition> targetTypes = targetClient.selectTypes(null, TARGET_SCHEMA);
         assertEquals(2, targetTypes.size());
         List<DamengColumn> targetColumns = targetClient.selectColumns(
                 new ShellColumnSelectParam(TARGET_SCHEMA, TARGET_SCHEMA, UDT_TABLE));

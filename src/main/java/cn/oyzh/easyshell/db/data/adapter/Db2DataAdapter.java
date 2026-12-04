@@ -62,20 +62,20 @@ public class Db2DataAdapter implements ShellDataAdapter {
     public List<? extends DBName> objects(Object client, String schema, ShellDataObjectType type) {
         ShellDb2Client dbClient = (ShellDb2Client) client;
         return switch (type) {
-            case TABLE -> dbClient.selectTables(schema);
-            case VIEW -> dbClient.selectViews(schema);
-            case FUNCTION -> dbClient.selectFunctions(schema);
-            case PROCEDURE -> dbClient.selectProcedures(schema);
-            case TRIGGER -> dbClient.selectTriggers(schema);
+            case TABLE -> dbClient.selectTables(null, schema);
+            case VIEW -> dbClient.selectViews(null, schema);
+            case FUNCTION -> dbClient.selectFunctions(null, schema);
+            case PROCEDURE -> dbClient.selectProcedures(null, schema);
+            case TRIGGER -> dbClient.selectTriggers(null, schema, null);
             case SEQUENCE -> dbClient.selectSequences(schema);
-            case CUSTOM_TYPE -> dbClient.selectTypes(schema);
+            case CUSTOM_TYPE -> dbClient.selectTypes(null, schema);
             default -> List.of();
         };
     }
 
     @Override
     public List<? extends DBName> exportObjects(Object client, String schema) {
-        return ((ShellDb2Client) client).selectTablesSimple(schema);
+        return ((ShellDb2Client) client).selectTablesSimple(null, schema);
     }
 
     @Override

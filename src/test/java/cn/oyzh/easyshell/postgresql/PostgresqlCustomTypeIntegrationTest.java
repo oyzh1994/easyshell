@@ -91,7 +91,7 @@ public class PostgresqlCustomTypeIntegrationTest {
                      ROW('[1.5,2.5)'::"price_range", ROW('Main St', 10001)::"address"));
                 """);
 
-        List<PostgresqlTypeDefinition> types = client.selectTypes(SOURCE_SCHEMA);
+                List<PostgresqlTypeDefinition> types = client.selectTypes(null, SOURCE_SCHEMA);
         String sourceDdl = String.join("\n", types.stream()
                 .map(PostgresqlTypeDefinition::getCreateDefinition).toList());
         assertTrue(sourceDdl, sourceDdl.contains("AS ENUM"));
@@ -123,9 +123,9 @@ public class PostgresqlCustomTypeIntegrationTest {
         String dump = Files.readString(dumpFile, StandardCharsets.UTF_8);
         assertTrue(dump, dump.contains("-- Custom types"));
         assertTrue(dump, dump.contains("AS RANGE"));
-        List<PostgresqlTypeDefinition> targetTypes = client.selectTypes(TARGET_SCHEMA);
+        List<PostgresqlTypeDefinition> targetTypes = client.selectTypes(null, TARGET_SCHEMA);
         assertTrue(targetTypes.stream().anyMatch(type -> type.getCreateDefinition().contains("AS RANGE")));
-        assertTrue(client.selectFunctions(TARGET_SCHEMA).stream()
+        assertTrue(client.selectFunctions(null, TARGET_SCHEMA).stream()
                 .noneMatch(function -> function.getName().startsWith("price_")));
         assertEquals(1, client.selectRecordCount(selectParamFor(TARGET_SCHEMA, TABLE)));
     }

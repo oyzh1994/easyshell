@@ -65,6 +65,7 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.conn.DBConnConfig;
@@ -702,7 +703,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<OracleTypeDefinition> selectTypes(String schema) {
+    public List<OracleTypeDefinition> selectTypes(String dbName,String schema) {
         try {
             Connection connection = this.connection(null, schema);
             List<OracleTypeDefinition> list = new ArrayList<>();
@@ -2915,7 +2916,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
 
     public void dropIndex(OracleIndex index) {
         String sql = "DROP INDEX " + DBUtil.wrap(index.getSchema(), index.getName(), DBDialect.ORACLE);
-        this.executeIndexSql(index.getSchema(), Collections.singletonList(sql));
+        this.executeIndexSql(null, index.getSchema(), Collections.singletonList(sql));
     }
 
     /**
@@ -2928,7 +2929,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public String selectTriggerDefinition(String database, String schema, String triggerName) {
         String scope = this.scopeOf(database, schema);
-        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(scope, triggerName));
+        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(null, scope, triggerName));
     }
 
     /**
@@ -2955,7 +2956,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public void dropTrigger(String database, String schema, String triggerName, String tableName) {
         String scope = this.scopeOf(database, schema);
         String sql = "DROP TRIGGER " + DBUtil.wrap(scope, triggerName, DBDialect.ORACLE);
-        this.executeTriggerSql(scope, List.of(sql));
+        this.executeTriggerSql(null, scope, List.of(sql));
     }
 
     @Override
@@ -3006,7 +3007,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public String selectTypeDefinition(String database, String schema, String typeName) {
         String scope = this.scopeOf(database, schema);
         // 复用已有的完整类型查询，避免重复拼装DDL
-        for (OracleTypeDefinition type : this.selectTypes(scope)) {
+        for (OracleTypeDefinition type : this.selectTypes(null, scope)) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
                 String definition = type.getCreateDefinition();
                 String body = type.getBodyDefinition();
@@ -3033,10 +3034,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void dropType(String database, String schema, String typeName, String objectType) {
-        String scope = this.scopeOf(database, schema);
-        String sql = "DROP TYPE " + DBUtil.wrap(scope, typeName, DBDialect.ORACLE) + " FORCE";
-        this.executeTypeSql(scope, List.of(sql));
+    public void dropType(DBTypeDefinition definition) {
+        String scope = this.scopeOf(definition.getDbName(), definition.getSchema());
+        String sql = "DROP TYPE " + DBUtil.wrap(scope, definition.getName(), DBDialect.ORACLE) + " FORCE";
+        this.executeTypeSql(null, scope, List.of(sql));
     }
 
     @Override
@@ -3145,14 +3146,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     //        return this.selectChecks(null, schema, tableName);
     //    }
 
-
-    /**
-     * 查询有外键的表
-     *
-     * @param schema 模式
-     * @return 结果
-     */
-    public List<String> selectForeignKeyTables(String schema) {
+    @Override
+    public List<String> selectForeignKeyTables(String dbName, String schema) {
         try {
             String sql = """
                     SELECT
@@ -3703,7 +3698,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         try {
             // 查询
-            OracleView view = this.selectView(schema, oldViewName);
+            OracleView view = this.selectView(null, schema, oldViewName);
             view.setName(newViewName);
             OracleCreateViewParam param = new OracleCreateViewParam(view);
             param.setSchema(schema);
@@ -4611,20 +4606,20 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询函数信息(简要信息)
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
-    public OracleFunction selectFunctionSimple(String schema, String functionName) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, functionName);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setFunctionName(functionName);
-        return this.selectFunction(param);
-    }
+//    /**
+//     * 查询函数信息(简要信息)
+//     *
+//     * @param schema       模式名称
+//     * @param functionName 函数名称
+//     * @return 函数对象
+//     */
+//    public OracleFunction selectFunctionSimple(String schema, String functionName) {
+//        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, functionName);
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        param.setFunctionName(functionName);
+//        return this.selectFunction(param);
+//    }
 
     /**
      * 查询函数
@@ -4744,7 +4739,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录对象
      */
-    public OracleRecord selectRecord(ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param) {
+    public OracleRecord selectRecord(ShellRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param =
+                (ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey>) p;
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();
@@ -4884,11 +4882,11 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         Connection connection = null;
         boolean cloneCreated = false;
         // 查询检查
-        List<OracleCheck> checks = this.selectChecks(schema, tableName);
+        List<OracleCheck> checks = this.selectChecks(null, schema, tableName);
         // 查询触发器
-        List<OracleTrigger> triggers = this.selectTriggers(schema, tableName);
+        List<OracleTrigger> triggers = this.selectTriggers(null, schema, tableName);
         // 查询外键
-        List<OracleForeignKey> foreignKeys = this.selectForeignKeys(schema, tableName);
+        List<OracleForeignKey> foreignKeys = this.selectForeignKeys(null, schema, tableName);
         if (checks != null) {
             for (OracleCheck check : checks) {
                 check.setName(cloneConstraintName(check.getName(), cloneSuffix));
@@ -4932,7 +4930,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             //            } else {
             //                sql = sql + " LIKE " + DBUtil.wrap(schema, tableName, DBDialect.ORACLE);
             //            }
-            String sql = this.showCreateTable(schema, tableName);
+            String sql = this.showCreateTable(null, schema, tableName);
             sql = sql.replace(DBUtil.wrap(schema, tableName, DBDialect.ORACLE), DBUtil.wrap(schema, newTableName, DBDialect.ORACLE));
             sql = renameNestedTableStores(sql, cloneSuffix);
             sql = renameTableConstraints(sql, cloneSuffix);
@@ -5225,7 +5223,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param newViewName 新视图名称
      */
     public void cloneView(String schema, String viewName, String newViewName) {
-        String sql = this.showCreateView(schema, viewName);
+        String sql = this.showCreateView(null, schema, viewName);
         try {
             sql = sql.replace("VIEW " + DBUtil.wrap(viewName, DBDialect.ORACLE), "VIEW " + DBUtil.wrap(newViewName, DBDialect.ORACLE));
             sql = sql.replace("VIEW " + DBUtil.wrap(schema, viewName, DBDialect.ORACLE), "VIEW " + DBUtil.wrap(schema, newViewName, DBDialect.ORACLE));
@@ -5248,7 +5246,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param newFunctionName 新函数名称
      */
     public void cloneFunction(String schema, String functionName, String newFunctionName) {
-        String sql = this.showCreateFunction(schema, functionName);
+        String sql = this.showCreateFunction(null, schema, functionName);
         try {
             if (StringUtil.isBlank(sql)) {
                 throw new ShellException("Function definition is empty");
@@ -5273,7 +5271,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param newProcedureName 新过程名称
      */
     public void cloneProcedure(String schema, String procedureName, String newProcedureName) {
-        String sql = this.showCreateProcedure(schema, procedureName);
+        String sql = this.showCreateProcedure(null, schema, procedureName);
         try {
             if (StringUtil.isBlank(sql)) {
                 throw new ShellException("Procedure definition is empty");
@@ -5288,6 +5286,45 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * 克隆视图
+     *
+     * @param database    库名称
+     * @param schema      模式名称
+     * @param viewName    原视图名称
+     * @param newViewName 新视图名称
+     */
+    @Override
+    public void cloneView(String database, String schema, String viewName, String newViewName) {
+        this.cloneView(this.scopeOf(database, schema), viewName, newViewName);
+    }
+
+    /**
+     * 克隆函数
+     *
+     * @param database        库名称
+     * @param schema          模式名称
+     * @param functionName    原函数名称
+     * @param newFunctionName 新函数名称
+     */
+    @Override
+    public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
+        this.cloneFunction(this.scopeOf(database, schema), functionName, newFunctionName);
+    }
+
+    /**
+     * 克隆过程
+     *
+     * @param database         库名称
+     * @param schema           模式名称
+     * @param procedureName    原过程名称
+     * @param newProcedureName 新过程名称
+     */
+    @Override
+    public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
+        this.cloneProcedure(this.scopeOf(database, schema), procedureName, newProcedureName);
     }
 
     /**
@@ -5480,7 +5517,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      */
     public List<String> selectParentTables(String schema, String table) {
         List<String> parents = new ArrayList<>();
-        List<OracleForeignKey> foreignKeys = this.selectForeignKeys(schema, table);
+        List<OracleForeignKey> foreignKeys = this.selectForeignKeys(null, schema, table);
         for (OracleForeignKey foreignKey : foreignKeys) {
             String parentTable = foreignKey.getReferencedTable();
             parents.add(parentTable);
@@ -5547,7 +5584,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
 
     @Override
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
-        String sql = this.showCreateSequence(schema, sequenceName);
+        String sql = this.showCreateSequence(null, schema, sequenceName);
         try {
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, DBDialect.ORACLE), "SEQUENCE " + DBUtil.wrap(newSequenceName, DBDialect.ORACLE));
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, DBDialect.ORACLE), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, DBDialect.ORACLE));
@@ -5629,7 +5666,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
 
     public void renameSequence(String schema, String oldSequenceName, String newSequenceName) {
         try {
-            this.cloneSequence(schema, oldSequenceName, newSequenceName);
+            this.cloneSequence(null, schema, oldSequenceName, newSequenceName);
             OracleSequence sequence = new OracleSequence();
             sequence.setSchema(schema);
             sequence.setName(oldSequenceName);

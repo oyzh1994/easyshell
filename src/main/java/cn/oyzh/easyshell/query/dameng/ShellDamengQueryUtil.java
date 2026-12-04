@@ -185,7 +185,7 @@ public class ShellDamengQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<DamengTable> tables = client.selectTablesSimple(INDEX.currentScope());
+                List<DamengTable> tables = client.selectTablesSimple(INDEX.currentScope(), null);
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -208,7 +208,7 @@ public class ShellDamengQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<DamengView> views = client.selectViewsSimple(INDEX.currentScope());
+                List<DamengView> views = client.selectViewsSimple(INDEX.currentScope(), null);
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -254,7 +254,7 @@ public class ShellDamengQueryUtil {
         }
         ThreadUtil.start(() -> {
             try {
-                List<DamengProcedure> procedures = client.selectProceduresSimple(INDEX.currentScope());
+                List<DamengProcedure> procedures = client.selectProceduresSimple(null, INDEX.currentScope());
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -300,10 +300,10 @@ public class ShellDamengQueryUtil {
                                   ShellQueryIndex.Scope<DamengTable, DamengView, DamengFunction,
                                           DamengProcedure, DamengSequence, Object> index) {
         try {
-            List<DamengTable> tables = client.selectTablesSimple(schema);
-            List<DamengView> views = client.selectViewsSimple(schema);
+            List<DamengTable> tables = client.selectTablesSimple(null, schema);
+            List<DamengView> views = client.selectViewsSimple(null, schema);
             List<DamengFunction> functions = client.selectFunctionsSimple(schema);
-            List<DamengProcedure> procedures = client.selectProceduresSimple(schema);
+            List<DamengProcedure> procedures = client.selectProceduresSimple(null, schema);
             List<DamengSequence> sequences = client.<DamengSequence>selectSequencesSimple(schema);
             if (!isAvailable(client)) {
                 return;

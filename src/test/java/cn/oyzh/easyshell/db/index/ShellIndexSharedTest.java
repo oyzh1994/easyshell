@@ -376,16 +376,17 @@ public class ShellIndexSharedTest {
                 cn.oyzh.easyshell.h2.ShellH2Client.class,
                 cn.oyzh.easyshell.sqlite.ShellSqliteClient.class
         );
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("selectIndexes", String.class));
         assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
-                "selectIndexDefinition", String.class, String.class));
+                "selectIndexes", String.class, String.class, String.class));
         assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
-                "executeIndexSql", String.class, List.class));
+                "selectIndexDefinition", String.class, String.class, String.class));
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
+                "executeIndexSql", String.class, String.class, List.class));
         for (Class<?> client : clients) {
             assertTrue(client.getSimpleName(),
                     cn.oyzh.fx.db.DBClient.class.isAssignableFrom(client));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("selectIndexes", String.class));
+                    client.getMethod("selectIndexes", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
                     client.getDeclaredMethod("selectIndexes", ShellIndexSelectParam.class));
         }

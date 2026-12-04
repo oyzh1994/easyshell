@@ -164,7 +164,7 @@ public class ShellDb2FunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBObj
         try {
             this.setLoaded(true);
             this.setLoading(true);
-            Db2Function function = this.client().selectFunction(this.dbName(), this.functionName());
+            Db2Function function = this.client().selectFunction(null, this.dbName(), this.functionName());
             if (function != null) {
                 this.value().copy(function);
             }

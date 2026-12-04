@@ -87,7 +87,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
             this.message("Importing Records of Table " + tableName);
             // 复制模式
             if (this.config.isCopyMode()) {
-                this.dbClient.clearTable(this.schema, tableName);
+                this.dbClient.clearTable(null, this.schema, tableName);
             }
             DamengColumns columns = new DamengColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), file.getScope(), tableName)));
             if (columns.isIdentityAutoIncrementType()) {

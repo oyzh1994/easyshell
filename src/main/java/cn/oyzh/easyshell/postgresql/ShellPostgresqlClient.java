@@ -1,10 +1,5 @@
 package cn.oyzh.easyshell.postgresql;
 
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
-import cn.oyzh.fx.db.DBView;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -74,23 +69,29 @@ import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBRawQueryResults;
+import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.fx.db.param.ShellTypeSelectParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -4381,18 +4382,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         return !this.selectTypes(param).isEmpty();
     }
 
-    /**
-     * 删除类型（指定库）
-     *
-     * @param database   库名称
-     * @param scope      模式名称
-     * @param typeName   类型名称
-     * @param objectType 对象类型
-     */
-    public void dropType(String database, String scope, String typeName, String objectType) {
-        String keyword = StringUtil.equalsIgnoreCase(objectType, PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN) ? "DOMAIN" : "TYPE";
-        String sql = "DROP " + keyword + " " + DBUtil.wrap(scope, typeName, DBDialect.POSTGRESQL);
-        this.executeTypeSql(database, scope, List.of(sql));
+    @Override
+    public void dropType(DBTypeDefinition definition) {
+        String keyword = StringUtil.equalsIgnoreCase(definition.getObjectType(), PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN) ? "DOMAIN" : "TYPE";
+        String sql = "DROP " + keyword + " " + DBUtil.wrap(definition.getSchema(), definition.getName(), DBDialect.POSTGRESQL);
+        this.executeTypeSql(definition.getDbName(), definition.getSchema(), List.of(sql));
     }
 
     /**
@@ -4403,29 +4397,29 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param database 库名称
      */
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
-//        if (CollectionUtil.isEmpty(sqlList)) {
-//            return;
-//        }
-//        Connection connection = null;
-//        try {
-//            connection = this.getConnManager().connection(database, null);
-//            connection.setAutoCommit(false);
-//            Statement statement = connection.createStatement();
-//            for (String sql : sqlList) {
-//                if (StringUtil.isBlank(sql)) {
-//                    continue;
-//                }
-//                String execSql = ShellIndexHelper.stripTerminator(sql);
-//                this.printSql(execSql);
-//                statement.execute(execSql);
-//            }
-//            connection.commit();
-//            IOUtil.close(statement);
-//        } catch (Exception ex) {
-//            ex.printStackTrace();
-//            DBUtil.rollback(connection);
-//            throw new ShellException(ex);
-//        }
+        //        if (CollectionUtil.isEmpty(sqlList)) {
+        //            return;
+        //        }
+        //        Connection connection = null;
+        //        try {
+        //            connection = this.getConnManager().connection(database, null);
+        //            connection.setAutoCommit(false);
+        //            Statement statement = connection.createStatement();
+        //            for (String sql : sqlList) {
+        //                if (StringUtil.isBlank(sql)) {
+        //                    continue;
+        //                }
+        //                String execSql = ShellIndexHelper.stripTerminator(sql);
+        //                this.printSql(execSql);
+        //                statement.execute(execSql);
+        //            }
+        //            connection.commit();
+        //            IOUtil.close(statement);
+        //        } catch (Exception ex) {
+        //            ex.printStackTrace();
+        //            DBUtil.rollback(connection);
+        //            throw new ShellException(ex);
+        //        }
         List<String> list = new ArrayList<>();
         for (String sql : sqlList) {
             String execSql = ShellIndexHelper.stripTerminator(sql);
@@ -4474,7 +4468,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     """;
             this.printSql(sql);
 
-            String scope=this.scopeOf(param);
+            String scope = this.scopeOf(param);
             PreparedStatement statement = this.connection(param).prepareStatement(sql);
             statement.setString(1, scope);
             statement.setString(2, param.getTableName());
@@ -4508,15 +4502,15 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 查询有外键的表
-//     *
-//     * @param schema 模式
-//     * @return 结果
-//     */
-//    public List<String> selectForeignKeyTables(String schema) {
-//        return this.selectForeignKeyTables(null, schema);
-//    }
+    //    /**
+    //     * 查询有外键的表
+    //     *
+    //     * @param schema 模式
+    //     * @return 结果
+    //     */
+    //    public List<String> selectForeignKeyTables(String schema) {
+    //        return this.selectForeignKeyTables(null, schema);
+    //    }
 
     /**
      * 查询有外键的表
@@ -6143,7 +6137,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录对象
      */
-    public PostgresqlRecord selectRecord(ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param) {
+    public PostgresqlRecord selectRecord(ShellRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param =
+                (ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey>) p;
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -6883,7 +6880,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     public List<String> selectParentTables(String schema, String table) {
         List<String> parents = new ArrayList<>();
-        List<PostgresqlForeignKey> foreignKeys = this.selectForeignKeys(schema, table);
+        List<PostgresqlForeignKey> foreignKeys = this.selectForeignKeys(null, schema, table);
         for (PostgresqlForeignKey foreignKey : foreignKeys) {
             String parentTable = foreignKey.getReferencedTable();
             parents.add(parentTable);

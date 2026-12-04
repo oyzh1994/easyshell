@@ -65,6 +65,7 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.conn.DBConnConfig;
@@ -1017,7 +1018,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<DamengTypeDefinition> selectTypes(String schema) {
+    public List<DamengTypeDefinition> selectTypes(String dbName,String schema) {
         try {
             Connection connection = this.connection(null, schema);
             List<DamengTypeDefinition> types = new ArrayList<>();
@@ -1385,7 +1386,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             // 达梦字段字典不区分默认值表达式和虚列表达式，结合建表语句识别。
             String createSql = "";
             try {
-                createSql = this.showCreateTable(schema, tableName);
+                createSql = this.showCreateTable(null, schema, tableName);
             } catch (Exception ignored) {
                 // 视图等对象没有表 DDL，不影响字段读取。
             }
@@ -1441,7 +1442,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 column.setAutoIncrement(isIdentity);
                 if (!isView) {
                     try {
-                        String ddl = this.showCreateTable(schema, name);
+                        String ddl = this.showCreateTable(null, schema, name);
                         if (ddl.toUpperCase().contains("IDENTITY")) {
                             column.setAutoIncrementType("IDENTITY");
                         } else if (ddl.toUpperCase().contains("AUTO_INCREMENT")) {
@@ -2232,75 +2233,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询索引列表
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 索引列表
-     */
-    public List<DamengIndex> selectIndexes(String schema, String tableName) {
-        try {
-            Connection connection = this.connection(null, schema);
-            String sql = """
-                    SELECT
-                        I.INDEX_NAME AS "Key_name",
-                        C.COLUMN_NAME AS "Column_name",
-                        C.COLUMN_POSITION AS "Seq_in_index",
-                        CASE WHEN I.UNIQUENESS='UNIQUE' THEN 0 ELSE 1 END AS "Non_unique",
-                        CASE WHEN I.INDEX_TYPE='NORMAL' THEN 'BTREE' ELSE I.INDEX_TYPE END AS "Index_type"
-                    FROM 
-                        ALL_INDEXES I
-                    JOIN 
-                        ALL_IND_COLUMNS C 
-                    ON 
-                        I.INDEX_NAME = C.INDEX_NAME 
-                    AND 
-                        I.OWNER = C.INDEX_OWNER
-                    WHERE 
-                        I.TABLE_OWNER = ? 
-                    AND 
-                        I.TABLE_NAME = ? 
-                    AND 
-                        I.INDEX_TYPE != 'PRIMARY'
-                    ORDER BY 
-                        I.INDEX_NAME, C.COLUMN_POSITION
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, schema);
-            statement.setString(2, tableName);
-            ResultSet resultSet = statement.executeQuery();
-            // 打印元数据
-            DBUtil.printMetaData(resultSet);
-            Map<String, DamengIndex> indexMap = new HashMap<>();
-            while (resultSet.next()) {
-                String keyName = resultSet.getString("Key_name");
-                // 主键类型的跳过
-                if ("Primary".equalsIgnoreCase(keyName)) {
-                    continue;
-                }
-                DamengIndex tableIndex = indexMap.get(keyName);
-                String columnName = resultSet.getString("Column_name");
-                if (tableIndex == null) {
-                    int noneUnique = resultSet.getInt("Non_unique");
-                    int seqInIndex = resultSet.getInt("Seq_in_index");
-                    String indexType = resultSet.getString("Index_type");
-                    tableIndex = new DamengIndex();
-                    tableIndex.setName(keyName);
-                    tableIndex.setSeqIndex(seqInIndex);
-                    tableIndex.type(indexType, noneUnique);
-                    indexMap.put(keyName, tableIndex);
-                }
-                tableIndex.addColumn(columnName);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return new ArrayList<>(indexMap.values());
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-    }
+
 
     //    /**
     //     * 查询索引列表（模式级别，包含所属表名称）
@@ -2487,7 +2420,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     @Override
     public void dropIndex(String database, String schema, String indexName) {
         String sql = "DROP INDEX " + DBUtil.wrap(database, schema, indexName, DBDialect.DAMENG);
-        this.executeIndexSql(schema, List.of(sql));
+        this.executeIndexSql(null, schema, List.of(sql));
     }
 
     /**
@@ -2500,7 +2433,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      */
     public String selectTriggerDefinition(String database, String schema, String triggerName) {
         String scope = this.scopeOf(database, schema);
-        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(scope, triggerName));
+        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(null, scope, triggerName));
     }
 
     //    /**
@@ -2591,7 +2524,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public String selectTypeDefinition(String database, String schema, String typeName) {
         String scope = this.scopeOf(database, schema);
         // 复用已有的完整类型查询，避免重复拼装DDL
-        for (DamengTypeDefinition type : this.selectTypes(scope)) {
+        for (DamengTypeDefinition type : this.selectTypes(null, scope)) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
                 return ShellTypeHelper.stripTerminator(type.getCreateDefinition());
             }
@@ -2612,20 +2545,13 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         return !this.selectTypes(new ShellTypeSelectParam(scope, scope, typeName)).isEmpty();
     }
 
-    /**
-     * 删除类型
-     *
-     * @param database   库名称
-     * @param schema     模式名称
-     * @param typeName   类型名称
-     * @param objectType 对象类型
-     */
-    public void dropType(String database, String schema, String typeName, String objectType) {
-        String scope = this.scopeOf(database, schema);
+    @Override
+    public void dropType(DBTypeDefinition definition) {
+        String scope = this.scopeOf(definition.getDbName(), definition.getSchema());
         // 达梦的类（CLASS）与对象类型（TYPE）使用不同的删除关键字
-        String keyword = StringUtil.equalsIgnoreCase(objectType, "CLASS") ? "CLASS" : "TYPE";
-        String sql = "DROP " + keyword + " " + DBUtil.wrap(scope, typeName, DBDialect.DAMENG);
-        this.executeTypeSql(scope, List.of(sql));
+        String keyword = StringUtil.equalsIgnoreCase(definition.getObjectType(), "CLASS") ? "CLASS" : "TYPE";
+        String sql = "DROP " + keyword + " " + DBUtil.wrap(scope, definition.getName(), DBDialect.DAMENG);
+        this.executeTypeSql(null, scope, List.of(sql));
     }
 
     /**
@@ -3292,7 +3218,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         schema = this.scopeOf(database, schema);
         try {
             // 查询
-            DamengView view = this.selectView(schema, oldViewName);
+            DamengView view = this.selectView(null, schema, oldViewName);
             view.setName(newViewName);
             DamengCreateViewParam param = new DamengCreateViewParam(view);
             param.setSchema(schema);
@@ -4066,20 +3992,20 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询函数信息(简要信息)
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 函数对象
-     */
-    public DamengFunction selectFunctionSimple(String schema, String functionName) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, functionName);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setFunctionName(functionName);
-        return this.selectFunction(param);
-    }
+//    /**
+//     * 查询函数信息(简要信息)
+//     *
+//     * @param schema       模式名称
+//     * @param functionName 函数名称
+//     * @return 函数对象
+//     */
+//    public DamengFunction selectFunctionSimple(String schema, String functionName) {
+//        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, functionName);
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        param.setFunctionName(functionName);
+//        return this.selectFunction(param);
+//    }
 
     /**
      * 查询函数
@@ -4190,7 +4116,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录对象
      */
-    public DamengRecord selectRecord(ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param) {
+    public DamengRecord selectRecord(ShellRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param =
+                (ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey>) p;
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();
@@ -4321,11 +4250,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      */
     public String cloneTable(String schema, String tableName, String newTableName, boolean includeRecord) {
         // 查询检查
-        List<DamengCheck> checks = this.selectChecks(schema, tableName);
+        List<DamengCheck> checks = this.selectChecks(null, schema, tableName);
         // 查询触发器
-        List<DamengTrigger> triggers = this.selectTriggers(schema, tableName);
+        List<DamengTrigger> triggers = this.selectTriggers(null, schema, tableName);
         // 查询外键
-        List<DamengForeignKey> foreignKeys = this.selectForeignKeys(schema, tableName);
+        List<DamengForeignKey> foreignKeys = this.selectForeignKeys(null, schema, tableName);
         if (checks != null) {
             for (DamengCheck check : checks) {
                 check.setName(check.getName() + DBUtil.genCloneName());
@@ -4369,7 +4298,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             //            } else {
             //                sql = sql + " LIKE " + DBUtil.wrap(schema, tableName, DBDialect.DAMENG);
             //            }
-            String sql = this.showCreateTable(schema, tableName);
+            String sql = this.showCreateTable(null, schema, tableName);
             sql = sql.replace(DBUtil.wrap(schema, tableName, DBDialect.DAMENG), DBUtil.wrap(schema, newTableName, DBDialect.DAMENG));
             this.printSql(sql);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -4433,7 +4362,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param newViewName 新视图名称
      */
     public void cloneView(String schema, String viewName, String newViewName) {
-        String sql = this.showCreateView(schema, viewName);
+        String sql = this.showCreateView(null, schema, viewName);
         try {
             sql = sql.replace("VIEW " + DBUtil.wrap(viewName, DBDialect.DAMENG), "VIEW " + DBUtil.wrap(newViewName, DBDialect.DAMENG));
             sql = sql.replace("VIEW " + DBUtil.wrap(schema, viewName, DBDialect.DAMENG), "VIEW " + DBUtil.wrap(schema, newViewName, DBDialect.DAMENG));
@@ -4456,7 +4385,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param newFunctionName 新函数名称
      */
     public void cloneFunction(String schema, String functionName, String newFunctionName) {
-        String sql = this.showCreateFunction(schema, functionName);
+        String sql = this.showCreateFunction(null, schema, functionName);
         try {
             sql = sql.replace("FUNCTION " + DBUtil.wrap(functionName, DBDialect.DAMENG), "FUNCTION " + DBUtil.wrap(newFunctionName, DBDialect.DAMENG));
             sql = sql.replace("FUNCTION " + DBUtil.wrap(schema, functionName, DBDialect.DAMENG), "FUNCTION " + DBUtil.wrap(schema, newFunctionName, DBDialect.DAMENG));
@@ -4479,7 +4408,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param newProcedureName 新过程名称
      */
     public void cloneProcedure(String schema, String procedureName, String newProcedureName) {
-        String sql = this.showCreateProcedure(schema, procedureName);
+        String sql = this.showCreateProcedure(null, schema, procedureName);
         try {
             sql = sql.replace("PROCEDURE " + DBUtil.wrap(procedureName, DBDialect.DAMENG), "PROCEDURE " + DBUtil.wrap(newProcedureName, DBDialect.DAMENG));
             sql = sql.replace("PROCEDURE " + DBUtil.wrap(schema, procedureName, DBDialect.DAMENG), "PROCEDURE " + DBUtil.wrap(schema, newProcedureName, DBDialect.DAMENG));
@@ -4492,6 +4421,45 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
+    }
+
+    /**
+     * 克隆视图
+     *
+     * @param database    库名称
+     * @param schema      模式名称
+     * @param viewName    原视图名称
+     * @param newViewName 新视图名称
+     */
+    @Override
+    public void cloneView(String database, String schema, String viewName, String newViewName) {
+        this.cloneView(this.scopeOf(database, schema), viewName, newViewName);
+    }
+
+    /**
+     * 克隆函数
+     *
+     * @param database        库名称
+     * @param schema          模式名称
+     * @param functionName    原函数名称
+     * @param newFunctionName 新函数名称
+     */
+    @Override
+    public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
+        this.cloneFunction(this.scopeOf(database, schema), functionName, newFunctionName);
+    }
+
+    /**
+     * 克隆过程
+     *
+     * @param database         库名称
+     * @param schema           模式名称
+     * @param procedureName    原过程名称
+     * @param newProcedureName 新过程名称
+     */
+    @Override
+    public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
+        this.cloneProcedure(this.scopeOf(database, schema), procedureName, newProcedureName);
     }
 
     /**
@@ -4607,7 +4575,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      */
     public List<String> selectParentTables(String schema, String table) {
         List<String> parents = new ArrayList<>();
-        List<DamengForeignKey> foreignKeys = this.selectForeignKeys(schema, table);
+        List<DamengForeignKey> foreignKeys = this.selectForeignKeys(null, schema, table);
         for (DamengForeignKey foreignKey : foreignKeys) {
             String parentTable = foreignKey.getReferencedTable();
             parents.add(parentTable);
@@ -4674,7 +4642,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
 
     @Override
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
-        String sql = this.showCreateSequence(schema, sequenceName);
+        String sql = this.showCreateSequence(null, schema, sequenceName);
         try {
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, DBDialect.DAMENG), "SEQUENCE " + DBUtil.wrap(newSequenceName, DBDialect.DAMENG));
             sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, DBDialect.DAMENG), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, DBDialect.DAMENG));
@@ -4756,7 +4724,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
 
     public void renameSequence(String schema, String oldSequenceName, String newSequenceName) {
         try {
-            this.cloneSequence(schema, oldSequenceName, newSequenceName);
+            this.cloneSequence(null, schema, oldSequenceName, newSequenceName);
             DamengSequence sequence = new DamengSequence();
             sequence.setSchema(schema);
             sequence.setName(oldSequenceName);

@@ -91,7 +91,7 @@ public class ShellMariadbDataDumpHandler extends DBDataDumpHandler {
                 }
             } else if (this.dumpType == 2) {
                 try {
-                    MariadbTable table = this.dbClient.selectTable(this.dbName, this.tableName);
+                    MariadbTable table = this.dbClient.selectTable(this.dbName, null, this.tableName);
                     this.dumpTable(table);
                 } catch (Exception ex) {
                     this.handleDumpError(ex);
@@ -121,7 +121,7 @@ public class ShellMariadbDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTable() throws Exception {
-        List<MariadbTable> tables = this.dbClient.selectTables(this.dbName);
+        List<MariadbTable> tables = this.dbClient.selectTables(this.dbName, null);
         if (CollectionUtil.isNotEmpty(tables)) {
             for (MariadbTable table : tables) {
                 try {
@@ -211,7 +211,7 @@ public class ShellMariadbDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpView() throws Exception {
-        List<MariadbView> views = this.dbClient.selectViews(this.dbName);
+        List<MariadbView> views = this.dbClient.selectViews(this.dbName, null);
         if (CollectionUtil.isNotEmpty(views)) {
             for (MariadbView view : views) {
                 try {
@@ -242,7 +242,7 @@ public class ShellMariadbDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpFunction() throws Exception {
-        List<MariadbFunction> functions = this.dbClient.selectFunctions(this.dbName);
+        List<MariadbFunction> functions = this.dbClient.selectFunctions(this.dbName, null);
         if (CollectionUtil.isNotEmpty(functions)) {
             for (MariadbFunction function : functions) {
                 try {
@@ -273,7 +273,7 @@ public class ShellMariadbDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpProcedure() throws Exception {
-        List<MariadbProcedure> procedures = this.dbClient.selectProcedures(this.dbName);
+        List<MariadbProcedure> procedures = this.dbClient.selectProcedures(this.dbName, null);
         if (CollectionUtil.isNotEmpty(procedures)) {
             for (MariadbProcedure procedure : procedures) {
                 try {
@@ -304,7 +304,7 @@ public class ShellMariadbDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<MariadbTrigger> triggers = this.dbClient.selectTriggers(this.dbName);
+        List<MariadbTrigger> triggers = this.dbClient.selectTriggers(this.dbName, null, null);
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (MariadbTrigger trigger : triggers) {
                 try {

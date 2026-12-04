@@ -67,7 +67,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
     private void dumpDatabase() throws Exception {
         this.fileWriter.writeLine("CREATE SCHEMA IF NOT EXISTS "
                 + H2GeneratorUtil.quote(this.schema) + ";");
-        for (H2Table table : this.client.<H2Table>selectTablesSimple(this.schema)) {
+        for (H2Table table : this.client.<H2Table>selectTablesSimple(null, this.schema)) {
             this.checkInterrupt();
             try {
                 this.dumpTable(table.getName(), false);
@@ -75,7 +75,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (H2Index index : this.client.<H2Index>selectIndexes(this.schema)) {
+        for (H2Index index : this.client.<H2Index>selectIndexes(null, this.schema, null)) {
             if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }
@@ -87,7 +87,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (H2View view : this.client.<H2View>selectViewsSimple(this.schema)) {
+        for (H2View view : this.client.<H2View>selectViewsSimple(null, this.schema)) {
             this.checkInterrupt();
             try {
                 // 视图 DDL 由 VIEW_DEFINITION 重建
@@ -101,7 +101,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (H2Trigger trigger : this.client.<H2Trigger>selectTriggers(this.schema)) {
+        for (H2Trigger trigger : this.client.<H2Trigger>selectTriggers(null, this.schema, null)) {
             if (StringUtil.isBlank(trigger.getDefinition())) {
                 continue;
             }
@@ -121,7 +121,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
 
     private void dumpTable(String tableName, boolean writeDependencies) throws Exception {
         tableName = this.client.canonicalObjectName(this.schema, tableName);
-        H2Table table = this.client.selectTable(this.schema, tableName);
+        H2Table table = this.client.selectTable(null, this.schema, tableName);
         if (table == null) {
             throw new IllegalArgumentException("H2 table does not exist: " + tableName);
         }
@@ -164,7 +164,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     private void dumpTableIndexes(String tableName) throws Exception {
-        for (H2Index index : this.client.<H2Index>selectIndexes(this.schema, tableName)) {
+        for (H2Index index : this.client.<H2Index>selectIndexes(null, this.schema, tableName)) {
             if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }

@@ -187,7 +187,7 @@ public class ShellMysqlQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 String database = INDEX.currentScope();
-                List<MysqlTable> tables = client.selectTablesSimple(database);
+                List<MysqlTable> tables = client.selectTablesSimple(database, null);
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -211,7 +211,7 @@ public class ShellMysqlQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 String database = INDEX.currentScope();
-                List<MysqlView> views = client.selectViewsSimple(database);
+                List<MysqlView> views = client.selectViewsSimple(database, null);
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -259,7 +259,7 @@ public class ShellMysqlQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 String database = INDEX.currentScope();
-                List<MysqlProcedure> procedures = client.selectProceduresSimple(database);
+                List<MysqlProcedure> procedures = client.selectProceduresSimple(database, null);
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -306,10 +306,10 @@ public class ShellMysqlQueryUtil {
                                   ShellQueryIndex.Scope<MysqlTable, MysqlView, MysqlFunction,
                                           MysqlProcedure, Object, MysqlEvent> index) {
         try {
-            List<MysqlTable> tables = client.selectTablesSimple(database);
-            List<MysqlView> views = client.selectViewsSimple(database);
+            List<MysqlTable> tables = client.selectTablesSimple(database, null);
+            List<MysqlView> views = client.selectViewsSimple(database, null);
             List<MysqlFunction> functions = client.selectFunctionsSimple(database);
-            List<MysqlProcedure> procedures = client.selectProceduresSimple(database);
+            List<MysqlProcedure> procedures = client.selectProceduresSimple(database, null);
             List<MysqlEvent> events = client.selectEventsSimple(database);
             if (!isAvailable(client)) {
                 return;

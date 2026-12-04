@@ -65,8 +65,8 @@ public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellD
     @Override
     protected List<H2Routine> selectItems() {
         return this.kind == H2RoutineKind.FUNCTION
-                ? this.client().selectFunctions(this.schema())
-                : this.client().selectProcedures(this.schema());
+        ? this.client().selectFunctions(null, this.schema())
+        : this.client().selectProcedures(null, this.schema());
     }
 
     @Override

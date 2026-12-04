@@ -155,13 +155,13 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
     private void transportDependencies(String objectName, String type) {
         if ("index".equalsIgnoreCase(type)) {
             for (SQLiteIndex index : this.sourceClient.<SQLiteIndex>selectIndexes(
-                    this.sourceDatabase, objectName)) {
+                    this.sourceDatabase, null, objectName)) {
                 this.transportDependency("INDEX", index.getName(), index.getDefinition());
             }
             return;
         }
         for (SQLiteTrigger trigger : this.sourceClient.<SQLiteTrigger>selectTriggers(
-                this.sourceDatabase, objectName)) {
+                this.sourceDatabase, null, objectName)) {
             this.transportDependency("TRIGGER", trigger.getName(), trigger.getCreateDefinition());
         }
     }

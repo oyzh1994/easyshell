@@ -37,7 +37,7 @@ public class ShellH2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObje
 
     @Override
     protected List<H2Table> selectItems() {
-        return this.client().selectTablesSimple(this.dbName());
+        return this.client().selectTablesSimple(null, this.dbName());
     }
 
     @Override

@@ -137,7 +137,7 @@ public class ShellMariadbFunctionTreeItem extends ShellDBFunctionTreeItem<ShellD
         try {
             this.setLoaded(true);
             this.setLoading(true);
-            MariadbFunction function = this.client().selectFunction(this.dbName(), this.functionName());
+            MariadbFunction function = this.client().selectFunction(this.dbName(), null, this.functionName());
             if (function != null) {
                 this.value().copy(function);
             }

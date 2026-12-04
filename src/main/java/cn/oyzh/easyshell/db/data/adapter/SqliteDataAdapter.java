@@ -59,8 +59,8 @@ public class SqliteDataAdapter implements ShellDataAdapter {
     public List<? extends DBName> objects(Object client, String dbName, ShellDataObjectType type) {
         ShellSqliteClient dbClient = (ShellSqliteClient) client;
         return switch (type) {
-            case TABLE -> dbClient.selectTables(dbName);
-            case VIEW -> dbClient.selectViews(dbName);
+            case TABLE -> dbClient.selectTables(dbName, null);
+            case VIEW -> dbClient.selectViews(dbName, null);
             default -> List.of();
         };
     }

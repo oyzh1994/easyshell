@@ -91,7 +91,7 @@ public class ShellMysqlDataDumpHandler extends DBDataDumpHandler {
                 }
             } else if (this.dumpType == 2) {
                 try {
-                    MysqlTable table = this.dbClient.selectTable(this.dbName, this.tableName);
+                    MysqlTable table = this.dbClient.selectTable(this.dbName, null, this.tableName);
                     this.dumpTable(table);
                 } catch (Exception ex) {
                     this.handleDumpError(ex);
@@ -121,7 +121,7 @@ public class ShellMysqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTable() throws Exception {
-        List<MysqlTable> tables = this.dbClient.selectTables(this.dbName);
+        List<MysqlTable> tables = this.dbClient.selectTables(this.dbName, null);
         if (CollectionUtil.isNotEmpty(tables)) {
             for (MysqlTable table : tables) {
                 try {
@@ -211,7 +211,7 @@ public class ShellMysqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpView() throws Exception {
-        List<MysqlView> views = this.dbClient.selectViews(this.dbName);
+        List<MysqlView> views = this.dbClient.selectViews(this.dbName, null);
         if (CollectionUtil.isNotEmpty(views)) {
             for (MysqlView view : views) {
                 try {
@@ -242,7 +242,7 @@ public class ShellMysqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpFunction() throws Exception {
-        List<MysqlFunction> functions = this.dbClient.selectFunctions(this.dbName);
+        List<MysqlFunction> functions = this.dbClient.selectFunctions(this.dbName, null);
         if (CollectionUtil.isNotEmpty(functions)) {
             for (MysqlFunction function : functions) {
                 try {
@@ -273,7 +273,7 @@ public class ShellMysqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpProcedure() throws Exception {
-        List<MysqlProcedure> procedures = this.dbClient.selectProcedures(this.dbName);
+        List<MysqlProcedure> procedures = this.dbClient.selectProcedures(this.dbName, null);
         if (CollectionUtil.isNotEmpty(procedures)) {
             for (MysqlProcedure procedure : procedures) {
                 try {
@@ -304,7 +304,7 @@ public class ShellMysqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<MysqlTrigger> triggers = this.dbClient.selectTriggers(this.dbName);
+        List<MysqlTrigger> triggers = this.dbClient.selectTriggers(this.dbName, null, null);
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (MysqlTrigger trigger : triggers) {
                 try {

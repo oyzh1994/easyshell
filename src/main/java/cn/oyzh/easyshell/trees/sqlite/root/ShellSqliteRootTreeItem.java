@@ -257,22 +257,22 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
 
     @Override
     public List<? extends DBIndex> selectIndexes() {
-        return this.client().selectIndexes(this.dbName());
+        return this.client().selectIndexes(this.dbName(), null, null);
     }
 
     @Override
     public String selectIndexDefinition(String indexName) {
-        return this.client().selectIndexDefinition(this.dbName(), indexName);
+        return this.client().selectIndexDefinition(this.dbName(), null, indexName);
     }
 
     @Override
     public void executeIndexSql(List<String> sqlList) {
-        this.client().executeIndexSql(this.dbName(), sqlList);
+        this.client().executeIndexSql(this.dbName(), null, sqlList);
     }
 
     @Override
     public boolean existIndex(String indexName) {
-        return this.client().existIndex(this.dbName(), indexName);
+        return this.client().existIndex(this.dbName(), null, indexName);
     }
 
     @Override
@@ -305,27 +305,27 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
 
     @Override
     public List<? extends DBTrigger> selectTriggers() {
-        return this.client().selectTriggers(this.dbName());
+        return this.client().selectTriggers(this.dbName(), null, null);
     }
 
     @Override
     public String selectTriggerDefinition(String triggerName) {
-        return this.client().selectTriggerDefinition(this.dbName(), triggerName);
+        return this.client().selectTriggerDefinition(this.dbName(), null, triggerName);
     }
 
     @Override
     public void executeTriggerSql(List<String> sqlList) {
-        this.client().executeTriggerSql(this.dbName(), sqlList);
+        this.client().executeTriggerSql(this.dbName(), null, sqlList);
     }
 
     @Override
     public boolean existTrigger(String triggerName) {
-        return this.client().existTrigger(this.dbName(), triggerName);
+        return this.client().existTrigger(this.dbName(), null, triggerName);
     }
 
     @Override
     public void dropTrigger(String triggerName, String tableName) {
-        this.client().dropTrigger(this.dbName(), triggerName, tableName);
+        this.client().dropTrigger(this.dbName(), null, triggerName, tableName);
     }
 
     @Override

@@ -297,20 +297,21 @@ public class ShellTriggerSharedTest {
                 cn.oyzh.easyshell.h2.ShellH2Client.class,
                 cn.oyzh.easyshell.sqlite.ShellSqliteClient.class
         );
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("selectTriggers", String.class));
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
+                "selectTriggers", String.class, String.class, String.class));
         for (Class<?> client : clients) {
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("selectTriggers", String.class));
+                    client.getMethod("selectTriggers", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
                     client.getDeclaredMethod("selectTriggers", ShellTriggerSelectParam.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("selectTriggerDefinition", String.class, String.class));
+                    client.getMethod("selectTriggerDefinition", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("existTrigger", String.class, String.class));
+                    client.getMethod("existTrigger", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("dropTrigger", String.class, String.class, String.class));
+                    client.getMethod("dropTrigger", String.class, String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("executeTriggerSql", String.class, List.class));
+                    client.getMethod("executeTriggerSql", String.class, String.class, List.class));
         }
     }
 

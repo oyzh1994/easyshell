@@ -164,7 +164,7 @@ public class ShellOracleFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDB
         try {
             this.setLoaded(true);
             this.setLoading(true);
-            OracleFunction function = this.client().selectFunction(this.dbName(), this.functionName());
+            OracleFunction function = this.client().selectFunction(null, this.dbName(), this.functionName());
             if (function != null) {
                 this.value().copy(function);
             }

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mongo.bucket;
 
+import cn.oyzh.easyshell.mongo.record.MongoRecordPrimaryKey;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -186,7 +187,7 @@ public class ShellMongoBucketTreeItem extends ShellMongoTreeItem<ShellMongoBucke
      * @return 分页结果
      */
     public Paging<MongoBucketFile> recordPage(long pageNo, long limit, List<MongoRecordFilter> filters, MongoColumns columns) throws Exception {
-        ShellRecordSelectParam<MongoColumn, Object> param = new ShellRecordSelectParam<>(this.dbName(), null);
+        ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);

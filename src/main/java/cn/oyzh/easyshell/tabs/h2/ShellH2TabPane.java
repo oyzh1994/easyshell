@@ -441,7 +441,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
             this.select(existing);
             return;
         }
-        H2Table table = tableName == null ? null : this.getClient().selectTable(schema, tableName);
+        H2Table table = tableName == null ? null : this.getClient().selectTable(null, schema, tableName);
         if (table == null) {
             table = new H2Table();
             table.setName(tableName);
@@ -491,7 +491,7 @@ public class ShellH2TabPane extends RichTabPane implements FXEventListener {
             this.select(existing);
             return;
         }
-        H2View view = viewName == null ? null : this.getClient().selectView(schema, viewName);
+        H2View view = viewName == null ? null : this.getClient().selectView(null, schema, viewName);
         if (view == null) {
             view = new H2View();
             view.setName(viewName);

@@ -418,7 +418,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 主键列
      */
     public List<String> selectePrimaryKeys(String tableName) {
-        return this.client().selectePrimaryKeys(this.schema(), tableName);
+        return this.client().selectPrimaryKeys(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -428,7 +428,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 是否存在
      */
     public boolean existAutoIncrement(String tableName) {
-        return this.client().existAutoIncrement(this.schema(), tableName);
+        return this.client().existAutoIncrement(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -438,7 +438,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param newTableName 新表名称
      */
     public void renameTable(String oldTableName, String newTableName) {
-        this.client().renameTable(this.schema(), oldTableName, newTableName);
+        this.client().renameTable(this.scopeDatabase(), this.schema(), oldTableName, newTableName);
     }
 
     /**
@@ -477,7 +477,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param tableName 表名称
      */
     public void clearTable(String tableName) {
-        this.client().clearTable(this.schema(), tableName);
+        this.client().clearTable(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -486,7 +486,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param tableName 表名称
      */
     public void truncateTable(String tableName) {
-        this.client().truncateTable(this.schema(), tableName);
+        this.client().truncateTable(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -495,7 +495,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param tableName 表名称
      */
     public void dropTable(String tableName) {
-        this.client().dropTable(this.schema(), tableName);
+        this.client().dropTable(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -568,7 +568,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 函数对象
      */
     public Db2Function selectFunction(String functionName) {
-        return this.client().selectFunction(this.schema(), functionName);
+        return this.client().selectFunction(this.scopeDatabase(), this.schema(), functionName);
     }
 
     /**
@@ -578,7 +578,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 过程对象
      */
     public Db2Procedure selectProcedure(String procedureName) {
-        return this.client().selectProcedure(this.schema(), procedureName);
+        return this.client().selectProcedure(this.scopeDatabase(), this.schema(), procedureName);
     }
 
     /**
@@ -621,7 +621,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 视图对象
      */
     public Db2View selectView(String viewName) {
-        return this.client().selectView(this.schema(), viewName);
+        return this.client().selectView(this.scopeDatabase(), this.schema(), viewName);
     }
 
     /**
@@ -631,7 +631,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 表对象
      */
     public Db2Table selectTable(String tableName) {
-        return this.client().selectTable(this.schema(), tableName);
+        return this.client().selectTable(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -703,7 +703,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 表检查约束列表
      */
     public List<Db2Check> checks(String tableName) {
-        return this.client().selectChecks(this.schema(), tableName);
+        return this.client().selectChecks(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -713,7 +713,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 表触发器列表
      */
     public List<Db2Trigger> triggers(String tableName) {
-        return this.client().selectTriggers(this.schema(), tableName);
+        return this.client().selectTriggers(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -736,7 +736,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 表索引列表
      */
     public List<Db2Index> indexes(String tableName) {
-        return this.client().indexes(this.schema(), tableName);
+        return this.client().selectIndexes(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -746,7 +746,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 表外键列表
      */
     public List<Db2ForeignKey> foreignKeys(String tableName) {
-        return this.client().selectForeignKeys(this.schema(), tableName);
+        return this.client().selectForeignKeys(this.scopeDatabase(), this.schema(), tableName);
     }
 
     /**
@@ -767,7 +767,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param includeRecord 是否包含数据
      */
     public void cloneTable(String tableName, String newTableName, boolean includeRecord) {
-        this.client().cloneTable(this.schema(), tableName, newTableName, includeRecord);
+        this.client().cloneTable(this.scopeDatabase(), this.schema(), tableName, newTableName, includeRecord);
     }
 
     /**
@@ -777,7 +777,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param newViewName 新视图名称
      */
     public void cloneView(String viewName, String newViewName) {
-        this.client().cloneView(this.schema(), viewName, newViewName);
+        this.client().cloneView(this.scopeDatabase(), this.schema(), viewName, newViewName);
     }
 
     /**
@@ -787,7 +787,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param newFunctionName 新函数名称
      */
     public void cloneFunction(String functionName, String newFunctionName) {
-        this.client().cloneFunction(this.schema(), functionName, newFunctionName);
+        this.client().cloneFunction(this.scopeDatabase(), this.schema(), functionName, newFunctionName);
     }
 
     /**
@@ -797,7 +797,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param newProcedureName 新过程名称
      */
     public void cloneProcedure(String procedureName, String newProcedureName) {
-        this.client().cloneProcedure(this.schema(), procedureName, newProcedureName);
+        this.client().cloneProcedure(this.scopeDatabase(), this.schema(), procedureName, newProcedureName);
     }
 
     /**
@@ -807,7 +807,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param newSequenceName 新序列名称
      */
     public void cloneSequence(String sequenceName, String newSequenceName) {
-        this.client().cloneSequence(this.schema(), sequenceName, newSequenceName);
+        this.client().cloneSequence(this.scopeDatabase(), this.schema(), sequenceName, newSequenceName);
     }
 
     /**
@@ -817,7 +817,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 序列对象
      */
     public Db2Sequence selectSequence(String sequenceName) {
-        return this.client().selectSequence(this.schema(), sequenceName);
+        return this.client().selectSequence(this.scopeDatabase(), this.schema(), sequenceName);
     }
 
     /**
@@ -897,27 +897,27 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectTypes(this.typeScope());
+        return this.client().selectTypes(this.scopeDatabase(), this.typeScope());
     }
 
     @Override
     public String selectTypeDefinition(String typeName) {
-        return this.client().selectTypeDefinition(this.typeScope(), typeName);
+        return this.client().selectTypeDefinition(this.scopeDatabase(), this.typeScope(), typeName);
     }
 
     @Override
     public void executeTypeSql(List<String> sqlList) {
-        this.client().executeTypeSql(this.typeScope(), sqlList);
+        this.client().executeTypeSql(this.scopeDatabase(), this.typeScope(), sqlList);
     }
 
     @Override
     public boolean existType(String typeName) {
-        return this.client().existType(this.typeScope(), typeName);
+        return this.client().existType(this.scopeDatabase(), this.typeScope(), typeName);
     }
 
     @Override
     public void dropType(String typeName, String objectType) {
-        this.client().dropType(this.typeScope(), typeName, objectType);
+        this.client().dropType(this.scopeDatabase(), this.typeScope(), typeName, objectType);
     }
 
     @Override

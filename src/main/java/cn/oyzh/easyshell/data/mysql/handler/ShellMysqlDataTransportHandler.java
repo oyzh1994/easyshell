@@ -130,7 +130,7 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
             this.processedIncr();
 
             // 创建表
-            String createTable = this.sourceClient.showCreateTable(this.sourceDatabase, tableName);
+            String createTable = this.sourceClient.showCreateTable(this.sourceDatabase, null, tableName);
             this.targetClient.executeSqlSimple(this.targetDatabase, createTable);
             this.message("Create Table " + tableName);
             this.processedIncr();
@@ -199,7 +199,7 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
             this.processedIncr();
 
             // 创建视图
-            String createView = this.sourceClient.showCreateView(this.sourceDatabase, viewName);
+            String createView = this.sourceClient.showCreateView(this.sourceDatabase, null, viewName);
             this.targetClient.executeSqlSimple(this.targetDatabase, createView);
             this.message("Create View " + viewName);
             this.processedIncr();
@@ -230,7 +230,7 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
             this.processedIncr();
 
             // 创建函数
-            String createView = this.sourceClient.showCreateFunction(this.sourceDatabase, functionName);
+            String createView = this.sourceClient.showCreateFunction(this.sourceDatabase, null, functionName);
             this.targetClient.executeSqlSimple(this.targetDatabase, createView);
             this.message("Create Function " + functionName);
             this.processedIncr();
@@ -261,7 +261,7 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
             this.processedIncr();
 
             // 创建过程
-            String createView = this.sourceClient.showCreateProcedure(this.sourceDatabase, procedureName);
+            String createView = this.sourceClient.showCreateProcedure(this.sourceDatabase, null, procedureName);
             this.targetClient.executeSqlSimple(this.targetDatabase, createView);
             this.message("Create Procedure " + procedureName);
             this.processedIncr();
@@ -292,7 +292,7 @@ public class ShellMysqlDataTransportHandler extends DBDataTransportHandler<Strin
             this.processedIncr();
 
             // 创建触发器
-            String createView = this.sourceClient.showCreateTrigger(this.sourceDatabase, triggerName);
+            String createView = this.sourceClient.showCreateTrigger(this.sourceDatabase, null, triggerName);
             this.targetClient.executeSqlSimple(this.targetDatabase, createView);
             this.message("Create Trigger " + triggerName);
             this.processedIncr();

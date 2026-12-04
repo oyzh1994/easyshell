@@ -94,7 +94,7 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
             this.message("Importing Records of Table " + tableName);
             // 复制模式
             if (this.config.isCopyMode()) {
-                this.dbClient.clearTable(this.schema, tableName);
+                this.dbClient.clearTable(null, this.schema, tableName);
             }
             Db2Columns columns = new Db2Columns(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), file.getScope(), tableName)));
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {

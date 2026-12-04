@@ -137,7 +137,7 @@ public class ShellMysqlFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBO
         try {
             this.setLoaded(true);
             this.setLoading(true);
-            MysqlFunction function = this.client().selectFunction(this.dbName(), this.functionName());
+            MysqlFunction function = this.client().selectFunction(this.dbName(), null, this.functionName());
             if (function != null) {
                 this.value().copy(function);
             }

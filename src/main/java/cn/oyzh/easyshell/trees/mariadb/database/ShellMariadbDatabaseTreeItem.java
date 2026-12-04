@@ -386,7 +386,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 是否存在
      */
     public boolean existPrimaryKey(String tableName) {
-        return this.client().existPrimaryKey(this.dbName(), tableName);
+        return this.client().existPrimaryKey(this.dbName(), null, tableName);
     }
 
     /**
@@ -396,7 +396,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param newTableName 新表名称
      */
     public void renameTable(String oldTableName, String newTableName) {
-        this.client().renameTable(this.dbName(), oldTableName, newTableName);
+        this.client().renameTable(this.dbName(), null, oldTableName, newTableName);
     }
 
     /**
@@ -445,7 +445,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param tableName 表名称
      */
     public void clearTable(String tableName) {
-        this.client().clearTable(this.dbName(), tableName);
+        this.client().clearTable(this.dbName(), null, tableName);
     }
 
     /**
@@ -454,7 +454,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param tableName 表名称
      */
     public void truncateTable(String tableName) {
-        this.client().truncateTable(this.dbName(), tableName);
+        this.client().truncateTable(this.dbName(), null, tableName);
     }
 
     /**
@@ -463,7 +463,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param tableName 表名称
      */
     public void dropTable(String tableName) {
-        this.client().dropTable(this.dbName(), tableName);
+        this.client().dropTable(this.dbName(), null, tableName);
     }
 
     /**
@@ -536,7 +536,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 函数对象
      */
     public MariadbFunction selectFunction(String functionName) {
-        return this.client().selectFunction(this.dbName(), functionName);
+        return this.client().selectFunction(this.dbName(), null, functionName);
     }
 
     /**
@@ -546,7 +546,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 过程对象
      */
     public MariadbProcedure selectProcedure(String procedureName) {
-        return this.client().selectProcedure(this.dbName(), procedureName);
+        return this.client().selectProcedure(this.dbName(), null, procedureName);
     }
 
     /**
@@ -589,7 +589,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 视图对象
      */
     public MariadbView selectView(String viewName) {
-        return this.client().selectView(this.dbName(), viewName);
+        return this.client().selectView(this.dbName(), null, viewName);
     }
 
     /**
@@ -599,7 +599,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 表对象
      */
     public MariadbTable selectTable(String tableName) {
-        return this.client().selectTable(this.dbName(), tableName);
+        return this.client().selectTable(this.dbName(), null, tableName);
     }
 
     /**
@@ -708,7 +708,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 表检查约束列表
      */
     public List<MariadbCheck> checks(String tableName) {
-        return this.client().selectChecks(this.dbName(), tableName);
+        return this.client().selectChecks(this.dbName(), null, tableName);
     }
 
     /**
@@ -718,7 +718,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 表触发器列表
      */
     public List<MariadbTrigger> triggers(String tableName) {
-        return this.client().selectTriggers(this.dbName(), tableName);
+        return this.client().selectTriggers(this.dbName(), null, tableName);
     }
 
     /**
@@ -741,7 +741,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 表索引列表
      */
     public List<MariadbIndex> indexes(String tableName) {
-        return this.client().selectIndexes(this.dbName(), tableName);
+        return this.client().selectIndexes(this.dbName(), null, tableName);
     }
 
     /**
@@ -751,7 +751,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 表外键列表
      */
     public List<MariadbForeignKey> foreignKeys(String tableName) {
-        return this.client().selectForeignKeys(this.dbName(), tableName);
+        return this.client().selectForeignKeys(this.dbName(), null, tableName);
     }
 
     /**

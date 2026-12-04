@@ -473,7 +473,7 @@ public class ShellSqliteClientTest {
         assertEquals(0, client.selectRowCount("renamed_empty"));
         client.cloneTable("renamed", "renamed_copy", true);
         assertEquals(1, client.selectRowCount("renamed_copy"));
-        assertEquals(1, client.<SQLiteIndex>selectIndexes("main").stream()
+        assertEquals(1, client.<SQLiteIndex>selectIndexes("main", null, null).stream()
                 .filter(index -> "renamed_copy".equalsIgnoreCase(index.getTableName()))
                 .count());
 

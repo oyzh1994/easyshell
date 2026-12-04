@@ -117,14 +117,14 @@ public class MariadbClientIntegrationTest {
                     CHECK (CHAR_LENGTH(`name`) > 0)
                 ) ENGINE=InnoDB
                 """);
-        MariadbTable table = client.selectTable(DB_NAME, "items");
+                MariadbTable table = client.selectTable(DB_NAME, null, "items");
         assertNotNull(table);
         assertEquals("items", table.getName());
         List<MariadbColumn> columns = client.selectColumns(new ShellColumnSelectParam(DB_NAME, DB_NAME, "items"));
         assertEquals(2, columns.size());
-        List<MariadbIndex> indexes = client.selectIndexes(DB_NAME, "items");
+        List<MariadbIndex> indexes = client.selectIndexes(DB_NAME, null, "items");
         assertTrue(indexes.stream().anyMatch(index -> "uk_items_name".equals(index.getName())));
-        assertFalse(client.selectChecks(DB_NAME, "items").isEmpty());
+        assertFalse(client.selectChecks(DB_NAME, null, "items").isEmpty());
 
         MariadbColumn idColumn = columns.stream().filter(column -> "id".equals(column.getName())).findFirst().orElseThrow();
         MariadbRecord inserted = new MariadbRecord(columns);
@@ -183,7 +183,7 @@ public class MariadbClientIntegrationTest {
         functionParam.setDbName(DB_NAME);
         functionParam.setFunction(function);
         client.createFunction(functionParam);
-        assertNotNull(client.selectFunction(DB_NAME, "mariadb_it_function"));
+        assertNotNull(client.selectFunction(DB_NAME, null, "mariadb_it_function"));
 
         MariadbProcedure procedure = procedure("mariadb_it_procedure");
         procedure.setDefinition("BEGIN SELECT 42 AS answer; END");
@@ -192,10 +192,10 @@ public class MariadbClientIntegrationTest {
         procedureParam.setDbName(DB_NAME);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
-        assertNotNull(client.selectProcedure(DB_NAME, "mariadb_it_procedure"));
+        assertNotNull(client.selectProcedure(DB_NAME, null, "mariadb_it_procedure"));
 
         client.executeSqlSimple(DB_NAME, "CREATE TRIGGER `mariadb_it_trigger` BEFORE INSERT ON `items` FOR EACH ROW SET @mariadb_trigger_seen = NEW.id");
-        assertFalse(client.selectTriggers(DB_NAME).isEmpty());
+        assertFalse(client.selectTriggers(DB_NAME, null, null).isEmpty());
 
         MariadbEvent event = event("mariadb_it_event");
         event.setType("ONE TIME");

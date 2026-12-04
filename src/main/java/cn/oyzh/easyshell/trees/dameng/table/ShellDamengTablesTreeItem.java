@@ -36,7 +36,7 @@ public class ShellDamengTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDB
 
     @Override
     protected List<DamengTable> selectItems() {
-        return this.client().selectTablesSimple(this.dbName());
+        return this.client().selectTablesSimple(null, this.dbName());
     }
 
     @Override

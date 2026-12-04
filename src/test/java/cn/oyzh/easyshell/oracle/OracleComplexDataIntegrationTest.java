@@ -706,7 +706,7 @@ public class OracleComplexDataIntegrationTest {
             assertUdtValues(records.getFirst(), "Main St", "Shanghai",
                     List.of(1, 2, 3), List.of("tag1", "tag2"));
         } finally {
-            if (this.sourceClient.selectTables(this.sourceSchema).stream()
+            if (this.sourceClient.selectTables(null, this.sourceSchema).stream()
                     .anyMatch(table -> cloneTable.equals(table.getName()))) {
                 this.sourceClient.executeSqlSimple(this.sourceSchema,
                         "DROP TABLE \"" + this.sourceSchema + "\".\""

@@ -35,7 +35,7 @@ public class ShellDb2ViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObjec
 
     @Override
     protected List<Db2View> selectItems() {
-        return this.client().selectViewsSimple(this.dbName());
+        return this.client().selectViewsSimple(null, this.dbName());
     }
 
     @Override

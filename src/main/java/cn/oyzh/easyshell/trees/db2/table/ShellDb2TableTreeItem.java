@@ -224,7 +224,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
     @Override
     public void loadChild() {
         try {
-            Db2Table table = this.client().selectTable(this.dbName(), this.tableName());
+            Db2Table table = this.client().selectTable(null, this.dbName(), this.tableName());
             if (table != null) {
                 this.value().copy(table);
             }
@@ -272,7 +272,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 索引列表
      */
     public List<Db2Index> indexes() {
-        return this.client().indexes(this.dbName(), this.tableName());
+        return this.client().selectIndexes(null, this.dbName(), this.tableName());
     }
 
     /**
@@ -281,7 +281,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 检查约束列表
      */
     public List<Db2Check> checks() {
-        return this.client().selectChecks(this.dbName(), this.tableName());
+        return this.client().selectChecks(null, this.dbName(), this.tableName());
     }
 
     /**
@@ -290,7 +290,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 外键列表
      */
     public List<Db2ForeignKey> foreignKeys() {
-        return this.client().selectForeignKeys(this.dbName(), this.tableName());
+        return this.client().selectForeignKeys(null, this.dbName(), this.tableName());
     }
 
     /**
@@ -299,7 +299,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 触发器列表
      */
     public List<Db2Trigger> triggers() {
-        return this.client().selectTriggers(this.dbName(), this.tableName());
+        return this.client().selectTriggers(null, this.dbName(), this.tableName());
     }
 
     /**

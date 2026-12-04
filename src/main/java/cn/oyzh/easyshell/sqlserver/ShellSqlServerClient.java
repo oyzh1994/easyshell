@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.sqlserver;
 
+import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellViewAlertParam;
@@ -2390,7 +2391,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 definitions.add(builder.toString());
             }
             // 外键定义
-            List<SqlServerForeignKey> foreignKeys = this.selectForeignKeys(schema, tableName);
+            List<SqlServerForeignKey> foreignKeys = this.selectForeignKeys(null, schema, tableName);
             if (foreignKeys != null) {
                 for (SqlServerForeignKey foreignKey : foreignKeys) {
                     StringBuilder builder = new StringBuilder("  CONSTRAINT ");
@@ -2417,7 +2418,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 }
             }
             // 检查约束定义
-            List<SqlServerCheck> checks = this.selectChecks(schema, tableName);
+            List<SqlServerCheck> checks = this.selectChecks(null, schema, tableName);
             if (checks != null) {
                 for (SqlServerCheck check : checks) {
                     if (StringUtil.isBlank(check.getClause())) {
@@ -3735,9 +3736,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return !this.selectTypes(new ShellTypeSelectParam(scope, scope, typeName)).isEmpty();
     }
 
-    public void dropType(String database, String scope, String typeName, String objectType) {
-        String sql = "DROP TYPE " + DBUtil.wrap(scope, typeName, DBDialect.SQLSERVER);
-        this.executeTypeSql(database, scope, List.of(sql));
+    @Override
+    public void dropType(DBTypeDefinition definition) {
+        String sql = "DROP TYPE " + DBUtil.wrap(definition.getSchema(), definition.getName(), DBDialect.SQLSERVER);
+        this.executeTypeSql(definition.getDbName(), definition.getSchema(), List.of(sql));
     }
 
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
@@ -5226,7 +5228,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录对象
      */
-    public SqlServerRecord selectRecord(ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param) {
+    public SqlServerRecord selectRecord(ShellRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param =
+                (ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey>) p;
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();

@@ -28,12 +28,9 @@ import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
-import cn.oyzh.easyshell.sqlite.record.SQLiteDeleteRecordParam;
-import cn.oyzh.easyshell.sqlite.record.SQLiteInsertRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
 import cn.oyzh.easyshell.sqlite.table.SQLiteAlertTableParam;
 import cn.oyzh.easyshell.sqlite.table.SQLiteCreateTableParam;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
@@ -232,7 +229,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     public int functionSize(String database, String schema) {
         String dbName = this.scopeOf(database, schema);
-        return this.selectFunctions(dbName).size();
+        return this.selectFunctions(dbName, null).size();
     }
 
     @Override
@@ -310,7 +307,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 表列表
      */
     public List<SQLiteTable> selectTables() {
-        return this.selectTablesSimple("main");
+        return this.selectTablesSimple("main", null);
     }
 
     /**
@@ -389,7 +386,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 视图列表
      */
     public List<SQLiteView> selectViews() {
-        return this.selectViewsSimple("main");
+        return this.selectViewsSimple("main", null);
     }
 
     /**
@@ -627,7 +624,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 函数列表
      */
     public List<SQLiteFunction> selectFunctions() {
-        return this.selectFunctions("main");
+        return this.selectFunctions("main", null);
     }
 
     /**
@@ -711,7 +708,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 函数信息
      */
     public SQLiteFunction selectFunction(String functionName) {
-        return this.selectFunction("main", functionName);
+        return this.selectFunction("main", null, functionName);
     }
 
     /**
@@ -955,7 +952,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public void dropIndex(String database, String schema, String indexName, String tableName) {
         String dbName = this.scopeOf(database, schema);
         String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.SQLITE);
-        this.executeIndexSql(dbName, List.of(sql));
+        this.executeIndexSql(dbName, null, List.of(sql));
     }
 
     /**
@@ -970,7 +967,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public void dropIndex(String database, String schema, String indexName) {
         String dbName = this.scopeOf(database, schema);
         String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.SQLITE);
-        this.executeIndexSql(dbName, List.of(sql));
+        this.executeIndexSql(dbName, null, List.of(sql));
     }
 
 
@@ -984,7 +981,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     public String selectTriggerDefinition(String database, String schema, String triggerName) {
         String scope = this.scopeOf(database, schema);
-        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(scope, triggerName));
+        return ShellTriggerHelper.stripTerminator(this.showCreateTrigger(scope, null, triggerName));
     }
 
     /**
@@ -1011,7 +1008,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public void dropTrigger(String database, String schema, String triggerName, String tableName) {
         String scope = this.scopeOf(database, schema);
         String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.SQLITE);
-        this.executeTriggerSql(scope, List.of(sql));
+        this.executeTriggerSql(scope, null, List.of(sql));
     }
 
     @Override
@@ -1263,7 +1260,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         param.setStart(start);
         param.setLimit(limit);
         param.setFilters(filters);
-        param.setColumns(this.viewColumns(dbName, viewName));
+        param.setColumns(this.viewColumns(dbName, null, viewName));
         param.setReadonly(true);
         return this.selectRecords(param);
     }
@@ -1289,17 +1286,12 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询单条记录
-     *
-     * @param param 参数
-     * @return 记录
-     */
-    public SQLiteRecord selectRecord(ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param) {
-        List<SQLiteColumn> columns = param.getColumns();
+    @Override
+    public SQLiteRecord selectRecord(ShellRecordSelectParam<?, ?> param) {
+        List<SQLiteColumn> columns = param.columns();
         if (columns == null || columns.isEmpty()) {
             columns = this.selectColumns(param.getTableName());
-            param.setColumns(columns);
+            param.columns(columns);
         }
         StringBuilder builder = new StringBuilder("SELECT * FROM ")
                 .append(SQLiteGeneratorUtil.quote(param.getTableName()))
@@ -1349,9 +1341,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 受影响行数
      */
-    public int insertRecord(ShellRecordInsertParam<?> p) {
-        @SuppressWarnings("unchecked")
-        SQLiteInsertRecordParam param = (SQLiteInsertRecordParam) p;
+    public int insertRecord(ShellRecordInsertParam<?> param) {
         if (param == null || param.getRecord() == null || param.getRecord().isEmpty()) {
             return 0;
         }
@@ -1393,12 +1383,9 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     /**
      * 更新记录
      *
-     * @param param 参数
      * @return 受影响行数
      */
-    public int updateRecord(ShellRecordUpdateParam<?> p) {
-        @SuppressWarnings("unchecked")
-        SQLiteUpdateRecordParam param = (SQLiteUpdateRecordParam) p;
+    public int updateRecord(ShellRecordUpdateParam<?> param) {
         if (param == null || param.getUpdateRecord() == null || param.getUpdateRecord().isEmpty()) {
             return 0;
         }
@@ -1448,12 +1435,9 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     /**
      * 删除记录
      *
-     * @param param 参数
      * @return 受影响行数
      */
-    public int deleteRecord(ShellRecordDeleteParam<?> p) {
-        @SuppressWarnings("unchecked")
-        SQLiteDeleteRecordParam param = (SQLiteDeleteRecordParam) p;
+    public int deleteRecord(ShellRecordDeleteParam<?> param) {
         if (param == null) {
             return 0;
         }
@@ -1595,23 +1579,25 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param viewName 视图名称
      * @return 字段列表
      */
+    @Override
     public List<SQLiteColumn> viewColumns(String database, String schema, String viewName) {
         String dbName = this.scopeOf(database, schema);
         ShellColumnSelectParam param = new ShellColumnSelectParam(dbName, dbName, viewName);
         return this.selectColumns(param);
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 查询视图字段
-     *
-     * @param dbName   库名称
-     * @param viewName 视图名称
-     * @return 字段列表
-     */
-    public List<SQLiteColumn> viewColumns(String dbName, String viewName) {
-        return this.viewColumns(dbName, null, viewName);
-    }
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 查询视图字段
+//     *
+//     * @param dbName   库名称
+//     * @param viewName 视图名称
+//     * @return 字段列表
+//     */
+//    @Override
+//    public List<SQLiteColumn> viewColumns(String dbName, String viewName) {
+//        return this.viewColumns(dbName, null, viewName);
+//    }
 
 
     /**
@@ -1697,7 +1683,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     public String showCreateFunction(String database, String schema, String functionName) {
         String dbName = this.scopeOf(database, schema);
-        SQLiteFunction function = this.selectFunction(dbName, functionName);
+        SQLiteFunction function = this.selectFunction(dbName, null, functionName);
         return function == null ? null : function.getDefinition();
     }
 
@@ -1878,8 +1864,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
         List<SQLiteColumn> sourceColumns = this.selectColumns(originalName);
         Map<String, String> views = this.dependentViews(originalName);
-        List<SQLiteIndex> indexes = this.selectIndexes("main", originalName);
-        Collection<SQLiteTrigger> triggers = this.selectTriggers("main", originalName);
+        List<SQLiteIndex> indexes = this.selectIndexes("main", null, originalName);
+        Collection<SQLiteTrigger> triggers = this.selectTriggers("main", null, originalName);
 
         String temporaryName = "__easyshell_new_" + UUID.randomUUID().toString().replace("-", "");
         String createTemporary = SQLiteTableCreateSqlGenerator.createTable(
@@ -2130,7 +2116,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                         .append(SQLiteGeneratorUtil.quote(sourceName)).append(";\n");
             }
         }
-        for (SQLiteIndex index : this.<SQLiteIndex>selectIndexes("main", sourceName)) {
+        for (SQLiteIndex index : this.<SQLiteIndex>selectIndexes("main", null, sourceName)) {
             if (StringUtil.isBlank(index.getDefinition())) {
                 continue;
             }
@@ -2272,6 +2258,49 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
         this.executeSqlSimple(
                 SQLiteViewCreateSqlGenerator.createView(targetName, source.getDefinition()));
+    }
+
+    /**
+     * 克隆视图
+     *
+     * @param database    库名称
+     * @param schema      模式名称
+     * @param viewName    原视图名称
+     * @param newViewName 新视图名称
+     */
+    @Override
+    public void cloneView(String database, String schema, String viewName, String newViewName) {
+        this.cloneView(viewName, newViewName);
+    }
+
+    /**
+     * 克隆函数
+     * <p>
+     * SQLite 不支持在库内定义函数，只能通过驱动注册，故不支持克隆。
+     *
+     * @param database        库名称
+     * @param schema          模式名称
+     * @param functionName    原函数名称
+     * @param newFunctionName 新函数名称
+     */
+    @Override
+    public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
+        throw new UnsupportedOperationException("SQLite does not support function cloning");
+    }
+
+    /**
+     * 克隆过程
+     * <p>
+     * SQLite 不支持存储过程，故不支持克隆。
+     *
+     * @param database         库名称
+     * @param schema           模式名称
+     * @param procedureName    原过程名称
+     * @param newProcedureName 新过程名称
+     */
+    @Override
+    public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
+        throw new UnsupportedOperationException("SQLite does not support procedure cloning");
     }
 
     private void requireExistingObject(String name, String type) {
@@ -2421,7 +2450,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
         try {
             // 只有真实表才允许按主键编辑，视图字段不参与可编辑判定。
-            if (this.selectTableSimple(result.dbName(), tableName) == null) {
+            if (this.selectTableSimple(result.dbName(), null, tableName) == null) {
                 return;
             }
             List<SQLiteColumn> tableColumns = this.selectColumns(
@@ -2719,7 +2748,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     private Map<String, String> dependentViews(String tableName) {
         Map<String, String> views = new LinkedHashMap<>();
-        for (SQLiteView view : this.<SQLiteView>selectViewsSimple("main")) {
+        for (SQLiteView view : this.<SQLiteView>selectViewsSimple("main", null)) {
             String definition = this.showCreate(view.getName());
             if (StringUtil.isBlank(definition)) {
                 continue;

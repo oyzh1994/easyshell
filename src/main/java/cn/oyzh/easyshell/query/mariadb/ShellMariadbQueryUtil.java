@@ -187,7 +187,7 @@ public class ShellMariadbQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 String database = INDEX.currentScope();
-                List<MariadbTable> tables = client.selectTablesSimple(database);
+                List<MariadbTable> tables = client.selectTablesSimple(database, null);
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -211,7 +211,7 @@ public class ShellMariadbQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 String database = INDEX.currentScope();
-                List<MariadbView> views = client.selectViewsSimple(database);
+                List<MariadbView> views = client.selectViewsSimple(database, null);
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -259,7 +259,7 @@ public class ShellMariadbQueryUtil {
         ThreadUtil.start(() -> {
             try {
                 String database = INDEX.currentScope();
-                List<MariadbProcedure> procedures = client.selectProceduresSimple(database);
+                List<MariadbProcedure> procedures = client.selectProceduresSimple(database, null);
                 if (!isAvailable(client)) {
                     return;
                 }
@@ -306,10 +306,10 @@ public class ShellMariadbQueryUtil {
                                   ShellQueryIndex.Scope<MariadbTable, MariadbView, MariadbFunction,
                                           MariadbProcedure, Object, MariadbEvent> index) {
         try {
-            List<MariadbTable> tables = client.selectTablesSimple(database);
-            List<MariadbView> views = client.selectViewsSimple(database);
+            List<MariadbTable> tables = client.selectTablesSimple(database, null);
+            List<MariadbView> views = client.selectViewsSimple(database, null);
             List<MariadbFunction> functions = client.selectFunctionsSimple(database);
-            List<MariadbProcedure> procedures = client.selectProceduresSimple(database);
+            List<MariadbProcedure> procedures = client.selectProceduresSimple(database, null);
             List<MariadbEvent> events = client.selectEventsSimple(database);
             if (!isAvailable(client)) {
                 return;

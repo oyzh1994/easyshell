@@ -35,7 +35,7 @@ public class ShellDb2ProceduresTreeItem extends ShellDBProcedureGroupTreeItem<Sh
 
     @Override
     protected List<Db2Procedure> selectItems() {
-        return this.client().selectProceduresSimple(this.dbName());
+        return this.client().selectProceduresSimple(null, this.dbName());
     }
 
     @Override

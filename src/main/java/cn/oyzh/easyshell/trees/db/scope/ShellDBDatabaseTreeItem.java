@@ -242,22 +242,22 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     @Override
     public List<? extends DBIndex> selectIndexes() {
-        return this.client().selectIndexes(this.indexScope());
+        return this.client().selectIndexes(this.scopeName(), null, null);
     }
 
     @Override
     public String selectIndexDefinition(String indexName) {
-        return this.client().selectIndexDefinition(this.indexScope(), indexName);
+        return this.client().selectIndexDefinition(this.scopeName(), null, indexName);
     }
 
     @Override
     public void executeIndexSql(List<String> sqlList) {
-        this.client().executeIndexSql(this.indexScope(), sqlList);
+        this.client().executeIndexSql(this.scopeName(), null, sqlList);
     }
 
     @Override
     public boolean existIndex(String indexName) {
-        return this.client().existIndex(this.indexScope(), indexName);
+        return this.client().existIndex(this.scopeName(), null, indexName);
     }
 
     /**
@@ -293,27 +293,27 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     @Override
     public List<? extends DBTrigger> selectTriggers() {
-        return this.client().selectTriggers(this.triggerScope());
+        return this.client().selectTriggers(this.scopeName(), null, null);
     }
 
     @Override
     public String selectTriggerDefinition(String triggerName) {
-        return this.client().selectTriggerDefinition(this.triggerScope(), triggerName);
+        return this.client().selectTriggerDefinition(this.scopeName(), null, triggerName);
     }
 
     @Override
     public void executeTriggerSql(List<String> sqlList) {
-        this.client().executeTriggerSql(this.triggerScope(), sqlList);
+        this.client().executeTriggerSql(this.scopeName(), null, sqlList);
     }
 
     @Override
     public boolean existTrigger(String triggerName) {
-        return this.client().existTrigger(this.triggerScope(), triggerName);
+        return this.client().existTrigger(this.scopeName(), null, triggerName);
     }
 
     @Override
     public void dropTrigger(String triggerName, String tableName) {
-        this.client().dropTrigger(this.triggerScope(), triggerName, tableName);
+        this.client().dropTrigger(this.scopeName(), null, triggerName, tableName);
     }
 
     @Override

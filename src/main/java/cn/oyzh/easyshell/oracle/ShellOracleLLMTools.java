@@ -135,7 +135,7 @@ public class ShellOracleLLMTools implements LLMTools {
         }
         try {
             List<String> names = new ArrayList<>();
-            for (var table : this.client.selectTablesSimple(schema)) {
+            for (var table : this.client.selectTablesSimple(null, schema)) {
                 names.add(table.getName());
             }
             return LLMDBToolsUtil.formatList("table", names, filter, maxResults);
@@ -157,7 +157,7 @@ public class ShellOracleLLMTools implements LLMTools {
         }
         try {
             List<String> names = new ArrayList<>();
-            for (var view : this.client.selectViewsSimple(schema)) {
+            for (var view : this.client.selectViewsSimple(null, schema)) {
                 names.add(view.getName());
             }
             return LLMDBToolsUtil.formatList("view", names, filter, maxResults);
@@ -177,7 +177,7 @@ public class ShellOracleLLMTools implements LLMTools {
             return "Schema and table are required.";
         }
         try {
-            String result = this.client.showCreateTable(schema, table);
+            String result = this.client.showCreateTable(null, schema, table);
             return result == null || result.isBlank() ? "Not found: " + schema + "." + table : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
@@ -195,7 +195,7 @@ public class ShellOracleLLMTools implements LLMTools {
             return "Schema and view are required.";
         }
         try {
-            String result = this.client.showCreateView(schema, view);
+            String result = this.client.showCreateView(null, schema, view);
             return result == null || result.isBlank() ? "Not found: " + schema + "." + view : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
