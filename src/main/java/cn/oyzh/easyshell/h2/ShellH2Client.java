@@ -254,6 +254,22 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return value;
     }
 
+    /**
+     * 把「库 + 模式」折算为当前方言的主作用域名称。
+     * <p>
+     * H2 是单库、模式级方言：库名只是连接标识（文件名），不参与作用域解析，
+     * 因此主作用域恒为模式名。默认库名与 {@code main} 视为「未指定模式」，
+     * 回退到连接的默认模式；其余非空库名按旧调用约定当作模式名处理。
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @return 模式名称
+     */
+    @Override
+    public String scopeOf(String database, String schema) {
+        return this.schemaName(database, schema);
+    }
+
     @Override
     public H2Schema schema(String dbName, String schema) {
         return this.<H2Schema>selectSchemas(dbName).stream()
@@ -2385,6 +2401,9 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                     }
                 }
             }
+            // 列级 CHECK 只存在于表级约束中：把仅引用单个字段的约束回填到字段上
+            H2ColumnDefinitionParser.enrichColumnChecks(columns,
+                    this.selectChecks(null, schema, objectName));
             return columns;
         } catch (Exception ex) {
             throw new ShellException(ex);

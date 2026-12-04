@@ -119,9 +119,10 @@ public class SQLiteTriggerControlTest {
 
         assertEquals(1, occurrences(source.substring(indexStart, foreignKeyStart), "valueName=\"nameControl\""));
         assertTrue(source.substring(indexStart, foreignKeyStart).contains("valueName=\"columnControl\""));
-        assertTrue(source.substring(indexStart, foreignKeyStart).contains("valueName=\"typeControl\""));
-        assertTrue(source.substring(indexStart, foreignKeyStart).contains("valueName=\"methodControl\""));
         assertTrue(source.substring(indexStart, foreignKeyStart).contains("valueName=\"whereControl\""));
+        // SQLite 索引类型固定 NORMAL、方法固定 BTREE，不提供类型/方法配置列
+        assertFalse(source.substring(indexStart, foreignKeyStart).contains("valueName=\"typeControl\""));
+        assertFalse(source.substring(indexStart, foreignKeyStart).contains("valueName=\"methodControl\""));
         assertEquals(1, occurrences(source.substring(triggerStart, checkStart), "valueName=\"nameControl\""));
         assertTrue(source.substring(triggerStart, checkStart).contains("valueName=\"policyControl\""));
         assertTrue(source.substring(triggerStart, checkStart).contains("valueName=\"definitionControl\""));

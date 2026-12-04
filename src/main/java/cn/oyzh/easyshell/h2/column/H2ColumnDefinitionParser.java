@@ -8,6 +8,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
@@ -96,10 +97,20 @@ public final class H2ColumnDefinitionParser {
      * @param createSql CREATE TABLE 定义
      */
     public static void enrichColumnChecks(List<H2Column> columns, String createSql) {
-        if (columns == null || columns.isEmpty()) {
+        enrichColumnChecks(columns, checks(createSql));
+    }
+
+    /**
+     * 将只引用一个字段的检查约束回填到字段模型。
+     *
+     * @param columns 字段列表
+     * @param checks  检查约束列表，通常来自 INFORMATION_SCHEMA
+     */
+    public static void enrichColumnChecks(List<H2Column> columns, Collection<H2Check> checks) {
+        if (columns == null || columns.isEmpty() || checks == null || checks.isEmpty()) {
             return;
         }
-        for (H2Check check : checks(createSql)) {
+        for (H2Check check : checks) {
             List<H2Column> referenced = columns.stream()
                     .filter(column -> referencesColumn(check.getClause(), column.getName()))
                     .toList();

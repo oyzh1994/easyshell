@@ -45,8 +45,9 @@ public abstract class ShellSQLiteQueryResult
             SQLiteColumn column = new SQLiteColumn();
             String typeName = metaData.getColumnTypeName(index);
             column.setName(metaData.getColumnLabel(index));
+            // 类型名去掉长度限定，长度单独放在 size 上（与其他方言一致）
             column.setSize(ShellSqliteColumnUtil.normalizeJdbcSize(typeName));
-            column.setType(typeName);
+            column.setType(ShellSqliteColumnUtil.normalizeType(typeName));
             column.setPosition(index);
             column.setDbName("main");
             column.setTableName(metaData.getTableName(index));

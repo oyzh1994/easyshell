@@ -71,10 +71,10 @@ public class SQLiteRecordColumnTest {
                 "src/main/java/cn/oyzh/easyshell/fx/sqlite/record/ShellSqliteRecordColumn.java"));
         assertTrue(source.contains("extends ShellRecordColumn<SQLiteRecord>"));
 
-        // 查询结果表同样使用记录列
+        // 查询结果表同样使用记录列（统一走通用 ShellDBRecordColumn，方言列仅提供元数据）
         String resultTableSource = Files.readString(Path.of(
                 "src/main/java/cn/oyzh/easyshell/fx/sqlite/SQLiteResultTableView.java"));
-        assertTrue(resultTableSource.contains("new ShellSqliteRecordColumn(column)"));
+        assertTrue(resultTableSource.contains("new ShellDBRecordColumn<>(column)"));
     }
 
     @Test

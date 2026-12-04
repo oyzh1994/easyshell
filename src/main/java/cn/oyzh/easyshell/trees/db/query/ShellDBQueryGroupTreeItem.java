@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.db.query;
 
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.easyshell.domain.ShellQuery;
@@ -191,19 +192,43 @@ public abstract class ShellDBQueryGroupTreeItem<C extends ShellBaseClient & DBCl
 
     /**
      * 新增或更新查询节点
+     * <p>
+     * 以 {@code uid} 作为查询的唯一标识（重命名后 {@code name} 已变化，不能作为匹配依据）；
+     * 命中已有节点时只同步内容，避免重建整棵查询树导致选中态与展开态丢失。
      *
      * @param query 查询对象
      */
     public void upsertQuery(ShellQuery query) {
         for (var child : this.richChildren()) {
-            if (child instanceof ShellDBQueryTreeItem<?, ?, ?> item && item.queryName() != null
-                    && item.queryName().equals(query.getName())) {
-                item.value().setName(query.getName());
+            if (child instanceof ShellDBQueryTreeItem<?, ?, ?> item && this.isSameQuery(item.value(), query)) {
+                ShellQuery target = item.value();
+                target.setName(query.getName());
+                target.setContent(query.getContent());
+                target.setDbName(query.getDbName());
+                target.setSchema(query.getSchema());
+                target.setDbIndex(query.getDbIndex());
                 this.refresh();
                 return;
             }
         }
         this.addQuery(query);
+    }
+
+    /**
+     * 判断是否为同一个查询：优先按 uid 比较，历史数据缺少 uid 时退化为按名称比较。
+     *
+     * @param source 已有查询
+     * @param target 待写入查询
+     * @return 是否同一个查询
+     */
+    private boolean isSameQuery(ShellQuery source, ShellQuery target) {
+        if (source == null || target == null) {
+            return false;
+        }
+        if (StringUtil.isNotBlank(source.getUid()) && StringUtil.isNotBlank(target.getUid())) {
+            return source.getUid().equals(target.getUid());
+        }
+        return source.getName() != null && source.getName().equals(target.getName());
     }
 
     /**

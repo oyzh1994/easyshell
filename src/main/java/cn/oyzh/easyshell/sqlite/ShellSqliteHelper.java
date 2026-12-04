@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.sqlite;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
@@ -56,7 +57,10 @@ public final class ShellSqliteHelper {
                 }
                 column.setDbName(dbName);
                 column.setTableName(tableName);
-                column.setType(resultSet.getString("type"));
+                String rawType = resultSet.getString("type");
+                // 声明类型形如 VARCHAR(20)：长度单独落到 size，类型名只保留基础类型
+                column.setType(ShellSqliteColumnUtil.normalizeType(rawType));
+                column.setSize(ShellSqliteColumnUtil.parseSize(rawType));
                 column.setNullable(resultSet.getInt("notnull") == 0);
                 column.setDefaultValue(resultSet.getString("dflt_value"));
                 column.setPrimaryKey(resultSet.getInt("pk") > 0);

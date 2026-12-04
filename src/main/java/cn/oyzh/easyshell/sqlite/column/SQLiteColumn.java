@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.sqlite.column;
 
 import cn.oyzh.common.object.ObjectCopier;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -163,6 +164,24 @@ public class SQLiteColumn extends DBObject implements DBColumn, ObjectCopier<SQL
     public void setCheck(String check) {
         this.check = check;
         super.putOriginalData("check", check);
+    }
+
+    /**
+     * 设置生成列表达式。
+     * <p>
+     * SQLite 的字段是否生成列由表达式决定：只要表达式非空，该字段就是生成列。
+     * 这里让标志位与表达式保持一致，避免调用方只设置表达式而漏设 {@code generated}，
+     * 导致生成列退化为普通列（建表/改表时丢失 {@code GENERATED ALWAYS AS ...}，
+     * 导出/复制数据时还会把生成列写进 INSERT 列表）。
+     *
+     * @param generatedExpression 生成列表达式
+     */
+    @Override
+    public void setGeneratedExpression(String generatedExpression) {
+        DBColumn.super.setGeneratedExpression(generatedExpression);
+        if (StringUtil.isNotBlank(generatedExpression)) {
+            DBColumn.super.setGenerated(true);
+        }
     }
 
     /**

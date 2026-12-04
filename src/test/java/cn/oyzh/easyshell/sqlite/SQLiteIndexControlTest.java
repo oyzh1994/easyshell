@@ -25,7 +25,7 @@ public class SQLiteIndexControlTest {
         assertEquals("status = 1 AND name <> '('", control.getWhere());
         assertEquals("NORMAL", control.getIndexType());
         assertTrue(control.isUnique());
-        assertEquals(java.util.List.of("lower(name)", "status"), control.getColumns());
+        assertEquals(java.util.List.of("lower(name)", "status"), control.getColumnNames());
     }
 
     @Test
@@ -43,7 +43,7 @@ public class SQLiteIndexControlTest {
         SQLiteIndexControl control = new SQLiteIndexControl();
         control.setDefinition("CREATE INDEX idx_item ON item (z, a, m, b, y);");
 
-        assertEquals(java.util.List.of("z", "a", "m", "b", "y"), control.getColumns());
+        assertEquals(java.util.List.of("z", "a", "m", "b", "y"), control.getColumnNames());
     }
 
     @Test
