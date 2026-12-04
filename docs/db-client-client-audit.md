@@ -45,9 +45,9 @@
 | MySQL | 4355 | 45 |
 | MariaDB | 4251 | 41 |
 | PostgreSQL | 6745 | 107 |
-| Oracle | 5648 | 60 |
+| Oracle | 5607 | 100 |
 | SQL Server | 5942 | 107 |
-| DB2 | 5610 | 98 |
+| DB2 | 5651 | 109 |
 | H2 | 3922 | 88 |
 | SQLite | 2788 | 44 |
 | 达梦 | 3646 | 93 |
@@ -485,3 +485,29 @@
 - 共享层回归：`cn.oyzh.easyshell.db.**` 100 例通过
 - 跨方言回归（`ShellDdlHelper` 改动）：Oracle 11g 51 例（19 例按测试模式跳过）、
   达梦 + DB2 合计 128 例通过（1 例外部夹具跳过）
+
+### 7.12 Oracle 与 DB2 收口（2026-12-05）
+
+改动摘要：
+
+- 方言层：`selectTable`/`selectView`/`selectSequence`/`selectFunction`/`selectProcedure`
+  查不到时返回空对象而不是 null（`existXxx`、删除与克隆流程会误判对象仍存在），
+  两个客户端各 5 处统一改为返回 null——这是本轮在达梦/PostgreSQL/SQL Server 都出现的
+  同一类缺陷，至此 5 个方言全部收敛。
+- 方言层：补齐缺失的 `@Override`——Oracle 36 处（63 → 100）、DB2 11 处（98 → 109），
+  契约签名交由编译器校验。
+- 判定保留（方言语义必需，非遗留两级入口）：
+  - `existSchema(String)`：Oracle/DB2 是单模式方言（`DBDialect(..., false, true, SCHEMA, SCHEMA, ...)`），
+    模式即作用域，单参是唯一自然签名；PostgreSQL/SQL Server 因库 + 模式分层已改为两参。
+  - `resetSchemaConnection(String)`：按模式失效连接缓存，键就是模式名。
+  - `describeUserTablespaces(String)`：`USER_USERS` / `SYSCAT` 按当前连接用户查询默认/临时表空间，
+    同样以模式为连接键。
+  - `existObject(schema, name, type)`：Oracle 走 `ALL_OBJECTS`、DB2 按类型分派到 `SYSCAT.*`，
+    两边目录视图完全不同；曾尝试上提为 `DBClient` 四参模板再分派到 `existTable/existView/...`，
+    但 Oracle 的 `existTable` 仍是注释死代码，模板会落回`false`，故保留方言实现并记录原因。
+
+测试类与用例数：
+
+- Oracle 11g 51 例、Oracle 23c 51 例通过（各 19 例按测试模式跳过）
+- DB2 96 例通过、0 跳过
+- 共享层 `cn.oyzh.easyshell.db.**` 100 例、PostgreSQL 51 例、SQL Server 45 例、达梦 32 例回归通过

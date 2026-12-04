@@ -397,6 +397,19 @@ fail inside fx-db rather than in the dialect client. Check these first.
   `<T extends DBIndex> List<T>` does not infer from the loop variable; direct assignment infers
   fine.
 
+- `existXxx` reports a dropped object as still existing on Oracle or DB2: both
+  `selectTable`/`selectView`/`selectSequence`/`selectFunction`/`selectProcedure` pre-built the
+  result object and returned it even when the catalog query matched no row. Return `null` when
+  `ResultSet.next()` never fired. This defect appeared in five dialects (Dameng, PostgreSQL,
+  SQL Server, Oracle, DB2) with identical shape — check it first when a delete or clone flow
+  "succeeds" but the object is gone or duplicated.
+
+- Single-argument `existSchema(String)`, `resetSchemaConnection(String)`,
+  `describeUserTablespaces(String)` on Oracle/DB2 are **not** legacy two-level entries: those
+  dialects declare `supportDatabase() == false`, so the schema *is* the scope and the single
+  argument is the only meaningful signature. Keep them and record why; only database+schema
+  dialects (PostgreSQL, SQL Server) must expose the two-argument form.
+
 ## Commands
 
 Use targeted tests during development:

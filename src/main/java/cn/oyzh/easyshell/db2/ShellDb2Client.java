@@ -410,6 +410,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param sql      SQL语句
      * @return 执行结果
      */
+    @Override
     public DBQueryResults<ShellDb2ExecuteResult> executeSql(String database, String schema, String sql) {
         schema = this.scopeOf(database, schema);
         DBQueryResults<ShellDb2ExecuteResult> results = new DBQueryResults<>();
@@ -1083,6 +1084,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @return 记录列表
      */
+    @Override
     public List<Db2Record> selectRecords(DBRecordSelectParam<?, ?> param) {
         try {
             Connection connection = this.connection(null, param.getSchema());
@@ -2179,7 +2181,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             statement.setString(2, tableName);
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
+            boolean found = false;
             while (resultSet.next()) {
+                found = true;
                 String tableSpace = resultSet.getString("TABLE_SPACE");
                 String tableComment = resultSet.getString("TABLE_COMMENT");
                 table.setComment(tableComment);
@@ -2189,6 +2193,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             if (param.isFull()) {
                 table.setCreateDefinition(ShellDb2Helper.getTableDefinition(connection, schema, tableName));
+            }
+            // 对象不存在时返回 null，避免上层把空对象当成已存在
+            if (!found) {
+                return null;
             }
             return table;
         } catch (Exception ex) {
@@ -2233,7 +2241,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             DBUtil.printMetaData(resultSet);
             // 遍历结果集
             Db2View view = new Db2View();
+            boolean found = false;
             while (resultSet.next()) {
+                found = true;
                 String name = resultSet.getString("VIEW_NAME");
                 String definition = param.isFull()
                         ? ShellDb2Helper.stripViewReadOnlyClause(resultSet.getString("DEFINITION"))
@@ -2257,6 +2267,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                 }
                 view.setCreateDefinition(createDefinition);
                 view.setUpdatable(!StringUtil.equalsIgnoreCase("Y", readOnly));
+            }
+            // 对象不存在时返回 null，避免上层把空对象当成已存在
+            if (!found) {
+                return null;
             }
             return view;
         } catch (Exception ex) {
@@ -3318,6 +3332,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param oldTableName 原表名称
      * @param newTableName 新表名称
      */
+    @Override
     public void renameTable(String database, String schema, String oldTableName, String newTableName) {
         schema = this.scopeOf(database, schema);
         Connection connection = null;
@@ -3686,6 +3701,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param schema    模式名称
      * @param tableName 表名称
      */
+    @Override
     public void clearTable(String database, String schema, String tableName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -3707,6 +3723,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param schema    模式名称
      * @param tableName 表名称
      */
+    @Override
     public void truncateTable(String database, String schema, String tableName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -3729,6 +3746,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param schema    模式名称
      * @param tableName 表名称
      */
+    @Override
     public void dropTable(String database, String schema, String tableName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -4167,6 +4185,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 函数列表
      */
+    @Override
     public List<Db2Function> selectFunctions(DBFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -4255,6 +4274,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 存储过程列表
      */
+    @Override
     public List<Db2Procedure> selectProcedures(DBProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -4343,6 +4363,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 存储过程对象
      */
+    @Override
     public Db2Procedure selectProcedure(DBProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -4377,7 +4398,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             procedure.setSchema(schema);
             procedure.setName(produceName);
             // 遍历结果集
+            boolean found = false;
             while (resultSet.next()) {
+                found = true;
                 String aggregate = resultSet.getString("AGGREGATE");
                 String pipelined = resultSet.getString("PIPELINED");
                 String createDefinition = param.isFull()
@@ -4416,6 +4439,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
             IOUtil.close(statement);
+            // 对象不存在时返回 null，避免上层把空对象当成已存在
+            if (!found) {
+                return null;
+            }
             return procedure;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -4505,6 +4532,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
+    @Override
     public Db2Function selectFunction(DBFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -4539,7 +4567,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             function.setSchema(schema);
             function.setName(functionName);
             // 遍历结果集
+            boolean found = false;
             while (resultSet.next()) {
+                found = true;
                 String aggregate = resultSet.getString("AGGREGATE");
                 String pipelined = resultSet.getString("PIPELINED");
                 String createDefinition = param.isFull()
@@ -4580,6 +4610,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
             IOUtil.close(statement);
+            // 对象不存在时返回 null，避免上层把空对象当成已存在
+            if (!found) {
+                return null;
+            }
             return function;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -4618,6 +4652,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录对象
      */
+    @Override
     public Db2Record selectRecord(DBRecordSelectParam<?, ?> param) {
         try {
             String schema = param.getSchema();
@@ -5497,7 +5532,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             ResultSet resultSet = statement.executeQuery();
             Db2Sequence sequence = new Db2Sequence();
             sequence.setName(sequenceName);
+            boolean found = false;
             while (resultSet.next()) {
+                found = true;
                 String createDefinition = ShellDb2Helper.getSequenceDefinition(connection, schema, sequenceName);
                 String cycleFlag = resultSet.getString("CYCLE_FLAG");
                 String orderFlag = resultSet.getString("ORDER_FLAG");
@@ -5513,6 +5550,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
             IOUtil.close(statement);
+            // 对象不存在时返回 null，避免上层把空对象当成已存在
+            if (!found) {
+                return null;
+            }
             return sequence;
         } catch (Exception ex) {
             ex.printStackTrace();

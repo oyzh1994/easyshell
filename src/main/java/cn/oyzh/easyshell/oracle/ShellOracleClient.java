@@ -405,6 +405,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param sql      SQL语句
      * @return 执行结果
      */
+    @Override
     public DBQueryResults<ShellOracleExecuteResult> executeSql(String database, String schema, String sql) {
         schema = this.scopeOf(database, schema);
         DBQueryResults<ShellOracleExecuteResult> results = new DBQueryResults<>();
@@ -528,6 +529,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
+    @Override
     public void alertFunction(DBFunctionAlertParam<?> param) {
         try {
             OracleFunction function = (OracleFunction) param.getFunction();
@@ -630,6 +632,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 触发器列表
      */
+    @Override
     public DBObjects<OracleSequence> selectSequences(DBSequenceSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -838,6 +841,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 表列表
      */
+    @Override
     public List<OracleTable> selectTables(DBTableSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -908,6 +912,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 字段列表
      */
+    @Override
     public List<OracleColumn> selectColumns(DBColumnSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -1219,6 +1224,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 新增参数
      * @return 受影响的行数
      */
+    @Override
     public long insertRecord(DBRecordInsertParam<?> p) {
         @SuppressWarnings("unchecked")
         DBRecordInsertParam<?> param = (DBRecordInsertParam<?>) p;
@@ -1724,6 +1730,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 删除参数
      * @return 受影响的行数
      */
+    @Override
     public long deleteRecord(DBRecordDeleteParam<?> p) {
         @SuppressWarnings("unchecked")
         DBRecordDeleteParam<?> param = (DBRecordDeleteParam<?>) p;
@@ -1786,6 +1793,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 修改参数
      * @return 受影响的行数
      */
+    @Override
     public long updateRecord(DBRecordUpdateParam<?> p) {
         @SuppressWarnings("unchecked")
         DBRecordUpdateParam<?> param = (DBRecordUpdateParam<?>) p;
@@ -1928,6 +1936,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      * @return 建表语句
      */
+    @Override
     public String showCreateTable(String database, String schema, String tableName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -1947,6 +1956,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param viewName 视图名称
      * @return 建视图语句
      */
+    @Override
     public String showCreateView(String database, String schema, String viewName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -1966,6 +1976,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param functionName 函数名称
      * @return 建函数语句
      */
+    @Override
     public String showCreateFunction(String database, String schema, String functionName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -1996,6 +2007,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param procedureName 过程名称
      * @return 建过程语句
      */
+    @Override
     public String showCreateProcedure(String database, String schema, String procedureName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -2015,6 +2027,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param triggerName 触发器名称
      * @return 建触发器语句
      */
+    @Override
     public String showCreateTrigger(String database, String schema, String triggerName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -2031,6 +2044,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @return 表空间列表
      */
+    @Override
     public List<String> tableSpaces() {
         try {
             List<String> engines = new ArrayList<>();
@@ -2092,6 +2106,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 表对象
      */
+    @Override
     public OracleTable selectTable(DBTableSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -2124,7 +2139,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             statement.setString(2, tableName);
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
+            boolean found = false;
             while (resultSet.next()) {
+                found = true;
                 String tableSpace = resultSet.getString("TABLE_SPACE");
                 String tableComment = resultSet.getString("TABLE_COMMENT");
                 table.setComment(tableComment);
@@ -2134,6 +2151,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             IOUtil.close(statement);
             if (param.isFull()) {
                 table.setCreateDefinition(ShellOracleHelper.getTableDefinition(connection, schema, tableName));
+            }
+            // 对象不存在时返回 null，避免上层把空对象当成已存在
+            if (!found) {
+                return null;
             }
             return table;
         } catch (Exception ex) {
@@ -2165,6 +2186,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 视图对象
      */
+    @Override
     public OracleView selectView(DBViewSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -2204,7 +2226,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             DBUtil.printMetaData(resultSet);
             // 遍历结果集
             OracleView view = new OracleView();
+            boolean found = false;
             while (resultSet.next()) {
+                found = true;
                 String name = resultSet.getString("VIEW_NAME");
                 String definition = param.isFull()
                         ? ShellOracleHelper.stripViewReadOnlyClause(resultSet.getString("DEFINITION"))
@@ -2231,6 +2255,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 if (StringUtil.isBlank(view.getSecurityType())) {
                     view.setSecurityType(parseSecurityType(createDefinition));
                 }
+            }
+            // 对象不存在时返回 null，避免上层把空对象当成已存在
+            if (!found) {
+                return null;
             }
             return view;
         } catch (Exception ex) {
@@ -2260,6 +2288,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 视图列表
      */
+    @Override
     public List<OracleView> selectViews(DBViewSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -2341,6 +2370,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param view 视图
      */
+    @Override
     public void dropView(DBView p) {
         OracleView view = (OracleView) p;
         try {
@@ -2363,6 +2393,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param viewName 视图名称
      * @return 存在返回true，否则返回false
      */
+    @Override
     public boolean existView(String database, String schema, String viewName) {
         schema = this.scopeOf(database, schema);
         boolean result;
@@ -2738,6 +2769,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param indexName 索引名称
      * @return 索引定义
      */
+    @Override
     public String selectIndexDefinition(String database, String schema, String indexName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -2757,6 +2789,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param triggerName 触发器名称
      * @param tableName   所属表名称
      */
+    @Override
     public void dropTrigger(String database, String schema, String triggerName, String tableName) {
         String scope = this.scopeOf(database, schema);
         String sql = "DROP TRIGGER " + DBUtil.wrap(scope, triggerName, DBDialect.ORACLE);
@@ -2944,6 +2977,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param typeName 类型名称
      * @return 是否存在
      */
+    @Override
     public boolean existType(String database, String schema, String typeName) {
         String scope = this.scopeOf(database, schema);
         return !this.selectTypes(new DBTypeSelectParam(scope, scope, typeName)).isEmpty();
@@ -2998,6 +3032,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      * @return 检查约束列表
      */
+    @Override
     public List<OracleCheck> selectChecks(DBCheckSelectParam param) {
         String database = param.getDbName();
         String schema = this.scopeOf(database, param.getSchema());
@@ -3134,6 +3169,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      * @return 外键列表
      */
+    @Override
     public List<OracleForeignKey> selectForeignKeys(DBForeignKeySelectParam param) {
         String database = param.getDbName();
         String schema = param.getSchema();
@@ -3494,6 +3530,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
+    @Override
     public void createTable(DBTableCreateParam<?> p) {
         DBTableCreateParam<?> param = (DBTableCreateParam<?>) p;
         Connection connection = null;
@@ -3522,6 +3559,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 修改参数
      */
+    @Override
     public void alertTable(DBTableAlertParam<?> param) {
         Connection connection = null;
         try {
@@ -3578,6 +3616,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param oldTableName 原表名称
      * @param newTableName 新表名称
      */
+    @Override
     public void renameTable(String database, String schema, String oldTableName, String newTableName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -3688,6 +3727,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param schema    模式名称
      * @param tableName 表名称
      */
+    @Override
     public void clearTable(String database, String schema, String tableName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -3709,6 +3749,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param schema    模式名称
      * @param tableName 表名称
      */
+    @Override
     public void truncateTable(String database, String schema, String tableName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -3730,6 +3771,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param schema    模式名称
      * @param tableName 表名称
      */
+    @Override
     public void dropTable(String database, String schema, String tableName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -4026,6 +4068,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param schema   模式名称
      * @param sql      SQL语句
      */
+    @Override
     public void executeSqlSimple(String database, String schema, String sql) {
         schema = this.scopeOf(database, schema);
         Connection connection = null;
@@ -4128,6 +4171,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 函数列表
      */
+    @Override
     public List<OracleFunction> selectFunctions(DBFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -4221,6 +4265,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 存储过程列表
      */
+    @Override
     public List<OracleProcedure> selectProcedures(DBProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -4325,6 +4370,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 存储过程对象
      */
+    @Override
     public OracleProcedure selectProcedure(DBProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -4360,7 +4406,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             procedure.setSchema(schema);
             procedure.setName(produceName);
             // 遍历结果集
+            boolean found = false;
             while (resultSet.next()) {
+                found = true;
                 String aggregate = resultSet.getString("AGGREGATE");
                 String pipelined = resultSet.getString("PIPELINED");
                 String createDefinition = param.isFull()
@@ -4399,6 +4447,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
             IOUtil.close(statement);
+            // 对象不存在时返回 null，避免上层把空对象当成已存在
+            if (!found) {
+                return null;
+            }
             return procedure;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -4503,6 +4555,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
+    @Override
     public OracleFunction selectFunction(DBFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -4538,7 +4591,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             function.setSchema(schema);
             function.setName(functionName);
             // 遍历结果集
+            boolean found = false;
             while (resultSet.next()) {
+                found = true;
                 String aggregate = resultSet.getString("AGGREGATE");
                 String pipelined = resultSet.getString("PIPELINED");
                 String createDefinition = param.isFull()
@@ -4579,6 +4634,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // 关闭连接和释放资源
             IOUtil.close(resultSet);
             IOUtil.close(statement);
+            // 对象不存在时返回 null，避免上层把空对象当成已存在
+            if (!found) {
+                return null;
+            }
             return function;
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -4617,6 +4676,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录对象
      */
+    @Override
     public OracleRecord selectRecord(DBRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
         DBRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param =
@@ -5447,7 +5507,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             ResultSet resultSet = statement.executeQuery();
             OracleSequence sequence = new OracleSequence();
             sequence.setName(sequenceName);
+            boolean found = false;
             while (resultSet.next()) {
+                found = true;
                 String createDefinition = ShellOracleHelper.getSequenceDefinition(connection, schema, sequenceName);
                 String cycleFlag = resultSet.getString("CYCLE_FLAG");
                 String orderFlag = resultSet.getString("ORDER_FLAG");
@@ -5463,6 +5525,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             }
             IOUtil.close(resultSet);
             IOUtil.close(statement);
+            // 对象不存在时返回 null，避免上层把空对象当成已存在
+            if (!found) {
+                return null;
+            }
             return sequence;
         } catch (Exception ex) {
             ex.printStackTrace();
