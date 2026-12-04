@@ -72,7 +72,7 @@ public class PostgresqlCustomTypeIntegrationTest {
 
     @Test
     public void dumpsRangeAndOrderedCompositeTypes() throws Exception {
-        client.executeSqlSimple(SOURCE_SCHEMA, """
+        client.executeSqlSimple(null, SOURCE_SCHEMA, """
                 CREATE TYPE "mood" AS ENUM ('happy', 'sad');
                 CREATE DOMAIN "positive_int" AS int CHECK (VALUE > 0);
                 CREATE TYPE "address" AS (street text, zip int);

@@ -77,11 +77,11 @@ public class MariadbClientIntegrationTest {
             return;
         }
         try {
-            client.executeSqlSimple(DB_NAME, "DROP TRIGGER IF EXISTS `mariadb_it_trigger`");
-            client.executeSqlSimple(DB_NAME, "DROP EVENT IF EXISTS `mariadb_it_event`");
-            client.executeSqlSimple(DB_NAME, "DROP PROCEDURE IF EXISTS `mariadb_it_procedure`");
-            client.executeSqlSimple(DB_NAME, "DROP FUNCTION IF EXISTS `mariadb_it_function`");
-            client.executeSqlSimple(DB_NAME, "DROP VIEW IF EXISTS `mariadb_it_view`");
+            client.executeSqlSimple(DB_NAME, null, "DROP TRIGGER IF EXISTS `mariadb_it_trigger`");
+            client.executeSqlSimple(DB_NAME, null, "DROP EVENT IF EXISTS `mariadb_it_event`");
+            client.executeSqlSimple(DB_NAME, null, "DROP PROCEDURE IF EXISTS `mariadb_it_procedure`");
+            client.executeSqlSimple(DB_NAME, null, "DROP FUNCTION IF EXISTS `mariadb_it_function`");
+            client.executeSqlSimple(DB_NAME, null, "DROP VIEW IF EXISTS `mariadb_it_view`");
         } catch (Exception ignored) {
             // Best effort cleanup keeps the integration test repeatable.
         }
@@ -109,7 +109,7 @@ public class MariadbClientIntegrationTest {
         assertTrue(client.existDatabase(DB_NAME));
         assertTrue(client.databaseNames().contains(DB_NAME));
 
-        client.executeSqlSimple(DB_NAME, """
+        client.executeSqlSimple(DB_NAME, null, """
                 CREATE TABLE `items` (
                     `id` INT NOT NULL AUTO_INCREMENT,
                     `name` VARCHAR(100) NOT NULL,
@@ -200,7 +200,7 @@ public class MariadbClientIntegrationTest {
         client.createProcedure(procedureParam);
         assertNotNull(client.selectProcedure(DB_NAME, null, "mariadb_it_procedure"));
 
-        client.executeSqlSimple(DB_NAME, "CREATE TRIGGER `mariadb_it_trigger` BEFORE INSERT ON `items` FOR EACH ROW SET @mariadb_trigger_seen = NEW.id");
+        client.executeSqlSimple(DB_NAME, null, "CREATE TRIGGER `mariadb_it_trigger` BEFORE INSERT ON `items` FOR EACH ROW SET @mariadb_trigger_seen = NEW.id");
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DB_NAME, null, null)).isEmpty());
 
         MariadbEvent event = event("mariadb_it_event");

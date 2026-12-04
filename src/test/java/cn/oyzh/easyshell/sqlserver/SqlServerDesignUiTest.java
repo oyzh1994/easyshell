@@ -705,9 +705,9 @@ public class SqlServerDesignUiTest {
                 connect.setConnectTimeOut(10);
                 client = new ShellSqlServerClient(connect);
                 client.start(10000);
-                client.executeSqlSimple("EASYSHELL_SRC", "DROP TABLE IF EXISTS [EASYSHELL_SRC].["
+                client.executeSqlSimple(null, "EASYSHELL_SRC", "DROP TABLE IF EXISTS [EASYSHELL_SRC].["
                         + table + "]");
-                client.executeSqlSimple("EASYSHELL_SRC", """
+                client.executeSqlSimple(null, "EASYSHELL_SRC", """
                         CREATE TABLE [EASYSHELL_SRC].[COMPLEX_TYPES_UI_SMOKE] (
                             [ID] BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
                             [C_INT] INT NULL,
@@ -766,7 +766,7 @@ public class SqlServerDesignUiTest {
             } finally {
                 if (client != null) {
                     try {
-                        client.executeSqlSimple("EASYSHELL_SRC", "DROP TABLE IF EXISTS [EASYSHELL_SRC].["
+                        client.executeSqlSimple(null, "EASYSHELL_SRC", "DROP TABLE IF EXISTS [EASYSHELL_SRC].["
                                 + table + "]");
                     } catch (Throwable ignored) {
                     }

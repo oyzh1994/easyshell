@@ -106,14 +106,14 @@ public class SQLiteDataImportHandler extends DBDataImportHandler<String> {
         if (this.isContinueWithErrors()) {
             for (String sql : list) {
                 try {
-                    int count = this.client.insertBatch(this.dbName, List.of(sql), false);
+                    int count = this.client.insertBatch(this.dbName, null, List.of(sql), false);
                     this.processedIncr(count);
                 } catch (Exception ex) {
                     this.handleFailure(ex, true);
                 }
             }
         } else {
-            int count = this.client.insertBatch(this.dbName, list, false);
+            int count = this.client.insertBatch(this.dbName, null, list, false);
             this.processedIncr(count);
         }
     }

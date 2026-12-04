@@ -67,7 +67,7 @@ public class SQLiteDataRunSqlFileHandler extends DBDataRunFileHandler<String> {
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) throws Exception {
         try {
-            int result = this.client.insertBatch(this.dbName, list, parallel);
+            int result = this.client.insertBatch(this.dbName, null, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

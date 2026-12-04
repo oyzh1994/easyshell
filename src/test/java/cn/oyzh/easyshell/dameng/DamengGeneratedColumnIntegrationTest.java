@@ -115,7 +115,7 @@ public class DamengGeneratedColumnIntegrationTest {
     @Test
     public void changesNormalAndGeneratedColumnKinds() {
         String tableName = "ALTER_GENERATED";
-        client.executeSqlSimple(SCHEMA,
+        client.executeSqlSimple(null, SCHEMA,
                 "CREATE TABLE \"" + tableName + "\" (\"SOURCE\" BIGINT, \"COMPUTED\" INT)");
 
         DamengColumn computed = selectedColumn(tableName, "COMPUTED");

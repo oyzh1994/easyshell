@@ -62,9 +62,9 @@ public class H2DataRunSqlFileHandler extends DBDataRunFileHandler<String> {
                         } else {
                             String dropTrigger = this.dropTriggerSql(sql);
                             if (dropTrigger != null) {
-                                this.client.executeSqlSimple(this.schema, dropTrigger);
+                                this.client.executeSqlSimple(null, this.schema, dropTrigger);
                             }
-                            this.client.executeSqlSimple(this.schema, sql);
+                            this.client.executeSqlSimple(null, this.schema, sql);
                         }
                         this.processedIncr();
                     }

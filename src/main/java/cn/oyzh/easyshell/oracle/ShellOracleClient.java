@@ -478,9 +478,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return this.insertBatch(schema, sqlList, false);
     }
 
-    public int insertBatch(String schema, List<String> sqlList) {
-        return this.insertBatch(null, schema, sqlList);
-    }
+    // 已下线：单作用域批量插入入口，统一使用 insertBatch(database, schema, sqlList)
 
 
     /**

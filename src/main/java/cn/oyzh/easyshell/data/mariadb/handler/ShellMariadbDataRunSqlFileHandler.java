@@ -88,7 +88,7 @@ public class ShellMariadbDataRunSqlFileHandler extends DBDataRunFileHandler<Stri
                         }
                         // 删除表、函数、过程、触发器、设置变量等
                         if (StringUtil.startWithAnyIgnoreCase(line, "SET ", "DROP ")) {
-                            this.dbClient.executeSqlSimple(this.dbName, line);
+                            this.dbClient.executeSqlSimple(this.dbName, null, line);
                             this.processedIncr();
                             continue;
                         }
@@ -97,7 +97,7 @@ public class ShellMariadbDataRunSqlFileHandler extends DBDataRunFileHandler<Stri
                     if (!createFlag2.get() && createFlag1.get() && line.stripTrailing().endsWith(";")) {
                         createFlag1.set(false);
                         builder.append(line).append("\n");
-                        this.dbClient.executeSqlSimple(this.dbName, builder.toString());
+                        this.dbClient.executeSqlSimple(this.dbName, null, builder.toString());
                         builder.delete(0, builder.length());
                         this.processedIncr();
                         continue;
@@ -111,7 +111,7 @@ public class ShellMariadbDataRunSqlFileHandler extends DBDataRunFileHandler<Stri
                     if (!createFlag2.get() && !createFlag1.get() && StringUtil.startWithIgnoreCase(line.stripLeading(), "CREATE ")) {
                         // 单行结束
                         if (line.stripTrailing().endsWith(";")) {
-                            this.dbClient.executeSqlSimple(this.dbName, line);
+                            this.dbClient.executeSqlSimple(this.dbName, null, line);
                             this.processedIncr();
                         } else {// 多行
                             createFlag1.set(true);
@@ -123,7 +123,7 @@ public class ShellMariadbDataRunSqlFileHandler extends DBDataRunFileHandler<Stri
                     if (createFlag2.get() && line.stripTrailing().startsWith("delimiter ;")) {
                         createFlag2.set(false);
                         if (!builder.isEmpty()) {
-                            this.dbClient.executeSqlSimple(this.dbName, builder.toString());
+                            this.dbClient.executeSqlSimple(this.dbName, null, builder.toString());
                             builder.delete(0, builder.length());
                             this.processedIncr();
                         }

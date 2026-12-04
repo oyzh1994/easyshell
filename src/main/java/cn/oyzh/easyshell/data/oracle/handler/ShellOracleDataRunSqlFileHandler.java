@@ -56,7 +56,7 @@ public class ShellOracleDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                         this.addInsert(statement);
                     } else {
                         this.doBatchInsert();
-                        this.dbClient.executeSqlSimple(this.schema, statement);
+                        this.dbClient.executeSqlSimple(null, this.schema, statement);
                         this.processedIncr();
                     }
                 } catch (Exception ex) {

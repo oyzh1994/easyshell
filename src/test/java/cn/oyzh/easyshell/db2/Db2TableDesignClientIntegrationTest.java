@@ -837,7 +837,7 @@ public class Db2TableDesignClientIntegrationTest {
 
     private static void dropObject(String tableName) {
         try {
-            client.executeSqlSimple(SCHEMA, "DROP TABLE " + quoted(tableName));
+            client.executeSqlSimple(null, SCHEMA, "DROP TABLE " + quoted(tableName));
         } catch (Exception ignored) {
         }
     }

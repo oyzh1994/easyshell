@@ -320,7 +320,7 @@ public class H2DesignAndDataTest {
             H2Trigger trigger = new H2Trigger("TRG_SRC_ITEM");
             trigger.setPolicy("BEFORE INSERT");
             trigger.setDefinition("SELECT 1;");
-            source.executeSqlSimple("SRC", trigger.toCreateSql("ITEM"));
+            source.executeSqlSimple(null, "SRC", trigger.toCreateSql("ITEM"));
 
             Path dumpFile = this.tempDir.resolve("schema-dump.sql");
             H2DataDumpHandler dumpHandler = new H2DataDumpHandler(source, "SRC");
@@ -406,7 +406,7 @@ public class H2DesignAndDataTest {
             H2Trigger sourceTrigger = new H2Trigger("TRG_SRC_ITEM");
             sourceTrigger.setPolicy("BEFORE INSERT");
             sourceTrigger.setDefinition("SELECT 1;");
-            client.executeSqlSimple("SRC", sourceTrigger.toCreateSql("ITEM"));
+            client.executeSqlSimple(null, "SRC", sourceTrigger.toCreateSql("ITEM"));
 
             Path dumpFile = this.tempDir.resolve("source-schema.sql");
             H2DataDumpHandler dump = new H2DataDumpHandler(client, "SRC");
@@ -446,7 +446,7 @@ public class H2DesignAndDataTest {
             trigger.setPolicy("BEFORE INSERT");
             trigger.setDefinition("SELECT 1;");
             String triggerSql = trigger.toCreateSql("ITEM");
-            client.executeSqlSimple("TGT", triggerSql);
+            client.executeSqlSimple(null, "TGT", triggerSql);
 
             Path script = this.tempDir.resolve("trigger.sql");
             Files.writeString(script, triggerSql);
@@ -511,7 +511,7 @@ public class H2DesignAndDataTest {
             H2Trigger trigger = new H2Trigger("TRG_ITEM");
             trigger.setPolicy("BEFORE INSERT");
             trigger.setDefinition("SELECT 1;");
-            client.executeSqlSimple("SRC", trigger.toCreateSql("ITEM"));
+            client.executeSqlSimple(null, "SRC", trigger.toCreateSql("ITEM"));
 
             H2DataTransportHandler transport = new H2DataTransportHandler();
             transport.setSourceClient(client);

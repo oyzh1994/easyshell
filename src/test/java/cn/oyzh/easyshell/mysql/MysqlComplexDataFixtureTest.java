@@ -112,10 +112,10 @@ public class MysqlComplexDataFixtureTest {
         try {
             recreateDatabase(client, SOURCE_DB);
             recreateDatabase(client, TARGET_DB);
-            client.executeSqlSimple(SOURCE_DB, COMPLEX_TABLE_DDL);
-            client.executeSqlSimple(SOURCE_DB, "CREATE TABLE `" + IMPORT_TABLE
+            client.executeSqlSimple(SOURCE_DB, null, COMPLEX_TABLE_DDL);
+            client.executeSqlSimple(SOURCE_DB, null, "CREATE TABLE `" + IMPORT_TABLE
                     + "` LIKE `" + TABLE + "`");
-            client.executeSqlSimple(TARGET_DB, "CREATE TABLE `" + TABLE
+            client.executeSqlSimple(TARGET_DB, null, "CREATE TABLE `" + TABLE
                     + "` LIKE `" + SOURCE_DB + "`.`" + TABLE + "`");
 
             List<MysqlColumn> columns = client.selectColumns(new DBColumnSelectParam(SOURCE_DB, SOURCE_DB, TABLE));
@@ -245,7 +245,7 @@ public class MysqlComplexDataFixtureTest {
     }
 
     private static void recreateDatabase(ShellMysqlClient client, String database) {
-        client.executeSqlSimple(null, "DROP DATABASE IF EXISTS `" + database + "`");
+        client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
         MysqlDatabase mysqlDatabase = new MysqlDatabase();
         mysqlDatabase.setName(database);
         mysqlDatabase.setCharset("utf8mb4");

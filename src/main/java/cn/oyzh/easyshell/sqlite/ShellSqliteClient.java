@@ -2515,8 +2515,19 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
+    /**
+     * 批量执行SQL。
+     * <p>
+     * SQLite 单文件固定串行写入，库/模式与新连接参数均不参与连接定位，此处仅逐条执行并累计更新行数。
+     *
+     * @param database      库名称
+     * @param schema        模式名称
+     * @param sqlList       SQL列表
+     * @param newConnection 是否使用新连接，SQLite 单文件固定串行，此处忽略
+     * @return 更新数量
+     */
     @Override
-    public int insertBatch(String dbName, List<String> sqlList) {
+    public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
         if (sqlList == null || sqlList.isEmpty()) {
             return 0;
         }
@@ -2548,17 +2559,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 批量执行SQL。
-     *
-     * @param dbName   数据库名称
-     * @param sqlList  SQL列表
-     * @param parallel 是否并行，SQLite单文件写入固定串行
-     * @return 更新数量
-     */
-    public int insertBatch(String dbName, List<String> sqlList, boolean parallel) {
-        return this.insertBatch(dbName, sqlList);
-    }
+    // 已下线：单作用域批量插入入口，统一使用 insertBatch(database, schema, sqlList, newConnection)
 
     @Override
     public boolean isSupportFeature(DBFeature feature) {

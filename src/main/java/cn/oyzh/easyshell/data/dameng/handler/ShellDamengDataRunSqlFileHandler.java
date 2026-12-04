@@ -109,13 +109,13 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                         }
                         // 删除表、函数、过程、触发器、设置变量等
                         if (StringUtil.startWithAnyIgnoreCase(line, "SET ", "DROP ")) {
-                            this.dbClient.executeSqlSimple(this.schema, line);
+                            this.dbClient.executeSqlSimple(null, this.schema, line);
                             this.processedIncr();
                             continue;
                         }
                         // 注释
                         if (StringUtil.startWithAnyIgnoreCase(line, "COMMENT ON ")) {
-                            this.dbClient.executeSqlSimple(this.schema, line);
+                            this.dbClient.executeSqlSimple(null, this.schema, line);
                             this.processedIncr();
                             continue;
                         }
@@ -124,7 +124,7 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                     if (!createFlag2.get() && createFlag1.get() && line.stripTrailing().endsWith(";")) {
                         createFlag1.set(false);
                         builder.append(line).append("\n");
-                        this.dbClient.executeSqlSimple(this.schema, builder.toString());
+                        this.dbClient.executeSqlSimple(null, this.schema, builder.toString());
                         builder.delete(0, builder.length());
                         this.processedIncr();
                         continue;
@@ -138,7 +138,7 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                     if (!createFlag2.get() && !createFlag1.get() && StringUtil.startWithIgnoreCase(line.stripLeading(), "CREATE ")) {
                         // 单行结束
                         if (line.stripTrailing().endsWith(";")) {
-                            this.dbClient.executeSqlSimple(this.schema, line);
+                            this.dbClient.executeSqlSimple(null, this.schema, line);
                             this.processedIncr();
                         } else {// 多行
                             createFlag1.set(true);
@@ -153,7 +153,7 @@ public class ShellDamengDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
                             if (builder.toString().endsWith("\n;;\n")) {
                                 builder.delete(builder.length() - 4, builder.length());
                             }
-                            this.dbClient.executeSqlSimple(this.schema, builder.toString());
+                            this.dbClient.executeSqlSimple(null, this.schema, builder.toString());
                             builder.delete(0, builder.length());
                             this.processedIncr();
                         }

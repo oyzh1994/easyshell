@@ -532,10 +532,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    @Override
-    public int insertBatch(String schema, List<String> sqlList) {
-        return this.insertBatch(null, schema, sqlList);
-    }
+    // 已下线：单作用域批量插入入口，统一使用 insertBatch(database, schema, sqlList)
 
     public int insertBatch(String database, String schema, List<String> sqlList) {
         return this.insertBatch(database, schema, sqlList, false);

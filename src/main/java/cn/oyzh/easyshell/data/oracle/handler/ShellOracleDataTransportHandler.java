@@ -205,12 +205,12 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             this.dropTargetType(type.getName());
             String createDefinition = ShellOracleUtil.removeSchema(
                     type.getCreateDefinition(), this.sourceSchema);
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create Type " + type.getName());
             if (StringUtil.isNotBlank(type.getBodyDefinition())) {
                 String bodyDefinition = ShellOracleUtil.removeSchema(
                         type.getBodyDefinition(), this.sourceSchema);
-                this.targetClient.executeSqlSimple(this.targetSchema, bodyDefinition);
+                this.targetClient.executeSqlSimple(null, this.targetSchema, bodyDefinition);
                 this.message("Create Type Body " + type.getName());
             }
             this.processedIncr();
@@ -220,7 +220,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
 
     private void dropTargetType(String typeName) throws Exception {
         if (this.targetClient.existObject(this.targetSchema, typeName, "TYPE")) {
-            this.targetClient.executeSqlSimple(this.targetSchema,
+            this.targetClient.executeSqlSimple(null, this.targetSchema,
                     "DROP TYPE " + DBUtil.wrap(typeName, DBDialect.ORACLE) + " FORCE");
             this.message("Drop Type " + typeName);
         } else {
@@ -250,7 +250,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create Table " + tableName);
             this.processedIncr();
 
@@ -337,7 +337,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create View " + viewName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -368,7 +368,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create Function " + functionName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -399,7 +399,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create Procedure " + procedureName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -430,7 +430,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create Trigger " + triggerName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -461,7 +461,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             // TODO: 去除特定架构
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellOracleUtil.removeSchema(createDefinition,this.sourceSchema);
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create Sequence " + sequenceName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -478,7 +478,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
     private void dropTargetObject(String objectType, String objectName, String objectLabel) throws Exception {
         if (this.targetClient.existObject(this.targetSchema, objectName, objectType)) {
             String dropSql = "DROP " + objectType + " " + DBUtil.wrap(objectName, DBDialect.ORACLE) + ";";
-            this.targetClient.executeSqlSimple(this.targetSchema, dropSql);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, dropSql);
             this.message("Drop " + objectLabel + " " + objectName);
         } else {
             this.message("Skip Drop " + objectLabel + " " + objectName);

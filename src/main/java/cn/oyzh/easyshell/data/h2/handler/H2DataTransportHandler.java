@@ -123,7 +123,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         String targetDefinition = H2ColumnDefinitionParser.requalifyTable(
                 H2ColumnDefinitionParser.withoutForeignKeys(definition),
                 targetSchema, targetTableName);
-        this.targetClient.executeSqlSimple(targetSchema, targetDefinition);
+        this.targetClient.executeSqlSimple(null, targetSchema, targetDefinition);
         this.foreignKeyScripts.addAll(H2ColumnDefinitionParser.foreignKeys(definition).stream()
                 .filter(foreignKey -> !foreignKey.isInvalid())
                 .map(foreignKey -> "ALTER TABLE "
@@ -157,7 +157,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
 
     private void transportForeignKeys() throws Exception {
         for (String sql : this.foreignKeyScripts) {
-            this.targetClient.executeSqlSimple(this.targetClient.schemaName(this.targetDatabase), sql);
+            this.targetClient.executeSqlSimple(null, this.targetClient.schemaName(this.targetDatabase), sql);
         }
         this.foreignKeyScripts.clear();
     }
@@ -175,7 +175,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         definition = this.requalifySchema(definition, sourceSchema, targetSchema);
         this.targetClient.executeSqlSimple("DROP VIEW IF EXISTS "
                 + H2GeneratorUtil.qualified(targetSchema, targetViewName));
-        this.targetClient.executeSqlSimple(targetSchema,
+        this.targetClient.executeSqlSimple(null, targetSchema,
                 H2ViewCreateSqlGenerator.createView(targetSchema, targetViewName, definition));
     }
 
@@ -241,14 +241,14 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         if (StringUtil.isBlank(sql)) {
             return;
         }
-        this.targetClient.executeSqlSimple(targetSchema,
+        this.targetClient.executeSqlSimple(null, targetSchema,
                 "DROP " + type + " IF EXISTS "
                         + H2GeneratorUtil.qualified(targetSchema, name));
         String dependencySource = H2SqlSchemaRewriter.firstQualifiedSchema(sql);
         if (dependencySource == null) {
             dependencySource = sourceSchema;
         }
-        this.targetClient.executeSqlSimple(targetSchema,
+        this.targetClient.executeSqlSimple(null, targetSchema,
                 this.requalifySchema(sql, dependencySource, targetSchema));
     }
 

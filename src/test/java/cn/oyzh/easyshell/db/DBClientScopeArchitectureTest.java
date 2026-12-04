@@ -123,6 +123,13 @@ public class DBClientScopeArchitectureTest {
     };
 
     /**
+     * 已下线单作用域（库或模式）两参入口的方法：统一走（库、模式）
+     */
+    private static final String[] SINGLE_SCOPE_ONLY_METHODS = {
+            "executeSql", "executeSqlSimple"
+    };
+
+    /**
      * 方言层方法：必须由各客户端实现（DBClient 只保留模版与单参折算）
      */
     private static final String[] DIALECT_METHODS = {
@@ -157,6 +164,13 @@ public class DBClientScopeArchitectureTest {
                 assertTrue(client.getSimpleName() + " 不应再声明 " + name + "(schema, objectName)",
                         this.findMethodRecursive(client, name, String.class, String.class) == null);
             }
+            // 单作用域执行入口已下线，统一走（库、模式）
+            for (String name : SINGLE_SCOPE_ONLY_METHODS) {
+                assertTrue(client.getSimpleName() + " 不应再声明单作用域 " + name + "(scope, sql)",
+                        this.findMethodRecursive(client, name, String.class, String.class) == null);
+            }
+            assertTrue(client.getSimpleName() + " 不应再声明单作用域 insertBatch(dbName, sqlList)",
+                    this.findMethodRecursive(client, "insertBatch", String.class, List.class) == null);
         }
     }
 

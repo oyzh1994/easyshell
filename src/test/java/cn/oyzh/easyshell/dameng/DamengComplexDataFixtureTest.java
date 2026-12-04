@@ -99,10 +99,10 @@ public class DamengComplexDataFixtureTest {
         try {
             recreateSchema(client, SOURCE_SCHEMA);
             recreateSchema(client, TARGET_SCHEMA);
-            client.executeSqlSimple(SOURCE_SCHEMA, TABLE_DDL);
-            client.executeSqlSimple(SOURCE_SCHEMA,
+            client.executeSqlSimple(null, SOURCE_SCHEMA, TABLE_DDL);
+            client.executeSqlSimple(null, SOURCE_SCHEMA,
                     TABLE_DDL.replaceFirst("\"COMPLEX_TYPES\"", "\"" + IMPORT_TABLE + "\""));
-            client.executeSqlSimple(TARGET_SCHEMA,
+            client.executeSqlSimple(null, TARGET_SCHEMA,
                     TABLE_DDL.replaceFirst("\"COMPLEX_TYPES\"", "\"" + TABLE + "\""));
             createUdtObjects(client, SOURCE_SCHEMA, UDT_TABLE, UDT_TABLE + "_IMPORT");
             createUdtObjects(client, TARGET_SCHEMA, UDT_TABLE, null);
@@ -133,14 +133,14 @@ public class DamengComplexDataFixtureTest {
 
     private static void createUdtObjects(ShellDamengClient client, String schema,
                                          String tableName, String importTableName) {
-        client.executeSqlSimple(schema,
+        client.executeSqlSimple(null, schema,
                 "CREATE TYPE \"ADDRESS_T\" AS OBJECT (\"STREET\" VARCHAR(100), \"ZIP\" INT)");
-        client.executeSqlSimple(schema,
+        client.executeSqlSimple(null, schema,
                 "CREATE TYPE \"INT_ARRAY\" AS VARRAY(10) OF INT");
-        client.executeSqlSimple(schema,
+        client.executeSqlSimple(null, schema,
                 UDT_TABLE_DDL.replaceFirst("\"UDT_TYPES\"", "\"" + tableName + "\""));
         if (importTableName != null) {
-            client.executeSqlSimple(schema,
+            client.executeSqlSimple(null, schema,
                     UDT_TABLE_DDL.replaceFirst("\"UDT_TYPES\"", "\"" + importTableName + "\""));
         }
     }

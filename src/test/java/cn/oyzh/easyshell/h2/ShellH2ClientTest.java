@@ -265,7 +265,7 @@ public class ShellH2ClientTest {
         client.start(5);
         try {
             client.createSchema("APP");
-            client.executeSqlSimple("APP", "CREATE TABLE ITEM(ID INT)");
+            client.executeSqlSimple(null, "APP", "CREATE TABLE ITEM(ID INT)");
             ShellH2ExecuteResult result = client.executeSingleSql(
                     null, "APP", "SELECT * FROM ITEM");
             Assert.assertEquals("APP", result.dbName());

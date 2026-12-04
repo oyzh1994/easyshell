@@ -56,7 +56,7 @@ public class ShellDb2DataRunSqlFileHandler extends DBDataRunFileHandler<String> 
                         this.addInsert(statement);
                     } else {
                         this.doBatchInsert();
-                        this.dbClient.executeSqlSimple(this.schema, statement);
+                        this.dbClient.executeSqlSimple(null, this.schema, statement);
                         this.processedIncr();
                     }
                 } catch (Exception ex) {

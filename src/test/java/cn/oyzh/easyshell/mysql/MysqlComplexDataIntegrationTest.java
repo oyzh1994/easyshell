@@ -150,7 +150,7 @@ public class MysqlComplexDataIntegrationTest {
 
     @Test
     public void queryPageSkipsGeneratedColumnsOnInsert() {
-        var queryResult = sourceClient.executeSql(SOURCE_DB,
+        var queryResult = sourceClient.executeSql(SOURCE_DB, null,
                 "SELECT * FROM `" + SOURCE_DB + "`.`" + TABLE + "`").getResults().getFirst();
         assertEquals(SOURCE_DB, queryResult.dbName());
         assertEquals(TABLE, queryResult.tableName());
@@ -273,7 +273,7 @@ public class MysqlComplexDataIntegrationTest {
                 assertGeneratedValues(records.get(0), "alpha-value", "alpha-value");
             } else if ("sql".equals(format)) {
                 createLike(targetClient, TARGET_DB, TABLE);
-                targetClient.executeSqlSimple(TARGET_DB, Files.readString(file));
+                targetClient.executeSqlSimple(TARGET_DB, null, Files.readString(file));
                 List<MysqlRecord> records = targetClient.selectRecords(selectParam(TARGET_DB, TABLE));
                 assertEquals("imported rows for SQL", 1, records.size());
                 assertExpectedValues(seedValues(), records.get(0));
@@ -549,15 +549,15 @@ public class MysqlComplexDataIntegrationTest {
     }
 
     private static void createLike(ShellMysqlClient client, String database, String targetTable) {
-        client.executeSqlSimple(database, "DROP TABLE IF EXISTS `" + targetTable + "`");
-        client.executeSqlSimple(database, "CREATE TABLE `" + targetTable + "` LIKE `"
+        client.executeSqlSimple(database, null, "DROP TABLE IF EXISTS `" + targetTable + "`");
+        client.executeSqlSimple(database, null, "CREATE TABLE `" + targetTable + "` LIKE `"
                 + SOURCE_DB + "`.`" + TABLE + "`");
     }
 
     private static void resetTable(ShellMysqlClient client, String database, String tableName) {
-        client.executeSqlSimple(database, "DROP TABLE IF EXISTS `" + tableName + "`");
+        client.executeSqlSimple(database, null, "DROP TABLE IF EXISTS `" + tableName + "`");
         if (TABLE.equals(tableName)) {
-            client.executeSqlSimple(database, CREATE_TABLE);
+            client.executeSqlSimple(database, null, CREATE_TABLE);
         }
     }
 
@@ -584,7 +584,7 @@ public class MysqlComplexDataIntegrationTest {
     }
 
     private static void dropDatabase(ShellMysqlClient client, String database) {
-        client.executeSqlSimple(null, "DROP DATABASE IF EXISTS `" + database + "`");
+        client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
     }
 
     private static String property(String property, String environment, String defaultValue) {

@@ -167,7 +167,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             if (StringUtil.isBlank(createDefinition)) {
                 continue;
             }
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create Type " + type.getName());
             this.processedIncr();
         }
@@ -184,7 +184,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.checkInterrupt();
             // 删除表
             String dropTable = "DROP TABLE IF EXISTS " + DBUtil.wrap(tableName, DBDialect.DAMENG) + ";";
-            this.targetClient.executeSqlSimple(this.targetSchema, dropTable);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, dropTable);
             this.message("Drop Table " + tableName);
             this.processedIncr();
 
@@ -193,7 +193,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create Table " + tableName);
             this.processedIncr();
 
@@ -265,7 +265,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.checkInterrupt();
             // 删除视图
             String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(viewName, DBDialect.DAMENG) + ";";
-            this.targetClient.executeSqlSimple(this.targetSchema, dropTable);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, dropTable);
             this.message("Drop View " + viewName);
             this.processedIncr();
 
@@ -274,7 +274,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create View " + viewName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -299,7 +299,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.checkInterrupt();
             // 删除函数
             String dropTable = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(functionName, DBDialect.DAMENG) + ";";
-            this.targetClient.executeSqlSimple(this.targetSchema, dropTable);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, dropTable);
             this.message("Drop Function " + functionName);
             this.processedIncr();
 
@@ -308,7 +308,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create Function " + functionName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -333,7 +333,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.checkInterrupt();
             // 删除过程
             String dropTable = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(procedureName, DBDialect.DAMENG) + ";";
-            this.targetClient.executeSqlSimple(this.targetSchema, dropTable);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, dropTable);
             this.message("Drop Procedure " + procedureName);
             this.processedIncr();
 
@@ -342,7 +342,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create Procedure " + procedureName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -367,7 +367,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.checkInterrupt();
             // 删除触发器
             String dropTable = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.DAMENG) + ";";
-            this.targetClient.executeSqlSimple(this.targetSchema, dropTable);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, dropTable);
             this.message("Drop Trigger " + triggerName);
             this.processedIncr();
 
@@ -376,7 +376,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create Trigger " + triggerName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -401,7 +401,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.checkInterrupt();
             // 删除触发器
             String dropTable = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(sequenceName, DBDialect.DAMENG) + ";";
-            this.targetClient.executeSqlSimple(this.targetSchema, dropTable);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, dropTable);
             this.message("Drop Sequence " + sequenceName);
             this.processedIncr();
 
@@ -410,7 +410,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             // TODO: 去除特定架构
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
-            this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, createDefinition);
             this.message("Create Sequence " + sequenceName);
             this.processedIncr();
         } catch (Exception ex) {

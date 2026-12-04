@@ -75,7 +75,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
     protected void doActionInternal() throws Exception {
         this.message("Transport Starting");
         try {
-            this.targetClient.executeSqlSimple(this.targetDatabase, "SET FOREIGN_KEY_CHECKS = 0;");
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, "SET FOREIGN_KEY_CHECKS = 0;");
             if (CollectionUtil.isNotEmpty(this.tables)) {
                 for (DBDataTransportObject table : this.tables) {
                     this.transportTable(table.getName());
@@ -106,7 +106,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
                     this.transportEvent(event.getName());
                 }
             }
-            this.targetClient.executeSqlSimple(this.targetDatabase, "SET FOREIGN_KEY_CHECKS = 1;");
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, "SET FOREIGN_KEY_CHECKS = 1;");
         } catch (Exception ex) {
             this.handleFailure(ex, true);
         } finally {
@@ -125,13 +125,13 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.checkInterrupt();
             // 删除表
             String dropTable = "DROP TABLE IF EXISTS " + DBUtil.wrap(tableName, DBDialect.MARIADB) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, dropTable);
             this.message("Drop Table " + tableName);
             this.processedIncr();
 
             // 创建表
             String createTable = this.sourceClient.showCreateTable(this.sourceDatabase, null, tableName);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createTable);
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, createTable);
             this.message("Create Table " + tableName);
             this.processedIncr();
 
@@ -194,13 +194,13 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.checkInterrupt();
             // 删除视图
             String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(viewName, DBDialect.MARIADB) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, dropTable);
             this.message("Drop View " + viewName);
             this.processedIncr();
 
             // 创建视图
             String createView = this.sourceClient.showCreateView(this.sourceDatabase, null, viewName);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createView);
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, createView);
             this.message("Create View " + viewName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -225,13 +225,13 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.checkInterrupt();
             // 删除函数
             String dropTable = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(functionName, DBDialect.MARIADB) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, dropTable);
             this.message("Drop Function " + functionName);
             this.processedIncr();
 
             // 创建函数
             String createView = this.sourceClient.showCreateFunction(this.sourceDatabase, null, functionName);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createView);
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, createView);
             this.message("Create Function " + functionName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -256,13 +256,13 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.checkInterrupt();
             // 删除过程
             String dropTable = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(procedureName, DBDialect.MARIADB) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, dropTable);
             this.message("Drop Procedure " + procedureName);
             this.processedIncr();
 
             // 创建过程
             String createView = this.sourceClient.showCreateProcedure(this.sourceDatabase, null, procedureName);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createView);
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, createView);
             this.message("Create Procedure " + procedureName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -287,13 +287,13 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.checkInterrupt();
             // 删除触发器
             String dropTable = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.MARIADB) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, dropTable);
             this.message("Drop Trigger " + triggerName);
             this.processedIncr();
 
             // 创建触发器
             String createView = this.sourceClient.showCreateTrigger(this.sourceDatabase, null, triggerName);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createView);
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, createView);
             this.message("Create Trigger " + triggerName);
             this.processedIncr();
         } catch (Exception ex) {
@@ -318,13 +318,13 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.checkInterrupt();
             // 删除事件
             String dropTable = "DROP EVENT IF EXISTS " + DBUtil.wrap(eventName, DBDialect.MARIADB) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, dropTable);
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, dropTable);
             this.message("Drop Event " + eventName);
             this.processedIncr();
 
             // 创建事件
             String createEvent = this.sourceClient.showCreateEvent(this.sourceDatabase, eventName);
-            this.targetClient.executeSqlSimple(this.targetDatabase, createEvent);
+            this.targetClient.executeSqlSimple(this.targetDatabase, null, createEvent);
             this.message("Create Event " + eventName);
             this.processedIncr();
         } catch (Exception ex) {

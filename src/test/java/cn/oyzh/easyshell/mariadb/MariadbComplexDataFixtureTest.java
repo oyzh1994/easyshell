@@ -112,10 +112,10 @@ public class MariadbComplexDataFixtureTest {
         try {
             recreateDatabase(client, SOURCE_DB);
             recreateDatabase(client, TARGET_DB);
-            client.executeSqlSimple(SOURCE_DB, COMPLEX_TABLE_DDL);
-            client.executeSqlSimple(SOURCE_DB, "CREATE TABLE `" + IMPORT_TABLE
+            client.executeSqlSimple(SOURCE_DB, null, COMPLEX_TABLE_DDL);
+            client.executeSqlSimple(SOURCE_DB, null, "CREATE TABLE `" + IMPORT_TABLE
                     + "` LIKE `" + TABLE + "`");
-            client.executeSqlSimple(TARGET_DB, "CREATE TABLE `" + TABLE
+            client.executeSqlSimple(TARGET_DB, null, "CREATE TABLE `" + TABLE
                     + "` LIKE `" + SOURCE_DB + "`.`" + TABLE + "`");
 
             List<MariadbColumn> columns = client.selectColumns(new DBColumnSelectParam(SOURCE_DB, SOURCE_DB, TABLE));
@@ -245,7 +245,7 @@ public class MariadbComplexDataFixtureTest {
     }
 
     private static void recreateDatabase(ShellMariadbClient client, String database) {
-        client.executeSqlSimple(null, "DROP DATABASE IF EXISTS `" + database + "`");
+        client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + database + "`");
         MariadbDatabase mariadbDatabase = new MariadbDatabase();
         mariadbDatabase.setName(database);
         mariadbDatabase.setCharset("utf8mb4");

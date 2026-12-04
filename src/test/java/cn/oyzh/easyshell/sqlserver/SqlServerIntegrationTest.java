@@ -154,11 +154,11 @@ public class SqlServerIntegrationTest {
     public void clientMetadataCrudAndCloneLifecycle() {
         String table = "COMPLEX_TYPES";
         String clone = "COMPLEX_TYPES_CLONE";
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS ["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS ["
                 + SOURCE_SCHEMA + "].[" + clone + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS ["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS ["
                 + SOURCE_SCHEMA + "].[" + table + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, """
+        client.executeSqlSimple(null, SOURCE_SCHEMA, """
                 CREATE TABLE [EASYSHELL_SRC].[COMPLEX_TYPES] (
                     [ID] BIGINT IDENTITY(10,1) NOT NULL PRIMARY KEY,
                     [C_INT] INT NULL,
@@ -251,20 +251,20 @@ public class SqlServerIntegrationTest {
     public void viewUsesBaseComputedColumnMetadata() {
         String table = "VIEW_COMPUTED_SOURCE";
         String view = "VIEW_COMPUTED_RESULT";
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP VIEW IF EXISTS ["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP VIEW IF EXISTS ["
                 + SOURCE_SCHEMA + "].[" + view + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS ["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS ["
                 + SOURCE_SCHEMA + "].[" + table + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, """
+        client.executeSqlSimple(null, SOURCE_SCHEMA, """
                 CREATE TABLE [EASYSHELL_SRC].[VIEW_COMPUTED_SOURCE] (
                     [ID] INT NOT NULL PRIMARY KEY,
                     [SOURCE] NVARCHAR(100),
                     [CALCULATED] AS (LEN([SOURCE]))
                 )
                 """);
-        client.executeSqlSimple(SOURCE_SCHEMA, "CREATE VIEW [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "CREATE VIEW [EASYSHELL_SRC].["
                 + view + "] AS SELECT * FROM [EASYSHELL_SRC].[" + table + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "INSERT INTO [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "INSERT INTO [EASYSHELL_SRC].["
                 + table + "]([ID], [SOURCE]) VALUES(1, N'view-value')");
 
         List<SqlServerColumn> viewColumns = client.viewColumns(new DBColumnSelectParam(null, SOURCE_SCHEMA, view));
@@ -281,9 +281,9 @@ public class SqlServerIntegrationTest {
     @Test
     public void queryResultEditingUsesSourceTable() {
         String table = "QUERY_EDIT";
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS ["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS ["
                 + SOURCE_SCHEMA + "].[" + table + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, """
+        client.executeSqlSimple(null, SOURCE_SCHEMA, """
                 CREATE TABLE [EASYSHELL_SRC].[QUERY_EDIT] (
                     [ID] BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
                     [LOG] NVARCHAR(100) NULL,
@@ -291,7 +291,7 @@ public class SqlServerIntegrationTest {
                 )
                 """);
 
-        var queryResult = client.executeSql(SOURCE_SCHEMA,
+        var queryResult = client.executeSql(null, SOURCE_SCHEMA,
                 "SELECT * FROM [EASYSHELL_SRC].[QUERY_EDIT]").getResults().getFirst();
         assertEquals(SOURCE_SCHEMA, queryResult.schema());
         assertEquals(table, queryResult.tableName());
@@ -352,21 +352,21 @@ public class SqlServerIntegrationTest {
         String view = "QUERY_INDEX_VIEW";
         String function = "QUERY_INDEX_FUNCTION";
         String procedure = "QUERY_INDEX_PROCEDURE";
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP VIEW IF EXISTS ["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP VIEW IF EXISTS ["
                 + SOURCE_SCHEMA + "].[" + view + "]; DROP TABLE IF EXISTS ["
                 + SOURCE_SCHEMA + "].[" + table + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP FUNCTION IF EXISTS ["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP FUNCTION IF EXISTS ["
                 + SOURCE_SCHEMA + "].[" + function + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP PROCEDURE IF EXISTS ["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP PROCEDURE IF EXISTS ["
                 + SOURCE_SCHEMA + "].[" + procedure + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "CREATE TABLE ["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "CREATE TABLE ["
                 + SOURCE_SCHEMA + "].[" + table + "] ([ID] INT NOT NULL)");
-        client.executeSqlSimple(SOURCE_SCHEMA, "CREATE VIEW ["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "CREATE VIEW ["
                 + SOURCE_SCHEMA + "].[" + view + "] AS SELECT [ID] FROM ["
                 + SOURCE_SCHEMA + "].[" + table + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "CREATE FUNCTION ["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "CREATE FUNCTION ["
                 + SOURCE_SCHEMA + "].[" + function + "]() RETURNS INT AS BEGIN RETURN 1 END");
-        client.executeSqlSimple(SOURCE_SCHEMA, "CREATE PROCEDURE ["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "CREATE PROCEDURE ["
                 + SOURCE_SCHEMA + "].[" + procedure + "] AS SELECT 1");
 
         List<ShellSqlServerQueryObject> objects = client.selectQueryObjects();
@@ -388,17 +388,17 @@ public class SqlServerIntegrationTest {
         String functionName = "PROGRAMMABLE_FUNCTION";
         String procedureName = "PROGRAMMABLE_PROCEDURE";
         String sequenceName = "PROGRAMMABLE_SEQUENCE";
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP VIEW IF EXISTS [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP VIEW IF EXISTS [EASYSHELL_SRC].["
                 + viewName + "]; DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + table + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
                 + functionName + "]', N'FN') IS NOT NULL DROP FUNCTION [EASYSHELL_SRC].[" + functionName + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
                 + procedureName + "]', N'P') IS NOT NULL DROP PROCEDURE [EASYSHELL_SRC].[" + procedureName + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP SEQUENCE IF EXISTS [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP SEQUENCE IF EXISTS [EASYSHELL_SRC].["
                 + sequenceName + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "CREATE TABLE [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "CREATE TABLE [EASYSHELL_SRC].["
                 + table + "] ([ID] INT NOT NULL PRIMARY KEY, [NAME] NVARCHAR(100) NULL)");
-        client.executeSqlSimple(SOURCE_SCHEMA, "INSERT INTO [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "INSERT INTO [EASYSHELL_SRC].["
                 + table + "] ([ID],[NAME]) VALUES (1,N'视图')");
 
         SqlServerView view = new SqlServerView();
@@ -425,7 +425,7 @@ public class SqlServerIntegrationTest {
         functionParam.setFunction(function);
         client.createFunction(functionParam);
         assertNotNull(client.<SqlServerFunction>selectFunction(null, SOURCE_SCHEMA, functionName));
-        var functionResults = client.executeSql(SOURCE_SCHEMA,
+        var functionResults = client.executeSql(null, SOURCE_SCHEMA,
                 "SELECT [EASYSHELL_SRC].[" + functionName + "]() AS [answer]");
         assertTrue(functionResults.isSuccess());
         assertEquals(42, ((Number) functionResults.getResults().getFirst()
@@ -461,7 +461,7 @@ public class SqlServerIntegrationTest {
         alertFunctionParam.setSchema(SOURCE_SCHEMA);
         alertFunctionParam.setFunction(selectedFunction);
         client.alertFunction(alertFunctionParam);
-        var updatedFunctionResults = client.executeSql(SOURCE_SCHEMA,
+        var updatedFunctionResults = client.executeSql(null, SOURCE_SCHEMA,
                 "SELECT [EASYSHELL_SRC].[" + functionName + "]() AS [answer]");
         assertEquals(43, ((Number) updatedFunctionResults.getResults().getFirst()
                 .getRecords().getFirst().getValue("answer")).intValue());
@@ -501,10 +501,10 @@ public class SqlServerIntegrationTest {
     public void clientFunctionAndProcedureParametersExecuteThroughClient() {
         String functionName = "PARAM_FUNCTION";
         String procedureName = "PARAM_PROCEDURE";
-        client.executeSqlSimple(SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
                 + functionName + "]', N'FN') IS NOT NULL DROP FUNCTION [EASYSHELL_SRC].["
                 + functionName + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
                 + procedureName + "]', N'P') IS NOT NULL DROP PROCEDURE [EASYSHELL_SRC].["
                 + procedureName + "]");
 
@@ -546,7 +546,7 @@ public class SqlServerIntegrationTest {
         functionAlert.setFunction(selectedFunction);
         client.alertFunction(functionAlert);
         assertEquals("SELF", client.<SqlServerFunction>selectFunction(null, SOURCE_SCHEMA, functionName).getSecurityType());
-        var functionResults = client.executeSql(SOURCE_SCHEMA,
+        var functionResults = client.executeSql(null, SOURCE_SCHEMA,
                 "SELECT [EASYSHELL_SRC].[" + functionName + "](1,2,3) AS [answer]");
         assertEquals(6, ((Number) functionResults.getResults().getFirst()
                 .getRecords().getFirst().getValue("answer")).intValue());
@@ -574,7 +574,7 @@ public class SqlServerIntegrationTest {
         assertEquals("OUT", selectedProcedure.getParams().stream()
                 .filter(param -> "result".equals(param.getName()))
                 .findFirst().orElseThrow().getMode());
-        var procedureResults = client.executeSql(SOURCE_SCHEMA,
+        var procedureResults = client.executeSql(null, SOURCE_SCHEMA,
                 "EXEC [EASYSHELL_SRC].[" + procedureName + "] @value=7, @result=0");
         assertEquals(21, ((Number) procedureResults.getResults().getFirst()
                 .getRecords().getFirst().getValue("answer")).intValue());
@@ -586,16 +586,16 @@ public class SqlServerIntegrationTest {
         String procedureClone = "CLONE_PROCEDURE_DST";
         String functionName = "CLONE_FUNCTION_SRC";
         String functionClone = "CLONE_FUNCTION_DST";
-        client.executeSqlSimple(SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
                 + procedureName + "]', N'P') IS NOT NULL DROP PROCEDURE [EASYSHELL_SRC].["
                 + procedureName + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
                 + procedureClone + "]', N'P') IS NOT NULL DROP PROCEDURE [EASYSHELL_SRC].["
                 + procedureClone + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
                 + functionName + "]', N'FN') IS NOT NULL DROP FUNCTION [EASYSHELL_SRC].["
                 + functionName + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
                 + functionClone + "]', N'FN') IS NOT NULL DROP FUNCTION [EASYSHELL_SRC].["
                 + functionClone + "]");
 
@@ -623,12 +623,12 @@ public class SqlServerIntegrationTest {
         functionParam.setFunction(function);
         client.createFunction(functionParam);
         client.cloneFunction(SOURCE_SCHEMA, functionName, functionClone);
-        var cloneResult = client.executeSql(SOURCE_SCHEMA,
+        var cloneResult = client.executeSql(null, SOURCE_SCHEMA,
                 "SELECT [EASYSHELL_SRC].[" + functionClone + "]() AS [answer]");
         assertEquals(1, ((Number) cloneResult.getResults().getFirst()
                 .getRecords().getFirst().getValue("answer")).intValue());
 
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP PROCEDURE [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP PROCEDURE [EASYSHELL_SRC].["
                 + procedureName + "]; DROP PROCEDURE [EASYSHELL_SRC].[" + procedureClone + "];"
                 + "DROP FUNCTION [EASYSHELL_SRC].[" + functionName + "];"
                 + "DROP FUNCTION [EASYSHELL_SRC].[" + functionClone + "];");
@@ -638,9 +638,9 @@ public class SqlServerIntegrationTest {
     public void clientExportsAllFormatsAndImportsPortableFormats() throws Exception {
         String source = "EXPORT_TYPES";
         String target = "IMPORT_TYPES";
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + target + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + source + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, """
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + target + "]");
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + source + "]");
+        client.executeSqlSimple(null, SOURCE_SCHEMA, """
                 CREATE TABLE [EASYSHELL_SRC].[EXPORT_TYPES] (
                     [ID] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
                     [C_INT] INT NULL,
@@ -655,7 +655,7 @@ public class SqlServerIntegrationTest {
                     [C_COMPUTED] AS ([C_INT] + 1) PERSISTED
                 )
                 """);
-        client.executeSqlSimple(SOURCE_SCHEMA, """
+        client.executeSqlSimple(null, SOURCE_SCHEMA, """
                 INSERT INTO [EASYSHELL_SRC].[EXPORT_TYPES]
                     ([C_INT],[C_DECIMAL],[C_BIT],[C_NVARCHAR],[C_VARBINARY],[C_DATE],[C_DATETIME2],
                      [C_DATETIMEOFFSET],[C_UUID])
@@ -686,7 +686,7 @@ public class SqlServerIntegrationTest {
         }
 
         for (String type : List.of("csv", "json", "xml", "txt", "xls", "xlsx")) {
-            client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + target + "]");
+            client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + target + "]");
             client.cloneTable(SOURCE_SCHEMA, source, target, false);
             ShellDataImportFile importFile = new ShellDataImportFile();
             importFile.setScope(SOURCE_SCHEMA);
@@ -725,8 +725,8 @@ public class SqlServerIntegrationTest {
     @Test
     public void clientPreservesBitBinaryOffsetDateTimeAndEmptyStrings() {
         String table = "TYPE_EDGE_CASES";
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + table + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, """
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + table + "]");
+        client.executeSqlSimple(null, SOURCE_SCHEMA, """
                 CREATE TABLE [EASYSHELL_SRC].[TYPE_EDGE_CASES] (
                     [ID] BIGINT IDENTITY(1,1) NOT NULL PRIMARY KEY,
                     [C_BIT] BIT NULL,
@@ -761,7 +761,7 @@ public class SqlServerIntegrationTest {
         assertEquals("", selected.getValue("C_NVARCHAR"));
         assertNotNull(selected.getValue("C_DATETIMEOFFSET"));
 
-        var query = client.executeSql(SOURCE_SCHEMA,
+        var query = client.executeSql(null, SOURCE_SCHEMA,
                 "SELECT [C_BIT],[C_VARBINARY],[C_NVARCHAR],[C_DATETIMEOFFSET] FROM [EASYSHELL_SRC].["
                         + table + "]");
         SqlServerRecord queried = (SqlServerRecord) query.getResults().getFirst().getRecords().getFirst();
@@ -782,12 +782,12 @@ public class SqlServerIntegrationTest {
         String sourceSequence = "SEQ_IMPORT_SOURCE_ID";
         String targetSequence = "SEQ_IMPORT_TARGET_ID";
         for (String schema : List.of(SOURCE_SCHEMA, TARGET_SCHEMA)) {
-            client.executeSqlSimple(schema, "DROP TABLE IF EXISTS [" + schema + "].[" + sourceTable + "]");
-            client.executeSqlSimple(schema, "DROP TABLE IF EXISTS [" + schema + "].[" + targetTable + "]");
-            client.executeSqlSimple(schema, "DROP SEQUENCE IF EXISTS [" + schema + "].[" + sourceSequence + "]");
-            client.executeSqlSimple(schema, "DROP SEQUENCE IF EXISTS [" + schema + "].[" + targetSequence + "]");
+            client.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS [" + schema + "].[" + sourceTable + "]");
+            client.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS [" + schema + "].[" + targetTable + "]");
+            client.executeSqlSimple(null, schema, "DROP SEQUENCE IF EXISTS [" + schema + "].[" + sourceSequence + "]");
+            client.executeSqlSimple(null, schema, "DROP SEQUENCE IF EXISTS [" + schema + "].[" + targetSequence + "]");
         }
-        client.executeSqlSimple(SOURCE_SCHEMA, """
+        client.executeSqlSimple(null, SOURCE_SCHEMA, """
                 CREATE SEQUENCE [EASYSHELL_SRC].[SEQ_IMPORT_SOURCE_ID]
                     AS INT START WITH 100 INCREMENT BY 2;
                 CREATE TABLE [EASYSHELL_SRC].[SEQ_IMPORT_SOURCE] (
@@ -800,7 +800,7 @@ public class SqlServerIntegrationTest {
                 INSERT INTO [EASYSHELL_SRC].[SEQ_IMPORT_SOURCE] ([NAME])
                     VALUES (N'first'),(N'second'),(N'third');
                 """);
-        client.executeSqlSimple(TARGET_SCHEMA, """
+        client.executeSqlSimple(null, TARGET_SCHEMA, """
                 CREATE SEQUENCE [EASYSHELL_DST].[SEQ_IMPORT_TARGET_ID]
                     AS INT START WITH 1 INCREMENT BY 2;
                 CREATE TABLE [EASYSHELL_DST].[SEQ_IMPORT_TARGET] (
@@ -842,9 +842,9 @@ public class SqlServerIntegrationTest {
         importHandler.doAction();
         assertEquals(3, client.selectRecordCount(selectParamFor(TARGET_SCHEMA, targetTable)));
 
-        client.executeSqlSimple(TARGET_SCHEMA,
+        client.executeSqlSimple(null, TARGET_SCHEMA,
                 "INSERT INTO [EASYSHELL_DST].[SEQ_IMPORT_TARGET] ([NAME]) VALUES (N'fourth')");
-        Object count = client.executeSql(TARGET_SCHEMA,
+        Object count = client.executeSql(null, TARGET_SCHEMA,
                         "SELECT COUNT(*) AS [CNT] FROM [EASYSHELL_DST].[SEQ_IMPORT_TARGET] WHERE [ID] = 106")
                 .getResults().getFirst().getRecords().getFirst().getValue("CNT");
         assertTrue(count instanceof Number);
@@ -855,15 +855,15 @@ public class SqlServerIntegrationTest {
     public void clientDumpRunSqlFileAndGoBatches() throws Exception {
         String source = "DUMP_TYPES";
         String procedure = "DUMP_GO_PROCEDURE";
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_DST].[" + source + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + source + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_DST].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_DST].[" + source + "]");
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + source + "]");
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_DST].["
                 + procedure + "]', N'P') IS NOT NULL DROP PROCEDURE [EASYSHELL_DST].["
                 + procedure + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "IF OBJECT_ID(N'[EASYSHELL_SRC].["
                 + procedure + "]', N'P') IS NOT NULL DROP PROCEDURE [EASYSHELL_SRC].["
                 + procedure + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, """
+        client.executeSqlSimple(null, SOURCE_SCHEMA, """
                 CREATE TABLE [EASYSHELL_SRC].[DUMP_TYPES] (
                     [ID] INT IDENTITY(5,1) NOT NULL PRIMARY KEY,
                     [NAME] NVARCHAR(100) NULL,
@@ -911,7 +911,7 @@ public class SqlServerIntegrationTest {
                 GO
                 SELECT COUNT(*) AS [CNT] FROM [EASYSHELL_DST].[GO_BATCH_TABLE];
                 """;
-        var goResults = client.executeSql(TARGET_SCHEMA, goProcedure);
+        var goResults = client.executeSql(null, TARGET_SCHEMA, goProcedure);
         assertTrue(goResults.isSuccess());
         assertEquals(1, ((Number) goResults.getResults().getLast()
                 .getRecords().getFirst().getValue("CNT")).intValue());
@@ -929,20 +929,20 @@ public class SqlServerIntegrationTest {
         String trigger = "DUMP_ALL_TRIGGER";
         String triggerLog = "DUMP_ALL_TRIGGER_LOG";
         for (String schema : List.of(DUMP_SOURCE_SCHEMA, DUMP_TARGET_SCHEMA)) {
-            client.executeSqlSimple(schema, "DROP VIEW IF EXISTS [" + schema + "].[" + view + "]");
-            client.executeSqlSimple(schema, "DROP TABLE IF EXISTS [" + schema + "].[" + child + "]");
-            client.executeSqlSimple(schema, "DROP TABLE IF EXISTS [" + schema + "].[" + table + "]");
-            client.executeSqlSimple(schema, "DROP TABLE IF EXISTS [" + schema + "].[" + triggerLog + "]");
-            client.executeSqlSimple(schema, "IF OBJECT_ID(N'[" + schema + "].["
+            client.executeSqlSimple(null, schema, "DROP VIEW IF EXISTS [" + schema + "].[" + view + "]");
+            client.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS [" + schema + "].[" + child + "]");
+            client.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS [" + schema + "].[" + table + "]");
+            client.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS [" + schema + "].[" + triggerLog + "]");
+            client.executeSqlSimple(null, schema, "IF OBJECT_ID(N'[" + schema + "].["
                     + function + "]', N'FN') IS NOT NULL DROP FUNCTION [" + schema + "].["
                     + function + "]");
-            client.executeSqlSimple(schema, "IF OBJECT_ID(N'[" + schema + "].["
+            client.executeSqlSimple(null, schema, "IF OBJECT_ID(N'[" + schema + "].["
                     + procedure + "]', N'P') IS NOT NULL DROP PROCEDURE [" + schema + "].["
                     + procedure + "]");
-            client.executeSqlSimple(schema, "DROP SEQUENCE IF EXISTS [" + schema + "].["
+            client.executeSqlSimple(null, schema, "DROP SEQUENCE IF EXISTS [" + schema + "].["
                     + sequence + "]");
         }
-        client.executeSqlSimple(DUMP_SOURCE_SCHEMA, """
+        client.executeSqlSimple(null, DUMP_SOURCE_SCHEMA, """
                 CREATE TABLE [EASYSHELL_DUMP_SRC].[DUMP_ALL_PARENT] (
                     [ID] INT IDENTITY(2,1) NOT NULL PRIMARY KEY,
                     [NAME] NVARCHAR(80) NOT NULL,
@@ -1022,19 +1022,19 @@ public class SqlServerIntegrationTest {
         String triggerLog = "TRANSPORT_TRIGGER_LOG";
         String trigger = "TRG_TRANSPORT_PARENT";
         for (String schema : List.of(SOURCE_SCHEMA, TARGET_SCHEMA)) {
-            client.executeSqlSimple(schema, "DROP VIEW IF EXISTS [" + schema + "].[" + view + "]");
-            client.executeSqlSimple(schema, "DROP TABLE IF EXISTS [" + schema + "].[" + child + "]");
-            client.executeSqlSimple(schema, "DROP TABLE IF EXISTS [" + schema + "].[" + parent + "]");
-            client.executeSqlSimple(schema, "DROP TABLE IF EXISTS [" + schema + "].[" + triggerLog + "]");
-            client.executeSqlSimple(schema, "IF OBJECT_ID(N'[" + schema + "].["
+            client.executeSqlSimple(null, schema, "DROP VIEW IF EXISTS [" + schema + "].[" + view + "]");
+            client.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS [" + schema + "].[" + child + "]");
+            client.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS [" + schema + "].[" + parent + "]");
+            client.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS [" + schema + "].[" + triggerLog + "]");
+            client.executeSqlSimple(null, schema, "IF OBJECT_ID(N'[" + schema + "].["
                     + function + "]', N'FN') IS NOT NULL DROP FUNCTION [" + schema + "].["
                     + function + "]");
-            client.executeSqlSimple(schema, "IF OBJECT_ID(N'[" + schema + "].["
+            client.executeSqlSimple(null, schema, "IF OBJECT_ID(N'[" + schema + "].["
                     + procedure + "]', N'P') IS NOT NULL DROP PROCEDURE [" + schema + "].["
                     + procedure + "]");
-            client.executeSqlSimple(schema, "DROP SEQUENCE IF EXISTS [" + schema + "].[" + sequence + "]");
+            client.executeSqlSimple(null, schema, "DROP SEQUENCE IF EXISTS [" + schema + "].[" + sequence + "]");
         }
-        client.executeSqlSimple(SOURCE_SCHEMA, """
+        client.executeSqlSimple(null, SOURCE_SCHEMA, """
                 CREATE TABLE [EASYSHELL_SRC].[TRANSPORT_PARENT] (
                     [ID] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,
                     [NAME] NVARCHAR(100) NOT NULL,
@@ -1146,7 +1146,7 @@ public class SqlServerIntegrationTest {
         assertFalse(client.selectChecks(null, TARGET_SCHEMA, parent).isEmpty());
         assertFalse(client.selectForeignKeys(null, TARGET_SCHEMA, child).isEmpty());
         assertEquals(1, client.selectTriggers(DBTriggerSelectParam.of(null, TARGET_SCHEMA, parent)).size());
-        client.executeSqlSimple(TARGET_SCHEMA, "INSERT INTO [EASYSHELL_DST].["
+        client.executeSqlSimple(null, TARGET_SCHEMA, "INSERT INTO [EASYSHELL_DST].["
                 + parent + "] ([NAME],[VALUE]) VALUES (N'触发',1)");
         assertEquals(2, client.selectRecordCount(selectParamFor(TARGET_SCHEMA, triggerLog)));
     }
@@ -1155,11 +1155,11 @@ public class SqlServerIntegrationTest {
     public void clientTableDesignCreatesAndAltersComputedColumnsAndConstraints() {
         String tableName = "DESIGN_COMPUTED";
         String triggerLog = "DESIGN_TRIGGER_LOG";
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].["
                 + triggerLog + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].["
                 + tableName + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "CREATE TABLE [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "CREATE TABLE [EASYSHELL_SRC].["
                 + triggerLog + "] ([ID] INT IDENTITY(1,1) PRIMARY KEY, [SOURCE_ID] INT NULL)");
         SqlServerTable table = new SqlServerTable();
         table.setSchema(SOURCE_SCHEMA);
@@ -1214,7 +1214,7 @@ public class SqlServerIntegrationTest {
                 .anyMatch(item -> "IX_DESIGN_COMPUTED_NAME".equals(item.getName())));
         assertFalse(client.selectChecks(null, SOURCE_SCHEMA, tableName).isEmpty());
         assertEquals("设计表", client.selectTable(null, SOURCE_SCHEMA, tableName).getComment());
-        client.executeSqlSimple(SOURCE_SCHEMA, "INSERT INTO [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "INSERT INTO [EASYSHELL_SRC].["
                 + tableName + "] ([NAME],[AMOUNT]) VALUES (N'trigger',1)");
         assertEquals(1, client.selectRecordCount(selectParamFor(SOURCE_SCHEMA, triggerLog)));
         assertEquals(1, client.selectTriggers(DBTriggerSelectParam.of(null, SOURCE_SCHEMA, tableName)).size());
@@ -1290,9 +1290,9 @@ public class SqlServerIntegrationTest {
     @Test
     public void clientAltersPrimaryKeyColumnType() {
         String tableName = "ALTER_PRIMARY_KEY_TYPE";
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP TABLE IF EXISTS [EASYSHELL_SRC].["
                 + tableName + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "CREATE TABLE [EASYSHELL_SRC].[" + tableName
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "CREATE TABLE [EASYSHELL_SRC].[" + tableName
                 + "] ([ID] INT NOT NULL PRIMARY KEY, [NAME] NVARCHAR(100) NULL)");
 
         List<SqlServerColumn> columns = client.selectColumns(
@@ -1331,11 +1331,11 @@ public class SqlServerIntegrationTest {
     public void clientEditsSimpleUpdatableViewWithBasePrimaryKey() {
         String tableName = "EDITABLE_VIEW_BASE";
         String viewName = "EDITABLE_VIEW";
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP VIEW IF EXISTS [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP VIEW IF EXISTS [EASYSHELL_SRC].["
                 + viewName + "]; DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + tableName + "]");
-        client.executeSqlSimple(SOURCE_SCHEMA, "CREATE TABLE [EASYSHELL_SRC].[" + tableName
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "CREATE TABLE [EASYSHELL_SRC].[" + tableName
                 + "] ([ID] INT IDENTITY(1,1) NOT NULL PRIMARY KEY, [LOG] VARCHAR(20) NULL)");
-        client.executeSqlSimple(SOURCE_SCHEMA, "INSERT INTO [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "INSERT INTO [EASYSHELL_SRC].["
                 + tableName + "] ([LOG]) VALUES ('a')");
 
         SqlServerView view = new SqlServerView();
@@ -1385,7 +1385,7 @@ public class SqlServerIntegrationTest {
         deleteParam.setTableName(viewName);
         deleteParam.setPrimaryKey(primaryKey);
         assertEquals(1, client.deleteRecord(deleteParam));
-        client.executeSqlSimple(SOURCE_SCHEMA, "DROP VIEW IF EXISTS [EASYSHELL_SRC].["
+        client.executeSqlSimple(null, SOURCE_SCHEMA, "DROP VIEW IF EXISTS [EASYSHELL_SRC].["
                 + viewName + "]; DROP TABLE IF EXISTS [EASYSHELL_SRC].[" + tableName + "]");
     }
 
@@ -1398,11 +1398,11 @@ public class SqlServerIntegrationTest {
         String tableName = "ALIAS_TYPE_TABLE";
         for (String schema : List.of(sourceSchema, targetSchema)) {
             if (client.existSchema(schema)) {
-                client.executeSqlSimple(schema, "DROP TABLE IF EXISTS [" + schema + "].["
+                client.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS [" + schema + "].["
                         + tableName + "]");
-                client.executeSqlSimple(schema, "DROP TYPE IF EXISTS [" + schema + "].["
+                client.executeSqlSimple(null, schema, "DROP TYPE IF EXISTS [" + schema + "].["
                         + tableTypeName + "]");
-                client.executeSqlSimple(schema, "DROP TYPE IF EXISTS [" + schema + "].["
+                client.executeSqlSimple(null, schema, "DROP TYPE IF EXISTS [" + schema + "].["
                         + typeName + "]");
                 client.dropSchema(null, schema);
             }
@@ -1411,17 +1411,17 @@ public class SqlServerIntegrationTest {
             client.createSchema(sqlServerSchema);
         }
 
-        client.executeSqlSimple(sourceSchema, "CREATE TYPE [" + sourceSchema + "].["
+        client.executeSqlSimple(null, sourceSchema, "CREATE TYPE [" + sourceSchema + "].["
                 + typeName + "] FROM NVARCHAR(20) NOT NULL");
-        client.executeSqlSimple(sourceSchema, "CREATE TYPE [" + sourceSchema + "].["
+        client.executeSqlSimple(null, sourceSchema, "CREATE TYPE [" + sourceSchema + "].["
                 + tableTypeName + "] AS TABLE ([ID] INT NOT NULL PRIMARY KEY,"
                 + " [PHONE] [" + sourceSchema + "].[" + typeName + "] NULL,"
                 + " [NAME] NVARCHAR(50) NULL, [V] INT DEFAULT (5) NULL)");
-        client.executeSqlSimple(sourceSchema, "CREATE TABLE [" + sourceSchema + "].["
+        client.executeSqlSimple(null, sourceSchema, "CREATE TABLE [" + sourceSchema + "].["
                 + tableName + "] ([ID] INT IDENTITY(1,1) NOT NULL PRIMARY KEY,"
                 + " [PHONE] [" + sourceSchema + "].[" + typeName + "] NOT NULL,"
                 + " [NOTE] NVARCHAR(50) NULL)");
-        client.executeSqlSimple(sourceSchema, "INSERT INTO [" + sourceSchema + "].["
+        client.executeSqlSimple(null, sourceSchema, "INSERT INTO [" + sourceSchema + "].["
                 + tableName + "] ([PHONE],[NOTE]) VALUES (N'1234567890', N'alias')");
 
         Path dumpFile = Files.createTempFile("easyshell-sqlserver-alias-type-", ".sql");
@@ -1460,11 +1460,11 @@ public class SqlServerIntegrationTest {
                         .equals(type.getObjectType())));
 
         for (String schema : List.of(sourceSchema, targetSchema)) {
-            client.executeSqlSimple(schema, "DROP TABLE IF EXISTS [" + schema + "].["
+            client.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS [" + schema + "].["
                     + tableName + "]");
-            client.executeSqlSimple(schema, "DROP TYPE IF EXISTS [" + schema + "].["
+            client.executeSqlSimple(null, schema, "DROP TYPE IF EXISTS [" + schema + "].["
                     + tableTypeName + "]");
-            client.executeSqlSimple(schema, "DROP TYPE IF EXISTS [" + schema + "].["
+            client.executeSqlSimple(null, schema, "DROP TYPE IF EXISTS [" + schema + "].["
                     + typeName + "]");
             client.dropSchema(null, schema);
         }

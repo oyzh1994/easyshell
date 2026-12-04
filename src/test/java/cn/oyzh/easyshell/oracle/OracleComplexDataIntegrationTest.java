@@ -185,7 +185,7 @@ public class OracleComplexDataIntegrationTest {
     @Test
     public void editsComplexColumnsThroughClientEntry() {
         this.createComplexTable(this.sourceClient, this.sourceSchema, TABLE);
-        this.sourceClient.executeSqlSimple(this.sourceSchema,
+        this.sourceClient.executeSqlSimple(null, this.sourceSchema,
                 "CREATE VIEW \"" + this.sourceSchema + "\".\"COMPLEX_TYPES_VIEW\" AS "
                         + "SELECT * FROM \"" + this.sourceSchema + "\".\"" + TABLE + "\"");
         DBColumns<OracleColumn> viewColumns = new DBColumns<>(
@@ -354,7 +354,7 @@ public class OracleComplexDataIntegrationTest {
     public void loadsAndInsertsUserDefinedTypeColumnsFromViews() {
         this.createUdtModel(this.sourceClient, this.sourceSchema, UDT_TABLE);
         this.insertUdtRecord(this.sourceClient, this.sourceSchema, UDT_TABLE);
-        this.sourceClient.executeSqlSimple(this.sourceSchema,
+        this.sourceClient.executeSqlSimple(null, this.sourceSchema,
                 "CREATE VIEW \"" + this.sourceSchema + "\".\"UDT_TYPES_VIEW\" AS "
                         + "SELECT \"ID\", \"C_OBJECT\", \"C_VARRAY\", \"C_NESTED_TAB\" FROM \""
                         + this.sourceSchema + "\".\"" + UDT_TABLE + "\"");
@@ -547,13 +547,13 @@ public class OracleComplexDataIntegrationTest {
     @Test
     public void convertsExistingColumnToAutoIncrementThroughTableDesignEntry() {
         String tableName = "AUTO_INCREMENT_DESIGN";
-        this.sourceClient.executeSqlSimple(this.sourceSchema,
+        this.sourceClient.executeSqlSimple(null, this.sourceSchema,
                 "CREATE TABLE \"" + this.sourceSchema + "\".\"" + tableName + "\" ("
                         + "\"ID\" NUMBER(19) PRIMARY KEY,"
                         + "\"NAME\" VARCHAR2(100))");
-        this.sourceClient.executeSqlSimple(this.sourceSchema,
+        this.sourceClient.executeSqlSimple(null, this.sourceSchema,
                 "INSERT INTO \"" + this.sourceSchema + "\".\"" + tableName + "\" VALUES (1, 'one')");
-        this.sourceClient.executeSqlSimple(this.sourceSchema,
+        this.sourceClient.executeSqlSimple(null, this.sourceSchema,
                 "INSERT INTO \"" + this.sourceSchema + "\".\"" + tableName + "\" VALUES (10, 'ten')");
 
         OracleTable table = new OracleTable();
@@ -599,12 +599,12 @@ public class OracleComplexDataIntegrationTest {
     @Test
     public void modifiesColumnsReferencedByVirtualColumnsThroughTableDesignEntry() {
         String tableName = "VIRTUAL_DEPENDENCY_DESIGN";
-        this.sourceClient.executeSqlSimple(this.sourceSchema,
+        this.sourceClient.executeSqlSimple(null, this.sourceSchema,
                 "CREATE TABLE \"" + this.sourceSchema + "\".\"" + tableName + "\" ("
                         + "\"ID\" NUMBER(19) PRIMARY KEY,"
                         + "\"BASE_NUMBER\" NUMBER(20,2),"
                         + "\"DOUBLED\" NUMBER GENERATED ALWAYS AS (\"BASE_NUMBER\" * 2) VIRTUAL)");
-        this.sourceClient.executeSqlSimple(this.sourceSchema,
+        this.sourceClient.executeSqlSimple(null, this.sourceSchema,
                 "INSERT INTO \"" + this.sourceSchema + "\".\"" + tableName
                         + "\" (\"ID\", \"BASE_NUMBER\") VALUES (1, 12.0)");
 
@@ -709,7 +709,7 @@ public class OracleComplexDataIntegrationTest {
         } finally {
             if (this.sourceClient.selectTables(null, this.sourceSchema).stream()
                     .anyMatch(table -> cloneTable.equals(table.getName()))) {
-                this.sourceClient.executeSqlSimple(this.sourceSchema,
+                this.sourceClient.executeSqlSimple(null, this.sourceSchema,
                         "DROP TABLE \"" + this.sourceSchema + "\".\""
                                 + cloneTable + "\" CASCADE CONSTRAINTS PURGE");
             }
@@ -751,7 +751,7 @@ public class OracleComplexDataIntegrationTest {
                 + "\"C_JSON\" JSON,\n"
                 + "\"C_VECTOR\" VECTOR,\n"
                 : "";
-        client.executeSqlSimple(schema, "CREATE TABLE \"" + schema + "\".\"" + tableName + "\" (\n"
+        client.executeSqlSimple(null, schema, "CREATE TABLE \"" + schema + "\".\"" + tableName + "\" (\n"
                 + "\"ID\" NUMBER(19) PRIMARY KEY,\n"
                 + "\"C_NUMBER\" NUMBER(20,6),\n"
                 + "\"C_NUMBER_PS\" NUMBER(10,2),\n"
@@ -786,18 +786,18 @@ public class OracleComplexDataIntegrationTest {
     }
 
     private void createUdtTypes(ShellOracleClient client, String schema) {
-        client.executeSqlSimple(schema,
+        client.executeSqlSimple(null, schema,
                 "CREATE TYPE \"" + schema + "\".\"T_ADDR\" AS OBJECT"
                         + " (\"STREET\" VARCHAR2(100), \"CITY\" VARCHAR2(100))");
-        client.executeSqlSimple(schema,
+        client.executeSqlSimple(null, schema,
                 "CREATE TYPE \"" + schema + "\".\"T_NUM_ARRAY\" AS VARRAY(10) OF NUMBER");
-        client.executeSqlSimple(schema,
+        client.executeSqlSimple(null, schema,
                 "CREATE TYPE \"" + schema + "\".\"T_TAG_LIST\" AS TABLE OF VARCHAR2(50)");
     }
 
     private void createUdtModel(ShellOracleClient client, String schema, String tableName) {
         this.createUdtTypes(client, schema);
-        client.executeSqlSimple(schema, "CREATE TABLE \"" + schema + "\".\"" + tableName + "\" ("
+        client.executeSqlSimple(null, schema, "CREATE TABLE \"" + schema + "\".\"" + tableName + "\" ("
                 + "\"ID\" NUMBER PRIMARY KEY,"
                 + "\"C_OBJECT\" \"" + schema + "\".\"T_ADDR\","
                 + "\"C_VARRAY\" \"" + schema + "\".\"T_NUM_ARRAY\","
@@ -960,7 +960,7 @@ public class OracleComplexDataIntegrationTest {
 
     private void resetUdtTable(ShellOracleClient client, String schema, String tableName) {
         this.dropTableIfExists(client, schema, tableName);
-        client.executeSqlSimple(schema, "CREATE TABLE \"" + schema + "\".\"" + tableName + "\" ("
+        client.executeSqlSimple(null, schema, "CREATE TABLE \"" + schema + "\".\"" + tableName + "\" ("
                 + "\"ID\" NUMBER PRIMARY KEY,"
                 + "\"C_OBJECT\" \"" + schema + "\".\"T_ADDR\","
                 + "\"C_VARRAY\" \"" + schema + "\".\"T_NUM_ARRAY\","
@@ -970,7 +970,7 @@ public class OracleComplexDataIntegrationTest {
 
     private void dropTableIfExists(ShellOracleClient client, String schema, String tableName) {
         try {
-            client.executeSqlSimple(schema, "DROP TABLE \"" + schema + "\".\"" + tableName
+            client.executeSqlSimple(null, schema, "DROP TABLE \"" + schema + "\".\"" + tableName
                     + "\" CASCADE CONSTRAINTS PURGE");
         } catch (Exception ignored) {
         }

@@ -120,18 +120,18 @@ public class MysqlGeneratedColumnIntegrationTest {
     public void viewUsesBaseGeneratedColumnMetadata() {
         String tableName = "view_generated_source";
         String viewName = "view_generated_result";
-        client.executeSqlSimple(DATABASE, "DROP VIEW IF EXISTS `" + viewName + "`");
-        client.executeSqlSimple(DATABASE, "DROP TABLE IF EXISTS `" + tableName + "`");
-        client.executeSqlSimple(DATABASE, """
+        client.executeSqlSimple(DATABASE, null, "DROP VIEW IF EXISTS `" + viewName + "`");
+        client.executeSqlSimple(DATABASE, null, "DROP TABLE IF EXISTS `" + tableName + "`");
+        client.executeSqlSimple(DATABASE, null, """
                 CREATE TABLE `view_generated_source` (
                   `id` INT PRIMARY KEY,
                   `source` VARCHAR(100),
                   `calculated` INT GENERATED ALWAYS AS (CHAR_LENGTH(`source`)) VIRTUAL
                 )
                 """);
-        client.executeSqlSimple(DATABASE, "CREATE VIEW `" + viewName
+        client.executeSqlSimple(DATABASE, null, "CREATE VIEW `" + viewName
                 + "` AS SELECT * FROM `" + tableName + "`");
-        client.executeSqlSimple(DATABASE, "INSERT INTO `" + tableName
+        client.executeSqlSimple(DATABASE, null, "INSERT INTO `" + tableName
                 + "`(`id`, `source`) VALUES(1, 'view-value')");
 
         List<MysqlColumn> viewColumns = client.viewColumns(new DBColumnSelectParam(DATABASE, null, viewName));
@@ -154,7 +154,7 @@ public class MysqlGeneratedColumnIntegrationTest {
     @Test
     public void rebuildsColumnForGeneratedKindAndStorageChanges() {
         String tableName = "alter_generated";
-        client.executeSqlSimple(DATABASE, """
+        client.executeSqlSimple(DATABASE, null, """
                 CREATE TABLE `alter_generated` (
                   `id` BIGINT NOT NULL,
                   `source` VARCHAR(200),
@@ -277,7 +277,7 @@ public class MysqlGeneratedColumnIntegrationTest {
     }
 
     private static void dropDatabase() {
-        client.executeSqlSimple(null, "DROP DATABASE IF EXISTS `" + DATABASE + "`");
+        client.executeSqlSimple(null, null, "DROP DATABASE IF EXISTS `" + DATABASE + "`");
     }
 
     private static String property(String property, String environment, String defaultValue) {

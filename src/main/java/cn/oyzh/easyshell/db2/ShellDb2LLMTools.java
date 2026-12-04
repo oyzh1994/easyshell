@@ -49,7 +49,7 @@ public class ShellDb2LLMTools implements LLMTools {
             return "SQL is required.";
         }
         try {
-            return LLMDBToolsUtil.format(this.client.executeSql(schema, sql));
+            return LLMDBToolsUtil.format(this.client.executeSql(null, schema, sql));
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }

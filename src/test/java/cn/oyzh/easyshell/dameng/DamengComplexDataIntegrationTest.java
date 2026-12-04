@@ -107,8 +107,8 @@ public class DamengComplexDataIntegrationTest {
 
     @Before
     public void resetSourceTable() {
-        client.executeSqlSimple(SCHEMA, "DROP TABLE IF EXISTS \"" + TABLE + "\"");
-        client.executeSqlSimple(SCHEMA, CREATE_TABLE);
+        client.executeSqlSimple(null, SCHEMA, "DROP TABLE IF EXISTS \"" + TABLE + "\"");
+        client.executeSqlSimple(null, SCHEMA, CREATE_TABLE);
     }
 
     @BeforeClass
@@ -202,7 +202,7 @@ public class DamengComplexDataIntegrationTest {
                     ? TABLE : "IMPORT_" + format.toUpperCase();
             createTargetTable(targetTable);
             if ("sql".equalsIgnoreCase(format)) {
-                targetClient.executeSqlSimple(TARGET_SCHEMA, Files.readString(file));
+                targetClient.executeSqlSimple(null, TARGET_SCHEMA, Files.readString(file));
             } else {
                 importFile(targetTable, format, file);
             }
@@ -239,7 +239,7 @@ public class DamengComplexDataIntegrationTest {
                     ? UDT_TABLE : "UDT_IMPORT_" + format.toUpperCase();
             createTargetUdtTable(targetTable);
             if ("sql".equalsIgnoreCase(format)) {
-                targetClient.executeSqlSimple(TARGET_SCHEMA, Files.readString(file));
+                targetClient.executeSqlSimple(null, TARGET_SCHEMA, Files.readString(file));
             } else {
                 importFile(targetTable, format, file);
             }
@@ -331,7 +331,7 @@ public class DamengComplexDataIntegrationTest {
         assertTrue(sql, normalized.contains("CREATE OR REPLACE TYPE \"INT_ARRAY\""));
 
         dropUdtTables(targetClient, TARGET_SCHEMA);
-        targetClient.executeSqlSimple(TARGET_SCHEMA, "DROP TABLE IF EXISTS \"COMPLEX_TYPES\"");
+        targetClient.executeSqlSimple(null, TARGET_SCHEMA, "DROP TABLE IF EXISTS \"COMPLEX_TYPES\"");
         dropTypeIfExists(targetClient, TARGET_SCHEMA, "INT_ARRAY");
         dropTypeIfExists(targetClient, TARGET_SCHEMA, "ADDRESS_T");
         ShellDamengDataRunSqlFileHandler runHandler =
@@ -377,20 +377,20 @@ public class DamengComplexDataIntegrationTest {
 
     @Test
     public void editsUserDefinedObjectAndArrayTypes() {
-        client.executeSqlSimple(SCHEMA, "DROP TABLE IF EXISTS \"UDT_TYPES\"");
+        client.executeSqlSimple(null, SCHEMA, "DROP TABLE IF EXISTS \"UDT_TYPES\"");
         try {
-            client.executeSqlSimple(SCHEMA, "DROP TYPE \"INT_ARRAY\"");
+            client.executeSqlSimple(null, SCHEMA, "DROP TYPE \"INT_ARRAY\"");
         } catch (Exception ignored) {
         }
         try {
-            client.executeSqlSimple(SCHEMA, "DROP TYPE \"ADDRESS_T\"");
+            client.executeSqlSimple(null, SCHEMA, "DROP TYPE \"ADDRESS_T\"");
         } catch (Exception ignored) {
         }
-        client.executeSqlSimple(SCHEMA,
+        client.executeSqlSimple(null, SCHEMA,
                 "CREATE TYPE \"ADDRESS_T\" AS OBJECT (\"STREET\" VARCHAR(100), \"ZIP\" INT)");
-        client.executeSqlSimple(SCHEMA,
+        client.executeSqlSimple(null, SCHEMA,
                 "CREATE TYPE \"INT_ARRAY\" AS VARRAY(10) OF INT");
-        client.executeSqlSimple(SCHEMA, """
+        client.executeSqlSimple(null, SCHEMA, """
                 CREATE TABLE "UDT_TYPES" (
                   "ID" BIGINT IDENTITY(1, 1) PRIMARY KEY,
                   "ADDRESS_VALUE" "ADDRESS_T",
@@ -467,37 +467,37 @@ public class DamengComplexDataIntegrationTest {
     }
 
     private static void prepareUdtSource() {
-        client.executeSqlSimple(SCHEMA,
+        client.executeSqlSimple(null, SCHEMA,
                 "DROP TABLE IF EXISTS \"" + UDT_TABLE + "\"");
         dropTypeIfExists(client, SCHEMA, "INT_ARRAY");
         dropTypeIfExists(client, SCHEMA, "ADDRESS_T");
-        client.executeSqlSimple(SCHEMA,
+        client.executeSqlSimple(null, SCHEMA,
                 "CREATE TYPE \"ADDRESS_T\" AS OBJECT (\"STREET\" VARCHAR(100), \"ZIP\" INT)");
-        client.executeSqlSimple(SCHEMA,
+        client.executeSqlSimple(null, SCHEMA,
                 "CREATE TYPE \"INT_ARRAY\" AS VARRAY(10) OF INT");
-        client.executeSqlSimple(SCHEMA, CREATE_UDT_TABLE);
+        client.executeSqlSimple(null, SCHEMA, CREATE_UDT_TABLE);
     }
 
     private static void prepareUdtTarget() {
         dropUdtTables(targetClient, TARGET_SCHEMA);
         dropTypeIfExists(targetClient, TARGET_SCHEMA, "INT_ARRAY");
         dropTypeIfExists(targetClient, TARGET_SCHEMA, "ADDRESS_T");
-        targetClient.executeSqlSimple(TARGET_SCHEMA,
+        targetClient.executeSqlSimple(null, TARGET_SCHEMA,
                 "CREATE TYPE \"ADDRESS_T\" AS OBJECT (\"STREET\" VARCHAR(100), \"ZIP\" INT)");
-        targetClient.executeSqlSimple(TARGET_SCHEMA,
+        targetClient.executeSqlSimple(null, TARGET_SCHEMA,
                 "CREATE TYPE \"INT_ARRAY\" AS VARRAY(10) OF INT");
     }
 
     private static void createTargetUdtTable(String tableName) {
-        targetClient.executeSqlSimple(TARGET_SCHEMA,
+        targetClient.executeSqlSimple(null, TARGET_SCHEMA,
                 "DROP TABLE IF EXISTS \"" + tableName + "\"");
-        targetClient.executeSqlSimple(TARGET_SCHEMA,
+        targetClient.executeSqlSimple(null, TARGET_SCHEMA,
                 CREATE_UDT_TABLE.replaceFirst("\"UDT_TYPES\"", "\"" + tableName + "\""));
     }
 
     private static void dropTypeIfExists(ShellDamengClient client, String schema, String type) {
         try {
-            client.executeSqlSimple(schema, "DROP TYPE \"" + type + "\"");
+            client.executeSqlSimple(null, schema, "DROP TYPE \"" + type + "\"");
         } catch (Exception ignored) {
         }
     }
@@ -505,7 +505,7 @@ public class DamengComplexDataIntegrationTest {
     private static void dropUdtTables(ShellDamengClient client, String schema) {
         for (String table : List.of("UDT_TYPES", "UDT_IMPORT_CSV", "UDT_IMPORT_JSON",
                 "UDT_IMPORT_XML", "UDT_IMPORT_TXT", "UDT_IMPORT_XLSX")) {
-            client.executeSqlSimple(schema, "DROP TABLE IF EXISTS \"" + table + "\"");
+            client.executeSqlSimple(null, schema, "DROP TABLE IF EXISTS \"" + table + "\"");
         }
     }
 
@@ -528,11 +528,11 @@ public class DamengComplexDataIntegrationTest {
     }
 
     private static void createTargetTable(String tableName) {
-        targetClient.executeSqlSimple(TARGET_SCHEMA,
+        targetClient.executeSqlSimple(null, TARGET_SCHEMA,
                 "DROP TABLE IF EXISTS \"" + tableName + "\"");
         String ddl = CREATE_TABLE.replaceFirst("\"COMPLEX_TYPES\"",
                 "\"" + tableName + "\"");
-        targetClient.executeSqlSimple(TARGET_SCHEMA, ddl);
+        targetClient.executeSqlSimple(null, TARGET_SCHEMA, ddl);
     }
 
     private static List<DamengRecord> selectTargetRecords(String tableName) {

@@ -185,3 +185,29 @@
 - 判定为「保留」的同类候选（有方言语义，不是纯重复）：`existTrigger`/`existType`（各自做 `scopeOf`/`databaseName` 折算后同时写 dbName 与 schema，模板目前只直传库与模式，改成 `applyScope` 会改变 PostgreSQL/SQL Server 的连接定位，需实机验证）、`tableSize`/`viewSize`（方言直接 `COUNT`，比模板遍历表列表快）、`showCreateTable/View/Trigger/Type/Sequence`（方言 DDL 拼装）、`dropView`/`dropIndex`/`insertBatch`（转调方言重载）、`executeSqlSimple`（事务/自动提交/分批策略不同）、`executeSqlRaw`（H2/SQLite 忽略 name 走自有单参执行）、`clearTable/dropTable/truncateTable`（`requireExistingObject` 校验）。
 
 回归：`h2.** + sqlite.** + db.** + driver.**` → **319 例，0 失败，1 例既有 Skip**。
+
+## 13. 单作用域执行入口下线（第七轮）
+
+`executeSql(schema, sql)`、`insertBatch(dbName, sqlList)`、`executeSqlSimple(schema, sql)` 三个单作用域重载统一注释下线，只保留（库、模式）双入参版本。
+
+**DBClient**
+- 三个方法连同 javadoc 整体注释，各留一行「已下线」说明。
+- 下线后 `sectionSql(String)`、`executeSqlSimple(String)` 等单参入口仍保留（内部调用三参版本）。
+
+**子类**
+- SQLite 的 `insertBatch(dbName, sqlList)` 是真实实现（逐条 `executeUpdate` 累计更新行数，单文件固定串行），已迁移为 `insertBatch(database, schema, sqlList, newConnection)` 覆写；原 `insertBatch(dbName, sqlList, parallel)` 转调壳一并删除。
+- Oracle、SQL Server 的 `insertBatch(schema, sqlList)` 是纯委派壳，直接删除。
+- 其余 8 处 `executeSql`/`executeSqlSimple` 两参覆写在历史改造中已注释，无需再动。
+
+**调用点（328 处）**
+- 按方言的 `DBScopeLevel` 折算，保证与旧行为完全等价：`DATABASE` 级（MySQL、MariaDB、SQLite）落到库位 → `(x, null, sql)`；`SCHEMA` 级（H2、Oracle、达梦、DB2、PostgreSQL、SQL Server）落到模式位 → `(null, x, sql)`。
+- 分布：SQL Server 100、Oracle 67、达梦 50、MariaDB 44、MySQL 37、DB2 16、H2 12、PostgreSQL 2、SQLite 1。其中 `executeSql` 24 处、`executeSqlSimple` 304 处。
+- SQLite 三个数据 handler 的 `insertBatch(dbName, sqlList, boolean)` 改调四参版本（库位传 `dbName`、模式位 `null`、末位沿用原 `parallel`）。
+
+**刻意保留**
+- `ShellH2RootTreeItem.executeSql(String schema, String sql)` 与 `ShellQueryTargets` 里的 `item.executeSql(...)`：这是 UI 树节点自己的便利方法（内部已转调客户端三参），不是 `DBClient` 接口成员。
+
+**契约测试**
+- 新增 `SINGLE_SCOPE_ONLY_METHODS = {executeSql, executeSqlSimple}`，反向断言 9 个客户端不再声明 `(String, String)`；另断言 `insertBatch(String, List)` 已不存在。
+
+回归：`h2.** + sqlite.** + db.** + driver.**` → **319 例，0 失败，1 例既有 Skip**。

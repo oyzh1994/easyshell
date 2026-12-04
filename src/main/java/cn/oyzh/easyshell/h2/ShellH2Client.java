@@ -2290,7 +2290,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     @Override
     public void executeSqlSimple(String database, String schema, String sql) {
         DBQueryResults<ShellH2ExecuteResult> results =
-                (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(database, schema, sql);
+                this.executeSql(database, schema, sql);
         if (!results.isSuccess()) {
             throw new ShellException(results.getErrMsg());
         }

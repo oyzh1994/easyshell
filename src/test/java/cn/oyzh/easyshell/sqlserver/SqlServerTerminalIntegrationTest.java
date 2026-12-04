@@ -48,7 +48,7 @@ public class SqlServerTerminalIntegrationTest {
         connect.setConnectTimeOut(10);
         client = new ShellSqlServerClient(connect);
         client.start(10000);
-        client.executeSqlSimple("EASYSHELL_SRC", """
+        client.executeSqlSimple(null, "EASYSHELL_SRC", """
                 IF OBJECT_ID(N'[EASYSHELL_SRC].[TERMINAL_TEST]', N'U') IS NULL
                     CREATE TABLE [EASYSHELL_SRC].[TERMINAL_TEST] ([ID] INT NOT NULL PRIMARY KEY)
                 """);

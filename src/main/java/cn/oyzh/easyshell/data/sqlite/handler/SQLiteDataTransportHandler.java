@@ -193,7 +193,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
             for (String sql : list) {
                 try {
                     int result = this.targetClient.insertBatch(
-                            this.targetDatabase, List.of(sql), false);
+                            this.targetDatabase, null, List.of(sql), false);
                     this.processedIncr(result);
                 } catch (Exception ex) {
                     this.handleFailure(ex, true);
@@ -201,7 +201,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
             }
         } else {
             try {
-                int result = this.targetClient.insertBatch(this.targetDatabase, list, false);
+                int result = this.targetClient.insertBatch(this.targetDatabase, null, list, false);
                 this.processedIncr(result);
             } catch (Exception ex) {
                 this.handleFailure(ex, false);
