@@ -295,6 +295,19 @@ public class ShellH2ClientTest {
     }
 
     @Test
+    public void testExistIndexUsesParentTemplate() throws Throwable {
+        Path file = this.tempDir.resolve("index-exists");
+        ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
+        client.start(5);
+        client.executeSqlSimple("CREATE TABLE T1(ID INT, NAME VARCHAR(20))");
+        client.executeSqlSimple("CREATE INDEX IDX_T1_ID ON T1(ID)");
+
+        Assert.assertTrue(client.existIndex("PUBLIC", null, "IDX_T1_ID"));
+        Assert.assertFalse(client.existIndex("PUBLIC", null, "IDX_MISSING"));
+        client.close();
+    }
+
+    @Test
     public void testDeleteCheckConstraint() throws Throwable {
         Path file = this.tempDir.resolve("delete-check");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
@@ -555,7 +568,7 @@ public class ShellH2ClientTest {
         client.close();
 
         // 保留字与引号对象名
-        Assert.assertEquals("user", client.selectTable("user").getName());
+        Assert.assertEquals("user", client.selectTable(null, null, "user").getName());
     }
 
     /**
@@ -599,8 +612,8 @@ public class ShellH2ClientTest {
         target.executeSqlSimple("CREATE TABLE parent(id INT PRIMARY KEY)");
         target.executeSqlSimple(tableDdl);
         target.executeSqlSimple(viewDdl);
-        Assert.assertNotNull(target.selectTable("child"));
-        Assert.assertNotNull(target.selectView("child_view"));
+        Assert.assertNotNull(target.selectTable(null, null, "child"));
+        Assert.assertNotNull(target.selectView(null, null, "child_view"));
         target.close();
         client.close();
     }
@@ -705,7 +718,7 @@ public class ShellH2ClientTest {
         Assert.assertEquals(1, restore.selectRowCount("child"));
         Assert.assertFalse(restore.selectForeignKeys(
                 restore.defaultDatabaseName(), null, "child").isEmpty());
-        Assert.assertNotNull(restore.selectTable("child"));
+        Assert.assertNotNull(restore.selectTable(null, null, "child"));
         restore.close();
     }
 
@@ -905,19 +918,19 @@ public class ShellH2ClientTest {
         Assert.assertEquals(0, client.selectRowCount("t_empty"));
 
         // 清空与截断
-        client.clearTable("t_copy");
+        client.clearTable(null,null,"t_copy");
         Assert.assertEquals(0, client.selectRowCount("t_copy"));
-        client.truncateTable("t_empty");
+        client.truncateTable(null,null,"t_empty");
         Assert.assertEquals(0, client.selectRowCount("t_empty"));
 
         // 重命名
-        client.renameTable("t", "t2");
-        Assert.assertNotNull(client.selectTable("t2"));
-        Assert.assertNull(client.selectTable("t"));
+        client.renameTable(null,null,"t", "t2");
+        Assert.assertNotNull(client.selectTable(null, null, "t2"));
+        Assert.assertNull(client.selectTable(null, null, "t"));
 
         // 删除
-        client.dropTable("t2");
-        Assert.assertNull(client.selectTable("t2"));
+        client.dropTable(null,null,"t2");
+        Assert.assertNull(client.selectTable(null, null, "t2"));
         client.close();
     }
 
@@ -934,13 +947,13 @@ public class ShellH2ClientTest {
         client.executeSql(null, client.schema(), "CREATE VIEW v AS SELECT id FROM t");
 
         client.renameView("v", "v2");
-        Assert.assertNotNull(client.selectView("v2"));
+        Assert.assertNotNull(client.selectView(null, null, "v2"));
 
         client.cloneView("v2", "v3");
-        Assert.assertNotNull(client.selectView("v3"));
+        Assert.assertNotNull(client.selectView(null, null, "v3"));
 
         client.dropView("v3");
-        Assert.assertNull(client.selectView("v3"));
+        Assert.assertNull(client.selectView(null, null, "v3"));
         client.close();
     }
 
@@ -1017,8 +1030,8 @@ public class ShellH2ClientTest {
         handler.doAction();
 
         Assert.assertEquals(2, targetClient.selectRowCount("t"));
-        Assert.assertNotNull(targetClient.selectTable("t"));
-        Assert.assertNotNull(targetClient.selectView("v"));
+        Assert.assertNotNull(targetClient.selectTable(null, null, "t"));
+        Assert.assertNotNull(targetClient.selectView(null, null, "v"));
         sourceClient.close();
         targetClient.close();
     }

@@ -1202,15 +1202,15 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-    @Override
-    public boolean isSupportCheckFeature() {
-        return this.isSupportFeature(DBFeature.CHECK);
-    }
+//    @Override
+//    public boolean isSupportCheckFeature() {
+//        return this.isSupportFeature(DBFeature.CHECK);
+//    }
 
-    @Override
-    public boolean isSupportEventFeature() {
-        return this.isSupportFeature(DBFeature.EVENT);
-    }
+//    @Override
+//    public boolean isSupportEventFeature() {
+//        return this.isSupportFeature(DBFeature.EVENT);
+//    }
 
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
@@ -2544,11 +2544,11 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                         information_schema.STATISTICS
                     WHERE
                         TABLE_SCHEMA = ?
-                    AND
-                        INDEX_NAME <> 'PRIMARY'
                     """;
             if (StringUtil.isNotBlank(indexName)) {
                 sql += " AND INDEX_NAME = ?";
+            } else {
+                sql += " AND INDEX_NAME <> 'PRIMARY'";
             }
             sql += " ORDER BY TABLE_NAME, INDEX_NAME, SEQ_IN_INDEX";
             this.printSql(sql);
@@ -2652,6 +2652,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param indexName 索引名称
      * @return 是否存在
      */
+    /*
     public boolean existIndex(String database, String schema, String indexName) {
         String dbName = this.scopeOf(database, schema);
         try {
@@ -2673,6 +2674,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
+    */
 
 
 //    @Override
@@ -3861,16 +3863,16 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         return result;
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 简单执行sql
-     *
-     * @param dbName 数据库名称
-     * @param sql    sql
-     */
-    public void executeSqlSimple(String dbName, String sql) {
-        this.executeSqlSimple(dbName, null, sql);
-    }
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 简单执行sql
+//     *
+//     * @param dbName 数据库名称
+//     * @param sql    sql
+//     */
+//    public void executeSqlSimple(String dbName, String sql) {
+//        this.executeSqlSimple(dbName, null, sql);
+//    }
 
 
     /**

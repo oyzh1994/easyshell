@@ -3104,13 +3104,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                         I.INDNAME = C.INDNAME
                     WHERE
                         I.TABSCHEMA = ?
-                    AND
-                        I.UNIQUERULE <> 'P'
-                    AND
-                        I.SYSTEM_REQUIRED = 0
                     """);
             if (StringUtil.isNotBlank(param.getIndexName())) {
                 sql.append(" AND I.INDNAME = ?");
+            } else {
+                sql.append(" AND I.UNIQUERULE <> 'P' AND I.SYSTEM_REQUIRED = 0");
             }
             sql.append(" ORDER BY I.TABNAME, I.INDNAME, C.COLSEQ");
             this.printSql(sql.toString());
@@ -3162,6 +3160,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //        return indexes.isEmpty() ? null : indexes.getFirst();
     //    }
 
+    /*
     @Override
     public boolean existIndex(String database, String schema, String indexName) {
         schema = this.scopeOf(database, schema);
@@ -3184,6 +3183,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
+    */
 
     @Override
     public String selectIndexDefinition(String database, String schema, String indexName) {
@@ -4786,16 +4786,16 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return result;
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 简单执行SQL
-     *
-     * @param schema 模式名称
-     * @param sql    SQL语句
-     */
-    public void executeSqlSimple(String schema, String sql) {
-        this.executeSqlSimple(null, schema, sql);
-    }
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 简单执行SQL
+//     *
+//     * @param schema 模式名称
+//     * @param sql    SQL语句
+//     */
+//    public void executeSqlSimple(String schema, String sql) {
+//        this.executeSqlSimple(null, schema, sql);
+//    }
 
     @Override
     public int insertBatch(String dbName, String schema, List<String> sqlList, boolean newConnection) {

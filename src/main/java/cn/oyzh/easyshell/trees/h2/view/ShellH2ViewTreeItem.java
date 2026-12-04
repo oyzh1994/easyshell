@@ -395,7 +395,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      * @return 视图信息
      */
     private ShellInfoDefinition loadViewInfo() {
-        H2View view = this.client().selectView(this.viewName());
+        H2View view = this.client().selectView(null, null, this.viewName());
         if (view == null) {
             return null;
         }

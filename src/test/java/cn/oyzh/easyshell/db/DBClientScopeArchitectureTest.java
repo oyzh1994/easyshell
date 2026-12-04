@@ -81,6 +81,15 @@ public class DBClientScopeArchitectureTest {
     }
 
     @Test
+    public void testExistIndexInheritsDbClientTemplate() throws NoSuchMethodException {
+        for (Class<?> client : CLIENTS) {
+            Method method = client.getMethod("existIndex", String.class, String.class, String.class);
+            assertEquals(client.getSimpleName() + " 不应覆盖 existIndex",
+                    DBClient.class, method.getDeclaringClass());
+        }
+    }
+
+    @Test
     public void testClientDeclaresObjectLevelOverloads() {
         for (Class<?> client : CLIENTS) {
             assertNotNull(client.getSimpleName() + " 缺少 selectTable(database, schema, tableName)",

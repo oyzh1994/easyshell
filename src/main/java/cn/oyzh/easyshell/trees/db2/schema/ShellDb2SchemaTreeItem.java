@@ -104,11 +104,11 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
         items.add(new ShellDb2TerminalTreeItem(this.getTreeView()));
         return items;
     }
-
-    @Override
-    protected String confirmDeleteMessage() {
-        return ShellI18nHelper.confirmDeleteSchema(this.schema());
-    }
+//
+//    @Override
+//    protected String confirmDeleteMessage() {
+//        return ShellI18nHelper.confirmDeleteSchema(this.schema());
+//    }
 
     @Override
     protected boolean dropScope() {

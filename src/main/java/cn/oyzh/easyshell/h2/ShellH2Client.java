@@ -1,7 +1,5 @@
 package cn.oyzh.easyshell.h2;
-import cn.oyzh.easyshell.exception.ShellException;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -41,11 +39,15 @@ import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;
+import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.DBScope;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -53,6 +55,7 @@ import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
@@ -61,11 +64,7 @@ import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.DBChecks;
-import cn.oyzh.fx.db.DBForeignKeys;
-import cn.oyzh.fx.db.DBIndexs;
-import cn.oyzh.fx.db.DBTriggers;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
@@ -86,12 +85,10 @@ import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.Comparator;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -1021,18 +1018,18 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询指定表。
-     *
-     * @param tableName 表名称
-     * @return 表定义
-     */
-    public H2Table selectTable(String tableName) {
-        ShellTableSelectParam param = new ShellTableSelectParam(null, null);
-        param.setFull(true);
-        param.setTableName(tableName);
-        return this.selectTable(param);
-    }
+    //    /**
+    //     * 查询指定表。
+    //     *
+    //     * @param tableName 表名称
+    //     * @return 表定义
+    //     */
+    //    public H2Table selectTable(String tableName) {
+    //        ShellTableSelectParam param = new ShellTableSelectParam(null, null);
+    //        param.setFull(true);
+    //        param.setTableName(tableName);
+    //        return this.selectTable(param);
+    //    }
 
     //    /**
     //     * 查询指定表(简要信息)
@@ -1051,12 +1048,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     //        return this.selectTable(param);
     //    }
 
-    /**
-     * 查询指定表
-     *
-     * @param param 参数
-     * @return 表定义
-     */
+    @Override
     public H2Table selectTable(ShellTableSelectParam param) {
         String dbName = StringUtil.blankToDefault(param.getDbName(), this.defaultDatabaseName());
         ShellTableSelectParam selectParam = new ShellTableSelectParam(dbName, null);
@@ -1071,26 +1063,19 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return table;
     }
 
-    /**
-     * 查询指定视图。
-     *
-     * @param viewName 视图名称
-     * @return 视图定义
-     */
-    public H2View selectView(String viewName) {
-        ShellViewSelectParam param = new ShellViewSelectParam(null, null, viewName);
-        param.setFull(true);
-        return this.selectView(param);
-    }
+    //    /**
+    //     * 查询指定视图。
+    //     *
+    //     * @param viewName 视图名称
+    //     * @return 视图定义
+    //     */
+    //    public H2View selectView(String viewName) {
+    //        ShellViewSelectParam param = new ShellViewSelectParam(null, null, viewName);
+    //        param.setFull(true);
+    //        return this.selectView(param);
+    //    }
 
-    /**
-     * 查询指定视图(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 视图定义
-     */
+    @Override
     public H2View selectViewSimple(String database, String schema, String viewName) {
         String dbName = this.scopeOf(database, schema);
         ShellViewSelectParam param = new ShellViewSelectParam(dbName, null, viewName);
@@ -1099,12 +1084,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return this.selectView(param);
     }
 
-    /**
-     * 查询指定视图
-     *
-     * @param param 参数
-     * @return 视图定义
-     */
+    @Override
     public H2View selectView(ShellViewSelectParam param) {
         String dbName = StringUtil.blankToDefault(param.getDbName(), this.defaultDatabaseName());
         ShellViewSelectParam selectParam = new ShellViewSelectParam(dbName, null, param.getViewName());
@@ -1160,48 +1140,48 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    private static int findColumn(ResultSetMetaData metadata, String label) throws SQLException {
-        for (int index = 1; index <= metadata.getColumnCount(); index++) {
-            if (label.equalsIgnoreCase(metadata.getColumnLabel(index))) {
-                return index;
-            }
-        }
-        return -1;
-    }
+    //    private static int findColumn(ResultSetMetaData metadata, String label) throws SQLException {
+    //        for (int index = 1; index <= metadata.getColumnCount(); index++) {
+    //            if (label.equalsIgnoreCase(metadata.getColumnLabel(index))) {
+    //                return index;
+    //            }
+    //        }
+    //        return -1;
+    //    }
 
-    /**
-     * 加载指定模式中的索引。
-     *
-     * @param schema 模式名称
-     * @return 索引列表
-     */
-    private List<H2Index> loadIndexes(String schema) {
-        List<H2Index> indexes = new ArrayList<>();
-        // INFORMATION_SCHEMA.INDEXES 无定义列，定义由 DatabaseMetaData 按需构建；
-        // IS_GENERATED=TRUE 标记主键等自动生成的索引，直接在查询中排除
-        String sql = "SELECT INDEX_NAME, TABLE_NAME, INDEX_TYPE_NAME FROM INFORMATION_SCHEMA.INDEXES"
-                + " WHERE INDEX_SCHEMA = ? AND IS_GENERATED = FALSE ORDER BY INDEX_NAME";
-        try (PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql)) {
-            statement.setString(1, schema);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    String indexName = resultSet.getString("INDEX_NAME");
-                    if (this.isAutoIndex(indexName)) {
-                        continue;
-                    }
-                    H2Index index = new H2Index();
-                    index.setName(indexName);
-                    index.setTableName(resultSet.getString("TABLE_NAME"));
-                    index.setDefinition(this.buildIndexDefinition(schema, indexName,
-                            index.getTableName(), resultSet.getString("INDEX_TYPE_NAME")));
-                    indexes.add(index);
-                }
-            }
-        } catch (Exception ex) {
-            JulLog.warn("Load h2 indexes failed: {}", ex.getMessage());
-        }
-        return indexes;
-    }
+    //    /**
+    //     * 加载指定模式中的索引。
+    //     *
+    //     * @param schema 模式名称
+    //     * @return 索引列表
+    //     */
+    //    private List<H2Index> loadIndexes(String schema) {
+    //        List<H2Index> indexes = new ArrayList<>();
+    //        // INFORMATION_SCHEMA.INDEXES 无定义列，定义由 DatabaseMetaData 按需构建；
+    //        // IS_GENERATED=TRUE 标记主键等自动生成的索引，直接在查询中排除
+    //        String sql = "SELECT INDEX_NAME, TABLE_NAME, INDEX_TYPE_NAME FROM INFORMATION_SCHEMA.INDEXES"
+    //                + " WHERE INDEX_SCHEMA = ? AND IS_GENERATED = FALSE ORDER BY INDEX_NAME";
+    //        try (PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql)) {
+    //            statement.setString(1, schema);
+    //            try (ResultSet resultSet = statement.executeQuery()) {
+    //                while (resultSet.next()) {
+    //                    String indexName = resultSet.getString("INDEX_NAME");
+    //                    if (this.isAutoIndex(indexName)) {
+    //                        continue;
+    //                    }
+    //                    H2Index index = new H2Index();
+    //                    index.setName(indexName);
+    //                    index.setTableName(resultSet.getString("TABLE_NAME"));
+    //                    index.setDefinition(this.buildIndexDefinition(schema, indexName,
+    //                            index.getTableName(), resultSet.getString("INDEX_TYPE_NAME")));
+    //                    indexes.add(index);
+    //                }
+    //            }
+    //        } catch (Exception ex) {
+    //            JulLog.warn("Load h2 indexes failed: {}", ex.getMessage());
+    //        }
+    //        return indexes;
+    //    }
 
     /**
      * 是否主键等自动生成的索引。
@@ -1402,16 +1382,16 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     //                .toList();
     //    }
 
-    /**
-     * 查询索引列表
-     *
-     * @param dbName    数据库名称
-     * @param tableName 表名称
-     * @return 索引列表
-     */
-    public List<H2Index> indexes(String dbName, String tableName) {
-        return this.selectIndexes(null, dbName, tableName);
-    }
+    //    /**
+    //     * 查询索引列表
+    //     *
+    //     * @param dbName    数据库名称
+    //     * @param tableName 表名称
+    //     * @return 索引列表
+    //     */
+    //    public List<H2Index> indexes(String dbName, String tableName) {
+    //        return this.selectIndexes(null, dbName, tableName);
+    //    }
 
     /**
      * 查询索引列表（作用域级别，包含所属表名称）
@@ -1421,11 +1401,35 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public List<H2Index> selectIndexes(ShellIndexSelectParam param) {
-        String indexName = param.getIndexName();
-        return this.loadIndexes(this.schemaName(param.getScope())).stream()
-                .filter(item -> StringUtil.isBlank(indexName)
-                        || StringUtil.equalsIgnoreCase(item.getName(), indexName))
-                .sorted(Comparator.comparing(H2Index::getName, String.CASE_INSENSITIVE_ORDER))
+        String idxName = param.getIndexName();
+        String schema = this.schemaName(param.getScope());
+        List<H2Index> indexes = new ArrayList<>();
+        // INFORMATION_SCHEMA.INDEXES 无定义列，定义由 DatabaseMetaData 按需构建；
+        // IS_GENERATED=TRUE 标记主键等自动生成的索引，直接在查询中排除
+        String sql = "SELECT INDEX_NAME, TABLE_NAME, INDEX_TYPE_NAME FROM INFORMATION_SCHEMA.INDEXES"
+                + " WHERE INDEX_SCHEMA = ? AND IS_GENERATED = FALSE ORDER BY INDEX_NAME";
+        try (PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql)) {
+            statement.setString(1, schema);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    String indexName = resultSet.getString("INDEX_NAME");
+                    if (this.isAutoIndex(indexName)) {
+                        continue;
+                    }
+                    H2Index index = new H2Index();
+                    index.setName(indexName);
+                    index.setTableName(resultSet.getString("TABLE_NAME"));
+                    index.setDefinition(this.buildIndexDefinition(schema, indexName,
+                            index.getTableName(), resultSet.getString("INDEX_TYPE_NAME")));
+                    indexes.add(index);
+                }
+            }
+        } catch (Exception ex) {
+            JulLog.warn("Load h2 indexes failed: {}", ex.getMessage());
+        }
+        return indexes.stream()
+                .filter(item -> StringUtil.isBlank(idxName)
+                        || StringUtil.equalsIgnoreCase(item.getName(), idxName))
                 .toList();
     }
 
@@ -1450,11 +1454,13 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param indexName 索引名称
      * @return 是否存在
      */
+    /*
     public boolean existIndex(String database, String schema, String indexName) {
         String dbName = this.scopeOf(database, schema);
-        return this.loadIndexes(this.schemaName(dbName)).stream()
+        return this.selectIndexes(new ShellIndexSelectParam(database, schema, indexName)).stream()
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName));
     }
+    */
 
     //    @Override
     //    public void dropIndex(String database, String schema, String indexName) {
@@ -1646,14 +1652,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     //        return this.selectChecks(null, dbName, tableName);
     //    }
 
-    /**
-     * 查询外键列表
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 外键列表
-     */
+    @Override
     public List<H2ForeignKey> selectForeignKeys(DBForeignKeySelectParam param) {
         String database = param.getDbName();
         String schema = param.getSchema();
@@ -2169,16 +2168,16 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 在指定模式中执行单条或脚本 SQL，失败时抛出异常。
-     *
-     * @param dbName 模式名称
-     * @param sql    SQL
-     */
-    public void executeSqlSimple(String dbName, String sql) {
-        this.executeSqlSimple(null, dbName, sql);
-    }
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 在指定模式中执行单条或脚本 SQL，失败时抛出异常。
+    //     *
+    //     * @param dbName 模式名称
+    //     * @param sql    SQL
+    //     */
+    //    public void executeSqlSimple(String dbName, String sql) {
+    //        this.executeSqlSimple(null, dbName, sql);
+    //    }
 
 
     /**
@@ -2713,7 +2712,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             return StringUtil.isBlank(definition)
                     ? null : H2ViewCreateSqlGenerator.createView(view.getName(), definition);
         }
-        for (H2Index index : this.loadIndexes(schema)) {
+        for (H2Index index : this.selectIndexes(new ShellIndexSelectParam(null, schema, null))) {
             if (StringUtil.equalsIgnoreCase(index.getName(), objectName)) {
                 return index.getDefinition();
             }
@@ -2876,17 +2875,17 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return this.queryLong(null, null, "SELECT COUNT(*) FROM " + ShellH2Helper.quote(this.canonicalObjectName(objectName)));
     }
 
-    /**
-     * 查询记录数量。
-     *
-     * @param objectName 对象名称
-     * @param filter     过滤条件
-     * @return 数量
-     */
-    public long selectRowCount(String objectName, String filter) {
-        return this.queryLong(null, null, "SELECT COUNT(*) FROM " + ShellH2Helper.quote(this.canonicalObjectName(objectName))
-                + whereSql(filter));
-    }
+    //    /**
+    //     * 查询记录数量。
+    //     *
+    //     * @param objectName 对象名称
+    //     * @param filter     过滤条件
+    //     * @return 数量
+    //     */
+    //    public long selectRowCount(String objectName, String filter) {
+    //        return this.queryLong(null, null, "SELECT COUNT(*) FROM " + ShellH2Helper.quote(this.canonicalObjectName(objectName))
+    //                + whereSql(filter));
+    //    }
 
     private static String whereSql(String filter) {
         return StringUtil.isBlank(filter) ? "" : " WHERE (" + filter.trim() + ")";
@@ -3178,15 +3177,15 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         this.executeSqlSimple(H2ViewAlertSqlGenerator.generateSqlSingle(param));
     }
 
-    /**
-     * 重命名表。H2 的 ALTER TABLE RENAME TO 会自动维护索引等依赖。
-     *
-     * @param oldName 原表名
-     * @param newName 新表名
-     */
-    public void renameTable(String oldName, String newName) {
-        this.renameTable(null, this.schema(), oldName, newName);
-    }
+    //    /**
+    //     * 重命名表。H2 的 ALTER TABLE RENAME TO 会自动维护索引等依赖。
+    //     *
+    //     * @param oldName 原表名
+    //     * @param newName 新表名
+    //     */
+    //    public void renameTable(String oldName, String newName) {
+    //        this.renameTable(null, this.schema(), oldName, newName);
+    //    }
 
     /**
      * 重命名表
@@ -3214,14 +3213,14 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     //                + " RENAME TO " + H2GeneratorUtil.quote(newName));
     //    }
 
-    /**
-     * 清空表数据。
-     *
-     * @param tableName 表名
-     */
-    public void clearTable(String tableName) {
-        this.clearTable(null, this.schema(), tableName);
-    }
+    //    /**
+    //     * 清空表数据。
+    //     *
+    //     * @param tableName 表名
+    //     */
+    //    public void clearTable(String tableName) {
+    //        this.clearTable(null, this.schema(), tableName);
+    //    }
 
     //    /**
     //     * 清空表数据。
@@ -3246,17 +3245,16 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     public void clearTable(String database, String schema, String tableName) {
         tableName = this.requireExistingObject(schema, tableName, "table");
         this.executeSqlSimple("DELETE FROM " + H2GeneratorUtil.qualified(schema, tableName));
-
     }
 
-    /**
-     * 清空表数据。
-     *
-     * @param tableName 表名
-     */
-    public void truncateTable(String tableName) {
-        this.truncateTable(null, this.schema(), tableName);
-    }
+    //    /**
+    //     * 清空表数据。
+    //     *
+    //     * @param tableName 表名
+    //     */
+    //    public void truncateTable(String tableName) {
+    //        this.truncateTable(null, this.schema(), tableName);
+    //    }
 
     //    /**
     //     * 清空表数据。
@@ -3281,17 +3279,16 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     public void truncateTable(String database, String schema, String tableName) {
         tableName = this.requireExistingObject(schema, tableName, "table");
         this.executeSqlSimple("TRUNCATE TABLE " + H2GeneratorUtil.qualified(schema, tableName));
-
     }
 
-    /**
-     * 删除表。
-     *
-     * @param tableName 表名
-     */
-    public void dropTable(String tableName) {
-        this.dropTable(null, this.schema(), tableName);
-    }
+    //    /**
+    //     * 删除表。
+    //     *
+    //     * @param tableName 表名
+    //     */
+    //    public void dropTable(String tableName) {
+    //        this.dropTable(null, this.schema(), tableName);
+    //    }
 
     //    /**
     //     * 删除表。
@@ -3491,7 +3488,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                     .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name));
             case "view" -> this.selectViewsSimple(null, schema).stream()
                     .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name));
-            case "index" -> this.loadIndexes(schema).stream()
+            case "index" -> this.selectIndexes(new ShellIndexSelectParam(null, schema, null)).stream()
                     .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name));
             case "trigger" -> this.loadTriggers(schema).stream()
                     .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), name));
@@ -3519,9 +3516,9 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
     }
 
-//    public DBQueryResults<ShellH2ExecuteResult> executeSql(String sql) {
-//        return this.executeSql(this.schema(), sql);
-//    }
+    //    public DBQueryResults<ShellH2ExecuteResult> executeSql(String sql) {
+    //        return this.executeSql(this.schema(), sql);
+    //    }
 
     @Override
     public DBQueryResults<ShellH2ExecuteResult> executeSql(String dbName, String schema, String sql) {

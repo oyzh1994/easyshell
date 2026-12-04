@@ -23,7 +23,6 @@ import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
-import cn.oyzh.easyshell.postgresql.function.PostgresqlAlertFunctionParam;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlCreateFunctionParam;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionAlertSqlGenerator;
@@ -1239,14 +1238,14 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-    /**
-     * 是否支持检查约束特性
-     *
-     * @return 支持返回true，否则返回false
-     */
-    public boolean isSupportCheckFeature() {
-        return this.isSupportFeature(DBFeature.CHECK);
-    }
+//    /**
+//     * 是否支持检查约束特性
+//     *
+//     * @return 支持返回true，否则返回false
+//     */
+//    public boolean isSupportCheckFeature() {
+//        return this.isSupportFeature(DBFeature.CHECK);
+//    }
 
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
@@ -4088,21 +4087,21 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         PG_CATALOG.PG_ATTRIBUTE A ON A.ATTRELID = IX.INDRELID AND A.ATTNUM = K.ATTNUM
                     WHERE
                         N.NSPNAME = ?
-                    AND
-                        NOT IX.INDISPRIMARY
-                    AND
-                        IX.INDISVALID
-                    AND
-                        NOT EXISTS (
-                            SELECT 1
-                            FROM PG_CATALOG.PG_CONSTRAINT CON
-                            WHERE CON.CONINDID = IX.INDEXRELID
-                            AND CON.CONRELID = IX.INDRELID
-                            AND CON.CONTYPE IN ('p', 'u', 'x')
-                        )
                     """;
             if (StringUtil.isNotBlank(indexName)) {
                 sql += " AND IC.RELNAME = ?";
+            } else {
+                sql += """
+                         AND NOT IX.INDISPRIMARY
+                         AND IX.INDISVALID
+                         AND NOT EXISTS (
+                             SELECT 1
+                             FROM PG_CATALOG.PG_CONSTRAINT CON
+                             WHERE CON.CONINDID = IX.INDEXRELID
+                             AND CON.CONRELID = IX.INDRELID
+                             AND CON.CONTYPE IN ('p', 'u', 'x')
+                         )
+                        """;
             }
             sql += " ORDER BY TC.RELNAME, IC.RELNAME, K.ORD";
             this.printSql(sql);
@@ -4193,6 +4192,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param database  库名称
      * @return 是否存在
      */
+    /*
     public boolean existIndex(String database, String schema, String indexName) {
         try {
             String sql = """
@@ -4226,6 +4226,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
+    */
 
     //    /**
     //     * 删除索引
@@ -4603,7 +4604,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         CON.CONNAME, K.ORD
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, tableName);
             ResultSet resultSet = statement.executeQuery();
@@ -5339,6 +5340,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param database 库名称
      * @return 删除成功返回true，否则返回false
      */
+    @Override
     public boolean dropSchema(String database, String schema) {
         try {
             String sql = "DROP SCHEMA " + DBUtil.wrap(schema, DBDialect.POSTGRESQL) + " CASCADE";
@@ -5472,15 +5474,15 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         return result;
     }
 
-    /**
-     * 简单执行SQL
-     *
-     * @param schema 模式名称
-     * @param sql    SQL语句
-     */
-    public void executeSqlSimple(String schema, String sql) {
-        this.executeSqlSimple(null, schema, sql);
-    }
+//    /**
+//     * 简单执行SQL
+//     *
+//     * @param schema 模式名称
+//     * @param sql    SQL语句
+//     */
+//    public void executeSqlSimple(String schema, String sql) {
+//        this.executeSqlSimple(null, schema, sql);
+//    }
 
     /**
      * 简单执行SQL

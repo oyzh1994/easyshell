@@ -1008,14 +1008,14 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-    /**
-     * 是否支持检查约束特性
-     *
-     * @return 支持返回true，否则返回false
-     */
-    public boolean isSupportCheckFeature() {
-        return this.isSupportFeature(DBFeature.CHECK);
-    }
+//    /**
+//     * 是否支持检查约束特性
+//     *
+//     * @return 支持返回true，否则返回false
+//     */
+//    public boolean isSupportCheckFeature() {
+//        return this.isSupportFeature(DBFeature.CHECK);
+//    }
 
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
@@ -3492,11 +3492,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     JOIN SYS.INDEX_COLUMNS K ON K.OBJECT_ID = IX.OBJECT_ID AND K.INDEX_ID = IX.INDEX_ID
                     JOIN SYS.COLUMNS A ON A.OBJECT_ID = K.OBJECT_ID AND A.COLUMN_ID = K.COLUMN_ID
                     WHERE S.NAME = ?
-                    AND IX.IS_PRIMARY_KEY = 0 AND IX.IS_UNIQUE_CONSTRAINT = 0
-                    AND IX.IS_HYPOTHETICAL = 0
                     """;
             if (StringUtil.isNotBlank(indexName)) {
                 sql += " AND IX.NAME = ?";
+            } else {
+                sql += " AND IX.IS_PRIMARY_KEY = 0 AND IX.IS_UNIQUE_CONSTRAINT = 0"
+                        + " AND IX.IS_HYPOTHETICAL = 0";
             }
             sql += " ORDER BY TB.NAME, IX.NAME, K.KEY_ORDINAL";
             this.printSql(sql);
@@ -3624,6 +3625,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
+    /*
     public boolean existIndex(String database, String schema, String indexName) {
         try {
             String sql = """
@@ -3650,6 +3652,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
+    */
 
     //    /**
     //     * 删除索引
@@ -4661,15 +4664,15 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return result;
     }
 
-    /**
-     * 简单执行SQL
-     *
-     * @param schema 模式名称
-     * @param sql    SQL语句
-     */
-    public void executeSqlSimple(String schema, String sql) {
-        this.executeSqlSimple(null, schema, sql);
-    }
+//    /**
+//     * 简单执行SQL
+//     *
+//     * @param schema 模式名称
+//     * @param sql    SQL语句
+//     */
+//    public void executeSqlSimple(String schema, String sql) {
+//        this.executeSqlSimple(null, schema, sql);
+//    }
 
     public void executeSqlSimple(String database, String schema, String sql) {
         Connection connection = null;

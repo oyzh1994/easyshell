@@ -107,10 +107,10 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         return items;
     }
 
-    @Override
-    protected String confirmDeleteMessage() {
-        return ShellI18nHelper.confirmDeleteSchema(this.schema());
-    }
+//    @Override
+//    protected String confirmDeleteMessage() {
+//        return ShellI18nHelper.confirmDeleteSchema(this.schema());
+//    }
 
     @Override
     protected boolean dropScope() {

@@ -917,14 +917,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-    /**
-     * 是否支持检查约束特性
-     *
-     * @return 支持返回true，否则返回false
-     */
-    public boolean isSupportCheckFeature() {
-        return this.isSupportFeature(DBFeature.CHECK);
-    }
+//    /**
+//     * 是否支持检查约束特性
+//     *
+//     * @return 支持返回true，否则返回false
+//     */
+//    public boolean isSupportCheckFeature() {
+//        return this.isSupportFeature(DBFeature.CHECK);
+//    }
 
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
@@ -2796,21 +2796,21 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         I.INDEX_NAME = C.INDEX_NAME
                     WHERE
                         I.TABLE_OWNER = ?
-                    AND
-                        I.INDEX_TYPE NOT IN ('LOB', 'DOMAIN')
-                    AND
-                        I.INDEX_TYPE NOT LIKE 'FUNCTION-BASED%'
-                    AND
-                        NOT EXISTS (
-                            SELECT 1
-                            FROM ALL_CONSTRAINTS P
-                            WHERE P.OWNER = I.OWNER
-                            AND P.INDEX_NAME = I.INDEX_NAME
-                            AND P.CONSTRAINT_TYPE IN ('P', 'U')
-                        )
                     """);
             if (StringUtil.isNotBlank(param.getIndexName())) {
                 sql.append(" AND I.INDEX_NAME = ?");
+            } else {
+                sql.append("""
+                         AND I.INDEX_TYPE NOT IN ('LOB', 'DOMAIN')
+                         AND I.INDEX_TYPE NOT LIKE 'FUNCTION-BASED%'
+                         AND NOT EXISTS (
+                             SELECT 1
+                             FROM ALL_CONSTRAINTS P
+                             WHERE P.OWNER = I.OWNER
+                             AND P.INDEX_NAME = I.INDEX_NAME
+                             AND P.CONSTRAINT_TYPE IN ('P', 'U')
+                         )
+                        """);
             }
             sql.append(" ORDER BY I.TABLE_NAME, I.INDEX_NAME, C.COLUMN_POSITION");
             this.printSql(sql.toString());
@@ -2870,6 +2870,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param indexName 索引名称
      * @return 是否存在
      */
+    /*
     public boolean existIndex(String database, String schema, String indexName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -2891,6 +2892,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
+    */
 
     /**
      * 查询索引定义
@@ -4171,16 +4173,16 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 简单执行SQL
-     *
-     * @param schema 模式名称
-     * @param sql    SQL语句
-     */
-    public void executeSqlSimple(String schema, String sql) {
-        this.executeSqlSimple(null, schema, sql);
-    }
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 简单执行SQL
+//     *
+//     * @param schema 模式名称
+//     * @param sql    SQL语句
+//     */
+//    public void executeSqlSimple(String schema, String sql) {
+//        this.executeSqlSimple(null, schema, sql);
+//    }
 
 
     /**

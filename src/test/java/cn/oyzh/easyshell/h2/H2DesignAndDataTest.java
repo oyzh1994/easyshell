@@ -179,7 +179,7 @@ public class H2DesignAndDataTest {
                 Assert.assertTrue("restore dump failed: " + restoreResults.getErrMsg(),
                         restoreResults.isSuccess());
                 Assert.assertEquals(2, restore.selectRowCount("item"));
-                Assert.assertNotNull(restore.selectView("item_view"));
+                Assert.assertNotNull(restore.selectView(null, null, "item_view"));
             } finally {
                 restore.close();
             }
@@ -194,7 +194,7 @@ public class H2DesignAndDataTest {
             runHandler.setMessageHandler(messages::add);
             runHandler.file(script.toFile());
             runHandler.doAction();
-            Assert.assertNotNull(client.selectTable("run_sql_table"));
+            Assert.assertNotNull(client.selectTable(null, null, "run_sql_table"));
             Assert.assertEquals(2, client.selectRowCount("run_sql_table"));
         } finally {
             client.close();
@@ -545,13 +545,13 @@ public class H2DesignAndDataTest {
 
             client.cloneTable("src", "dst", true);
             Assert.assertEquals(2, client.selectRowCount("dst"));
-            H2Table dst = client.selectTable("dst");
+            H2Table dst = client.selectTable(null, null, "dst");
             Assert.assertNotNull(dst);
-            Assert.assertNotNull(client.selectTable("dst"));
+            Assert.assertNotNull(client.selectTable(null, null, "dst"));
 
-            client.renameTable("dst", "dst2");
-            Assert.assertNotNull(client.selectTable("dst2"));
-            Assert.assertNull(client.selectTable("dst"));
+            client.renameTable(null, null, "dst", "dst2");
+            Assert.assertNotNull(client.selectTable(null, null, "dst2"));
+            Assert.assertNull(client.selectTable(null, null, "dst"));
         } finally {
             client.close();
         }

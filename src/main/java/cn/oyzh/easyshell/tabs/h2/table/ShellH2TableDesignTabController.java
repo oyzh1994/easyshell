@@ -652,7 +652,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
             this.createChangedIndexes(previousName, targetName);
             this.createChangedTriggers(previousName, targetName);
             this.originalName = targetName;
-            this.table = this.client.selectTable(targetName);
+            this.table = this.client.selectTable(null, null, targetName);
             if (this.newData) {
                 this.dbItem.addTable(this.table);
             }

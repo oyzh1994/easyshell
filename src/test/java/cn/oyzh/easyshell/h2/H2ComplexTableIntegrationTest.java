@@ -299,7 +299,7 @@ public class H2ComplexTableIntegrationTest {
 
     @Test
     public void testComplexViewEditAndQueryRecordEdit() {
-        H2View view = this.client.selectView("DEMO_V_COMPLEX_DEPARTMENT");
+        H2View view = this.client.selectView(null, null, "DEMO_V_COMPLEX_DEPARTMENT");
         view.setDefinition("""
                 SELECT E.ID, E.CODE, E.TITLE, E.AMOUNT, E.VERSION, D.NAME AS DEPARTMENT_NAME
                 FROM DEMO_COMPLEX_EDIT E
@@ -444,7 +444,7 @@ public class H2ComplexTableIntegrationTest {
             Assert.assertEquals(3, target.selectRowCount("DEMO_ASSIGNMENT"));
             Assert.assertFalse(target.selectForeignKeys(
                     target.defaultDatabaseName(), null, "DEMO_COMPLEX_EDIT").isEmpty());
-            Assert.assertNotNull(target.selectView("DEMO_V_COMPLEX_DEPARTMENT"));
+            Assert.assertNotNull(target.selectView(null, null, "DEMO_V_COMPLEX_DEPARTMENT"));
         } finally {
             target.close();
         }

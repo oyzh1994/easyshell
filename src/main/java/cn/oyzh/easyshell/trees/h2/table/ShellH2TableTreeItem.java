@@ -353,7 +353,7 @@ public class ShellH2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTree
      * @return 表信息
      */
     private ShellInfoTable loadTableInfo() {
-        H2Table table = this.client().selectTable(this.tableName());
+        H2Table table = this.client().selectTable(null, null, this.tableName());
         if (table == null) {
             return null;
         }

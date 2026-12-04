@@ -949,14 +949,14 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-    /**
-     * 是否支持检查约束特性
-     *
-     * @return 支持返回true，否则返回false
-     */
-    public boolean isSupportCheckFeature() {
-        return this.isSupportFeature(DBFeature.CHECK);
-    }
+//    /**
+//     * 是否支持检查约束特性
+//     *
+//     * @return 支持返回true，否则返回false
+//     */
+//    public boolean isSupportCheckFeature() {
+//        return this.isSupportFeature(DBFeature.CHECK);
+//    }
 
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
@@ -2277,11 +2277,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         I.OWNER = C.INDEX_OWNER
                     WHERE
                         I.TABLE_OWNER = ?
-                    AND
-                        I.INDEX_TYPE != 'PRIMARY'
                     """;
             if (StringUtil.isNotBlank(indexName)) {
                 sql += " AND I.INDEX_NAME = ?";
+            } else {
+                sql += " AND I.INDEX_TYPE != 'PRIMARY'";
             }
             sql += " ORDER BY I.TABLE_NAME, I.INDEX_NAME, C.COLUMN_POSITION";
             this.printSql(sql);
@@ -2397,6 +2397,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param indexName 索引名称
      * @return 是否存在
      */
+    /*
     public boolean existIndex(String database, String schema, String indexName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -2418,6 +2419,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
+    */
 
     //    @Override
     //    public void dropIndex(DBIndex index) {

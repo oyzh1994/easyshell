@@ -940,11 +940,13 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param indexName 索引名称
      * @return 是否存在
      */
+    /*
     public boolean existIndex(String database, String schema, String indexName) {
         String dbName = this.scopeOf(database, schema);
         return this.loadIndexes().stream()
                 .anyMatch(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName));
     }
+    */
 
     //    /**
     //     * 删除索引

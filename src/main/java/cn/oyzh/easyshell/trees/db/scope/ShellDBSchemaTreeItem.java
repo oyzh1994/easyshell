@@ -4,11 +4,14 @@ import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
+import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
+import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBName;
@@ -170,19 +173,24 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      *
      * @return 确认文案
      */
-    protected abstract String confirmDeleteMessage();
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteSchema(this.schema());
+    }
 
     /**
      * 执行删除模式
      *
      * @return 是否成功
      */
-    protected abstract boolean dropScope();
+    protected boolean dropScope(){
+        return this.client().dropSchema(this.dbName(), this.schema());
+    }
 
     /**
      * 删除后回调
      */
     protected void onDropped() {
+        ShellDBSchemaEventUtil.schemaDropped(this);
     }
 
     /**
