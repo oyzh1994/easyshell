@@ -638,7 +638,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param view 视图对象
      */
     public void dropView(MariadbView view) {
-        this.client().dropView(this.dbName(), view);
+        this.client().dropView(this.dbName(), null, view);
     }
 
     /**

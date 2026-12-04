@@ -160,7 +160,7 @@ public class ShellMariadbDataRunSqlFileHandler extends DBDataRunFileHandler<Stri
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) {
         try {
-            int result = this.dbClient.insertBatch(this.dbName, list, parallel);
+            int result = this.dbClient.insertBatch(this.dbName, null, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

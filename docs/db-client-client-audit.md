@@ -127,8 +127,8 @@
 
 | 方言 | 上提/清理 | 旧签名迁移 | 真实测试 | 提交 |
 | --- | --- | --- | --- | --- |
-| MySQL | 完成 | 完成 | 完成 | 待提交 |
-| MariaDB | 待办 | 待办 | 待办 | 待办 |
+| MySQL | 完成 | 完成 | 完成 | 完成 |
+| MariaDB | 完成 | 完成 | 完成 | 完成 |
 | H2 | 待办 | 待办 | 待办 | 待办 |
 | SQLite | 待办 | 待办 | 待办 | 待办 |
 | PostgreSQL | 待办 | 待办 | 待办 | 待办 |
@@ -164,3 +164,22 @@
 - 回归：`cn.oyzh.easyshell.db.**` + `mysql.**` + `driver.**` 共 158 例通过，1 例跳过
   （`MysqlComplexDataFixtureTest` 依赖外部夹具）
 
+### 7.2 MariaDB（2026-12-05）
+
+改动摘要：
+
+- `insertBatch` 收敛为四参覆写（`database, schema, sqlList, newConnection`），删除三参覆写与
+  两参入口，`data/mariadb/handler` 三处调用改四参。
+- `listRoutineParam/listFunctionParam/listProcedureParam` 改为
+  `(database, schema, name[, type])` 三参实现，客户端内部四处调用同步迁移。
+- `dropView` 去掉两级入口，三参实现改用 `scopeOf` + `executeSqlSimple`；树节点改三参调用。
+- 删除与 DBClient 模板等价的 `existTrigger` 覆写。
+- 修复 `cloneTable` 内 `(schema, schema, ...)` 误用，改为 `(dbName, null, ...)`。
+- 清理残留在线上代码里的「单作用域入口」失效 javadoc 块。
+
+测试类与用例数：
+
+- `MariadbClientContractIntegrationTest` 7 例（与 MySQL 同口径的契约覆盖）
+- `MariadbComplexDataIntegrationTest` 5 例、`MariadbGeneratedColumnIntegrationTest` 3 例
+- `cn.oyzh.easyshell.test.mariadb.MariadbClientIntegrationTest` / `MariadbArchitectureTest` 5 例
+- 合计 32 例通过，1 例跳过（`MariadbComplexDataFixtureTest` 依赖外部夹具）

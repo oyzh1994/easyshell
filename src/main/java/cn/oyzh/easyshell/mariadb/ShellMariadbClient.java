@@ -504,17 +504,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 //        return this.executeSql(null, sql);
 //    }
 
-    @Override
-    public int insertBatch(String database, String schema, List<String> sqlList) {
-        String dbName = this.scopeOf(database, schema);
-        return this.insertBatch(dbName, sqlList, false);
-    }
-//
-//    public int insertBatch(String dbName, List<String> sqlList) {
-//        return this.insertBatch(dbName, null, sqlList);
-//    }
-
-
     public int procedureSize(String database, String schema) {
         String dbName = this.scopeOf(database, schema);
         // int size = 0;
@@ -1977,33 +1966,18 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 删除视图
+     * 删除视图（指定库）
      *
      * @param database 库名称
      * @param schema   模式名称
      * @param view     视图
      */
     public void dropView(String database, String schema, MariadbView view) {
-        String dbName = this.scopeOf(database, schema);
-        try {
-            String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getDbName(), view.getName(), this.dialect());
-            Statement statement = this.connection(database, schema).createStatement();
-            this.printSql(sql);
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
+        String dbName = this.scopeOf(database, view.getDbName());
+        String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(dbName, view.getName(), this.dialect());
+        this.executeSqlSimple(dbName, null, sql);
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 删除视图
-     *
-     * @param dbName 数据库名称
-     * @param view   视图
-     */
     /**
      * 删除视图。
      *
@@ -2011,11 +1985,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     @Override
     public void dropView(DBView view) {
-        this.dropView(view.getDbName(), (MariadbView) view);
-    }
-
-    public void dropView(String dbName, MariadbView view) {
-        this.dropView(dbName, null, view);
+        this.dropView(view.getDbName(), view.getSchema(), (MariadbView) view);
     }
 
 
@@ -2327,19 +2297,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         this.executeIndexSql(dbName, null, List.of(sql));
     }
 
-
-    /**
-     * 判断触发器是否存在
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @return 是否存在
-     */
-    public boolean existTrigger(String database, String schema, String triggerName) {
-        String scope = this.scopeOf(database, schema);
-        return !this.selectTriggers(new DBTriggerSelectParam(scope, scope, triggerName)).isEmpty();
-    }
 
     /**
      * 删除触发器
@@ -2955,15 +2912,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 重命名视图
-     *
-     * @param dbName      数据库名称
-     * @param oldViewName 原视图名称
-     * @param newViewName 新视图名称
-     */
-
-    /**
      * 重命名函数
      *
      * @param database        库名称
@@ -2986,14 +2934,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 重命名函数
-     *
-     * @param dbName          库名称
-     * @param oldFunctionName 函数名称
-     * @param newFunctionName 新函数名称
-     */
         /**
      * 重命名过程
      *
@@ -3017,14 +2957,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 重命名过程
-     *
-     * @param dbName           库名称
-     * @param oldProcedureName 过程名称
-     * @param newProcedureName 新过程名称
-     */
         /**
      * 清空表数据
      *
@@ -3408,12 +3340,15 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 批量插入
      *
-     * @param dbName        数据库名称
+     * @param database      库名称
+     * @param schema        模式名称
      * @param sqlList       sql列表
      * @param newConnection 是否使用新连接
      * @return 结果
      */
-    public int insertBatch(String dbName, List<String> sqlList, boolean newConnection) {
+    @Override
+    public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
+        String dbName = this.scopeOf(database, schema);
         Connection connection = null;
         int result = 0;
         try {
@@ -3489,7 +3424,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
                 if (param.isFull()) {
-                    List<MariadbRoutineParam> params = this.listFunctionParam(dbName, functionName);
+                    List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listFunctionParam(dbName, null, functionName);
                     function.setParams(params);
                     String createDefinition = this.showCreateFunction(dbName, null, functionName);
                     function.setCreateDefinition(createDefinition);
@@ -3546,7 +3481,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
                 if (param.isFull()) {
-                    List<MariadbRoutineParam> params = this.listFunctionParam(dbName, name);
+                    List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listFunctionParam(dbName, null, name);
                     function.setParams(params);
                     String createDefinition = this.showCreateFunction(dbName, null, name);
                     function.setCreateDefinition(createDefinition);
@@ -3610,7 +3545,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
                 procedure.setDbName(dbName);
                 if (param.isFull()) {
-                    List<MariadbRoutineParam> params = this.listProcedureParam(dbName, procedureName);
+                    List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listProcedureParam(dbName, null, procedureName);
                     procedure.setParams(params);
                     String createDefinition = this.showCreateProcedure(dbName, null, procedureName);
                     procedure.setCreateDefinition(createDefinition);
@@ -3667,7 +3602,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
                 if (param.isFull()) {
-                    List<MariadbRoutineParam> params = this.listProcedureParam(dbName, name);
+                    List<MariadbRoutineParam> params = (List<MariadbRoutineParam>) this.listProcedureParam(dbName, null, name);
                     procedure.setParams(params);
                     String createDefinition = this.showCreateProcedure(dbName, null, name);
                     procedure.setCreateDefinition(createDefinition);
@@ -3709,13 +3644,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 删除过程
-     *
-     * @param dbName  数据库名称
-     * @param routine 过程
-     */
         /**
      * 创建过程
      *
@@ -3781,13 +3709,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 删除函数
-     *
-     * @param dbName   数据库名称
-     * @param function 函数
-     */
         // public MariadbFunction selectFunction(String dbName, String functionName) {
     //     try {
     //         String sql = """
@@ -4020,8 +3941,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             // 克隆表结构的检查、外键、触发器
             DBTableAlertParam<MariadbTable> alertTableParam = new DBTableAlertParam<>(table);
             alertTableParam.setTable(table);
-            alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new DBColumnSelectParam(schema, schema, newTableName))));
-            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new DBIndexSelectParam(schema, schema, newTableName))));
+            alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new DBColumnSelectParam(dbName, null, newTableName))));
+            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new DBIndexSelectParam(dbName, null, newTableName))));
             alertTableParam.setChecks(DBChecks.of(checks));
             alertTableParam.setTriggers(DBTriggers.of(triggers));
             alertTableParam.setForeignKeys(DBForeignKeys.of(foreignKeys));
@@ -4044,15 +3965,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 克隆表
-     *
-     * @param dbName        数据库
-     * @param tableName     表名称
-     * @param newTableName  新表名称
-     * @param includeRecord 是否包含数据
-     */
-        /**
      * 克隆视图
      *
      * @param database    库名称
@@ -4079,14 +3991,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 克隆视图
-     *
-     * @param dbName      数据库
-     * @param viewName    视图名称
-     * @param newViewName 新视图名称
-     */
-        /**
      * 克隆函数
      *
      * @param database        库名称
@@ -4113,14 +4017,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 克隆函数
-     *
-     * @param dbName          数据库
-     * @param functionName    函数名称
-     * @param newFunctionName 新函数名称
-     */
-        /**
      * 克隆过程
      *
      * @param database         库名称
@@ -4147,26 +4043,19 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 克隆过程
-     *
-     * @param dbName           数据库
-     * @param procedureName    过程名称
-     * @param newProcedureName 新过程名称
-     */
-
-    /**
      * 查询例程参数列表
      *
-     * @param dbName      数据库名称
+     * @param database    库名称
+     * @param schema      模式名称
      * @param routineName 例程名称
      * @param routineType 例程类型
      * @return 例程参数列表
      * @throws Exception 查询异常
      */
-    public List<MariadbRoutineParam> listRoutineParam(String dbName, String routineName, String routineType) throws Exception {
+    public List<MariadbRoutineParam> listRoutineParam(String database, String schema, String routineName, String routineType) throws Exception {
+        String dbName = this.scopeOf(database, schema);
         try {
-            Connection connection = this.connection(dbName, null);
+            Connection connection = this.connection(database, schema);
             String sql = """
                     SELECT
                     	`DATA_TYPE`,
@@ -4211,29 +4100,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         return Collections.emptyList();
     }
 
-    /**
-     * 查询函数参数列表
-     *
-     * @param dbName       数据库名称
-     * @param functionName 函数名称
-     * @return 函数参数列表
-     * @throws Exception 查询异常
-     */
-    public List<MariadbRoutineParam> listFunctionParam(String dbName, String functionName) throws Exception {
-        return listRoutineParam(dbName, functionName, "FUNCTION");
-    }
-
-    /**
-     * 查询过程参数列表
-     *
-     * @param dbName        数据库名称
-     * @param procedureName 过程名称
-     * @return 过程参数列表
-     * @throws Exception 查询异常
-     */
-    public List<MariadbRoutineParam> listProcedureParam(String dbName, String procedureName) throws Exception {
-        return listRoutineParam(dbName, procedureName, "PROCEDURE");
-    }
+    // 已下线：listRoutineParam(dbName, routineName, routineType)、listFunctionParam(dbName, functionName)、
+    // listProcedureParam(dbName, procedureName)。统一使用 DBClient 提供的
+    // listRoutineParam/listFunctionParam/listProcedureParam(database, schema, name[, type])。
 
     @Override
     public void printSql(String sql) {

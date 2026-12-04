@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataTransportHandler;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
@@ -116,6 +117,7 @@ public class MariadbComplexDataIntegrationTest {
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("MariaDB endpoint is not reachable", isReachable(HOST, PORT));
+        ShellJdbcDriverContext.initialize();
         ShellMariadbColumnUtil.init();
         sourceClient = openClient();
         targetClient = openClient();
