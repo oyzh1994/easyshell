@@ -1,11 +1,7 @@
 package cn.oyzh.easyshell.dameng;
-import cn.oyzh.easyshell.dameng.check.DamengCheck;
-import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
-import cn.oyzh.easyshell.dameng.index.DamengIndex;
-import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
@@ -42,7 +38,7 @@ public class DamengGeneratedColumnTest {
         generated.setGenerated(true);
         generated.setGeneratedExpression("\"VALUE\" + 1");
 
-        ShellTableCreateParam<DamengTable> param = new ShellTableCreateParam<>(table());
+        DBTableCreateParam<DamengTable> param = new DBTableCreateParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(value, generated)));
         String sql = DamengTableCreateSqlGenerator.generateSqlSingle(param);
@@ -58,7 +54,7 @@ public class DamengGeneratedColumnTest {
         generated.setGenerated(true);
         generated.setGeneratedExpression("\"VALUE\" + 1");
         generated.setChanged(true);
-        ShellTableAlertParam<DamengTable> param = new ShellTableAlertParam<>(table());
+        DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(generated)));
         String sql = DamengTableAlertSqlGenerator.generateSqlSingle(param);

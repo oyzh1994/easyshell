@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.dameng.sequence;
 //
-//import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+//import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 //
 ///**
 // * 达梦序列告警参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2024-09-14
 // */
-//public class DamengAlertSequenceParam extends ShellSequenceAlertParam<DamengSequence> {
+//public class DamengAlertSequenceParam extends DBSequenceAlertParam<DamengSequence> {
 //    /**
 //     * 构造参数
 //     *

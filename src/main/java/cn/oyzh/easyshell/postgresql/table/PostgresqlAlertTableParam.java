@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.postgresql.table;
 //
 //import cn.oyzh.fx.db.column.DBColumns;
-//import cn.oyzh.fx.db.param.ShellTableAlertParam;
+//import cn.oyzh.fx.db.param.DBTableAlertParam;
 //import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 //import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 //import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellTableAlertParam<?> extends ShellTableAlertParam<PostgresqlTable> {
+//public class DBTableAlertParam<?> extends DBTableAlertParam<PostgresqlTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableAlertParam<?>(PostgresqlTable table) {
+//    public DBTableAlertParam<?>(PostgresqlTable table) {
 //        super(table);
 //    }
 //

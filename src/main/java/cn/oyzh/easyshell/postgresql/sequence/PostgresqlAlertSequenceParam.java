@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.postgresql.sequence;
 //
-//import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+//import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 //
 ///**
 // * PostgreSQL序列告警参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2024-09-14
 // */
-//public class PostgresqlAlertSequenceParam extends ShellSequenceAlertParam<PostgresqlSequence> {
+//public class PostgresqlAlertSequenceParam extends DBSequenceAlertParam<PostgresqlSequence> {
 //    /**
 //     * 构造参数
 //     *

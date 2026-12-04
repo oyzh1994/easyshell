@@ -6,8 +6,7 @@ import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
 import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -25,7 +24,7 @@ public class DamengProcedureCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建存储过程参数
      */
-    private void _generate(ShellProcedureCreateParam<?> param) {
+    private void _generate(DBProcedureCreateParam<?> param) {
         DamengProcedure procedure = (DamengProcedure) param.getProcedure();
         this.sqlBuilder.append("CREATE PROCEDURE ");
         this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), DBDialect.DAMENG));
@@ -62,7 +61,7 @@ public class DamengProcedureCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建存储过程参数
      * @return SQL语句
      */
-    public String generateSingle(ShellProcedureCreateParam<?> param) {
+    public String generateSingle(DBProcedureCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -73,7 +72,7 @@ public class DamengProcedureCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建存储过程参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellProcedureCreateParam<?> param) {
+    public static String generateSqlSingle(DBProcedureCreateParam<?> param) {
         return new DamengProcedureCreateSqlGenerator().generateSingle(param);
     }
 }

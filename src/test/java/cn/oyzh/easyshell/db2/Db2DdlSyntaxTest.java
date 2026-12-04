@@ -1,6 +1,4 @@
 package cn.oyzh.easyshell.db2;
-import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
-import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.fx.db.DBIndexs;
 
 import cn.oyzh.common.util.StringUtil;
@@ -19,12 +17,11 @@ import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.easyshell.util.db2.ShellDb2Util;
 import cn.oyzh.fx.db.DBIndexColumn;
-import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import org.junit.Test;
 
 import java.math.BigDecimal;
@@ -60,7 +57,7 @@ public class Db2DdlSyntaxTest {
         sequence.setCycle(false);
         sequence.setOrder(false);
 
-        ShellSequenceCreateParam<Db2Sequence> param = new ShellSequenceCreateParam<>(null, null);
+        DBSequenceCreateParam<Db2Sequence> param = new DBSequenceCreateParam<>(null, null);
         param.setSequence(sequence);
         String sql = Db2SequenceCreateSqlGenerator.generateSqlSingle(param);
 
@@ -317,7 +314,7 @@ public class Db2DdlSyntaxTest {
         ab.setGenerated(true);
         ab.setGeneratedExpression("concat(a,b)");
 
-        ShellTableCreateParam<Db2Table> param = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<Db2Table> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, a, b, ab)));
         String sql = Db2TableCreateSqlGenerator.generateSqlSingle(param);
@@ -338,7 +335,7 @@ public class Db2DdlSyntaxTest {
         view.setSecurityType("DEFINER");
         view.setDefinition("SELECT * FROM \"DEMO\".\"T2\" WITH READ ONLY");
 
-        ShellViewCreateParam<Db2View> createParam = new ShellViewCreateParam<>(view);
+        DBViewCreateParam<Db2View> createParam = new DBViewCreateParam<>(view);
         createParam.setSchema("DEMO");
         createParam.setView(view);
         String createSql = Db2ViewCreateSqlGenerator.generateSqlSingle(createParam);
@@ -346,7 +343,7 @@ public class Db2DdlSyntaxTest {
         assertFalse(createSql, createSql.contains("BEQUEATH"));
         assertFalse(createSql, createSql.contains("WITH READ ONLY"));
 
-        ShellViewAlertParam<Db2View> alertParam = new ShellViewAlertParam<>(view);
+        DBViewAlertParam<Db2View> alertParam = new DBViewAlertParam<>(view);
         alertParam.setSchema("DEMO");
         alertParam.setView(view);
         String alertSql = Db2ViewAlertSqlGenerator.generateSqlSingle(alertParam);
@@ -371,7 +368,7 @@ public class Db2DdlSyntaxTest {
         createId.setAutoIncrementType("SEQUENCE_TRIGGER");
         createId.setNullable(false);
 
-        ShellTableCreateParam<Db2Table> createParam = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<Db2Table> createParam = new DBTableCreateParam<>(table);
         createParam.setTable(table);
         createParam.setColumns(DBColumns.of(List.of(createId)));
         String createSql = Db2TableCreateSqlGenerator.generateSqlSingle(createParam);
@@ -387,7 +384,7 @@ public class Db2DdlSyntaxTest {
         alterId.initStatus();
         alterId.setAutoIncrement(true);
 
-        ShellTableAlertParam<Db2Table> alterParam = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<Db2Table> alterParam = new DBTableAlertParam<>(table);
         alterParam.setTable(table);
         alterParam.setColumns(DBColumns.of(List.of(alterId)));
         alterParam.setIdentitySupported(true);
@@ -430,7 +427,7 @@ public class Db2DdlSyntaxTest {
                 new DBIndexColumn("id"),
                 new DBIndexColumn("name")));
 
-        ShellTableAlertParam<Db2Table> param = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<Db2Table> param = new DBTableAlertParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, name)));
         param.setIndexes(DBIndexs.of(List.of(nameIndex, uniqueIndex)));

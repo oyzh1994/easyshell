@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite.generator.function;
 
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.fx.db.DBSqlGenerator;
@@ -21,7 +21,7 @@ public class SQLiteFunctionAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改函数参数
      */
-    private void _generate(ShellFunctionAlertParam<?> param) {
+    private void _generate(DBFunctionAlertParam<?> param) {
         SQLiteFunction function = param == null ? null : (SQLiteFunction) param.getFunction();
         if (function != null && SQLiteFunction.KIND_TABLE_VIEW.equals(function.getKind())) {
             this.sqlBuilder.append("DROP VIEW IF EXISTS ")
@@ -39,7 +39,7 @@ public class SQLiteFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL列表
      */
-    public List<String> generate(ShellFunctionAlertParam<?> param) {
+    public List<String> generate(DBFunctionAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -50,7 +50,7 @@ public class SQLiteFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public String generateSingle(ShellFunctionAlertParam<?> param) {
+    public String generateSingle(DBFunctionAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -61,7 +61,7 @@ public class SQLiteFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellFunctionAlertParam<?> param) {
+    public static List<String> generateSql(DBFunctionAlertParam<?> param) {
         return new SQLiteFunctionAlertSqlGenerator().generate(param);
     }
 
@@ -71,7 +71,7 @@ public class SQLiteFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellFunctionAlertParam<?> param) {
+    public static String generateSqlSingle(DBFunctionAlertParam<?> param) {
         return new SQLiteFunctionAlertSqlGenerator().generateSingle(param);
     }
 }

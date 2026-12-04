@@ -11,8 +11,8 @@ import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -333,14 +333,14 @@ public class ShellMariadbProcedureDesignTabController extends RichTabController 
         MariadbProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellProcedureCreateParam<MariadbProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), null);
+            DBProcedureCreateParam<MariadbProcedure> param = new DBProcedureCreateParam<>(this.dbName(), null);
             param.setProcedure(temp);
             if (StringUtil.isBlank(param.getProcedureName())) {
                 param.setProcedureName("Unnamed_Procedure");
             }
             sql = MariadbProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellProcedureAlertParam<MariadbProcedure> param = new ShellProcedureAlertParam<>(this.dbItem.dbName(), null);
+            DBProcedureAlertParam<MariadbProcedure> param = new DBProcedureAlertParam<>(this.dbItem.dbName(), null);
             param.setProcedure(temp);
             param.setDbName(this.dbItem.dbName());
             sql = MariadbProcedureAlertSqlGenerator.generateSqlSingle(param);

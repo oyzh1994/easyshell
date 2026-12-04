@@ -10,8 +10,8 @@ import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
 import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.easyshell.util.dameng.ShellDamengUtil;
 import cn.oyzh.fx.db.DBDialect;
@@ -199,7 +199,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                DBColumns<DamengColumn> columns = new DBColumns<>(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
+                DBColumns<DamengColumn> columns = new DBColumns<>(this.sourceClient.selectColumns(new DBColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
                 boolean hasIdentity = columns.hasAutoIncrement() && !StringUtil.containsIgnoreCase(createDefinition, " AUTO_INCREMENT ");
                 if (hasIdentity) {
                     String line0 = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " ON;";
@@ -209,7 +209,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.sourceSchema);
+                        DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.sourceSchema);
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);

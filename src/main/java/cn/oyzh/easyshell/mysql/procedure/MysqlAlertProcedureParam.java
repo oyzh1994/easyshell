@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.mysql.procedure;
 //
-//import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+//import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 //
 ///**
 // * MySQL修改存储过程参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-08-28
 // */
-//public class MysqlAlertProcedureParam extends ShellProcedureAlertParam<MysqlProcedure> {
+//public class MysqlAlertProcedureParam extends DBProcedureAlertParam<MysqlProcedure> {
 //    /**
 //     * 构造参数
 //     *

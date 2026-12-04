@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.db2.sequence;
 //
-//import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+//import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 //
 ///**
 // * Db2序列创建参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2024-09-14
 // */
-//public class Db2CreateSequenceParam extends ShellSequenceCreateParam<Db2Sequence> {
+//public class Db2CreateSequenceParam extends DBSequenceCreateParam<Db2Sequence> {
 //    /**
 //     * 构造参数
 //     *

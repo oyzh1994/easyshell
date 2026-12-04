@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.oracle.function;
 //
-//import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+//import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 //
 ///**
 // * Oracle创建函数参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class OracleCreateFunctionParam extends ShellFunctionCreateParam<OracleFunction> {
+//public class OracleCreateFunctionParam extends DBFunctionCreateParam<OracleFunction> {
 //    /**
 //     * 构造参数
 //     *

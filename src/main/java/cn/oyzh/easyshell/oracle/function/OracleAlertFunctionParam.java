@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.oracle.function;
 //
-//import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+//import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 //
 ///**
 // * Oracle修改函数参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class OracleAlertFunctionParam extends ShellFunctionAlertParam<OracleFunction> {
+//public class OracleAlertFunctionParam extends DBFunctionAlertParam<OracleFunction> {
 //    /**
 //     * 构造参数
 //     *

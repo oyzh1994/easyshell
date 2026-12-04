@@ -43,18 +43,17 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
 import javafx.scene.control.TreeItem;
@@ -311,7 +310,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      *
      * @param param 创建表参数
      */
-    public void createTable(ShellTableCreateParam<?> param) {
+    public void createTable(DBTableCreateParam<?> param) {
         this.client().createTable(param);
     }
 
@@ -326,8 +325,8 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public ShellTableCreateParam<MariadbTable> createTableParam(MariadbTable table, DBColumns<MariadbColumn> columns, DBIndexs<MariadbIndex> indexes, DBForeignKeys<MariadbForeignKey> foreignKeys, DBTriggers<MariadbTrigger> triggers, DBChecks<MariadbCheck> checks) {
-        ShellTableCreateParam<MariadbTable> param = new ShellTableCreateParam<>(table);
+    public DBTableCreateParam<MariadbTable> createTableParam(MariadbTable table, DBColumns<MariadbColumn> columns, DBIndexs<MariadbIndex> indexes, DBForeignKeys<MariadbForeignKey> foreignKeys, DBTriggers<MariadbTrigger> triggers, DBChecks<MariadbCheck> checks) {
+        DBTableCreateParam<MariadbTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -356,7 +355,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      *
      * @param param 修改表参数
      */
-    public void alterTable(ShellTableAlertParam<?> param) {
+    public void alterTable(DBTableAlertParam<?> param) {
         this.client().alertTable(param);
     }
 
@@ -371,8 +370,8 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public ShellTableAlertParam<MariadbTable> alterTableParam(MariadbTable table, DBColumns<MariadbColumn> columns, DBIndexs<MariadbIndex> indexes, DBForeignKeys<MariadbForeignKey> foreignKeys, DBTriggers<MariadbTrigger> triggers, DBChecks<MariadbCheck> checks) {
-        ShellTableAlertParam<MariadbTable> param = new ShellTableAlertParam<>(table);
+    public DBTableAlertParam<MariadbTable> alterTableParam(MariadbTable table, DBColumns<MariadbColumn> columns, DBIndexs<MariadbIndex> indexes, DBForeignKeys<MariadbForeignKey> foreignKeys, DBTriggers<MariadbTrigger> triggers, DBChecks<MariadbCheck> checks) {
+        DBTableAlertParam<MariadbTable> param = new DBTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -506,7 +505,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param function 函数对象
      */
     public void createFunction(MariadbFunction function) {
-        ShellFunctionCreateParam<MariadbFunction> param = new ShellFunctionCreateParam<>(this.dbName(), null);
+        DBFunctionCreateParam<MariadbFunction> param = new DBFunctionCreateParam<>(this.dbName(), null);
         param.setFunction(function);
         param.setDbName(this.dbName());
         this.client().createFunction(param);
@@ -518,7 +517,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param function 函数对象
      */
     public void alertFunction(MariadbFunction function) {
-        ShellFunctionAlertParam<MariadbFunction> param = new ShellFunctionAlertParam<>(this.dbName(), null);
+        DBFunctionAlertParam<MariadbFunction> param = new DBFunctionAlertParam<>(this.dbName(), null);
         param.setFunction(function);
         param.setDbName(this.dbName());
         this.client().alertFunction(param);
@@ -559,7 +558,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param procedure 过程对象
      */
     public void createProcedure(MariadbProcedure procedure) {
-        ShellProcedureCreateParam<MariadbProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), null);
+        DBProcedureCreateParam<MariadbProcedure> param = new DBProcedureCreateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().createProcedure(param);
@@ -571,7 +570,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param procedure 过程对象
      */
     public void alertProcedure(MariadbProcedure procedure) {
-        ShellProcedureAlertParam<MariadbProcedure> param = new ShellProcedureAlertParam<>(this.dbName(), null);
+        DBProcedureAlertParam<MariadbProcedure> param = new DBProcedureAlertParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
@@ -612,7 +611,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param view 视图对象
      */
     public void createView(MariadbView view) {
-        ShellViewCreateParam<MariadbView> param = new ShellViewCreateParam<>(view);
+        DBViewCreateParam<MariadbView> param = new DBViewCreateParam<>(view);
         param.setView(view);
         param.setDbName(this.dbName());
         this.client().createView(param);
@@ -624,7 +623,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param view 视图对象
      */
     public void alertView(MariadbView view) {
-        ShellViewAlertParam<MariadbView> param = new ShellViewAlertParam<>(view);
+        DBViewAlertParam<MariadbView> param = new DBViewAlertParam<>(view);
         param.setView(view);
         param.setDbName(this.dbName());
         this.client().alertView(param);
@@ -701,7 +700,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param param 删除记录参数
      * @return 受影响行数
      */
-    public long deleteRecord(ShellRecordDeleteParam<?> param) {
+    public long deleteRecord(DBRecordDeleteParam<?> param) {
         return this.client().deleteRecord(param);
     }
 
@@ -732,7 +731,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 表列列表
      */
     public List<MariadbColumn> columns(String tableName) {
-        ShellColumnSelectParam param = new ShellColumnSelectParam(this.dbName(), null, tableName);
+        DBColumnSelectParam param = new DBColumnSelectParam(this.dbName(), null, tableName);
         param.setDbName(this.dbName());
         param.setTableName(tableName);
         return this.client().selectColumns(param);
@@ -764,7 +763,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param param 查询记录参数
      * @return 记录
      */
-    public MariadbRecord selectRecord(ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param) {
+    public MariadbRecord selectRecord(DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param) {
         return this.client().selectRecord(param);
     }
 

@@ -1,15 +1,10 @@
 package cn.oyzh.easyshell.mariadb;
-import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
-import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
-import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
-import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
-
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
@@ -93,7 +88,7 @@ public class MariadbGeneratedColumnIntegrationTest {
         stored.normalizeGeneratedAttributes();
 
         MariadbTable table = table(tableName);
-        ShellTableCreateParam<MariadbTable> param = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<MariadbTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, source, virtual, stored)));
         String sql = MariadbTableCreateSqlGenerator.generateSqlSingle(param);
@@ -145,8 +140,8 @@ public class MariadbGeneratedColumnIntegrationTest {
                 .findFirst().orElseThrow();
         assertTrue(calculated.isGenerated());
 
-        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam =
-                new ShellRecordSelectParam<>(DATABASE, null);
+        DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam =
+                new DBRecordSelectParam<>(DATABASE, null);
         selectParam.setTableName(viewName);
         selectParam.setStart(0L);
         selectParam.setLimit(10L);
@@ -207,7 +202,7 @@ public class MariadbGeneratedColumnIntegrationTest {
         record.putValue("source", "alpha");
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(new DBColumns<>(columns).column("id"), record);
-        ShellRecordInsertParam<MariadbRecordPrimaryKey> param = new ShellRecordInsertParam<>(DATABASE, null);
+        DBRecordInsertParam<MariadbRecordPrimaryKey> param = new DBRecordInsertParam<>(DATABASE, null);
         param.setDbName(DATABASE);
         param.setTableName(tableName);
         param.setRecord(record.getRecordData());
@@ -218,7 +213,7 @@ public class MariadbGeneratedColumnIntegrationTest {
     }
 
     private static void assertGeneratedValues(String tableName) {
-        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>(DATABASE, null);
+        DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new DBRecordSelectParam<>(DATABASE, null);
         param.setDbName(DATABASE);
         param.setTableName(tableName);
         param.setStart(0L);
@@ -236,7 +231,7 @@ public class MariadbGeneratedColumnIntegrationTest {
         List<MariadbColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
                 ? column : candidate);
-        ShellTableAlertParam<MariadbTable> param = new ShellTableAlertParam<>(table(tableName));
+        DBTableAlertParam<MariadbTable> param = new DBTableAlertParam<>(table(tableName));
         param.setTable(table(tableName));
         param.setColumns(DBColumns.of(columns));
         client.alertTable(param);
@@ -250,7 +245,7 @@ public class MariadbGeneratedColumnIntegrationTest {
     }
 
     private static List<MariadbColumn> selectColumns(String tableName) {
-        return client.selectColumns(new ShellColumnSelectParam(DATABASE, DATABASE, tableName));
+        return client.selectColumns(new DBColumnSelectParam(DATABASE, DATABASE, tableName));
     }
 
     private static MariadbTable table(String tableName) {

@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -22,7 +22,7 @@ public class PostgresqlSequenceAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改序列参数
      */
-    private void _generate(ShellSequenceAlertParam<?> param) {
+    private void _generate(DBSequenceAlertParam<?> param) {
         PostgresqlSequence sequence = (PostgresqlSequence) param.getSequence();
         this.sqlBuilder.append("ALTER SEQUENCE ");
         this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.POSTGRESQL));
@@ -70,7 +70,7 @@ public class PostgresqlSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public List<String> generate(ShellSequenceAlertParam<?> param) {
+    public List<String> generate(DBSequenceAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -81,7 +81,7 @@ public class PostgresqlSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改序列参数
      * @return SQL语句
      */
-    public String generateSingle(ShellSequenceAlertParam<?> param) {
+    public String generateSingle(DBSequenceAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -92,7 +92,7 @@ public class PostgresqlSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellSequenceAlertParam<?> param) {
+    public static List<String> generateSql(DBSequenceAlertParam<?> param) {
         return new PostgresqlSequenceAlertSqlGenerator().generate(param);
     }
 
@@ -102,7 +102,7 @@ public class PostgresqlSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改序列参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellSequenceAlertParam<?> param) {
+    public static String generateSqlSingle(DBSequenceAlertParam<?> param) {
         return new PostgresqlSequenceAlertSqlGenerator().generateSingle(param);
     }
 }

@@ -11,8 +11,8 @@ import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -333,14 +333,14 @@ public class ShellMysqlProcedureDesignTabController extends RichTabController {
         MysqlProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellProcedureCreateParam<MysqlProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), null);
+            DBProcedureCreateParam<MysqlProcedure> param = new DBProcedureCreateParam<>(this.dbName(), null);
             param.setProcedure(temp);
             if (StringUtil.isBlank(param.getProcedureName())) {
                 param.setProcedureName("Unnamed_Procedure");
             }
             sql = MysqlProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellProcedureAlertParam<MysqlProcedure> param = new ShellProcedureAlertParam<>(this.dbItem.dbName(), null);
+            DBProcedureAlertParam<MysqlProcedure> param = new DBProcedureAlertParam<>(this.dbItem.dbName(), null);
             param.setProcedure(temp);
             param.setDbName(this.dbItem.dbName());
             sql = MysqlProcedureAlertSqlGenerator.generateSqlSingle(param);

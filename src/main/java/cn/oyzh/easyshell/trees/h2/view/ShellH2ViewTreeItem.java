@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.trees.h2.view;
 
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
@@ -25,7 +26,6 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -168,7 +168,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public Paging<H2Record> recordPage(long pageNo, long limit, List<H2RecordFilter> filters,
                                        List<H2Column> columns) {
-        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
+        DBRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setReadonly(!this.isUpdatable());
         param.setFilters(filters);
@@ -204,7 +204,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
     public long insertRecord(DBRecordData recordData, H2RecordPrimaryKey primaryKey) {
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
         H2RecordPrimaryKey sourcePrimaryKey = this.mapPrimaryKey(primaryKey, mapping);
-        ShellRecordInsertParam<H2RecordPrimaryKey> param = new ShellRecordInsertParam<>(this.dbName(), null);
+        DBRecordInsertParam<H2RecordPrimaryKey> param = new DBRecordInsertParam<>(this.dbName(), null);
         param.setRecord(this.mapRecordData(recordData, mapping));
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
@@ -225,7 +225,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public long deleteRecord(DBRecordData recordData) {
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        ShellRecordDeleteParam<H2RecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), null);
+        DBRecordDeleteParam<H2RecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setTableName(mapping.getTableName());
@@ -241,7 +241,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public long deleteRecord(H2RecordPrimaryKey primaryKey) {
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        ShellRecordDeleteParam<H2RecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), null);
+        DBRecordDeleteParam<H2RecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setTableName(mapping.getTableName());
@@ -257,7 +257,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public H2Record selectRecord(H2RecordPrimaryKey primaryKey) {
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
+        DBRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setTableName(mapping.getTableName());
@@ -274,7 +274,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public long updateRecord(DBRecordData recordData, H2RecordPrimaryKey primaryKey) {
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        ShellRecordUpdateParam<H2RecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), null);
+        DBRecordUpdateParam<H2RecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setTableName(mapping.getTableName());
@@ -292,7 +292,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
         H2ViewUpdateMapping mapping = this.requireUpdateMapping();
-        ShellRecordUpdateParam<H2RecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), null);
+        DBRecordUpdateParam<H2RecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setTableName(mapping.getTableName());

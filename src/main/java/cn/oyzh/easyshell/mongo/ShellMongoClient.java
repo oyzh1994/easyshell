@@ -10,7 +10,7 @@ import cn.oyzh.common.util.Competitor;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
@@ -711,7 +711,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
      * @param param 参数
      * @return 结果
      */
-    public List<MongoRecord> selectCollectionRecords(ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) throws Exception {
+    public List<MongoRecord> selectCollectionRecords(DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) throws Exception {
         String dbName = param.getDbName();
         String collectionName = param.getCollectionName();
         com.mongodb.client.MongoCollection<Document> collection = this.collection(dbName, collectionName);
@@ -753,7 +753,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
      * @param param 参数
      * @return 结果
      */
-    public long selectCollectionRecordCount(ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) throws Exception {
+    public long selectCollectionRecordCount(DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) throws Exception {
         String dbName = param.getDbName();
         String collectionName = param.getCollectionName();
         com.mongodb.client.MongoCollection<Document> collection = this.collection(dbName, collectionName);
@@ -1288,7 +1288,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
     //     * @param param 参数
     //     * @return 结果
     //     */
-    //    public List<MongoRecord> selectBucketRecords(ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) {
+    //    public List<MongoRecord> selectBucketRecords(DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) {
     //        String dbName = param.getDbName();
     //        String bucketName = param.getCollectionName();
     //        GridFSBucket bucket = this.bucket(dbName, bucketName);
@@ -1315,7 +1315,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
     //     * @param param 参数
     //     * @return 结果
     //     */
-    //    public List<MongoRecord> selectBucketRecords(ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) {
+    //    public List<MongoRecord> selectBucketRecords(DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) {
     //        String dbName = param.getDbName();
     //        String bucketName = param.getCollectionName();
     //        GridFSBucket bucket = this.bucket(dbName, bucketName);
@@ -1342,7 +1342,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
      * @param param 参数
      * @return 结果
      */
-    public List<MongoBucketFile> selectBucketRecords(ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) throws Exception {
+    public List<MongoBucketFile> selectBucketRecords(DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) throws Exception {
         String dbName = param.getDbName();
         String bucketName = param.getCollectionName();
         GridFSBucket bucket = this.bucket(dbName, bucketName);
@@ -1423,7 +1423,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
      * @param param 参数
      * @return 结果
      */
-    public long selectBucketRecordCount(ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) throws Exception {
+    public long selectBucketRecordCount(DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) throws Exception {
         String dbName = param.getDbName();
         String collectionName = param.getCollectionName();
         com.mongodb.client.MongoCollection<Document> collection = this.collection(dbName, collectionName + ".files");
@@ -1662,7 +1662,7 @@ public class ShellMongoClient implements ShellFileClient<MongoBucketFile> {
      * @param param 参数
      * @return 字段列表
      */
-    public List<? extends MongoColumn> selectColumns(ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) throws Exception {
+    public List<? extends MongoColumn> selectColumns(DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param) throws Exception {
         List<MongoRecord> records = this.selectCollectionRecords(param);
         return ShellMongoRecordUtil.columns(records);
     }

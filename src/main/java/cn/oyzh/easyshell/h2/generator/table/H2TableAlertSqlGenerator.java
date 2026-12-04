@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.h2.generator.table;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
 import cn.oyzh.easyshell.h2.index.H2Index;
@@ -18,7 +18,6 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 
 /**
  * H2修改表SQL生成器
@@ -35,7 +34,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改表参数
      */
-    private void _generate(ShellTableAlertParam<?> param) {
+    private void _generate(DBTableAlertParam<?> param) {
         String originalName = StringUtil.blankToDefault(
                 param.getTable().originalName(), param.tableName());
         String targetTableName = param.tableName();
@@ -231,7 +230,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL列表
      */
-    public List<String> generate(ShellTableAlertParam<?> param) {
+    public List<String> generate(DBTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -242,7 +241,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL语句
      */
-    public String generateSingle(ShellTableAlertParam<?> param) {
+    public String generateSingle(DBTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -253,7 +252,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellTableAlertParam<?> param) {
+    public static List<String> generateSql(DBTableAlertParam<?> param) {
         return new H2TableAlertSqlGenerator().generate(param);
     }
 
@@ -263,7 +262,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellTableAlertParam<?> param) {
+    public static String generateSqlSingle(DBTableAlertParam<?> param) {
         return new H2TableAlertSqlGenerator().generateSingle(param);
     }
 }

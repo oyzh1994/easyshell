@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.mariadb.procedure;
 //
-//import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+//import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 //
 ///**
 // * MariaDB创建存储过程参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-10-09
 // */
-//public class MariadbCreateProcedureParam extends ShellProcedureCreateParam<MariadbProcedure> {
+//public class MariadbCreateProcedureParam extends DBProcedureCreateParam<MariadbProcedure> {
 //    /**
 //     * 构造参数
 //     *

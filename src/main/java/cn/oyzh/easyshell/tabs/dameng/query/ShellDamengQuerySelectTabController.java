@@ -2,13 +2,13 @@
 //
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.dameng.column.DamengColumn;
-//import cn.oyzh.easyshell.dameng.record.ShellRecordDeleteParam<?>;
-//import cn.oyzh.easyshell.dameng.record.ShellRecordInsertParam<?>;
+//import cn.oyzh.easyshell.dameng.record.DBRecordDeleteParam<?>;
+//import cn.oyzh.easyshell.dameng.record.DBRecordInsertParam<?>;
 //import cn.oyzh.easyshell.dameng.record.DamengRecord;
 //import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
-//import cn.oyzh.easyshell.dameng.record.ShellRecordUpdateParam<?>;
+//import cn.oyzh.easyshell.dameng.record.DBRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.data.dameng.dto.ShellDamengDataExportTable;
-//import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+//import cn.oyzh.easyshell.db.param.DBRecordSelectParam;
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
@@ -237,14 +237,14 @@
 //    private void insertRecord(DamengRecord record) {
 //        DBRecordData recordData = record.getRecordData();
 //        DamengRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>();
+//        DBRecordInsertParam<?> param = new DBRecordInsertParam<>();
 //        param.setRecord(recordData);
 //        param.setPrimaryKey(primaryKey);
 //        param.setSchema(this.result.schema());
 //        param.setTableName(this.result.tableName());
 //        this.dbItem.client().insertRecord(param);
 //        if (primaryKey != null) {
-//            ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
+//            DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> selectRecordParam = new DBRecordSelectParam<>();
 //            selectRecordParam.setPrimaryKey(primaryKey);
 //            selectRecordParam.setSchema(this.result.schema());
 //            selectRecordParam.setTableName(this.result.tableName());
@@ -261,7 +261,7 @@
 //    private void updateRecord(DamengRecord record) {
 //        // 获取主键
 //        DamengRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        ShellRecordUpdateParam<?> param = new ShellRecordUpdateParam<>();
+//        DBRecordUpdateParam<?> param = new DBRecordUpdateParam<>();
 //        param.setSchema(this.result.schema());
 //        param.setTableName(this.result.tableName());
 //        // 主键存在，则根据主键更新
@@ -279,7 +279,7 @@
 //            param.setPrimaryKey(primaryKey);
 //            // 更新行
 //            this.dbItem.client().updateRecord(param);
-//            ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
+//            DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> selectRecordParam = new DBRecordSelectParam<>();
 //            selectRecordParam.setPrimaryKey(primaryKey);
 //            selectRecordParam.setSchema(this.result.schema());
 //            selectRecordParam.setTableName(this.result.tableName());
@@ -465,7 +465,7 @@
 //        } else {
 //            // 获取主键
 //            DamengRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//            ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>();
+//            DBRecordDeleteParam<?> param = new DBRecordDeleteParam<>();
 //            param.setSchema(this.result.schema());
 //            param.setTableName(this.result.tableName());
 //            param.setPrimaryKey(primaryKey);

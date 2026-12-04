@@ -18,7 +18,7 @@ import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
@@ -44,7 +44,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void _generate(ShellTableAlertParam<?> param) {
+    private void _generate(DBTableAlertParam<?> param) {
         this.identitySupported = param.isIdentitySupported();
         Db2Table table = (Db2Table) param.getTable();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
@@ -103,7 +103,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void triggerHandle(ShellTableAlertParam<?> param) {
+    protected void triggerHandle(DBTableAlertParam<?> param) {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         // 删除、变更的语句先执行，否则可能异常
         for (DBTrigger trigger : triggers) {
@@ -127,7 +127,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void columnHandle(ShellTableAlertParam<?> param) {
+    protected void columnHandle(DBTableAlertParam<?> param) {
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
 
         // 字段重命名
@@ -222,7 +222,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      * 列类型、长度、精度或生成属性变更后，DB2 可能将表置为 REORG PENDING。
      * 在重建索引前必须先整理表。
      */
-    private boolean requiresReorg(ShellTableAlertParam<?> param) {
+    private boolean requiresReorg(DBTableAlertParam<?> param) {
         for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isChanged(column)
                     && (column.isTypeChanged()
@@ -283,7 +283,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * 通过临时列转换并替换原列，避免Db2要求先清空数据。
      */
-    private void rebuildColumn(String tableFullName, ShellTableAlertParam<?> param, DBColumn column) {
+    private void rebuildColumn(String tableFullName, DBTableAlertParam<?> param, DBColumn column) {
         String temporary = "TMP_" + Integer.toUnsignedString(
                         (param.tableName() + "." + column.getName()).hashCode(), 16)
                 .toUpperCase(java.util.Locale.ROOT);
@@ -316,7 +316,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * 查找因基础列定义变化而必须临时重建的已有虚拟列。
      */
-    private List<DBColumn> dependentVirtualColumns(ShellTableAlertParam<?> param) {
+    private List<DBColumn> dependentVirtualColumns(DBTableAlertParam<?> param) {
         List<? extends DBColumn> changedBaseColumns = param.getColumns().stream()
                 .filter(column -> !DBObjectList.isCreated(column))
                 .filter(column -> !DBObjectList.isDeleted(column))
@@ -382,7 +382,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * Db2不能直接移除虚拟列表达式，先复制计算值到临时普通列，再替换原列。
      */
-    private void materializeVirtualColumn(String tableFullName, ShellTableAlertParam<?> param,
+    private void materializeVirtualColumn(String tableFullName, DBTableAlertParam<?> param,
                                           DBColumn column) {
         String temporary = "TMP_" + Integer.toUnsignedString(
                         (param.tableName() + "." + column.getName()).hashCode(), 16)
@@ -408,7 +408,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * Db2不能直接把普通列改成虚拟列，通过临时虚拟列替换原列。
      */
-    private void convertColumnToVirtual(String tableFullName, ShellTableAlertParam<?> param,
+    private void convertColumnToVirtual(String tableFullName, DBTableAlertParam<?> param,
                                         DBColumn column) {
         if (!column.supportGenerated()) {
             throw new IllegalArgumentException(
@@ -468,7 +468,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      * DB2 LUW 自 9.7 起支持用 ALTER TABLE ... ALTER COLUMN ... SET GENERATED 原地转换
      * IDENTITY 列，不需要 Oracle 那种“序列 + 触发器”的模拟方案，也不需要新建序列。
      */
-    protected void autoIncrementHandle(ShellTableAlertParam<?> param, DBColumn column) {
+    protected void autoIncrementHandle(DBTableAlertParam<?> param, DBColumn column) {
         if (!DBObjectList.isCreated(column) && !column.isAutoIncrementChanged()
                 && !column.isAutoIncrementTypeChanged()) {
             return;
@@ -506,7 +506,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      * DB2 LUW 使用原生 IDENTITY 列，不再需要为自增列创建序列，
      * 保留本方法仅为兼容原有的方法签名。
      */
-    private void createAutoIncrementSequence(ShellTableAlertParam<?> param, String sequenceName,
+    private void createAutoIncrementSequence(DBTableAlertParam<?> param, String sequenceName,
                                              String columnName, boolean created) {
         String sequenceFullName = DBUtil.wrap(param.getSchema(), sequenceName, DBDialect.DB2);
         // DB2 序列语法为 NO CACHE（Oracle 为 NOCACHE）
@@ -521,11 +521,11 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
                 + " AS BIGINT START WITH 1 INCREMENT BY 1 NO CACHE;");
     }
 
-    private void dropAutoIncrementTrigger(ShellTableAlertParam<?> param, String triggerName) {
+    private void dropAutoIncrementTrigger(DBTableAlertParam<?> param, String triggerName) {
         this.sqlList.add("DROP TRIGGER " + DBUtil.wrap(param.getSchema(), triggerName, DBDialect.DB2) + ";");
     }
 
-    private void dropAutoIncrementSequence(ShellTableAlertParam<?> param, String sequenceName) {
+    private void dropAutoIncrementSequence(DBTableAlertParam<?> param, String sequenceName) {
         this.sqlList.add("DROP SEQUENCE " + DBUtil.wrap(param.getSchema(), sequenceName, DBDialect.DB2) + ";");
     }
 
@@ -544,7 +544,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void primaryKeyHandle(ShellTableAlertParam<?> param) {
+    protected void primaryKeyHandle(DBTableAlertParam<?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
@@ -582,7 +582,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * 构造 DB2 主键约束名称，约束名在模式内唯一。
      */
-    private String primaryKeyName(ShellTableAlertParam<?> param) {
+    private String primaryKeyName(DBTableAlertParam<?> param) {
         String name = "PK_" + param.tableName();
         name = name.toUpperCase(java.util.Locale.ROOT).replaceAll("[^A-Z0-9_$#]", "_");
         if (name.length() > 128) {
@@ -597,7 +597,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param             表修改参数
      * @param preDroppedIndexes 已为列变更提前删除的索引
      */
-    protected void indexHandle(ShellTableAlertParam<?> param, Set<String> preDroppedIndexes) {
+    protected void indexHandle(DBTableAlertParam<?> param, Set<String> preDroppedIndexes) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
 
@@ -624,7 +624,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * 删除依赖待修改列的索引，返回已删除索引名称。
      */
-    private Set<String> dropIndexesForColumnChanges(ShellTableAlertParam<?> param) {
+    private Set<String> dropIndexesForColumnChanges(DBTableAlertParam<?> param) {
         Set<String> dropped = new HashSet<>();
         if (!param.hasColumns() || !param.hasIndex()) {
             return dropped;
@@ -671,7 +671,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         return dropped;
     }
 
-    private void addDropIndexSql(ShellTableAlertParam<?> param, String indexName) {
+    private void addDropIndexSql(DBTableAlertParam<?> param, String indexName) {
         if (StringUtil.isBlank(indexName)) {
             return;
         }
@@ -679,7 +679,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
                 + DBUtil.wrap(param.getSchema(), indexName, DBDialect.DB2) + ";");
     }
 
-    private void addCreateIndexSql(ShellTableAlertParam<?> param, DBIndex index,
+    private void addCreateIndexSql(DBTableAlertParam<?> param, DBIndex index,
                                    String tableFullName) {
         StringBuilder builder = new StringBuilder("CREATE ");
         builder.append(Db2TableCreateSqlGenerator.indexTypePrefix(index));
@@ -697,7 +697,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
         this.sqlList.add(builder.toString());
     }
 
-    private String currentColumnName(ShellTableAlertParam<?> param, String indexedColumnName) {
+    private String currentColumnName(DBTableAlertParam<?> param, String indexedColumnName) {
         for (DBColumn column : param.getColumns()) {
             if (StringUtil.equalsIgnoreCase(column.originalName(), indexedColumnName)
                     || StringUtil.equalsIgnoreCase(column.getName(), indexedColumnName)) {
@@ -717,7 +717,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void foreignKeyHandle(ShellTableAlertParam<?> param) {
+    protected void foreignKeyHandle(DBTableAlertParam<?> param) {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
@@ -772,7 +772,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void checkHandle(ShellTableAlertParam<?> param) {
+    protected void checkHandle(DBTableAlertParam<?> param) {
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
         DBChecks<? extends DBCheck> checks = param.getChecks();
@@ -928,7 +928,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public List<String> generate(ShellTableAlertParam<?> param) {
+    public List<String> generate(DBTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -939,7 +939,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public String generateSingle(ShellTableAlertParam<?> param) {
+    public String generateSingle(DBTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -950,7 +950,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellTableAlertParam<?> param) {
+    public static List<String> generateSql(DBTableAlertParam<?> param) {
         return new Db2TableAlertSqlGenerator().generate(param);
     }
 
@@ -960,7 +960,7 @@ public class Db2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public static String generateSqlSingle(ShellTableAlertParam<?> param) {
+    public static String generateSqlSingle(DBTableAlertParam<?> param) {
         return new Db2TableAlertSqlGenerator().generateSingle(param);
     }
 

@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.sqlite;
 
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.easyshell.data.sqlite.SQLiteDataImportHelper;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataImportFile;
@@ -9,7 +10,6 @@ import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataExportHandler;
 import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataImportHandler;
 import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.sqlite.handler.SQLiteDataTransportHandler;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
@@ -146,7 +146,7 @@ public class SQLiteComplexDataIntegrationTest {
 
         SQLiteRecordPrimaryKey primaryKey = new SQLiteRecordPrimaryKey();
         primaryKey.init(editable.getColumns().column("id"), editable);
-        ShellRecordUpdateParam<SQLiteRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>("main", null);
+        DBRecordUpdateParam<SQLiteRecordPrimaryKey> updateParam = new DBRecordUpdateParam<>("main", null);
         updateParam.setTableName(TABLE);
         updateParam.setRecord(editable.getRecordData());
         updateParam.setUpdateRecord(editable.getRecordData());
@@ -227,7 +227,7 @@ public class SQLiteComplexDataIntegrationTest {
         handler.fieldSeparator(";");
         handler.doAction();
 
-        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>("main", null);
+        DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new DBRecordSelectParam<>("main", null);
         param.setTableName("legacy_csv");
         param.setColumns(this.targetClient.selectColumns(null, null, "legacy_csv"));
         param.setStart(0L);
@@ -389,7 +389,7 @@ public class SQLiteComplexDataIntegrationTest {
 
         SQLiteRecordPrimaryKey primaryKey = new SQLiteRecordPrimaryKey();
         primaryKey.init(record.getColumns().column("id"), record);
-        ShellRecordInsertParam<SQLiteRecordPrimaryKey> param = new ShellRecordInsertParam<>("main", null);
+        DBRecordInsertParam<SQLiteRecordPrimaryKey> param = new DBRecordInsertParam<>("main", null);
         param.setTableName(TABLE);
         param.setRecord(record.getRecordData());
         param.setPrimaryKey(primaryKey);
@@ -406,7 +406,7 @@ public class SQLiteComplexDataIntegrationTest {
     }
 
     private static List<SQLiteRecord> selectAll(ShellSqliteClient client) {
-        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>("main", null);
+        DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new DBRecordSelectParam<>("main", null);
         param.setTableName(TABLE);
         param.setColumns(client.selectColumns(null, null, TABLE));
         param.setStart(0L);

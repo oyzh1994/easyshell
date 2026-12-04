@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
@@ -151,7 +151,7 @@ public class PostgresqlDataAdapter implements ShellDataAdapter {
 
     @Override
     public List<? extends DBColumn> columns(Object client, String scope, String objectName) {
-        return ((ShellPostgresqlClient) client).selectColumns(new ShellColumnSelectParam(scopeDatabase(scope), scopeSchema(scope), objectName));
+        return ((ShellPostgresqlClient) client).selectColumns(new DBColumnSelectParam(scopeDatabase(scope), scopeSchema(scope), objectName));
     }
 
     @Override

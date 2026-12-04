@@ -1,16 +1,11 @@
 package cn.oyzh.easyshell.h2.table;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
-import cn.oyzh.easyshell.h2.index.H2Index;
-import cn.oyzh.easyshell.h2.table.H2Table;
-import cn.oyzh.easyshell.h2.trigger.H2Trigger;
-
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.easyshell.h2.check.H2Check;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.object.DBObjects;
 import org.junit.Test;
 
 import java.util.ArrayList;
@@ -42,7 +37,7 @@ public class H2TableModelTest {
         H2Table table = new H2Table("ITEM");
         table.setDbName("PUBLIC");
 
-        ShellTableCreateParam<H2Table> param = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<H2Table> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(new DBColumns<H2Column>(List.of(id)));
         param.setChecks(DBChecks.of(List.of(check)));

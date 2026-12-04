@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.sqlserver.table;
 //
-//import cn.oyzh.fx.db.param.ShellTableAlertParam;
+//import cn.oyzh.fx.db.param.DBTableAlertParam;
 //import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 //import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 //import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
@@ -14,13 +14,13 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellTableAlertParam<?> extends ShellTableAlertParam<SqlServerTable> {
+//public class DBTableAlertParam<?> extends DBTableAlertParam<SqlServerTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableAlertParam<?>(SqlServerTable table) {
+//    public DBTableAlertParam<?>(SqlServerTable table) {
 //        super(table);
 //    }
 //

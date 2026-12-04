@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.mariadb;
 
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.common.util.CollectionUtil;
@@ -375,11 +374,11 @@ public class ShellMariadbUtil {
     //  * @param columns 字段列表
     //  * @param record  记录
     //  */
-    // public static ShellRecordInsertParam<?> toInsertRecordParam(DBColumns<MariadbColumn> columns, MariadbRecord record) {
+    // public static DBRecordInsertParam<?> toInsertRecordParam(DBColumns<MariadbColumn> columns, MariadbRecord record) {
     //     MariadbColumn column = columns.getFirst();
     //     MariadbRecordData recordData = record.getRecordData();
     //     MariadbRecordPrimaryKey primaryKey = initPrimaryKey(columns, record);
-    //     ShellRecordInsertParam<?> insertRecordParam = new ShellRecordInsertParam<>();
+    //     DBRecordInsertParam<?> insertRecordParam = new DBRecordInsertParam<>();
     //     insertRecordParam.setRecord(recordData);
     //     insertRecordParam.setPrimaryKey(primaryKey);
     //     insertRecordParam.setDbName(column.getDbName());

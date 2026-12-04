@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -26,7 +26,7 @@ public class SqlServerProcedureAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改存储过程参数
      */
-    private void _generate(ShellProcedureAlertParam<?> param) {
+    private void _generate(DBProcedureAlertParam<?> param) {
         SqlServerProcedure procedure = (SqlServerProcedure) param.getProcedure();
         String schema = StringUtil.isNotBlank(procedure.getSchema()) ? procedure.getSchema() : param.getSchema();
         String fullName = DBUtil.wrap(schema, procedure.getName(), DBDialect.SQLSERVER);
@@ -113,7 +113,7 @@ public class SqlServerProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public List<String> generate(ShellProcedureAlertParam<?> param) {
+    public List<String> generate(DBProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -124,7 +124,7 @@ public class SqlServerProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public String generateSingle(ShellProcedureAlertParam<?> param) {
+    public String generateSingle(DBProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -135,7 +135,7 @@ public class SqlServerProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellProcedureAlertParam<?> param) {
+    public static List<String> generateSql(DBProcedureAlertParam<?> param) {
         return new SqlServerProcedureAlertSqlGenerator().generate(param);
     }
 
@@ -145,7 +145,7 @@ public class SqlServerProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellProcedureAlertParam<?> param) {
+    public static String generateSqlSingle(DBProcedureAlertParam<?> param) {
         return new SqlServerProcedureAlertSqlGenerator().generateSingle(param);
     }
 }

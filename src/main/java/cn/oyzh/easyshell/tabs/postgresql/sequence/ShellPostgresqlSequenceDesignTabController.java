@@ -7,8 +7,8 @@ import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -23,8 +23,6 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
-
-import java.math.BigInteger;
 
 
 /**
@@ -357,14 +355,14 @@ public class ShellPostgresqlSequenceDesignTabController extends RichTabControlle
         PostgresqlSequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellSequenceCreateParam<PostgresqlSequence> param = new ShellSequenceCreateParam<>(null, this.schema());
+            DBSequenceCreateParam<PostgresqlSequence> param = new DBSequenceCreateParam<>(null, this.schema());
             param.setSequence(temp);
             if (StringUtil.isBlank(param.getSequenceName())) {
                 param.setSequenceName("Unnamed_Sequence");
             }
             sql = PostgresqlSequenceCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellSequenceAlertParam<PostgresqlSequence> param = new ShellSequenceAlertParam<>(null, this.schema());
+            DBSequenceAlertParam<PostgresqlSequence> param = new DBSequenceAlertParam<>(null, this.schema());
             param.setSequence(temp);
             sql = PostgresqlSequenceAlertSqlGenerator.generateSqlSingle(param);
         }

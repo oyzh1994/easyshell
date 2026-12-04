@@ -11,8 +11,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -442,14 +442,14 @@ public class ShellDamengFunctionDesignTabController extends RichTabController {
         DamengFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellFunctionCreateParam<DamengFunction> param = new ShellFunctionCreateParam<>(this.dbName(), this.schema());
+            DBFunctionCreateParam<DamengFunction> param = new DBFunctionCreateParam<>(this.dbName(), this.schema());
             param.setFunction(temp);
             if (StringUtil.isBlank(param.getFunctionName())) {
                 param.setFunctionName("Unnamed_Function");
             }
             sql = DamengFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellFunctionAlertParam<DamengFunction> param = new ShellFunctionAlertParam<>(this.dbName(), this.schema());
+            DBFunctionAlertParam<DamengFunction> param = new DBFunctionAlertParam<>(this.dbName(), this.schema());
             param.setFunction(temp);
             sql = DamengFunctionAlertSqlGenerator.generateSqlSingle(param);
         }

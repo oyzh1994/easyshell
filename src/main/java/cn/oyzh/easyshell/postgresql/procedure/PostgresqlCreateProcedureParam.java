@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.postgresql.procedure;
 //
-//import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+//import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 //
 ///**
 // * PostgreSQL创建存储过程参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class PostgresqlCreateProcedureParam extends ShellProcedureCreateParam<PostgresqlProcedure> {
+//public class PostgresqlCreateProcedureParam extends DBProcedureCreateParam<PostgresqlProcedure> {
 //    /**
 //     * 构造参数
 //     *

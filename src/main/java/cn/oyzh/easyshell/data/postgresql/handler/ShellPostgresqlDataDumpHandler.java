@@ -6,10 +6,10 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellTableSelectParam;
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBTableSelectParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
@@ -204,7 +204,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception            异常
      */
     protected void dumpTable() throws Exception {
-        ShellTableSelectParam selectTableParam = new ShellTableSelectParam(this.dbName, this.schema);
+        DBTableSelectParam selectTableParam = new DBTableSelectParam(this.dbName, this.schema);
         selectTableParam.setFull(true);
         selectTableParam.setDbName(this.dbName);
         selectTableParam.setSchema(this.schema);
@@ -283,7 +283,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
         this.message("Dumping Table " + table.getName());
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTable, createDefinition));
         // 查询字段
-        DBColumns<PostgresqlColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.schema, table.getName())));
+        DBColumns<PostgresqlColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new DBColumnSelectParam(this.dbName, this.schema, table.getName())));
         // 设置字段注释
         for (PostgresqlColumn column : columns) {
             String tableComment = """
@@ -339,7 +339,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName, this.schema);
+                DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName, this.schema);
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);
@@ -477,7 +477,7 @@ public class ShellPostgresqlDataDumpHandler extends DBDataDumpHandler {
      * @return 触发器列表
      */
     protected List<PostgresqlTrigger> selectTriggers() {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam(this.dbName, this.schema, null);
+        DBTriggerSelectParam param = new DBTriggerSelectParam(this.dbName, this.schema, null);
         param.setFull(true);
         this.dbClient.applyScope(param, this.dbName, this.schema);
         return this.dbClient.selectTriggers(param);

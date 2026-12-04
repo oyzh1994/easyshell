@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.mariadb.table;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
@@ -29,7 +29,6 @@ import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
-import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
@@ -194,8 +193,8 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      *
      * @return 建表参数
      */
-    private ShellTableCreateParam<?> initCreateParam() {
-        return (ShellTableCreateParam<?>) this.initParam(true);
+    private DBTableCreateParam<?> initCreateParam() {
+        return (DBTableCreateParam<?>) this.initParam(true);
     }
 
     /**
@@ -203,8 +202,8 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      *
      * @return 改表参数
      */
-    private ShellTableAlertParam<?> initAlertParam() {
-        return (ShellTableAlertParam<?>) this.initParam(false);
+    private DBTableAlertParam<?> initAlertParam() {
+        return (DBTableAlertParam<?>) this.initParam(false);
     }
 
     /**
@@ -419,7 +418,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
 
             // 创建表
             if (this.newData) {
-                ShellTableCreateParam<?> param = this.initCreateParam();
+                DBTableCreateParam<?> param = this.initCreateParam();
                 param.setTableName(tableName);
                 if (param.getColumns() != null) {
                     for (DBColumn column : param.getColumns()) {
@@ -431,7 +430,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
                 this.table = this.dbItem.selectTable(tableName);
                 this.dbItem.getTableTypeChild().addTable(table);
             } else {// 修改表
-                ShellTableAlertParam<?> param = this.initAlertParam();
+                DBTableAlertParam<?> param = this.initAlertParam();
                 this.dbItem.alterTable(param);
                 ShellMariadbEventUtil.tableAlerted(this.tableName, this.dbItem);
             }
@@ -821,7 +820,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
     private void initPreview() {
         String sql;
         if (this.newData) {
-            ShellTableCreateParam<?> param = this.initCreateParam();
+            DBTableCreateParam<?> param = this.initCreateParam();
             if (param.tableName() == null) {
                 param.setTableName("Unnamed_Table");
             }
@@ -833,7 +832,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
             }
             sql = MariadbTableCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellTableAlertParam<?> param = this.initAlertParam();
+            DBTableAlertParam<?> param = this.initAlertParam();
             sql = MariadbTableAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

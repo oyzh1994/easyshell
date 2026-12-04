@@ -1,8 +1,4 @@
 package cn.oyzh.easyshell.oracle;
-import cn.oyzh.easyshell.oracle.check.OracleCheck;
-import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
-import cn.oyzh.easyshell.oracle.index.OracleIndex;
-import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 
 import cn.oyzh.common.json.JSONUtil;
@@ -29,15 +25,14 @@ import cn.oyzh.easyshell.util.oracle.ShellOracleRecordUtil;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
-import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.editor.incubator.control.XmlTextFiled;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
@@ -233,7 +228,7 @@ public class OracleComplexDataIntegrationTest {
         }
         OracleRecordPrimaryKey primaryKey = new OracleRecordPrimaryKey();
         primaryKey.init(editable.getColumns().column("ID"), editable);
-        ShellRecordUpdateParam<OracleRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(null, this.sourceSchema);
+        DBRecordUpdateParam<OracleRecordPrimaryKey> updateParam = new DBRecordUpdateParam<>(null, this.sourceSchema);
         updateParam.setSchema(this.sourceSchema);
         updateParam.setTableName(TABLE);
         updateParam.setUpdateRecord(editable.getChangedRecordData());
@@ -311,7 +306,7 @@ public class OracleComplexDataIntegrationTest {
         editable.getProperty("C_OBJECT").setChanged(true);
         editable.getProperty("C_VARRAY").setChanged(true);
         editable.getProperty("C_NESTED_TAB").setChanged(true);
-        ShellRecordUpdateParam<OracleRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(null, this.sourceSchema);
+        DBRecordUpdateParam<OracleRecordPrimaryKey> updateParam = new DBRecordUpdateParam<>(null, this.sourceSchema);
         updateParam.setSchema(this.sourceSchema);
         updateParam.setTableName(UDT_TABLE);
         updateParam.setRecord(editable.getOriginalRecordData());
@@ -381,7 +376,7 @@ public class OracleComplexDataIntegrationTest {
         inserted.putValue("C_NESTED_TAB", "[\"view-tag\",\"second\"]");
         DBRecordData recordData = inserted.getRecordData();
         recordData.put(viewColumns.column("ID"), 2);
-        ShellRecordInsertParam<OracleRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, this.sourceSchema);
+        DBRecordInsertParam<OracleRecordPrimaryKey> insertParam = new DBRecordInsertParam<>(null, this.sourceSchema);
         insertParam.setSchema(this.sourceSchema);
         insertParam.setTableName("UDT_TYPES_VIEW");
         insertParam.setRecord(recordData);
@@ -454,7 +449,7 @@ public class OracleComplexDataIntegrationTest {
         virtual.setGenerated(true);
         virtual.setGeneratedExpression("UPPER(\"BASE_TEXT\")");
 
-        ShellTableCreateParam<OracleTable> createParam = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<OracleTable> createParam = new DBTableCreateParam<>(table);
         createParam.setTable(table);
         createParam.setColumns(DBColumns.of(List.of(id, base, virtual)));
         createParam.setTriggers(new DBTriggers<>());
@@ -474,7 +469,7 @@ public class OracleComplexDataIntegrationTest {
         data.put(columns.column("ID"), 1);
         OracleRecordPrimaryKey primaryKey = new OracleRecordPrimaryKey();
         primaryKey.init(columns.column("ID"), record);
-        ShellRecordInsertParam<OracleRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, this.sourceSchema);
+        DBRecordInsertParam<OracleRecordPrimaryKey> insertParam = new DBRecordInsertParam<>(null, this.sourceSchema);
         insertParam.setSchema(this.sourceSchema);
         insertParam.setTableName(tableName);
         insertParam.setRecord(data);
@@ -488,7 +483,7 @@ public class OracleComplexDataIntegrationTest {
         createdVirtual = columns.column("VIRTUAL_TEXT");
         createdVirtual.setSize(300);
         createdVirtual.setGeneratedExpression("UPPER(\"BASE_TEXT\") || '-V2'");
-        ShellTableAlertParam<OracleTable> alertParam = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<OracleTable> alertParam = new DBTableAlertParam<>(table);
         alertParam.setTable(table);
         alertParam.setColumns(DBColumns.of(columns));
         this.sourceClient.alertTable(alertParam);
@@ -569,7 +564,7 @@ public class OracleComplexDataIntegrationTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
 
-        ShellTableAlertParam<OracleTable> alertParam = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<OracleTable> alertParam = new DBTableAlertParam<>(table);
         alertParam.setTable(table);
         alertParam.setColumns(DBColumns.of(columns));
         this.sourceClient.alertTable(alertParam);
@@ -585,7 +580,7 @@ public class OracleComplexDataIntegrationTest {
         record.putValue("NAME", "automatic");
         DBRecordData data = record.getRecordData();
         data.put(updatedColumns.column("NAME"), "automatic");
-        ShellRecordInsertParam<OracleRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, this.sourceSchema);
+        DBRecordInsertParam<OracleRecordPrimaryKey> insertParam = new DBRecordInsertParam<>(null, this.sourceSchema);
         insertParam.setSchema(this.sourceSchema);
         insertParam.setTableName(tableName);
         insertParam.setRecord(data);
@@ -617,7 +612,7 @@ public class OracleComplexDataIntegrationTest {
         table.setName(tableName);
         DBColumns<OracleColumn> columns = this.columns(this.sourceClient, this.sourceSchema, tableName);
         columns.column("BASE_NUMBER").setType("INT");
-        ShellTableAlertParam<OracleTable> alertParam = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<OracleTable> alertParam = new DBTableAlertParam<>(table);
         alertParam.setTable(table);
         alertParam.setColumns(DBColumns.of(columns));
         this.sourceClient.alertTable(alertParam);
@@ -646,7 +641,7 @@ public class OracleComplexDataIntegrationTest {
         sequence.setOrder(false);
         boolean created = false;
         try {
-            ShellSequenceCreateParam<OracleSequence> createParam = new ShellSequenceCreateParam<>(null, this.sourceSchema);
+            DBSequenceCreateParam<OracleSequence> createParam = new DBSequenceCreateParam<>(null, this.sourceSchema);
             createParam.setSchema(this.sourceSchema);
             createParam.setSequence(sequence);
             this.sourceClient.createSequence(createParam);
@@ -654,7 +649,7 @@ public class OracleComplexDataIntegrationTest {
 
             OracleSequence selected = this.sourceClient.selectSequence(this.sourceSchema, sequenceName);
             selected.setCurrentVal(BigInteger.valueOf(1000));
-            ShellSequenceAlertParam<OracleSequence> alertParam = new ShellSequenceAlertParam<>(null, this.sourceSchema);
+            DBSequenceAlertParam<OracleSequence> alertParam = new DBSequenceAlertParam<>(null, this.sourceSchema);
             alertParam.setSchema(this.sourceSchema);
             alertParam.setSequence(selected);
             this.sourceClient.alertSequence(alertParam);
@@ -669,7 +664,7 @@ public class OracleComplexDataIntegrationTest {
 
             OracleSequence lowered = this.sourceClient.selectSequence(this.sourceSchema, sequenceName);
             lowered.setCurrentVal(BigInteger.TEN);
-            ShellSequenceAlertParam<OracleSequence> lowerParam = new ShellSequenceAlertParam<>(null, this.sourceSchema);
+            DBSequenceAlertParam<OracleSequence> lowerParam = new DBSequenceAlertParam<>(null, this.sourceSchema);
             lowerParam.setSchema(this.sourceSchema);
             lowerParam.setSequence(lowered);
             this.sourceClient.alertSequence(lowerParam);
@@ -829,7 +824,7 @@ public class OracleComplexDataIntegrationTest {
         data.put(idColumn, suffix);
         OracleRecordPrimaryKey primaryKey = new OracleRecordPrimaryKey();
         primaryKey.init(idColumn, record);
-        ShellRecordInsertParam<OracleRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, schema);
+        DBRecordInsertParam<OracleRecordPrimaryKey> param = new DBRecordInsertParam<>(null, schema);
         param.setSchema(schema);
         param.setTableName(tableName);
         param.setRecord(data);
@@ -862,7 +857,7 @@ public class OracleComplexDataIntegrationTest {
                 columns.column("C_VARRAY"), "[1,2,3]"));
         record.putValue("C_NESTED_TAB", this.recordControlValue(
                 columns.column("C_NESTED_TAB"), "[\"tag1\",\"tag2\"]"));
-        ShellRecordInsertParam<OracleRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, schema);
+        DBRecordInsertParam<OracleRecordPrimaryKey> param = new DBRecordInsertParam<>(null, schema);
         param.setSchema(schema);
         param.setTableName(tableName);
         DBRecordData data = record.getRecordData();
@@ -912,7 +907,7 @@ public class OracleComplexDataIntegrationTest {
     private void exportTable(ShellOracleClient client, String schema, String tableName,
                              String format, Path file) throws Exception {
         List<OracleColumn> columns = client.selectColumns(
-                new ShellColumnSelectParam(schema, schema, tableName));
+                new DBColumnSelectParam(schema, schema, tableName));
         ShellDBDataExportTable table = new ShellDBDataExportTable();
         table.setName(tableName);
         table.setFilePath(file.toString());
@@ -982,7 +977,7 @@ public class OracleComplexDataIntegrationTest {
 
     private DBColumns<OracleColumn> columns(ShellOracleClient client, String schema, String tableName) {
         return new DBColumns<>(client.selectColumns(
-                new ShellColumnSelectParam(schema, schema, tableName)));
+                new DBColumnSelectParam(schema, schema, tableName)));
     }
 
     private OracleRecord loadSingle(ShellOracleClient client, String schema,
@@ -995,10 +990,10 @@ public class OracleComplexDataIntegrationTest {
 
     private List<OracleRecord> selectRows(ShellOracleClient client, String schema,
                                           String tableName) {
-        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, schema);
+        DBRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new DBRecordSelectParam<>(null, schema);
         param.setSchema(schema);
         param.setTableName(tableName);
-        param.setColumns(client.selectColumns(new ShellColumnSelectParam(schema, schema, tableName)));
+        param.setColumns(client.selectColumns(new DBColumnSelectParam(schema, schema, tableName)));
         param.setStart(0L);
         param.setLimit(100L);
         return client.selectRecords(param);
@@ -1248,10 +1243,10 @@ public class OracleComplexDataIntegrationTest {
         return client;
     }
 
-    private ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> viewParam(String schema, String viewName,
-                                                                               List<OracleColumn> columns) {
-        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param =
-                new ShellRecordSelectParam<>(null, schema);
+    private DBRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> viewParam(String schema, String viewName,
+                                                                                List<OracleColumn> columns) {
+        DBRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param =
+                new DBRecordSelectParam<>(null, schema);
         param.setTableName(viewName);
         param.setStart(0L);
         param.setLimit(10L);

@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.dameng.table;
 //
 //import cn.oyzh.fx.db.column.DBColumns;
-//import cn.oyzh.fx.db.param.ShellTableCreateParam;
+//import cn.oyzh.fx.db.param.DBTableCreateParam;
 //import cn.oyzh.easyshell.dameng.column.DamengColumn;
 //import cn.oyzh.easyshell.dameng.check.DamengCheck;
 //import cn.oyzh.easyshell.dameng.index.DamengIndex;
@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class ShellTableCreateParam<?> extends ShellTableCreateParam<DamengTable> {
+//public class DBTableCreateParam<?> extends DBTableCreateParam<DamengTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableCreateParam<?>(DamengTable table) {
+//    public DBTableCreateParam<?>(DamengTable table) {
 //        super(table);
 //    }
 //

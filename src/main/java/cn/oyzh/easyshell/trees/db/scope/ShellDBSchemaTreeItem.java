@@ -5,7 +5,6 @@ import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
-import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
@@ -17,8 +16,8 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.param.ShellIndexSelectParam;
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
@@ -279,8 +278,8 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      *
      * @return 索引查询参数
      */
-    protected ShellIndexSelectParam indexSelectParam() {
-        ShellIndexSelectParam param = new ShellIndexSelectParam(this.dbName(), this.indexScope(), null);
+    protected DBIndexSelectParam indexSelectParam() {
+        DBIndexSelectParam param = new DBIndexSelectParam(this.dbName(), this.indexScope(), null);
         this.client().applyScope(param, this.dbName(), this.indexScope());
         return param;
     }
@@ -354,8 +353,8 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      *
      * @return 触发器查询参数
      */
-    protected ShellTriggerSelectParam triggerSelectParam() {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam(this.dbName(), this.triggerScope(), null);
+    protected DBTriggerSelectParam triggerSelectParam() {
+        DBTriggerSelectParam param = new DBTriggerSelectParam(this.dbName(), this.triggerScope(), null);
         param.setFull(true);
         this.client().applyScope(param, this.dbName(), this.triggerScope());
         return param;

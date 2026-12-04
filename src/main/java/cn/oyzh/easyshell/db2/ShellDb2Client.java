@@ -65,30 +65,30 @@ import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
-import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
-import cn.oyzh.fx.db.param.ShellIndexSelectParam;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
-import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellTableSelectParam;
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
-import cn.oyzh.fx.db.param.ShellTypeSelectParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
-import cn.oyzh.fx.db.param.ShellViewSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableSelectParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
@@ -529,7 +529,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void alertFunction(ShellFunctionAlertParam<?> param) {
+    public void alertFunction(DBFunctionAlertParam<?> param) {
         try {
             Db2Function function = (Db2Function) param.getFunction();
             if (function != null && StringUtil.isBlank(function.getReturnType())) {
@@ -561,7 +561,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //     * @return 触发器列表
     //     */
     //    public List<Db2Trigger> selectTriggersSimple(String schema) {
-    //        ShellTriggerSelectParam param = new ShellTriggerSelectParam(null, schema, null);
+    //        DBTriggerSelectParam param = new DBTriggerSelectParam(null, schema, null);
     //        param.setFull(false);
     //        param.setSchema(schema);
     //        return this.selectTriggers(param);
@@ -573,7 +573,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //     * @param param 参数
     //     * @return 触发器列表
     //     */
-    //    public List<Db2Trigger> selectTriggers(ShellTriggerSelectParam param) {
+    //    public List<Db2Trigger> selectTriggers(DBTriggerSelectParam param) {
     //        try {
     //            //            String sql = """
     //            //                        SELECT
@@ -634,7 +634,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public DBObjects<Db2Trigger> selectTriggers(ShellTriggerSelectParam param) {
+    public DBObjects<Db2Trigger> selectTriggers(DBTriggerSelectParam param) {
         try {
             //            String sql = """
             //                        SELECT
@@ -723,14 +723,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     //    public List<Db2Sequence> selectSequences(String schema) {
-    //        ShellSequenceSelectParam param = new ShellSequenceSelectParam(null, schema, null);
+    //        DBSequenceSelectParam param = new DBSequenceSelectParam(null, schema, null);
     //        param.setFull(true);
     //        param.setSchema(schema);
     //        return this.selectSequences(param);
     //    }
 
     @Override
-    public DBObjects<Db2Sequence> selectSequences(ShellSequenceSelectParam param) {
+    public DBObjects<Db2Sequence> selectSequences(DBSequenceSelectParam param) {
         try {
             String schema = param.getSchema();
             PreparedStatement statement;
@@ -1177,14 +1177,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //     */
     //    public List<Db2Table> selectTablesSimple(String database, String schema) {
     //        schema = this.scopeOf(database, schema);
-    //        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
+    //        DBTableSelectParam param = new DBTableSelectParam(null, schema);
     //        param.setFull(false);
     //        param.setSchema(schema);
     //        return this.selectTables(param);
     //    }
 
     @Override
-    public List<Db2Table> selectTables(ShellTableSelectParam param) {
+    public List<Db2Table> selectTables(DBTableSelectParam param) {
         try {
             String schema = param.getSchema();
             String tableNameFilter = param.getTableName();
@@ -1278,7 +1278,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public List<Db2Column> selectColumns(ShellColumnSelectParam param) {
+    public List<Db2Column> selectColumns(DBColumnSelectParam param) {
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();
@@ -1516,7 +1516,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @return 记录列表
      */
-    public List<Db2Record> selectRecords(ShellRecordSelectParam<?, ?> param) {
+    public List<Db2Record> selectRecords(DBRecordSelectParam<?, ?> param) {
         try {
             Connection connection = this.connection(null, param.getSchema());
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
@@ -1579,7 +1579,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public long selectRecordCount(ShellRecordSelectParam<?, ?> param) {
+    public long selectRecordCount(DBRecordSelectParam<?, ?> param) {
         long count = 0;
         try {
             Connection connection = this.connection(null, param.getSchema());
@@ -1606,7 +1606,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public long insertRecord(ShellRecordInsertParam<?> param) {
+    public long insertRecord(DBRecordInsertParam<?> param) {
         if (param == null || param.getRecord() == null) {
             return 0;
         }
@@ -2177,7 +2177,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public long deleteRecord(ShellRecordDeleteParam<?> param) {
+    public long deleteRecord(DBRecordDeleteParam<?> param) {
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -2232,7 +2232,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public long updateRecord(ShellRecordUpdateParam<?> param) {
+    public long updateRecord(DBRecordUpdateParam<?> param) {
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -2324,7 +2324,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * Db2 11g 同一 UPDATE 中不能同时绑定 LOB 和 LONG，按普通列、LOB 分组更新。
      */
-    private long updateRecordSplit(Connection connection, ShellRecordUpdateParam<?> param,
+    private long updateRecordSplit(Connection connection, DBRecordUpdateParam<?> param,
                                    List<Map.Entry<DBColumn, Object>> entries) {
         List<Map.Entry<DBColumn, Object>> baseEntries = entries.stream()
                 .filter(entry -> !this.isLongColumn(entry.getKey())
@@ -2345,13 +2345,13 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return count > 0 ? 1 : 0;
     }
 
-    private long updateRecordEntries(Connection connection, ShellRecordUpdateParam<?> param,
+    private long updateRecordEntries(Connection connection, DBRecordUpdateParam<?> param,
                                      List<Map.Entry<DBColumn, Object>> entries) {
         DBRecordData data = new DBRecordData();
         for (Map.Entry<DBColumn, Object> entry : entries) {
             data.put(entry.getKey(), entry.getValue());
         }
-        //        ShellRecordUpdateParam<?> subParam = new ShellRecordUpdateParam<>(null, param.getSchema());
+        //        DBRecordUpdateParam<?> subParam = new DBRecordUpdateParam<>(null, param.getSchema());
         //        subParam.setSchema(param.getSchema());
         //        subParam.setTableName(param.getTableName());
         //        subParam.setRecord(param.getRecord());
@@ -2598,7 +2598,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //     */
     //    public Db2Table selectTableSimple(String database, String schema, String tableName) {
     //        schema = this.scopeOf(database, schema);
-    //        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
+    //        DBTableSelectParam param = new DBTableSelectParam(null, schema);
     //        param.setFull(false);
     //        param.setSchema(schema);
     //        param.setTableName(tableName);
@@ -2606,7 +2606,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public Db2Table selectTable(ShellTableSelectParam param) {
+    public Db2Table selectTable(DBTableSelectParam param) {
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();
@@ -2662,7 +2662,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //     */
     //    public Db2View selectViewSimple(String database, String schema, String viewName) {
     //        schema = this.scopeOf(database, schema);
-    //        ShellViewSelectParam param = new ShellViewSelectParam(null, schema, viewName);
+    //        DBViewSelectParam param = new DBViewSelectParam(null, schema, viewName);
     //        param.setFull(false);
     //        param.setSchema(schema);
     //        param.setViewName(viewName);
@@ -2670,7 +2670,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public Db2View selectView(ShellViewSelectParam param) {
+    public Db2View selectView(DBViewSelectParam param) {
         try {
             String schema = param.getSchema();
             String viewName = param.getViewName();
@@ -2746,14 +2746,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //     */
     //    public List<Db2View> selectViewsSimple(String database, String schema) {
     //        schema = this.scopeOf(database, schema);
-    //        ShellViewSelectParam param = new ShellViewSelectParam(null, schema, null);
+    //        DBViewSelectParam param = new DBViewSelectParam(null, schema, null);
     //        param.setFull(false);
     //        param.setSchema(schema);
     //        return this.selectViews(param);
     //    }
 
     @Override
-    public List<Db2View> selectViews(ShellViewSelectParam param) {
+    public List<Db2View> selectViews(DBViewSelectParam param) {
         try {
             String schema = param.getSchema();
             List<Db2View> list = new ArrayList<>();
@@ -2911,7 +2911,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void createView(ShellViewCreateParam<?> param) {
+    public void createView(DBViewCreateParam<?> param) {
         Connection connection = null;
         try {
             List<String> sqlList = Db2ViewCreateSqlGenerator.generateSql(param);
@@ -2946,7 +2946,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void alertView(ShellViewAlertParam<?> param) {
+    public void alertView(DBViewAlertParam<?> param) {
         Connection connection = null;
         try {
             List<String> sqlList = Db2ViewAlertSqlGenerator.generateSql(param);
@@ -3083,7 +3083,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public List<Db2Index> selectIndexes(ShellIndexSelectParam param) {
+    public List<Db2Index> selectIndexes(DBIndexSelectParam param) {
         try {
             String schema = param.getScope();
             StringBuilder sql = new StringBuilder("""
@@ -3156,7 +3156,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //     * @return 索引
     //     */
     //    public Db2Index selectIndex(String schema, String indexName) {
-    //        List<Db2Index> indexes = this.selectIndexes(new ShellIndexSelectParam(schema, schema, indexName));
+    //        List<Db2Index> indexes = this.selectIndexes(new DBIndexSelectParam(schema, schema, indexName));
     //        return indexes.isEmpty() ? null : indexes.getFirst();
     //    }
 
@@ -3218,7 +3218,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public boolean existTrigger(String database, String schema, String triggerName) {
         String scope = this.scopeOf(database, schema);
-        return !this.selectTriggers(new ShellTriggerSelectParam(scope, scope, triggerName)).isEmpty();
+        return !this.selectTriggers(new DBTriggerSelectParam(scope, scope, triggerName)).isEmpty();
     }
 
     @Override
@@ -3229,7 +3229,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<Db2TypeDefinition> selectTypes(ShellTypeSelectParam param) {
+    public List<Db2TypeDefinition> selectTypes(DBTypeSelectParam param) {
         try {
             Connection connection = this.connection(null, param.getScope());
             String sql = """
@@ -3268,7 +3268,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public String selectTypeDefinition(String database, String schema, String typeName) {
         String scope = this.scopeOf(database, schema);
         // 复用已有的完整类型查询，避免重复拼装DDL
-        for (Db2TypeDefinition type : this.selectTypes(new ShellTypeSelectParam(database, schema))) {
+        for (Db2TypeDefinition type : this.selectTypes(new DBTypeSelectParam(database, schema))) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
                 String definition = type.getCreateDefinition();
                 String body = type.getBodyDefinition();
@@ -3284,7 +3284,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     @Override
     public boolean existType(String database, String schema, String typeName) {
         String scope = this.scopeOf(database, schema);
-        return !this.selectTypes(new ShellTypeSelectParam(scope, scope, typeName)).isEmpty();
+        return !this.selectTypes(new DBTypeSelectParam(scope, scope, typeName)).isEmpty();
     }
 
     @Override
@@ -3589,7 +3589,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<Db2Column> viewColumns(ShellColumnSelectParam param) {
+    public List<Db2Column> viewColumns(DBColumnSelectParam param) {
         try {
             DBColumns<Db2Column> columns = new DBColumns<>();
             String sql = """
@@ -3753,7 +3753,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
         Db2ViewBaseTable base = baseTables.values().iterator().next();
         DBColumns<Db2Column> baseColumns = new DBColumns<>(this.selectColumns(
-                new ShellColumnSelectParam(base.schema(), base.schema(), base.name())));
+                new DBColumnSelectParam(base.schema(), base.schema(), base.name())));
         for (Db2Column column : columns) {
             Db2Column baseColumn = baseColumns.column(column.getName());
             if (baseColumn == null) {
@@ -3795,7 +3795,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public List<Db2Record> viewRecords(ShellRecordSelectParam<?, ?> param) {
+    public List<Db2Record> viewRecords(DBRecordSelectParam<?, ?> param) {
         try {
             String schema = param.getSchema();
             String viewName = param.getTableName();
@@ -3821,7 +3821,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // 必须放在主查询之前，否则同一连接上的结果集流会被关闭。
             boolean updatable = ShellDb2Helper.isViewUpdatable(connection, schema, viewName);
             DBColumns<Db2Column> recordColumns = columns == null || columns.isEmpty()
-                    ? DBColumns.of(this.viewColumns(new ShellColumnSelectParam(param.getDbName(), schema, viewName)))
+                    ? DBColumns.of(this.viewColumns(new DBColumnSelectParam(param.getDbName(), schema, viewName)))
                     : DBColumns.of(columns);
             for (Db2Column column : recordColumns) {
                 column.setTableName(viewName);
@@ -3874,7 +3874,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void createTable(ShellTableCreateParam<?> param) {
+    public void createTable(DBTableCreateParam<?> param) {
         Connection connection = null;
         try {
             String schema = param.schema();
@@ -3899,7 +3899,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
 
     @Override
-    public void alertTable(ShellTableAlertParam<?> param) {
+    public void alertTable(DBTableAlertParam<?> param) {
         Connection connection = null;
         try {
             param.setIdentitySupported(this.supportsIdentity());
@@ -4831,7 +4831,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      */
     public List<Db2Function> selectFunctionsSimple(String database, String schema) {
         schema = this.scopeOf(database, schema);
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, null);
+        DBFunctionSelectParam param = new DBFunctionSelectParam(null, schema, null);
         param.setFull(false);
         param.setSchema(schema);
         return this.selectFunctions(param);
@@ -4843,7 +4843,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 函数列表
      */
-    public List<Db2Function> selectFunctions(ShellFunctionSelectParam param) {
+    public List<Db2Function> selectFunctions(DBFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
             List<Db2Function> list = new ArrayList<>();
@@ -4934,7 +4934,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      */
     public List<Db2Procedure> selectProceduresSimple(String database, String schema) {
         schema = this.scopeOf(database, schema);
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, null);
+        DBProcedureSelectParam param = new DBProcedureSelectParam(null, schema, null);
         param.setFull(false);
         param.setSchema(schema);
         return this.selectProcedures(param);
@@ -4946,7 +4946,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 存储过程列表
      */
-    public List<Db2Procedure> selectProcedures(ShellProcedureSelectParam param) {
+    public List<Db2Procedure> selectProcedures(DBProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
             List<Db2Procedure> list = new ArrayList<>();
@@ -5036,7 +5036,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 //     * @return 存储过程对象
 //     */
 //    public Db2Procedure selectProcedureSimple(String schema, String procedureName) {
-//        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, procedureName);
+//        DBProcedureSelectParam param = new DBProcedureSelectParam(null, schema, procedureName);
 //        param.setFull(false);
 //        param.setSchema(schema);
 //        param.setProcedureName(procedureName);
@@ -5049,7 +5049,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 存储过程对象
      */
-    public Db2Procedure selectProcedure(ShellProcedureSelectParam param) {
+    public Db2Procedure selectProcedure(DBProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
             String produceName = param.getProcedureName();
@@ -5154,7 +5154,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createProcedure(ShellProcedureCreateParam<?> param) {
+    public void createProcedure(DBProcedureCreateParam<?> param) {
         try {
             String sql = Db2ProcedureCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -5173,7 +5173,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void alertProcedure(ShellProcedureAlertParam<?> param) {
+    public void alertProcedure(DBProcedureAlertParam<?> param) {
         try {
             String sql = Db2ProcedureAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -5213,7 +5213,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     //     * @return 函数对象
     //     */
     //    public Db2Function selectFunctionSimple(String schema, String functionName) {
-    //        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, functionName);
+    //        DBFunctionSelectParam param = new DBFunctionSelectParam(null, schema, functionName);
     //        param.setFull(false);
     //        param.setSchema(schema);
     //        param.setFunctionName(functionName);
@@ -5226,7 +5226,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
-    public Db2Function selectFunction(ShellFunctionSelectParam param) {
+    public Db2Function selectFunction(DBFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
             String functionName = param.getFunctionName();
@@ -5314,7 +5314,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createFunction(ShellFunctionCreateParam<?> param) {
+    public void createFunction(DBFunctionCreateParam<?> param) {
         try {
             Db2Function function = (Db2Function) param.getFunction();
             if (function == null || StringUtil.isBlank(function.getReturnType())) {
@@ -5339,7 +5339,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录对象
      */
-    public Db2Record selectRecord(ShellRecordSelectParam<?, ?> param) {
+    public Db2Record selectRecord(DBRecordSelectParam<?, ?> param) {
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();
@@ -5492,7 +5492,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         List<Db2ForeignKey> foreignKeys = this.selectForeignKeys(null, schema, tableName);
         Db2Table sourceTable = this.selectTableSimple(null, schema, tableName);
         DBColumns<Db2Column> sourceColumns = new DBColumns<>(this.selectColumns(
-                new ShellColumnSelectParam(schema, schema, tableName)));
+                new DBColumnSelectParam(schema, schema, tableName)));
         checks = ShellDb2Client.filterCloneChecksReferencingGeneratedColumns(
                 schema, tableName, checks, sourceColumns);
         if (checks != null) {
@@ -5553,10 +5553,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             table.setName(newTableName);
 
             // 克隆表结构的检查、外键、触发器
-            ShellTableAlertParam<Db2Table> alertTableParam = new ShellTableAlertParam<>(table);
+            DBTableAlertParam<Db2Table> alertTableParam = new DBTableAlertParam<>(table);
             alertTableParam.setTable(table);
             alertTableParam.setColumns(new DBColumns<>(this.selectColumns(
-                    new ShellColumnSelectParam(schema, schema, newTableName))));
+                    new DBColumnSelectParam(schema, schema, newTableName))));
             alertTableParam.setChecks(DBChecks.of(filterConstraintsAlreadyInTableSql(checks, sql)));
             alertTableParam.setIndexes(DBIndexs.of(indexes));
             alertTableParam.setTriggers(DBTriggers.of(triggers));
@@ -5565,7 +5565,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             // 克隆数据
             if (includeRecord) {
                 // 查询字段列表
-                ShellColumnSelectParam param = new ShellColumnSelectParam(null, schema, newTableName);
+                DBColumnSelectParam param = new DBColumnSelectParam(null, schema, newTableName);
                 param.setSchema(schema);
                 param.setTableName(newTableName);
                 DBColumns<Db2Column> columns = new DBColumns<>(this.selectColumns(param));
@@ -5713,7 +5713,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      */
     private void copyTableRecordsWithLong(String schema, String tableName, String newTableName,
                                           List<Db2Column> copyColumns) {
-        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(null, schema);
+        DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> selectParam = new DBRecordSelectParam<>(null, schema);
         selectParam.setSchema(schema);
         selectParam.setTableName(tableName);
         selectParam.setColumns(copyColumns);
@@ -5737,7 +5737,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     for (Db2Column column : copyColumns) {
                         data.put(column, record.getValue(column.getName()));
                     }
-                    ShellRecordInsertParam<?> insertParam = new ShellRecordInsertParam<>(null, schema);
+                    DBRecordInsertParam<?> insertParam = new DBRecordInsertParam<>(null, schema);
                     insertParam.setSchema(schema);
                     insertParam.setTableName(newTableName);
                     insertParam.setRecord(data);
@@ -6235,7 +6235,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createSequence(ShellSequenceCreateParam<?> param) {
+    public void createSequence(DBSequenceCreateParam<?> param) {
         try {
             String sql = Db2SequenceCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -6279,7 +6279,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
 //    @Override
 //    public List<Db2Sequence> selectSequencesSimple(String database, String schema) {
-//        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
+//        DBSequenceSelectParam param = new DBSequenceSelectParam(database, schema, null);
 //        param.setFull(false);
 //        param.setSchema(schema);
 //        param.setDbName(database);
@@ -6387,8 +6387,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void alertSequence(ShellSequenceAlertParam<?> param) {
-        ShellSequenceAlertParam<Db2Sequence> p = new ShellSequenceAlertParam<>(param.getDbName(), param.getSchema());
+    public void alertSequence(DBSequenceAlertParam<?> param) {
+        DBSequenceAlertParam<Db2Sequence> p = new DBSequenceAlertParam<>(param.getDbName(), param.getSchema());
         p.setSequence((Db2Sequence) param.getSequence());
         if (p.getSequenceName() != null) {
             p.setOriginalSequence((Db2Sequence) this.selectSequence(param.getDbName(), param.getSchema(), p.getSequenceName()));
@@ -6397,7 +6397,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         this.alertSequenceInternal(p);
     }
 
-    private void alertSequenceInternal(ShellSequenceAlertParam<Db2Sequence> param) {
+    private void alertSequenceInternal(DBSequenceAlertParam<Db2Sequence> param) {
         Connection connection = null;
         try {
             String schema = param.getSchema();

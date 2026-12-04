@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.postgresql.procedure;
 //
-//import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+//import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 //
 ///**
 // * PostgreSQL修改存储过程参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class PostgresqlAlertProcedureParam extends ShellProcedureAlertParam<PostgresqlProcedure> {
+//public class PostgresqlAlertProcedureParam extends DBProcedureAlertParam<PostgresqlProcedure> {
 //    /**
 //     * 构造参数
 //     *

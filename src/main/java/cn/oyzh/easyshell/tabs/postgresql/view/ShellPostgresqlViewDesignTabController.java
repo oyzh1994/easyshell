@@ -10,8 +10,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
@@ -343,14 +343,14 @@ public class ShellPostgresqlViewDesignTabController extends RichTabController {
         PostgresqlView temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellViewCreateParam<PostgresqlView> param = new ShellViewCreateParam<>(this.view);
+            DBViewCreateParam<PostgresqlView> param = new DBViewCreateParam<>(this.view);
             param.setView(temp);
             if (StringUtil.isBlank(param.getViewName())) {
                 param.setViewName("Unnamed_View");
             }
             sql = PostgresqlViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellViewAlertParam<PostgresqlView> param = new ShellViewAlertParam<>(this.view);
+            DBViewAlertParam<PostgresqlView> param = new DBViewAlertParam<>(this.view);
             param.setView(temp);
             sql = PostgresqlViewAlertSqlGenerator.generateSqlSingle(param);
         }

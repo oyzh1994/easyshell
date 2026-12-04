@@ -1,8 +1,6 @@
 package cn.oyzh.easyshell.util.db2;
 
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.common.function.ExceptionConsumer;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
@@ -11,12 +9,8 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.table.Db2Table;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DataHandler;
 
-import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -444,11 +438,11 @@ public class ShellDb2Util {
 //     * @param columns 字段列表
 //     * @param record  记录
 //     */
-//    public static ShellRecordInsertParam<?> toInsertRecordParam(DBColumns<Db2Column> columns, Db2Record record) {
+//    public static DBRecordInsertParam<?> toInsertRecordParam(DBColumns<Db2Column> columns, Db2Record record) {
 //        Db2Column column = columns.getFirst();
 //        Db2RecordData recordData = record.getRecordData();
 //        Db2RecordPrimaryKey primaryKey = initPrimaryKey(columns, record);
-//        ShellRecordInsertParam<?> insertRecordParam = new ShellRecordInsertParam<>();
+//        DBRecordInsertParam<?> insertRecordParam = new DBRecordInsertParam<>();
 //        insertRecordParam.setRecord(recordData);
 //        insertRecordParam.setPrimaryKey(primaryKey);
 //        insertRecordParam.setDbName(column.getDbName());

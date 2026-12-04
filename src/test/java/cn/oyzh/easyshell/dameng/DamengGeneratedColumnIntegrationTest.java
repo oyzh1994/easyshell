@@ -1,20 +1,16 @@
 package cn.oyzh.easyshell.dameng;
-import cn.oyzh.easyshell.dameng.check.DamengCheck;
-import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
-import cn.oyzh.easyshell.dameng.index.DamengIndex;
-import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
@@ -82,7 +78,7 @@ public class DamengGeneratedColumnIntegrationTest {
         generated.setGeneratedExpression("CONCAT(\"SOURCE\", '-generated')");
         generated.normalizeGeneratedAttributes();
 
-        ShellTableCreateParam<DamengTable> param = new ShellTableCreateParam<>(table(tableName));
+        DBTableCreateParam<DamengTable> param = new DBTableCreateParam<>(table(tableName));
         param.setTable(table(tableName));
         param.setColumns(DBColumns.of(List.of(id, source, generated)));
         client.createTable(param);
@@ -98,7 +94,7 @@ public class DamengGeneratedColumnIntegrationTest {
         record.putValue("SOURCE", "alpha");
         record.putValue("GENERATED_VALUE", "ignored");
         assertTrue(record.getProperty("GENERATED_VALUE").isReadonly());
-        ShellRecordInsertParam<DamengRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, SCHEMA);
+        DBRecordInsertParam<DamengRecordPrimaryKey> insertParam = new DBRecordInsertParam<>(null, SCHEMA);
         insertParam.setSchema(SCHEMA);
         insertParam.setTableName(tableName);
         insertParam.setRecord(record.getRecordData());
@@ -143,7 +139,7 @@ public class DamengGeneratedColumnIntegrationTest {
     }
 
     private static List<DamengRecord> selectRecords(String tableName) {
-        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, SCHEMA);
+        DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new DBRecordSelectParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
         param.setTableName(tableName);
         param.setStart(0L);
@@ -155,7 +151,7 @@ public class DamengGeneratedColumnIntegrationTest {
         List<DamengColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
                 ? column : candidate);
-        ShellTableAlertParam<DamengTable> param = new ShellTableAlertParam<>(table(tableName));
+        DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table(tableName));
         param.setTable(table(tableName));
         param.setColumns(DBColumns.of(columns));
         client.alertTable(param);
@@ -169,7 +165,7 @@ public class DamengGeneratedColumnIntegrationTest {
     }
 
     private static List<DamengColumn> selectColumns(String tableName) {
-        return client.selectColumns(new ShellColumnSelectParam(SCHEMA, SCHEMA, tableName));
+        return client.selectColumns(new DBColumnSelectParam(SCHEMA, SCHEMA, tableName));
     }
 
     private static DamengTable table(String tableName) {

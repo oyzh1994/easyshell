@@ -1,15 +1,10 @@
 package cn.oyzh.easyshell.mysql;
-import cn.oyzh.easyshell.mysql.check.MysqlCheck;
-import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
-import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
-
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
@@ -93,7 +88,7 @@ public class MysqlGeneratedColumnIntegrationTest {
         stored.normalizeGeneratedAttributes();
 
         MysqlTable table = table(tableName);
-        ShellTableCreateParam<MysqlTable> param = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<MysqlTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, source, virtual, stored)));
         String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
@@ -145,8 +140,8 @@ public class MysqlGeneratedColumnIntegrationTest {
                 .findFirst().orElseThrow();
         assertTrue(calculated.isGenerated());
 
-        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam =
-                new ShellRecordSelectParam<>(DATABASE, null);
+        DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam =
+                new DBRecordSelectParam<>(DATABASE, null);
         selectParam.setTableName(viewName);
         selectParam.setStart(0L);
         selectParam.setLimit(10L);
@@ -207,7 +202,7 @@ public class MysqlGeneratedColumnIntegrationTest {
         record.putValue("source", "alpha");
         MysqlRecordPrimaryKey primaryKey = new MysqlRecordPrimaryKey();
         primaryKey.init(new DBColumns<>(columns).column("id"), record);
-        ShellRecordInsertParam<MysqlRecordPrimaryKey> param = new ShellRecordInsertParam<>(DATABASE, null);
+        DBRecordInsertParam<MysqlRecordPrimaryKey> param = new DBRecordInsertParam<>(DATABASE, null);
         param.setDbName(DATABASE);
         param.setTableName(tableName);
         param.setRecord(record.getRecordData());
@@ -218,7 +213,7 @@ public class MysqlGeneratedColumnIntegrationTest {
     }
 
     private static void assertGeneratedValues(String tableName) {
-        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(DATABASE, null);
+        DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new DBRecordSelectParam<>(DATABASE, null);
         param.setDbName(DATABASE);
         param.setTableName(tableName);
         param.setStart(0L);
@@ -236,7 +231,7 @@ public class MysqlGeneratedColumnIntegrationTest {
         List<MysqlColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
                 ? column : candidate);
-        ShellTableAlertParam<MysqlTable> param = new ShellTableAlertParam<>(table(tableName));
+        DBTableAlertParam<MysqlTable> param = new DBTableAlertParam<>(table(tableName));
         param.setTable(table(tableName));
         param.setColumns(DBColumns.of(columns));
         client.alertTable(param);
@@ -250,7 +245,7 @@ public class MysqlGeneratedColumnIntegrationTest {
     }
 
     private static List<MysqlColumn> selectColumns(String tableName) {
-        return client.selectColumns(new ShellColumnSelectParam(DATABASE, DATABASE, tableName));
+        return client.selectColumns(new DBColumnSelectParam(DATABASE, DATABASE, tableName));
     }
 
     private static MysqlTable table(String tableName) {

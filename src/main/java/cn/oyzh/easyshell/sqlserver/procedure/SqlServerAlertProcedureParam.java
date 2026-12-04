@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.sqlserver.procedure;
 //
-//import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+//import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 //
 ///**
 // * SqlServer修改存储过程参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class SqlServerAlertProcedureParam extends ShellProcedureAlertParam<SqlServerProcedure> {
+//public class SqlServerAlertProcedureParam extends DBProcedureAlertParam<SqlServerProcedure> {
 //    /**
 //     * 构造参数
 //     *

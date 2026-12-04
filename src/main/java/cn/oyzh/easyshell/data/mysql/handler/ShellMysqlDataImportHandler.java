@@ -8,7 +8,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.mysql.ShellMysqlDataImportHelper;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
@@ -91,7 +91,7 @@ public class ShellMysqlDataImportHandler extends DBDataImportHandler<String> {
             }
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 // 获取数据库表字段
-                DBColumns<MysqlColumn> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.dbName, tableName)));
+                DBColumns<MysqlColumn> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new DBColumnSelectParam(this.dbName, this.dbName, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();

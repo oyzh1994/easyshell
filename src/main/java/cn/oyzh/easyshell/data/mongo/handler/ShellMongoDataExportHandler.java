@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.data.mongo.file.ShellMongoJsonTypeFileWriter;
 import cn.oyzh.easyshell.data.mongo.file.ShellMongoTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.mongo.file.ShellMongoTypeFileWriter;
 import cn.oyzh.easyshell.data.mongo.file.ShellMongoXmlTypeFileWriter;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.mongo.record.MongoRecord;
@@ -132,7 +132,7 @@ public class ShellMongoDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName, null);
+                            DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName, null);
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

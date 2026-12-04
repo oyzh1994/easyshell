@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.db2.procedure;
 //
-//import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+//import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 //
 ///**
 // * Db2创建存储过程参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class Db2CreateProcedureParam extends ShellProcedureCreateParam<Db2Procedure> {
+//public class Db2CreateProcedureParam extends DBProcedureCreateParam<Db2Procedure> {
 //    /**
 //     * 构造参数
 //     *

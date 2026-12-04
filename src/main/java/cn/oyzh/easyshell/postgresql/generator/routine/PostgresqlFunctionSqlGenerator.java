@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.postgresql.generator.routine;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionCreateSqlGenerator;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 
 /**
  * 函数sql生成器
@@ -19,7 +19,7 @@ public class PostgresqlFunctionSqlGenerator extends DBSqlGenerator {
      * @param function 函数
      */
     private void _generate(PostgresqlFunction function) {
-        ShellFunctionCreateParam<PostgresqlFunction> param = new ShellFunctionCreateParam<>(null, function.getSchema());
+        DBFunctionCreateParam<PostgresqlFunction> param = new DBFunctionCreateParam<>(null, function.getSchema());
         param.setSchema(function.getSchema());
         param.setFunction(function);
         this.sqlBuilder.append(PostgresqlFunctionCreateSqlGenerator.generateSqlSingle(param));

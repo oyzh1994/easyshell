@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.sqlserver.generator.sequence;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.math.BigInteger;
@@ -21,7 +21,7 @@ public class SqlServerSequenceCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建序列参数
      */
-    private void _generate(ShellSequenceCreateParam<?> param) {
+    private void _generate(DBSequenceCreateParam<?> param) {
         SqlServerSequence sequence = (SqlServerSequence) param.getSequence();
         this.sqlBuilder.append("CREATE SEQUENCE ");
         this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.SQLSERVER));
@@ -69,7 +69,7 @@ public class SqlServerSequenceCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建序列参数
      * @return SQL语句
      */
-    public String generateSingle(ShellSequenceCreateParam<?> param) {
+    public String generateSingle(DBSequenceCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -80,7 +80,7 @@ public class SqlServerSequenceCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建序列参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellSequenceCreateParam<?> param) {
+    public static String generateSqlSingle(DBSequenceCreateParam<?> param) {
         return new SqlServerSequenceCreateSqlGenerator().generateSingle(param);
     }
 }

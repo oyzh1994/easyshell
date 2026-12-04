@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.mysql.function.MysqlFunction;
 import cn.oyzh.easyshell.mysql.routine.MysqlRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -24,7 +24,7 @@ public class MysqlFunctionCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建函数参数
      */
-    private void _generate(ShellFunctionCreateParam<?> param) {
+    private void _generate(DBFunctionCreateParam<?> param) {
         String dbName = param.getDbName();
         MysqlFunction function = (MysqlFunction) param.getFunction();
         this.sqlBuilder.append("CREATE ");
@@ -78,7 +78,7 @@ public class MysqlFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public String generateSingle(ShellFunctionCreateParam<?> param) {
+    public String generateSingle(DBFunctionCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -89,7 +89,7 @@ public class MysqlFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellFunctionCreateParam<?> param) {
+    public static String generateSqlSingle(DBFunctionCreateParam<?> param) {
         return new MysqlFunctionCreateSqlGenerator().generateSingle(param);
     }
 }

@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -23,7 +23,7 @@ public class SqlServerViewAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改视图参数
      */
-    private void _generate(ShellViewAlertParam<?> param) {
+    private void _generate(DBViewAlertParam<?> param) {
         SqlServerView view = (SqlServerView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
@@ -73,7 +73,7 @@ public class SqlServerViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL列表
      */
-    public List<String> generate(ShellViewAlertParam<?> param) {
+    public List<String> generate(DBViewAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -84,7 +84,7 @@ public class SqlServerViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public String generateSingle(ShellViewAlertParam<?> param) {
+    public String generateSingle(DBViewAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -95,7 +95,7 @@ public class SqlServerViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellViewAlertParam<?> param) {
+    public static List<String> generateSql(DBViewAlertParam<?> param) {
         return new SqlServerViewAlertSqlGenerator().generate(param);
     }
 
@@ -105,7 +105,7 @@ public class SqlServerViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellViewAlertParam<?> param) {
+    public static String generateSqlSingle(DBViewAlertParam<?> param) {
         return new SqlServerViewAlertSqlGenerator().generateSingle(param);
     }
 }

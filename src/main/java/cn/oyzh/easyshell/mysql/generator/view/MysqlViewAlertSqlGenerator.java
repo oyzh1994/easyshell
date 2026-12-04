@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 /**
@@ -20,7 +20,7 @@ public class MysqlViewAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改视图参数
      */
-    private void _generate(ShellViewAlertParam<?> param) {
+    private void _generate(DBViewAlertParam<?> param) {
         MysqlView view = (MysqlView) param.getView();
         String dbName = param.getDbName();
         this.sqlBuilder.append("CREATE OR REPLACE ");
@@ -52,7 +52,7 @@ public class MysqlViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public String generateSingle(ShellViewAlertParam<?> param) {
+    public String generateSingle(DBViewAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -63,7 +63,7 @@ public class MysqlViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellViewAlertParam<?> param) {
+    public static String generateSqlSingle(DBViewAlertParam<?> param) {
         return new MysqlViewAlertSqlGenerator().generateSingle(param);
     }
 }

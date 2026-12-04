@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.oracle.generator.table;
 
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.DBCheck;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -18,7 +18,6 @@ import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -47,7 +46,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    private void _generate(ShellTableCreateParam<?> param) {
+    private void _generate(DBTableCreateParam<?> param) {
         String schema = param.schema();
         OracleTable table = (OracleTable) param.getTable();
         String tableName = param.tableName();
@@ -108,7 +107,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    protected void triggerHandle(ShellTableCreateParam<?> param) {
+    protected void triggerHandle(DBTableCreateParam<?> param) {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         for (DBTrigger trigger : triggers) {
             StringBuilder builder = new StringBuilder();
@@ -134,7 +133,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void columnHandle(StringBuilder builder, ShellTableCreateParam<?> param) {
+    protected void columnHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         for (DBColumn column : param.getColumns()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.ORACLE));
             builder.append(" ").append(column.getType());
@@ -206,7 +205,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    protected void autoIncrementHandle(ShellTableCreateParam<?> param) {
+    protected void autoIncrementHandle(DBTableCreateParam<?> param) {
         for (DBColumn column : param.getColumns()) {
             if (!column.isAutoIncrement() || this.isIdentity(column)) {
                 continue;
@@ -240,7 +239,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void primaryKeyHandle(StringBuilder builder, ShellTableCreateParam<?> param) {
+    protected void primaryKeyHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         builder.append(" PRIMARY KEY (");
         for (DBColumn column : param.primaryKeys()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.ORACLE))
@@ -256,7 +255,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表创建参数
      */
-    protected void indexHandle(ShellTableCreateParam<?> param) {
+    protected void indexHandle(DBTableCreateParam<?> param) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
 
@@ -287,7 +286,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void foreignKeyHandle(StringBuilder builder, ShellTableCreateParam<?> param) {
+    protected void foreignKeyHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         for (DBForeignKey foreignKey : foreignKeys) {
             builder.append(" CONSTRAINT ")
@@ -319,7 +318,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param table   建表参数
      */
-    protected void checkHandle(StringBuilder builder, ShellTableCreateParam<?> table) {
+    protected void checkHandle(StringBuilder builder, DBTableCreateParam<?> table) {
         DBChecks<? extends DBCheck> checks = table.getChecks();
         for (DBCheck check : checks) {
             builder.append(" CONSTRAINT ")
@@ -360,7 +359,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public List<String> generate(ShellTableCreateParam<?> param) {
+    public List<String> generate(DBTableCreateParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -372,7 +371,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      * @param identitySupported 是否支持IDENTITY
      * @return SQL列表
      */
-    public List<String> generate(ShellTableCreateParam<?> param, boolean identitySupported) {
+    public List<String> generate(DBTableCreateParam<?> param, boolean identitySupported) {
         this.identitySupported = identitySupported;
         return this.generate(param);
     }
@@ -383,7 +382,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return 单条SQL
      */
-    public String generateSingle(ShellTableCreateParam<?> param) {
+    public String generateSingle(DBTableCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -394,7 +393,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellTableCreateParam<?> param) {
+    public static List<String> generateSql(DBTableCreateParam<?> param) {
         return new OracleTableCreateSqlGenerator().generate(param);
     }
 
@@ -405,7 +404,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      * @param identitySupported 是否支持IDENTITY
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellTableCreateParam<?> param, boolean identitySupported) {
+    public static List<String> generateSql(DBTableCreateParam<?> param, boolean identitySupported) {
         return new OracleTableCreateSqlGenerator().generate(param, identitySupported);
     }
 
@@ -415,7 +414,7 @@ public class OracleTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return 单条SQL
      */
-    public static String generateSqlSingle(ShellTableCreateParam<?> param) {
+    public static String generateSqlSingle(DBTableCreateParam<?> param) {
         return new OracleTableCreateSqlGenerator().generateSingle(param);
     }
 

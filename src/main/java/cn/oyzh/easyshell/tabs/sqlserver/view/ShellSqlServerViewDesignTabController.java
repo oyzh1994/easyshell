@@ -8,8 +8,8 @@ import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
@@ -327,14 +327,14 @@ public class ShellSqlServerViewDesignTabController extends RichTabController {
         SqlServerView temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellViewCreateParam<SqlServerView> param = new ShellViewCreateParam<>(this.view);
+            DBViewCreateParam<SqlServerView> param = new DBViewCreateParam<>(this.view);
             param.setView(temp);
             if (StringUtil.isBlank(param.getViewName())) {
                 param.setViewName("Unnamed_View");
             }
             sql = SqlServerViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellViewAlertParam<SqlServerView> param = new ShellViewAlertParam<>(this.view);
+            DBViewAlertParam<SqlServerView> param = new DBViewAlertParam<>(this.view);
             param.setView(temp);
             sql = SqlServerViewAlertSqlGenerator.generateSqlSingle(param);
         }

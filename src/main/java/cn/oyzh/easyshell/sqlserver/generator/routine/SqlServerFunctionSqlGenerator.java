@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.sqlserver.generator.routine;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 
 /**
  * 函数sql生成器
@@ -19,7 +19,7 @@ public class SqlServerFunctionSqlGenerator extends DBSqlGenerator {
      * @param function 函数
      */
     private void _generate(SqlServerFunction function) {
-        ShellFunctionCreateParam<SqlServerFunction> param = new ShellFunctionCreateParam<>(null, function.getSchema());
+        DBFunctionCreateParam<SqlServerFunction> param = new DBFunctionCreateParam<>(null, function.getSchema());
         param.setSchema(function.getSchema());
         param.setFunction(function);
         this.sqlBuilder.append(SqlServerFunctionCreateSqlGenerator.generateSqlSingle(param));

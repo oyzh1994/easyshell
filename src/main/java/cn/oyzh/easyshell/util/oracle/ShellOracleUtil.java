@@ -1,8 +1,6 @@
 package cn.oyzh.easyshell.util.oracle;
 
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.common.function.ExceptionConsumer;
-import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
@@ -11,12 +9,8 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DataHandler;
 
-import java.sql.ResultSet;
-import java.sql.ResultSetMetaData;
-import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -444,11 +438,11 @@ public class ShellOracleUtil {
 //     * @param columns 字段列表
 //     * @param record  记录
 //     */
-//    public static ShellRecordInsertParam<?> toInsertRecordParam(DBColumns<OracleColumn> columns, OracleRecord record) {
+//    public static DBRecordInsertParam<?> toInsertRecordParam(DBColumns<OracleColumn> columns, OracleRecord record) {
 //        OracleColumn column = columns.getFirst();
 //        OracleRecordData recordData = record.getRecordData();
 //        OracleRecordPrimaryKey primaryKey = initPrimaryKey(columns, record);
-//        ShellRecordInsertParam<?> insertRecordParam = new ShellRecordInsertParam<>();
+//        DBRecordInsertParam<?> insertRecordParam = new DBRecordInsertParam<>();
 //        insertRecordParam.setRecord(recordData);
 //        insertRecordParam.setPrimaryKey(primaryKey);
 //        insertRecordParam.setDbName(column.getDbName());

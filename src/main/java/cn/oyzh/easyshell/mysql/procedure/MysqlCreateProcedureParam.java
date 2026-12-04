@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.mysql.procedure;
 //
-//import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+//import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 //
 ///**
 // * MySQL创建存储过程参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-08-28
 // */
-//public class MysqlCreateProcedureParam extends ShellProcedureCreateParam<MysqlProcedure> {
+//public class MysqlCreateProcedureParam extends DBProcedureCreateParam<MysqlProcedure> {
 //    /**
 //     * 构造参数
 //     *

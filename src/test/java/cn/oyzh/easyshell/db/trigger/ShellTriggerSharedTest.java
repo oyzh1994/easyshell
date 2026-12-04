@@ -1,13 +1,5 @@
 package cn.oyzh.easyshell.db.trigger;
-import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
-import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
-import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
-import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
-import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
-import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
-import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
-
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTabController;
 import cn.oyzh.easyshell.trees.mysql.ShellMysqlTreeView;
@@ -310,7 +302,7 @@ public class ShellTriggerSharedTest {
             assertNotNull(client.getSimpleName(),
                     client.getMethod("selectTriggers", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getDeclaredMethod("selectTriggers", ShellTriggerSelectParam.class));
+                    client.getDeclaredMethod("selectTriggers", DBTriggerSelectParam.class));
             assertNotNull(client.getSimpleName(),
                     client.getMethod("selectTriggerDefinition", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
@@ -361,13 +353,13 @@ public class ShellTriggerSharedTest {
 
     @Test
     public void selectTriggerParamBean() {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam("SCOPE", "SCOPE", "TRG_NAME");
+        DBTriggerSelectParam param = new DBTriggerSelectParam("SCOPE", "SCOPE", "TRG_NAME");
         assertEquals("SCOPE", param.getScope());
         assertEquals("TRG_NAME", param.getTriggerName());
-        ShellTriggerSelectParam all = new ShellTriggerSelectParam("SCOPE", "SCOPE", null);
+        DBTriggerSelectParam all = new DBTriggerSelectParam("SCOPE", "SCOPE", null);
         assertEquals("SCOPE", all.getScope());
         assertNull(all.getTriggerName());
-        ShellTriggerSelectParam bean = new ShellTriggerSelectParam("DB", null, "TRG");
+        DBTriggerSelectParam bean = new DBTriggerSelectParam("DB", null, "TRG");
         assertEquals("DB", bean.getScope());
         assertEquals("TRG", bean.getTriggerName());
     }

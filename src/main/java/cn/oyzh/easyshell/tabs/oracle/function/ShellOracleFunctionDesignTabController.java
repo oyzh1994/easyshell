@@ -12,8 +12,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -475,14 +475,14 @@ public class ShellOracleFunctionDesignTabController extends RichTabController {
         OracleFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellFunctionCreateParam<OracleFunction> param = new ShellFunctionCreateParam<>(null, this.schema());
+            DBFunctionCreateParam<OracleFunction> param = new DBFunctionCreateParam<>(null, this.schema());
             param.setFunction(temp);
             if (StringUtil.isBlank(param.getFunctionName())) {
                 param.setFunctionName("Unnamed_Function");
             }
             sql = OracleFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellFunctionAlertParam<OracleFunction> param = new ShellFunctionAlertParam<>(null, this.schema());
+            DBFunctionAlertParam<OracleFunction> param = new DBFunctionAlertParam<>(null, this.schema());
             param.setFunction(temp);
             sql = OracleFunctionAlertSqlGenerator.generateSqlSingle(param);
         }

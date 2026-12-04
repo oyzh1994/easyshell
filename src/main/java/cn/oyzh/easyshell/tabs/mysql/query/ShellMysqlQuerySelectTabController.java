@@ -2,16 +2,16 @@
 //
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.data.mysql.dto.ShellMysqlDataExportTable;
-//import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+//import cn.oyzh.easyshell.db.param.DBRecordSelectParam;
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-//import cn.oyzh.easyshell.mysql.record.ShellRecordDeleteParam<?>;
-//import cn.oyzh.easyshell.mysql.record.ShellRecordInsertParam<?>;
+//import cn.oyzh.easyshell.mysql.record.DBRecordDeleteParam<?>;
+//import cn.oyzh.easyshell.mysql.record.DBRecordInsertParam<?>;
 //import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 //import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
-//import cn.oyzh.easyshell.mysql.record.ShellRecordUpdateParam<?>;
+//import cn.oyzh.easyshell.mysql.record.DBRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.query.mysql.ShellMysqlExecuteResult;
 //import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -237,14 +237,14 @@
 //    private void insertRecord(MysqlRecord record) {
 //        DBRecordData recordData = record.getRecordData();
 //        MysqlRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>();
+//        DBRecordInsertParam<?> param = new DBRecordInsertParam<>();
 //        param.setRecord(recordData);
 //        param.setPrimaryKey(primaryKey);
 //        param.setDbName(this.result.dbName());
 //        param.setTableName(this.result.tableName());
 //        this.dbItem.client().insertRecord(param);
 //        if (primaryKey != null) {
-//            ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
+//            DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectRecordParam = new DBRecordSelectParam<>();
 //            selectRecordParam.setPrimaryKey(primaryKey);
 //            selectRecordParam.setDbName(this.result.dbName());
 //            selectRecordParam.setTableName(this.result.tableName());
@@ -261,7 +261,7 @@
 //    private void updateRecord(MysqlRecord record) {
 //        // 获取主键
 //        MysqlRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        ShellRecordUpdateParam<?> param = new ShellRecordUpdateParam<>();
+//        DBRecordUpdateParam<?> param = new DBRecordUpdateParam<>();
 //        param.setDbName(this.result.dbName());
 //        param.setTableName(this.result.tableName());
 //        // 主键存在，则根据主键更新
@@ -279,7 +279,7 @@
 //            param.setPrimaryKey(primaryKey);
 //            // 更新行
 //            this.dbItem.client().updateRecord(param);
-//            ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
+//            DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectRecordParam = new DBRecordSelectParam<>();
 //            selectRecordParam.setPrimaryKey(primaryKey);
 //            selectRecordParam.setDbName(this.result.dbName());
 //            selectRecordParam.setTableName(this.result.tableName());
@@ -456,7 +456,7 @@
 //        } else {
 //            // 获取主键
 //            MysqlRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//            ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>();
+//            DBRecordDeleteParam<?> param = new DBRecordDeleteParam<>();
 //            param.setDbName(this.result.dbName());
 //            param.setTableName(this.result.tableName());
 //            param.setPrimaryKey(primaryKey);

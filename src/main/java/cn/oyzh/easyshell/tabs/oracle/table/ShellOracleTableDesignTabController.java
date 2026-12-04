@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.tabs.oracle.table;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
@@ -26,7 +26,6 @@ import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
-import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
@@ -152,8 +151,8 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
      *
      * @return 建表参数
      */
-    private ShellTableCreateParam<?> initCreateParam() {
-        return (ShellTableCreateParam<?>) this.initParam(true);
+    private DBTableCreateParam<?> initCreateParam() {
+        return (DBTableCreateParam<?>) this.initParam(true);
     }
 
     /**
@@ -161,8 +160,8 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
      *
      * @return 改表参数
      */
-    private ShellTableAlertParam<?> initAlertParam() {
-        return (ShellTableAlertParam<?>) this.initParam(false);
+    private DBTableAlertParam<?> initAlertParam() {
+        return (DBTableAlertParam<?>) this.initParam(false);
     }
 
     /**
@@ -349,7 +348,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
 
             // 创建表
             if (this.newData) {
-                ShellTableCreateParam<?> param = this.initCreateParam();
+                DBTableCreateParam<?> param = this.initCreateParam();
                 param.setTableName(this.tableName);
                 if (param.getColumns() != null) {
                     for (DBColumn column : param.getColumns()) {
@@ -361,7 +360,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
                 this.table = this.dbItem.selectTable(tableName);
                 this.dbItem.getTableTypeChild().addTable(table);
             } else {// 修改表
-                ShellTableAlertParam<?> param = this.initAlertParam();
+                DBTableAlertParam<?> param = this.initAlertParam();
                 this.dbItem.alterTable(param);
                 ShellOracleEventUtil.tableAlerted(this.tableName, this.dbItem);
             }
@@ -707,7 +706,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
     private void initPreview() {
         String sql;
         if (this.newData) {
-            ShellTableCreateParam<?> param = this.initCreateParam();
+            DBTableCreateParam<?> param = this.initCreateParam();
             if (param.tableName() == null) {
                 param.setTableName(I18nHelper.unnamedTable());
             }
@@ -720,7 +719,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
             sql = String.join("\n", OracleTableCreateSqlGenerator.generateSql(
                     param, this.dbItem.client().supportsIdentity()));
         } else {
-            ShellTableAlertParam<?> param = this.initAlertParam();
+            DBTableAlertParam<?> param = this.initAlertParam();
             sql = String.join("\n", OracleTableAlertSqlGenerator.generateSql(
                     param, this.dbItem.client().supportsIdentity()));
         }

@@ -1,8 +1,4 @@
 package cn.oyzh.easyshell.h2;
-import cn.oyzh.easyshell.h2.check.H2Check;
-import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
-import cn.oyzh.easyshell.h2.index.H2Index;
-import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
@@ -18,10 +14,10 @@ import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.query.DBQueryResults;
@@ -282,7 +278,7 @@ public class H2ComplexTableIntegrationTest {
         remark.setCreated(true);
         editColumns.add(remark);
         H2Table target = new H2Table("DEMO_COMPLEX_EDIT");
-        ShellTableAlertParam<H2Table> param = new ShellTableAlertParam<>(target);
+        DBTableAlertParam<H2Table> param = new DBTableAlertParam<>(target);
         param.setTable(target);
         param.setColumns(DBColumns.of(editColumns));
         param.getTable().setOriginalName("DEMO_COMPLEX_EDIT");
@@ -306,7 +302,7 @@ public class H2ComplexTableIntegrationTest {
                 JOIN DEMO_DEPARTMENT D ON D.ID = E.DEPARTMENT_ID
                 """);
         view.setOriginalName("DEMO_V_COMPLEX_DEPARTMENT");
-        ShellViewAlertParam<H2View> viewParam = new ShellViewAlertParam<>(view);
+        DBViewAlertParam<H2View> viewParam = new DBViewAlertParam<>(view);
         viewParam.setDbName("PUBLIC");
         this.client.alertView(viewParam);
         Assert.assertTrue(this.client.viewDefinition("DEMO_V_COMPLEX_DEPARTMENT")
@@ -331,7 +327,7 @@ public class H2ComplexTableIntegrationTest {
         changed.put(titleColumn, "Edited through query");
         H2RecordPrimaryKey primaryKey = new H2RecordPrimaryKey();
         primaryKey.init(result.getPrimaryKey(), record);
-        ShellRecordUpdateParam<H2RecordPrimaryKey> update = new ShellRecordUpdateParam<>("main", null);
+        DBRecordUpdateParam<H2RecordPrimaryKey> update = new DBRecordUpdateParam<>("main", null);
         update.setTableName(result.tableName());
         update.setPrimaryKey(primaryKey);
         update.setUpdateRecord(changed);
@@ -358,7 +354,7 @@ public class H2ComplexTableIntegrationTest {
                 data.put(column, null);
             }
         }
-        ShellRecordInsertParam<H2RecordPrimaryKey> insert = new ShellRecordInsertParam<>("main", null);
+        DBRecordInsertParam<H2RecordPrimaryKey> insert = new DBRecordInsertParam<>("main", null);
         insert.setTableName("DEMO_COMPLEX_EDIT");
         insert.setRecord(data);
         Assert.assertEquals(1, this.client.insertRecord(insert));
@@ -395,7 +391,7 @@ public class H2ComplexTableIntegrationTest {
         H2RecordPrimaryKey primaryKey = new H2RecordPrimaryKey();
         primaryKey.setColumnName("ID");
         primaryKey.setOriginalData(1L);
-        ShellRecordUpdateParam<H2RecordPrimaryKey> update = new ShellRecordUpdateParam<>("main", null);
+        DBRecordUpdateParam<H2RecordPrimaryKey> update = new DBRecordUpdateParam<>("main", null);
         update.setTableName("DEMO_COMPLEX_EDIT");
         update.setPrimaryKey(primaryKey);
         update.setUpdateRecord(changed);

@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.dameng.sequence;
 //
-//import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+//import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 //
 ///**
 // * 达梦序列创建参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2024-09-14
 // */
-//public class DamengCreateSequenceParam extends ShellSequenceCreateParam<DamengSequence> {
+//public class DamengCreateSequenceParam extends DBSequenceCreateParam<DamengSequence> {
 //    /**
 //     * 构造参数
 //     *

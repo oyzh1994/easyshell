@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.mariadb.table;
 //
 //import cn.oyzh.fx.db.column.DBColumns;
-//import cn.oyzh.fx.db.param.ShellTableAlertParam;
+//import cn.oyzh.fx.db.param.DBTableAlertParam;
 //import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 //import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
 //import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2026-10-09
 // */
-//public class ShellTableAlertParam<?> extends ShellTableAlertParam<MariadbTable> {
+//public class DBTableAlertParam<?> extends DBTableAlertParam<MariadbTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableAlertParam<?>(MariadbTable table) {
+//    public DBTableAlertParam<?>(MariadbTable table) {
 //        super(table);
 //    }
 //

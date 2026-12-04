@@ -30,21 +30,20 @@ import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndexColumn;
-import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import org.junit.AfterClass;
 import org.junit.Assume;
@@ -189,14 +188,14 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             execute("CREATE TABLE " + quoted(table)
                     + " (\"CODE\" VARCHAR(1) NOT NULL PRIMARY KEY, \"LABEL\" VARCHAR(40))");
             DBColumns<Db2Column> columns = new DBColumns<>(client.selectColumns(
-                    new ShellColumnSelectParam(SCHEMA, SCHEMA, table)));
+                    new DBColumnSelectParam(SCHEMA, SCHEMA, table)));
             Db2Record record = new Db2Record(columns);
             record.putValue("CODE", "C");
             record.putValue("LABEL", "aa");
 
             Db2RecordPrimaryKey primaryKey = new Db2RecordPrimaryKey();
             primaryKey.init(columns.column("CODE"), record);
-            ShellRecordInsertParam<Db2RecordPrimaryKey> param = new ShellRecordInsertParam<>(null, SCHEMA);
+            DBRecordInsertParam<Db2RecordPrimaryKey> param = new DBRecordInsertParam<>(null, SCHEMA);
             param.setSchema(SCHEMA);
             param.setTableName(table);
             param.setRecord(record.getRecordData());
@@ -262,7 +261,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             trigger.setPolicy("AFTER INSERT");
             trigger.setDefinition("INSERT INTO " + quoted(log)
                     + "(\"name\") VALUES ('renamed trigger')");
-            ShellTableCreateParam<Db2Table> sourceParam = new ShellTableCreateParam<>(table);
+            DBTableCreateParam<Db2Table> sourceParam = new DBTableCreateParam<>(table);
             sourceParam.setTable(table);
             sourceParam.setColumns(DBColumns.of(List.of(id, parentIdColumn, age)));
             sourceParam.setChecks(DBChecks.of(List.of(check)));
@@ -289,7 +288,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             inbound.setReferencedTable(source);
             inbound.setReferencedColumns(List.of("id"));
             inbound.setDeletePolicy("CASCADE");
-            ShellTableCreateParam<Db2Table> childParam = new ShellTableCreateParam<>(childTable);
+            DBTableCreateParam<Db2Table> childParam = new DBTableCreateParam<>(childTable);
             childParam.setTable(childTable);
             childParam.setColumns(DBColumns.of(List.of(childId, sourceId)));
             childParam.setForeignKeys(DBForeignKeys.of(List.of(inbound)));
@@ -316,7 +315,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertEquals("rename source", client.selectTable(null, SCHEMA, renamed).getComment());
             assertEquals(1, rowCount(renamed));
             assertEquals("valid age", client.selectColumns(
-                    new ShellColumnSelectParam(SCHEMA, SCHEMA, renamed))
+                    new DBColumnSelectParam(SCHEMA, SCHEMA, renamed))
                     .stream().filter(item -> item.getName().equalsIgnoreCase("age"))
                     .findFirst().orElseThrow().getComment());
             assertEquals(1, rowCount(view));
@@ -489,7 +488,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             client.cloneTable(null, "DEMO", "COMPLEX_TYPES", clone, false);
             assertTrue(client.existObject("DEMO", clone, "TABLE"));
             Db2Column generated = client.selectColumns(
-                    new ShellColumnSelectParam("DEMO", "DEMO", clone))
+                    new DBColumnSelectParam("DEMO", "DEMO", clone))
                     .stream()
                     .filter(item -> item.getName().equalsIgnoreCase("VIRTUAL_TEXT"))
                     .findFirst().orElse(null);
@@ -541,7 +540,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             changed.setDefinition("SELECT \"id\", UPPER(\"name\") AS \"name\" FROM "
                     + quoted(table));
             changed.setComment("view updated");
-            ShellViewAlertParam<Db2View> alert = new ShellViewAlertParam<>(changed);
+            DBViewAlertParam<Db2View> alert = new DBViewAlertParam<>(changed);
             alert.setSchema(SCHEMA);
             alert.setView(changed);
             client.alertView(alert);
@@ -583,7 +582,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             changed.setIncrementBy(BigInteger.valueOf(5));
             changed.setCurrentVal(BigInteger.valueOf(500));
             changed.setCacheSize(BigInteger.TEN);
-            ShellSequenceAlertParam<Db2Sequence> alert = new ShellSequenceAlertParam<>(null, SCHEMA);
+            DBSequenceAlertParam<Db2Sequence> alert = new DBSequenceAlertParam<>(null, SCHEMA);
             alert.setSchema(SCHEMA);
             alert.setSequence(changed);
             client.alertSequence(alert);
@@ -617,7 +616,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertNotNull(loaded.getCreateDefinition());
 
             Db2Function changed = function(function, 2);
-            ShellFunctionAlertParam<Db2Function> alert = new ShellFunctionAlertParam<>(null, SCHEMA);
+            DBFunctionAlertParam<Db2Function> alert = new DBFunctionAlertParam<>(null, SCHEMA);
             alert.setSchema(SCHEMA);
             alert.setFunction(changed);
             client.alertFunction(alert);
@@ -653,7 +652,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertEquals(6, scalar("SELECT \"id\" AS \"value\" FROM " + quoted(table)));
 
             Db2Procedure changed = procedure(procedure, table, "value + 2");
-            ShellProcedureAlertParam<Db2Procedure> alert = new ShellProcedureAlertParam<>(null, SCHEMA);
+            DBProcedureAlertParam<Db2Procedure> alert = new DBProcedureAlertParam<>(null, SCHEMA);
             alert.setSchema(SCHEMA);
             alert.setProcedure(changed);
             client.alertProcedure(alert);
@@ -724,7 +723,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         value.setType("VARCHAR");
         value.setSize(64);
         value.setNullable(true);
-        ShellTableCreateParam<Db2Table> param = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<Db2Table> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, value)));
         if (withObjects) {
@@ -755,7 +754,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         view.setName(name);
         view.setDefinition(definition);
         view.setComment(comment);
-        ShellViewCreateParam<Db2View> param = new ShellViewCreateParam<>(view);
+        DBViewCreateParam<Db2View> param = new DBViewCreateParam<>(view);
         param.setSchema(SCHEMA);
         param.setView(view);
         client.createView(param);
@@ -776,7 +775,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     private static void createSequence(Db2Sequence sequence) {
-        ShellSequenceCreateParam<Db2Sequence> param = new ShellSequenceCreateParam<>(null, SCHEMA);
+        DBSequenceCreateParam<Db2Sequence> param = new DBSequenceCreateParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
         param.setSequence(sequence);
         client.createSequence(param);
@@ -793,7 +792,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     private static void createFunction(String name, int delta) {
-        ShellFunctionCreateParam<Db2Function> param = new ShellFunctionCreateParam<>(null, SCHEMA);
+        DBFunctionCreateParam<Db2Function> param = new DBFunctionCreateParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
         param.setFunction(function(name, delta));
         client.createFunction(param);
@@ -810,7 +809,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     private static void createProcedure(String name, String table, String expression) {
-        ShellProcedureCreateParam<Db2Procedure> param = new ShellProcedureCreateParam<>(null, SCHEMA);
+        DBProcedureCreateParam<Db2Procedure> param = new DBProcedureCreateParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
         param.setProcedure(procedure(name, table, expression));
         client.createProcedure(param);

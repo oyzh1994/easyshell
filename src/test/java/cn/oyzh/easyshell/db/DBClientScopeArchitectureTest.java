@@ -3,14 +3,14 @@ package cn.oyzh.easyshell.db;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBConnectionScope;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import org.junit.Test;
 
 import java.lang.reflect.Method;
@@ -141,20 +141,20 @@ public class DBClientScopeArchitectureTest {
     public void testClientDeclaresGenericDesignParams() {
         // 各客户端必须以通用参数对象实现设计入口，避免落到 DBClient 的空实现
         for (Class<?> client : CLIENTS) {
-            this.assertDesignMethod(client, "createView", ShellViewCreateParam.class);
-            this.assertDesignMethod(client, "alertView", ShellViewAlertParam.class);
+            this.assertDesignMethod(client, "createView", DBViewCreateParam.class);
+            this.assertDesignMethod(client, "alertView", DBViewAlertParam.class);
         }
         for (Class<?> client : FUNCTION_CLIENTS) {
-            this.assertDesignMethod(client, "createFunction", ShellFunctionCreateParam.class);
-            this.assertDesignMethod(client, "alertFunction", ShellFunctionAlertParam.class);
+            this.assertDesignMethod(client, "createFunction", DBFunctionCreateParam.class);
+            this.assertDesignMethod(client, "alertFunction", DBFunctionAlertParam.class);
         }
         for (Class<?> client : PROCEDURE_CLIENTS) {
-            this.assertDesignMethod(client, "createProcedure", ShellProcedureCreateParam.class);
-            this.assertDesignMethod(client, "alertProcedure", ShellProcedureAlertParam.class);
+            this.assertDesignMethod(client, "createProcedure", DBProcedureCreateParam.class);
+            this.assertDesignMethod(client, "alertProcedure", DBProcedureAlertParam.class);
         }
         for (Class<?> client : SEQUENCE_CLIENTS) {
-            this.assertDesignMethod(client, "createSequence", ShellSequenceCreateParam.class);
-            this.assertDesignMethod(client, "alertSequence", ShellSequenceAlertParam.class);
+            this.assertDesignMethod(client, "createSequence", DBSequenceCreateParam.class);
+            this.assertDesignMethod(client, "alertSequence", DBSequenceAlertParam.class);
         }
     }
 

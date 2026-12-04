@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.sqlite.function;
 //
-//import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+//import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 //
 ///**
 // * SQLite创建函数参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-11-02
 // */
-//public class SQLiteCreateFunctionParam extends ShellFunctionCreateParam<SQLiteFunction> {
+//public class SQLiteCreateFunctionParam extends DBFunctionCreateParam<SQLiteFunction> {
 //    /**
 //     * 构造参数
 //     *

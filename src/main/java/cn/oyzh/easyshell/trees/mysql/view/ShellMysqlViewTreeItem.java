@@ -1,13 +1,13 @@
 package cn.oyzh.easyshell.trees.mysql.view;
 
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
@@ -196,7 +196,7 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
      * @return 分页结果
      */
     public Paging<MysqlRecord> recordPage(long pageNo, long limit, List<MysqlRecordFilter> filters, List<MysqlColumn> columns) {
-        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
+        DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -228,7 +228,7 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
      * @return 受影响行数
      */
     public long insertRecord(DBRecordData recordData, MysqlRecordPrimaryKey primaryKey) {
-        ShellRecordInsertParam<MysqlRecordPrimaryKey> param = new ShellRecordInsertParam<>(this.dbName(), null);
+        DBRecordInsertParam<MysqlRecordPrimaryKey> param = new DBRecordInsertParam<>(this.dbName(), null);
         param.setRecord(recordData);
         param.setDbName(this.dbName());
         param.setPrimaryKey(primaryKey);
@@ -243,7 +243,7 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
      * @return 受影响行数
      */
     public long deleteRecord(DBRecordData recordData) {
-        ShellRecordDeleteParam<MysqlRecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), null);
+        DBRecordDeleteParam<MysqlRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
         param.setRecord(recordData);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
@@ -257,7 +257,7 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
      * @return 受影响行数
      */
     public long deleteRecord(MysqlRecordPrimaryKey primaryKey) {
-        ShellRecordDeleteParam<MysqlRecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), null);
+        DBRecordDeleteParam<MysqlRecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -271,7 +271,7 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
      * @return 视图记录
      */
     public MysqlRecord selectRecord(MysqlRecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), null);
+        DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -286,7 +286,7 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
      * @return 受影响行数
      */
     public long updateRecord(DBRecordData recordData, MysqlRecordPrimaryKey primaryKey) {
-        ShellRecordUpdateParam<MysqlRecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), null);
+        DBRecordUpdateParam<MysqlRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -302,7 +302,7 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
      * @return 受影响行数
      */
     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        ShellRecordUpdateParam<MysqlRecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), null);
+        DBRecordUpdateParam<MysqlRecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
         param.setUpdateRecord(recordData);

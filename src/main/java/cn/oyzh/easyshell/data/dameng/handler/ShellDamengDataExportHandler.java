@@ -20,7 +20,7 @@ import cn.oyzh.easyshell.data.db.file.ShellDBSqlTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBTxtTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBTypeFileWriter;
 import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
@@ -140,7 +140,7 @@ public class ShellDamengDataExportHandler extends DBDataExportHandler {
                         // 正常导出
                         if (table.getRecords() == null) {
                             long start1 = System.currentTimeMillis();
-                            ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.schema);
+                            DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.schema);
                             param.setStart(start);
                             param.setReadonly(true);
                             param.setColumns(columns);

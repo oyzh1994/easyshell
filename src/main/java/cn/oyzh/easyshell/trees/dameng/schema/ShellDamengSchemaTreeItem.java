@@ -46,19 +46,19 @@ import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -328,7 +328,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param param 创建表参数
      */
-    public void createTable(ShellTableCreateParam<?> param) {
+    public void createTable(DBTableCreateParam<?> param) {
         this.client().createTable(param);
     }
 
@@ -343,8 +343,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public ShellTableCreateParam<DamengTable > createTableParam(DamengTable table, DBColumns<DamengColumn> columns, DBIndexs<DamengIndex> indexes, DBForeignKeys<DamengForeignKey> foreignKeys, DBTriggers<DamengTrigger> triggers, DBChecks<DamengCheck> checks) {
-        ShellTableCreateParam<DamengTable > param = new ShellTableCreateParam<>(table);
+    public DBTableCreateParam<DamengTable > createTableParam(DamengTable table, DBColumns<DamengColumn> columns, DBIndexs<DamengIndex> indexes, DBForeignKeys<DamengForeignKey> foreignKeys, DBTriggers<DamengTrigger> triggers, DBChecks<DamengCheck> checks) {
+        DBTableCreateParam<DamengTable > param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -373,7 +373,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param param 修改表参数
      */
-    public void alterTable(ShellTableAlertParam<?> param) {
+    public void alterTable(DBTableAlertParam<?> param) {
         this.client().alertTable(param);
     }
 
@@ -388,8 +388,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public ShellTableAlertParam<DamengTable> alterTableParam(DamengTable table, DBColumns<DamengColumn> columns, DBIndexs<DamengIndex> indexes, DBForeignKeys<DamengForeignKey> foreignKeys, DBTriggers<DamengTrigger> triggers, DBChecks<DamengCheck> checks) {
-        ShellTableAlertParam<DamengTable> param = new ShellTableAlertParam<>(table);
+    public DBTableAlertParam<DamengTable> alterTableParam(DamengTable table, DBColumns<DamengColumn> columns, DBIndexs<DamengIndex> indexes, DBForeignKeys<DamengForeignKey> foreignKeys, DBTriggers<DamengTrigger> triggers, DBChecks<DamengCheck> checks) {
+        DBTableAlertParam<DamengTable> param = new DBTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -524,7 +524,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param function 函数对象
      */
     public void createFunction(DamengFunction function) {
-        ShellFunctionCreateParam<DamengFunction> param = new ShellFunctionCreateParam<>(null, this.schema());
+        DBFunctionCreateParam<DamengFunction> param = new DBFunctionCreateParam<>(null, this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
         this.client().createFunction(param);
@@ -536,7 +536,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param function 函数对象
      */
     public void alertFunction(DamengFunction function) {
-        ShellFunctionAlertParam<DamengFunction> param = new ShellFunctionAlertParam<>(null, this.schema());
+        DBFunctionAlertParam<DamengFunction> param = new DBFunctionAlertParam<>(null, this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
         this.client().alertFunction(param);
@@ -577,7 +577,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param procedure 过程对象
      */
     public void createProcedure(DamengProcedure procedure) {
-        ShellProcedureCreateParam<DamengProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), this.schema());
+        DBProcedureCreateParam<DamengProcedure> param = new DBProcedureCreateParam<>(this.dbName(), this.schema());
         param.setProcedure(procedure);
         this.client().createProcedure(param);
     }
@@ -588,7 +588,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param procedure 过程对象
      */
     public void alertProcedure(DamengProcedure procedure) {
-        ShellProcedureAlertParam<DamengProcedure> param = new ShellProcedureAlertParam<>(this.dbName(), this.schema());
+        DBProcedureAlertParam<DamengProcedure> param = new DBProcedureAlertParam<>(this.dbName(), this.schema());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
     }
@@ -628,7 +628,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param view 视图对象
      */
     public void createView(DamengView view) {
-        ShellViewCreateParam<DamengView> param = new ShellViewCreateParam<DamengView>(view);
+        DBViewCreateParam<DamengView> param = new DBViewCreateParam<DamengView>(view);
         param.setView(view);
         this.client().createView(param);
     }
@@ -639,7 +639,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param view 视图对象
      */
     public void alertView(DamengView view) {
-        ShellViewAlertParam<DamengView> param = new ShellViewAlertParam<DamengView>(view);
+        DBViewAlertParam<DamengView> param = new DBViewAlertParam<DamengView>(view);
         param.setView(view);
         this.client().alertView(param);
     }
@@ -678,7 +678,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param param 删除记录参数
      * @return 受影响行数
      */
-    public long deleteRecord(ShellRecordDeleteParam<?> param) {
+    public long deleteRecord(DBRecordDeleteParam<?> param) {
         return this.client().deleteRecord(param);
     }
 
@@ -709,7 +709,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表列列表
      */
     public List<DamengColumn> columns(String tableName) {
-        ShellColumnSelectParam param = new ShellColumnSelectParam(null, this.schema(), tableName);
+        DBColumnSelectParam param = new DBColumnSelectParam(null, this.schema(), tableName);
         param.setSchema(this.schema());
         param.setTableName(tableName);
         return this.client().selectColumns(param);
@@ -741,7 +741,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param param 查询记录参数
      * @return 记录
      */
-    public DamengRecord selectRecord(ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param) {
+    public DamengRecord selectRecord(DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param) {
         return this.client().selectRecord(param);
     }
 
@@ -831,7 +831,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param sequence 序列对象
      */
     public void createSequence(DamengSequence sequence) {
-        ShellSequenceCreateParam<DamengSequence> param = new ShellSequenceCreateParam<>(this.dbName(), this.schema());
+        DBSequenceCreateParam<DamengSequence> param = new DBSequenceCreateParam<>(this.dbName(), this.schema());
         param.setSequence(sequence);
         this.client().createSequence(param);
     }
@@ -842,7 +842,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param sequence 序列对象
      */
     public void alertSequence(DamengSequence sequence) {
-        ShellSequenceAlertParam<DamengSequence> param = new ShellSequenceAlertParam<>(this.dbName(), this.schema());
+        DBSequenceAlertParam<DamengSequence> param = new DBSequenceAlertParam<>(this.dbName(), this.schema());
         param.setSequence(sequence);
         this.client().alertSequence(param);
     }

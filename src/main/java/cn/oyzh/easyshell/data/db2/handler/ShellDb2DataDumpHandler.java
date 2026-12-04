@@ -5,9 +5,9 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellTableSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.db2.column.Db2Column;
@@ -199,7 +199,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception            异常
      */
     protected void dumpTable() throws Exception {
-        ShellTableSelectParam selectTableParam = new ShellTableSelectParam(null, this.schema);
+        DBTableSelectParam selectTableParam = new DBTableSelectParam(null, this.schema);
         selectTableParam.setFull(true);
         selectTableParam.setSchema(this.schema);
         this.message("select tables");
@@ -248,7 +248,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
         this.message("Dumping Table " + table.getName());
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropTable, createDefinition));
         // 查询字段
-        DBColumns<Db2Column> columns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, table.getName())));
+        DBColumns<Db2Column> columns = new DBColumns<>(this.dbClient.selectColumns(new DBColumnSelectParam(this.schema, this.schema, table.getName())));
         // 设置字段注释
         for (Db2Column column : columns) {
             String tableComment = """
@@ -306,7 +306,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.schema);
+                DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.schema);
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);

@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.mysql;
 
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
@@ -118,13 +118,13 @@ public class MysqlComplexDataFixtureTest {
             client.executeSqlSimple(TARGET_DB, "CREATE TABLE `" + TABLE
                     + "` LIKE `" + SOURCE_DB + "`.`" + TABLE + "`");
 
-            List<MysqlColumn> columns = client.selectColumns(new ShellColumnSelectParam(SOURCE_DB, SOURCE_DB, TABLE));
+            List<MysqlColumn> columns = client.selectColumns(new DBColumnSelectParam(SOURCE_DB, SOURCE_DB, TABLE));
             DBColumns<MysqlColumn> mysqlColumns = new DBColumns<>(columns);
             for (int i = 1; i <= 10; i++) {
                 insertRow(client, mysqlColumns, i);
             }
 
-            ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(SOURCE_DB, null);
+            DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(SOURCE_DB, null);
             selectParam.setDbName(SOURCE_DB);
             selectParam.setTableName(TABLE);
             selectParam.setColumns(columns);
@@ -146,10 +146,10 @@ public class MysqlComplexDataFixtureTest {
 
     private static List<MysqlRecord> selectRecords(ShellMysqlClient client,
                                                    String database, String table) {
-        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(database, null);
+        DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new DBRecordSelectParam<>(database, null);
         param.setDbName(database);
         param.setTableName(table);
-        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, database, table)));
+        param.setColumns(client.selectColumns(new DBColumnSelectParam(database, database, table)));
         return client.selectRecords(param);
     }
 
@@ -159,7 +159,7 @@ public class MysqlComplexDataFixtureTest {
 
         MysqlRecordPrimaryKey primaryKey = new MysqlRecordPrimaryKey();
         primaryKey.init(columns.column("id"), record);
-        ShellRecordInsertParam<MysqlRecordPrimaryKey> param = new ShellRecordInsertParam<>(SOURCE_DB, null);
+        DBRecordInsertParam<MysqlRecordPrimaryKey> param = new DBRecordInsertParam<>(SOURCE_DB, null);
         param.setDbName(SOURCE_DB);
         param.setTableName(TABLE);
         param.setRecord(record.getRecordData());

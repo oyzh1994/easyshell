@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -23,7 +23,7 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建视图参数
      */
-    private void _generate(ShellViewCreateParam<?> param) {
+    private void _generate(DBViewCreateParam<?> param) {
         SqlServerView view = (SqlServerView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
@@ -64,7 +64,7 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL列表
      */
-    public List<String> generate(ShellViewCreateParam<?> param) {
+    public List<String> generate(DBViewCreateParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -75,7 +75,7 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public String generateSingle(ShellViewCreateParam<?> param) {
+    public String generateSingle(DBViewCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -86,7 +86,7 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellViewCreateParam<?> param) {
+    public static List<String> generateSql(DBViewCreateParam<?> param) {
         return new SqlServerViewCreateSqlGenerator().generate(param);
     }
 
@@ -96,7 +96,7 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellViewCreateParam<?> param) {
+    public static String generateSqlSingle(DBViewCreateParam<?> param) {
         return new SqlServerViewCreateSqlGenerator().generateSingle(param);
     }
 }

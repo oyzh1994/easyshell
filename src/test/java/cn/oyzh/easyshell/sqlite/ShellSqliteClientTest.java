@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.sqlite;
 
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -196,7 +196,7 @@ public class ShellSqliteClientTest {
                             + "INSERT INTO item(name) VALUES('view row'), (NULL), ('NULL');"
                             + "CREATE VIEW item_view AS SELECT id, name FROM item;"));
 
-            ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> viewParam = new ShellRecordSelectParam<>("main", null);
+            DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> viewParam = new DBRecordSelectParam<>("main", null);
             viewParam.setTableName("item_view");
             viewParam.setStart(0L);
             viewParam.setLimit(10L);
@@ -232,7 +232,7 @@ public class ShellSqliteClientTest {
                             + "total REAL GENERATED ALWAYS AS (price * 2) VIRTUAL);"
                             + "INSERT INTO item(price) VALUES(12.5);"));
 
-            ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>("main", null);
+            DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new DBRecordSelectParam<>("main", null);
             param.setDbName("main");
             param.setTableName("item");
             param.setStart(0L);

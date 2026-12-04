@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
 import cn.oyzh.easyshell.data.h2.handler.H2DataImportHandler;
 import cn.oyzh.easyshell.data.h2.handler.H2DataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.h2.handler.H2DataTransportHandler;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
@@ -260,7 +260,7 @@ public class H2DesignAndDataTest {
             importHandler.importMode("2");
             importHandler.doAction();
 
-            ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(null, "PUBLIC");
+            DBRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new DBRecordSelectParam<>(null, "PUBLIC");
             param.setDbName("PUBLIC");
             param.setTableName("JSON_TARGET");
             Assert.assertEquals(2, client.selectRecords(param).size());
@@ -335,8 +335,8 @@ public class H2DesignAndDataTest {
             try {
                 DBQueryResults<ShellH2ExecuteResult> restored = restore.executeSql(null, restore.schema(), dumpSql);
                 Assert.assertTrue(restored.getErrMsg(), restored.isSuccess());
-                ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> restoreParam =
-                        new ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>("SRC", null);
+                DBRecordSelectParam<H2Column, H2RecordPrimaryKey> restoreParam =
+                        new DBRecordSelectParam<H2Column, H2RecordPrimaryKey>("SRC", null);
                 restoreParam.setTableName("ITEM");
                 Assert.assertEquals(1, restore.selectRecords(restoreParam).size());
                 Assert.assertNotNull(restore.selectView("SRC", null, "ITEM_VIEW"));
@@ -370,8 +370,8 @@ public class H2DesignAndDataTest {
                 view.setName("ITEM_VIEW");
                 transport.setViews(List.of(view));
                 transport.doAction();
-                ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> targetParam =
-                        new ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>("TGT", null);
+                DBRecordSelectParam<H2Column, H2RecordPrimaryKey> targetParam =
+                        new DBRecordSelectParam<H2Column, H2RecordPrimaryKey>("TGT", null);
                 targetParam.setTableName("ITEM");
                 Assert.assertEquals(1, target.selectRecords(targetParam).size());
                 Assert.assertNotNull(target.selectView("TGT", null, "ITEM_VIEW"));
@@ -419,7 +419,7 @@ public class H2DesignAndDataTest {
             run.file(dumpFile.toFile());
             run.doAction();
 
-            ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(null, "TGT");
+            DBRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new DBRecordSelectParam<>(null, "TGT");
             param.setDbName("TGT");
             param.setTableName("ITEM");
             Assert.assertEquals(1, client.selectRecords(param).size());
@@ -521,7 +521,7 @@ public class H2DesignAndDataTest {
             transport.setTables(List.of(table));
             transport.doAction();
 
-            ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(null, "TGT");
+            DBRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new DBRecordSelectParam<>(null, "TGT");
             param.setDbName("TGT");
             param.setTableName("ITEM");
             Assert.assertEquals(1, client.selectRecords(param).size());

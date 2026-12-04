@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.mysql.generator.function;
 
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.function.MysqlFunction;
@@ -24,7 +24,7 @@ public class MysqlFunctionAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改函数参数
      */
-    private void _generate(ShellFunctionAlertParam<?> param) {
+    private void _generate(DBFunctionAlertParam<?> param) {
         String fullName = DBUtil.wrap(param.getDbName(), param.getFunctionName(), DBDialect.MYSQL);
         MysqlFunction function = (MysqlFunction) param.getFunction();
 
@@ -88,7 +88,7 @@ public class MysqlFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL列表
      */
-    public List<String> generate(ShellFunctionAlertParam<?> param) {
+    public List<String> generate(DBFunctionAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -99,7 +99,7 @@ public class MysqlFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public String generateSingle(ShellFunctionAlertParam<?> param) {
+    public String generateSingle(DBFunctionAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -110,7 +110,7 @@ public class MysqlFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellFunctionAlertParam<?> param) {
+    public static List<String> generateSql(DBFunctionAlertParam<?> param) {
         return new MysqlFunctionAlertSqlGenerator().generate(param);
     }
 
@@ -120,7 +120,7 @@ public class MysqlFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellFunctionAlertParam<?> param) {
+    public static String generateSqlSingle(DBFunctionAlertParam<?> param) {
         return new MysqlFunctionAlertSqlGenerator().generateSingle(param);
     }
 }

@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlite;
 
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
@@ -117,7 +117,7 @@ public class SQLiteComplexDataFixtureTest {
         values.forEach(record::putValue);
         SQLiteRecordPrimaryKey primaryKey = new SQLiteRecordPrimaryKey();
         primaryKey.init(record.getColumns().column("id"), record);
-        ShellRecordInsertParam<SQLiteRecordPrimaryKey> param = new ShellRecordInsertParam<>("main", null);
+        DBRecordInsertParam<SQLiteRecordPrimaryKey> param = new DBRecordInsertParam<>("main", null);
         param.setTableName(table);
         param.setRecord(record.getRecordData());
         param.setPrimaryKey(primaryKey);

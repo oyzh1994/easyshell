@@ -35,7 +35,6 @@ import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewCreateSqlGenera
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
@@ -64,30 +63,30 @@ import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
-import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
-import cn.oyzh.fx.db.param.ShellIndexSelectParam;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
-import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellTableSelectParam;
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
-import cn.oyzh.fx.db.param.ShellTypeSelectParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
-import cn.oyzh.fx.db.param.ShellViewSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableSelectParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.sql.DBSqlParser;
@@ -659,7 +658,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertFunction(ShellFunctionAlertParam<?> param) {
+    public void alertFunction(DBFunctionAlertParam<?> param) {
         String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -698,7 +697,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 触发器列表
      */
     public List<PostgresqlTrigger> selectTriggers(String database, String schema, String tableName) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam(database, schema, null);
+        DBTriggerSelectParam param = new DBTriggerSelectParam(database, schema, null);
         param.setFull(true);
         param.setDbName(database);
         param.setSchema(schema);
@@ -712,7 +711,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //     * @param param 参数
     //     * @return 触发器列表
     //     */
-    //    public List<PostgresqlTrigger> selectTriggers(ShellTriggerSelectParam param) {
+    //    public List<PostgresqlTrigger> selectTriggers(DBTriggerSelectParam param) {
     //        try {
     //            //            String sql = """
     //            //                        SELECT
@@ -778,7 +777,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 触发器列表
      */
-    public DBObjects<PostgresqlTrigger> selectTriggers(ShellTriggerSelectParam param) {
+    public DBObjects<PostgresqlTrigger> selectTriggers(DBTriggerSelectParam param) {
         try {
             //            String sql = """
             //                        SELECT
@@ -923,7 +922,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 序列列表
      */
     public List<PostgresqlSequence> selectSequences(String database, String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
+        DBSequenceSelectParam param = new DBSequenceSelectParam(database, schema, null);
         param.setFull(true);
         param.setDbName(database);
         param.setSchema(schema);
@@ -936,7 +935,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 触发器列表
      */
-    public DBObjects<PostgresqlSequence> selectSequences(ShellSequenceSelectParam param) {
+    public DBObjects<PostgresqlSequence> selectSequences(DBSequenceSelectParam param) {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -1330,7 +1329,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //     * @return 表列表
     //     */
     //    public List<PostgresqlTable> selectTablesSimple(String database, String schema) {
-    //        ShellTableSelectParam param = new ShellTableSelectParam(database, schema);
+    //        DBTableSelectParam param = new DBTableSelectParam(database, schema);
     //        param.setFull(false);
     //        param.setDbName(database);
     //        param.setSchema(schema);
@@ -1343,7 +1342,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 表列表
      */
-    public List<PostgresqlTable> selectTables(ShellTableSelectParam param) {
+    public List<PostgresqlTable> selectTables(DBTableSelectParam param) {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -1456,7 +1455,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 字段列表
      */
-    public List<PostgresqlColumn> selectColumns(ShellColumnSelectParam param) {
+    public List<PostgresqlColumn> selectColumns(DBColumnSelectParam param) {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -1823,9 +1822,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录列表
      */
-    public List<PostgresqlRecord> selectRecords(ShellRecordSelectParam<?, ?> p) {
+    public List<PostgresqlRecord> selectRecords(DBRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
-        ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = (ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey>) p;
+        DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = (DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey>) p;
         String database = param.getDbName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
@@ -1876,9 +1875,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录总数
      */
-    public long selectRecordCount(ShellRecordSelectParam<?, ?> p) {
+    public long selectRecordCount(DBRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
-        ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = (ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey>) p;
+        DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = (DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey>) p;
         String database = param.getDbName();
         long count = 0;
         try {
@@ -1911,9 +1910,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 新增参数
      * @return 受影响的行数
      */
-    public long insertRecord(ShellRecordInsertParam<?> p) {
+    public long insertRecord(DBRecordInsertParam<?> p) {
         @SuppressWarnings("unchecked")
-        ShellRecordInsertParam<?> param = (ShellRecordInsertParam<?>) p;
+        DBRecordInsertParam<?> param = (DBRecordInsertParam<?>) p;
         if (param == null || param.getRecord() == null) {
             return 0;
         }
@@ -2042,9 +2041,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 删除参数
      * @return 受影响的行数
      */
-    public long deleteRecord(ShellRecordDeleteParam<?> p) {
+    public long deleteRecord(DBRecordDeleteParam<?> p) {
         @SuppressWarnings("unchecked")
-        ShellRecordDeleteParam<?> param = (ShellRecordDeleteParam<?>) p;
+        DBRecordDeleteParam<?> param = (DBRecordDeleteParam<?>) p;
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -2106,9 +2105,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 修改参数
      * @return 受影响的行数
      */
-    public long updateRecord(ShellRecordUpdateParam<?> p) {
+    public long updateRecord(DBRecordUpdateParam<?> p) {
         @SuppressWarnings("unchecked")
-        ShellRecordUpdateParam<?> param = (ShellRecordUpdateParam<?>) p;
+        DBRecordUpdateParam<?> param = (DBRecordUpdateParam<?>) p;
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -3525,7 +3524,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     //     * @return 表对象
     //     */
     //    public PostgresqlTable selectTableSimple(String database, String schema, String tableName) {
-    //        ShellTableSelectParam param = new ShellTableSelectParam(database, schema);
+    //        DBTableSelectParam param = new DBTableSelectParam(database, schema);
     //        param.setFull(false);
     //        param.setDbName(database);
     //        param.setSchema(schema);
@@ -3539,7 +3538,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 表对象
      */
-    public PostgresqlTable selectTable(ShellTableSelectParam param) {
+    public PostgresqlTable selectTable(DBTableSelectParam param) {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -3604,7 +3603,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 视图对象
      */
     public PostgresqlView selectViewSimple(String database, String schema, String viewName) {
-        ShellViewSelectParam param = new ShellViewSelectParam(database, schema, viewName);
+        DBViewSelectParam param = new DBViewSelectParam(database, schema, viewName);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -3618,7 +3617,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 视图对象
      */
-    public PostgresqlView selectView(ShellViewSelectParam param) {
+    public PostgresqlView selectView(DBViewSelectParam param) {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -3702,7 +3701,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 视图列表
      */
     public List<PostgresqlView> selectViewsSimple(String database, String schema) {
-        ShellViewSelectParam param = new ShellViewSelectParam(database, schema, null);
+        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -3715,7 +3714,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 视图列表
      */
-    public List<PostgresqlView> selectViews(ShellViewSelectParam param) {
+    public List<PostgresqlView> selectViews(DBViewSelectParam param) {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -3864,7 +3863,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createView(ShellViewCreateParam<?> param) {
+    public void createView(DBViewCreateParam<?> param) {
         String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -3909,7 +3908,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void alertView(ShellViewAlertParam<?> param) {
+    public void alertView(DBViewAlertParam<?> param) {
         String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -4050,7 +4049,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数，包含模式名称与索引名称
      * @return 索引列表
      */
-    public List<PostgresqlIndex> selectIndexes(ShellIndexSelectParam param) {
+    public List<PostgresqlIndex> selectIndexes(DBIndexSelectParam param) {
         String database = param.getDbName();
         String schema = param.getScope();
         String indexName = param.getIndexName();
@@ -4267,7 +4266,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existTrigger(String database, String scope, String triggerName) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam(scope, scope, triggerName);
+        DBTriggerSelectParam param = new DBTriggerSelectParam(scope, scope, triggerName);
         param.setDbName(database);
         return !this.selectTriggers(param).isEmpty();
     }
@@ -4282,7 +4281,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     public void dropTrigger(String database, String scope, String triggerName, String tableName) {
         if (StringUtil.isBlank(tableName)) {
-            ShellTriggerSelectParam param = new ShellTriggerSelectParam(scope, scope, triggerName);
+            DBTriggerSelectParam param = new DBTriggerSelectParam(scope, scope, triggerName);
             param.setDbName(database);
             for (PostgresqlTrigger trigger : this.selectTriggers(param)) {
                 tableName = trigger.getTableName();
@@ -4295,7 +4294,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<PostgresqlTypeDefinition> selectTypes(ShellTypeSelectParam param) {
+    public List<PostgresqlTypeDefinition> selectTypes(DBTypeSelectParam param) {
         String database = param.getDbName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
@@ -4369,7 +4368,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 是否存在
      */
     public boolean existType(String database, String scope, String typeName) {
-        ShellTypeSelectParam param = new ShellTypeSelectParam(scope, scope, typeName);
+        DBTypeSelectParam param = new DBTypeSelectParam(scope, scope, typeName);
         param.setDbName(database);
         return !this.selectTypes(param).isEmpty();
     }
@@ -4780,7 +4779,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 记录列表
      */
     @Override
-    public List<PostgresqlRecord> viewRecords(ShellRecordSelectParam<?, ?> param) {
+    public List<PostgresqlRecord> viewRecords(DBRecordSelectParam<?, ?> param) {
         try {
             String database = param.getDbName();
             String schema = param.getSchema();
@@ -4833,8 +4832,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(ShellTableCreateParam<?> p) {
-        ShellTableCreateParam<?> param = (ShellTableCreateParam<?>) p;
+    public void createTable(DBTableCreateParam<?> p) {
+        DBTableCreateParam<?> param = (DBTableCreateParam<?>) p;
         String database = param.dbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -4871,7 +4870,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 修改参数
      */
-    public void alertTable(ShellTableAlertParam<?> param) {
+    public void alertTable(DBTableAlertParam<?> param) {
         String database = param.dbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -5526,7 +5525,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 函数列表
      */
     public List<PostgresqlFunction> selectFunctionsSimple(String database, String schema) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam(database, schema, null);
+        DBFunctionSelectParam param = new DBFunctionSelectParam(database, schema, null);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -5539,7 +5538,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 函数列表
      */
-    public List<PostgresqlFunction> selectFunctions(ShellFunctionSelectParam param) {
+    public List<PostgresqlFunction> selectFunctions(DBFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -5640,7 +5639,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 存储过程列表
      */
     public List<PostgresqlProcedure> selectProceduresSimple(String database, String schema) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam(database, schema, null);
+        DBProcedureSelectParam param = new DBProcedureSelectParam(database, schema, null);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -5653,7 +5652,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 存储过程列表
      */
-    public List<PostgresqlProcedure> selectProcedures(ShellProcedureSelectParam param) {
+    public List<PostgresqlProcedure> selectProcedures(DBProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -5742,7 +5741,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 存储过程对象
      */
     public PostgresqlProcedure selectProcedureSimple(String database, String schema, String procedureName) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam(database, schema, procedureName);
+        DBProcedureSelectParam param = new DBProcedureSelectParam(database, schema, procedureName);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -5756,7 +5755,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 存储过程对象
      */
-    public PostgresqlProcedure selectProcedure(ShellProcedureSelectParam param) {
+    public PostgresqlProcedure selectProcedure(DBProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -5868,7 +5867,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createProcedure(ShellProcedureCreateParam<?> param) {
+    public void createProcedure(DBProcedureCreateParam<?> param) {
         String database = param.getDbName();
         try {
             String sql = PostgresqlProcedureCreateSqlGenerator.generateSqlSingle(param);
@@ -5888,7 +5887,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void alertProcedure(ShellProcedureAlertParam<?> param) {
+    public void alertProcedure(DBProcedureAlertParam<?> param) {
         String database = param.getDbName();
         try {
             String sql = PostgresqlProcedureAlertSqlGenerator.generateSqlSingle(param);
@@ -5934,7 +5933,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 函数对象
      */
     public PostgresqlFunction selectFunctionSimple(String database, String schema, String functionName) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam(database, schema, functionName);
+        DBFunctionSelectParam param = new DBFunctionSelectParam(database, schema, functionName);
         param.setFull(false);
         param.setDbName(database);
         param.setSchema(schema);
@@ -5948,7 +5947,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
-    public PostgresqlFunction selectFunction(ShellFunctionSelectParam param) {
+    public PostgresqlFunction selectFunction(DBFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -6037,7 +6036,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createFunction(ShellFunctionCreateParam<?> param) {
+    public void createFunction(DBFunctionCreateParam<?> param) {
         String database = param.getDbName();
         try {
             String sql = PostgresqlFunctionCreateSqlGenerator.generateSqlSingle(param);
@@ -6057,10 +6056,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录对象
      */
-    public PostgresqlRecord selectRecord(ShellRecordSelectParam<?, ?> p) {
+    public PostgresqlRecord selectRecord(DBRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
-        ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param =
-                (ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey>) p;
+        DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param =
+                (DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey>) p;
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -6306,7 +6305,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     private void cloneSerialSequences(Statement statement, String schema,
                                       String sourceTable, String targetTable) throws Exception {
-        ShellColumnSelectParam param = new ShellColumnSelectParam(null, schema, sourceTable);
+        DBColumnSelectParam param = new DBColumnSelectParam(null, schema, sourceTable);
         param.setSchema(schema);
         param.setTableName(sourceTable);
         List<PostgresqlColumn> columns = this.selectColumns(param);
@@ -6814,7 +6813,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createSequence(ShellSequenceCreateParam<?> param) {
+    public void createSequence(DBSequenceCreateParam<?> param) {
         String database = param.getDbName();
         try {
             String sql = PostgresqlSequenceCreateSqlGenerator.generateSqlSingle(param);
@@ -6880,7 +6879,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
 //    @Override
 //    public List<PostgresqlSequence> selectSequencesSimple(String database, String schema) {
-//        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
+//        DBSequenceSelectParam param = new DBSequenceSelectParam(database, schema, null);
 //        param.setFull(false);
 //        param.setDbName(database);
 //        param.setSchema(schema);
@@ -6909,11 +6908,11 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     public PostgresqlSequence selectSequence(String database, String schema, String sequenceName) {
-        return this.selectSequence(new ShellSequenceSelectParam(database, schema, sequenceName));
+        return this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
     }
 
     @Override
-    public PostgresqlSequence selectSequence(ShellSequenceSelectParam param) {
+    public PostgresqlSequence selectSequence(DBSequenceSelectParam param) {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
@@ -7013,7 +7012,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void alertSequence(ShellSequenceAlertParam<?> param) {
+    public void alertSequence(DBSequenceAlertParam<?> param) {
         String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;

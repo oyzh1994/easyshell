@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.column.H2Column;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
 import javafx.scene.control.ComboBox;
@@ -108,7 +109,7 @@ public class H2ForeignKeyControl extends H2ForeignKey {
         if (this.dbClient == null || StringUtil.isBlank(this.getReferencedTable())) {
             return new ArrayList<>();
         }
-        return this.dbClient.selectColumns(new cn.oyzh.fx.db.param.ShellColumnSelectParam(
+        return this.dbClient.selectColumns(new DBColumnSelectParam(
                 null, this.dbClient.schema(), this.getReferencedTable()));
     }
 

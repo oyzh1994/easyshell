@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.db2.sequence;
 //
-//import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+//import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 //
 ///**
 // * Db2序列告警参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2024-09-14
 // */
-//public class Db2AlertSequenceParam extends ShellSequenceAlertParam<Db2Sequence> {
+//public class Db2AlertSequenceParam extends DBSequenceAlertParam<Db2Sequence> {
 //    /**
 //     * 构造参数
 //     *

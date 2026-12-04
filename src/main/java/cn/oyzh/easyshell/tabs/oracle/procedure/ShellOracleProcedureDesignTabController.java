@@ -10,8 +10,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -323,14 +323,14 @@ public class ShellOracleProcedureDesignTabController extends RichTabController {
         OracleProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellProcedureCreateParam<OracleProcedure> param = new ShellProcedureCreateParam<>(null, this.schema());
+            DBProcedureCreateParam<OracleProcedure> param = new DBProcedureCreateParam<>(null, this.schema());
             param.setProcedure(temp);
             if (StringUtil.isBlank(param.getProcedureName())) {
                 param.setProcedureName("Unnamed_Procedure");
             }
             sql = OracleProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellProcedureAlertParam<OracleProcedure> param = new ShellProcedureAlertParam<>(null, this.schema());
+            DBProcedureAlertParam<OracleProcedure> param = new DBProcedureAlertParam<>(null, this.schema());
             param.setProcedure(temp);
             sql = OracleProcedureAlertSqlGenerator.generateSqlSingle(param);
         }

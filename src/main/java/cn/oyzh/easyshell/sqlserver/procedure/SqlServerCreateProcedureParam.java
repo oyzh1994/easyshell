@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.sqlserver.procedure;
 //
-//import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+//import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 //
 ///**
 // * SqlServer创建存储过程参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class SqlServerCreateProcedureParam extends ShellProcedureCreateParam<SqlServerProcedure> {
+//public class SqlServerCreateProcedureParam extends DBProcedureCreateParam<SqlServerProcedure> {
 //    /**
 //     * 构造参数
 //     *

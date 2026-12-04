@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.sqlserver.sequence;
 //
-//import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+//import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 //
 ///**
 // * SqlServer序列告警参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2024-09-14
 // */
-//public class SqlServerAlertSequenceParam extends ShellSequenceAlertParam<SqlServerSequence> {
+//public class SqlServerAlertSequenceParam extends DBSequenceAlertParam<SqlServerSequence> {
 //    /**
 //     * 构造参数
 //     *

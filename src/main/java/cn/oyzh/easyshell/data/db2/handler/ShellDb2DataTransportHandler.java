@@ -14,9 +14,9 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -164,7 +164,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
         for (DBDataTransportObject table : this.tables) {
             try {
                 List<Db2Column> columns = this.sourceClient.selectColumns(
-                        new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, table.getName()));
+                        new DBColumnSelectParam(this.sourceSchema, this.sourceSchema, table.getName()));
                 for (Db2Column column : columns) {
                     if (column.isObjectType() || column.isCollectionType()) {
                         return true;
@@ -252,14 +252,14 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                DBColumns<Db2Column> columns = new DBColumns<>(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
+                DBColumns<Db2Column> columns = new DBColumns<>(this.sourceClient.selectColumns(new DBColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
                 DBColumns<Db2Column> targetColumns = new DBColumns<>(this.targetClient.selectColumns(
-                        new ShellColumnSelectParam(this.targetSchema, this.targetSchema, tableName)));
+                        new DBColumnSelectParam(this.targetSchema, this.targetSchema, tableName)));
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.sourceSchema);
+                        DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.sourceSchema);
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);
@@ -307,7 +307,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
                 data.put(column, sourceRecord.getValue(column.getName()));
             }
         }
-        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>(this.dbName, this.targetSchema);
+        DBRecordInsertParam<?> param = new DBRecordInsertParam<>(this.dbName, this.targetSchema);
         param.setSchema(this.targetSchema);
         param.setTableName(tableName);
         param.setRecord(data);

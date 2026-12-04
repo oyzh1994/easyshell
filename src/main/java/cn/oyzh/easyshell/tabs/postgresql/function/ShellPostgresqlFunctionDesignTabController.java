@@ -12,8 +12,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -473,14 +473,14 @@ public class ShellPostgresqlFunctionDesignTabController extends RichTabControlle
         PostgresqlFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellFunctionCreateParam<PostgresqlFunction> param = new ShellFunctionCreateParam<>(null, this.schema());
+            DBFunctionCreateParam<PostgresqlFunction> param = new DBFunctionCreateParam<>(null, this.schema());
             param.setFunction(temp);
             if (StringUtil.isBlank(param.getFunctionName())) {
                 param.setFunctionName("Unnamed_Function");
             }
             sql = PostgresqlFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellFunctionAlertParam<PostgresqlFunction> param = new ShellFunctionAlertParam<>(null, this.schema());
+            DBFunctionAlertParam<PostgresqlFunction> param = new DBFunctionAlertParam<>(null, this.schema());
             param.setFunction(temp);
             sql = PostgresqlFunctionAlertSqlGenerator.generateSqlSingle(param);
         }

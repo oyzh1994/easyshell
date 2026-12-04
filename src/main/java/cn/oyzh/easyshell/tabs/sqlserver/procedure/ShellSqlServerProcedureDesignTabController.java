@@ -10,8 +10,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -300,14 +300,14 @@ public class ShellSqlServerProcedureDesignTabController extends RichTabControlle
         SqlServerProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellProcedureCreateParam<SqlServerProcedure> param = new ShellProcedureCreateParam<>(null, this.schema());
+            DBProcedureCreateParam<SqlServerProcedure> param = new DBProcedureCreateParam<>(null, this.schema());
             param.setProcedure(temp);
             if (StringUtil.isBlank(param.getProcedureName())) {
                 param.setProcedureName("Unnamed_Procedure");
             }
             sql = SqlServerProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellProcedureAlertParam<SqlServerProcedure> param = new ShellProcedureAlertParam<>(null, this.schema());
+            DBProcedureAlertParam<SqlServerProcedure> param = new DBProcedureAlertParam<>(null, this.schema());
             param.setProcedure(temp);
             sql = SqlServerProcedureAlertSqlGenerator.generateSqlSingle(param);
         }

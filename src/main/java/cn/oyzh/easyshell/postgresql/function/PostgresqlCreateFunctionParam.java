@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.postgresql.function;
 //
-//import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+//import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 //
 ///**
 // * PostgreSQL创建函数参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class PostgresqlCreateFunctionParam extends ShellFunctionCreateParam<PostgresqlFunction> {
+//public class PostgresqlCreateFunctionParam extends DBFunctionCreateParam<PostgresqlFunction> {
 //    /**
 //     * 构造参数
 //     *

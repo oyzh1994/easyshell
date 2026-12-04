@@ -1,11 +1,6 @@
 package cn.oyzh.easyshell.mysql;
-import cn.oyzh.easyshell.mysql.check.MysqlCheck;
-import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
-import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
-
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
@@ -46,7 +41,7 @@ public class MysqlGeneratedColumnTest {
         stored.setGeneratedExpression("CONCAT(`name`, '-s')");
         stored.setGeneratedStorage("STORED");
 
-        ShellTableCreateParam<MysqlTable> param = new ShellTableCreateParam<>(table());
+        DBTableCreateParam<MysqlTable> param = new DBTableCreateParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(name, virtual, stored)));
         String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
@@ -66,7 +61,7 @@ public class MysqlGeneratedColumnTest {
         generated.setGeneratedExpression("UPPER(`name`)");
         generated.setGeneratedStorage("VIRTUAL");
 
-        ShellTableAlertParam<MysqlTable> param = new ShellTableAlertParam<>(table());
+        DBTableAlertParam<MysqlTable> param = new DBTableAlertParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(generated)));
         String sql = MysqlTableAlertSqlGenerator.generateSqlSingle(param);

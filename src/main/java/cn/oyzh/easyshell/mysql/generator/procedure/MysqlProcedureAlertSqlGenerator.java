@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.routine.MysqlRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -24,7 +24,7 @@ public class MysqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改存储过程参数
      */
-    private void _generate(ShellProcedureAlertParam<?> param) {
+    private void _generate(DBProcedureAlertParam<?> param) {
         String fullName = DBUtil.wrap(param.getDbName(), param.getProcedureName(), DBDialect.MYSQL);
         MysqlProcedure procedure = (MysqlProcedure) param.getProcedure();
         // 删除
@@ -81,7 +81,7 @@ public class MysqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public List<String> generate(ShellProcedureAlertParam<?> param) {
+    public List<String> generate(DBProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -92,7 +92,7 @@ public class MysqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public String generateSingle(ShellProcedureAlertParam<?> param) {
+    public String generateSingle(DBProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -103,7 +103,7 @@ public class MysqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellProcedureAlertParam<?> param) {
+    public static List<String> generateSql(DBProcedureAlertParam<?> param) {
         return new MysqlProcedureAlertSqlGenerator().generate(param);
     }
 
@@ -113,7 +113,7 @@ public class MysqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellProcedureAlertParam<?> param) {
+    public static String generateSqlSingle(DBProcedureAlertParam<?> param) {
         return new MysqlProcedureAlertSqlGenerator().generateSingle(param);
     }
 }

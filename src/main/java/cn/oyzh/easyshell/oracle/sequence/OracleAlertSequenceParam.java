@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.oracle.sequence;
 //
-//import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+//import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 //
 ///**
 // * Oracle序列告警参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2024-09-14
 // */
-//public class OracleAlertSequenceParam extends ShellSequenceAlertParam<OracleSequence> {
+//public class OracleAlertSequenceParam extends DBSequenceAlertParam<OracleSequence> {
 //    /**
 //     * 构造参数
 //     *

@@ -1,13 +1,5 @@
 package cn.oyzh.easyshell.db.index;
-import cn.oyzh.easyshell.dameng.index.DamengIndex;
-import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
-import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-import cn.oyzh.easyshell.oracle.index.OracleIndex;
-import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
-import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
-import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
-
-import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.easyshell.event.db.index.ShellIndexRenamedEvent;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
 import cn.oyzh.easyshell.tabs.db.index.ShellIndexDesignTabController;
@@ -395,19 +387,19 @@ public class ShellIndexSharedTest {
             assertNotNull(client.getSimpleName(),
                     client.getMethod("selectIndexes", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getDeclaredMethod("selectIndexes", ShellIndexSelectParam.class));
+                    client.getDeclaredMethod("selectIndexes", DBIndexSelectParam.class));
         }
     }
 
     @Test
     public void selectIndexParamBean() {
-        ShellIndexSelectParam param = new ShellIndexSelectParam("SCOPE", "SCOPE", "IDX_NAME");
+        DBIndexSelectParam param = new DBIndexSelectParam("SCOPE", "SCOPE", "IDX_NAME");
         assertEquals("SCOPE", param.getScope());
         assertEquals("IDX_NAME", param.getIndexName());
-        ShellIndexSelectParam all = new ShellIndexSelectParam("SCOPE", "SCOPE", null);
+        DBIndexSelectParam all = new DBIndexSelectParam("SCOPE", "SCOPE", null);
         assertEquals("SCOPE", all.getScope());
         assertNull(all.getIndexName());
-        ShellIndexSelectParam bean = new ShellIndexSelectParam("DB", null, "IDX");
+        DBIndexSelectParam bean = new DBIndexSelectParam("DB", null, "IDX");
         assertEquals("DB", bean.getScope());
         assertEquals("IDX", bean.getIndexName());
     }

@@ -1,6 +1,5 @@
 package cn.oyzh.easyshell.util.mysql;
 
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.common.util.CollectionUtil;
@@ -375,11 +374,11 @@ public class ShellMysqlUtil {
     //  * @param columns 字段列表
     //  * @param record  记录
     //  */
-    // public static ShellRecordInsertParam<?> toInsertRecordParam(DBColumns<MysqlColumn> columns, MysqlRecord record) {
+    // public static DBRecordInsertParam<?> toInsertRecordParam(DBColumns<MysqlColumn> columns, MysqlRecord record) {
     //     MysqlColumn column = columns.getFirst();
     //     MysqlRecordData recordData = record.getRecordData();
     //     MysqlRecordPrimaryKey primaryKey = initPrimaryKey(columns, record);
-    //     ShellRecordInsertParam<?> insertRecordParam = new ShellRecordInsertParam<>();
+    //     DBRecordInsertParam<?> insertRecordParam = new DBRecordInsertParam<>();
     //     insertRecordParam.setRecord(recordData);
     //     insertRecordParam.setPrimaryKey(primaryKey);
     //     insertRecordParam.setDbName(column.getDbName());

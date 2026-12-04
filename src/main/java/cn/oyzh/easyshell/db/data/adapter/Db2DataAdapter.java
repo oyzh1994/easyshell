@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
@@ -80,7 +80,7 @@ public class Db2DataAdapter implements ShellDataAdapter {
 
     @Override
     public List<? extends DBColumn> columns(Object client, String schema, String objectName) {
-        return ((ShellDb2Client) client).selectColumns(new ShellColumnSelectParam(schema, schema, objectName));
+        return ((ShellDb2Client) client).selectColumns(new DBColumnSelectParam(schema, schema, objectName));
     }
 
     @Override

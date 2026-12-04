@@ -5,8 +5,8 @@ import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
@@ -172,13 +172,13 @@ public class ShellMysqlDataDumpHandler extends DBDataDumpHandler {
         String line2 = "-- Records of " + tableName;
         String line3 = "-- ----------------------------";
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3));
-        DBColumns<MysqlColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.dbName, tableName)));
+        DBColumns<MysqlColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new DBColumnSelectParam(this.dbName, this.dbName, tableName)));
         while (true) {
             long nextStart = start + this.queryLimit;
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName, null);
+                DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName, null);
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);

@@ -8,7 +8,7 @@ import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -26,7 +26,7 @@ public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建函数参数
      */
-    private void _generate(ShellFunctionCreateParam<?> param) {
+    private void _generate(DBFunctionCreateParam<?> param) {
         SqlServerFunction function = (SqlServerFunction) param.getFunction();
         String definition = ShellSqlServerHelper.normalizeFunctionDefinition(function.getDefinition());
         String schema = StringUtil.isNotBlank(function.getSchema()) ? function.getSchema() : param.getSchema();
@@ -123,7 +123,7 @@ public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public String generateSingle(ShellFunctionCreateParam<?> param) {
+    public String generateSingle(DBFunctionCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -134,7 +134,7 @@ public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellFunctionCreateParam<?> param) {
+    public static String generateSqlSingle(DBFunctionCreateParam<?> param) {
         return new SqlServerFunctionCreateSqlGenerator().generateSingle(param);
     }
 }

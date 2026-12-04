@@ -13,6 +13,7 @@ import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataImportHandler;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 import java.io.File;
 import java.util.List;
@@ -62,7 +63,7 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
         // 目标表名可能来自文件名或用户输入，归一化为数据库中的实际名称
         String tableName = this.client.canonicalObjectName(file.getTargetTableName());
         List<H2Column> columns = this.client.selectColumns(
-                new cn.oyzh.fx.db.param.ShellColumnSelectParam(null, this.schema, tableName));
+                new DBColumnSelectParam(null, this.schema, tableName));
         if (columns.isEmpty()) {
             throw new IllegalArgumentException("H2 target table has no columns: " + tableName);
         }

@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -23,7 +23,7 @@ public class OracleViewCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建视图参数
      */
-    private void _generate(ShellViewCreateParam<?> param, boolean includeSecurityType) {
+    private void _generate(DBViewCreateParam<?> param, boolean includeSecurityType) {
         OracleView view = (OracleView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
@@ -62,7 +62,7 @@ public class OracleViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL列表
      */
-    public List<String> generate(ShellViewCreateParam<?> param) {
+    public List<String> generate(DBViewCreateParam<?> param) {
         this._generate(param, true);
         return this.buildSql();
     }
@@ -74,7 +74,7 @@ public class OracleViewCreateSqlGenerator extends DBSqlGenerator {
      * @param includeSecurityType 是否包含BEQUEATH子句
      * @return SQL列表
      */
-    public List<String> generate(ShellViewCreateParam<?> param, boolean includeSecurityType) {
+    public List<String> generate(DBViewCreateParam<?> param, boolean includeSecurityType) {
         this._generate(param, includeSecurityType);
         return this.buildSql();
     }
@@ -85,7 +85,7 @@ public class OracleViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public String generateSingle(ShellViewCreateParam<?> param) {
+    public String generateSingle(DBViewCreateParam<?> param) {
         this._generate(param, true);
         return this.buildSqlSingle();
     }
@@ -96,7 +96,7 @@ public class OracleViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellViewCreateParam<?> param) {
+    public static List<String> generateSql(DBViewCreateParam<?> param) {
         return new OracleViewCreateSqlGenerator().generate(param);
     }
 
@@ -107,7 +107,7 @@ public class OracleViewCreateSqlGenerator extends DBSqlGenerator {
      * @param includeSecurityType 是否包含BEQUEATH子句
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellViewCreateParam<?> param, boolean includeSecurityType) {
+    public static List<String> generateSql(DBViewCreateParam<?> param, boolean includeSecurityType) {
         return new OracleViewCreateSqlGenerator().generate(param, includeSecurityType);
     }
 
@@ -117,7 +117,7 @@ public class OracleViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellViewCreateParam<?> param) {
+    public static String generateSqlSingle(DBViewCreateParam<?> param) {
         return new OracleViewCreateSqlGenerator().generateSingle(param);
     }
 }

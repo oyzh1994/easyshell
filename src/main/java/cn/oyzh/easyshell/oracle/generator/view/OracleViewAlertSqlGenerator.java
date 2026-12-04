@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -23,7 +23,7 @@ public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改视图参数
      */
-    private void _generate(ShellViewAlertParam<?> param, boolean includeSecurityType) {
+    private void _generate(DBViewAlertParam<?> param, boolean includeSecurityType) {
         OracleView view = (OracleView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
@@ -62,7 +62,7 @@ public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL列表
      */
-    public List<String> generate(ShellViewAlertParam<?> param) {
+    public List<String> generate(DBViewAlertParam<?> param) {
         this._generate(param, true);
         return this.buildSql();
     }
@@ -74,7 +74,7 @@ public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
      * @param includeSecurityType 是否包含BEQUEATH子句
      * @return SQL列表
      */
-    public List<String> generate(ShellViewAlertParam<?> param, boolean includeSecurityType) {
+    public List<String> generate(DBViewAlertParam<?> param, boolean includeSecurityType) {
         this._generate(param, includeSecurityType);
         return this.buildSql();
     }
@@ -85,7 +85,7 @@ public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public String generateSingle(ShellViewAlertParam<?> param) {
+    public String generateSingle(DBViewAlertParam<?> param) {
         this._generate(param, true);
         return this.buildSqlSingle();
     }
@@ -96,7 +96,7 @@ public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellViewAlertParam<?> param) {
+    public static List<String> generateSql(DBViewAlertParam<?> param) {
         return new OracleViewAlertSqlGenerator().generate(param);
     }
 
@@ -107,7 +107,7 @@ public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
      * @param includeSecurityType 是否包含BEQUEATH子句
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellViewAlertParam<?> param, boolean includeSecurityType) {
+    public static List<String> generateSql(DBViewAlertParam<?> param, boolean includeSecurityType) {
         return new OracleViewAlertSqlGenerator().generate(param, includeSecurityType);
     }
 
@@ -117,7 +117,7 @@ public class OracleViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellViewAlertParam<?> param) {
+    public static String generateSqlSingle(DBViewAlertParam<?> param) {
         return new OracleViewAlertSqlGenerator().generateSingle(param);
     }
 }

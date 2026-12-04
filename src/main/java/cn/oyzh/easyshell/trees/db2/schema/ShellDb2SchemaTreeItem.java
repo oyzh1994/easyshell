@@ -37,7 +37,6 @@ import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
@@ -47,19 +46,19 @@ import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -343,7 +342,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      *
      * @param param 创建表参数
      */
-    public void createTable(ShellTableCreateParam<?> param) {
+    public void createTable(DBTableCreateParam<?> param) {
         this.client().createTable(param);
     }
 
@@ -358,8 +357,8 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public ShellTableCreateParam<Db2Table> createTableParam(Db2Table table, DBColumns<Db2Column> columns, DBIndexs<Db2Index> indexes, DBForeignKeys<Db2ForeignKey> foreignKeys, DBTriggers<Db2Trigger> triggers, DBChecks<Db2Check> checks) {
-        ShellTableCreateParam<Db2Table> param = new ShellTableCreateParam<>(table);
+    public DBTableCreateParam<Db2Table> createTableParam(Db2Table table, DBColumns<Db2Column> columns, DBIndexs<Db2Index> indexes, DBForeignKeys<Db2ForeignKey> foreignKeys, DBTriggers<Db2Trigger> triggers, DBChecks<Db2Check> checks) {
+        DBTableCreateParam<Db2Table> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -388,7 +387,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      *
      * @param param 修改表参数
      */
-    public void alterTable(ShellTableAlertParam<?> param) {
+    public void alterTable(DBTableAlertParam<?> param) {
         this.client().alertTable(param);
     }
 
@@ -403,8 +402,8 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public ShellTableAlertParam<Db2Table> alterTableParam(Db2Table table, DBColumns<Db2Column> columns, DBIndexs<Db2Index> indexes, DBForeignKeys<Db2ForeignKey> foreignKeys, DBTriggers<Db2Trigger> triggers, DBChecks<Db2Check> checks) {
-        ShellTableAlertParam<Db2Table> param = new ShellTableAlertParam<>(table);
+    public DBTableAlertParam<Db2Table> alterTableParam(Db2Table table, DBColumns<Db2Column> columns, DBIndexs<Db2Index> indexes, DBForeignKeys<Db2ForeignKey> foreignKeys, DBTriggers<Db2Trigger> triggers, DBChecks<Db2Check> checks) {
+        DBTableAlertParam<Db2Table> param = new DBTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -539,7 +538,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param function 函数对象
      */
     public void createFunction(Db2Function function) {
-        ShellFunctionCreateParam<Db2Function> param = new ShellFunctionCreateParam<>(this.dbName(), this.schema());
+        DBFunctionCreateParam<Db2Function> param = new DBFunctionCreateParam<>(this.dbName(), this.schema());
         param.setFunction(function);
         this.client().createFunction(param);
     }
@@ -550,7 +549,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param function 函数对象
      */
     public void alertFunction(Db2Function function) {
-        ShellFunctionAlertParam<Db2Function> param = new ShellFunctionAlertParam<>(this.dbName(), this.schema());
+        DBFunctionAlertParam<Db2Function> param = new DBFunctionAlertParam<>(this.dbName(), this.schema());
         param.setFunction(function);
         this.client().alertFunction(param);
     }
@@ -590,7 +589,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param procedure 过程对象
      */
     public void createProcedure(Db2Procedure procedure) {
-        ShellProcedureCreateParam<Db2Procedure> param = new ShellProcedureCreateParam<>(this.dbName(), this.schema());
+        DBProcedureCreateParam<Db2Procedure> param = new DBProcedureCreateParam<>(this.dbName(), this.schema());
         param.setProcedure(procedure);
         this.client().createProcedure(param);
     }
@@ -601,7 +600,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param procedure 过程对象
      */
     public void alertProcedure(Db2Procedure procedure) {
-        ShellProcedureAlertParam<Db2Procedure> param = new ShellProcedureAlertParam<>(this.dbName(), this.schema());
+        DBProcedureAlertParam<Db2Procedure> param = new DBProcedureAlertParam<>(this.dbName(), this.schema());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
     }
@@ -641,7 +640,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param view 视图对象
      */
     public void createView(Db2View view) {
-        ShellViewCreateParam<Db2View> param = new ShellViewCreateParam<>(view);
+        DBViewCreateParam<Db2View> param = new DBViewCreateParam<>(view);
         param.setView(view);
         this.client().createView(param);
     }
@@ -652,7 +651,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param view 视图对象
      */
     public void alertView(Db2View view) {
-        ShellViewAlertParam<Db2View> param = new ShellViewAlertParam<>(view);
+        DBViewAlertParam<Db2View> param = new DBViewAlertParam<>(view);
         param.setView(view);
         this.client().alertView(param);
     }
@@ -691,7 +690,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param param 删除记录参数
      * @return 受影响行数
      */
-    public long deleteRecord(ShellRecordDeleteParam<?> param) {
+    public long deleteRecord(DBRecordDeleteParam<?> param) {
         return this.client().deleteRecord(param);
     }
 
@@ -722,7 +721,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 表列列表
      */
     public List<Db2Column> columns(String tableName) {
-        ShellColumnSelectParam param = new ShellColumnSelectParam(null, this.schema(), tableName);
+        DBColumnSelectParam param = new DBColumnSelectParam(null, this.schema(), tableName);
         param.setSchema(this.schema());
         param.setTableName(tableName);
         return this.client().selectColumns(param);
@@ -754,7 +753,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param param 查询记录参数
      * @return 记录
      */
-    public Db2Record selectRecord(ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param) {
+    public Db2Record selectRecord(DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param) {
         return this.client().selectRecord(param);
     }
 
@@ -844,7 +843,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param sequence 序列对象
      */
     public void createSequence(Db2Sequence sequence) {
-        ShellSequenceCreateParam<Db2Sequence> param = new ShellSequenceCreateParam<>(this.dbName(), this.schema());
+        DBSequenceCreateParam<Db2Sequence> param = new DBSequenceCreateParam<>(this.dbName(), this.schema());
         param.setSequence(sequence);
         this.client().createSequence(param);
     }
@@ -855,7 +854,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @param sequence 序列对象
      */
     public void alertSequence(Db2Sequence sequence) {
-        ShellSequenceAlertParam<Db2Sequence> param = new ShellSequenceAlertParam<>(this.dbName(), this.schema());
+        DBSequenceAlertParam<Db2Sequence> param = new DBSequenceAlertParam<>(this.dbName(), this.schema());
         param.setSequence(sequence);
         this.client().alertSequence(param);
     }

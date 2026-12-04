@@ -1,8 +1,4 @@
 package cn.oyzh.easyshell.test.oracle;
-import cn.oyzh.easyshell.oracle.check.OracleCheck;
-import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
-import cn.oyzh.easyshell.oracle.index.OracleIndex;
-import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 
 import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
@@ -31,11 +27,10 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
-import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import java.math.BigInteger;
 import java.nio.file.Files;
@@ -379,7 +374,7 @@ public class OracleProtocolTest {
         name.setSize(255);
         name.setNullable(false);
 
-        ShellTableCreateParam<OracleTable> param = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<OracleTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, name)));
         param.setTriggers(new DBTriggers<>());
@@ -406,7 +401,7 @@ public class OracleProtocolTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
 
-        ShellTableCreateParam<OracleTable> param = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<OracleTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id)));
         param.setTriggers(new DBTriggers<>());
@@ -438,7 +433,7 @@ public class OracleProtocolTest {
         doubled.setGenerated(true);
         doubled.setGeneratedExpression("\"AMOUNT\" * 2");
 
-        ShellTableCreateParam<OracleTable> createParam = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<OracleTable> createParam = new DBTableCreateParam<>(table);
         createParam.setTable(table);
         createParam.setColumns(DBColumns.of(List.of(amount, doubled)));
         String createSql = String.join("\n",
@@ -448,7 +443,7 @@ public class OracleProtocolTest {
         assertFalse(createSql.contains("\"DOUBLED\" NUMBER(20,2) DEFAULT"));
 
         doubled.setGeneratedExpression("\"AMOUNT\" * 3");
-        ShellTableAlertParam<OracleTable> alertParam = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<OracleTable> alertParam = new DBTableAlertParam<>(table);
         alertParam.setTable(table);
         alertParam.setColumns(DBColumns.of(List.of(amount, doubled)));
         String alertSql = OracleTableAlertSqlGenerator.generateSqlSingle(alertParam);
@@ -513,7 +508,7 @@ public class OracleProtocolTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
 
-        ShellTableCreateParam<OracleTable> param = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<OracleTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(text, id)));
         param.setTriggers(new DBTriggers<>());
@@ -547,7 +542,7 @@ public class OracleProtocolTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
 
-        ShellTableAlertParam<OracleTable> param = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<OracleTable> param = new DBTableAlertParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id)));
 
@@ -577,7 +572,7 @@ public class OracleProtocolTest {
         doubled.setGenerated(true);
         doubled.setGeneratedExpression("\"AMOUNT\" * 2");
 
-        ShellTableAlertParam<OracleTable> param = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<OracleTable> param = new DBTableAlertParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(amount, doubled)));
 
@@ -612,7 +607,7 @@ public class OracleProtocolTest {
         id.setAutoIncrement(true);
         id.setName("USER_ID");
 
-        ShellTableAlertParam<OracleTable> param = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<OracleTable> param = new DBTableAlertParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id)));
         param.setTriggers(new DBTriggers<>());
@@ -637,7 +632,7 @@ public class OracleProtocolTest {
         username.setComment("old comment");
         username.setComment("new comment");
 
-        ShellTableAlertParam<OracleTable> param = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<OracleTable> param = new DBTableAlertParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(username)));
 
@@ -657,7 +652,7 @@ public class OracleProtocolTest {
         username.setNullable(false);
         username.setSize(128);
 
-        ShellTableAlertParam<OracleTable> param = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<OracleTable> param = new DBTableAlertParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(username)));
 
@@ -682,7 +677,7 @@ public class OracleProtocolTest {
         id.setAutoIncrementTriggerName("CUSTOM_ID_TRG");
         id.setName("USER_ID");
 
-        ShellTableAlertParam<OracleTable> param = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<OracleTable> param = new DBTableAlertParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id)));
         param.setTriggers(new DBTriggers<>());
@@ -704,7 +699,7 @@ public class OracleProtocolTest {
         sequence.setMinVal(BigInteger.ONE);
         sequence.setCurrentVal(BigInteger.ONE);
 
-        ShellSequenceCreateParam<OracleSequence> sequenceParam = new ShellSequenceCreateParam<>(null, null);
+        DBSequenceCreateParam<OracleSequence> sequenceParam = new DBSequenceCreateParam<>(null, null);
         sequenceParam.setSequence(sequence);
         String sequenceDdl = OracleSequenceCreateSqlGenerator.generateSqlSingle(sequenceParam);
         assertTrue(sequenceDdl.startsWith("CREATE SEQUENCE \"APP\".\"USER_ID_SEQ\""));
@@ -718,7 +713,7 @@ public class OracleProtocolTest {
         view.setSecurityType("CURRENT_USER");
         view.setUpdatable(false);
 
-        ShellViewCreateParam<OracleView> viewParam = new ShellViewCreateParam<>(view);
+        DBViewCreateParam<OracleView> viewParam = new DBViewCreateParam<>(view);
         viewParam.setView(view);
         String viewDdl = OracleViewCreateSqlGenerator.generateSqlSingle(viewParam);
         assertTrue(viewDdl.contains("CREATE VIEW \"APP\".\"ACTIVE_USERS\"\nBEQUEATH CURRENT_USER AS"));

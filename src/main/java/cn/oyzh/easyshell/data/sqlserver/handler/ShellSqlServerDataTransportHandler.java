@@ -4,8 +4,8 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
 import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
@@ -232,12 +232,12 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                DBColumns<SqlServerColumn> columns = new DBColumns<>(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceDbName, this.sourceSchema, tableName)));
+                DBColumns<SqlServerColumn> columns = new DBColumns<>(this.sourceClient.selectColumns(new DBColumnSelectParam(this.sourceDbName, this.sourceSchema, tableName)));
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.sourceDbName, this.sourceSchema);
+                        DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new DBRecordSelectParam<>(this.sourceDbName, this.sourceSchema);
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);

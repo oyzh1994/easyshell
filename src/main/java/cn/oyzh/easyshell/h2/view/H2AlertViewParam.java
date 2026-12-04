@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.h2.view;
 //
-//import cn.oyzh.fx.db.param.ShellViewAlertParam;
+//import cn.oyzh.fx.db.param.DBViewAlertParam;
 //
 ///**
 // * H2 修改视图参数。
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-11-02
 // */
-//public class H2AlertViewParam extends ShellViewAlertParam<H2View> {
+//public class H2AlertViewParam extends DBViewAlertParam<H2View> {
 //
 //    /**
 //     * 构造修改参数

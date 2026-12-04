@@ -12,8 +12,8 @@
 //import cn.oyzh.easyshell.h2.generator.table.H2TableAlertSqlGenerator;
 //import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
 //import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
-//import cn.oyzh.easyshell.h2.table.ShellTableAlertParam<?>;
-//import cn.oyzh.easyshell.h2.table.ShellTableCreateParam<?>;
+//import cn.oyzh.easyshell.h2.table.DBTableAlertParam<?>;
+//import cn.oyzh.easyshell.h2.table.DBTableCreateParam<?>;
 //import cn.oyzh.easyshell.h2.table.H2Table;
 //import cn.oyzh.easyshell.h2.view.H2View;
 //import cn.oyzh.fx.db.object.DBObjects;
@@ -42,7 +42,7 @@
 //        this.client = client;
 //    }
 //
-//    public void createTable(ShellTableCreateParam<?> param) {
+//    public void createTable(DBTableCreateParam<?> param) {
 //        for (String sql : H2TableCreateSqlGenerator.generateSql(param)) {
 //            this.client.executeSqlSimple(sql);
 //        }
@@ -71,9 +71,9 @@
 //     * @param originalName 原表名称
 //     * @param input        新表定义
 //     */
-//    public void updateTable(String originalName, ShellTableAlertParam<?> input) {
+//    public void updateTable(String originalName, DBTableAlertParam<?> input) {
 //        if (StringUtil.isBlank(originalName)) {
-//            ShellTableCreateParam<?> param = new ShellTableCreateParam<>();
+//            DBTableCreateParam<?> param = new DBTableCreateParam<>();
 //            param.setTable(input.getTable());
 //            param.setColumns(input.getColumns());
 //            param.setChecks(input.getChecks());
@@ -95,7 +95,7 @@
 //                        + H2GeneratorUtil.quote(view.getName()) + " CASCADE");
 //            }
 //        }
-//        ShellTableAlertParam<?> param = new ShellTableAlertParam<>();
+//        DBTableAlertParam<?> param = new DBTableAlertParam<>();
 //        param.setTable(source);
 //        param.setTableName(target.getName());
 //        param.setComment(target.getComment());

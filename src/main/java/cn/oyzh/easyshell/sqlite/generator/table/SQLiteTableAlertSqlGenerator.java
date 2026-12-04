@@ -1,12 +1,10 @@
 package cn.oyzh.easyshell.sqlite.generator.table;
 
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
-import cn.oyzh.fx.db.DBCheck;
 import cn.oyzh.fx.db.column.DBColumn;
-import cn.oyzh.fx.db.DBForeignKey;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.common.util.StringUtil;
@@ -32,7 +30,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改表参数
      */
-    private void _generate(ShellTableAlertParam<?> param) {
+    private void _generate(DBTableAlertParam<?> param) {
         String originalName = StringUtil.blankToDefault(
                 param.getTable().originalName(), param.tableName());
         String tableName = param.tableName();
@@ -88,7 +86,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL列表
      */
-    public List<String> generate(ShellTableAlertParam<?> param) {
+    public List<String> generate(DBTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -99,7 +97,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL语句
      */
-    public String generateSingle(ShellTableAlertParam<?> param) {
+    public String generateSingle(DBTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -110,7 +108,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellTableAlertParam<?> param) {
+    public static List<String> generateSql(DBTableAlertParam<?> param) {
         return new SQLiteTableAlertSqlGenerator().generate(param);
     }
 
@@ -120,7 +118,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellTableAlertParam<?> param) {
+    public static String generateSqlSingle(DBTableAlertParam<?> param) {
         return new SQLiteTableAlertSqlGenerator().generateSingle(param);
     }
 }

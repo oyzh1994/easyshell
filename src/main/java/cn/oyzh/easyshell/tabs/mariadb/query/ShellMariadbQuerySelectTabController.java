@@ -2,16 +2,16 @@
 //
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.data.mariadb.dto.ShellMariadbDataExportTable;
-//import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+//import cn.oyzh.easyshell.db.param.DBRecordSelectParam;
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.record.ShellRecordDeleteParam<?>;
-//import cn.oyzh.easyshell.mariadb.record.ShellRecordInsertParam<?>;
+//import cn.oyzh.easyshell.mariadb.record.DBRecordDeleteParam<?>;
+//import cn.oyzh.easyshell.mariadb.record.DBRecordInsertParam<?>;
 //import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 //import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-//import cn.oyzh.easyshell.mariadb.record.ShellRecordUpdateParam<?>;
+//import cn.oyzh.easyshell.mariadb.record.DBRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
 //import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -237,14 +237,14 @@
 //    private void insertRecord(MariadbRecord record) {
 //        DBRecordData recordData = record.getRecordData();
 //        MariadbRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>();
+//        DBRecordInsertParam<?> param = new DBRecordInsertParam<>();
 //        param.setRecord(recordData);
 //        param.setPrimaryKey(primaryKey);
 //        param.setDbName(this.result.dbName());
 //        param.setTableName(this.result.tableName());
 //        this.dbItem.client().insertRecord(param);
 //        if (primaryKey != null) {
-//            ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
+//            DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectRecordParam = new DBRecordSelectParam<>();
 //            selectRecordParam.setPrimaryKey(primaryKey);
 //            selectRecordParam.setDbName(this.result.dbName());
 //            selectRecordParam.setTableName(this.result.tableName());
@@ -261,7 +261,7 @@
 //    private void updateRecord(MariadbRecord record) {
 //        // 获取主键
 //        MariadbRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        ShellRecordUpdateParam<?> param = new ShellRecordUpdateParam<>();
+//        DBRecordUpdateParam<?> param = new DBRecordUpdateParam<>();
 //        param.setDbName(this.result.dbName());
 //        param.setTableName(this.result.tableName());
 //        // 主键存在，则根据主键更新
@@ -279,7 +279,7 @@
 //            param.setPrimaryKey(primaryKey);
 //            // 更新行
 //            this.dbItem.client().updateRecord(param);
-//            ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
+//            DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectRecordParam = new DBRecordSelectParam<>();
 //            selectRecordParam.setPrimaryKey(primaryKey);
 //            selectRecordParam.setDbName(this.result.dbName());
 //            selectRecordParam.setTableName(this.result.tableName());
@@ -456,7 +456,7 @@
 //        } else {
 //            // 获取主键
 //            MariadbRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//            ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>();
+//            DBRecordDeleteParam<?> param = new DBRecordDeleteParam<>();
 //            param.setDbName(this.result.dbName());
 //            param.setTableName(this.result.tableName());
 //            param.setPrimaryKey(primaryKey);

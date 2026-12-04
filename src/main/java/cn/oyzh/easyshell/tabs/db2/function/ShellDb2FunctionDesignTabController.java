@@ -12,8 +12,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -475,14 +475,14 @@ public class ShellDb2FunctionDesignTabController extends RichTabController {
         Db2Function temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellFunctionCreateParam<Db2Function> param = new ShellFunctionCreateParam<>(this.dbName(), this.schema());
+            DBFunctionCreateParam<Db2Function> param = new DBFunctionCreateParam<>(this.dbName(), this.schema());
             param.setFunction(temp);
             if (StringUtil.isBlank(param.getFunctionName())) {
                 param.setFunctionName("Unnamed_Function");
             }
             sql = Db2FunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellFunctionAlertParam<Db2Function> param = new ShellFunctionAlertParam<>(this.dbName(), this.schema());
+            DBFunctionAlertParam<Db2Function> param = new DBFunctionAlertParam<>(this.dbName(), this.schema());
             param.setFunction(temp);
             sql = Db2FunctionAlertSqlGenerator.generateSqlSingle(param);
         }

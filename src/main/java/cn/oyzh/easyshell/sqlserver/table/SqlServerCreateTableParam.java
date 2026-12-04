@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.sqlserver.table;
 //
-//import cn.oyzh.fx.db.param.ShellTableCreateParam;
+//import cn.oyzh.fx.db.param.DBTableCreateParam;
 //import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 //import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 //import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
@@ -14,13 +14,13 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class ShellTableCreateParam<?> extends ShellTableCreateParam<SqlServerTable> {
+//public class DBTableCreateParam<?> extends DBTableCreateParam<SqlServerTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableCreateParam<?>(SqlServerTable table) {
+//    public DBTableCreateParam<?>(SqlServerTable table) {
 //        super(table);
 //    }
 //

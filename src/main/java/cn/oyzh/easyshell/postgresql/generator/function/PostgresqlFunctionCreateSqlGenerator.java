@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
@@ -26,7 +26,7 @@ public class PostgresqlFunctionCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建函数参数
      */
-    private void _generate(ShellFunctionCreateParam<?> param) {
+    private void _generate(DBFunctionCreateParam<?> param) {
         PostgresqlFunction function = (PostgresqlFunction) param.getFunction();
         String definition = function.getDefinition();
         // 函数体已是完整的CREATE语句，原样返回
@@ -191,7 +191,7 @@ public class PostgresqlFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public String generateSingle(ShellFunctionCreateParam<?> param) {
+    public String generateSingle(DBFunctionCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -202,7 +202,7 @@ public class PostgresqlFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellFunctionCreateParam<?> param) {
+    public static String generateSqlSingle(DBFunctionCreateParam<?> param) {
         return new PostgresqlFunctionCreateSqlGenerator().generateSingle(param);
     }
 }

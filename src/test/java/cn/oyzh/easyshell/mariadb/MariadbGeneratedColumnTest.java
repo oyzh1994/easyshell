@@ -1,11 +1,6 @@
 package cn.oyzh.easyshell.mariadb;
-import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
-import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
-import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
-import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
-
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
@@ -46,7 +41,7 @@ public class MariadbGeneratedColumnTest {
         stored.setGeneratedExpression("CONCAT(`name`, '-s')");
         stored.setGeneratedStorage("STORED");
 
-        ShellTableCreateParam<MariadbTable> param = new ShellTableCreateParam<>(table());
+        DBTableCreateParam<MariadbTable> param = new DBTableCreateParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(name, virtual, stored)));
         String sql = MariadbTableCreateSqlGenerator.generateSqlSingle(param);
@@ -66,7 +61,7 @@ public class MariadbGeneratedColumnTest {
         generated.setGeneratedExpression("UPPER(`name`)");
         generated.setGeneratedStorage("VIRTUAL");
 
-        ShellTableAlertParam<MariadbTable> param = new ShellTableAlertParam<>(table());
+        DBTableAlertParam<MariadbTable> param = new DBTableAlertParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(generated)));
         String sql = MariadbTableAlertSqlGenerator.generateSqlSingle(param);

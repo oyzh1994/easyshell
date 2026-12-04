@@ -8,7 +8,7 @@ import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
@@ -106,7 +106,7 @@ public class ShellPostgresqlDataImportHandler extends DBDataImportHandler<String
                     return;
                 }
                 // 获取数据库表字段
-                DBColumns<PostgresqlColumn> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.schema, tableName)));
+                DBColumns<PostgresqlColumn> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new DBColumnSelectParam(this.dbName, this.schema, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();

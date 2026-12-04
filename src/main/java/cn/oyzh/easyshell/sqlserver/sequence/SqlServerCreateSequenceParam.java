@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.sqlserver.sequence;
 //
-//import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+//import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 //
 ///**
 // * SqlServer序列创建参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2024-09-14
 // */
-//public class SqlServerCreateSequenceParam extends ShellSequenceCreateParam<SqlServerSequence> {
+//public class SqlServerCreateSequenceParam extends DBSequenceCreateParam<SqlServerSequence> {
 //    /**
 //     * 构造参数
 //     *

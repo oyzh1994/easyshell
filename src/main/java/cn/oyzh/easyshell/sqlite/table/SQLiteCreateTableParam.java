@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.sqlite.table;
 //
 //import cn.oyzh.fx.db.column.DBColumns;
-//import cn.oyzh.fx.db.param.ShellTableCreateParam;
+//import cn.oyzh.fx.db.param.DBTableCreateParam;
 //import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 //import cn.oyzh.easyshell.sqlite.check.SQLiteCheck;
 //import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
@@ -18,13 +18,13 @@
 // * @author oyzh
 // * @since 2026-11-02
 // */
-//public class ShellTableCreateParam<?> extends ShellTableCreateParam<SQLiteTable> {
+//public class DBTableCreateParam<?> extends DBTableCreateParam<SQLiteTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableCreateParam<?>(SQLiteTable table) {
+//    public DBTableCreateParam<?>(SQLiteTable table) {
 //        super(table);
 //    }
 //

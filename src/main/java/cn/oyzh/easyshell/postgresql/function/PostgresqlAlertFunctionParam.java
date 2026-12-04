@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.postgresql.function;
 //
-//import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+//import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 //
 ///**
 // * PostgreSQL修改函数参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class PostgresqlAlertFunctionParam extends ShellFunctionAlertParam<PostgresqlFunction> {
+//public class PostgresqlAlertFunctionParam extends DBFunctionAlertParam<PostgresqlFunction> {
 //    /**
 //     * 构造参数
 //     *

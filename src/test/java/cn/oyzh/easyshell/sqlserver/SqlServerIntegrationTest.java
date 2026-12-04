@@ -12,7 +12,6 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryObject;
 import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
@@ -33,20 +32,20 @@ import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -181,7 +180,7 @@ public class SqlServerIntegrationTest {
         assertTrue(plan.getResults().getFirst().isSuccess());
 
         List<SqlServerColumn> columns = client.selectColumns(
-                new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, table));
+                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, table));
         Map<String, SqlServerColumn> byName = columns.stream()
                 .collect(Collectors.toMap(SqlServerColumn::getName, column -> column));
         assertTrue(byName.get("ID").isAutoIncrement());
@@ -203,7 +202,7 @@ public class SqlServerIntegrationTest {
         insert.putValue("C_XML", "<root><value>中文</value></root>");
         SqlServerRecordPrimaryKey primaryKey = new SqlServerRecordPrimaryKey();
         primaryKey.init(byName.get("ID"), insert);
-        ShellRecordInsertParam<SqlServerRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
+        DBRecordInsertParam<SqlServerRecordPrimaryKey> insertParam = new DBRecordInsertParam<>(null, SOURCE_SCHEMA);
         insertParam.setSchema(SOURCE_SCHEMA);
         insertParam.setTableName(table);
         insertParam.setRecord(insert.getRecordData());
@@ -211,7 +210,7 @@ public class SqlServerIntegrationTest {
         assertEquals(1, client.insertRecord(insertParam));
         assertEquals(10L, ((Number) primaryKey.getReturnData()).longValue());
 
-        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(null, SOURCE_SCHEMA);
+        DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(null, SOURCE_SCHEMA);
         selectParam.setSchema(SOURCE_SCHEMA);
         selectParam.setTableName(table);
         selectParam.setStart(0L);
@@ -226,7 +225,7 @@ public class SqlServerIntegrationTest {
         selected.getProperty("C_NVARCHAR").setChanged(true);
         primaryKey.setData(primaryKey.getReturnData());
         primaryKey.setOriginalData(primaryKey.getReturnData());
-        ShellRecordUpdateParam<SqlServerRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(null, SOURCE_SCHEMA);
+        DBRecordUpdateParam<SqlServerRecordPrimaryKey> updateParam = new DBRecordUpdateParam<>(null, SOURCE_SCHEMA);
         updateParam.setSchema(SOURCE_SCHEMA);
         updateParam.setTableName(table);
         updateParam.setRecord(selected.getOriginalRecordData());
@@ -236,9 +235,9 @@ public class SqlServerIntegrationTest {
 
         assertEquals(clone, client.cloneTable(SOURCE_SCHEMA, table, clone, true));
         assertEquals(1, client.selectRecordCount(selectParamFor(SOURCE_SCHEMA, clone)));
-        assertFalse(client.selectColumns(new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, clone)).isEmpty());
+        assertFalse(client.selectColumns(new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, clone)).isEmpty());
 
-        ShellRecordDeleteParam<SqlServerRecordPrimaryKey> deleteParam = new ShellRecordDeleteParam<>(null, SOURCE_SCHEMA);
+        DBRecordDeleteParam<SqlServerRecordPrimaryKey> deleteParam = new DBRecordDeleteParam<>(null, SOURCE_SCHEMA);
         deleteParam.setSchema(SOURCE_SCHEMA);
         deleteParam.setTableName(table);
         deleteParam.setPrimaryKey(primaryKey);
@@ -265,7 +264,7 @@ public class SqlServerIntegrationTest {
         client.executeSqlSimple(SOURCE_SCHEMA, "INSERT INTO [EASYSHELL_SRC].["
                 + table + "]([ID], [SOURCE]) VALUES(1, N'view-value')");
 
-        List<SqlServerColumn> viewColumns = client.viewColumns(new ShellColumnSelectParam(null, SOURCE_SCHEMA, view));
+        List<SqlServerColumn> viewColumns = client.viewColumns(new DBColumnSelectParam(null, SOURCE_SCHEMA, view));
         SqlServerColumn calculated = viewColumns.stream()
                 .filter(column -> "CALCULATED".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -308,7 +307,7 @@ public class SqlServerIntegrationTest {
         assertFalse(record.getRecordData().columns().contains("LOG_LENGTH"));
         SqlServerRecordPrimaryKey primaryKey = new SqlServerRecordPrimaryKey();
         primaryKey.init(columns.column("ID"), record);
-        ShellRecordInsertParam<SqlServerRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, queryResult.schema());
+        DBRecordInsertParam<SqlServerRecordPrimaryKey> param = new DBRecordInsertParam<>(null, queryResult.schema());
         param.setSchema(queryResult.schema());
         param.setTableName(queryResult.tableName());
         param.setRecord(record.getRecordData());
@@ -403,7 +402,7 @@ public class SqlServerIntegrationTest {
         view.setName(viewName);
         view.setDefinition("SELECT [ID],[NAME] FROM [EASYSHELL_SRC].[" + table + "]");
         view.setComment("视图注释");
-        ShellViewCreateParam<SqlServerView> viewParam = new ShellViewCreateParam<>(view);
+        DBViewCreateParam<SqlServerView> viewParam = new DBViewCreateParam<>(view);
         viewParam.setSchema(SOURCE_SCHEMA);
         viewParam.setView(view);
         client.createView(viewParam);
@@ -418,7 +417,7 @@ public class SqlServerIntegrationTest {
         returnParam.setType("INT");
         function.setReturnParam(returnParam);
         function.setDefinition("RETURN 42;");
-        ShellFunctionCreateParam<SqlServerFunction> functionParam = new ShellFunctionCreateParam<>(null, SOURCE_SCHEMA);
+        DBFunctionCreateParam<SqlServerFunction> functionParam = new DBFunctionCreateParam<>(null, SOURCE_SCHEMA);
         functionParam.setSchema(SOURCE_SCHEMA);
         functionParam.setFunction(function);
         client.createFunction(functionParam);
@@ -433,7 +432,7 @@ public class SqlServerIntegrationTest {
         procedure.setName(procedureName);
         procedure.setSchema(SOURCE_SCHEMA);
         procedure.setDefinition("SELECT 42 AS answer;");
-        ShellProcedureCreateParam<SqlServerProcedure> procedureParam = new ShellProcedureCreateParam<>(null, SOURCE_SCHEMA);
+        DBProcedureCreateParam<SqlServerProcedure> procedureParam = new DBProcedureCreateParam<>(null, SOURCE_SCHEMA);
         procedureParam.setSchema(SOURCE_SCHEMA);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
@@ -444,7 +443,7 @@ public class SqlServerIntegrationTest {
                 .startsWith("CREATE"));
         selectedView.setDefinition("SELECT [ID],[NAME] FROM [EASYSHELL_SRC].[" + table + "] WHERE [ID] > 0");
         selectedView.setComment("新视图注释");
-        ShellViewAlertParam<SqlServerView> alertViewParam = new ShellViewAlertParam<>(selectedView);
+        DBViewAlertParam<SqlServerView> alertViewParam = new DBViewAlertParam<>(selectedView);
         alertViewParam.setSchema(SOURCE_SCHEMA);
         alertViewParam.setView(selectedView);
         client.alertView(alertViewParam);
@@ -455,7 +454,7 @@ public class SqlServerIntegrationTest {
         assertFalse(selectedFunction.getDefinition().stripLeading().toUpperCase()
                 .startsWith("CREATE"));
         selectedFunction.setDefinition("RETURN 43;");
-        ShellFunctionAlertParam<SqlServerFunction> alertFunctionParam = new ShellFunctionAlertParam<>(null, SOURCE_SCHEMA);
+        DBFunctionAlertParam<SqlServerFunction> alertFunctionParam = new DBFunctionAlertParam<>(null, SOURCE_SCHEMA);
         alertFunctionParam.setSchema(SOURCE_SCHEMA);
         alertFunctionParam.setFunction(selectedFunction);
         client.alertFunction(alertFunctionParam);
@@ -470,7 +469,7 @@ public class SqlServerIntegrationTest {
         assertEquals("CALLER", selectedProcedure.getSecurityType());
         selectedProcedure.setDefinition("SELECT 43 AS answer;");
         selectedProcedure.setSecurityType("SELF");
-        ShellProcedureAlertParam<SqlServerProcedure> alertProcedureParam = new ShellProcedureAlertParam<>(null, SOURCE_SCHEMA);
+        DBProcedureAlertParam<SqlServerProcedure> alertProcedureParam = new DBProcedureAlertParam<>(null, SOURCE_SCHEMA);
         alertProcedureParam.setSchema(SOURCE_SCHEMA);
         alertProcedureParam.setProcedure(selectedProcedure);
         client.alertProcedure(alertProcedureParam);
@@ -483,7 +482,7 @@ public class SqlServerIntegrationTest {
         sequence.setSchema(SOURCE_SCHEMA);
         sequence.setIncrementBy(java.math.BigInteger.ONE);
         sequence.setCurrentVal(java.math.BigInteger.valueOf(10));
-        ShellSequenceCreateParam<SqlServerSequence> sequenceParam = new ShellSequenceCreateParam<>(null, SOURCE_SCHEMA);
+        DBSequenceCreateParam<SqlServerSequence> sequenceParam = new DBSequenceCreateParam<>(null, SOURCE_SCHEMA);
         sequenceParam.setSchema(SOURCE_SCHEMA);
         sequenceParam.setSequence(sequence);
         client.createSequence(sequenceParam);
@@ -530,7 +529,7 @@ public class SqlServerIntegrationTest {
         function.setReturnParam(functionReturn);
         function.setDefinition("RETURN @value + @other + @third;");
         function.setSecurityType("CALLER");
-        ShellFunctionCreateParam<SqlServerFunction> functionCreate = new ShellFunctionCreateParam<>(null, SOURCE_SCHEMA);
+        DBFunctionCreateParam<SqlServerFunction> functionCreate = new DBFunctionCreateParam<>(null, SOURCE_SCHEMA);
         functionCreate.setSchema(SOURCE_SCHEMA);
         functionCreate.setFunction(function);
         client.createFunction(functionCreate);
@@ -539,7 +538,7 @@ public class SqlServerIntegrationTest {
         assertTrue(selectedFunction.getParams().stream()
                 .allMatch(param -> "IN".equals(param.getMode())));
         selectedFunction.setSecurityType("SELF");
-        ShellFunctionAlertParam<SqlServerFunction> functionAlert = new ShellFunctionAlertParam<>(null, SOURCE_SCHEMA);
+        DBFunctionAlertParam<SqlServerFunction> functionAlert = new DBFunctionAlertParam<>(null, SOURCE_SCHEMA);
         functionAlert.setSchema(SOURCE_SCHEMA);
         functionAlert.setFunction(selectedFunction);
         client.alertFunction(functionAlert);
@@ -564,7 +563,7 @@ public class SqlServerIntegrationTest {
         procedure.setSchema(SOURCE_SCHEMA);
         procedure.setParams(List.of(procedureParam, procedureOut));
         procedure.setDefinition("SET @result = @value * 3; SELECT @result AS [answer];");
-        ShellProcedureCreateParam<SqlServerProcedure> procedureCreate = new ShellProcedureCreateParam<>(null, SOURCE_SCHEMA);
+        DBProcedureCreateParam<SqlServerProcedure> procedureCreate = new DBProcedureCreateParam<>(null, SOURCE_SCHEMA);
         procedureCreate.setSchema(SOURCE_SCHEMA);
         procedureCreate.setProcedure(procedure);
         client.createProcedure(procedureCreate);
@@ -602,7 +601,7 @@ public class SqlServerIntegrationTest {
         procedure.setSchema(SOURCE_SCHEMA);
         procedure.setDefinition("SELECT 1 AS [answer];");
         procedure.setSecurityType("SELF");
-        ShellProcedureCreateParam<SqlServerProcedure> procedureParam = new ShellProcedureCreateParam<>(null, SOURCE_SCHEMA);
+        DBProcedureCreateParam<SqlServerProcedure> procedureParam = new DBProcedureCreateParam<>(null, SOURCE_SCHEMA);
         procedureParam.setSchema(SOURCE_SCHEMA);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
@@ -616,7 +615,7 @@ public class SqlServerIntegrationTest {
         SqlServerRoutineParam returnParam = new SqlServerRoutineParam();
         returnParam.setType("INT");
         function.setReturnParam(returnParam);
-        ShellFunctionCreateParam<SqlServerFunction> functionParam = new ShellFunctionCreateParam<>(null, SOURCE_SCHEMA);
+        DBFunctionCreateParam<SqlServerFunction> functionParam = new DBFunctionCreateParam<>(null, SOURCE_SCHEMA);
         functionParam.setSchema(SOURCE_SCHEMA);
         functionParam.setFunction(function);
         client.createFunction(functionParam);
@@ -665,7 +664,7 @@ public class SqlServerIntegrationTest {
                      '2024-02-29T23:59:59.987',NULL,'87654321-4321-8765-4321-876543218765')
                 """);
         DBColumns<SqlServerColumn> columns = new DBColumns<>(client.selectColumns(
-                new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, source)));
+                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, source)));
         Path directory = Files.createTempDirectory("easyshell-sqlserver-export-");
         for (String type : List.of("csv", "json", "xml", "txt", "xls", "xlsx", "sql", "html")) {
             Path file = directory.resolve(source + "." + type);
@@ -736,7 +735,7 @@ public class SqlServerIntegrationTest {
                 )
                 """);
         DBColumns<SqlServerColumn> columns = new DBColumns<>(client.selectColumns(
-                new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, table)));
+                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, table)));
         SqlServerRecord record = new SqlServerRecord(columns);
         record.putValue("C_BIT", false);
         record.putValue("C_VARBINARY", new byte[]{0, 1, (byte) 0xFF});
@@ -745,7 +744,7 @@ public class SqlServerIntegrationTest {
         record.putValue("C_DATETIMEOFFSET", java.time.OffsetDateTime.parse("2026-11-22T10:20:30+08:00"));
         SqlServerRecordPrimaryKey primaryKey = new SqlServerRecordPrimaryKey();
         primaryKey.init(columns.column("ID"), record);
-        ShellRecordInsertParam<SqlServerRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
+        DBRecordInsertParam<SqlServerRecordPrimaryKey> insertParam = new DBRecordInsertParam<>(null, SOURCE_SCHEMA);
         insertParam.setSchema(SOURCE_SCHEMA);
         insertParam.setTableName(table);
         insertParam.setRecord(record.getRecordData());
@@ -811,7 +810,7 @@ public class SqlServerIntegrationTest {
                 """);
 
         DBColumns<SqlServerColumn> sourceColumns = new DBColumns<>(client.selectColumns(
-                new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, sourceTable)));
+                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, sourceTable)));
         Path file = Files.createTempFile("easyshell-sqlserver-sequence-", ".csv");
         ShellDBDataExportTable exportTable = new ShellDBDataExportTable();
         exportTable.setName(sourceTable);
@@ -891,7 +890,7 @@ public class SqlServerIntegrationTest {
         runHandler.file(dumpFile.toFile());
         runHandler.doAction();
         assertEquals(1, client.selectRecordCount(selectParamFor(TARGET_SCHEMA, source)));
-        assertTrue(client.selectColumns(new ShellColumnSelectParam(TARGET_SCHEMA, TARGET_SCHEMA, source)).stream()
+        assertTrue(client.selectColumns(new DBColumnSelectParam(TARGET_SCHEMA, TARGET_SCHEMA, source)).stream()
                 .anyMatch(column -> "COMPUTED".equals(column.getName()) && column.isGenerated()));
 
         String goProcedure = """
@@ -1071,7 +1070,7 @@ public class SqlServerIntegrationTest {
         transportView.setName(view);
         transportView.setDefinition("SELECT [ID],[NAME],[DOUBLE_VALUE] FROM [EASYSHELL_SRC].["
                 + parent + "]");
-        ShellViewCreateParam<SqlServerView> viewParam = new ShellViewCreateParam<>(transportView);
+        DBViewCreateParam<SqlServerView> viewParam = new DBViewCreateParam<>(transportView);
         viewParam.setSchema(SOURCE_SCHEMA);
         viewParam.setView(transportView);
         client.createView(viewParam);
@@ -1083,7 +1082,7 @@ public class SqlServerIntegrationTest {
         returnParam.setType("INT");
         transportFunction.setReturnParam(returnParam);
         transportFunction.setDefinition("RETURN (SELECT COUNT(*) FROM [EASYSHELL_SRC].[" + child + "]);");
-        ShellFunctionCreateParam<SqlServerFunction> functionParam = new ShellFunctionCreateParam<>(null, SOURCE_SCHEMA);
+        DBFunctionCreateParam<SqlServerFunction> functionParam = new DBFunctionCreateParam<>(null, SOURCE_SCHEMA);
         functionParam.setSchema(SOURCE_SCHEMA);
         functionParam.setFunction(transportFunction);
         client.createFunction(functionParam);
@@ -1092,7 +1091,7 @@ public class SqlServerIntegrationTest {
         transportProcedure.setName(procedure);
         transportProcedure.setSchema(SOURCE_SCHEMA);
         transportProcedure.setDefinition("SELECT COUNT(*) AS [CNT] FROM [EASYSHELL_SRC].[" + child + "];");
-        ShellProcedureCreateParam<SqlServerProcedure> procedureParam = new ShellProcedureCreateParam<>(null, SOURCE_SCHEMA);
+        DBProcedureCreateParam<SqlServerProcedure> procedureParam = new DBProcedureCreateParam<>(null, SOURCE_SCHEMA);
         procedureParam.setSchema(SOURCE_SCHEMA);
         procedureParam.setProcedure(transportProcedure);
         client.createProcedure(procedureParam);
@@ -1102,7 +1101,7 @@ public class SqlServerIntegrationTest {
         transportSequence.setSchema(SOURCE_SCHEMA);
         transportSequence.setIncrementBy(java.math.BigInteger.ONE);
         transportSequence.setCurrentVal(java.math.BigInteger.valueOf(20));
-        ShellSequenceCreateParam<SqlServerSequence> sequenceParam = new ShellSequenceCreateParam<>(null, SOURCE_SCHEMA);
+        DBSequenceCreateParam<SqlServerSequence> sequenceParam = new DBSequenceCreateParam<>(null, SOURCE_SCHEMA);
         sequenceParam.setSchema(SOURCE_SCHEMA);
         sequenceParam.setSequence(transportSequence);
         client.createSequence(sequenceParam);
@@ -1193,7 +1192,7 @@ public class SqlServerIntegrationTest {
         trigger.setDefinition("INSERT INTO [EASYSHELL_SRC].[" + triggerLog
                 + "] ([SOURCE_ID]) SELECT [ID] FROM inserted;");
 
-        ShellTableCreateParam<SqlServerTable> createParam = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<SqlServerTable> createParam = new DBTableCreateParam<>(table);
         createParam.setTable(table);
         createParam.setColumns(DBColumns.of(List.of(id, name, amount, computed)));
         createParam.setIndexes(DBIndexs.of(List.of(index)));
@@ -1202,7 +1201,7 @@ public class SqlServerIntegrationTest {
         client.createTable(createParam);
 
         List<SqlServerColumn> createdColumns = client.selectColumns(
-                new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName));
+                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName));
         SqlServerColumn createdComputed = createdColumns.stream()
                 .filter(column -> "DOUBLE_AMOUNT".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -1222,7 +1221,7 @@ public class SqlServerIntegrationTest {
                 + "] ([SOURCE_ID]) SELECT [ID] FROM inserted; END;;");
         createdTrigger.setChanged(true);
 
-        createdColumns = client.selectColumns(new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName));
+        createdColumns = client.selectColumns(new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName));
         createdColumns.stream()
                 .filter(column -> "NAME".equals(column.getName()))
                 .findFirst().orElseThrow()
@@ -1255,7 +1254,7 @@ public class SqlServerIntegrationTest {
         SqlServerTable alertTable = new SqlServerTable();
         alertTable.setSchema(SOURCE_SCHEMA);
         alertTable.setName(tableName);
-        ShellTableAlertParam<SqlServerTable> alertParam = new ShellTableAlertParam<>(alertTable);
+        DBTableAlertParam<SqlServerTable> alertParam = new DBTableAlertParam<>(alertTable);
         alertParam.setTable(alertTable);
         alertParam.setColumns(DBColumns.of(createdColumns));
         alertParam.setIndexes(DBIndexs.of(List.of(addedIndex)));
@@ -1266,7 +1265,7 @@ public class SqlServerIntegrationTest {
         client.alertTable(alertParam);
 
         List<SqlServerColumn> alteredColumns = client.selectColumns(
-                new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName));
+                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName));
         assertEquals(200, alteredColumns.stream()
                 .filter(column -> "NAME".equals(column.getName()))
                 .findFirst().orElseThrow().getSize().intValue());
@@ -1294,7 +1293,7 @@ public class SqlServerIntegrationTest {
                 + "] ([ID] INT NOT NULL PRIMARY KEY, [NAME] NVARCHAR(100) NULL)");
 
         List<SqlServerColumn> columns = client.selectColumns(
-                new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName));
+                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName));
         SqlServerColumn id = columns.stream()
                 .filter(column -> "ID".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -1303,7 +1302,7 @@ public class SqlServerIntegrationTest {
         SqlServerTable table = new SqlServerTable();
         table.setSchema(SOURCE_SCHEMA);
         table.setName(tableName);
-        ShellTableAlertParam<SqlServerTable> param = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<SqlServerTable> param = new DBTableAlertParam<>(table);
         List<String> originalPrimaryKeys = client.selectPrimaryKeys(null, SOURCE_SCHEMA, tableName);
         param.setTable(table);
         param.setColumns(DBColumns.of(columns));
@@ -1316,7 +1315,7 @@ public class SqlServerIntegrationTest {
         client.alertTable(param);
 
         SqlServerColumn altered = client.selectColumns(
-                        new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName))
+                        new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, tableName))
                 .stream()
                 .filter(column -> "ID".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -1339,14 +1338,14 @@ public class SqlServerIntegrationTest {
         SqlServerView view = new SqlServerView();
         view.setName(viewName);
         view.setDefinition("SELECT * FROM [EASYSHELL_SRC].[" + tableName + "]");
-        ShellViewCreateParam<SqlServerView> createParam = new ShellViewCreateParam<>(view);
+        DBViewCreateParam<SqlServerView> createParam = new DBViewCreateParam<>(view);
         createParam.setSchema(SOURCE_SCHEMA);
         createParam.setView(view);
         client.createView(createParam);
 
         SqlServerView selectedView = client.selectView(null, SOURCE_SCHEMA, viewName);
         assertTrue(selectedView.isUpdatable());
-        List<SqlServerColumn> viewColumns = client.viewColumns(new ShellColumnSelectParam(null, SOURCE_SCHEMA, viewName));
+        List<SqlServerColumn> viewColumns = client.viewColumns(new DBColumnSelectParam(null, SOURCE_SCHEMA, viewName));
         SqlServerColumn idColumn = viewColumns.stream()
                 .filter(column -> "ID".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -1358,7 +1357,7 @@ public class SqlServerIntegrationTest {
         insert.putValue(viewColumns.stream()
                 .filter(column -> "LOG".equals(column.getName()))
                 .findFirst().orElseThrow(), "b");
-        ShellRecordInsertParam<SqlServerRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
+        DBRecordInsertParam<SqlServerRecordPrimaryKey> insertParam = new DBRecordInsertParam<>(null, SOURCE_SCHEMA);
         insertParam.setSchema(SOURCE_SCHEMA);
         insertParam.setTableName(viewName);
         insertParam.setRecord(insert.getRecordData());
@@ -1371,14 +1370,14 @@ public class SqlServerIntegrationTest {
         selected.getProperty("LOG").setChanged(true);
         SqlServerRecordPrimaryKey primaryKey = new SqlServerRecordPrimaryKey();
         primaryKey.init(idColumn, selected);
-        ShellRecordUpdateParam<SqlServerRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(null, SOURCE_SCHEMA);
+        DBRecordUpdateParam<SqlServerRecordPrimaryKey> updateParam = new DBRecordUpdateParam<>(null, SOURCE_SCHEMA);
         updateParam.setSchema(SOURCE_SCHEMA);
         updateParam.setTableName(viewName);
         updateParam.setPrimaryKey(primaryKey);
         updateParam.setUpdateRecord(selected.getChangedRecordData());
         assertEquals(1, client.updateRecord(updateParam));
 
-        ShellRecordDeleteParam<SqlServerRecordPrimaryKey> deleteParam = new ShellRecordDeleteParam<>(null, SOURCE_SCHEMA);
+        DBRecordDeleteParam<SqlServerRecordPrimaryKey> deleteParam = new DBRecordDeleteParam<>(null, SOURCE_SCHEMA);
         deleteParam.setSchema(SOURCE_SCHEMA);
         deleteParam.setTableName(viewName);
         deleteParam.setPrimaryKey(primaryKey);
@@ -1448,7 +1447,7 @@ public class SqlServerIntegrationTest {
         runHandler.doAction();
 
         assertEquals(1, client.selectRecordCount(selectParamFor(targetSchema, tableName)));
-        assertTrue(client.selectColumns(new ShellColumnSelectParam(targetSchema, targetSchema, tableName))
+        assertTrue(client.selectColumns(new DBColumnSelectParam(targetSchema, targetSchema, tableName))
                 .stream().anyMatch(column -> typeName.equals(column.getType())));
         assertTrue(client.selectTypes(null, targetSchema).stream()
                 .anyMatch(type -> type.getCreateDefinition().contains("CREATE TYPE [" + targetSchema + "].["
@@ -1484,8 +1483,8 @@ public class SqlServerIntegrationTest {
         return object;
     }
 
-    private ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParamFor(String schema, String table) {
-        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, schema);
+    private DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParamFor(String schema, String table) {
+        DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new DBRecordSelectParam<>(null, schema);
         param.setSchema(schema);
         param.setTableName(table);
         param.setStart(0L);
@@ -1493,10 +1492,10 @@ public class SqlServerIntegrationTest {
         return param;
     }
 
-    private static ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> viewParam(
+    private static DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> viewParam(
             String schema, String view, Long start, Long limit, List<SqlServerColumn> columns) {
-        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param =
-                new ShellRecordSelectParam<>(null, schema, view);
+        DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param =
+                new DBRecordSelectParam<>(null, schema, view);
         param.setStart(start);
         param.setLimit(limit);
         if (columns != null) {

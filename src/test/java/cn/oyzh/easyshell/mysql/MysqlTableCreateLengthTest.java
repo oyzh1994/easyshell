@@ -1,10 +1,5 @@
 package cn.oyzh.easyshell.mysql;
-import cn.oyzh.easyshell.mysql.check.MysqlCheck;
-import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
-import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
-
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
@@ -52,7 +47,7 @@ public class MysqlTableCreateLengthTest {
         MysqlColumn data = new MysqlColumn("data");
         data.setType("VARBINARY");
 
-        ShellTableCreateParam<MysqlTable> param = this.param(id, name, data);
+        DBTableCreateParam<MysqlTable> param = this.param(id, name, data);
         String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("`name` VARCHAR(255)"));
         assertTrue(sql, sql.contains("`data` VARBINARY(65535)"));
@@ -75,12 +70,12 @@ public class MysqlTableCreateLengthTest {
         }
     }
 
-    private ShellTableCreateParam<MysqlTable> param(MysqlColumn... columns) {
+    private DBTableCreateParam<MysqlTable> param(MysqlColumn... columns) {
         MysqlTable table = new MysqlTable();
         table.setDbName("demo");
         table.setName("length_test");
 
-        ShellTableCreateParam<MysqlTable> param = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<MysqlTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(columns)));
         return param;

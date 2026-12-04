@@ -10,8 +10,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -323,14 +323,14 @@ public class ShellDamengProcedureDesignTabController extends RichTabController {
         DamengProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellProcedureCreateParam<DamengProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), this.schema());
+            DBProcedureCreateParam<DamengProcedure> param = new DBProcedureCreateParam<>(this.dbName(), this.schema());
             param.setProcedure(temp);
             if (StringUtil.isBlank(param.getProcedureName())) {
                 param.setProcedureName("Unnamed_Procedure");
             }
             sql = DamengProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellProcedureAlertParam<DamengProcedure> param = new ShellProcedureAlertParam<>(this.dbName(), this.schema());
+            DBProcedureAlertParam<DamengProcedure> param = new DBProcedureAlertParam<>(this.dbName(), this.schema());
             param.setProcedure(temp);
             sql = DamengProcedureAlertSqlGenerator.generateSqlSingle(param);
         }

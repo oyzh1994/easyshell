@@ -6,10 +6,10 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellTableSelectParam;
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBTableSelectParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
@@ -212,7 +212,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception            异常
      */
     protected void dumpTable() throws Exception {
-        ShellTableSelectParam selectTableParam = new ShellTableSelectParam(this.dbName, this.schema);
+        DBTableSelectParam selectTableParam = new DBTableSelectParam(this.dbName, this.schema);
         selectTableParam.setFull(true);
         selectTableParam.setDbName(this.dbName);
         selectTableParam.setSchema(this.schema);
@@ -299,7 +299,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
         this.fileWriter.appendLines(List.of(line0, line1, line2, line3,
                 "GO", createDefinition, "GO"));
         // 查询字段
-        DBColumns<SqlServerColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.dbName, this.schema, table.getName())));
+        DBColumns<SqlServerColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new DBColumnSelectParam(this.dbName, this.schema, table.getName())));
         if (this.isDumpRecord()) {
             this.message("Dumping Records of Table " + table.getName());
             this.dumpRecord(table, columns);
@@ -328,7 +328,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
             try {
                 this.checkInterrupt();
                 long start1 = System.currentTimeMillis();
-                ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName, this.schema);
+                DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new DBRecordSelectParam<>(this.dbName, this.schema);
                 param.setStart(start);
                 param.setReadonly(true);
                 param.setColumns(columns);
@@ -469,7 +469,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
      * @return 触发器列表
      */
     protected List<SqlServerTrigger> selectTriggers() {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam(this.dbName, this.schema, null);
+        DBTriggerSelectParam param = new DBTriggerSelectParam(this.dbName, this.schema, null);
         param.setFull(true);
         this.dbClient.applyScope(param, this.dbName, this.schema);
         return this.dbClient.selectTriggers(param);

@@ -4,9 +4,10 @@ import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.record.Db2Record;
@@ -20,7 +21,6 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -224,7 +224,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @return 分页数据
      */
     public Paging<Db2Record> recordPage(long pageNo, long limit, List<Db2RecordFilter> filters, List<Db2Column> columns) {
-        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.dbName());
+        DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.dbName());
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -257,7 +257,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @return 影响行数
      */
     public long insertRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
-        ShellRecordInsertParam<Db2RecordPrimaryKey> param = new ShellRecordInsertParam<>(this.dbName(), this.schema());
+        DBRecordInsertParam<Db2RecordPrimaryKey> param = new DBRecordInsertParam<>(this.dbName(), this.schema());
         param.setRecord(recordData);
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
@@ -273,7 +273,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @return 影响行数
      */
     public long deleteRecord(DBRecordData recordData) {
-        ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>(this.dbName(), this.schema());
+        DBRecordDeleteParam<?> param = new DBRecordDeleteParam<>(this.dbName(), this.schema());
         param.setRecord(recordData);
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
@@ -288,7 +288,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @return 影响行数
      */
     public long deleteRecord(Db2RecordPrimaryKey primaryKey) {
-        ShellRecordDeleteParam<Db2RecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), this.schema());
+        DBRecordDeleteParam<Db2RecordPrimaryKey> param = new DBRecordDeleteParam<>(this.dbName(), this.schema());
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setTableName(this.viewName());
@@ -303,7 +303,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @return 记录
      */
     public Db2Record selectRecord(Db2RecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.dbName());
+        DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         return this.client().selectRecord(param);
@@ -317,7 +317,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @return 影响行数
      */
     public long updateRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
-        ShellRecordUpdateParam<Db2RecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), this.schema());
+        DBRecordUpdateParam<Db2RecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), this.schema());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         param.setUpdateRecord(recordData);
@@ -332,7 +332,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @return 影响行数
      */
     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        ShellRecordUpdateParam<Db2RecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), this.schema());
+        DBRecordUpdateParam<Db2RecordPrimaryKey> param = new DBRecordUpdateParam<>(this.dbName(), this.schema());
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setTableName(this.viewName());

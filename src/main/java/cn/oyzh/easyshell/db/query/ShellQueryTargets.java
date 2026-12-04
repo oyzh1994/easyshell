@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.db.query;
 
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
@@ -12,7 +13,6 @@ import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db.record.ShellRecordTargets;
 import cn.oyzh.easyshell.db.record.ShellRecordUtil;
 import cn.oyzh.easyshell.db2.column.Db2Column;
@@ -142,14 +142,14 @@ public final class ShellQueryTargets {
                     .insert((record, result) -> {
                         DamengRecord r = (DamengRecord) record;
                         DamengRecordPrimaryKey key = (DamengRecordPrimaryKey) familyKey(result, r);
-                        ShellRecordInsertParam<DamengRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, result.schema());
+                        DBRecordInsertParam<DamengRecordPrimaryKey> param = new DBRecordInsertParam<>(null, result.schema());
                         param.setRecord(r.getRecordData());
                         param.setPrimaryKey(key);
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         item.client().insertRecord(param);
                         if (key != null) {
-                            ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(null, result.schema());
+                            DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(null, result.schema());
                             selectParam.setPrimaryKey(key);
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
@@ -160,7 +160,7 @@ public final class ShellQueryTargets {
                     .update((record, result) -> {
                         DamengRecord r = (DamengRecord) record;
                         DamengRecordPrimaryKey key = (DamengRecordPrimaryKey) familyKey(result, r);
-                        ShellRecordUpdateParam<DamengRecordPrimaryKey> param = new ShellRecordUpdateParam<>(null, result.schema());
+                        DBRecordUpdateParam<DamengRecordPrimaryKey> param = new DBRecordUpdateParam<>(null, result.schema());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         // 主键存在，则根据主键更新
@@ -177,7 +177,7 @@ public final class ShellQueryTargets {
                             param.setPrimaryKey(key);
                             // 更新行
                             item.client().updateRecord(param);
-                            ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(null, result.schema());
+                            DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(null, result.schema());
                             selectParam.setPrimaryKey(key);
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
@@ -191,7 +191,7 @@ public final class ShellQueryTargets {
                     .delete((record, result) -> {
                         DamengRecord r = (DamengRecord) record;
                         DamengRecordPrimaryKey key = (DamengRecordPrimaryKey) familyKey(result, r);
-                        ShellRecordDeleteParam<DamengRecordPrimaryKey> param = new ShellRecordDeleteParam<>(null, result.schema());
+                        DBRecordDeleteParam<DamengRecordPrimaryKey> param = new DBRecordDeleteParam<>(null, result.schema());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         param.setPrimaryKey(key);
@@ -234,14 +234,14 @@ public final class ShellQueryTargets {
                     .insert((record, result) -> {
                         Db2Record r = (Db2Record) record;
                         Db2RecordPrimaryKey key = (Db2RecordPrimaryKey) familyKey(result, r);
-                        ShellRecordInsertParam<Db2RecordPrimaryKey> param = new ShellRecordInsertParam<>(null, result.schema());
+                        DBRecordInsertParam<Db2RecordPrimaryKey> param = new DBRecordInsertParam<>(null, result.schema());
                         param.setRecord(r.getRecordData());
                         param.setPrimaryKey(key);
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         item.client().insertRecord(param);
                         if (key != null) {
-                            ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(null, result.schema());
+                            DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> selectParam = new DBRecordSelectParam<>(null, result.schema());
                             selectParam.setPrimaryKey(key);
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
@@ -251,7 +251,7 @@ public final class ShellQueryTargets {
                     .update((record, result) -> {
                         Db2Record r = (Db2Record) record;
                         Db2RecordPrimaryKey key = (Db2RecordPrimaryKey) familyKey(result, r);
-                        ShellRecordUpdateParam<Db2RecordPrimaryKey> param = new ShellRecordUpdateParam<>(null, result.schema());
+                        DBRecordUpdateParam<Db2RecordPrimaryKey> param = new DBRecordUpdateParam<>(null, result.schema());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         if (key != null) {
@@ -265,7 +265,7 @@ public final class ShellQueryTargets {
                             param.setUpdateRecord(recordData);
                             param.setPrimaryKey(key);
                             item.client().updateRecord(param);
-                            ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(null, result.schema());
+                            DBRecordSelectParam<Db2Column, Db2RecordPrimaryKey> selectParam = new DBRecordSelectParam<>(null, result.schema());
                             selectParam.setPrimaryKey(key);
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
@@ -278,7 +278,7 @@ public final class ShellQueryTargets {
                     .delete((record, result) -> {
                         Db2Record r = (Db2Record) record;
                         Db2RecordPrimaryKey key = (Db2RecordPrimaryKey) familyKey(result, r);
-                        ShellRecordDeleteParam<Db2RecordPrimaryKey> param = new ShellRecordDeleteParam<>(null, result.schema());
+                        DBRecordDeleteParam<Db2RecordPrimaryKey> param = new DBRecordDeleteParam<>(null, result.schema());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         param.setPrimaryKey(key);
@@ -323,14 +323,14 @@ public final class ShellQueryTargets {
                     .insert((record, result) -> {
                         OracleRecord r = (OracleRecord) record;
                         OracleRecordPrimaryKey key = (OracleRecordPrimaryKey) familyKey(result, r);
-                        ShellRecordInsertParam<OracleRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, result.schema());
+                        DBRecordInsertParam<OracleRecordPrimaryKey> param = new DBRecordInsertParam<>(null, result.schema());
                         param.setRecord(r.getRecordData());
                         param.setPrimaryKey(key);
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         item.client().insertRecord(param);
                         if (key != null) {
-                            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(null, result.schema());
+                            DBRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(null, result.schema());
                             selectParam.setPrimaryKey(key);
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
@@ -340,7 +340,7 @@ public final class ShellQueryTargets {
                     .update((record, result) -> {
                         OracleRecord r = (OracleRecord) record;
                         OracleRecordPrimaryKey key = (OracleRecordPrimaryKey) familyKey(result, r);
-                        ShellRecordUpdateParam<OracleRecordPrimaryKey> param = new ShellRecordUpdateParam<>(null, result.schema());
+                        DBRecordUpdateParam<OracleRecordPrimaryKey> param = new DBRecordUpdateParam<>(null, result.schema());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         if (key != null) {
@@ -354,7 +354,7 @@ public final class ShellQueryTargets {
                             param.setUpdateRecord(recordData);
                             param.setPrimaryKey(key);
                             item.client().updateRecord(param);
-                            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(null, result.schema());
+                            DBRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(null, result.schema());
                             selectParam.setPrimaryKey(key);
                             selectParam.setSchema(result.schema());
                             selectParam.setTableName(result.tableName());
@@ -367,7 +367,7 @@ public final class ShellQueryTargets {
                     .delete((record, result) -> {
                         OracleRecord r = (OracleRecord) record;
                         OracleRecordPrimaryKey key = (OracleRecordPrimaryKey) familyKey(result, r);
-                        ShellRecordDeleteParam<OracleRecordPrimaryKey> param = new ShellRecordDeleteParam<>(null, result.schema());
+                        DBRecordDeleteParam<OracleRecordPrimaryKey> param = new DBRecordDeleteParam<>(null, result.schema());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
                         param.setPrimaryKey(key);
@@ -412,7 +412,7 @@ public final class ShellQueryTargets {
                     .insert((record, result) -> {
                         PostgresqlRecord r = (PostgresqlRecord) record;
                         PostgresqlRecordPrimaryKey key = (PostgresqlRecordPrimaryKey) familyKey(result, r);
-                        ShellRecordInsertParam<PostgresqlRecordPrimaryKey> param = new ShellRecordInsertParam<>(item.dbName(), result.schema());
+                        DBRecordInsertParam<PostgresqlRecordPrimaryKey> param = new DBRecordInsertParam<>(item.dbName(), result.schema());
                         param.setRecord(r.getRecordData());
                         param.setPrimaryKey(key);
                         param.setDbName(item.dbName());
@@ -420,7 +420,7 @@ public final class ShellQueryTargets {
                         param.setTableName(result.tableName());
                         item.client().insertRecord(param);
                         if (key != null) {
-                            ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(item.dbName(), result.schema());
+                            DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(item.dbName(), result.schema());
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(item.dbName());
                             selectParam.setSchema(result.schema());
@@ -431,7 +431,7 @@ public final class ShellQueryTargets {
                     .update((record, result) -> {
                         PostgresqlRecord r = (PostgresqlRecord) record;
                         PostgresqlRecordPrimaryKey key = (PostgresqlRecordPrimaryKey) familyKey(result, r);
-                        ShellRecordUpdateParam<PostgresqlRecordPrimaryKey> param = new ShellRecordUpdateParam<>(item.dbName(), result.schema());
+                        DBRecordUpdateParam<PostgresqlRecordPrimaryKey> param = new DBRecordUpdateParam<>(item.dbName(), result.schema());
                         param.setDbName(item.dbName());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
@@ -446,7 +446,7 @@ public final class ShellQueryTargets {
                             param.setUpdateRecord(recordData);
                             param.setPrimaryKey(key);
                             item.client().updateRecord(param);
-                            ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(item.dbName(), result.schema());
+                            DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(item.dbName(), result.schema());
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(item.dbName());
                             selectParam.setSchema(result.schema());
@@ -460,7 +460,7 @@ public final class ShellQueryTargets {
                     .delete((record, result) -> {
                         PostgresqlRecord r = (PostgresqlRecord) record;
                         PostgresqlRecordPrimaryKey key = (PostgresqlRecordPrimaryKey) familyKey(result, r);
-                        ShellRecordDeleteParam<PostgresqlRecordPrimaryKey> param = new ShellRecordDeleteParam<>(item.dbName(), result.schema());
+                        DBRecordDeleteParam<PostgresqlRecordPrimaryKey> param = new DBRecordDeleteParam<>(item.dbName(), result.schema());
                         param.setDbName(item.dbName());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
@@ -504,7 +504,7 @@ public final class ShellQueryTargets {
                     .insert((record, result) -> {
                         SqlServerRecord r = (SqlServerRecord) record;
                         SqlServerRecordPrimaryKey key = (SqlServerRecordPrimaryKey) familyKey(result, r);
-                        ShellRecordInsertParam<SqlServerRecordPrimaryKey> param = new ShellRecordInsertParam<>(item.dbName(), result.schema());
+                        DBRecordInsertParam<SqlServerRecordPrimaryKey> param = new DBRecordInsertParam<>(item.dbName(), result.schema());
                         param.setRecord(r.getRecordData());
                         param.setPrimaryKey(key);
                         param.setDbName(item.dbName());
@@ -512,7 +512,7 @@ public final class ShellQueryTargets {
                         param.setTableName(result.tableName());
                         item.client().insertRecord(param);
                         if (key != null) {
-                            ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(item.dbName(), result.schema());
+                            DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(item.dbName(), result.schema());
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(item.dbName());
                             selectParam.setSchema(result.schema());
@@ -523,7 +523,7 @@ public final class ShellQueryTargets {
                     .update((record, result) -> {
                         SqlServerRecord r = (SqlServerRecord) record;
                         SqlServerRecordPrimaryKey key = (SqlServerRecordPrimaryKey) familyKey(result, r);
-                        ShellRecordUpdateParam<SqlServerRecordPrimaryKey> param = new ShellRecordUpdateParam<>(item.dbName(), result.schema());
+                        DBRecordUpdateParam<SqlServerRecordPrimaryKey> param = new DBRecordUpdateParam<>(item.dbName(), result.schema());
                         param.setDbName(item.dbName());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
@@ -538,7 +538,7 @@ public final class ShellQueryTargets {
                             param.setUpdateRecord(recordData);
                             param.setPrimaryKey(key);
                             item.client().updateRecord(param);
-                            ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(item.dbName(), result.schema());
+                            DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(item.dbName(), result.schema());
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(item.dbName());
                             selectParam.setSchema(result.schema());
@@ -552,7 +552,7 @@ public final class ShellQueryTargets {
                     .delete((record, result) -> {
                         SqlServerRecord r = (SqlServerRecord) record;
                         SqlServerRecordPrimaryKey key = (SqlServerRecordPrimaryKey) familyKey(result, r);
-                        ShellRecordDeleteParam<SqlServerRecordPrimaryKey> param = new ShellRecordDeleteParam<>(item.dbName(), result.schema());
+                        DBRecordDeleteParam<SqlServerRecordPrimaryKey> param = new DBRecordDeleteParam<>(item.dbName(), result.schema());
                         param.setDbName(item.dbName());
                         param.setSchema(result.schema());
                         param.setTableName(result.tableName());
@@ -596,14 +596,14 @@ public final class ShellQueryTargets {
                     .insert((record, result) -> {
                         MysqlRecord r = (MysqlRecord) record;
                         MysqlRecordPrimaryKey key = (MysqlRecordPrimaryKey) primaryKey(result, r);
-                        ShellRecordInsertParam<MysqlRecordPrimaryKey> param = new ShellRecordInsertParam<>(result.dbName(), null);
+                        DBRecordInsertParam<MysqlRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
                         param.setRecord(r.getRecordData());
                         param.setPrimaryKey(key);
                         param.setDbName(result.dbName());
                         param.setTableName(result.tableName());
                         item.client().insertRecord(param);
                         if (key != null) {
-                            ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(result.dbName(), null);
+                            DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(result.dbName());
                             selectParam.setTableName(result.tableName());
@@ -613,7 +613,7 @@ public final class ShellQueryTargets {
                     .update((record, result) -> {
                         MysqlRecord r = (MysqlRecord) record;
                         MysqlRecordPrimaryKey key = (MysqlRecordPrimaryKey) primaryKey(result, r);
-                        ShellRecordUpdateParam<MysqlRecordPrimaryKey> param = new ShellRecordUpdateParam<>(result.dbName(), null);
+                        DBRecordUpdateParam<MysqlRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
                         param.setDbName(result.dbName());
                         param.setTableName(result.tableName());
                         if (key != null) {
@@ -627,7 +627,7 @@ public final class ShellQueryTargets {
                             param.setUpdateRecord(recordData);
                             param.setPrimaryKey(key);
                             item.client().updateRecord(param);
-                            ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(result.dbName(), null);
+                            DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(result.dbName());
                             selectParam.setTableName(result.tableName());
@@ -640,7 +640,7 @@ public final class ShellQueryTargets {
                     .delete((record, result) -> {
                         MysqlRecord r = (MysqlRecord) record;
                         MysqlRecordPrimaryKey key = (MysqlRecordPrimaryKey) primaryKey(result, r);
-                        ShellRecordDeleteParam<MysqlRecordPrimaryKey> param = new ShellRecordDeleteParam<>(result.dbName(), null);
+                        DBRecordDeleteParam<MysqlRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
                         param.setDbName(result.dbName());
                         param.setTableName(result.tableName());
                         param.setPrimaryKey(key);
@@ -683,14 +683,14 @@ public final class ShellQueryTargets {
                     .insert((record, result) -> {
                         MariadbRecord r = (MariadbRecord) record;
                         MariadbRecordPrimaryKey key = (MariadbRecordPrimaryKey) primaryKey(result, r);
-                        ShellRecordInsertParam<MariadbRecordPrimaryKey> param = new ShellRecordInsertParam<>(result.dbName(), null);
+                        DBRecordInsertParam<MariadbRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
                         param.setRecord(r.getRecordData());
                         param.setPrimaryKey(key);
                         param.setDbName(result.dbName());
                         param.setTableName(result.tableName());
                         item.client().insertRecord(param);
                         if (key != null) {
-                            ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(result.dbName(), null);
+                            DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(result.dbName());
                             selectParam.setTableName(result.tableName());
@@ -700,7 +700,7 @@ public final class ShellQueryTargets {
                     .update((record, result) -> {
                         MariadbRecord r = (MariadbRecord) record;
                         MariadbRecordPrimaryKey key = (MariadbRecordPrimaryKey) primaryKey(result, r);
-                        ShellRecordUpdateParam<MariadbRecordPrimaryKey> param = new ShellRecordUpdateParam<>(result.dbName(), null);
+                        DBRecordUpdateParam<MariadbRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
                         param.setDbName(result.dbName());
                         param.setTableName(result.tableName());
                         if (key != null) {
@@ -714,7 +714,7 @@ public final class ShellQueryTargets {
                             param.setUpdateRecord(recordData);
                             param.setPrimaryKey(key);
                             item.client().updateRecord(param);
-                            ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(result.dbName(), null);
+                            DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(result.dbName());
                             selectParam.setTableName(result.tableName());
@@ -727,7 +727,7 @@ public final class ShellQueryTargets {
                     .delete((record, result) -> {
                         MariadbRecord r = (MariadbRecord) record;
                         MariadbRecordPrimaryKey key = (MariadbRecordPrimaryKey) primaryKey(result, r);
-                        ShellRecordDeleteParam<MariadbRecordPrimaryKey> param = new ShellRecordDeleteParam<>(result.dbName(), null);
+                        DBRecordDeleteParam<MariadbRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
                         param.setDbName(result.dbName());
                         param.setTableName(result.tableName());
                         param.setPrimaryKey(key);
@@ -768,14 +768,14 @@ public final class ShellQueryTargets {
                     .insert((record, result) -> {
                         H2Record r = (H2Record) record;
                         H2RecordPrimaryKey key = (H2RecordPrimaryKey) primaryKey(result, r);
-                        ShellRecordInsertParam<H2RecordPrimaryKey> param = new ShellRecordInsertParam<>(result.dbName(), null);
+                        DBRecordInsertParam<H2RecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
                         param.setRecord(r.getRecordData());
                         param.setPrimaryKey(key);
                         param.setDbName(result.dbName());
                         param.setTableName(result.tableName());
                         item.client().insertRecord(param);
                         if (key != null) {
-                            ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(result.dbName(), null);
+                            DBRecordSelectParam<H2Column, H2RecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(result.dbName());
                             selectParam.setTableName(result.tableName());
@@ -786,7 +786,7 @@ public final class ShellQueryTargets {
                     .update((record, result) -> {
                         H2Record r = (H2Record) record;
                         H2RecordPrimaryKey key = (H2RecordPrimaryKey) primaryKey(result, r);
-                        ShellRecordUpdateParam<H2RecordPrimaryKey> param = new ShellRecordUpdateParam<>(result.dbName(), null);
+                        DBRecordUpdateParam<H2RecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
                         param.setDbName(result.dbName());
                         param.setTableName(result.tableName());
                         if (key != null) {
@@ -800,7 +800,7 @@ public final class ShellQueryTargets {
                             param.setUpdateRecord(recordData);
                             param.setPrimaryKey(key);
                             item.client().updateRecord(param);
-                            ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(result.dbName(), null);
+                            DBRecordSelectParam<H2Column, H2RecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(result.dbName());
                             selectParam.setTableName(result.tableName());
@@ -815,7 +815,7 @@ public final class ShellQueryTargets {
                     .delete((record, result) -> {
                         H2Record r = (H2Record) record;
                         H2RecordPrimaryKey key = (H2RecordPrimaryKey) primaryKey(result, r);
-                        ShellRecordDeleteParam<H2RecordPrimaryKey> param = new ShellRecordDeleteParam<>(result.dbName(), null);
+                        DBRecordDeleteParam<H2RecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
                         param.setDbName(result.dbName());
                         param.setTableName(result.tableName());
                         param.setPrimaryKey(key);
@@ -863,14 +863,14 @@ public final class ShellQueryTargets {
                     .insert((record, result) -> {
                         SQLiteRecord r = (SQLiteRecord) record;
                         SQLiteRecordPrimaryKey key = (SQLiteRecordPrimaryKey) primaryKey(result, r);
-                        ShellRecordInsertParam<SQLiteRecordPrimaryKey> param = new ShellRecordInsertParam<>(result.dbName(), null);
+                        DBRecordInsertParam<SQLiteRecordPrimaryKey> param = new DBRecordInsertParam<>(result.dbName(), null);
                         param.setRecord(r.getRecordData());
                         param.setPrimaryKey(key);
                         param.setDbName(result.dbName());
                         param.setTableName(result.tableName());
                         item.client().insertRecord(param);
                         if (key != null) {
-                            ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(result.dbName(), null);
+                            DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(result.dbName());
                             selectParam.setTableName(result.tableName());
@@ -881,7 +881,7 @@ public final class ShellQueryTargets {
                     .update((record, result) -> {
                         SQLiteRecord r = (SQLiteRecord) record;
                         SQLiteRecordPrimaryKey key = (SQLiteRecordPrimaryKey) primaryKey(result, r);
-                        ShellRecordUpdateParam<SQLiteRecordPrimaryKey> param = new ShellRecordUpdateParam<>(result.dbName(), null);
+                        DBRecordUpdateParam<SQLiteRecordPrimaryKey> param = new DBRecordUpdateParam<>(result.dbName(), null);
                         param.setDbName(result.dbName());
                         param.setTableName(result.tableName());
                         if (key != null) {
@@ -895,7 +895,7 @@ public final class ShellQueryTargets {
                             param.setUpdateRecord(recordData);
                             param.setPrimaryKey(key);
                             item.client().updateRecord(param);
-                            ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> selectParam = new ShellRecordSelectParam<>(result.dbName(), null);
+                            DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> selectParam = new DBRecordSelectParam<>(result.dbName(), null);
                             selectParam.setPrimaryKey(key);
                             selectParam.setDbName(result.dbName());
                             selectParam.setTableName(result.tableName());
@@ -910,7 +910,7 @@ public final class ShellQueryTargets {
                     .delete((record, result) -> {
                         SQLiteRecord r = (SQLiteRecord) record;
                         SQLiteRecordPrimaryKey key = (SQLiteRecordPrimaryKey) primaryKey(result, r);
-                        ShellRecordDeleteParam<SQLiteRecordPrimaryKey> param = new ShellRecordDeleteParam<>(result.dbName(), null);
+                        DBRecordDeleteParam<SQLiteRecordPrimaryKey> param = new DBRecordDeleteParam<>(result.dbName(), null);
                         param.setDbName(result.dbName());
                         param.setTableName(result.tableName());
                         param.setPrimaryKey(key);

@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.sqlserver.function;
 //
-//import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+//import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 //
 ///**
 // * SqlServer创建函数参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class SqlServerCreateFunctionParam extends ShellFunctionCreateParam<SqlServerFunction> {
+//public class SqlServerCreateFunctionParam extends DBFunctionCreateParam<SqlServerFunction> {
 //    /**
 //     * 构造参数
 //     *

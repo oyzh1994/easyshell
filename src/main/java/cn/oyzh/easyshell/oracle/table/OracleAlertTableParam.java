@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.oracle.table;
 //
 //import cn.oyzh.fx.db.column.DBColumns;
-//import cn.oyzh.fx.db.param.ShellTableAlertParam;
+//import cn.oyzh.fx.db.param.DBTableAlertParam;
 //import cn.oyzh.easyshell.oracle.column.OracleColumn;
 //import cn.oyzh.easyshell.oracle.check.OracleCheck;
 //import cn.oyzh.easyshell.oracle.index.OracleIndex;
@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellTableAlertParam<?> extends ShellTableAlertParam<OracleTable> {
+//public class DBTableAlertParam<?> extends DBTableAlertParam<OracleTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableAlertParam<?>(OracleTable table) {
+//    public DBTableAlertParam<?>(OracleTable table) {
 //        super(table);
 //    }
 //

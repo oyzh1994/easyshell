@@ -7,8 +7,8 @@ import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -23,8 +23,6 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
-
-import java.math.BigInteger;
 
 
 /**
@@ -357,14 +355,14 @@ public class ShellDb2SequenceDesignTabController extends RichTabController {
         Db2Sequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellSequenceCreateParam<Db2Sequence> param = new ShellSequenceCreateParam<>(this.dbName(), this.schema());
+            DBSequenceCreateParam<Db2Sequence> param = new DBSequenceCreateParam<>(this.dbName(), this.schema());
             param.setSequence(temp);
             if (StringUtil.isBlank(param.getSequenceName())) {
                 param.setSequenceName("Unnamed_Sequence");
             }
             sql = Db2SequenceCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellSequenceAlertParam<Db2Sequence> param = new ShellSequenceAlertParam<>(this.dbName(), this.schema());
+            DBSequenceAlertParam<Db2Sequence> param = new DBSequenceAlertParam<>(this.dbName(), this.schema());
             param.setSequence(temp);
             param.setOriginalSequence(this.sequence);
             param.setRestartSupported(this.dbItem.client().supportsSequenceRestart());

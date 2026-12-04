@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db2.view;
 
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 
 /**
  * Db2创建视图参数
@@ -8,7 +8,7 @@ import cn.oyzh.fx.db.param.ShellViewCreateParam;
  * @author oyzh
  * @since 2026-09-02
  */
-public class Db2CreateViewParam extends ShellViewCreateParam<Db2View> {
+public class Db2CreateViewParam extends DBViewCreateParam<Db2View> {
     /**
      * 构造参数
      *

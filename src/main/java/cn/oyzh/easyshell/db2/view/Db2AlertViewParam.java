@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.db2.view;
 
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
 
 /**
  * Db2修改视图参数
@@ -8,7 +8,7 @@ import cn.oyzh.fx.db.param.ShellViewAlertParam;
  * @author oyzh
  * @since 2026-09-02
  */
-public class Db2AlertViewParam extends ShellViewAlertParam<Db2View> {
+public class Db2AlertViewParam extends DBViewAlertParam<Db2View> {
     /**
      * 构造参数
      *

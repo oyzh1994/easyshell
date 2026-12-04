@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.db2.function;
 //
-//import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+//import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 //
 ///**
 // * Db2创建函数参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class Db2CreateFunctionParam extends ShellFunctionCreateParam<Db2Function> {
+//public class Db2CreateFunctionParam extends DBFunctionCreateParam<Db2Function> {
 //    /**
 //     * 构造参数
 //     *

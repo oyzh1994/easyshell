@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.postgresql.generator.routine;
 import cn.oyzh.easyshell.postgresql.generator.procedure.PostgresqlProcedureCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 
 /**
  * 存储过程sql生成器
@@ -19,7 +19,7 @@ public class PostgresqlProcedureSqlGenerator extends DBSqlGenerator {
      * @param procedure 存储过程
      */
     private void _generate(PostgresqlProcedure procedure) {
-        ShellProcedureCreateParam<PostgresqlProcedure> param = new ShellProcedureCreateParam<>(null, procedure.getSchema());
+        DBProcedureCreateParam<PostgresqlProcedure> param = new DBProcedureCreateParam<>(null, procedure.getSchema());
         param.setSchema(procedure.getSchema());
         param.setProcedure(procedure);
         this.sqlBuilder.append(PostgresqlProcedureCreateSqlGenerator.generateSqlSingle(param));

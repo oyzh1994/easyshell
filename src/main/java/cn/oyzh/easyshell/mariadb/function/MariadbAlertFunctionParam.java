@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.mariadb.function;
 //
-//import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+//import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 //
 ///**
 // * MariaDB修改函数参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-10-09
 // */
-//public class MariadbAlertFunctionParam extends ShellFunctionAlertParam<MariadbFunction> {
+//public class MariadbAlertFunctionParam extends DBFunctionAlertParam<MariadbFunction> {
 //    /**
 //     * 构造参数
 //     *

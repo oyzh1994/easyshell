@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.sqlserver.foreignKey;
 
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.easyshell.db.ShellDBForeignKeyControlHelper;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.fx.db.ShellDBSchemaComboBox;
 import cn.oyzh.easyshell.fx.db.table.ShellDBFieldTextFiled;
 import cn.oyzh.easyshell.fx.db.table.ShellDBForeignKeyPolicyComboBox;
@@ -153,7 +153,7 @@ public class SqlServerForeignKeyControl extends SqlServerForeignKey {
                 String dbName = this.getReferencedDatabase();
                 String tableName = this.getReferencedTable();
                 //ShellSqlServerClient client = CacheHelper.get("sqlserver:dbClient");
-                textField.setColumns(this.dbClient.selectColumns(new ShellColumnSelectParam(dbName, dbName, tableName)));
+                textField.setColumns(this.dbClient.selectColumns(new DBColumnSelectParam(dbName, dbName, tableName)));
                 textField.setSelectedColumns(this.getReferencedColumns());
             };
             this.referencedTableProperty().addListener((observable, oldValue, newValue) -> func.run());

@@ -1,8 +1,4 @@
 package cn.oyzh.easyshell.sqlite;
-import cn.oyzh.easyshell.sqlite.check.SQLiteCheck;
-import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKey;
-import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
-import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 
 import cn.oyzh.fx.db.column.DBColumns;
 
@@ -16,12 +12,12 @@ import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import org.junit.Test;
 
 import java.util.List;
@@ -38,7 +34,7 @@ public class SQLiteGeneratorSqlTest {
 
     @Test
     public void testTableGenerateApi() {
-        ShellTableCreateParam<SQLiteTable> createParam = this.createTableParam();
+        DBTableCreateParam<SQLiteTable> createParam = this.createTableParam();
         List<String> createSqlList = SQLiteTableCreateSqlGenerator.generateSql(createParam);
         assertEquals(1, createSqlList.size());
         assertEquals(1, count(createSqlList.getFirst(), "CREATE TABLE"));
@@ -46,7 +42,7 @@ public class SQLiteGeneratorSqlTest {
         String createSql = SQLiteTableCreateSqlGenerator.generateSqlSingle(createParam);
         assertEquals(1, count(createSql, "CREATE TABLE"));
 
-        ShellTableAlertParam<SQLiteTable> alertParam = new ShellTableAlertParam<>(createParam.getTable());
+        DBTableAlertParam<SQLiteTable> alertParam = new DBTableAlertParam<>(createParam.getTable());
         alertParam.setTable(createParam.getTable());
         alertParam.setColumns(createParam.getColumns());
         List<String> alertSqlList = SQLiteTableAlertSqlGenerator.generateSql(alertParam);
@@ -92,7 +88,7 @@ public class SQLiteGeneratorSqlTest {
         table.setName("person");
         table.setConstraints("CHECK (age > 5)");
 
-        ShellTableAlertParam<SQLiteTable> alertParam = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<SQLiteTable> alertParam = new DBTableAlertParam<>(table);
         alertParam.setTable(table);
         alertParam.setColumns(DBColumns.of(List.of(renamed)));
         String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(alertParam);
@@ -108,11 +104,11 @@ public class SQLiteGeneratorSqlTest {
         view.setName("simple_view");
         view.setDefinition("SELECT 1 AS value");
 
-        ShellViewCreateParam<SQLiteView> createParam = new ShellViewCreateParam<>(view);
+        DBViewCreateParam<SQLiteView> createParam = new DBViewCreateParam<>(view);
         List<String> createSqlList = SQLiteViewCreateSqlGenerator.generateSql(createParam);
         assertEquals(List.of(SQLiteViewCreateSqlGenerator.generateSqlSingle(createParam)), createSqlList);
 
-        ShellViewAlertParam<SQLiteView> alertParam = new ShellViewAlertParam<>(view);
+        DBViewAlertParam<SQLiteView> alertParam = new DBViewAlertParam<>(view);
         List<String> alertSqlList = SQLiteViewAlertSqlGenerator.generateSql(alertParam);
         assertEquals(2, alertSqlList.size());
         assertTrue(alertSqlList.getFirst().startsWith("DROP VIEW IF EXISTS "));
@@ -139,12 +135,12 @@ public class SQLiteGeneratorSqlTest {
         function.setKind(SQLiteFunction.KIND_TABLE_VIEW);
         function.setDefinition("SELECT 1 AS value");
 
-        ShellFunctionCreateParam<SQLiteFunction> createParam = new ShellFunctionCreateParam<>(null, null);
+        DBFunctionCreateParam<SQLiteFunction> createParam = new DBFunctionCreateParam<>(null, null);
         createParam.setFunction(function);
         assertEquals("CREATE VIEW \"simple_view\" AS\nSELECT 1 AS value;",
                 SQLiteFunctionCreateSqlGenerator.generateSqlSingle(createParam));
 
-        ShellFunctionAlertParam<SQLiteFunction> alertParam = new ShellFunctionAlertParam<>(null, null);
+        DBFunctionAlertParam<SQLiteFunction> alertParam = new DBFunctionAlertParam<>(null, null);
         alertParam.setFunction(function);
         List<String> alertSqlList = SQLiteFunctionAlertSqlGenerator.generateSql(alertParam);
         assertEquals(2, alertSqlList.size());
@@ -166,7 +162,7 @@ public class SQLiteGeneratorSqlTest {
         function.setExpression(" price * 2 ");
         function.setGeneratedStorage("invalid");
 
-        ShellFunctionCreateParam<SQLiteFunction> param = new ShellFunctionCreateParam<>(null, null);
+        DBFunctionCreateParam<SQLiteFunction> param = new DBFunctionCreateParam<>(null, null);
         param.setFunction(function);
         assertEquals("ALTER TABLE \" raw_table \" ADD COLUMN \" raw_name \" REAL "
                         + "GENERATED ALWAYS AS ( price * 2 ) invalid;",
@@ -179,13 +175,13 @@ public class SQLiteGeneratorSqlTest {
                 SQLiteFunctionCreateSqlGenerator.createFunction(invalid));
     }
 
-    private ShellTableCreateParam<SQLiteTable> createTableParam() {
+    private DBTableCreateParam<SQLiteTable> createTableParam() {
         SQLiteColumn id = new SQLiteColumn("id");
         id.setType("INTEGER");
         id.setPrimaryKey(true);
 
         SQLiteTable table = new SQLiteTable("sample");
-        ShellTableCreateParam<SQLiteTable> param = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<SQLiteTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id)));
         return param;

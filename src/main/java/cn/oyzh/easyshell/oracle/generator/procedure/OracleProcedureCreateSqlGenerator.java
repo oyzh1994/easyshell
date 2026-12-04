@@ -6,7 +6,7 @@ import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -24,7 +24,7 @@ public class OracleProcedureCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建存储过程参数
      */
-    private void _generate(ShellProcedureCreateParam<?> param) {
+    private void _generate(DBProcedureCreateParam<?> param) {
         OracleProcedure procedure = (OracleProcedure) param.getProcedure();
         this.sqlBuilder.append("CREATE PROCEDURE ");
         this.sqlBuilder.append(DBUtil.wrap(procedure.getSchema(), procedure.getName(), DBDialect.ORACLE));
@@ -63,7 +63,7 @@ public class OracleProcedureCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建存储过程参数
      * @return SQL语句
      */
-    public String generateSingle(ShellProcedureCreateParam<?> param) {
+    public String generateSingle(DBProcedureCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -74,7 +74,7 @@ public class OracleProcedureCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建存储过程参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellProcedureCreateParam<?> param) {
+    public static String generateSqlSingle(DBProcedureCreateParam<?> param) {
         return new OracleProcedureCreateSqlGenerator().generateSingle(param);
     }
 }

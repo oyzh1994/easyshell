@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -22,7 +22,7 @@ public class PostgresqlViewAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改视图参数
      */
-    private void _generate(ShellViewAlertParam<?> param) {
+    private void _generate(DBViewAlertParam<?> param) {
         PostgresqlView view = (PostgresqlView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
@@ -74,7 +74,7 @@ public class PostgresqlViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL列表
      */
-    public List<String> generate(ShellViewAlertParam<?> param) {
+    public List<String> generate(DBViewAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -85,7 +85,7 @@ public class PostgresqlViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public String generateSingle(ShellViewAlertParam<?> param) {
+    public String generateSingle(DBViewAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -96,7 +96,7 @@ public class PostgresqlViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellViewAlertParam<?> param) {
+    public static List<String> generateSql(DBViewAlertParam<?> param) {
         return new PostgresqlViewAlertSqlGenerator().generate(param);
     }
 
@@ -106,7 +106,7 @@ public class PostgresqlViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellViewAlertParam<?> param) {
+    public static String generateSqlSingle(DBViewAlertParam<?> param) {
         return new PostgresqlViewAlertSqlGenerator().generateSingle(param);
     }
 }

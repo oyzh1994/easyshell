@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.data.oracle.handler;
 
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
@@ -10,7 +10,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataImportHelper;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
@@ -96,13 +96,13 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
             if (this.config.isCopyMode()) {
                 this.dbClient.clearTable(null, this.schema, tableName);
             }
-            DBColumns<OracleColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), file.getScope(), tableName)));
+            DBColumns<OracleColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new DBColumnSelectParam(file.getScope(), file.getScope(), tableName)));
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {
                     return;
                 }
                 // 获取数据库表字段
-                DBColumns<OracleColumn> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, tableName)));
+                DBColumns<OracleColumn> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new DBColumnSelectParam(this.schema, this.schema, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -218,7 +218,7 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
                             column, record.getValue(column.getName()));
                     data.put(column, value);
                 }
-                ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>(null, this.schema);
+                DBRecordInsertParam<?> param = new DBRecordInsertParam<>(null, this.schema);
                 param.setSchema(this.schema);
                 param.setTableName(columns.tableName());
                 param.setRecord(data);

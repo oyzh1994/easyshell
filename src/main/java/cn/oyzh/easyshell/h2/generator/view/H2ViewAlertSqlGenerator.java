@@ -5,7 +5,7 @@ import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.fx.db.DBSqlGenerator;
 
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
 import java.util.List;
 
 /**
@@ -23,7 +23,7 @@ public class H2ViewAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改视图参数
      */
-    private void _generate(ShellViewAlertParam<?> param) {
+    private void _generate(DBViewAlertParam<?> param) {
         // 修改视图按原名称卸载，再按新名称重建
         String originalName = StringUtil.blankToDefault(
                 param.getView().originalName(), param.getView().getName());
@@ -40,7 +40,7 @@ public class H2ViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL列表
      */
-    public List<String> generate(ShellViewAlertParam<?> param) {
+    public List<String> generate(DBViewAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -51,7 +51,7 @@ public class H2ViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public String generateSingle(ShellViewAlertParam<?> param) {
+    public String generateSingle(DBViewAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -62,7 +62,7 @@ public class H2ViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellViewAlertParam<?> param) {
+    public static List<String> generateSql(DBViewAlertParam<?> param) {
         return new H2ViewAlertSqlGenerator().generate(param);
     }
 
@@ -72,7 +72,7 @@ public class H2ViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellViewAlertParam<?> param) {
+    public static String generateSqlSingle(DBViewAlertParam<?> param) {
         return new H2ViewAlertSqlGenerator().generateSingle(param);
     }
 }

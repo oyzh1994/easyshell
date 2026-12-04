@@ -20,15 +20,13 @@ import cn.oyzh.easyshell.trees.h2.terminal.ShellH2TerminalTreeItem;
 import cn.oyzh.easyshell.trees.h2.view.ShellH2ViewsTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
-import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import javafx.scene.control.TreeItem;
@@ -216,7 +214,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @param param 参数
      */
-    public void createTable(ShellTableCreateParam<?> param) {
+    public void createTable(DBTableCreateParam<?> param) {
         this.client().createTable(param);
     }
 
@@ -225,7 +223,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @param param 参数
      */
-    public void alterTable(ShellTableAlertParam<?> param) {
+    public void alterTable(DBTableAlertParam<?> param) {
         this.client().alertTable(param);
     }
 
@@ -246,7 +244,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @param param 参数
      */
-    public void createView(ShellViewCreateParam<H2View> param) {
+    public void createView(DBViewCreateParam<H2View> param) {
         this.client().createView(param);
     }
 
@@ -255,7 +253,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @param param 参数
      */
-    public void alterView(ShellViewAlertParam<H2View> param) {
+    public void alterView(DBViewAlertParam<H2View> param) {
         this.client().alertView(param);
     }
 
@@ -267,7 +265,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      */
     public void alterView(H2View view, String originalName) {
         view.setOriginalName(originalName);
-        ShellViewAlertParam<H2View> param = new ShellViewAlertParam<>(view);
+        DBViewAlertParam<H2View> param = new DBViewAlertParam<>(view);
         param.setView(view);
         this.alterView(param);
     }

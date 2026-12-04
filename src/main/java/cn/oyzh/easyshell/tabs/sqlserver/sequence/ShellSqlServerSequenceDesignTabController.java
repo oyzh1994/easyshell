@@ -7,8 +7,8 @@ import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -353,14 +353,14 @@ public class ShellSqlServerSequenceDesignTabController extends RichTabController
         SqlServerSequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellSequenceCreateParam<SqlServerSequence> param = new ShellSequenceCreateParam<>(null, this.schema());
+            DBSequenceCreateParam<SqlServerSequence> param = new DBSequenceCreateParam<>(null, this.schema());
             param.setSequence(temp);
             if (StringUtil.isBlank(param.getSequenceName())) {
                 param.setSequenceName("Unnamed_Sequence");
             }
             sql = SqlServerSequenceCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellSequenceAlertParam<SqlServerSequence> param = new ShellSequenceAlertParam<>(null, this.schema());
+            DBSequenceAlertParam<SqlServerSequence> param = new DBSequenceAlertParam<>(null, this.schema());
             param.setSequence(temp);
             sql = SqlServerSequenceAlertSqlGenerator.generateSqlSingle(param);
         }

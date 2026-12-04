@@ -20,8 +20,8 @@ import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
 import cn.oyzh.fx.db.data.handler.DBDataImportHandler;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBDataUtil;
 
@@ -96,13 +96,13 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
             if (this.config.isCopyMode()) {
                 this.dbClient.clearTable(null, this.schema, tableName);
             }
-            DBColumns<Db2Column> columns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(file.getScope(), file.getScope(), tableName)));
+            DBColumns<Db2Column> columns = new DBColumns<>(this.dbClient.selectColumns(new DBColumnSelectParam(file.getScope(), file.getScope(), tableName)));
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {
                     return;
                 }
                 // 获取数据库表字段
-                DBColumns<Db2Column> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new ShellColumnSelectParam(this.schema, this.schema, tableName)));
+                DBColumns<Db2Column> dbColumns = new DBColumns<>(this.dbClient.selectColumns(new DBColumnSelectParam(this.schema, this.schema, tableName)));
                 if (!dbColumns.isEmpty()) {
                     while (true) {
                         this.checkInterrupt();
@@ -218,7 +218,7 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
                             column, record.getValue(column.getName()));
                     data.put(column, value);
                 }
-                ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>(this.dbName, this.schema);
+                DBRecordInsertParam<?> param = new DBRecordInsertParam<>(this.dbName, this.schema);
                 param.setSchema(this.schema);
                 param.setTableName(columns.tableName());
                 param.setRecord(data);

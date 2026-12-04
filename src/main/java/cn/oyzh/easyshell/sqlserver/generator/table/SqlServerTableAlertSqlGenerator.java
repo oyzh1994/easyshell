@@ -1,6 +1,6 @@
 package cn.oyzh.easyshell.sqlserver.generator.table;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.fx.db.DBCheck;
 import cn.oyzh.fx.db.DBChecks;
@@ -17,7 +17,6 @@ import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBSqlGenerator;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -36,7 +35,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void _generate(ShellTableAlertParam<?> param) {
+    private void _generate(DBTableAlertParam<?> param) {
         SqlServerTable table = (SqlServerTable) param.getTable();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
         // SQL Server不允许直接修改被主键引用的列，必须先移除主键，改列后再恢复
@@ -79,7 +78,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void triggerHandle(ShellTableAlertParam<?> param) {
+    protected void triggerHandle(DBTableAlertParam<?> param) {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         String schema = param.getSchema();
         String tableFullName = DBUtil.wrap(schema, param.tableName(), DBDialect.SQLSERVER);
@@ -118,7 +117,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void columnHandle(ShellTableAlertParam<?> param) {
+    protected void columnHandle(DBTableAlertParam<?> param) {
         StringBuilder builder;
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
 
@@ -245,7 +244,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void primaryKeyHandle(ShellTableAlertParam<?> param) {
+    protected void primaryKeyHandle(DBTableAlertParam<?> param) {
         this.dropPrimaryKey(param);
         this.addPrimaryKey(param);
     }
@@ -255,7 +254,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void dropPrimaryKey(ShellTableAlertParam<?> param) {
+    private void dropPrimaryKey(DBTableAlertParam<?> param) {
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
         // 删除主键，使用原主键名称
         if (param.isExistPrimaryKey()) {
@@ -274,7 +273,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void addPrimaryKey(ShellTableAlertParam<?> param) {
+    private void addPrimaryKey(DBTableAlertParam<?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
@@ -311,7 +310,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 是否需要重建主键
      */
-    private boolean primaryKeyColumnNeedsAlter(ShellTableAlertParam<?> param) {
+    private boolean primaryKeyColumnNeedsAlter(DBTableAlertParam<?> param) {
         if (!param.isExistPrimaryKey()) {
             return false;
         }
@@ -332,7 +331,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void indexHandle(ShellTableAlertParam<?> param) {
+    protected void indexHandle(DBTableAlertParam<?> param) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
 
@@ -382,7 +381,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void foreignKeyHandle(ShellTableAlertParam<?> param) {
+    protected void foreignKeyHandle(DBTableAlertParam<?> param) {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
@@ -443,7 +442,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void checkHandle(ShellTableAlertParam<?> param) {
+    protected void checkHandle(DBTableAlertParam<?> param) {
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
         DBChecks<? extends DBCheck> checks = param.getChecks();
@@ -599,7 +598,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public List<String> generate(ShellTableAlertParam<?> param) {
+    public List<String> generate(DBTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -610,7 +609,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public String generateSingle(ShellTableAlertParam<?> param) {
+    public String generateSingle(DBTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -621,7 +620,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellTableAlertParam<?> param) {
+    public static List<String> generateSql(DBTableAlertParam<?> param) {
         return new SqlServerTableAlertSqlGenerator().generate(param);
     }
 
@@ -631,7 +630,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public static String generateSqlSingle(ShellTableAlertParam<?> param) {
+    public static String generateSqlSingle(DBTableAlertParam<?> param) {
         return new SqlServerTableAlertSqlGenerator().generateSingle(param);
     }
 

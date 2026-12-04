@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.data.oracle.handler;
 
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
@@ -168,7 +168,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
         for (DBDataTransportObject table : this.tables) {
             try {
                 List<OracleColumn> columns = this.sourceClient.selectColumns(
-                        new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, table.getName()));
+                        new DBColumnSelectParam(this.sourceSchema, this.sourceSchema, table.getName()));
                 for (OracleColumn column : columns) {
                     if (column.isObjectType() || column.isCollectionType()) {
                         return true;
@@ -256,14 +256,14 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
-                DBColumns<OracleColumn> columns = new DBColumns<>(this.sourceClient.selectColumns(new ShellColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
+                DBColumns<OracleColumn> columns = new DBColumns<>(this.sourceClient.selectColumns(new DBColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
                 DBColumns<OracleColumn> targetColumns = new DBColumns<>(this.targetClient.selectColumns(
-                        new ShellColumnSelectParam(this.targetSchema, this.targetSchema, tableName)));
+                        new DBColumnSelectParam(this.targetSchema, this.targetSchema, tableName)));
                 long start = 0;
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.sourceSchema);
+                        DBRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.sourceSchema);
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setTableName(tableName);
@@ -311,7 +311,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
                 data.put(column, sourceRecord.getValue(column.getName()));
             }
         }
-        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>(null, this.targetSchema);
+        DBRecordInsertParam<?> param = new DBRecordInsertParam<>(null, this.targetSchema);
         param.setSchema(this.targetSchema);
         param.setTableName(tableName);
         param.setRecord(data);

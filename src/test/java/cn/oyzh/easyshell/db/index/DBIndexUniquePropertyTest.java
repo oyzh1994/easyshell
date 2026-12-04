@@ -3,14 +3,7 @@ import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
-import cn.oyzh.easyshell.mysql.check.MysqlCheck;
-import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
-import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
-import cn.oyzh.easyshell.dameng.check.DamengCheck;
-import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
-import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
-
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableCreateSqlGenerator;
@@ -26,7 +19,6 @@ import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndexControl;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
-import cn.oyzh.fx.db.object.DBObjects;
 import org.junit.Test;
 
 import java.nio.file.Files;
@@ -82,7 +74,7 @@ public class DBIndexUniquePropertyTest {
         index.type("FULLTEXT", 0);
         index.addColumn("name", 0);
 
-        ShellTableCreateParam<MysqlTable> param = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<MysqlTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(column)));
         param.setIndexes(DBIndexs.of(List.of(index)));
@@ -147,7 +139,7 @@ public class DBIndexUniquePropertyTest {
         bitmap.setCreated(true);
         bitmap.addColumn("STATUS");
 
-        ShellTableCreateParam<DamengTable> param = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<DamengTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(column)));
         param.setIndexes(DBIndexs.of(List.of(bitmap)));

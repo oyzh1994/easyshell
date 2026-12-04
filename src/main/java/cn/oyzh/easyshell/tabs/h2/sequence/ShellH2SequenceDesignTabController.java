@@ -7,6 +7,8 @@ import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.sequence.ShellH2SequencesTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -19,8 +21,6 @@ import javafx.fxml.FXML;
 
 import java.math.BigInteger;
 import java.util.List;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 
 /**
  * H2 序列设计器控制器。
@@ -149,12 +149,12 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
             H2SequenceSqlGenerator.validate(target, this.newData ? null : this.sequence);
             H2Sequence saved;
             if (this.newData) {
-                ShellSequenceCreateParam<H2Sequence> param = new ShellSequenceCreateParam<>(
+                DBSequenceCreateParam<H2Sequence> param = new DBSequenceCreateParam<>(
                         this.group.dbName(), this.group.schema());
                 param.setSequence(target);
                 this.group.client().createSequence(param);
             } else {
-                ShellSequenceAlertParam<H2Sequence> param = new ShellSequenceAlertParam<>(
+                DBSequenceAlertParam<H2Sequence> param = new DBSequenceAlertParam<>(
                         this.group.dbName(), this.group.schema());
                 param.setSequence(target);
                 param.setOriginalSequence(this.sequence);

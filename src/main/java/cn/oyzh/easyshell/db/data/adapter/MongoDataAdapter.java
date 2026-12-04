@@ -15,7 +15,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.fx.mongo.ShellMongoCollectionComboBox;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
@@ -80,7 +80,7 @@ public class MongoDataAdapter implements ShellDataAdapter {
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
         List<ShellMongoDataExportColumn> list = new ArrayList<>();
         try {
-            for (MongoColumn column : ((ShellMongoClient) client).selectColumns(new ShellRecordSelectParam<>(dbName, objectName))) {
+            for (MongoColumn column : ((ShellMongoClient) client).selectColumns(new DBRecordSelectParam<>(dbName, objectName))) {
                 ShellMongoDataExportColumn exportColumn = new ShellMongoDataExportColumn();
                 exportColumn.copy(column);
                 list.add(exportColumn);

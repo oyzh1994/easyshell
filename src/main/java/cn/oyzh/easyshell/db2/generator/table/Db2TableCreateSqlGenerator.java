@@ -2,13 +2,8 @@ package cn.oyzh.easyshell.db2.generator.table;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db2.check.Db2Check;
-import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
-import cn.oyzh.easyshell.db2.index.Db2Index;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.db2.table.Db2Table;
-import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.easyshell.util.db2.ShellDb2ColumnUtil;
 import cn.oyzh.fx.db.DBCheck;
 import cn.oyzh.fx.db.DBChecks;
@@ -22,9 +17,8 @@ import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
-import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -52,7 +46,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    private void _generate(ShellTableCreateParam<?> param) {
+    private void _generate(DBTableCreateParam<?> param) {
         String schema = param.schema();
         Db2Table table = (Db2Table) param.getTable();
         String tableName = param.tableName();
@@ -113,7 +107,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    protected void triggerHandle(ShellTableCreateParam<?> param) {
+    protected void triggerHandle(DBTableCreateParam<?> param) {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         for (DBTrigger trigger : triggers) {
             if (trigger.getDefinition() == null) {
@@ -131,7 +125,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void columnHandle(StringBuilder builder, ShellTableCreateParam<?> param) {
+    protected void columnHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         for (DBColumn column : param.getColumns()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.DB2));
             builder.append(" ").append(column.getType());
@@ -208,7 +202,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      * 表设计器允许输入 {@code concat(a,b)}，但字段实际创建为 {@code "a"}、
      * {@code "b"}；不补引号时 DB2 会按大写 A、B 查找并报 SQLCODE=-205。
      */
-    private String normalizeGeneratedExpression(String expression, ShellTableCreateParam<?> param) {
+    private String normalizeGeneratedExpression(String expression, DBTableCreateParam<?> param) {
         StringBuilder result = new StringBuilder(expression.length() + 16);
         int index = 0;
         while (index < expression.length()) {
@@ -261,7 +255,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    protected void autoIncrementHandle(ShellTableCreateParam<?> param) {
+    protected void autoIncrementHandle(DBTableCreateParam<?> param) {
         // DB2 LUW 原生支持 IDENTITY，无需额外DDL
         // 原Oracle实现：通过序列+触发器模拟自增，DB2 不需要
         //        for (Db2Column column : param.getColumns()) {
@@ -290,7 +284,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void primaryKeyHandle(StringBuilder builder, ShellTableCreateParam<?> param) {
+    protected void primaryKeyHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         builder.append(" PRIMARY KEY (");
         for (DBColumn column : param.primaryKeys()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.DB2))
@@ -306,7 +300,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表创建参数
      */
-    protected void indexHandle(ShellTableCreateParam<?> param) {
+    protected void indexHandle(DBTableCreateParam<?> param) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DB2);
 
@@ -337,7 +331,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void foreignKeyHandle(StringBuilder builder, ShellTableCreateParam<?> param) {
+    protected void foreignKeyHandle(StringBuilder builder, DBTableCreateParam<?> param) {
         DBForeignKeys<? extends DBForeignKey > foreignKeys = param.getForeignKeys();
         for (DBForeignKey foreignKey : foreignKeys) {
             builder.append(" CONSTRAINT ")
@@ -369,7 +363,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param table   建表参数
      */
-    protected void checkHandle(StringBuilder builder, ShellTableCreateParam<?> table) {
+    protected void checkHandle(StringBuilder builder, DBTableCreateParam<?> table) {
         DBChecks<? extends DBCheck> checks = table.getChecks();
         for (DBCheck check : checks) {
             builder.append(" CONSTRAINT ")
@@ -417,7 +411,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public List<String> generate(ShellTableCreateParam<?> param) {
+    public List<String> generate(DBTableCreateParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -428,7 +422,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return 单条SQL
      */
-    public String generateSingle(ShellTableCreateParam<?>  param) {
+    public String generateSingle(DBTableCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -439,7 +433,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellTableCreateParam<?> param) {
+    public static List<String> generateSql(DBTableCreateParam<?> param) {
         return new Db2TableCreateSqlGenerator().generate(param);
     }
 
@@ -449,7 +443,7 @@ public class Db2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return 单条SQL
      */
-    public static String generateSqlSingle(ShellTableCreateParam<?> param) {
+    public static String generateSqlSingle(DBTableCreateParam<?> param) {
         return new Db2TableCreateSqlGenerator().generateSingle(param);
     }
 

@@ -43,25 +43,23 @@ import cn.oyzh.easyshell.trees.postgresql.view.ShellPostgresqlViewTreeItem;
 import cn.oyzh.easyshell.trees.postgresql.view.ShellPostgresqlViewsTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlViewFactory;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTypeDefinition;
-import cn.oyzh.fx.db.object.DBObjects;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -332,7 +330,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      *
      * @param param 创建表参数
      */
-    public void createTable(ShellTableCreateParam<?> param) {
+    public void createTable(DBTableCreateParam<?> param) {
         this.client().createTable(param);
     }
 
@@ -347,8 +345,8 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public ShellTableCreateParam<PostgresqlTable> createTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBIndexs<PostgresqlIndex> indexes, DBForeignKeys<PostgresqlForeignKey> foreignKeys, DBTriggers<PostgresqlTrigger> triggers, DBChecks<PostgresqlCheck> checks) {
-        ShellTableCreateParam<PostgresqlTable> param = new ShellTableCreateParam<>(table);
+    public DBTableCreateParam<PostgresqlTable> createTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBIndexs<PostgresqlIndex> indexes, DBForeignKeys<PostgresqlForeignKey> foreignKeys, DBTriggers<PostgresqlTrigger> triggers, DBChecks<PostgresqlCheck> checks) {
+        DBTableCreateParam<PostgresqlTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -377,7 +375,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      *
      * @param param 修改表参数
      */
-    public void alterTable(ShellTableAlertParam<?> param) {
+    public void alterTable(DBTableAlertParam<?> param) {
         this.client().alertTable(param);
     }
 
@@ -392,8 +390,8 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public ShellTableAlertParam<PostgresqlTable> alterTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBIndexs<PostgresqlIndex> indexes, DBForeignKeys<PostgresqlForeignKey> foreignKeys, DBTriggers<PostgresqlTrigger> triggers, DBChecks<PostgresqlCheck> checks) {
-        ShellTableAlertParam<PostgresqlTable> param = new ShellTableAlertParam<>(table);
+    public DBTableAlertParam<PostgresqlTable> alterTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBIndexs<PostgresqlIndex> indexes, DBForeignKeys<PostgresqlForeignKey> foreignKeys, DBTriggers<PostgresqlTrigger> triggers, DBChecks<PostgresqlCheck> checks) {
+        DBTableAlertParam<PostgresqlTable> param = new DBTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -528,7 +526,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param function 函数对象
      */
     public void createFunction(PostgresqlFunction function) {
-        ShellFunctionCreateParam<PostgresqlFunction> param = new ShellFunctionCreateParam<>(this.dbName(), this.schema());
+        DBFunctionCreateParam<PostgresqlFunction> param = new DBFunctionCreateParam<>(this.dbName(), this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
         param.setDbName(this.dbName());
@@ -541,7 +539,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param function 函数对象
      */
     public void alertFunction(PostgresqlFunction function) {
-        ShellFunctionAlertParam<PostgresqlFunction> param = new ShellFunctionAlertParam<>(this.dbName(), this.schema());
+        DBFunctionAlertParam<PostgresqlFunction> param = new DBFunctionAlertParam<>(this.dbName(), this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
         param.setDbName(this.dbName());
@@ -583,7 +581,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param procedure 过程对象
      */
     public void createProcedure(PostgresqlProcedure procedure) {
-        ShellProcedureCreateParam<PostgresqlProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), this.schema());
+        DBProcedureCreateParam<PostgresqlProcedure> param = new DBProcedureCreateParam<>(this.dbName(), this.schema());
         param.setSchema(this.schema());
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
@@ -596,7 +594,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param procedure 过程对象
      */
     public void alertProcedure(PostgresqlProcedure procedure) {
-        ShellProcedureAlertParam<PostgresqlProcedure> param = new ShellProcedureAlertParam<>(this.dbName(), this.schema());
+        DBProcedureAlertParam<PostgresqlProcedure> param = new DBProcedureAlertParam<>(this.dbName(), this.schema());
         param.setSchema(this.schema());
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
@@ -638,7 +636,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param view 视图对象
      */
     public void createView(PostgresqlView view) {
-        ShellViewCreateParam<PostgresqlView> param = new ShellViewCreateParam<>(view);
+        DBViewCreateParam<PostgresqlView> param = new DBViewCreateParam<>(view);
         param.setView(view);
         param.setSchema(this.schema());
         param.setDbName(this.dbName());
@@ -651,7 +649,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param view 视图对象
      */
     public void alertView(PostgresqlView view) {
-        ShellViewAlertParam<PostgresqlView> param = new ShellViewAlertParam<>(view);
+        DBViewAlertParam<PostgresqlView> param = new DBViewAlertParam<>(view);
         param.setView(view);
         param.setSchema(this.schema());
         param.setDbName(this.dbName());
@@ -692,7 +690,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param param 删除记录参数
      * @return 受影响行数
      */
-    public long deleteRecord(ShellRecordDeleteParam<?> param) {
+    public long deleteRecord(DBRecordDeleteParam<?> param) {
         return this.client().deleteRecord(param);
     }
 
@@ -723,7 +721,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 表列列表
      */
     public List<PostgresqlColumn> columns(String tableName) {
-        ShellColumnSelectParam param = new ShellColumnSelectParam(this.dbName(), this.schema(), tableName);
+        DBColumnSelectParam param = new DBColumnSelectParam(this.dbName(), this.schema(), tableName);
         param.setSchema(this.schema());
         param.setDbName(this.dbName());
         param.setTableName(tableName);
@@ -756,7 +754,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param param 查询记录参数
      * @return 记录
      */
-    public PostgresqlRecord selectRecord(ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param) {
+    public PostgresqlRecord selectRecord(DBRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param) {
         return this.client().selectRecord(param);
     }
 
@@ -846,7 +844,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param sequence 序列对象
      */
     public void createSequence(PostgresqlSequence sequence) {
-        ShellSequenceCreateParam<PostgresqlSequence> param = new ShellSequenceCreateParam<>(this.dbName(), this.schema());
+        DBSequenceCreateParam<PostgresqlSequence> param = new DBSequenceCreateParam<>(this.dbName(), this.schema());
         param.setSequence(sequence);
         param.setSchema(this.schema());
         param.setDbName(this.dbName());
@@ -859,7 +857,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param sequence 序列对象
      */
     public void alertSequence(PostgresqlSequence sequence) {
-        ShellSequenceAlertParam<PostgresqlSequence> param = new ShellSequenceAlertParam<>(this.dbName(), this.schema());
+        DBSequenceAlertParam<PostgresqlSequence> param = new DBSequenceAlertParam<>(this.dbName(), this.schema());
         param.setSequence(sequence);
         param.setSchema(this.schema());
         param.setDbName(this.dbName());

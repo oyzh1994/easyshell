@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.tabs.h2.table;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
@@ -27,7 +28,6 @@ import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
-import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.tabs.ParentTabController;
@@ -247,7 +247,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
         this.constraints.setText(StringUtil.blankToDefault(
                 H2ColumnDefinitionParser.baseTableConstraints(createSql), ""));
 
-        List<H2Column> columns = this.client.selectColumns(new cn.oyzh.fx.db.param.ShellColumnSelectParam(
+        List<H2Column> columns = this.client.selectColumns(new DBColumnSelectParam(
                 null, StringUtil.blankToDefault(table.getSchema(), this.client.schema()),
                 table.getName()));
         // 检查器
@@ -649,7 +649,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
             } else {
                 this.dropChangedIndexes();
                 this.dropChangedTriggers();
-                ShellTableAlertParam<?> param = this.buildAlertParam(targetName);
+                DBTableAlertParam<?> param = this.buildAlertParam(targetName);
                 // 以原名称标识待修改对象，供客户端区分新建与修改
                 param.getTable().setOriginalName(previousName);
                 this.dbItem.alterTable(param);
@@ -706,9 +706,9 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * @param name 表名称
      * @return 创建表参数
      */
-    private ShellTableCreateParam<?> buildCreateParam(String name) {
+    private DBTableCreateParam<?> buildCreateParam(String name) {
         H2Table table = this.buildTable(name);
-        ShellTableCreateParam<H2Table> param = new ShellTableCreateParam<>(table);
+        DBTableCreateParam<H2Table> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(this.buildColumns());
         param.setChecks(this.buildChecks());
@@ -722,9 +722,9 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * @param name 表名称
      * @return 修改表参数
      */
-    private ShellTableAlertParam<?> buildAlertParam(String name) {
+    private DBTableAlertParam<?> buildAlertParam(String name) {
         H2Table table = this.buildTable(name);
-        ShellTableAlertParam<H2Table> param = new ShellTableAlertParam<>(table);
+        DBTableAlertParam<H2Table> param = new DBTableAlertParam<>(table);
         param.setTable(table);
         param.setColumns(this.buildColumns());
         param.setChecks(this.buildChecks());
@@ -909,7 +909,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     private void initPreview() {
         try {
             String name = this.designTableName();
-            ShellTableCreateParam<?> param = this.buildCreateParam(name);
+            DBTableCreateParam<?> param = this.buildCreateParam(name);
             StringBuilder sql = new StringBuilder(
                     H2TableCreateSqlGenerator.generateSqlSingle(param));
             for (String commentSql : H2TableCreateSqlGenerator.commentSql(

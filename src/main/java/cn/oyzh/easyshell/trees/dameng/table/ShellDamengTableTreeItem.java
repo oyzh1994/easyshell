@@ -1,8 +1,9 @@
 package cn.oyzh.easyshell.trees.dameng.table;
 
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;
@@ -17,8 +18,7 @@ import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
@@ -243,7 +243,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 分页数据
      */
     public Paging<DamengRecord> recordPage(long pageNo, long limit, List<DamengRecordFilter> filters, List<DamengColumn> columns) {
-        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.dbName());
+        DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.dbName());
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
@@ -264,7 +264,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 列列表
      */
     public List<DamengColumn> columns() {
-        return this.client().selectColumns(new ShellColumnSelectParam(this.dbName(), this.dbName(), this.tableName()));
+        return this.client().selectColumns(new DBColumnSelectParam(this.dbName(), this.dbName(), this.tableName()));
     }
 
     /**
@@ -357,7 +357,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 影响行数
      */
     public long insertRecord(DBRecordData recordData, DamengRecordPrimaryKey primaryKey) {
-        ShellRecordInsertParam<DamengRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, this.dbName());
+        DBRecordInsertParam<DamengRecordPrimaryKey> param = new DBRecordInsertParam<>(null, this.dbName());
         param.setRecord(recordData);
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
@@ -373,7 +373,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 影响行数
      */
     public long deleteRecord(DBRecordData recordData) {
-        ShellRecordDeleteParam<DamengRecordPrimaryKey> param = new ShellRecordDeleteParam<>(null, this.dbName());
+        DBRecordDeleteParam<DamengRecordPrimaryKey> param = new DBRecordDeleteParam<>(null, this.dbName());
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setTableName(this.tableName());
@@ -388,7 +388,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 影响行数
      */
     public long deleteRecord(DamengRecordPrimaryKey primaryKey) {
-        ShellRecordDeleteParam<DamengRecordPrimaryKey> param = new ShellRecordDeleteParam<>(null, this.dbName());
+        DBRecordDeleteParam<DamengRecordPrimaryKey> param = new DBRecordDeleteParam<>(null, this.dbName());
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setTableName(this.tableName());
@@ -403,7 +403,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 记录
      */
     public DamengRecord selectRecord(DamengRecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.dbName());
+        DBRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new DBRecordSelectParam<>(null, this.dbName());
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setTableName(this.tableName());
@@ -419,7 +419,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 影响行数
      */
     public long updateRecord(DBRecordData recordData, DamengRecordPrimaryKey primaryKey) {
-        ShellRecordUpdateParam<DamengRecordPrimaryKey> param = new ShellRecordUpdateParam<>(null, this.dbName());
+        DBRecordUpdateParam<DamengRecordPrimaryKey> param = new DBRecordUpdateParam<>(null, this.dbName());
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setTableName(this.tableName());
@@ -436,7 +436,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 影响行数
      */
     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        ShellRecordUpdateParam<DamengRecordPrimaryKey> param = new ShellRecordUpdateParam<>(null, this.dbName());
+        DBRecordUpdateParam<DamengRecordPrimaryKey> param = new DBRecordUpdateParam<>(null, this.dbName());
         param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setTableName(this.tableName());

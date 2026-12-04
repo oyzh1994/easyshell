@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.dameng.function;
 //
-//import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+//import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 //
 ///**
 // * 达梦修改函数参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class DamengAlertFunctionParam extends ShellFunctionAlertParam<DamengFunction> {
+//public class DamengAlertFunctionParam extends DBFunctionAlertParam<DamengFunction> {
 //    /**
 //     * 构造参数
 //     *

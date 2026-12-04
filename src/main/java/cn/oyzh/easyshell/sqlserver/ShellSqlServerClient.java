@@ -64,30 +64,30 @@ import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
-import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
-import cn.oyzh.fx.db.param.ShellIndexSelectParam;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
-import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
-import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellTableSelectParam;
-import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
-import cn.oyzh.fx.db.param.ShellTypeSelectParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
-import cn.oyzh.fx.db.param.ShellViewSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureSelectParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableSelectParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.record.DBRecordFilter;
@@ -602,7 +602,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertFunction(ShellFunctionAlertParam<?> param) {
+    public void alertFunction(DBFunctionAlertParam<?> param) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -634,7 +634,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public List<SqlServerTrigger> selectTriggers(String database, String schema, String tableName) {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam(database, schema, null);
+        DBTriggerSelectParam param = new DBTriggerSelectParam(database, schema, null);
         param.setFull(true);
         param.setDbName(database);
         param.setSchema(schema);
@@ -648,7 +648,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //     * @param param 参数
     //     * @return 触发器列表
     //     */
-    //    public List<SqlServerTrigger> selectTriggers(ShellTriggerSelectParam param) {
+    //    public List<SqlServerTrigger> selectTriggers(DBTriggerSelectParam param) {
     //        try {
     //            //            String sql = """
     //            //                        SELECT
@@ -714,7 +714,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 触发器列表
      */
-    public DBObjects<SqlServerTrigger> selectTriggers(ShellTriggerSelectParam param) {
+    public DBObjects<SqlServerTrigger> selectTriggers(DBTriggerSelectParam param) {
         try {
             //            String sql = """
             //                        SELECT
@@ -849,7 +849,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public List<SqlServerSequence> selectSequences(String database, String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam(null, schema, null);
+        DBSequenceSelectParam param = new DBSequenceSelectParam(null, schema, null);
         param.setFull(true);
         param.setSchema(schema);
         return this.selectSequences(param);
@@ -861,7 +861,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 触发器列表
      */
-    public DBObjects<SqlServerSequence> selectSequences(ShellSequenceSelectParam param) {
+    public DBObjects<SqlServerSequence> selectSequences(DBSequenceSelectParam param) {
         try {
             String schema = param.getSchema();
             PreparedStatement statement;
@@ -1094,7 +1094,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //    }
 
     //    public List<SqlServerTable> selectTablesSimple(String database, String schema) {
-    //        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
+    //        DBTableSelectParam param = new DBTableSelectParam(null, schema);
     //        param.setFull(false);
     //        param.setSchema(schema);
     //        return this.selectTables(param);
@@ -1106,7 +1106,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 表列表
      */
-    public List<SqlServerTable> selectTables(ShellTableSelectParam param) {
+    public List<SqlServerTable> selectTables(DBTableSelectParam param) {
         try {
             String schema = param.getSchema();
             String tableNameFilter = param.getTableName();
@@ -1183,7 +1183,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 字段列表
      */
-    public List<SqlServerColumn> selectColumns(ShellColumnSelectParam param) {
+    public List<SqlServerColumn> selectColumns(DBColumnSelectParam param) {
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();
@@ -1346,9 +1346,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @return 记录列表
      */
     @Override
-    public List<SqlServerRecord> selectRecords(ShellRecordSelectParam<?, ?> p) {
+    public List<SqlServerRecord> selectRecords(DBRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
-        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = (ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey>) p;
+        DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = (DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey>) p;
         try {
             Connection connection = this.getConnManager().connection(param.getDbName(), null);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
@@ -1399,9 +1399,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录总数
      */
-    public long selectRecordCount(ShellRecordSelectParam<?, ?> p) {
+    public long selectRecordCount(DBRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
-        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = (ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey>) p;
+        DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = (DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey>) p;
         long count = 0;
         try {
             Connection connection = this.getConnManager().connection(param.getDbName(), null);
@@ -1428,7 +1428,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public long insertRecord(ShellRecordInsertParam<?> param) {
+    public long insertRecord(DBRecordInsertParam<?> param) {
         if (param == null || param.getRecord() == null) {
             return 0;
         }
@@ -1526,7 +1526,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public long deleteRecord(ShellRecordDeleteParam<?> param) {
+    public long deleteRecord(DBRecordDeleteParam<?> param) {
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -1582,7 +1582,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public long updateRecord(ShellRecordUpdateParam<?> param) {
+    public long updateRecord(DBRecordUpdateParam<?> param) {
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -3035,7 +3035,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     //    public SqlServerTable selectTableSimple(String database, String schema, String tableName) {
-    //        ShellTableSelectParam param = new ShellTableSelectParam(null, schema);
+    //        DBTableSelectParam param = new DBTableSelectParam(null, schema);
     //        param.setFull(false);
     //        param.setSchema(schema);
     //        param.setTableName(tableName);
@@ -3048,7 +3048,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 表对象
      */
-    public SqlServerTable selectTable(ShellTableSelectParam param) {
+    public SqlServerTable selectTable(DBTableSelectParam param) {
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();
@@ -3100,7 +3100,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public SqlServerView selectViewSimple(String database, String schema, String viewName) {
-        ShellViewSelectParam param = new ShellViewSelectParam(null, schema, viewName);
+        DBViewSelectParam param = new DBViewSelectParam(null, schema, viewName);
         param.setFull(false);
         param.setSchema(schema);
         param.setViewName(viewName);
@@ -3113,7 +3113,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 视图对象
      */
-    public SqlServerView selectView(ShellViewSelectParam param) {
+    public SqlServerView selectView(DBViewSelectParam param) {
         try {
             String schema = param.getSchema();
             String viewName = param.getViewName();
@@ -3175,7 +3175,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public List<SqlServerView> selectViewsSimple(String database, String schema) {
-        ShellViewSelectParam param = new ShellViewSelectParam(null, schema, null);
+        DBViewSelectParam param = new DBViewSelectParam(null, schema, null);
         param.setFull(false);
         param.setSchema(schema);
         return this.selectViews(param);
@@ -3187,7 +3187,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 视图列表
      */
-    public List<SqlServerView> selectViews(ShellViewSelectParam param) {
+    public List<SqlServerView> selectViews(DBViewSelectParam param) {
         try {
             String schema = param.getSchema();
             List<SqlServerView> list = new ArrayList<>();
@@ -3315,7 +3315,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createView(ShellViewCreateParam<?> param) {
+    public void createView(DBViewCreateParam<?> param) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -3359,7 +3359,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void alertView(ShellViewAlertParam<?> param) {
+    public void alertView(DBViewAlertParam<?> param) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -3471,7 +3471,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @return 索引列表
      */
     @Override
-    public List<SqlServerIndex> selectIndexes(ShellIndexSelectParam param) {
+    public List<SqlServerIndex> selectIndexes(DBIndexSelectParam param) {
         String schema = param.getScope();
         String indexName = param.getIndexName();
         try {
@@ -3675,7 +3675,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public boolean existTrigger(String database, String scope, String triggerName) {
-        return !this.selectTriggers(new ShellTriggerSelectParam(scope, scope, triggerName)).isEmpty();
+        return !this.selectTriggers(new DBTriggerSelectParam(scope, scope, triggerName)).isEmpty();
     }
 
     public void dropTrigger(String database, String scope, String triggerName, String tableName) {
@@ -3684,7 +3684,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<SqlServerTypeDefinition> selectTypes(ShellTypeSelectParam param) {
+    public List<SqlServerTypeDefinition> selectTypes(DBTypeSelectParam param) {
         try {
             Connection connection = this.getConnManager().connection(param.getDbName(), null);
             String sql = """
@@ -3733,7 +3733,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public boolean existType(String database, String scope, String typeName) {
-        return !this.selectTypes(new ShellTypeSelectParam(scope, scope, typeName)).isEmpty();
+        return !this.selectTypes(new DBTypeSelectParam(scope, scope, typeName)).isEmpty();
     }
 
     @Override
@@ -3992,7 +3992,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        return this.viewColumns(null, schema, viewName);
     //    }
 
-    public List<SqlServerColumn> viewColumns(ShellColumnSelectParam param) {
+    public List<SqlServerColumn> viewColumns(DBColumnSelectParam param) {
         try {
             String schema = param.getSchema();
             String viewName = param.getTableName();
@@ -4114,7 +4114,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public List<SqlServerRecord> viewRecords(ShellRecordSelectParam<?, ?> param) {
+    public List<SqlServerRecord> viewRecords(DBRecordSelectParam<?, ?> param) {
         try {
             String viewName = param.getTableName();
             String schema = param.getSchema();
@@ -4246,8 +4246,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(ShellTableCreateParam<?> p) {
-        ShellTableCreateParam<?> param = (ShellTableCreateParam<?>) p;
+    public void createTable(DBTableCreateParam<?> p) {
+        DBTableCreateParam<?> param = (DBTableCreateParam<?>) p;
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -4283,7 +4283,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 修改参数
      */
-    public void alertTable(ShellTableAlertParam<?> param) {
+    public void alertTable(DBTableAlertParam<?> param) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -4814,7 +4814,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 .map(column -> column.replace("[", "").replace("]", ""))
                 .map(column -> column.toUpperCase(java.util.Locale.ROOT))
                 .collect(java.util.stream.Collectors.toSet());
-        return this.selectColumns(new ShellColumnSelectParam(schema, schema, tableName)).stream()
+        return this.selectColumns(new DBColumnSelectParam(schema, schema, tableName)).stream()
                 .filter(DBColumn::isAutoIncrement)
                 .map(column -> column.getName().toUpperCase(java.util.Locale.ROOT))
                 .anyMatch(insertColumns::contains);
@@ -4826,7 +4826,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public List<SqlServerFunction> selectFunctionsSimple(String database, String schema) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, null);
+        DBFunctionSelectParam param = new DBFunctionSelectParam(null, schema, null);
         param.setFull(false);
         param.setSchema(schema);
         return this.selectFunctions(param);
@@ -4838,7 +4838,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 函数列表
      */
-    public List<SqlServerFunction> selectFunctions(ShellFunctionSelectParam param) {
+    public List<SqlServerFunction> selectFunctions(DBFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
             List<SqlServerFunction> list = new ArrayList<>();
@@ -4916,7 +4916,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public List<SqlServerProcedure> selectProceduresSimple(String database, String schema) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, null);
+        DBProcedureSelectParam param = new DBProcedureSelectParam(null, schema, null);
         param.setFull(false);
         param.setSchema(schema);
         return this.selectProcedures(param);
@@ -4928,7 +4928,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 存储过程列表
      */
-    public List<SqlServerProcedure> selectProcedures(ShellProcedureSelectParam param) {
+    public List<SqlServerProcedure> selectProcedures(DBProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
             List<SqlServerProcedure> list = new ArrayList<>();
@@ -5006,7 +5006,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public SqlServerProcedure selectProcedureSimple(String database, String schema, String procedureName) {
-        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, procedureName);
+        DBProcedureSelectParam param = new DBProcedureSelectParam(null, schema, procedureName);
         param.setFull(false);
         param.setSchema(schema);
         param.setProcedureName(procedureName);
@@ -5019,7 +5019,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 存储过程对象
      */
-    public SqlServerProcedure selectProcedure(ShellProcedureSelectParam param) {
+    public SqlServerProcedure selectProcedure(DBProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
             String produceName = param.getProcedureName();
@@ -5122,7 +5122,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createProcedure(ShellProcedureCreateParam<?> param) {
+    public void createProcedure(DBProcedureCreateParam<?> param) {
         try {
             String sql = SqlServerProcedureCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -5141,7 +5141,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void alertProcedure(ShellProcedureAlertParam<?> param) {
+    public void alertProcedure(DBProcedureAlertParam<?> param) {
         try {
             String sql = SqlServerProcedureAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -5177,7 +5177,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public SqlServerFunction selectFunctionSimple(String database, String schema, String functionName) {
-        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, functionName);
+        DBFunctionSelectParam param = new DBFunctionSelectParam(null, schema, functionName);
         param.setFull(false);
         param.setSchema(schema);
         param.setFunctionName(functionName);
@@ -5190,7 +5190,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 结果
      */
-    public SqlServerFunction selectFunction(ShellFunctionSelectParam param) {
+    public SqlServerFunction selectFunction(DBFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
             String functionName = param.getFunctionName();
@@ -5272,7 +5272,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createFunction(ShellFunctionCreateParam<?> param) {
+    public void createFunction(DBFunctionCreateParam<?> param) {
         try {
             String sql = SqlServerFunctionCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -5291,10 +5291,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 查询参数
      * @return 记录对象
      */
-    public SqlServerRecord selectRecord(ShellRecordSelectParam<?, ?> p) {
+    public SqlServerRecord selectRecord(DBRecordSelectParam<?, ?> p) {
         @SuppressWarnings("unchecked")
-        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param =
-                (ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey>) p;
+        DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param =
+                (DBRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey>) p;
         try {
             String schema = param.getSchema();
             String tableName = param.getTableName();
@@ -5466,7 +5466,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                 statement.execute(definition);
                 if (includeRecord) {
                     DBColumns<SqlServerColumn> columns = new DBColumns<SqlServerColumn>(
-                            this.selectColumns(new ShellColumnSelectParam(schema, schema, tableName)));
+                            this.selectColumns(new DBColumnSelectParam(schema, schema, tableName)));
                     List<SqlServerColumn> insertColumns = columns.sortOfPosition().stream()
                             .filter(column -> !column.isGenerated())
                             .toList();
@@ -5906,7 +5906,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createSequence(ShellSequenceCreateParam<?> param) {
+    public void createSequence(DBSequenceCreateParam<?> param) {
         try {
             String sql = SqlServerSequenceCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -5951,7 +5951,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
 //    @Override
 //    public List<SqlServerSequence> selectSequencesSimple(String database, String schema) {
-//        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
+//        DBSequenceSelectParam param = new DBSequenceSelectParam(database, schema, null);
 //        param.setFull(false);
 //        param.setSchema(schema);
 //        param.setDbName(database);
@@ -5980,11 +5980,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     public SqlServerSequence selectSequence(String database, String schema, String sequenceName) {
-        return this.selectSequence(new ShellSequenceSelectParam(database, schema, sequenceName));
+        return this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
     }
 
     @Override
-    public SqlServerSequence selectSequence(ShellSequenceSelectParam param) {
+    public SqlServerSequence selectSequence(DBSequenceSelectParam param) {
         try {
             PreparedStatement statement;
             Connection connection = this.connection(param);
@@ -6077,7 +6077,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void alertSequence(ShellSequenceAlertParam<?> param) {
+    public void alertSequence(DBSequenceAlertParam<?> param) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;

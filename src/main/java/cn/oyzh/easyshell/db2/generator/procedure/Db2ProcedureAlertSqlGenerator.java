@@ -1,14 +1,9 @@
 package cn.oyzh.easyshell.db2.generator.procedure;
 
-import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
-import cn.oyzh.easyshell.db2.routine.Db2RoutineParam;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.util.DBUtil;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 
 import java.util.List;
 
@@ -25,7 +20,7 @@ public class Db2ProcedureAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改存储过程参数
      */
-    private void _generate(ShellProcedureAlertParam<?> param) {
+    private void _generate(DBProcedureAlertParam<?> param) {
         Db2Procedure procedure = (Db2Procedure) param.getProcedure();
         String ddl = ShellDb2Helper.buildRoutineDdl("PROCEDURE", procedure.getSchema(),
                 procedure.getName(), ShellDb2Helper.buildRoutineParams(procedure.getParams()),
@@ -41,7 +36,7 @@ public class Db2ProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public List<String> generate(ShellProcedureAlertParam<?> param) {
+    public List<String> generate(DBProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -52,7 +47,7 @@ public class Db2ProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public String generateSingle(ShellProcedureAlertParam<?> param) {
+    public String generateSingle(DBProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -63,7 +58,7 @@ public class Db2ProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellProcedureAlertParam<?> param) {
+    public static List<String> generateSql(DBProcedureAlertParam<?> param) {
         return new Db2ProcedureAlertSqlGenerator().generate(param);
     }
 
@@ -73,7 +68,7 @@ public class Db2ProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellProcedureAlertParam<?> param) {
+    public static String generateSqlSingle(DBProcedureAlertParam<?> param) {
         return new Db2ProcedureAlertSqlGenerator().generateSingle(param);
     }
 }

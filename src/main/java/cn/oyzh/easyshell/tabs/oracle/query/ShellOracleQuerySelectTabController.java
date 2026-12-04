@@ -3,16 +3,16 @@
 //import cn.oyzh.common.util.StringUtil;
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.data.oracle.dto.ShellOracleDataExportTable;
-//import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+//import cn.oyzh.easyshell.db.param.DBRecordSelectParam;
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.oracle.column.OracleColumn;
-//import cn.oyzh.easyshell.oracle.record.ShellRecordDeleteParam<?>;
-//import cn.oyzh.easyshell.oracle.record.ShellRecordInsertParam<?>;
+//import cn.oyzh.easyshell.oracle.record.DBRecordDeleteParam<?>;
+//import cn.oyzh.easyshell.oracle.record.DBRecordInsertParam<?>;
 //import cn.oyzh.easyshell.oracle.record.OracleRecord;
 //import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
-//import cn.oyzh.easyshell.oracle.record.ShellRecordUpdateParam<?>;
+//import cn.oyzh.easyshell.oracle.record.DBRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
 //import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -238,14 +238,14 @@
 //    private void insertRecord(OracleRecord record) {
 //        DBRecordData recordData = record.getRecordData();
 //        OracleRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>();
+//        DBRecordInsertParam<?> param = new DBRecordInsertParam<>();
 //        param.setRecord(recordData);
 //        param.setPrimaryKey(primaryKey);
 //        param.setSchema(this.result.schema());
 //        param.setTableName(this.result.tableName());
 //        this.dbItem.client().insertRecord(param);
 //        if (primaryKey != null) {
-//            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
+//            DBRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectRecordParam = new DBRecordSelectParam<>();
 //            selectRecordParam.setPrimaryKey(primaryKey);
 //            selectRecordParam.setSchema(this.result.schema());
 //            selectRecordParam.setTableName(this.result.tableName());
@@ -262,7 +262,7 @@
 //    private void updateRecord(OracleRecord record) {
 //        // 获取主键
 //        OracleRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        ShellRecordUpdateParam<?> param = new ShellRecordUpdateParam<>();
+//        DBRecordUpdateParam<?> param = new DBRecordUpdateParam<>();
 //        param.setSchema(this.result.schema());
 //        param.setTableName(this.result.tableName());
 //        // 主键存在，则根据主键更新
@@ -280,7 +280,7 @@
 //            param.setPrimaryKey(primaryKey);
 //            // 更新行
 //            this.dbItem.client().updateRecord(param);
-//            ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
+//            DBRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> selectRecordParam = new DBRecordSelectParam<>();
 //            selectRecordParam.setPrimaryKey(primaryKey);
 //            selectRecordParam.setSchema(this.result.schema());
 //            selectRecordParam.setTableName(this.result.tableName());
@@ -468,7 +468,7 @@
 //        } else {
 //            // 获取主键
 //            OracleRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//            ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>();
+//            DBRecordDeleteParam<?> param = new DBRecordDeleteParam<>();
 //            param.setSchema(this.result.schema());
 //            param.setTableName(this.result.tableName());
 //            param.setPrimaryKey(primaryKey);

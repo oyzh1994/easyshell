@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.dameng.procedure;
 //
-//import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+//import cn.oyzh.fx.db.param.DBProcedureAlertParam;
 //
 ///**
 // * 达梦修改存储过程参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class DamengAlertProcedureParam extends ShellProcedureAlertParam<DamengProcedure> {
+//public class DamengAlertProcedureParam extends DBProcedureAlertParam<DamengProcedure> {
 //    /**
 //     * 构造参数
 //     *

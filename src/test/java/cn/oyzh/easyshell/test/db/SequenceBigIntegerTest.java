@@ -10,8 +10,8 @@ import cn.oyzh.easyshell.postgresql.generator.sequence.PostgresqlSequenceAlertSq
 import cn.oyzh.easyshell.postgresql.generator.sequence.PostgresqlSequenceCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
-import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
-import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceAlertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import org.junit.Test;
 
 import javax.sql.rowset.CachedRowSet;
@@ -77,7 +77,7 @@ public class SequenceBigIntegerTest {
         OracleSequence changed = oracleSequence();
         changed.setMaxVal(MAX_VAL.subtract(BigInteger.ONE));
 
-        ShellSequenceAlertParam<OracleSequence> param = alertParam(changed);
+        DBSequenceAlertParam<OracleSequence> param = alertParam(changed);
         param.setOriginalSequence(original);
         String sql = OracleSequenceAlertSqlGenerator.generateSqlSingle(param);
 
@@ -93,7 +93,7 @@ public class SequenceBigIntegerTest {
         OracleSequence changed = oracleSequence();
         changed.setCurrentVal(BigInteger.valueOf(1000));
 
-        ShellSequenceAlertParam<OracleSequence> param = alertParam(changed);
+        DBSequenceAlertParam<OracleSequence> param = alertParam(changed);
         param.setOriginalSequence(original);
 
         param.setRestartSupported(true);
@@ -181,39 +181,39 @@ public class SequenceBigIntegerTest {
         }
     }
 
-    private static ShellSequenceCreateParam<OracleSequence> createParam(OracleSequence sequence) {
-        ShellSequenceCreateParam<OracleSequence> param = new ShellSequenceCreateParam<>(null, null);
+    private static DBSequenceCreateParam<OracleSequence> createParam(OracleSequence sequence) {
+        DBSequenceCreateParam<OracleSequence> param = new DBSequenceCreateParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }
 
-    private static ShellSequenceAlertParam<OracleSequence> alertParam(OracleSequence sequence) {
-        ShellSequenceAlertParam<OracleSequence> param = new ShellSequenceAlertParam<>(null, null);
+    private static DBSequenceAlertParam<OracleSequence> alertParam(OracleSequence sequence) {
+        DBSequenceAlertParam<OracleSequence> param = new DBSequenceAlertParam<>(null, null);
         param.setSequence(sequence);
         param.setRestartSupported(true);
         return param;
     }
 
-    private static ShellSequenceCreateParam<DamengSequence> createParam(DamengSequence sequence) {
-        ShellSequenceCreateParam<DamengSequence> param = new ShellSequenceCreateParam<>(null, null);
+    private static DBSequenceCreateParam<DamengSequence> createParam(DamengSequence sequence) {
+        DBSequenceCreateParam<DamengSequence> param = new DBSequenceCreateParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }
 
-    private static ShellSequenceAlertParam<DamengSequence> alertParam(DamengSequence sequence) {
-        ShellSequenceAlertParam<DamengSequence> param = new ShellSequenceAlertParam<>(null, null);
+    private static DBSequenceAlertParam<DamengSequence> alertParam(DamengSequence sequence) {
+        DBSequenceAlertParam<DamengSequence> param = new DBSequenceAlertParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }
 
-    private static ShellSequenceCreateParam<PostgresqlSequence> createParam(PostgresqlSequence sequence) {
-        ShellSequenceCreateParam<PostgresqlSequence> param = new ShellSequenceCreateParam<>(null, null);
+    private static DBSequenceCreateParam<PostgresqlSequence> createParam(PostgresqlSequence sequence) {
+        DBSequenceCreateParam<PostgresqlSequence> param = new DBSequenceCreateParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }
 
-    private static ShellSequenceAlertParam<PostgresqlSequence> alertParam(PostgresqlSequence sequence) {
-        ShellSequenceAlertParam<PostgresqlSequence> param = new ShellSequenceAlertParam<>(null, null);
+    private static DBSequenceAlertParam<PostgresqlSequence> alertParam(PostgresqlSequence sequence) {
+        DBSequenceAlertParam<PostgresqlSequence> param = new DBSequenceAlertParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }

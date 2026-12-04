@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.sqlserver.view;
 //
-//import cn.oyzh.fx.db.param.ShellViewCreateParam;
+//import cn.oyzh.fx.db.param.DBViewCreateParam;
 //
 ///**
 // * SqlServer创建视图参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class SqlServerCreateViewParam extends ShellViewCreateParam<SqlServerView> {
+//public class SqlServerCreateViewParam extends DBViewCreateParam<SqlServerView> {
 //    /**
 //     * 构造参数
 //     *

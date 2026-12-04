@@ -13,8 +13,8 @@ import cn.oyzh.easyshell.query.mariadb.ShellMariadbQueryEditor;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
@@ -370,14 +370,14 @@ public class ShellMariadbViewDesignTabController extends RichTabController {
         MariadbView temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellViewCreateParam<MariadbView> param = new ShellViewCreateParam<>(this.view);
+            DBViewCreateParam<MariadbView> param = new DBViewCreateParam<>(this.view);
             param.setView(temp);
             if (StringUtil.isBlank(param.getViewName())) {
                 param.setViewName("Unnamed_View");
             }
             sql = MariadbViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellViewAlertParam<MariadbView> param = new ShellViewAlertParam<>(this.view);
+            DBViewAlertParam<MariadbView> param = new DBViewAlertParam<>(this.view);
             param.setView(temp);
             sql = MariadbViewAlertSqlGenerator.generateSqlSingle(param);
         }

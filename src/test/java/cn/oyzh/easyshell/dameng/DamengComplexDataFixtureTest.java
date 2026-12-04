@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.dameng;
 
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
@@ -108,7 +108,7 @@ public class DamengComplexDataFixtureTest {
             createUdtObjects(client, TARGET_SCHEMA, UDT_TABLE, null);
 
             List<DamengColumn> columns = client.selectColumns(
-                    new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, TABLE));
+                    new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, TABLE));
             for (int i = 1; i <= 10; i++) {
                 DamengRecord record = new DamengRecord(columns);
                 values(i).forEach(record::putValue);
@@ -117,7 +117,7 @@ public class DamengComplexDataFixtureTest {
                         .filter(column -> "ID".equals(column.getName()))
                         .findFirst()
                         .orElseThrow(), record);
-                ShellRecordInsertParam<DamengRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
+                DBRecordInsertParam<DamengRecordPrimaryKey> param = new DBRecordInsertParam<>(null, SOURCE_SCHEMA);
                 param.setSchema(SOURCE_SCHEMA);
                 param.setTableName(TABLE);
                 param.setRecord(record.getRecordData());
@@ -147,7 +147,7 @@ public class DamengComplexDataFixtureTest {
 
     private static void insertUdtRows(ShellDamengClient client) {
         List<DamengColumn> columns = client.selectColumns(
-                new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, UDT_TABLE));
+                new DBColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, UDT_TABLE));
         for (int i = 1; i <= 10; i++) {
             DamengRecord record = new DamengRecord(columns);
             record.putValue("ADDRESS_VALUE", "ADDRESS_T('Street " + i + "'," + (10000 + i) + ")");
@@ -158,7 +158,7 @@ public class DamengComplexDataFixtureTest {
                     .filter(column -> "ID".equals(column.getName()))
                     .findFirst()
                     .orElseThrow(), record);
-            ShellRecordInsertParam<DamengRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
+            DBRecordInsertParam<DamengRecordPrimaryKey> param = new DBRecordInsertParam<>(null, SOURCE_SCHEMA);
             param.setSchema(SOURCE_SCHEMA);
             param.setTableName(UDT_TABLE);
             param.setRecord(record.getRecordData());

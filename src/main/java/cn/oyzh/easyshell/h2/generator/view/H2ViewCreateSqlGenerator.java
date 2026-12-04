@@ -4,8 +4,8 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import java.util.List;
 
 /**
@@ -21,7 +21,7 @@ public class H2ViewCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建视图参数
      */
-    private void _generate(ShellViewCreateParam<?> param) {
+    private void _generate(DBViewCreateParam<?> param) {
         this.sqlBuilder.append(createView(
                 StringUtil.blankToDefault(param.getView().getSchema(), param.getView().getDbName()),
                 param.getViewName(), param.getView().getDefinition()));
@@ -33,7 +33,7 @@ public class H2ViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL列表
      */
-    public List<String> generate(ShellViewCreateParam<?> param) {
+    public List<String> generate(DBViewCreateParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -44,7 +44,7 @@ public class H2ViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public String generateSingle(ShellViewCreateParam<?> param) {
+    public String generateSingle(DBViewCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -55,7 +55,7 @@ public class H2ViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellViewCreateParam<?> param) {
+    public static List<String> generateSql(DBViewCreateParam<?> param) {
         return new H2ViewCreateSqlGenerator().generate(param);
     }
 
@@ -65,7 +65,7 @@ public class H2ViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellViewCreateParam<?> param) {
+    public static String generateSqlSingle(DBViewCreateParam<?> param) {
         return new H2ViewCreateSqlGenerator().generateSingle(param);
     }
 

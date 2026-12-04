@@ -10,8 +10,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -354,14 +354,14 @@ public class ShellDamengViewDesignTabController extends RichTabController {
         DamengView temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellViewCreateParam<DamengView> param = new ShellViewCreateParam<DamengView>(view);
+            DBViewCreateParam<DamengView> param = new DBViewCreateParam<DamengView>(view);
             param.setView(temp);
             if (StringUtil.isBlank(param.getViewName())) {
                 param.setViewName("Unnamed_View");
             }
             sql = DamengViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellViewAlertParam<DamengView> param = new ShellViewAlertParam<DamengView>(view);
+            DBViewAlertParam<DamengView> param = new DBViewAlertParam<DamengView>(view);
             param.setView(temp);
             sql = DamengViewAlertSqlGenerator.generateSqlSingle(param);
         }

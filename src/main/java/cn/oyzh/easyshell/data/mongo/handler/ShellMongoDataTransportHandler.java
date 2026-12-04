@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.data.mongo.handler;
 
 import cn.oyzh.easyshell.mongo.record.MongoRecordPrimaryKey;
 import cn.oyzh.common.util.CollectionUtil;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.mongo.ShellMongoClient;
 import cn.oyzh.easyshell.mongo.column.MongoColumn;
 import cn.oyzh.easyshell.mongo.function.MongoFunction;
@@ -97,7 +97,7 @@ public class ShellMongoDataTransportHandler extends DBDataTransportHandler<Mongo
                 while (true) {
                     this.checkInterrupt();
                     try {
-                        ShellRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.sourceDatabase, null);
+                        DBRecordSelectParam<MongoColumn, MongoRecordPrimaryKey> param = new DBRecordSelectParam<>(this.sourceDatabase, null);
                         param.setStart(start);
                         param.setReadonly(true);
                         param.setCollectionName(tableName);

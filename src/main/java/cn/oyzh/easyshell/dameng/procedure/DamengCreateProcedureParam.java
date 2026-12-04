@@ -1,6 +1,6 @@
 //package cn.oyzh.easyshell.dameng.procedure;
 //
-//import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+//import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 //
 ///**
 // * 达梦创建存储过程参数
@@ -8,7 +8,7 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class DamengCreateProcedureParam extends ShellProcedureCreateParam<DamengProcedure> {
+//public class DamengCreateProcedureParam extends DBProcedureCreateParam<DamengProcedure> {
 //    /**
 //     * 构造参数
 //     *

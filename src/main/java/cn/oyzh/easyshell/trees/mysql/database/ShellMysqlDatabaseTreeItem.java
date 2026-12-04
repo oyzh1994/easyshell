@@ -43,17 +43,17 @@ import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBTableAlertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
 import javafx.scene.control.TreeItem;
@@ -310,7 +310,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      *
      * @param param 创建表参数
      */
-    public void createTable(ShellTableCreateParam<?> param) {
+    public void createTable(DBTableCreateParam<?> param) {
         this.client().createTable(param);
     }
 
@@ -325,8 +325,8 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public ShellTableCreateParam<MysqlTable> createTableParam(MysqlTable table, DBColumns<MysqlColumn> columns, DBIndexs<MysqlIndex> indexes, DBForeignKeys<MysqlForeignKey> foreignKeys, DBTriggers<MysqlTrigger> triggers, DBChecks<MysqlCheck> checks) {
-        ShellTableCreateParam<MysqlTable> param = new ShellTableCreateParam<>(table);
+    public DBTableCreateParam<MysqlTable> createTableParam(MysqlTable table, DBColumns<MysqlColumn> columns, DBIndexs<MysqlIndex> indexes, DBForeignKeys<MysqlForeignKey> foreignKeys, DBTriggers<MysqlTrigger> triggers, DBChecks<MysqlCheck> checks) {
+        DBTableCreateParam<MysqlTable> param = new DBTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -355,7 +355,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      *
      * @param param 修改表参数
      */
-    public void alterTable(ShellTableAlertParam<?> param) {
+    public void alterTable(DBTableAlertParam<?> param) {
         this.client().alertTable(param);
     }
 
@@ -370,8 +370,8 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public ShellTableAlertParam<MysqlTable> alterTableParam(MysqlTable table, DBColumns<MysqlColumn> columns, DBIndexs<MysqlIndex> indexes, DBForeignKeys<MysqlForeignKey> foreignKeys, DBTriggers<MysqlTrigger> triggers, DBChecks<MysqlCheck> checks) {
-        ShellTableAlertParam<MysqlTable> param = new ShellTableAlertParam<>(table);
+    public DBTableAlertParam<MysqlTable> alterTableParam(MysqlTable table, DBColumns<MysqlColumn> columns, DBIndexs<MysqlIndex> indexes, DBForeignKeys<MysqlForeignKey> foreignKeys, DBTriggers<MysqlTrigger> triggers, DBChecks<MysqlCheck> checks) {
+        DBTableAlertParam<MysqlTable> param = new DBTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -505,7 +505,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param function 函数对象
      */
     public void createFunction(MysqlFunction function) {
-        ShellFunctionCreateParam<MysqlFunction> param = new ShellFunctionCreateParam<>(this.dbName(), null);
+        DBFunctionCreateParam<MysqlFunction> param = new DBFunctionCreateParam<>(this.dbName(), null);
         param.setFunction(function);
         param.setDbName(this.dbName());
         this.client().createFunction(param);
@@ -517,7 +517,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param function 函数对象
      */
     public void alertFunction(MysqlFunction function) {
-        ShellFunctionAlertParam<MysqlFunction> param = new ShellFunctionAlertParam<>(this.dbName(), null);
+        DBFunctionAlertParam<MysqlFunction> param = new DBFunctionAlertParam<>(this.dbName(), null);
         param.setFunction(function);
         param.setDbName(this.dbName());
         this.client().alertFunction(param);
@@ -558,7 +558,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param procedure 过程对象
      */
     public void createProcedure(MysqlProcedure procedure) {
-        ShellProcedureCreateParam<MysqlProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), null);
+        DBProcedureCreateParam<MysqlProcedure> param = new DBProcedureCreateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().createProcedure(param);
@@ -570,7 +570,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param procedure 过程对象
      */
     public void alertProcedure(MysqlProcedure procedure) {
-        ShellProcedureAlertParam<MysqlProcedure> param = new ShellProcedureAlertParam<>(this.dbName(), null);
+        DBProcedureAlertParam<MysqlProcedure> param = new DBProcedureAlertParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
@@ -611,7 +611,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param view 视图对象
      */
     public void createView(MysqlView view) {
-        ShellViewCreateParam<MysqlView> param = new ShellViewCreateParam<>(view);
+        DBViewCreateParam<MysqlView> param = new DBViewCreateParam<>(view);
         param.setView(view);
         param.setDbName(this.dbName());
         this.client().createView(param);
@@ -623,7 +623,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param view 视图对象
      */
     public void alertView(MysqlView view) {
-        ShellViewAlertParam<MysqlView> param = new ShellViewAlertParam<>(view);
+        DBViewAlertParam<MysqlView> param = new DBViewAlertParam<>(view);
         param.setView(view);
         param.setDbName(this.dbName());
         this.client().alertView(param);
@@ -700,7 +700,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param param 删除记录参数
      * @return 受影响行数
      */
-    public long deleteRecord(ShellRecordDeleteParam<?> param) {
+    public long deleteRecord(DBRecordDeleteParam<?> param) {
         return this.client().deleteRecord(param);
     }
 
@@ -731,7 +731,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @return 表列列表
      */
     public List<MysqlColumn> columns(String tableName) {
-        ShellColumnSelectParam param = new ShellColumnSelectParam(this.dbName(), null, tableName);
+        DBColumnSelectParam param = new DBColumnSelectParam(this.dbName(), null, tableName);
         param.setDbName(this.dbName());
         param.setTableName(tableName);
         return this.client().selectColumns(param);
@@ -763,7 +763,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param param 查询记录参数
      * @return 记录
      */
-    public MysqlRecord selectRecord(ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param) {
+    public MysqlRecord selectRecord(DBRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> param) {
         return this.client().selectRecord(param);
     }
 

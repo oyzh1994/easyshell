@@ -10,8 +10,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellViewAlertParam;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewAlertParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -363,14 +363,14 @@ public class ShellDb2ViewDesignTabController extends RichTabController {
         Db2View temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellViewCreateParam<Db2View> param = new ShellViewCreateParam<>(view);
+            DBViewCreateParam<Db2View> param = new DBViewCreateParam<>(view);
             param.setView(temp);
             if (StringUtil.isBlank(param.getViewName())) {
                 param.setViewName("Unnamed_View");
             }
             sql = Db2ViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellViewAlertParam<Db2View> param = new ShellViewAlertParam<>(view);
+            DBViewAlertParam<Db2View> param = new DBViewAlertParam<>(view);
             param.setView(temp);
             sql = Db2ViewAlertSqlGenerator.generateSqlSingle(param);
         }

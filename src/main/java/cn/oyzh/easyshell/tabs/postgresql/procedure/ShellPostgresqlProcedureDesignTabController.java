@@ -10,8 +10,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
-import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
-import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -324,14 +324,14 @@ public class ShellPostgresqlProcedureDesignTabController extends RichTabControll
         PostgresqlProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            ShellProcedureCreateParam<PostgresqlProcedure> param = new ShellProcedureCreateParam<>(null, this.schema());
+            DBProcedureCreateParam<PostgresqlProcedure> param = new DBProcedureCreateParam<>(null, this.schema());
             param.setProcedure(temp);
             if (StringUtil.isBlank(param.getProcedureName())) {
                 param.setProcedureName("Unnamed_Procedure");
             }
             sql = PostgresqlProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellProcedureAlertParam<PostgresqlProcedure> param = new ShellProcedureAlertParam<>(null, this.schema());
+            DBProcedureAlertParam<PostgresqlProcedure> param = new DBProcedureAlertParam<>(null, this.schema());
             param.setProcedure(temp);
             sql = PostgresqlProcedureAlertSqlGenerator.generateSqlSingle(param);
         }

@@ -13,7 +13,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.schema.OracleSchema;
@@ -80,7 +80,7 @@ public class OracleDataAdapter implements ShellDataAdapter {
 
     @Override
     public List<? extends DBColumn> columns(Object client, String schema, String objectName) {
-        return ((ShellOracleClient) client).selectColumns(new ShellColumnSelectParam(schema, schema, objectName));
+        return ((ShellOracleClient) client).selectColumns(new DBColumnSelectParam(schema, schema, objectName));
     }
 
     @Override

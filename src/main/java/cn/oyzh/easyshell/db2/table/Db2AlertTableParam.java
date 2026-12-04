@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.db2.table;
 //
 //import cn.oyzh.fx.db.column.DBColumns;
-//import cn.oyzh.fx.db.param.ShellTableAlertParam;
+//import cn.oyzh.fx.db.param.DBTableAlertParam;
 //import cn.oyzh.easyshell.db2.column.Db2Column;
 //import cn.oyzh.easyshell.db2.check.Db2Check;
 //import cn.oyzh.easyshell.db2.index.Db2Index;
@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellTableAlertParam<?> extends ShellTableAlertParam<Db2Table> {
+//public class DBTableAlertParam<?> extends DBTableAlertParam<Db2Table> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableAlertParam<?>(Db2Table table) {
+//    public DBTableAlertParam<?>(Db2Table table) {
 //        super(table);
 //    }
 //

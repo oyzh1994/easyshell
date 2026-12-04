@@ -4,7 +4,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 /**
@@ -20,7 +20,7 @@ public class MysqlViewCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建视图参数
      */
-    private void _generate(ShellViewCreateParam<?> param) {
+    private void _generate(DBViewCreateParam<?> param) {
         MysqlView view = (MysqlView) param.getView();
         String dbName = param.getDbName();
         this.sqlBuilder.append("CREATE ");
@@ -52,7 +52,7 @@ public class MysqlViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public String generateSingle(ShellViewCreateParam<?> param) {
+    public String generateSingle(DBViewCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -63,7 +63,7 @@ public class MysqlViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellViewCreateParam<?> param) {
+    public static String generateSqlSingle(DBViewCreateParam<?> param) {
         return new MysqlViewCreateSqlGenerator().generateSingle(param);
     }
 }

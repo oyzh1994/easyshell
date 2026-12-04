@@ -1,22 +1,18 @@
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.sqlite.query;
 //
 //import cn.oyzh.common.util.TextUtil;
 //import cn.oyzh.easyshell.data.sqlite.dto.SQLiteDataExportTable;
-//import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
+//import cn.oyzh.easyshell.db.param.DBRecordSelectParam;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 //import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 //import DBColumns<SQLiteColumn>;
-//import cn.oyzh.easyshell.sqlite.record.ShellRecordDeleteParam<?>;
-//import cn.oyzh.easyshell.sqlite.record.ShellRecordInsertParam<?>;
+//import cn.oyzh.easyshell.sqlite.record.DBRecordDeleteParam<?>;
+//import cn.oyzh.easyshell.sqlite.record.DBRecordInsertParam<?>;
 //import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 //import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
-//import cn.oyzh.easyshell.sqlite.record.ShellRecordUpdateParam<?>;
+//import cn.oyzh.easyshell.sqlite.record.DBRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;
 //import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
@@ -242,14 +238,14 @@ import cn.oyzh.fx.db.column.DBColumns;
 //    private void insertRecord(SQLiteRecord record) {
 //        DBRecordData recordData = record.getRecordData();
 //        SQLiteRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>();
+//        DBRecordInsertParam<?> param = new DBRecordInsertParam<>();
 //        param.setRecord(recordData);
 //        param.setPrimaryKey(primaryKey);
 //        param.setDbName(this.result.dbName());
 //        param.setTableName(this.result.tableName());
 //        this.dbItem.client().insertRecord(param);
 //        if (primaryKey != null) {
-//            ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
+//            DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> selectRecordParam = new DBRecordSelectParam<>();
 //            selectRecordParam.setPrimaryKey(primaryKey);
 //            selectRecordParam.setDbName(this.result.dbName());
 //            selectRecordParam.setTableName(this.result.tableName());
@@ -268,7 +264,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //     */
 //    private void updateRecord(SQLiteRecord record) {
 //        SQLiteRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        ShellRecordUpdateParam<?> param = new ShellRecordUpdateParam<>();
+//        DBRecordUpdateParam<?> param = new DBRecordUpdateParam<>();
 //        param.setDbName(this.result.dbName());
 //        param.setTableName(this.result.tableName());
 //        if (primaryKey != null) {
@@ -284,7 +280,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //            param.setPrimaryKey(primaryKey);
 //            // 更新行
 //            this.dbItem.client().updateRecord(param);
-//            ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> selectRecordParam = new ShellRecordSelectParam<>();
+//            DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> selectRecordParam = new DBRecordSelectParam<>();
 //            selectRecordParam.setPrimaryKey(primaryKey);
 //            selectRecordParam.setDbName(this.result.dbName());
 //            selectRecordParam.setTableName(this.result.tableName());
@@ -466,7 +462,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //        } else {
 //            // 获取主键
 //            SQLiteRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//            ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>();
+//            DBRecordDeleteParam<?> param = new DBRecordDeleteParam<>();
 //            param.setDbName(this.result.dbName());
 //            param.setTableName(this.result.tableName());
 //            param.setPrimaryKey(primaryKey);

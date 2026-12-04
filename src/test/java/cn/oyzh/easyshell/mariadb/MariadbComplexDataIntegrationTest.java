@@ -1,7 +1,8 @@
 package cn.oyzh.easyshell.mariadb;
 
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBRecordUpdateParam;
+import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
@@ -10,8 +11,7 @@ import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataExportHandler;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataImportHandler;
 import cn.oyzh.easyshell.data.mariadb.handler.ShellMariadbDataTransportHandler;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
@@ -178,7 +178,7 @@ public class MariadbComplexDataIntegrationTest {
 
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(queryResult.getPrimaryKey(), record);
-        ShellRecordInsertParam<MariadbRecordPrimaryKey> param = new ShellRecordInsertParam<>(queryResult.dbName(), null);
+        DBRecordInsertParam<MariadbRecordPrimaryKey> param = new DBRecordInsertParam<>(queryResult.dbName(), null);
         param.setDbName(queryResult.dbName());
         param.setTableName(queryResult.tableName());
         param.setRecord(record.getRecordData());
@@ -213,7 +213,7 @@ public class MariadbComplexDataIntegrationTest {
         MariadbColumn idColumn = editable.getColumns().column("id");
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(idColumn, editable);
-        ShellRecordUpdateParam<MariadbRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(SOURCE_DB, null);
+        DBRecordUpdateParam<MariadbRecordPrimaryKey> updateParam = new DBRecordUpdateParam<>(SOURCE_DB, null);
         updateParam.setDbName(SOURCE_DB);
         updateParam.setTableName(TABLE);
         updateParam.setRecord(editable.getOriginalRecordData());
@@ -241,7 +241,7 @@ public class MariadbComplexDataIntegrationTest {
 
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(record.getColumns().column("id"), record);
-        ShellRecordUpdateParam<MariadbRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(SOURCE_DB, null);
+        DBRecordUpdateParam<MariadbRecordPrimaryKey> updateParam = new DBRecordUpdateParam<>(SOURCE_DB, null);
         updateParam.setDbName(SOURCE_DB);
         updateParam.setTableName(TABLE);
         updateParam.setRecord(record.getOriginalRecordData());
@@ -313,7 +313,7 @@ public class MariadbComplexDataIntegrationTest {
     }
 
     private static void export(String database, String format, Path file) throws Exception {
-        List<MariadbColumn> columns = sourceClient.selectColumns(new ShellColumnSelectParam(database, database, TABLE));
+        List<MariadbColumn> columns = sourceClient.selectColumns(new DBColumnSelectParam(database, database, TABLE));
         ShellDBDataExportTable table = new ShellDBDataExportTable();
         table.setName(TABLE);
         table.setFilePath(file.toString());
@@ -344,7 +344,7 @@ public class MariadbComplexDataIntegrationTest {
     }
 
     private static MariadbRecord insertSeed(ShellMariadbClient client, String database, String tableName) {
-        List<MariadbColumn> columns = client.selectColumns(new ShellColumnSelectParam(database, database, tableName));
+        List<MariadbColumn> columns = client.selectColumns(new DBColumnSelectParam(database, database, tableName));
         MariadbColumn virtual = columns.stream()
                 .filter(column -> "c_virtual".equals(column.getName()))
                 .findFirst()
@@ -376,7 +376,7 @@ public class MariadbComplexDataIntegrationTest {
 
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(new DBColumns<>(columns).column("id"), record);
-        ShellRecordInsertParam<MariadbRecordPrimaryKey> param = new ShellRecordInsertParam<>(database, null);
+        DBRecordInsertParam<MariadbRecordPrimaryKey> param = new DBRecordInsertParam<>(database, null);
         param.setDbName(database);
         param.setTableName(tableName);
         param.setRecord(record.getRecordData());
@@ -387,8 +387,8 @@ public class MariadbComplexDataIntegrationTest {
     }
 
     private static MariadbRecord loadSingle(ShellMariadbClient client, String database, String tableName, long id) {
-        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = selectParam(database, tableName);
-        param.setColumns(client.selectColumns(new ShellColumnSelectParam(database, database, tableName)));
+        DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = selectParam(database, tableName);
+        param.setColumns(client.selectColumns(new DBColumnSelectParam(database, database, tableName)));
         List<MariadbRecord> records = client.selectRecords(param);
         return records.stream()
                 .filter(record -> Objects.equals(((Number) record.getValue("id")).longValue(), id))
@@ -396,8 +396,8 @@ public class MariadbComplexDataIntegrationTest {
                 .orElseThrow();
     }
 
-    private static ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam(String database, String tableName) {
-        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new ShellRecordSelectParam<>(database, null);
+    private static DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam(String database, String tableName) {
+        DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = new DBRecordSelectParam<>(database, null);
         param.setDbName(database);
         param.setTableName(tableName);
         param.setStart(0L);

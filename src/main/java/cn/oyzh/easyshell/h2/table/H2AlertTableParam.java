@@ -1,7 +1,7 @@
 //package cn.oyzh.easyshell.h2.table;
 //
 //import cn.oyzh.fx.db.column.DBColumns;
-//import cn.oyzh.fx.db.param.ShellTableAlertParam;
+//import cn.oyzh.fx.db.param.DBTableAlertParam;
 //import cn.oyzh.easyshell.h2.column.H2Column;
 //import cn.oyzh.easyshell.h2.check.H2Check;
 //import cn.oyzh.easyshell.h2.index.H2Index;
@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2026-11-02
 // */
-//public class ShellTableAlertParam<?> extends ShellTableAlertParam<H2Table> {
+//public class DBTableAlertParam<?> extends DBTableAlertParam<H2Table> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableAlertParam<?>(H2Table table) {
+//    public DBTableAlertParam<?>(H2Table table) {
 //        super(table);
 //    }
 //

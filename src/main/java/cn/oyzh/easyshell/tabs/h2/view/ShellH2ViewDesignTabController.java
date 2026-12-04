@@ -2,13 +2,12 @@ package cn.oyzh.easyshell.tabs.h2.view;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
-import cn.oyzh.easyshell.fx.ShellDataEditor;
 import cn.oyzh.easyshell.query.h2.ShellH2QueryEditor;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
-import cn.oyzh.fx.db.param.ShellViewCreateParam;
+import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
@@ -116,7 +115,7 @@ public class ShellH2ViewDesignTabController extends RichTabController {
             H2View view = this.buildView(targetName);
             String previousName = this.originalName;
             if (StringUtil.isBlank(previousName)) {
-                ShellViewCreateParam<H2View> param = new ShellViewCreateParam<>(view);
+                DBViewCreateParam<H2View> param = new DBViewCreateParam<>(view);
                 param.setDbName(this.schema);
                 this.dbItem.createView(param);
             } else {
