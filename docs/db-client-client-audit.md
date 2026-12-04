@@ -43,7 +43,7 @@
 | 方言 | 文件行数 | `@Override` 数 |
 | --- | --- | --- |
 | MySQL | 4320 | 88 |
-| MariaDB | 4251 | 41 |
+| MariaDB | 4090 | 84 |
 | PostgreSQL | 6745 | 107 |
 | Oracle | 5607 | 100 |
 | SQL Server | 5942 | 107 |
@@ -527,3 +527,16 @@
 测试类与用例数：
 
 - `cn.oyzh.easyshell.mysql.**` 30 例、`data.**` + `db.**` 合计 177 例通过（26 例依赖外部夹具跳过）
+
+### 7.14 MariaDB 复核（2026-12-05）
+
+改动摘要：
+
+- 方言层：`selectTable`/`selectView`/`selectFunction`/`selectProcedure` 查不到时返回空对象，
+  统一改为返回 null；与 MySQL 同形，`selectTable` 的判定放在 `isFull` 生成 DDL 之前，
+  避免对不存在的表调用 `SHOW CREATE TABLE`。
+- 方言层：补齐 43 处 `@Override`（41 → 84）。
+
+测试类与用例数：
+
+- `cn.oyzh.easyshell.mariadb.**` 27 例通过、1 例跳过（外部夹具）
