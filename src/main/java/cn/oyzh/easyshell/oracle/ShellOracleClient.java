@@ -1,5 +1,12 @@
 package cn.oyzh.easyshell.oracle;
+import cn.oyzh.easyshell.exception.ShellException;
 
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -36,19 +43,14 @@ import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.procedure.OracleAlertProcedureParam;
 import cn.oyzh.easyshell.oracle.procedure.OracleCreateProcedureParam;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
-import cn.oyzh.easyshell.oracle.record.OracleDeleteRecordParam;
-import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
-import cn.oyzh.easyshell.oracle.record.OracleUpdateRecordParam;
 import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
 import cn.oyzh.easyshell.oracle.schema.OracleSchema;
 import cn.oyzh.easyshell.oracle.sequence.OracleAlertSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
-import cn.oyzh.easyshell.oracle.table.OracleAlertTableParam;
-import cn.oyzh.easyshell.oracle.table.OracleCreateTableParam;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.easyshell.oracle.type.OracleTypeDefinition;
@@ -137,6 +139,11 @@ import java.util.regex.Pattern;
  * @since 2026-09-02
  */
 public class ShellOracleClient implements ShellBaseClient, DBClient {
+
+    @Override
+    public boolean dropDatabase(String database) {
+        throw new ShellException("Oracle不支持通过数据库连接删除数据库");
+    }
 
     private static final Pattern SEQUENCE_NEXTVAL = Pattern.compile(
             "((?:\"[^\"]+\"|[A-Za-z][A-Za-z0-9_$#]*)(?:\\s*\\.\\s*(?:\"[^\"]+\"|[A-Za-z][A-Za-z0-9_$#]*))*)"
@@ -528,9 +535,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertFunction(OracleAlertFunctionParam param) {
+    public void alertFunction(ShellFunctionAlertParam<?> param) {
         try {
-            OracleFunction function = param.getFunction();
+            OracleFunction function = (OracleFunction) param.getFunction();
             if (function != null && StringUtil.isBlank(function.getReturnType())) {
                 OracleFunction original = (OracleFunction) this.selectFunction(param.getDbName(), param.getSchema(), function.getName());
                 if (original != null && StringUtil.isNotBlank(original.getReturnType())) {
@@ -581,11 +588,11 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             } else {
                 String sql = """
                         SELECT
-                            A.TRIGGER_NAME, 
-                            A.TRIGGER_TYPE AS TRIGGER_TYPE, 
+                            A.TRIGGER_NAME,
+                            A.TRIGGER_TYPE AS TRIGGER_TYPE,
                             A.TABLE_NAME AS EVENT_OBJECT_TABLE,
                             %s,
-                            A.TRIGGERING_EVENT AS EVENT_MANIPULATION, 
+                            A.TRIGGERING_EVENT AS EVENT_MANIPULATION,
                             NULL AS DLL
                         FROM
                             ALL_TRIGGERS A
@@ -982,20 +989,20 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             List<OracleTable> tables = new ArrayList<>();
             Connection connection = this.connection(null, schema);
             String sql = """
-                    SELECT 
+                    SELECT
                         T.TABLE_NAME,
                         C.COMMENTS AS "TABLE_COMMENT",
                         T.TABLESPACE_NAME AS "TABLE_SPACE",
                         NULL AS "DLL"
-                    FROM 
-                        ALL_TABLES T 
-                    LEFT JOIN 
-                        ALL_TAB_COMMENTS C 
-                    ON 
-                        T.OWNER = C.OWNER 
-                    AND 
-                        T.TABLE_NAME = C.TABLE_NAME 
-                    WHERE 
+                    FROM
+                        ALL_TABLES T
+                    LEFT JOIN
+                        ALL_TAB_COMMENTS C
+                    ON
+                        T.OWNER = C.OWNER
+                    AND
+                        T.TABLE_NAME = C.TABLE_NAME
+                    WHERE
                         T.OWNER = ?
                     AND
                         NVL(T.NESTED, 'NO') = 'NO'
@@ -1349,14 +1356,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 新增参数
      * @return 受影响的行数
      */
-    public int insertRecord(ShellRecordInsertParam<?> p) {
+    public long insertRecord(ShellRecordInsertParam<?> p) {
         @SuppressWarnings("unchecked")
-        OracleInsertRecordParam param = (OracleInsertRecordParam) p;
+        ShellRecordInsertParam<?> param = (ShellRecordInsertParam<?>) p;
         if (param == null || param.getRecord() == null) {
             return 0;
         }
         try {
-            OracleRecordPrimaryKey primaryKey = param.getPrimaryKey();
+            OracleRecordPrimaryKey primaryKey = (OracleRecordPrimaryKey) param.getPrimaryKey();
             boolean returnGeneratedKey = this.shouldReturnGeneratedKey(primaryKey);
             DBRecordData recordData = param.getRecord();
             List<DBColumn> insertColumns = recordData.entries().stream()
@@ -1867,9 +1874,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 删除参数
      * @return 受影响的行数
      */
-    public int deleteRecord(ShellRecordDeleteParam<?> p) {
+    public long deleteRecord(ShellRecordDeleteParam<?> p) {
         @SuppressWarnings("unchecked")
-        OracleDeleteRecordParam param = (OracleDeleteRecordParam) p;
+        ShellRecordDeleteParam<?> param = (ShellRecordDeleteParam<?>) p;
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -1906,7 +1913,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 }
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
-                OracleRecordPrimaryKey primaryKey = param.getPrimaryKey();
+                OracleRecordPrimaryKey primaryKey = (OracleRecordPrimaryKey) param.getPrimaryKey();
                 builder.append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.ORACLE))
                         .append(" = ?");
                 String sql = builder.toString();
@@ -1929,9 +1936,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param param 修改参数
      * @return 受影响的行数
      */
-    public int updateRecord(ShellRecordUpdateParam<?> p) {
+    public long updateRecord(ShellRecordUpdateParam<?> p) {
         @SuppressWarnings("unchecked")
-        OracleUpdateRecordParam param = (OracleUpdateRecordParam) p;
+        ShellRecordUpdateParam<?> param = (ShellRecordUpdateParam<?>) p;
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -1991,7 +1998,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                     updateCount = DBUtil.executeUpdate(statement);
                 }
             } else {
-                OracleRecordPrimaryKey primaryKey = param.getPrimaryKey();
+                OracleRecordPrimaryKey primaryKey = (OracleRecordPrimaryKey) param.getPrimaryKey();
                 builder.append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.ORACLE)).append(" = ?");
                 String sql = builder.toString();
                 DBUtil.printInfo(sql, recordData);
@@ -2023,7 +2030,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * Oracle 11g 同一 UPDATE 中不能同时绑定 LOB 和 LONG，按普通列、LOB 分组更新。
      */
-    private int updateRecordSplit(Connection connection, OracleUpdateRecordParam param,
+    private long updateRecordSplit(Connection connection, ShellRecordUpdateParam<?> param,
                                   List<Map.Entry<DBColumn, Object>> entries) {
         List<Map.Entry<DBColumn, Object>> baseEntries = entries.stream()
                 .filter(entry -> !this.isLongColumn(entry.getKey())
@@ -2033,7 +2040,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 .filter(entry -> this.isLongColumn(entry.getKey())
                         || this.isDeferredLobColumn(entry.getKey()))
                 .toList();
-        int count = 0;
+        long count = 0;
         if (!baseEntries.isEmpty()) {
             count += this.updateRecordEntries(connection, param, baseEntries);
         }
@@ -2044,18 +2051,18 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return count > 0 ? 1 : 0;
     }
 
-    private int updateRecordEntries(Connection connection, OracleUpdateRecordParam param,
+    private long updateRecordEntries(Connection connection, ShellRecordUpdateParam<?> param,
                                     List<Map.Entry<DBColumn, Object>> entries) {
         DBRecordData data = new DBRecordData();
         for (Map.Entry<DBColumn, Object> entry : entries) {
             data.put(entry.getKey(), entry.getValue());
         }
-        OracleUpdateRecordParam subParam = new OracleUpdateRecordParam(null, param.getSchema());
+        ShellRecordUpdateParam<OracleRecordPrimaryKey> subParam = new ShellRecordUpdateParam<>(null, param.getSchema());
         subParam.setSchema(param.getSchema());
         subParam.setTableName(param.getTableName());
         subParam.setRecord(param.getRecord());
         subParam.setUpdateRecord(data);
-        subParam.setPrimaryKey(param.getPrimaryKey());
+        subParam.setPrimaryKey((OracleRecordPrimaryKey) param.getPrimaryKey());
         try {
             return this.updateRecord(subParam);
         } catch (Exception ex) {
@@ -2260,22 +2267,22 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             table.setName(tableName);
             Connection connection = this.connection(null, schema);
             String sql = """
-                    SELECT 
+                    SELECT
                         C.COMMENTS AS "TABLE_COMMENT",
                         T.TABLESPACE_NAME AS "TABLE_SPACE",
                         NULL AS "DLL"
-                    FROM 
-                        ALL_TABLES T 
-                    LEFT JOIN 
+                    FROM
+                        ALL_TABLES T
+                    LEFT JOIN
                         ALL_TAB_COMMENTS C
-                    ON 
-                        T.OWNER = C.OWNER 
-                    AND 
-                        T.TABLE_NAME = C.TABLE_NAME 
-                    WHERE 
-                        T.OWNER = ? 
-                    AND 
-                        T.TABLE_NAME = ?    
+                    ON
+                        T.OWNER = C.OWNER
+                    AND
+                        T.TABLE_NAME = C.TABLE_NAME
+                    WHERE
+                        T.OWNER = ?
+                    AND
+                        T.TABLE_NAME = ?
                     """;
             this.printSql(sql);
             PreparedStatement statement = connection.prepareStatement(sql);
@@ -2339,15 +2346,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         %s,
                         C.COMMENTS AS TABLE_COMMENT,
                         NULL AS "DLL"
-                    FROM 
+                    FROM
                         ALL_VIEWS V
-                    LEFT JOIN 
-                        ALL_TAB_COMMENTS C 
-                    ON 
+                    LEFT JOIN
+                        ALL_TAB_COMMENTS C
+                    ON
                         V.OWNER = C.OWNER
-                    AND 
-                        V.VIEW_NAME = C.TABLE_NAME 
-                    WHERE 
+                    AND
+                        V.VIEW_NAME = C.TABLE_NAME
+                    WHERE
                         V.OWNER = ?
                     AND
                         V.VIEW_NAME = ?
@@ -2702,19 +2709,19 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         C.COLUMN_POSITION AS "Seq_in_index",
                         CASE WHEN I.UNIQUENESS='UNIQUE' THEN 0 ELSE 1 END AS "Non_unique",
                         CASE WHEN I.INDEX_TYPE='NORMAL' THEN 'BTREE' ELSE I.INDEX_TYPE END AS "Index_type"
-                    FROM 
+                    FROM
                         ALL_INDEXES I
-                    JOIN 
-                        ALL_IND_COLUMNS C 
-                    ON 
-                        I.INDEX_NAME = C.INDEX_NAME 
-                    AND 
+                    JOIN
+                        ALL_IND_COLUMNS C
+                    ON
+                        I.INDEX_NAME = C.INDEX_NAME
+                    AND
                         I.OWNER = C.INDEX_OWNER
-                    WHERE 
-                        I.TABLE_OWNER = ? 
-                    AND 
-                        I.TABLE_NAME = ? 
-                    AND 
+                    WHERE
+                        I.TABLE_OWNER = ?
+                    AND
+                        I.TABLE_NAME = ?
+                    AND
                         NOT EXISTS (
                             SELECT 1
                             FROM ALL_CONSTRAINTS P
@@ -2722,7 +2729,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                             AND P.INDEX_NAME = I.INDEX_NAME
                             AND P.CONSTRAINT_TYPE = 'P'
                         )
-                    ORDER BY 
+                    ORDER BY
                         I.INDEX_NAME, C.COLUMN_POSITION
                     """;
             this.printSql(sql);
@@ -3097,15 +3104,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         CONSTRAINT_NAME AS "NAME",
                         TABLE_NAME AS "TABLE_NAME",
                         SEARCH_CONDITION AS "CLAUSE"
-                    FROM 
+                    FROM
                         ALL_CONSTRAINTS
-                    WHERE 
+                    WHERE
                         CONSTRAINT_TYPE = 'C'
                     AND
                         GENERATED = 'USER NAME'
-                    AND 
+                    AND
                         OWNER = ?
-                    AND 
+                    AND
                         TABLE_NAME = ?
                     """;
             this.printSql(sql);
@@ -3152,33 +3159,33 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             String sql = """
                     SELECT
                         AC.TABLE_NAME AS "FKTABLE_NAME"
-                    FROM 
+                    FROM
                         ALL_CONSTRAINTS AC
-                    JOIN 
-                        ALL_CONS_COLUMNS ACC 
-                    ON 
-                        AC.CONSTRAINT_NAME = ACC.CONSTRAINT_NAME 
-                    AND 
+                    JOIN
+                        ALL_CONS_COLUMNS ACC
+                    ON
+                        AC.CONSTRAINT_NAME = ACC.CONSTRAINT_NAME
+                    AND
                         AC.OWNER = ACC.OWNER
-                    JOIN 
-                        ALL_CONSTRAINTS ACR 
-                    ON 
-                        AC.R_OWNER = ACR.OWNER 
-                    AND 
+                    JOIN
+                        ALL_CONSTRAINTS ACR
+                    ON
+                        AC.R_OWNER = ACR.OWNER
+                    AND
                         AC.R_CONSTRAINT_NAME = ACR.CONSTRAINT_NAME
-                    JOIN 
-                        ALL_CONS_COLUMNS ACCR 
-                    ON 
-                        ACR.CONSTRAINT_NAME = ACCR.CONSTRAINT_NAME 
-                    AND 
-                        ACR.OWNER = ACCR.OWNER 
-                    AND 
+                    JOIN
+                        ALL_CONS_COLUMNS ACCR
+                    ON
+                        ACR.CONSTRAINT_NAME = ACCR.CONSTRAINT_NAME
+                    AND
+                        ACR.OWNER = ACCR.OWNER
+                    AND
                         ACC.POSITION = ACCR.POSITION
-                    WHERE 
+                    WHERE
                         AC.CONSTRAINT_TYPE = 'R'
-                    AND 
+                    AND
                         AC.OWNER = ?
-                    GROUP BY 
+                    GROUP BY
                         AC.TABLE_NAME
                     """;
             this.printSql(sql);
@@ -3222,33 +3229,33 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         ACR.TABLE_NAME AS "PKTABLE_NAME",
                         acc.COLUMN_NAME AS "FKCOLUMN_NAME",
                         ACCR.COLUMN_NAME AS "PKCOLUMN_NAME"
-                    FROM 
+                    FROM
                         ALL_CONSTRAINTS AC
-                    JOIN 
-                        ALL_CONS_COLUMNS ACC 
-                    ON 
-                        AC.CONSTRAINT_NAME = ACC.CONSTRAINT_NAME 
-                    AND 
+                    JOIN
+                        ALL_CONS_COLUMNS ACC
+                    ON
+                        AC.CONSTRAINT_NAME = ACC.CONSTRAINT_NAME
+                    AND
                         AC.OWNER = ACC.OWNER
-                    JOIN 
-                        ALL_CONSTRAINTS ACR 
-                    ON 
-                        AC.R_OWNER = ACR.OWNER 
-                    AND 
+                    JOIN
+                        ALL_CONSTRAINTS ACR
+                    ON
+                        AC.R_OWNER = ACR.OWNER
+                    AND
                         AC.R_CONSTRAINT_NAME = ACR.CONSTRAINT_NAME
-                    JOIN 
-                        ALL_CONS_COLUMNS ACCR 
-                    ON 
-                        ACR.CONSTRAINT_NAME = ACCR.CONSTRAINT_NAME 
-                    AND 
-                        ACR.OWNER = ACCR.OWNER 
-                    AND 
+                    JOIN
+                        ALL_CONS_COLUMNS ACCR
+                    ON
+                        ACR.CONSTRAINT_NAME = ACCR.CONSTRAINT_NAME
+                    AND
+                        ACR.OWNER = ACCR.OWNER
+                    AND
                         ACC.POSITION = ACCR.POSITION
-                    WHERE 
+                    WHERE
                         AC.CONSTRAINT_TYPE = 'R'
-                    AND 
+                    AND
                         AC.OWNER = ?
-                    AND 
+                    AND
                         AC.TABLE_NAME = ?
                     ORDER BY
                         AC.CONSTRAINT_NAME,
@@ -3586,8 +3593,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
-        OracleCreateTableParam param = (OracleCreateTableParam) p;
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> p) {
+        ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) p;
         Connection connection = null;
         try {
             String schema = param.schema();
@@ -3614,7 +3621,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 修改参数
      */
-    public void alertTable(OracleAlertTableParam param) {
+    public void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         Connection connection = null;
         try {
             List<String> sqlList = OracleTableAlertSqlGenerator.generateSql(param, this.supportsIdentity());
@@ -4253,17 +4260,17 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         P.AUTHID AS "SECURITY_TYPE",
                         O.OBJECT_NAME AS "ROUTINE_NAME",
                         NULL AS DLL
-                    FROM 
+                    FROM
                         ALL_OBJECTS O
-                    LEFT JOIN 
-                        ALL_PROCEDURES P 
-                    ON 
-                        O.OWNER = P.OWNER 
-                    AND 
+                    LEFT JOIN
+                        ALL_PROCEDURES P
+                    ON
+                        O.OWNER = P.OWNER
+                    AND
                         O.OBJECT_NAME = P.OBJECT_NAME
-                    WHERE 
+                    WHERE
                         O.OWNER = ?
-                    AND 
+                    AND
                         O.OBJECT_TYPE = 'FUNCTION'
                     """;
             this.printSql(sql);
@@ -4361,13 +4368,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         P.AUTHID AS "SECURITY_TYPE",
                         O.OBJECT_NAME AS "ROUTINE_NAME",
                         NULL AS DLL
-                    FROM 
+                    FROM
                         ALL_OBJECTS O
                     LEFT JOIN
                         ALL_PROCEDURES P ON O.OWNER = P.OWNER AND O.OBJECT_NAME = P.OBJECT_NAME
-                    WHERE 
+                    WHERE
                         O.OWNER = ?
-                    AND 
+                    AND
                         O.OBJECT_TYPE = 'PROCEDURE'
                     """;
             this.printSql(sql);
@@ -4464,15 +4471,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         P.DETERMINISTIC,
                         P.AUTHID AS "SECURITY_TYPE",
                         NULL AS DLL
-                    FROM 
+                    FROM
                         ALL_OBJECTS O
-                    LEFT JOIN 
+                    LEFT JOIN
                         ALL_PROCEDURES P ON O.OWNER = P.OWNER AND O.OBJECT_NAME = P.OBJECT_NAME
-                    WHERE 
+                    WHERE
                         O.OWNER = ?
-                    AND 
+                    AND
                         O.OBJECT_NAME = ?
-                    AND 
+                    AND
                         O.OBJECT_TYPE = 'PROCEDURE'
                     """;
             this.printSql(sql);
@@ -4638,15 +4645,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         P.DETERMINISTIC,
                         P.AUTHID AS "SECURITY_TYPE",
                         NULL AS DLL
-                    FROM 
+                    FROM
                         ALL_OBJECTS O
-                    LEFT JOIN 
+                    LEFT JOIN
                         ALL_PROCEDURES P ON O.OWNER = P.OWNER AND O.OBJECT_NAME = P.OBJECT_NAME
-                    WHERE 
+                    WHERE
                         O.OWNER = ?
-                    AND 
+                    AND
                         O.OBJECT_NAME = ?
-                    AND 
+                    AND
                         O.OBJECT_TYPE = 'FUNCTION'
                     """;
             this.printSql(sql);
@@ -4747,7 +4754,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             String tableName = param.getTableName();
             Connection connection = this.connection(null, schema);
-            OracleRecordPrimaryKey primaryKey = param.getPrimaryKey();
+            OracleRecordPrimaryKey primaryKey = (OracleRecordPrimaryKey) param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(schema, tableName, DBDialect.ORACLE))
                     .append(" WHERE ")
@@ -4944,11 +4951,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             table.setName(newTableName);
 
             // 克隆表结构的检查、外键、触发器
-            OracleAlertTableParam alertTableParam = new OracleAlertTableParam(table);
+            ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> alertTableParam = new ShellTableAlertParam<>(table);
             alertTableParam.setTable(table);
-            alertTableParam.setChecks(DBObjects.of(filterConstraintsAlreadyInTableSql(checks, sql)));
-            alertTableParam.setTriggers(DBObjects.of(triggers));
-            alertTableParam.setForeignKeys(DBObjects.of(filterConstraintsAlreadyInTableSql(foreignKeys, sql)));
+            alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new ShellColumnSelectParam(schema, schema, newTableName))));
+            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new ShellIndexSelectParam(schema, schema, newTableName))));
+            alertTableParam.setChecks(DBChecks.of(filterConstraintsAlreadyInTableSql(checks, sql)));
+            alertTableParam.setTriggers(DBTriggers.of(triggers));
+            alertTableParam.setForeignKeys(DBForeignKeys.of(filterConstraintsAlreadyInTableSql(foreignKeys, sql)));
 
             // 克隆数据
             if (includeRecord) {
@@ -5052,7 +5061,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                     for (OracleColumn column : copyColumns) {
                         data.put(column, record.getValue(column.getName()));
                     }
-                    OracleInsertRecordParam insertParam = new OracleInsertRecordParam(null, schema);
+                    ShellRecordInsertParam<?> insertParam = new ShellRecordInsertParam<>(null, schema);
                     insertParam.setSchema(schema);
                     insertParam.setTableName(newTableName);
                     insertParam.setRecord(data);

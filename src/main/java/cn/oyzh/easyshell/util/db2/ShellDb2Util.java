@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.db2;
 
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.common.function.ExceptionConsumer;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -443,11 +444,11 @@ public class ShellDb2Util {
 //     * @param columns 字段列表
 //     * @param record  记录
 //     */
-//    public static Db2InsertRecordParam toInsertRecordParam(DBColumns<Db2Column> columns, Db2Record record) {
+//    public static ShellRecordInsertParam<?> toInsertRecordParam(DBColumns<Db2Column> columns, Db2Record record) {
 //        Db2Column column = columns.getFirst();
 //        Db2RecordData recordData = record.getRecordData();
 //        Db2RecordPrimaryKey primaryKey = initPrimaryKey(columns, record);
-//        Db2InsertRecordParam insertRecordParam = new Db2InsertRecordParam();
+//        ShellRecordInsertParam<?> insertRecordParam = new ShellRecordInsertParam<>();
 //        insertRecordParam.setRecord(recordData);
 //        insertRecordParam.setPrimaryKey(primaryKey);
 //        insertRecordParam.setDbName(column.getDbName());

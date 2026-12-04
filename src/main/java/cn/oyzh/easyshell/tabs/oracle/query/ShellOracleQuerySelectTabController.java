@@ -8,11 +8,11 @@
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.oracle.column.OracleColumn;
-//import cn.oyzh.easyshell.oracle.record.OracleDeleteRecordParam;
-//import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
+//import cn.oyzh.easyshell.oracle.record.ShellRecordDeleteParam<?>;
+//import cn.oyzh.easyshell.oracle.record.ShellRecordInsertParam<?>;
 //import cn.oyzh.easyshell.oracle.record.OracleRecord;
 //import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
-//import cn.oyzh.easyshell.oracle.record.OracleUpdateRecordParam;
+//import cn.oyzh.easyshell.oracle.record.ShellRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
 //import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -238,7 +238,7 @@
 //    private void insertRecord(OracleRecord record) {
 //        DBRecordData recordData = record.getRecordData();
 //        OracleRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        OracleInsertRecordParam param = new OracleInsertRecordParam();
+//        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>();
 //        param.setRecord(recordData);
 //        param.setPrimaryKey(primaryKey);
 //        param.setSchema(this.result.schema());
@@ -262,7 +262,7 @@
 //    private void updateRecord(OracleRecord record) {
 //        // 获取主键
 //        OracleRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        OracleUpdateRecordParam param = new OracleUpdateRecordParam();
+//        ShellRecordUpdateParam<?> param = new ShellRecordUpdateParam<>();
 //        param.setSchema(this.result.schema());
 //        param.setTableName(this.result.tableName());
 //        // 主键存在，则根据主键更新
@@ -468,7 +468,7 @@
 //        } else {
 //            // 获取主键
 //            OracleRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//            OracleDeleteRecordParam param = new OracleDeleteRecordParam();
+//            ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>();
 //            param.setSchema(this.result.schema());
 //            param.setTableName(this.result.tableName());
 //            param.setPrimaryKey(primaryKey);

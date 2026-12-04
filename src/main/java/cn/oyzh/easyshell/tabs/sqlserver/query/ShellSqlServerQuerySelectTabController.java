@@ -8,11 +8,11 @@
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
 //import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerDeleteRecordParam;
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerInsertRecordParam;
+//import cn.oyzh.easyshell.sqlserver.record.ShellRecordDeleteParam<?>;
+//import cn.oyzh.easyshell.sqlserver.record.ShellRecordInsertParam<?>;
 //import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 //import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
-//import cn.oyzh.easyshell.sqlserver.record.SqlServerUpdateRecordParam;
+//import cn.oyzh.easyshell.sqlserver.record.ShellRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;
 //import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
@@ -237,7 +237,7 @@
 //    private void insertRecord(SqlServerRecord record) {
 //        DBRecordData recordData = record.getRecordData();
 //        SqlServerRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        SqlServerInsertRecordParam param = new SqlServerInsertRecordParam();
+//        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>();
 //        param.setRecord(recordData);
 //        param.setPrimaryKey(primaryKey);
 //        param.setSchema(this.result.schema());
@@ -261,7 +261,7 @@
 //    private void updateRecord(SqlServerRecord record) {
 //        // 获取主键
 //        SqlServerRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        SqlServerUpdateRecordParam param = new SqlServerUpdateRecordParam();
+//        ShellRecordUpdateParam<?> param = new ShellRecordUpdateParam<>();
 //        param.setSchema(this.result.schema());
 //        param.setTableName(this.result.tableName());
 //        // 主键存在，则根据主键更新
@@ -465,7 +465,7 @@
 //        } else {
 //            // 获取主键
 //            SqlServerRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//            SqlServerDeleteRecordParam param = new SqlServerDeleteRecordParam();
+//            ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>();
 //            param.setSchema(this.result.schema());
 //            param.setTableName(this.result.tableName());
 //            param.setPrimaryKey(primaryKey);

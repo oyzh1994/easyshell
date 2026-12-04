@@ -1,13 +1,16 @@
 package cn.oyzh.easyshell.mysql.generator.table;
 
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mysql.check.MysqlCheck;
-import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
-import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-import cn.oyzh.easyshell.mysql.table.MysqlCreateTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
-import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjects;
@@ -35,11 +38,11 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建表参数
      */
-    private void _generate(MysqlCreateTableParam param) {
+    private void _generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this.sqlList = new ArrayList<>();
         this.sqlBuilder = new StringBuilder();
         String dbName = param.dbName();
-        MysqlTable table = param.getTable();
+        MysqlTable table = (MysqlTable) param.getTable();
         String tableName = param.tableName();
         this.sqlBuilder.append("CREATE TABLE ")
                 .append(DBUtil.wrap(dbName, tableName, DBDialect.MYSQL))
@@ -116,7 +119,7 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL列表
      */
-    public List<String> generate(MysqlCreateTableParam param) {
+    public List<String> generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return super.buildSql();
     }
@@ -127,7 +130,7 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL语句
      */
-    public String generateSingle(MysqlCreateTableParam param) {
+    public String generateSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return super.buildSqlSingle();
     }
@@ -137,8 +140,8 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建表参数
      */
-    protected void triggerHandle(MysqlCreateTableParam param) {
-        for (MysqlTrigger trigger : param.getTriggers()) {
+    protected void triggerHandle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        for (DBTrigger trigger : param.getTriggers()) {
             StringBuilder builder = new StringBuilder();
             builder.append("CREATE TRIGGER ")
                     .append(DBUtil.wrap(trigger.getName(), DBDialect.MYSQL))
@@ -159,8 +162,8 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param param   创建表参数
      */
-    protected void columnHandle(StringBuilder builder, MysqlCreateTableParam param) {
-        for (MysqlColumn column : param.getColumns()) {
+    protected void columnHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        for (DBColumn column : param.getColumns()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.MYSQL));
             // 字段类型
             builder.append(" ").append(column.getType());
@@ -250,11 +253,11 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param param   创建表参数
      */
-    protected void primaryKeyHandle(StringBuilder builder, MysqlCreateTableParam param) {
-        List<MysqlColumn> keyList = param.primaryKeys();
+    protected void primaryKeyHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        List<? extends DBColumn> keyList = param.primaryKeys();
         if (!keyList.isEmpty()) {
             builder.append(" PRIMARY KEY (");
-            for (MysqlColumn column : keyList) {
+            for (DBColumn column : keyList) {
                 builder.append(DBUtil.wrap(column.getName(), DBDialect.MYSQL))
                         .append(",");
             }
@@ -270,9 +273,9 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param param   创建表参数
      */
-    protected void indexHandle(StringBuilder builder, MysqlCreateTableParam param) {
-        DBObjects<MysqlIndex> indexes = param.getIndexes();
-        for (MysqlIndex index : indexes) {
+    protected void indexHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        DBIndexs<? extends DBIndex> indexes = param.getIndexes();
+        for (DBIndex index : indexes) {
             // 新增索引
             if (index.isUnique()) {
                 builder.append(" UNIQUE");
@@ -312,9 +315,9 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param param   创建表参数
      */
-    protected void foreignKeyHandle(StringBuilder builder, MysqlCreateTableParam param) {
-        DBObjects<MysqlForeignKey> foreignKeys = param.getForeignKeys();
-        for (MysqlForeignKey foreignKey : foreignKeys) {
+    protected void foreignKeyHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
+        for (DBForeignKey foreignKey : foreignKeys) {
             // 新增外键
             builder.append(" CONSTRAINT ")
                     .append(DBUtil.wrap(foreignKey.getName(), DBDialect.MYSQL))
@@ -346,9 +349,9 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param table   创建表参数
      */
-    protected void checkHandle(StringBuilder builder, MysqlCreateTableParam table) {
-        DBObjects<MysqlCheck> checks = table.getChecks();
-        for (MysqlCheck check : checks) {
+    protected void checkHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> table) {
+        DBChecks<? extends DBCheck> checks = table.getChecks();
+        for (DBCheck check : checks) {
             builder.append(" CONSTRAINT ")
                     .append(DBUtil.wrap(check.getName(), DBDialect.MYSQL))
                     .append(" CHECK (")
@@ -366,7 +369,7 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(MysqlCreateTableParam param) {
+    public static List<String> generateSql(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         return new MysqlTableCreateSqlGenerator().generate(param);
     }
 
@@ -376,7 +379,7 @@ public class MysqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(MysqlCreateTableParam param) {
+    public static String generateSqlSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         return new MysqlTableCreateSqlGenerator().generateSingle(param);
     }
 }

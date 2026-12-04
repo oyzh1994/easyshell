@@ -1,5 +1,12 @@
 package cn.oyzh.easyshell.dameng;
+import cn.oyzh.easyshell.exception.ShellException;
 
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -25,19 +32,14 @@ import cn.oyzh.easyshell.dameng.index.DamengIndex;
 import cn.oyzh.easyshell.dameng.procedure.DamengAlertProcedureParam;
 import cn.oyzh.easyshell.dameng.procedure.DamengCreateProcedureParam;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
-import cn.oyzh.easyshell.dameng.record.DamengDeleteRecordParam;
-import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordFilter;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
-import cn.oyzh.easyshell.dameng.record.DamengUpdateRecordParam;
 import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.dameng.sequence.DamengAlertSequenceParam;
 import cn.oyzh.easyshell.dameng.sequence.DamengCreateSequenceParam;
 import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
-import cn.oyzh.easyshell.dameng.table.DamengAlertTableParam;
-import cn.oyzh.easyshell.dameng.table.DamengCreateTableParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
@@ -128,6 +130,11 @@ import java.util.regex.Pattern;
  * @since 2026-09-02
  */
 public class ShellDamengClient implements ShellBaseClient, DBClient {
+
+    @Override
+    public boolean dropDatabase(String database) {
+        throw new ShellException("达梦不支持通过数据库连接删除数据库");
+    }
 
     /**
      * ssh端口转发器
@@ -426,17 +433,17 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         return results;
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 执行SQL语句
-     *
-     * @param schema 模式名称
-     * @param sql    SQL语句
-     * @return 执行结果
-     */
-    public DBQueryResults<ShellDamengExecuteResult> executeSql(String schema, String sql) {
-        return this.executeSql(null, schema, sql);
-    }
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 执行SQL语句
+//     *
+//     * @param schema 模式名称
+//     * @param sql    SQL语句
+//     * @return 执行结果
+//     */
+//    public DBQueryResults<ShellDamengExecuteResult> executeSql(String schema, String sql) {
+//        return this.executeSql(null, schema, sql);
+//    }
 
 
     /**
@@ -446,7 +453,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @return 执行结果
      */
     public DBQueryResults<ShellDamengExecuteResult> executeSql(String sql) {
-        return this.executeSql(null, sql);
+        return (DBQueryResults<ShellDamengExecuteResult>) this.executeSql(null, null, sql);
     }
 
     public int insertBatch(String database, String schema, List<String> sqlList) {
@@ -510,7 +517,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertFunction(DamengAlertFunctionParam param) {
+    public void alertFunction(ShellFunctionAlertParam<?> param) {
         try {
             Connection connection = this.connection(null, param.getSchema());
             Statement statement = connection.createStatement();
@@ -625,7 +632,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                             A.TRIGGER_NAME,
                             A.TRIGGERING_TYPE AS TRIGGER_TYPE,
                             A.TABLE_NAME AS EVENT_OBJECT_TABLE,
-                            A.TRIGGER_BODY AS ACTION_STATEMENT,    
+                            A.TRIGGER_BODY AS ACTION_STATEMENT,
                             A.TRIGGERING_EVENT AS EVENT_MANIPULATION,
                             DBMS_METADATA.GET_DDL('TRIGGER', A.TRIGGER_NAME, A.OWNER) AS DLL
                         FROM
@@ -638,11 +645,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             } else {
                 String sql = """
                         SELECT
-                            A.TRIGGER_NAME, 
-                            A.TRIGGERING_TYPE AS TRIGGER_TYPE, 
+                            A.TRIGGER_NAME,
+                            A.TRIGGERING_TYPE AS TRIGGER_TYPE,
                             A.TABLE_NAME AS EVENT_OBJECT_TABLE,
-                            A.TRIGGER_BODY AS ACTION_STATEMENT,   
-                            A.TRIGGERING_EVENT AS EVENT_MANIPULATION, 
+                            A.TRIGGER_BODY AS ACTION_STATEMENT,
+                            A.TRIGGERING_EVENT AS EVENT_MANIPULATION,
                             DBMS_METADATA.GET_DDL('TRIGGER', A.TRIGGER_NAME, A.OWNER) AS DLL
                         FROM
                             ALL_TRIGGERS A
@@ -1178,20 +1185,20 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             List<DamengTable> tables = new ArrayList<>();
             Connection connection = this.connection(null, schema);
             String sql = """
-                    SELECT 
+                    SELECT
                         T.TABLE_NAME,
                         C.COMMENTS AS "TABLE_COMMENT",
                         T.TABLESPACE_NAME AS "TABLE_SPACE",
                         DBMS_METADATA.GET_DDL('TABLE', T.TABLE_NAME, T.OWNER) AS "DLL"
-                    FROM 
-                        ALL_TABLES T 
-                    LEFT JOIN 
-                        ALL_TAB_COMMENTS C 
-                    ON 
-                        T.OWNER = C.OWNER 
-                    AND 
-                        T.TABLE_NAME = C.TABLE_NAME 
-                    WHERE 
+                    FROM
+                        ALL_TABLES T
+                    LEFT JOIN
+                        ALL_TAB_COMMENTS C
+                    ON
+                        T.OWNER = C.OWNER
+                    AND
+                        T.TABLE_NAME = C.TABLE_NAME
+                    WHERE
                         T.OWNER = ?
                     """;
             this.printSql(sql);
@@ -1555,9 +1562,9 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param param 新增参数
      * @return 受影响的行数
      */
-    public int insertRecord(ShellRecordInsertParam<?> p) {
+    public long insertRecord(ShellRecordInsertParam<?> p) {
         @SuppressWarnings("unchecked")
-        DamengInsertRecordParam param = (DamengInsertRecordParam) p;
+        ShellRecordInsertParam<?> param = (ShellRecordInsertParam<?>) p;
         if (param == null || param.getRecord() == null) {
             return 0;
         }
@@ -1605,7 +1612,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 DBUtil.setVal(statement, param.getRecord().value(column), index++);
             }
             int count = statement.executeUpdate();
-            DamengRecordPrimaryKey primaryKey = param.getPrimaryKey();
+            DamengRecordPrimaryKey primaryKey = (DamengRecordPrimaryKey) param.getPrimaryKey();
             // 处理自动递增值
             if (primaryKey != null) {
                 Long newId;
@@ -1632,9 +1639,9 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param param 删除参数
      * @return 受影响的行数
      */
-    public int deleteRecord(ShellRecordDeleteParam<?> p) {
+    public long deleteRecord(ShellRecordDeleteParam<?> p) {
         @SuppressWarnings("unchecked")
-        DamengDeleteRecordParam param = (DamengDeleteRecordParam) p;
+        ShellRecordDeleteParam<?> param = (ShellRecordDeleteParam<?>) p;
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -1671,7 +1678,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 }
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
-                DamengRecordPrimaryKey primaryKey = param.getPrimaryKey();
+                DamengRecordPrimaryKey primaryKey = (DamengRecordPrimaryKey) param.getPrimaryKey();
                 builder.append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.DAMENG))
                         .append(" = ?");
                 String sql = builder.toString();
@@ -1694,9 +1701,9 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param param 修改参数
      * @return 受影响的行数
      */
-    public int updateRecord(ShellRecordUpdateParam<?> p) {
+    public long updateRecord(ShellRecordUpdateParam<?> p) {
         @SuppressWarnings("unchecked")
-        DamengUpdateRecordParam param = (DamengUpdateRecordParam) p;
+        ShellRecordUpdateParam<?> param = (ShellRecordUpdateParam<?>) p;
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -1762,7 +1769,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 updateCount = DBUtil.executeUpdate(statement);
                 IOUtil.close(statement);
             } else {
-                DamengRecordPrimaryKey primaryKey = param.getPrimaryKey();
+                DamengRecordPrimaryKey primaryKey = (DamengRecordPrimaryKey) param.getPrimaryKey();
                 builder.append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.DAMENG)).append(" = ?");
                 builder.append(" LIMIT 1");
                 String sql = builder.toString();
@@ -1962,22 +1969,22 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             table.setName(tableName);
             Connection connection = this.connection(null, schema);
             String sql = """
-                    SELECT 
+                    SELECT
                         C.COMMENTS AS "TABLE_COMMENT",
                         T.TABLESPACE_NAME AS "TABLE_SPACE",
                         DBMS_METADATA.GET_DDL('TABLE', T.TABLE_NAME, T.OWNER) AS "DLL"
-                    FROM 
-                        ALL_TABLES T 
-                    LEFT JOIN 
+                    FROM
+                        ALL_TABLES T
+                    LEFT JOIN
                         ALL_TAB_COMMENTS C
-                    ON 
-                        T.OWNER = C.OWNER 
-                    AND 
-                        T.TABLE_NAME = C.TABLE_NAME 
-                    WHERE 
-                        T.OWNER = ? 
-                    AND 
-                        T.TABLE_NAME = ?    
+                    ON
+                        T.OWNER = C.OWNER
+                    AND
+                        T.TABLE_NAME = C.TABLE_NAME
+                    WHERE
+                        T.OWNER = ?
+                    AND
+                        T.TABLE_NAME = ?
                     """;
             this.printSql(sql);
             PreparedStatement statement = connection.prepareStatement(sql);
@@ -2014,21 +2021,21 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             String viewName = param.getViewName();
             String sql;
             sql = """
-                    SELECT 
+                    SELECT
                         V.VIEW_NAME,
                         V.READ_ONLY,
                         V.TEXT AS DEFINITION,
                         C.COMMENTS AS TABLE_COMMENT,
                         DBMS_METADATA.GET_DDL('VIEW', V.VIEW_NAME, V.OWNER) AS "DLL"
-                    FROM 
+                    FROM
                         ALL_VIEWS V
-                    LEFT JOIN 
-                        ALL_TAB_COMMENTS C 
-                    ON 
+                    LEFT JOIN
+                        ALL_TAB_COMMENTS C
+                    ON
                         V.OWNER = C.OWNER
-                    AND 
-                        V.VIEW_NAME = C.TABLE_NAME 
-                    WHERE 
+                    AND
+                        V.VIEW_NAME = C.TABLE_NAME
+                    WHERE
                         V.OWNER = ?
                     AND
                         V.VIEW_NAME = ?
@@ -2084,21 +2091,21 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             List<DamengView> list = new ArrayList<>();
             String sql = """
-                    SELECT 
-                        V.VIEW_NAME, 
-                        V.READ_ONLY, 
+                    SELECT
+                        V.VIEW_NAME,
+                        V.READ_ONLY,
                         V.TEXT AS DEFINITION,
                         C.COMMENTS AS TABLE_COMMENT,
                         DBMS_METADATA.GET_DDL('VIEW', V.VIEW_NAME, V.OWNER) AS "DLL"
-                    FROM 
+                    FROM
                         ALL_VIEWS V
-                    LEFT JOIN 
-                        ALL_TAB_COMMENTS C 
-                    ON 
+                    LEFT JOIN
+                        ALL_TAB_COMMENTS C
+                    ON
                         V.OWNER = C.OWNER
-                    AND 
-                        V.VIEW_NAME = C.TABLE_NAME 
-                    WHERE 
+                    AND
+                        V.VIEW_NAME = C.TABLE_NAME
+                    WHERE
                         V.OWNER = ?
                     """;
 
@@ -2684,33 +2691,33 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             String sql = """
                     SELECT
                         AC.TABLE_NAME AS "FKTABLE_NAME"
-                    FROM 
+                    FROM
                         ALL_CONSTRAINTS AC
-                    JOIN 
-                        ALL_CONS_COLUMNS ACC 
-                    ON 
-                        AC.CONSTRAINT_NAME = ACC.CONSTRAINT_NAME 
-                    AND 
+                    JOIN
+                        ALL_CONS_COLUMNS ACC
+                    ON
+                        AC.CONSTRAINT_NAME = ACC.CONSTRAINT_NAME
+                    AND
                         AC.OWNER = ACC.OWNER
-                    JOIN 
-                        ALL_CONSTRAINTS ACR 
-                    ON 
-                        AC.R_OWNER = ACR.OWNER 
-                    AND 
+                    JOIN
+                        ALL_CONSTRAINTS ACR
+                    ON
+                        AC.R_OWNER = ACR.OWNER
+                    AND
                         AC.R_CONSTRAINT_NAME = ACR.CONSTRAINT_NAME
-                    JOIN 
-                        ALL_CONS_COLUMNS ACCR 
-                    ON 
-                        ACR.CONSTRAINT_NAME = ACCR.CONSTRAINT_NAME 
-                    AND 
-                        ACR.OWNER = ACCR.OWNER 
-                    AND 
+                    JOIN
+                        ALL_CONS_COLUMNS ACCR
+                    ON
+                        ACR.CONSTRAINT_NAME = ACCR.CONSTRAINT_NAME
+                    AND
+                        ACR.OWNER = ACCR.OWNER
+                    AND
                         ACC.POSITION = ACCR.POSITION
-                    WHERE 
+                    WHERE
                         AC.CONSTRAINT_TYPE = 'R'
-                    AND 
+                    AND
                         AC.OWNER = ?
-                    GROUP BY 
+                    GROUP BY
                         AC.TABLE_NAME
                     """;
             this.printSql(sql);
@@ -2754,33 +2761,33 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         ACR.TABLE_NAME AS "PKTABLE_NAME",
                         acc.COLUMN_NAME AS "FKCOLUMN_NAME",
                         ACCR.COLUMN_NAME AS "PKCOLUMN_NAME"
-                    FROM 
+                    FROM
                         ALL_CONSTRAINTS AC
-                    JOIN 
-                        ALL_CONS_COLUMNS ACC 
-                    ON 
-                        AC.CONSTRAINT_NAME = ACC.CONSTRAINT_NAME 
-                    AND 
+                    JOIN
+                        ALL_CONS_COLUMNS ACC
+                    ON
+                        AC.CONSTRAINT_NAME = ACC.CONSTRAINT_NAME
+                    AND
                         AC.OWNER = ACC.OWNER
-                    JOIN 
-                        ALL_CONSTRAINTS ACR 
-                    ON 
-                        AC.R_OWNER = ACR.OWNER 
-                    AND 
+                    JOIN
+                        ALL_CONSTRAINTS ACR
+                    ON
+                        AC.R_OWNER = ACR.OWNER
+                    AND
                         AC.R_CONSTRAINT_NAME = ACR.CONSTRAINT_NAME
-                    JOIN 
-                        ALL_CONS_COLUMNS ACCR 
-                    ON 
-                        ACR.CONSTRAINT_NAME = ACCR.CONSTRAINT_NAME 
-                    AND 
-                        ACR.OWNER = ACCR.OWNER 
-                    AND 
+                    JOIN
+                        ALL_CONS_COLUMNS ACCR
+                    ON
+                        ACR.CONSTRAINT_NAME = ACCR.CONSTRAINT_NAME
+                    AND
+                        ACR.OWNER = ACCR.OWNER
+                    AND
                         ACC.POSITION = ACCR.POSITION
-                    WHERE 
+                    WHERE
                         AC.CONSTRAINT_TYPE = 'R'
-                    AND 
+                    AND
                         AC.OWNER = ?
-                    AND 
+                    AND
                         AC.TABLE_NAME = ?
                     """;
             this.printSql(sql);
@@ -3107,8 +3114,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
-        DamengCreateTableParam param = (DamengCreateTableParam) p;
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> p) {
+        ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) p;
         Connection connection = null;
         try {
             String schema = param.schema();
@@ -3134,7 +3141,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      *
      * @param param 修改参数
      */
-    public void alertTable(DamengAlertTableParam param) {
+    public void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         Connection connection = null;
         try {
             List<String> sqlList = DamengTableAlertSqlGenerator.generateSql(param);
@@ -3650,17 +3657,17 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         P.AUTHID AS "SECURITY_TYPE",
                         O.OBJECT_NAME AS "ROUTINE_NAME",
                         DBMS_METADATA.GET_DDL('FUNCTION', O.OBJECT_NAME, O.OWNER) AS DLL
-                    FROM 
+                    FROM
                         ALL_OBJECTS O
-                    LEFT JOIN 
-                        ALL_PROCEDURES P 
-                    ON 
-                        O.OWNER = P.OWNER 
-                    AND 
+                    LEFT JOIN
+                        ALL_PROCEDURES P
+                    ON
+                        O.OWNER = P.OWNER
+                    AND
                         O.OBJECT_NAME = P.OBJECT_NAME
-                    WHERE 
+                    WHERE
                         O.OWNER = ?
-                    AND 
+                    AND
                         O.OBJECT_TYPE = 'FUNCTION'
                     """;
             this.printSql(sql);
@@ -3753,13 +3760,13 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         P.AUTHID AS "SECURITY_TYPE",
                         O.OBJECT_NAME AS "ROUTINE_NAME",
                         DBMS_METADATA.GET_DDL('PROCEDURE', O.OBJECT_NAME, O.OWNER) AS DLL
-                    FROM 
+                    FROM
                         ALL_OBJECTS O
                     LEFT JOIN
                         ALL_PROCEDURES P ON O.OWNER = P.OWNER AND O.OBJECT_NAME = P.OBJECT_NAME
-                    WHERE 
+                    WHERE
                         O.OWNER = ?
-                    AND 
+                    AND
                         O.OBJECT_TYPE = 'PROCEDURE'
                     """;
             this.printSql(sql);
@@ -3851,15 +3858,15 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         P.DETERMINISTIC,
                         P.AUTHID AS "SECURITY_TYPE",
                         DBMS_METADATA.GET_DDL('PROCEDURE', O.OBJECT_NAME, O.OWNER) AS DLL
-                    FROM 
+                    FROM
                         ALL_OBJECTS O
-                    LEFT JOIN 
+                    LEFT JOIN
                         ALL_PROCEDURES P ON O.OWNER = P.OWNER AND O.OBJECT_NAME = P.OBJECT_NAME
-                    WHERE 
+                    WHERE
                         O.OWNER = ?
-                    AND 
+                    AND
                         O.OBJECT_NAME = ?
-                    AND 
+                    AND
                         O.OBJECT_TYPE = 'PROCEDURE'
                     """;
             this.printSql(sql);
@@ -4023,15 +4030,15 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         P.DETERMINISTIC,
                         P.AUTHID AS "SECURITY_TYPE",
                         DBMS_METADATA.GET_DDL('FUNCTION', O.OBJECT_NAME, O.OWNER) AS DLL
-                    FROM 
+                    FROM
                         ALL_OBJECTS O
-                    LEFT JOIN 
+                    LEFT JOIN
                         ALL_PROCEDURES P ON O.OWNER = P.OWNER AND O.OBJECT_NAME = P.OBJECT_NAME
-                    WHERE 
+                    WHERE
                         O.OWNER = ?
-                    AND 
+                    AND
                         O.OBJECT_NAME = ?
-                    AND 
+                    AND
                         O.OBJECT_TYPE = 'FUNCTION'
                     """;
             this.printSql(sql);
@@ -4123,7 +4130,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             String tableName = param.getTableName();
             Connection connection = this.connection(null, schema);
-            DamengRecordPrimaryKey primaryKey = param.getPrimaryKey();
+            DamengRecordPrimaryKey primaryKey = (DamengRecordPrimaryKey) param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(schema, tableName, DBDialect.DAMENG))
                     .append(" WHERE ")
@@ -4308,11 +4315,13 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             table.setName(newTableName);
 
             // 克隆表结构的检查、外键、触发器
-            DamengAlertTableParam alertTableParam = new DamengAlertTableParam(table);
+            ShellTableAlertParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> alertTableParam = new ShellTableAlertParam<>(table);
             alertTableParam.setTable(table);
-            alertTableParam.setChecks(DBObjects.of(checks));
-            alertTableParam.setTriggers(DBObjects.of(triggers));
-            alertTableParam.setForeignKeys(DBObjects.of(foreignKeys));
+            alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new ShellColumnSelectParam(schema, schema, newTableName))));
+            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new ShellIndexSelectParam(schema, schema, newTableName))));
+            alertTableParam.setChecks(DBChecks.of(checks));
+            alertTableParam.setTriggers(DBTriggers.of(triggers));
+            alertTableParam.setForeignKeys(DBForeignKeys.of(foreignKeys));
             this.alertTable(alertTableParam);
 
             // 克隆数据

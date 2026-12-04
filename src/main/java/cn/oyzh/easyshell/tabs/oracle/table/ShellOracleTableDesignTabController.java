@@ -1,11 +1,14 @@
 package cn.oyzh.easyshell.tabs.oracle.table;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.check.OracleCheckControl;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.column.OracleColumnControl;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKeyControl;
@@ -13,14 +16,16 @@ import cn.oyzh.easyshell.oracle.generator.table.OracleTableAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.table.OracleTableCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.index.OracleIndexControl;
-import cn.oyzh.easyshell.oracle.table.OracleAlertTableParam;
-import cn.oyzh.easyshell.oracle.table.OracleCreateTableParam;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.easyshell.oracle.trigger.OracleTriggerControl;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -147,8 +152,8 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
      *
      * @return 建表参数
      */
-    private OracleCreateTableParam initCreateParam() {
-        return (OracleCreateTableParam) this.initParam(true);
+    private ShellTableCreateParam<?, ?, ?, ?, ?, ?> initCreateParam() {
+        return (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) this.initParam(true);
     }
 
     /**
@@ -156,8 +161,8 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
      *
      * @return 改表参数
      */
-    private OracleAlertTableParam initAlertParam() {
-        return (OracleAlertTableParam) this.initParam(false);
+    private ShellTableAlertParam<?, ?, ?, ?, ?, ?> initAlertParam() {
+        return (ShellTableAlertParam<?, ?, ?, ?, ?, ?>) this.initParam(false);
     }
 
     /**
@@ -198,7 +203,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
         }
 
         // 索引处理
-        DBObjects<OracleIndex> indexes = new DBObjects<>();
+        DBIndexs<OracleIndex> indexes = new DBIndexs<>();
         for (OracleIndex index : this.indexTable.getItems()) {
             if (!index.isInvalid()) {
                 indexes.add(index);
@@ -209,7 +214,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
         }
 
         // 外键处理
-        DBObjects<OracleForeignKey> foreignKeys = new DBObjects<>();
+        DBForeignKeys<OracleForeignKey> foreignKeys = new DBForeignKeys<>();
         for (OracleForeignKey foreignKey : this.foreignKeyTable.getItems()) {
             if (!foreignKey.isInvalid()) {
                 foreignKeys.add(foreignKey);
@@ -220,7 +225,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
         }
 
         // 触发器处理
-        DBObjects<OracleTrigger> triggers = new DBObjects<>();
+        DBTriggers<OracleTrigger> triggers = new DBTriggers<>();
         for (OracleTrigger trigger : this.triggerTable.getItems()) {
             if (!trigger.isInvalid()) {
                 triggers.add(trigger);
@@ -231,9 +236,9 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
         }
 
         // 检查处理
-        DBObjects<OracleCheck> checks = null;
+        DBChecks<OracleCheck> checks = null;
         if (this.dbItem.isSupportCheckFeature()) {
-            checks = new DBObjects<>();
+            checks = new DBChecks<>();
             for (OracleCheck check : this.checkTable.getItems()) {
                 if (!check.isInvalid()) {
                     checks.add(check);
@@ -344,10 +349,10 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
 
             // 创建表
             if (this.newData) {
-                OracleCreateTableParam param = this.initCreateParam();
+                ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
                 param.setTableName(this.tableName);
                 if (param.getColumns() != null) {
-                    for (OracleColumn column : param.getColumns()) {
+                    for (DBColumn column : param.getColumns()) {
                         column.setSchema(param.schema());
                         column.setTableName(param.tableName());
                     }
@@ -356,7 +361,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
                 this.table = this.dbItem.selectTable(tableName);
                 this.dbItem.getTableTypeChild().addTable(table);
             } else {// 修改表
-                OracleAlertTableParam param = this.initAlertParam();
+                ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
                 this.dbItem.alterTable(param);
                 ShellOracleEventUtil.tableAlerted(this.tableName, this.dbItem);
             }
@@ -702,12 +707,12 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
     private void initPreview() {
         String sql;
         if (this.newData) {
-            OracleCreateTableParam param = this.initCreateParam();
+            ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
             if (param.tableName() == null) {
                 param.setTableName(I18nHelper.unnamedTable());
             }
             if (param.getColumns() != null) {
-                for (OracleColumn column : param.getColumns()) {
+                for (DBColumn column : param.getColumns()) {
                     column.setSchema(param.schema());
                     column.setTableName(param.tableName());
                 }
@@ -715,7 +720,7 @@ public class ShellOracleTableDesignTabController extends ParentTabController {
             sql = String.join("\n", OracleTableCreateSqlGenerator.generateSql(
                     param, this.dbItem.client().supportsIdentity()));
         } else {
-            OracleAlertTableParam param = this.initAlertParam();
+            ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
             sql = String.join("\n", OracleTableAlertSqlGenerator.generateSql(
                     param, this.dbItem.client().supportsIdentity()));
         }

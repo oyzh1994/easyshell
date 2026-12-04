@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.oracle.generator.function;
 
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.oracle.function.OracleAlertFunctionParam;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
 import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
@@ -24,8 +24,8 @@ public class OracleFunctionAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改函数参数
      */
-    private void _generate(OracleAlertFunctionParam param) {
-        OracleFunction function = param.getFunction();
+    private void _generate(ShellFunctionAlertParam<?> param) {
+        OracleFunction function = (OracleFunction) param.getFunction();
         this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
         this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.ORACLE));
         // 参数
@@ -80,7 +80,7 @@ public class OracleFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public String generateSingle(OracleAlertFunctionParam param) {
+    public String generateSingle(ShellFunctionAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -91,7 +91,7 @@ public class OracleFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(OracleAlertFunctionParam param) {
+    public static String generateSqlSingle(ShellFunctionAlertParam<?> param) {
         return new OracleFunctionAlertSqlGenerator().generateSingle(param);
     }
 }

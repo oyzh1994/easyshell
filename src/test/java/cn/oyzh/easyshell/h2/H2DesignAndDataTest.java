@@ -76,24 +76,24 @@ public class H2DesignAndDataTest {
         ShellH2Client client = new ShellH2Client(this.connect(this.tempDir.resolve("design")));
         client.start();
         try {
-            client.executeSql("CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
-            client.executeSql("ALTER TABLE t ADD COLUMN age INT");
-            client.executeSql("ALTER TABLE t ADD COLUMN score DECIMAL(10,2) DEFAULT 0");
+            client.executeSql(null, client.schema(), "CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
+            client.executeSql(null, client.schema(), "ALTER TABLE t ADD COLUMN age INT");
+            client.executeSql(null, client.schema(), "ALTER TABLE t ADD COLUMN score DECIMAL(10,2) DEFAULT 0");
             List<H2Column> columns = client.selectColumns("t");
             Assert.assertEquals(4, columns.size());
 
-            client.executeSql("ALTER TABLE t DROP COLUMN age");
+            client.executeSql(null, client.schema(), "ALTER TABLE t DROP COLUMN age");
             Assert.assertEquals(3, client.selectColumns("t").size());
 
-            client.executeSql("ALTER TABLE t RENAME COLUMN name TO full_name");
+            client.executeSql(null, client.schema(), "ALTER TABLE t RENAME COLUMN name TO full_name");
             List<String> names = client.selectColumns("t").stream().map(H2Column::getName).toList();
             // H2 未加引号标识符自动转为大写
             Assert.assertTrue(names.contains("FULL_NAME"));
 
             // CHECK 约束表
-            client.executeSql("CREATE TABLE ck(id INT PRIMARY KEY, v INT CHECK (v >= 0))");
-            client.executeSql("INSERT INTO ck VALUES(1, 1)");
-            DBQueryResults<ShellH2ExecuteResult> violation = client.executeSql("INSERT INTO ck VALUES(2, -1)");
+            client.executeSql(null, client.schema(), "CREATE TABLE ck(id INT PRIMARY KEY, v INT CHECK (v >= 0))");
+            client.executeSql(null, client.schema(), "INSERT INTO ck VALUES(1, 1)");
+            DBQueryResults<ShellH2ExecuteResult> violation = client.executeSql(null, client.schema(), "INSERT INTO ck VALUES(2, -1)");
             Assert.assertFalse(violation.isSuccess());
         } finally {
             client.close();
@@ -108,10 +108,10 @@ public class H2DesignAndDataTest {
         ShellH2Client client = new ShellH2Client(this.connect(this.tempDir.resolve("data")));
         client.start();
         try {
-            client.executeSql("CREATE TABLE item (id INT PRIMARY KEY, name VARCHAR(20) NOT NULL)");
-            client.executeSql("CREATE INDEX idx_item_name ON item(name)");
-            client.executeSql("CREATE VIEW \"item_view\" AS SELECT \"ID\", \"NAME\" FROM item");
-            client.executeSql("INSERT INTO item VALUES(1, 'one'),(2, 'two')");
+            client.executeSql(null, client.schema(), "CREATE TABLE item (id INT PRIMARY KEY, name VARCHAR(20) NOT NULL)");
+            client.executeSql(null, client.schema(), "CREATE INDEX idx_item_name ON item(name)");
+            client.executeSql(null, client.schema(), "CREATE VIEW \"item_view\" AS SELECT \"ID\", \"NAME\" FROM item");
+            client.executeSql(null, client.schema(), "INSERT INTO item VALUES(1, 'one'),(2, 'two')");
             Path directory = this.tempDir.resolve("out");
             Files.createDirectories(directory);
 
@@ -144,7 +144,7 @@ public class H2DesignAndDataTest {
             Assert.assertTrue(Files.readString(directory.resolve("item-view.csv")).contains("one"));
 
             // CSV 导入
-            client.executeSql("CREATE TABLE imported (id INT PRIMARY KEY, name VARCHAR(20))");
+            client.executeSql(null, client.schema(), "CREATE TABLE imported (id INT PRIMARY KEY, name VARCHAR(20))");
             Path csv = directory.resolve("import.csv");
             Files.writeString(csv, "id,name\n3,three\n");
             H2DataImportFile importFile = new H2DataImportFile();
@@ -175,7 +175,7 @@ public class H2DesignAndDataTest {
             ShellH2Client restore = new ShellH2Client(this.connect(restoreFile));
             restore.start();
             try {
-                DBQueryResults<ShellH2ExecuteResult> restoreResults = restore.executeSql(dumpSql);
+                DBQueryResults<ShellH2ExecuteResult> restoreResults = restore.executeSql(null, restore.schema(), dumpSql);
                 Assert.assertTrue("restore dump failed: " + restoreResults.getErrMsg(),
                         restoreResults.isSuccess());
                 Assert.assertEquals(2, restore.selectRowCount("item"));
@@ -333,7 +333,7 @@ public class H2DesignAndDataTest {
             ShellH2Client restore = new ShellH2Client(this.connect(restoreFile));
             restore.start();
             try {
-                DBQueryResults<ShellH2ExecuteResult> restored = restore.executeSql(dumpSql);
+                DBQueryResults<ShellH2ExecuteResult> restored = restore.executeSql(null, restore.schema(), dumpSql);
                 Assert.assertTrue(restored.getErrMsg(), restored.isSuccess());
                 ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> restoreParam =
                         new ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>("SRC", null);
@@ -377,7 +377,7 @@ public class H2DesignAndDataTest {
                 Assert.assertNotNull(target.selectView("TGT", null, "ITEM_VIEW"));
                 Assert.assertEquals(1, target.selectTriggers("TGT", null, "ITEM").size());
                 DBQueryResults<ShellH2ExecuteResult> viewResult =
-                        target.executeSql("SELECT * FROM TGT.ITEM_VIEW");
+                        target.executeSql(null, target.schema(), "SELECT * FROM TGT.ITEM_VIEW");
                 Assert.assertTrue(viewResult.getErrMsg(), viewResult.isSuccess());
                 Assert.assertEquals(1, viewResult.getResults().getFirst()
                         .getRecords().size());
@@ -476,10 +476,10 @@ public class H2DesignAndDataTest {
             importFile.setFile(json.toFile());
             importFile.setTargetTableName("IMPORT_TARGET");
 
-            List<Integer> counts = java.util.Collections.synchronizedList(new ArrayList<>());
+            List<Long> counts = java.util.Collections.synchronizedList(new ArrayList<>());
             H2DataImportHandler importHandler = new H2DataImportHandler(client, "PUBLIC") {
                 @Override
-                public void processed(int processed) {
+                public void processed(long processed) {
                     counts.add(processed);
                 }
             };
@@ -489,7 +489,7 @@ public class H2DesignAndDataTest {
             importHandler.setContinueWithErrors(true);
             importHandler.doAction();
 
-            Assert.assertTrue(counts.toString(), counts.contains(-1));
+            Assert.assertTrue(counts.toString(), counts.contains(-1L));
         } finally {
             client.close();
         }
@@ -539,9 +539,9 @@ public class H2DesignAndDataTest {
         ShellH2Client client = new ShellH2Client(this.connect(this.tempDir.resolve("clone")));
         client.start();
         try {
-            client.executeSql("CREATE TABLE src(id INT PRIMARY KEY, name VARCHAR(20))");
-            client.executeSql("CREATE INDEX idx_src_name ON src(name)");
-            client.executeSql("INSERT INTO src VALUES(1, 'a'),(2, 'b')");
+            client.executeSql(null, client.schema(), "CREATE TABLE src(id INT PRIMARY KEY, name VARCHAR(20))");
+            client.executeSql(null, client.schema(), "CREATE INDEX idx_src_name ON src(name)");
+            client.executeSql(null, client.schema(), "INSERT INTO src VALUES(1, 'a'),(2, 'b')");
 
             client.cloneTable("src", "dst", true);
             Assert.assertEquals(2, client.selectRowCount("dst"));

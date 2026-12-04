@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.data.db2.handler;
 
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.db.SqlDatabase;
 import cn.oyzh.common.db.SqlUtil;
 import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.ShellDb2Helper;
+import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataRunFileHandler;
 
 import java.util.List;
@@ -130,7 +130,7 @@ public class ShellDb2DataRunSqlFileHandler extends DBDataRunFileHandler<String> 
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) throws Exception {
         try {
-            int result = this.dbClient.insertBatch(this.schema, list, parallel);
+            int result = this.dbClient.insertBatch(this.getDbName(), this.getSchema(), list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

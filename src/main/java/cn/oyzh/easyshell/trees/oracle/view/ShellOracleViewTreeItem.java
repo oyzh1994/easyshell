@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.trees.oracle.view;
 
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
@@ -9,12 +12,9 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.record.OracleDeleteRecordParam;
-import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
-import cn.oyzh.easyshell.oracle.record.OracleUpdateRecordParam;
 import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -245,7 +245,7 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @param recordData 记录数据
      * @return 影响行数
      */
-    public int insertRecord(DBRecordData recordData) {
+    public long insertRecord(DBRecordData recordData) {
         return this.insertRecord(recordData, null);
     }
 
@@ -256,8 +256,8 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @param primaryKey 主键
      * @return 影响行数
      */
-    public int insertRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
-        OracleInsertRecordParam param = new OracleInsertRecordParam(null, this.dbName());
+    public long insertRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
+        ShellRecordInsertParam<OracleRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, this.dbName());
         param.setRecord(recordData);
         param.setSchema(this.dbName());
         param.setPrimaryKey(primaryKey);
@@ -271,8 +271,8 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @param recordData 记录数据
      * @return 影响行数
      */
-    public int deleteRecord(DBRecordData recordData) {
-        OracleDeleteRecordParam param = new OracleDeleteRecordParam(null, this.dbName());
+    public long deleteRecord(DBRecordData recordData) {
+        ShellRecordDeleteParam<OracleRecordPrimaryKey> param = new ShellRecordDeleteParam<>(null, this.dbName());
         param.setRecord(recordData);
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
@@ -285,8 +285,8 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @param primaryKey 主键
      * @return 影响行数
      */
-    public int deleteRecord(OracleRecordPrimaryKey primaryKey) {
-        OracleDeleteRecordParam param = new OracleDeleteRecordParam(null, this.dbName());
+    public long deleteRecord(OracleRecordPrimaryKey primaryKey) {
+        ShellRecordDeleteParam<OracleRecordPrimaryKey> param = new ShellRecordDeleteParam<>(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -314,8 +314,8 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @param primaryKey 主键
      * @return 影响行数
      */
-    public int updateRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
-        OracleUpdateRecordParam param = new OracleUpdateRecordParam(null, this.dbName());
+    public long updateRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
+        ShellRecordUpdateParam<OracleRecordPrimaryKey> param = new ShellRecordUpdateParam<>(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -330,8 +330,8 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @param originalRecordData 原始记录数据
      * @return 影响行数
      */
-    public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        OracleUpdateRecordParam param = new OracleUpdateRecordParam(null, this.dbName());
+    public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
+        ShellRecordUpdateParam<OracleRecordPrimaryKey> param = new ShellRecordUpdateParam<>(null, this.dbName());
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setUpdateRecord(recordData);

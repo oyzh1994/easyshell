@@ -1,13 +1,17 @@
 package cn.oyzh.easyshell.dameng;
+import cn.oyzh.easyshell.dameng.check.DamengCheck;
+import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
+import cn.oyzh.easyshell.dameng.index.DamengIndex;
+import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
-import cn.oyzh.easyshell.dameng.table.DamengAlertTableParam;
-import cn.oyzh.easyshell.dameng.table.DamengCreateTableParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
@@ -78,9 +82,9 @@ public class DamengGeneratedColumnIntegrationTest {
         generated.setGeneratedExpression("CONCAT(\"SOURCE\", '-generated')");
         generated.normalizeGeneratedAttributes();
 
-        DamengCreateTableParam param = new DamengCreateTableParam(table(tableName));
+        ShellTableCreateParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> param = new ShellTableCreateParam<>(table(tableName));
         param.setTable(table(tableName));
-        param.setColumns(new DBColumns<>(List.of(id, source, generated)));
+        param.setColumns(DBColumns.of(List.of(id, source, generated)));
         client.createTable(param);
 
         DamengColumn selected = selectedColumn(tableName, "GENERATED_VALUE");
@@ -94,7 +98,7 @@ public class DamengGeneratedColumnIntegrationTest {
         record.putValue("SOURCE", "alpha");
         record.putValue("GENERATED_VALUE", "ignored");
         assertTrue(record.getProperty("GENERATED_VALUE").isReadonly());
-        DamengInsertRecordParam insertParam = new DamengInsertRecordParam(null, SCHEMA);
+        ShellRecordInsertParam<DamengRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, SCHEMA);
         insertParam.setSchema(SCHEMA);
         insertParam.setTableName(tableName);
         insertParam.setRecord(record.getRecordData());
@@ -151,9 +155,9 @@ public class DamengGeneratedColumnIntegrationTest {
         List<DamengColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
                 ? column : candidate);
-        DamengAlertTableParam param = new DamengAlertTableParam(table(tableName));
+        ShellTableAlertParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> param = new ShellTableAlertParam<>(table(tableName));
         param.setTable(table(tableName));
-        param.setColumns(new DBColumns<>(columns));
+        param.setColumns(DBColumns.of(columns));
         client.alertTable(param);
     }
 

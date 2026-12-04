@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.mariadb;
 
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
@@ -14,10 +16,8 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
-import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-import cn.oyzh.easyshell.mariadb.record.MariadbUpdateRecordParam;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import com.alibaba.fastjson2.JSON;
@@ -178,7 +178,7 @@ public class MariadbComplexDataIntegrationTest {
 
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(queryResult.getPrimaryKey(), record);
-        MariadbInsertRecordParam param = new MariadbInsertRecordParam(queryResult.dbName(), null);
+        ShellRecordInsertParam<MariadbRecordPrimaryKey> param = new ShellRecordInsertParam<>(queryResult.dbName(), null);
         param.setDbName(queryResult.dbName());
         param.setTableName(queryResult.tableName());
         param.setRecord(record.getRecordData());
@@ -213,7 +213,7 @@ public class MariadbComplexDataIntegrationTest {
         MariadbColumn idColumn = editable.getColumns().column("id");
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(idColumn, editable);
-        MariadbUpdateRecordParam updateParam = new MariadbUpdateRecordParam(SOURCE_DB, null);
+        ShellRecordUpdateParam<MariadbRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(SOURCE_DB, null);
         updateParam.setDbName(SOURCE_DB);
         updateParam.setTableName(TABLE);
         updateParam.setRecord(editable.getOriginalRecordData());
@@ -241,7 +241,7 @@ public class MariadbComplexDataIntegrationTest {
 
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(record.getColumns().column("id"), record);
-        MariadbUpdateRecordParam updateParam = new MariadbUpdateRecordParam(SOURCE_DB, null);
+        ShellRecordUpdateParam<MariadbRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(SOURCE_DB, null);
         updateParam.setDbName(SOURCE_DB);
         updateParam.setTableName(TABLE);
         updateParam.setRecord(record.getOriginalRecordData());
@@ -376,7 +376,7 @@ public class MariadbComplexDataIntegrationTest {
 
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(new DBColumns<>(columns).column("id"), record);
-        MariadbInsertRecordParam param = new MariadbInsertRecordParam(database, null);
+        ShellRecordInsertParam<MariadbRecordPrimaryKey> param = new ShellRecordInsertParam<>(database, null);
         param.setDbName(database);
         param.setTableName(tableName);
         param.setRecord(record.getRecordData());

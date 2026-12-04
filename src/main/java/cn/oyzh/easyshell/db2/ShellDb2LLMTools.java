@@ -65,7 +65,7 @@ public class ShellDb2LLMTools implements LLMTools {
             return "SQL is required.";
         }
         try {
-            return LLMDBToolsUtil.format(this.client.executeSql(sql));
+            return LLMDBToolsUtil.format(this.client.executeSql(null, null, sql));
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }
@@ -242,7 +242,7 @@ public class ShellDb2LLMTools implements LLMTools {
             return "Schema and SQL are required.";
         }
         try {
-            return LLMDBToolsUtil.format(this.client.explainSql(schema, sql));
+            return LLMDBToolsUtil.format(this.client.explainSql(null, schema, sql));
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }

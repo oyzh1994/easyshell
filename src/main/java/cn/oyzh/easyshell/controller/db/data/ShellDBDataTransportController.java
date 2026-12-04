@@ -350,7 +350,7 @@ public class ShellDBDataTransportController extends AbstractShellDBDataControlle
             this.transportHandler = this.adapter.createTransportHandler();
             this.transportHandler.setMessageHandler(str -> this.transportMsg.appendLine(str));
             this.transportHandler.setProcessedHandler(count -> {
-                this.counter.incr(count);
+                this.counter.incr(count.intValue());
                 this.updateStatus(I18nHelper.transportInProgress());
             });
         } else {

@@ -257,7 +257,7 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
             this.exportHandler = this.adapter.createExportHandler(this.dbClient, this.scope);
             this.exportHandler.setMessageHandler(str -> this.exportMsg.appendLine(str));
             this.exportHandler.setProcessedHandler(count -> {
-                this.counter.incr(count);
+                this.counter.incr(count.intValue());
                 this.updateStatus(I18nHelper.exportInProgress());
             });
         } else {

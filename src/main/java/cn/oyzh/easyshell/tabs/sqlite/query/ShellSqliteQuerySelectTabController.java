@@ -1,3 +1,6 @@
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.sqlite.query;
 //
@@ -9,11 +12,11 @@ import cn.oyzh.fx.db.column.DBColumns;
 //import cn.oyzh.easyshell.query.sqlite.ShellSQLiteExecuteResult;
 //import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 //import DBColumns<SQLiteColumn>;
-//import cn.oyzh.easyshell.sqlite.record.SQLiteDeleteRecordParam;
-//import cn.oyzh.easyshell.sqlite.record.SQLiteInsertRecordParam;
+//import cn.oyzh.easyshell.sqlite.record.ShellRecordDeleteParam<?>;
+//import cn.oyzh.easyshell.sqlite.record.ShellRecordInsertParam<?>;
 //import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 //import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
-//import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
+//import cn.oyzh.easyshell.sqlite.record.ShellRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;
 //import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
@@ -239,7 +242,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //    private void insertRecord(SQLiteRecord record) {
 //        DBRecordData recordData = record.getRecordData();
 //        SQLiteRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        SQLiteInsertRecordParam param = new SQLiteInsertRecordParam();
+//        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>();
 //        param.setRecord(recordData);
 //        param.setPrimaryKey(primaryKey);
 //        param.setDbName(this.result.dbName());
@@ -265,7 +268,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //     */
 //    private void updateRecord(SQLiteRecord record) {
 //        SQLiteRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        SQLiteUpdateRecordParam param = new SQLiteUpdateRecordParam();
+//        ShellRecordUpdateParam<?> param = new ShellRecordUpdateParam<>();
 //        param.setDbName(this.result.dbName());
 //        param.setTableName(this.result.tableName());
 //        if (primaryKey != null) {
@@ -463,7 +466,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //        } else {
 //            // 获取主键
 //            SQLiteRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//            SQLiteDeleteRecordParam param = new SQLiteDeleteRecordParam();
+//            ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>();
 //            param.setDbName(this.result.dbName());
 //            param.setTableName(this.result.tableName());
 //            param.setPrimaryKey(primaryKey);

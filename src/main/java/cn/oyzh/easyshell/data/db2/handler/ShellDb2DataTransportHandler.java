@@ -3,20 +3,20 @@ package cn.oyzh.easyshell.data.db2.handler;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
 import cn.oyzh.easyshell.util.db2.ShellDb2Util;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBUtil;
 
@@ -243,8 +243,8 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             // 创建表
             String createDefinition = this.sourceClient.showCreateTable(null, this.sourceSchema, tableName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
-            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceSchema);
+            //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellDb2Util.removeSchema(createDefinition, this.sourceSchema);
             this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Table " + tableName);
             this.processedIncr();
@@ -307,7 +307,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
                 data.put(column, sourceRecord.getValue(column.getName()));
             }
         }
-        Db2InsertRecordParam param = new Db2InsertRecordParam(null, this.targetSchema);
+        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>(this.dbName, this.targetSchema);
         param.setSchema(this.targetSchema);
         param.setTableName(tableName);
         param.setRecord(data);
@@ -330,8 +330,8 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             // 创建视图
             String createDefinition = this.sourceClient.showCreateView(null, this.sourceSchema, viewName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
-            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceSchema);
+            //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellDb2Util.removeSchema(createDefinition, this.sourceSchema);
             this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create View " + viewName);
             this.processedIncr();
@@ -358,8 +358,8 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             // 创建函数
             String createDefinition = this.sourceClient.showCreateFunction(null, this.sourceSchema, functionName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
-            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceSchema);
+            //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellDb2Util.removeSchema(createDefinition, this.sourceSchema);
 
             // 删除函数
             this.dropTargetObject("FUNCTION", functionName, "Function");
@@ -394,8 +394,8 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             // 创建过程
             String createDefinition = this.sourceClient.showCreateProcedure(null, this.sourceSchema, procedureName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
-            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceSchema);
+            //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellDb2Util.removeSchema(createDefinition, this.sourceSchema);
             this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Procedure " + procedureName);
             this.processedIncr();
@@ -425,8 +425,8 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             // 创建触发器
             String createDefinition = this.sourceClient.showCreateTrigger(null, this.sourceSchema, triggerName);
             // TODO: 去除特定架构
-//            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
-            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceSchema);
+            //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
+            createDefinition = ShellDb2Util.removeSchema(createDefinition, this.sourceSchema);
             this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Trigger " + triggerName);
             this.processedIncr();
@@ -457,7 +457,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             String createDefinition = this.sourceClient.showCreateSequence(null, this.sourceSchema, sequenceName);
             // TODO: 去除特定架构
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
-            createDefinition = ShellDb2Util.removeSchema(createDefinition,this.sourceSchema);
+            createDefinition = ShellDb2Util.removeSchema(createDefinition, this.sourceSchema);
             this.targetClient.executeSqlSimple(this.targetSchema, createDefinition);
             this.message("Create Sequence " + sequenceName);
             this.processedIncr();
@@ -486,7 +486,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) {
         try {
-            int result = this.targetClient.insertBatch(this.targetSchema, list, parallel);
+            int result = this.targetClient.insertBatch(this.getTargetDatabase(), this.getTargetSchema(), list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

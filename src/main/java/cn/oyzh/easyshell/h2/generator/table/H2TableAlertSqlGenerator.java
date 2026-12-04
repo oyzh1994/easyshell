@@ -1,13 +1,17 @@
 package cn.oyzh.easyshell.h2.generator.table;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.h2.check.H2Check;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
-import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.index.H2Index;
-import cn.oyzh.easyshell.h2.table.H2AlertTableParam;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
+import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.fx.db.DBSqlGenerator;
 
 import java.util.ArrayList;
@@ -31,21 +35,21 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改表参数
      */
-    private void _generate(H2AlertTableParam param) {
+    private void _generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         String originalName = StringUtil.blankToDefault(
                 param.getTable().originalName(), param.tableName());
         String targetTableName = param.tableName();
         String schema = param.getTable().getDbName();
         String tableName = originalName;
         String qualifiedTable = H2GeneratorUtil.qualified(schema, tableName);
-        Map<String, String> renamedColumns = renamedColumns(param.getColumns());
+        Map<String, String> renamedColumns = renamedColumns(new ArrayList<>(param.getColumns()));
         List<String> scripts = new ArrayList<>();
-        if (!Objects.equals(param.getTable().getComment(), param.getComment())) {
+        if (!Objects.equals(param.getTable().getComment(), param.getTable().getComment())) {
             scripts.add("COMMENT ON TABLE " + qualifiedTable + " IS "
-                    + H2GeneratorUtil.literal(StringUtil.blankToDefault(param.getComment(), null)));
+                    + H2GeneratorUtil.literal(StringUtil.blankToDefault(param.getTable().getComment(), null)));
         }
         if (param.getColumns() != null) {
-            for (H2Column column : param.getColumns()) {
+            for (DBColumn column : param.getColumns()) {
                 if (column == null || column.isDeleted()) {
                     continue;
                 }
@@ -70,7 +74,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
                             schema, tableName, column.getName(), column.getComment()));
                 }
             }
-            for (H2Column column : param.getColumns()) {
+            for (DBColumn column : param.getColumns()) {
                 if (column != null && column.isDeleted()) {
                     String name = StringUtil.blankToDefault(column.originalName(), column.getName());
                     scripts.add("ALTER TABLE " + qualifiedTable
@@ -79,7 +83,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
         if (param.getChecks() != null) {
-            for (H2Check check : param.getChecks()) {
+            for (DBCheck check : param.getChecks()) {
                 if (check == null) {
                     continue;
                 }
@@ -98,7 +102,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
         if (param.getForeignKeys() != null) {
-            for (H2ForeignKey foreignKey : param.getForeignKeys()) {
+            for (DBForeignKey foreignKey : param.getForeignKeys()) {
                 if (foreignKey == null) {
                     continue;
                 }
@@ -111,12 +115,12 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
                         && !foreignKey.isInvalid()) {
                     scripts.add("ALTER TABLE " + qualifiedTable
                             + " ADD " + H2GeneratorUtil.replaceColumnReferences(
-                            foreignKey.toConstraintSql(), renamedColumns));
+                            ((H2ForeignKey) foreignKey).toConstraintSql(), renamedColumns));
                 }
             }
         }
         if (param.getIndexes() != null) {
-            for (H2Index index : param.getIndexes()) {
+            for (DBIndex index : param.getIndexes()) {
                 if (index == null) {
                     continue;
                 }
@@ -126,12 +130,12 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
                 }
                 if (!index.isDeleted() && (index.isCreated() || index.isChangedDefinition())
                         && StringUtil.isNotBlank(index.getDefinition())) {
-                    scripts.add(index.normalizedDefinition(originalName, tableName));
+                    scripts.add(((H2Index) index).normalizedDefinition(originalName, tableName));
                 }
             }
         }
         if (param.getTriggers() != null) {
-            for (H2Trigger trigger : param.getTriggers()) {
+            for (DBTrigger trigger : param.getTriggers()) {
                 if (trigger == null) {
                     continue;
                 }
@@ -141,7 +145,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
                 }
                 if (!trigger.isDeleted() && (trigger.isCreated() || trigger.isChangedDefinition())
                         && StringUtil.isNotBlank(trigger.getDefinition())) {
-                    scripts.add(trigger.normalizedDefinition(originalName, tableName));
+                    scripts.add(((H2Trigger) trigger).normalizedDefinition(originalName, tableName));
                 }
             }
         }
@@ -164,7 +168,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param column     新字段定义
      */
     private static void appendColumnAlterScripts(List<String> scripts, String schema, String tableName,
-                                                 String columnName, H2Column column) {
+                                                 String columnName, DBColumn column) {
         String table = H2GeneratorUtil.qualified(schema, tableName);
         String name = H2GeneratorUtil.quote(columnName);
         if (column.isGenerated()) {
@@ -189,27 +193,27 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
                 scripts.add("ALTER TABLE " + table + " ALTER COLUMN " + name + " SET DEFAULT NULL");
             }
         }
-        if (column.isCheckChanged()) {
-            if (StringUtil.isNotBlank(column.getCheckName())) {
+        if (((H2Column) column).isCheckChanged()) {
+            if (StringUtil.isNotBlank(((H2Column) column).getCheckName())) {
                 scripts.add("ALTER TABLE " + table + " DROP CONSTRAINT "
-                        + H2GeneratorUtil.quote(column.getCheckName()));
+                        + H2GeneratorUtil.quote(((H2Column) column).getCheckName()));
             }
-            if (StringUtil.isNotBlank(column.getCheck())) {
+            if (StringUtil.isNotBlank(((H2Column) column).getCheck())) {
                 scripts.add("ALTER TABLE " + table + " ADD CHECK ("
                         + H2GeneratorUtil.replaceColumnReferences(
-                        column.getCheck().trim(),
+                        ((H2Column) column).getCheck().trim(),
                         Map.of(StringUtil.blankToDefault(column.originalName(), column.getName()),
                                 column.getName())) + ")");
             }
         }
     }
 
-    private static Map<String, String> renamedColumns(List<H2Column> columns) {
+    private static Map<String, String> renamedColumns(List<DBColumn> columns) {
         Map<String, String> result = new LinkedHashMap<>();
         if (columns == null) {
             return result;
         }
-        for (H2Column column : columns) {
+        for (DBColumn column : columns) {
             if (column == null) {
                 continue;
             }
@@ -227,7 +231,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL列表
      */
-    public List<String> generate(H2AlertTableParam param) {
+    public List<String> generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -238,7 +242,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL语句
      */
-    public String generateSingle(H2AlertTableParam param) {
+    public String generateSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -249,7 +253,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(H2AlertTableParam param) {
+    public static List<String> generateSql(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         return new H2TableAlertSqlGenerator().generate(param);
     }
 
@@ -259,7 +263,7 @@ public class H2TableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(H2AlertTableParam param) {
+    public static String generateSqlSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         return new H2TableAlertSqlGenerator().generateSingle(param);
     }
 }

@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.test.mariadb;
 
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -13,11 +16,8 @@ import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbCreateProcedureParam;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
-import cn.oyzh.easyshell.mariadb.record.MariadbDeleteRecordParam;
-import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-import cn.oyzh.easyshell.mariadb.record.MariadbUpdateRecordParam;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.view.MariadbCreateViewParam;
@@ -131,7 +131,7 @@ public class MariadbClientIntegrationTest {
         inserted.putValue("name", "integration");
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(idColumn, inserted);
-        MariadbInsertRecordParam insertParam = new MariadbInsertRecordParam(DB_NAME, null);
+        ShellRecordInsertParam<MariadbRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(DB_NAME, null);
         insertParam.setDbName(DB_NAME);
         insertParam.setTableName("items");
         insertParam.setRecord(inserted.getRecordData());
@@ -154,7 +154,7 @@ public class MariadbClientIntegrationTest {
         updateRecord.getProperty("name").setChanged(true);
         primaryKey.setData(primaryKey.getReturnData());
         primaryKey.setOriginalData(primaryKey.getReturnData());
-        MariadbUpdateRecordParam updateParam = new MariadbUpdateRecordParam(DB_NAME, null);
+        ShellRecordUpdateParam<MariadbRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(DB_NAME, null);
         updateParam.setDbName(DB_NAME);
         updateParam.setTableName("items");
         updateParam.setRecord(updateRecord.getOriginalRecordData());
@@ -213,7 +213,7 @@ public class MariadbClientIntegrationTest {
         assertNotNull(client.explainSql(DB_NAME, "SELECT * FROM `items`"));
 
         primaryKey.setData(primaryKey.getReturnData());
-        MariadbDeleteRecordParam deleteParam = new MariadbDeleteRecordParam(DB_NAME, null);
+        ShellRecordDeleteParam<MariadbRecordPrimaryKey> deleteParam = new ShellRecordDeleteParam<>(DB_NAME, null);
         deleteParam.setDbName(DB_NAME);
         deleteParam.setTableName("items");
         deleteParam.setPrimaryKey(primaryKey);

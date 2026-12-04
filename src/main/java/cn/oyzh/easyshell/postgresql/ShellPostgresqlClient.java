@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.postgresql;
 
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -38,19 +40,14 @@ import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlAlertProcedureParam;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlCreateProcedureParam;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlDeleteRecordParam;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlInsertRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlUpdateRecordParam;
 import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlAlertSequenceParam;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlCreateSequenceParam;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
-import cn.oyzh.easyshell.postgresql.table.PostgresqlAlertTableParam;
-import cn.oyzh.easyshell.postgresql.table.PostgresqlCreateTableParam;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
 import cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition;
@@ -661,7 +658,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertFunction(PostgresqlAlertFunctionParam param) {
+    public void alertFunction(ShellFunctionAlertParam<?> param) {
         String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -1922,9 +1919,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 新增参数
      * @return 受影响的行数
      */
-    public int insertRecord(ShellRecordInsertParam<?> p) {
+    public long insertRecord(ShellRecordInsertParam<?> p) {
         @SuppressWarnings("unchecked")
-        PostgresqlInsertRecordParam param = (PostgresqlInsertRecordParam) p;
+        ShellRecordInsertParam<?> param = (ShellRecordInsertParam<?>) p;
         if (param == null || param.getRecord() == null) {
             return 0;
         }
@@ -1962,7 +1959,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 StringUtil.deleteLast(builder);
                 builder.append(")");
             }
-            PostgresqlRecordPrimaryKey primaryKey = param.getPrimaryKey();
+            PostgresqlRecordPrimaryKey primaryKey = (PostgresqlRecordPrimaryKey) param.getPrimaryKey();
             // PostgreSQL使用RETURNING返回自增主键
             boolean returning = primaryKey != null && primaryKey.shouldReturnData()
                     && StringUtil.isNotBlank(primaryKey.getColumnName());
@@ -2053,9 +2050,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 删除参数
      * @return 受影响的行数
      */
-    public int deleteRecord(ShellRecordDeleteParam<?> p) {
+    public long deleteRecord(ShellRecordDeleteParam<?> p) {
         @SuppressWarnings("unchecked")
-        PostgresqlDeleteRecordParam param = (PostgresqlDeleteRecordParam) p;
+        ShellRecordDeleteParam<?> param = (ShellRecordDeleteParam<?>) p;
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -2094,7 +2091,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 }
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
-                PostgresqlRecordPrimaryKey primaryKey = param.getPrimaryKey();
+                PostgresqlRecordPrimaryKey primaryKey = (PostgresqlRecordPrimaryKey) param.getPrimaryKey();
                 builder.append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.POSTGRESQL))
                         .append(" = ?");
                 String sql = builder.toString();
@@ -2117,9 +2114,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param param 修改参数
      * @return 受影响的行数
      */
-    public int updateRecord(ShellRecordUpdateParam<?> p) {
+    public long updateRecord(ShellRecordUpdateParam<?> p) {
         @SuppressWarnings("unchecked")
-        PostgresqlUpdateRecordParam param = (PostgresqlUpdateRecordParam) p;
+        ShellRecordUpdateParam<?> param = (ShellRecordUpdateParam<?>) p;
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -2187,7 +2184,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                 updateCount = DBUtil.executeUpdate(statement);
                 IOUtil.close(statement);
             } else {
-                PostgresqlRecordPrimaryKey primaryKey = param.getPrimaryKey();
+                PostgresqlRecordPrimaryKey primaryKey = (PostgresqlRecordPrimaryKey) param.getPrimaryKey();
                 builder.append(DBUtil.wrap(primaryKey.getColumnName(), DBDialect.POSTGRESQL)).append(" = ?");
                 String sql = builder.toString();
                 DBUtil.printInfo(sql, recordData);
@@ -4862,8 +4859,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
-        PostgresqlCreateTableParam param = (PostgresqlCreateTableParam) p;
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> p) {
+        ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) p;
         String database = param.dbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -4900,7 +4897,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 修改参数
      */
-    public void alertTable(PostgresqlAlertTableParam param) {
+    public void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         String database = param.dbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -6147,7 +6144,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             String database = param.getDbName();
             String tableName = param.getTableName();
             Connection connection = this.getConnManager().connection(database, null);
-            PostgresqlRecordPrimaryKey primaryKey = param.getPrimaryKey();
+            PostgresqlRecordPrimaryKey primaryKey = (PostgresqlRecordPrimaryKey) param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL))
                     .append(" WHERE ")

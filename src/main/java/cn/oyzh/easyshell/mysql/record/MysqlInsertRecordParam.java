@@ -1,22 +1,23 @@
-package cn.oyzh.easyshell.mysql.record;
-
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-
-/**
- * MySQL新增记录参数
- *
- * @author oyzh
- * @since 2025-11-06
- */
-public class MysqlInsertRecordParam extends ShellRecordInsertParam<MysqlRecordPrimaryKey> {
-    /**
-     * 构造参数
-     *
-     * @param dbName 库名称
-     * @param schema 模式名称
-     */
-    public MysqlInsertRecordParam(String dbName, String schema) {
-        super(dbName, schema);
-    }
-
-}
+//package cn.oyzh.easyshell.mysql.record;
+//
+//import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+//
+///**
+// * MySQL新增记录参数
+// *
+// * @author oyzh
+// * @since 2025-11-06
+// */
+//public class ShellRecordInsertParam<?> extends ShellRecordInsertParam<MysqlRecordPrimaryKey> {
+//    /**
+//     * 构造参数
+//     *
+//     * @param dbName 库名称
+//     * @param schema 模式名称
+//     */
+//    public ShellRecordInsertParam<?>(String dbName, String schema) {
+//        super(dbName, schema);
+//    }
+//
+//}
+//

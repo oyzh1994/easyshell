@@ -1,14 +1,19 @@
 package cn.oyzh.easyshell.sqlserver.generator.table;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
+import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
-import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
-import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerAlertTableParam;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
-import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
@@ -31,8 +36,8 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void _generate(SqlServerAlertTableParam param) {
-        SqlServerTable table = param.getTable();
+    private void _generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        SqlServerTable table = (SqlServerTable) param.getTable();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
         // SQL Server不允许直接修改被主键引用的列，必须先移除主键，改列后再恢复
         boolean updatePrimaryKey = param.primaryKeyChanged()
@@ -74,12 +79,12 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void triggerHandle(SqlServerAlertTableParam param) {
-        DBObjects<SqlServerTrigger> triggers = param.getTriggers();
+    protected void triggerHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         String schema = param.getSchema();
         String tableFullName = DBUtil.wrap(schema, param.tableName(), DBDialect.SQLSERVER);
         // 删除、变更的语句先执行，否则可能异常
-        for (SqlServerTrigger trigger : triggers) {
+        for (DBTrigger trigger : triggers) {
             if (DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger)) {
                 String triggerName = StringUtil.isBlank(trigger.originalName()) ? trigger.getName() : trigger.originalName();
                 if (StringUtil.isNotBlank(triggerName)) {
@@ -113,12 +118,12 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void columnHandle(SqlServerAlertTableParam param) {
+    protected void columnHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         StringBuilder builder;
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
 
         // 字段重命名，SqlServer每列一条语句
-        for (SqlServerColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isChanged(column) && column.isNameChanged()) {
                 builder = new StringBuilder();
                 builder.append("EXEC sp_rename ")
@@ -132,7 +137,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 删除字段，SqlServer不支持在一条语句中混合其他列操作
-        for (SqlServerColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isDeleted(column)) {
                 builder = new StringBuilder();
                 builder.append("ALTER TABLE ")
@@ -145,9 +150,9 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 修改字段
-        for (SqlServerColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isChanged(column)) {
-                if (column.requiresGeneratedColumnRebuild()) {
+                if (((SqlServerColumn) column).requiresGeneratedColumnRebuild()) {
                     String originalColumn = StringUtil.blankToDefault(
                             column.originalName(), column.getName());
                     this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
@@ -211,7 +216,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 新增字段放在既有字段修改之后，避免新增计算列依赖的列尚未完成类型变更
-        for (SqlServerColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isCreated(column)) {
                 builder = new StringBuilder();
                 builder.append("ALTER TABLE ")
@@ -225,7 +230,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 注释
-        for (SqlServerColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isChanged(column) || DBObjectList.isCreated(column)) {
                 if (column.hasComment() && (column.isCommentChanged() || DBObjectList.isCreated(column))) {
                     this.sqlList.add(this.commentSql(param.getSchema(), param.tableName(),
@@ -240,7 +245,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void primaryKeyHandle(SqlServerAlertTableParam param) {
+    protected void primaryKeyHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this.dropPrimaryKey(param);
         this.addPrimaryKey(param);
     }
@@ -250,7 +255,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void dropPrimaryKey(SqlServerAlertTableParam param) {
+    private void dropPrimaryKey(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
         // 删除主键，使用原主键名称
         if (param.isExistPrimaryKey()) {
@@ -269,7 +274,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void addPrimaryKey(SqlServerAlertTableParam param) {
+    private void addPrimaryKey(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
@@ -289,7 +294,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         }
         builder.append("PRIMARY KEY (");
         len = builder.length();
-        for (SqlServerColumn column : param.primaryKeys()) {
+        for (DBColumn column : param.primaryKeys()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.SQLSERVER));
             builder.append(",");
         }
@@ -306,12 +311,12 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 是否需要重建主键
      */
-    private boolean primaryKeyColumnNeedsAlter(SqlServerAlertTableParam param) {
+    private boolean primaryKeyColumnNeedsAlter(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         if (!param.isExistPrimaryKey()) {
             return false;
         }
-        for (SqlServerColumn column : param.primaryKeys()) {
-            if (DBObjectList.isChanged(column) && (column.requiresGeneratedColumnRebuild()
+        for (DBColumn column : param.primaryKeys()) {
+            if (DBObjectList.isChanged(column) && (((SqlServerColumn) column).requiresGeneratedColumnRebuild()
                     || !StringUtil.equalsIgnoreCase(column.getTypeOriginal(), column.getType())
                     || column.isSizeChanged()
                     || column.isDigitsChanged()
@@ -327,12 +332,12 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void indexHandle(SqlServerAlertTableParam param) {
-        DBObjects<SqlServerIndex> indexes = param.getIndexes();
+    protected void indexHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
 
         // 删除索引
-        for (SqlServerIndex index : indexes) {
+        for (DBIndex index : indexes) {
             // 索引删除用独立DROP INDEX语句，SqlServer支持模式限定索引名
             if (DBObjectList.isDeleted(index) || DBObjectList.isChanged(index)) {
                 String indexName = StringUtil.isBlank(index.originalName()) ? index.getName() : index.originalName();
@@ -347,7 +352,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 新增、编辑索引
-        for (SqlServerIndex index : indexes) {
+        for (DBIndex index : indexes) {
             // 索引新增用独立CREATE INDEX语句
             if (DBObjectList.isCreated(index) || DBObjectList.isChanged(index)) {
                 StringBuilder builder = new StringBuilder("CREATE ");
@@ -377,13 +382,13 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void foreignKeyHandle(SqlServerAlertTableParam param) {
-        DBObjects<SqlServerForeignKey> foreignKeys = param.getForeignKeys();
+    protected void foreignKeyHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
 
         // 删除外键
-        for (SqlServerForeignKey foreignKey : foreignKeys) {
+        for (DBForeignKey foreignKey : foreignKeys) {
             if (DBObjectList.isDeleted(foreignKey) || DBObjectList.isChanged(foreignKey)) {
                 String fkName = foreignKey.originalName();
                 // 名称为null是临时数据
@@ -399,7 +404,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 新增外键
-        for (SqlServerForeignKey foreignKey : foreignKeys) {
+        for (DBForeignKey foreignKey : foreignKeys) {
             if (DBObjectList.isCreated(foreignKey) || DBObjectList.isChanged(foreignKey)) {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
@@ -438,13 +443,13 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void checkHandle(SqlServerAlertTableParam param) {
+    protected void checkHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
-        DBObjects<SqlServerCheck> checks = param.getChecks();
+        DBChecks<? extends DBCheck> checks = param.getChecks();
 
         // 删除检查
-        for (SqlServerCheck check : checks) {
+        for (DBCheck check : checks) {
             if (DBObjectList.isDeleted(check) || DBObjectList.isChanged(check)) {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
@@ -456,7 +461,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 新增、编辑检查
-        for (SqlServerCheck check : checks) {
+        for (DBCheck check : checks) {
             if (DBObjectList.isCreated(check) || DBObjectList.isChanged(check)) {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
@@ -478,7 +483,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param column  列
      * @param created 是否为新增列
      */
-    private void appendColumnType(StringBuilder builder, SqlServerColumn column, boolean created) {
+    private void appendColumnType(StringBuilder builder, DBColumn column, boolean created) {
         if (column.isGenerated()) {
             builder.append(" AS (")
                     .append(column.getGeneratedExpression())
@@ -509,7 +514,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param column           列
      */
-    private void appendColumnTypeOnly(StringBuilder builder, SqlServerColumn column) {
+    private void appendColumnTypeOnly(StringBuilder builder, DBColumn column) {
         builder.append(" ").append(column.getType());
         if (column.supportSize() && column.getSize() != null) {
             builder.append("(").append(column.getSize());
@@ -528,7 +533,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param column 字段
      * @return 自增列定义
      */
-    private String identityClause(SqlServerColumn column) {
+    private String identityClause(DBColumn column) {
         return "IDENTITY(1,1)";
     }
 
@@ -594,7 +599,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public List<String> generate(SqlServerAlertTableParam param) {
+    public List<String> generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -605,7 +610,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public String generateSingle(SqlServerAlertTableParam param) {
+    public String generateSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -616,7 +621,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public static List<String> generateSql(SqlServerAlertTableParam param) {
+    public static List<String> generateSql(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         return new SqlServerTableAlertSqlGenerator().generate(param);
     }
 
@@ -626,7 +631,7 @@ public class SqlServerTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public static String generateSqlSingle(SqlServerAlertTableParam param) {
+    public static String generateSqlSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         return new SqlServerTableAlertSqlGenerator().generateSingle(param);
     }
 

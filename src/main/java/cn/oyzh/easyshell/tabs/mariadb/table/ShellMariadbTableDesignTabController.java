@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.tabs.mariadb.table;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
@@ -11,6 +13,7 @@ import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.check.MariadbCheckControl;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumnControl;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
 import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKeyControl;
@@ -18,12 +21,14 @@ import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
 import cn.oyzh.easyshell.mariadb.index.MariadbIndexControl;
-import cn.oyzh.easyshell.mariadb.table.MariadbAlertTableParam;
-import cn.oyzh.easyshell.mariadb.table.MariadbCreateTableParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTriggerControl;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -189,8 +194,8 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      *
      * @return 建表参数
      */
-    private MariadbCreateTableParam initCreateParam() {
-        return (MariadbCreateTableParam) this.initParam(true);
+    private ShellTableCreateParam<?, ?, ?, ?, ?, ?> initCreateParam() {
+        return (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) this.initParam(true);
     }
 
     /**
@@ -198,8 +203,8 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      *
      * @return 改表参数
      */
-    private MariadbAlertTableParam initAlertParam() {
-        return (MariadbAlertTableParam) this.initParam(false);
+    private ShellTableAlertParam<?, ?, ?, ?, ?, ?> initAlertParam() {
+        return (ShellTableAlertParam<?, ?, ?, ?, ?, ?>) this.initParam(false);
     }
 
     /**
@@ -268,7 +273,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
         }
 
         // 索引处理
-        DBObjects<MariadbIndex> indexes = new DBObjects<MariadbIndex>();
+        DBIndexs<MariadbIndex> indexes = new DBIndexs<MariadbIndex>();
         for (MariadbIndex index : this.indexTable.getItems()) {
             if (!index.isInvalid()) {
                 indexes.add(index);
@@ -279,7 +284,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
         }
 
         // 外键处理
-        DBObjects<MariadbForeignKey> foreignKeys = new DBObjects<MariadbForeignKey>();
+        DBForeignKeys<MariadbForeignKey> foreignKeys = new DBForeignKeys<MariadbForeignKey>();
         for (MariadbForeignKey foreignKey : this.foreignKeyTable.getItems()) {
             if (!foreignKey.isInvalid()) {
                 foreignKeys.add(foreignKey);
@@ -290,7 +295,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
         }
 
         // 触发器处理
-        DBObjects<MariadbTrigger> triggers = new DBObjects<MariadbTrigger>();
+        DBTriggers<MariadbTrigger> triggers = new DBTriggers<MariadbTrigger>();
         for (MariadbTrigger trigger : this.triggerTable.getItems()) {
             if (!trigger.isInvalid()) {
                 triggers.add(trigger);
@@ -301,9 +306,9 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
         }
 
         // 检查处理
-        DBObjects<MariadbCheck> checks = null;
+        DBChecks<MariadbCheck> checks = null;
         if (this.dbItem.isSupportCheckFeature()) {
-            checks = new DBObjects<>();
+            checks = new DBChecks<>();
             for (MariadbCheck check : this.checkTable.getItems()) {
                 if (!check.isInvalid()) {
                     checks.add(check);
@@ -414,10 +419,10 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
 
             // 创建表
             if (this.newData) {
-                MariadbCreateTableParam param = this.initCreateParam();
+                ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
                 param.setTableName(tableName);
                 if (param.getColumns() != null) {
-                    for (MariadbColumn column : param.getColumns()) {
+                    for (DBColumn column : param.getColumns()) {
                         column.setDbName(param.dbName());
                         column.setTableName(param.tableName());
                     }
@@ -426,7 +431,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
                 this.table = this.dbItem.selectTable(tableName);
                 this.dbItem.getTableTypeChild().addTable(table);
             } else {// 修改表
-                MariadbAlertTableParam param = this.initAlertParam();
+                ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
                 this.dbItem.alterTable(param);
                 ShellMariadbEventUtil.tableAlerted(this.tableName, this.dbItem);
             }
@@ -816,19 +821,19 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
     private void initPreview() {
         String sql;
         if (this.newData) {
-            MariadbCreateTableParam param = this.initCreateParam();
+            ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
             if (param.tableName() == null) {
                 param.setTableName("Unnamed_Table");
             }
             if (param.getColumns() != null) {
-                for (MariadbColumn column : param.getColumns()) {
+                for (DBColumn column : param.getColumns()) {
                     column.setDbName(param.dbName());
                     column.setTableName(param.tableName());
                 }
             }
             sql = MariadbTableCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            MariadbAlertTableParam param = this.initAlertParam();
+            ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
             sql = MariadbTableAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

@@ -1,13 +1,17 @@
 package cn.oyzh.easyshell.postgresql;
+import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
+import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
+import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
+import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumnControl;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
-import cn.oyzh.easyshell.postgresql.table.PostgresqlAlertTableParam;
-import cn.oyzh.easyshell.postgresql.table.PostgresqlCreateTableParam;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
@@ -41,7 +45,7 @@ public class PostgresqlSerialAutoIncrementTest {
     public void createsSerialWithoutIdentityOrDefaultClause() {
         PostgresqlColumn id = column("id", "INTEGER", true, "SERIAL");
         DBColumns<PostgresqlColumn> columns = columns(id);
-        PostgresqlCreateTableParam param = new PostgresqlCreateTableParam(table());
+        ShellTableCreateParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> param = new ShellTableCreateParam<>(table());
         param.setTable(table());
         param.setColumns(columns);
 
@@ -104,7 +108,7 @@ public class PostgresqlSerialAutoIncrementTest {
         PostgresqlColumn changed = PostgresqlColumnControl.of(original);
         changed.setAutoIncrementType("SERIAL");
 
-        PostgresqlAlertTableParam param = alertParam(columns(changed));
+        ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> param = alertParam(columns(changed));
         param.setExistAutoIncrement(true);
         String sql = PostgresqlTableAlertSqlGenerator.generateSqlSingle(param);
 
@@ -119,7 +123,7 @@ public class PostgresqlSerialAutoIncrementTest {
         PostgresqlColumn changed = PostgresqlColumnControl.of(original);
         changed.setAutoIncrementType("GENERATED ALWAYS");
 
-        PostgresqlAlertTableParam param = alertParam(columns(changed));
+        ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> param = alertParam(columns(changed));
         param.setExistAutoIncrement(true);
         String sql = PostgresqlTableAlertSqlGenerator.generateSqlSingle(param);
 
@@ -153,8 +157,8 @@ public class PostgresqlSerialAutoIncrementTest {
         return table;
     }
 
-    private static PostgresqlAlertTableParam alertParam(DBColumns<PostgresqlColumn> columns) {
-        PostgresqlAlertTableParam param = new PostgresqlAlertTableParam(table());
+    private static ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> alertParam(DBColumns<PostgresqlColumn> columns) {
+        ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> param = new ShellTableAlertParam<>(table());
         param.setTable(table());
         param.setColumns(columns);
         return param;

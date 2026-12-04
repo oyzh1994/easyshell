@@ -1,5 +1,11 @@
 package cn.oyzh.easyshell.db2;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.db2.check.Db2Check;
@@ -10,8 +16,6 @@ import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.index.Db2Index;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
-import cn.oyzh.easyshell.db2.table.Db2AlertTableParam;
-import cn.oyzh.easyshell.db2.table.Db2CreateTableParam;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.easyshell.domain.ShellConnect;
@@ -154,12 +158,12 @@ public class Db2TableDesignClientIntegrationTest {
             Db2Trigger trigger = trigger("trg_design_after_insert", "AFTER INSERT",
                     "INSERT INTO " + quoted(logName) + "(\"event\") VALUES ('created')");
 
-            Db2CreateTableParam param = createParam(design,
+            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = createParam(design,
                     List.of(id, parentIdColumn, age, name));
-            param.setChecks(new DBObjects<>(List.of(check)));
-            param.setIndexes(new DBObjects<>(List.of(index)));
-            param.setForeignKeys(new DBObjects<>(List.of(foreignKey)));
-            param.setTriggers(new DBObjects<>(List.of(trigger)));
+            param.setChecks(DBChecks.of(List.of(check)));
+            param.setIndexes(DBIndexs.of(List.of(index)));
+            param.setForeignKeys(DBForeignKeys.of(List.of(foreignKey)));
+            param.setTriggers(DBTriggers.of(List.of(trigger)));
 
             String preview = String.join("\n", Db2TableCreateSqlGenerator.generateSql(param));
             assertTrue(preview, preview.contains("PRIMARY KEY (\"id\")"));
@@ -259,9 +263,9 @@ public class Db2TableDesignClientIntegrationTest {
             allColumns.add(note);
             allColumns.add(status);
 
-            Db2AlertTableParam param = alterParam(alteredTable, allColumns);
-            String preview = String.join("\n", Db2TableAlertSqlGenerator.generateSql(
-                    param, client.supportsIdentity()));
+            ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = alterParam(alteredTable, allColumns);
+            param.setIdentitySupported(client.supportsIdentity());
+            String preview = String.join("\n", Db2TableAlertSqlGenerator.generateSql(param));
             assertTrue(preview, preview.contains("\"name\" SET DATA TYPE VARCHAR(40)"));
             assertTrue(preview, preview.contains("\"legacy_name\""));
             assertTrue(preview, preview.contains("\"status\""));
@@ -313,7 +317,7 @@ public class Db2TableDesignClientIntegrationTest {
             loadedId.setPrimaryKey(false);
             loadedCode.setPrimaryKey(true);
 
-            Db2AlertTableParam param = alterParam(
+            ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = alterParam(
             client.selectTable(null, SCHEMA, tableName), allColumns);
             param.setPrimaryKeys(client.selectPrimaryKeys(null, SCHEMA, tableName));
             param.setExistAutoIncrement(client.existAutoIncrement(null, SCHEMA, tableName));
@@ -345,8 +349,8 @@ public class Db2TableDesignClientIntegrationTest {
             Db2Column age = column("age", "INTEGER", 4, true, null);
             Db2Index nameIndex = index("idx_design_col_name", false, "name");
             Db2Index ageIndex = index("idx_design_col_age", false, "age");
-            Db2CreateTableParam createParam = createParam(table, List.of(id, name, age));
-            createParam.setIndexes(new DBObjects<>(List.of(nameIndex, ageIndex)));
+            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> createParam = createParam(table, List.of(id, name, age));
+            createParam.setIndexes(DBIndexs.of(List.of(nameIndex, ageIndex)));
             client.createTable(createParam);
 
             List<Db2Index> indexes = new ArrayList<>(client.selectIndexes(null, SCHEMA, tableName));
@@ -363,9 +367,9 @@ public class Db2TableDesignClientIntegrationTest {
             Db2Index created = index("idx_design_col_age_v2", false, "age");
             indexes.add(created);
 
-            Db2AlertTableParam param = alterParam(
+            ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = alterParam(
             client.selectTable(null, SCHEMA, tableName), columns(tableName));
-            param.setIndexes(new DBObjects<>(indexes));
+            param.setIndexes(DBIndexs.of(indexes));
             client.alertTable(param);
 
             List<Db2Index> loaded = client.selectIndexes(null, SCHEMA, tableName);
@@ -400,8 +404,8 @@ public class Db2TableDesignClientIntegrationTest {
             Db2Column age = column("age", "INTEGER", 4, true, null);
             Db2Check ageCheck = check("check_design_min_age", "\"age\" > 0");
             Db2Check nameCheck = check("check_design_name", "LENGTH(\"name\") >= 1");
-            Db2CreateTableParam createParam = createParam(table, List.of(id, name, age));
-            createParam.setChecks(new DBObjects<>(List.of(ageCheck, nameCheck)));
+            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> createParam = createParam(table, List.of(id, name, age));
+            createParam.setChecks(DBChecks.of(List.of(ageCheck, nameCheck)));
             client.createTable(createParam);
 
             List<Db2Check> checks = new ArrayList<>(client.selectChecks(null, SCHEMA, tableName));
@@ -412,9 +416,9 @@ public class Db2TableDesignClientIntegrationTest {
             findCheck(checks, "check_design_name").setDeleted(true);
             checks.add(check("check_design_name_length", "LENGTH(\"name\") >= 2"));
 
-            Db2AlertTableParam param = alterParam(
+            ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = alterParam(
             client.selectTable(null, SCHEMA, tableName), columns(tableName));
-            param.setChecks(new DBObjects<>(checks));
+            param.setChecks(DBChecks.of(checks));
             client.alertTable(param);
 
             List<Db2Check> loaded = client.selectChecks(null, SCHEMA, tableName);
@@ -464,8 +468,8 @@ public class Db2TableDesignClientIntegrationTest {
                     "parent_1_id", parentOne, "id", "CASCADE");
             Db2ForeignKey second = foreignKey("fk_design_parent_2",
                     "parent_2_id", parentTwo, "id", "NO ACTION");
-            Db2CreateTableParam createParam = createParam(table, List.of(id, p1, p2, p3));
-            createParam.setForeignKeys(new DBObjects<>(List.of(first, second)));
+            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> createParam = createParam(table, List.of(id, p1, p2, p3));
+            createParam.setForeignKeys(DBForeignKeys.of(List.of(first, second)));
             client.createTable(createParam);
 
             execute("INSERT INTO " + quoted(child)
@@ -485,9 +489,9 @@ public class Db2TableDesignClientIntegrationTest {
             foreignKeys.add(foreignKey("fk_design_parent_3",
                     "parent_3_id", parentThree, "id", "CASCADE"));
 
-            Db2AlertTableParam param = alterParam(
+            ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = alterParam(
             client.selectTable(null, SCHEMA, child), columns(child));
-            param.setForeignKeys(new DBObjects<>(foreignKeys));
+            param.setForeignKeys(DBForeignKeys.of(foreignKeys));
             client.alertTable(param);
 
             List<Db2ForeignKey> loaded = client.selectForeignKeys(null, SCHEMA, child);
@@ -544,8 +548,8 @@ public class Db2TableDesignClientIntegrationTest {
                     insertLog(log, "BD")));
             triggers.add(trigger("trg_design_ad", "AFTER DELETE",
                     insertLog(log, "AD")));
-            Db2CreateTableParam createParam = createParam(sourceTable, List.of(id, value));
-            createParam.setTriggers(new DBObjects<>(triggers));
+            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> createParam = createParam(sourceTable, List.of(id, value));
+            createParam.setTriggers(DBTriggers.of(triggers));
             client.createTable(createParam);
 
             List<Db2Trigger> initial = client.selectTriggers(null, SCHEMA, source);
@@ -579,9 +583,9 @@ public class Db2TableDesignClientIntegrationTest {
             changedTriggers.add(trigger("trg_design_au2", "AFTER UPDATE",
                     insertLog(log, "AU2")));
 
-                    Db2AlertTableParam param = new Db2AlertTableParam(client.selectTable(null, SCHEMA, source));
+                    ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = new ShellTableAlertParam<>(client.selectTable(null, SCHEMA, source));
                     param.setTable(client.selectTable(null, SCHEMA, source));
-            param.setTriggers(new DBObjects<>(changedTriggers));
+            param.setTriggers(DBTriggers.of(changedTriggers));
             client.alertTable(param);
 
             List<Db2Trigger> loaded = client.selectTriggers(null, SCHEMA, source);
@@ -622,8 +626,8 @@ public class Db2TableDesignClientIntegrationTest {
             Db2Column note = column("note", "VARCHAR", 100, true, null);
             note.setCreated(true);
             allColumns.add(note);
-            Db2AlertTableParam param = alterParam(alteredTable, allColumns);
-            param.setChecks(new DBObjects<>(List.of(
+            ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = alterParam(alteredTable, allColumns);
+            param.setChecks(DBChecks.of(List.of(
                     check("check_invalid_rollback", "MISSING_COLUMN > 0"))));
 
             try {
@@ -718,21 +722,21 @@ public class Db2TableDesignClientIntegrationTest {
         return table;
     }
 
-    private static Db2CreateTableParam createParam(Db2Table table, List<Db2Column> columns) {
+    private static ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> createParam(Db2Table table, List<Db2Column> columns) {
         for (Db2Column column : columns) {
             column.setSchema(table.getSchema());
             column.setTableName(table.getName());
         }
-        Db2CreateTableParam param = new Db2CreateTableParam(table);
+        ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(columns));
+        param.setColumns(DBColumns.of(columns));
         return param;
     }
 
-    private static Db2AlertTableParam alterParam(Db2Table table, List<Db2Column> columns) {
-        Db2AlertTableParam param = new Db2AlertTableParam(table);
+    private static ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> alterParam(Db2Table table, List<Db2Column> columns) {
+        ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(columns));
+        param.setColumns(DBColumns.of(columns));
         param.setPrimaryKeys(client.selectPrimaryKeys(null, SCHEMA, table.getName()));
         param.setExistAutoIncrement(client.existAutoIncrement(null, SCHEMA, table.getName()));
         return param;
@@ -792,7 +796,7 @@ public class Db2TableDesignClientIntegrationTest {
     }
 
     private static DBQueryResults<ShellDb2ExecuteResult> executeSql(String sql) {
-        return client.executeSql(SCHEMA, sql);
+        return client.executeSql(null, SCHEMA, sql);
     }
 
     private static Db2Record queryFirst(String sql) {

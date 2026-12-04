@@ -1,5 +1,14 @@
 package cn.oyzh.easyshell.db2;
+import cn.oyzh.easyshell.db2.check.Db2Check;
+import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.db2.handler.ShellDb2DataExportHandler;
@@ -11,14 +20,9 @@ import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.index.Db2Index;
-import cn.oyzh.easyshell.db2.record.Db2DeleteRecordParam;
-import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
-import cn.oyzh.easyshell.db2.record.Db2UpdateRecordParam;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
-import cn.oyzh.easyshell.db2.table.Db2AlertTableParam;
-import cn.oyzh.easyshell.db2.table.Db2CreateTableParam;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
@@ -143,7 +147,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         Db2Record inserted = insertSeed(sourceClient, SOURCE_SCHEMA);
         long id = number(inserted.getValue("ID")).longValue();
 
-        DBQueryResults<ShellDb2ExecuteResult> results = sourceClient.executeSql(
+        DBQueryResults<ShellDb2ExecuteResult> results = sourceClient.executeSql(null,
                 SOURCE_SCHEMA,
                 "SELECT * FROM \"" + SOURCE_SCHEMA + "\".\"" + TABLE + "\" ORDER BY \"ID\"");
         assertTrue(results.getErrMsg(), results.isSuccess());
@@ -156,8 +160,8 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertGeneratedColumn(queryResult.getRecords().getFirst());
         assertVirtualText(queryResult.getRecords().getFirst(), "alpha O'Reilly 中文 😀");
 
-        DBColumns<Db2Column> viewColumns = new DBColumns<>(
-                sourceClient.viewColumns(SOURCE_SCHEMA, VIEW));
+        DBColumns<Db2Column> viewColumns = DBColumns.of(
+                sourceClient.viewColumns(null, SOURCE_SCHEMA, VIEW));
         assertNotNull(viewColumns.column("CLOB_VALUE"));
         assertNotNull(viewColumns.column("BLOB_VALUE"));
         assertTrue(viewColumns.column("XML_VALUE").isXmlType());
@@ -174,14 +178,14 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertNull(viewColumns.column("DECFLOAT_VALUE").getDigits());
         assertTrue(viewColumns.column("DECFLOAT_VALUE").supportDigits());
         assertFalse(viewColumns.column("DECFLOAT_VALUE").supportInteger());
-        List<Db2Record> viewRecords = sourceClient.viewRecords(
+        List<Db2Record> viewRecords = viewRecords(sourceClient,
                 SOURCE_SCHEMA, VIEW, 0L, 10L, null, viewColumns);
         assertEquals(1, viewRecords.size());
         assertEquals(id, number(viewRecords.getFirst().getValue("ID")).longValue());
         assertValues(seedValues(), viewRecords.getFirst());
         assertVirtualText(viewRecords.getFirst(), "alpha O'Reilly 中文 😀");
 
-        DBQueryResults<ShellDb2ExecuteResult> viewQuery = sourceClient.executeSql(
+        DBQueryResults<ShellDb2ExecuteResult> viewQuery = sourceClient.executeSql(null,
                 SOURCE_SCHEMA,
                 "SELECT * FROM \"" + SOURCE_SCHEMA + "\".\"" + VIEW + "\"");
         assertTrue(viewQuery.getErrMsg(), viewQuery.isSuccess());
@@ -207,7 +211,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         }
 
         Db2RecordPrimaryKey primaryKey = primaryKey(editable, id);
-        Db2UpdateRecordParam updateParam = new Db2UpdateRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordUpdateParam<Db2RecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(null, SOURCE_SCHEMA);
         updateParam.setSchema(SOURCE_SCHEMA);
         updateParam.setTableName(TABLE);
         updateParam.setRecord(editable.getOriginalRecordData());
@@ -233,7 +237,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         binaryEditable.putValue(binaryColumn, new byte[]{1, 2});
         binaryEditable.getProperty("BINARY_VALUE").setChanged(true);
         Db2RecordPrimaryKey binaryPrimaryKey = primaryKey(binaryEditable, id);
-        Db2UpdateRecordParam binaryUpdate = new Db2UpdateRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordUpdateParam<Db2RecordPrimaryKey> binaryUpdate = new ShellRecordUpdateParam<>(null, SOURCE_SCHEMA);
         binaryUpdate.setSchema(SOURCE_SCHEMA);
         binaryUpdate.setTableName(TABLE);
         binaryUpdate.setUpdateRecord(binaryEditable.getChangedRecordData());
@@ -245,7 +249,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         Db2Record oversized = loadSingle(sourceClient, SOURCE_SCHEMA, id);
         oversized.putValue("BINARY_VALUE", new byte[]{1, 2, 3, 4, 5, 6, 7, 8, 9});
         oversized.getProperty("BINARY_VALUE").setChanged(true);
-        Db2UpdateRecordParam oversizedUpdate = new Db2UpdateRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordUpdateParam<Db2RecordPrimaryKey> oversizedUpdate = new ShellRecordUpdateParam<>(null, SOURCE_SCHEMA);
         oversizedUpdate.setSchema(SOURCE_SCHEMA);
         oversizedUpdate.setTableName(TABLE);
         oversizedUpdate.setUpdateRecord(oversized.getChangedRecordData());
@@ -258,7 +262,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             assertTrue(ex.getMessage(), ex.getMessage().contains("BINARY(8)"));
         }
 
-        Db2DeleteRecordParam deleteParam = new Db2DeleteRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordDeleteParam<Db2RecordPrimaryKey> deleteParam = new ShellRecordDeleteParam<>(null, SOURCE_SCHEMA);
         deleteParam.setSchema(SOURCE_SCHEMA);
         deleteParam.setTableName(TABLE);
         deleteParam.setPrimaryKey(primaryKey(updated, id));
@@ -270,14 +274,14 @@ public class Db2ComplexTypeClientIntegrationTest {
     public void rejectsOutOfRangeDecimalThroughViewBeforeJdbcConversion() {
         Db2Record inserted = insertSeed(sourceClient, SOURCE_SCHEMA);
         long id = number(inserted.getValue("ID")).longValue();
-        DBColumns<Db2Column> viewColumns = new DBColumns<>(
-                sourceClient.viewColumns(SOURCE_SCHEMA, VIEW));
+        DBColumns<Db2Column> viewColumns = DBColumns.of(
+                sourceClient.viewColumns(null, SOURCE_SCHEMA, VIEW));
 
-        Db2Record invalid = sourceClient.viewRecords(
+        Db2Record invalid = viewRecords(sourceClient,
                 SOURCE_SCHEMA, VIEW, 0L, 10L, null, viewColumns).getFirst();
         invalid.putValue("DECIMAL_VALUE", new BigDecimal("-1.0E14"));
         invalid.getProperty("DECIMAL_VALUE").setChanged(true);
-        Db2UpdateRecordParam invalidUpdate = new Db2UpdateRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordUpdateParam<Db2RecordPrimaryKey> invalidUpdate = new ShellRecordUpdateParam<>(null, SOURCE_SCHEMA);
         invalidUpdate.setSchema(SOURCE_SCHEMA);
         invalidUpdate.setTableName(VIEW);
         invalidUpdate.setUpdateRecord(invalid.getChangedRecordData());
@@ -291,18 +295,18 @@ public class Db2ComplexTypeClientIntegrationTest {
             assertFalse(expected.getMessage(), expected.getMessage().contains("-4220"));
         }
 
-        Db2Record boundary = sourceClient.viewRecords(
+        Db2Record boundary = viewRecords(sourceClient,
                 SOURCE_SCHEMA, VIEW, 0L, 10L, null, viewColumns).getFirst();
         BigDecimal boundaryValue = new BigDecimal("-99999999999999.9999");
         boundary.putValue("DECIMAL_VALUE", boundaryValue);
         boundary.getProperty("DECIMAL_VALUE").setChanged(true);
-        Db2UpdateRecordParam boundaryUpdate = new Db2UpdateRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordUpdateParam<Db2RecordPrimaryKey> boundaryUpdate = new ShellRecordUpdateParam<>(null, SOURCE_SCHEMA);
         boundaryUpdate.setSchema(SOURCE_SCHEMA);
         boundaryUpdate.setTableName(VIEW);
         boundaryUpdate.setUpdateRecord(boundary.getChangedRecordData());
         boundaryUpdate.setPrimaryKey(primaryKey(boundary, id));
         assertEquals(1, sourceClient.updateRecord(boundaryUpdate));
-        assertEquals(0, boundaryValue.compareTo((BigDecimal) sourceClient.viewRecords(
+        assertEquals(0, boundaryValue.compareTo((BigDecimal) viewRecords(sourceClient,
                 SOURCE_SCHEMA, VIEW, 0L, 10L, null, viewColumns)
                 .getFirst().getValue("DECIMAL_VALUE")));
     }
@@ -332,7 +336,7 @@ public class Db2ComplexTypeClientIntegrationTest {
 
         Db2RecordPrimaryKey primaryKey = new Db2RecordPrimaryKey();
         primaryKey.init(columns.column("ID"), record);
-        Db2InsertRecordParam param = new Db2InsertRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordInsertParam<Db2RecordPrimaryKey> param = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
         param.setSchema(SOURCE_SCHEMA);
         param.setTableName(TABLE);
         param.setRecord(record.getRecordData());
@@ -351,8 +355,8 @@ public class Db2ComplexTypeClientIntegrationTest {
 
     @Test
     public void insertsUiStyleRecordThroughViewUsingInheritedDefaults() {
-        DBColumns<Db2Column> columns = new DBColumns<>(
-                sourceClient.viewColumns(SOURCE_SCHEMA, VIEW));
+        DBColumns<Db2Column> columns = DBColumns.of(
+                sourceClient.viewColumns(null, SOURCE_SCHEMA, VIEW));
         assertEquals("CURRENT TIMESTAMP", columns.column("CREATED_AT").getDefaultValue());
         assertTrue(columns.column("ID").isAutoIncrement());
 
@@ -369,7 +373,7 @@ public class Db2ComplexTypeClientIntegrationTest {
 
         Db2RecordPrimaryKey primaryKey = new Db2RecordPrimaryKey();
         primaryKey.init(columns.column("ID"), record);
-        Db2InsertRecordParam param = new Db2InsertRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordInsertParam<Db2RecordPrimaryKey> param = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
         param.setSchema(SOURCE_SCHEMA);
         param.setTableName(VIEW);
         param.setRecord(record.getRecordData());
@@ -416,9 +420,9 @@ public class Db2ComplexTypeClientIntegrationTest {
             ab.setGenerated(true);
             ab.setGeneratedExpression("concat(a,b)");
 
-            Db2CreateTableParam param = new Db2CreateTableParam(table);
+            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = new ShellTableCreateParam<>(table);
             param.setTable(table);
-            param.setColumns(new DBColumns<>(List.of(id, a, b, ab)));
+            param.setColumns(DBColumns.of(List.of(id, a, b, ab)));
             sourceClient.createTable(param);
 
             DBColumns<Db2Column> createdColumns = new DBColumns<>(sourceClient.selectColumns(
@@ -435,7 +439,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             DBRecordData generatedData = new DBRecordData();
             generatedData.put(createdColumns.column("a"), "left");
             generatedData.put(createdColumns.column("b"), "right");
-            Db2InsertRecordParam insertParam = new Db2InsertRecordParam(null, SOURCE_SCHEMA);
+            ShellRecordInsertParam<Db2RecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
             insertParam.setSchema(SOURCE_SCHEMA);
             insertParam.setTableName(tableName);
             insertParam.setRecord(generatedData);
@@ -443,7 +447,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             assertEquals(1, sourceClient.insertRecord(insertParam));
             long generatedId = number(generatedPrimaryKey.getReturnData()).longValue();
 
-            DBQueryResults<ShellDb2ExecuteResult> result = sourceClient.executeSql(SOURCE_SCHEMA,
+            DBQueryResults<ShellDb2ExecuteResult> result = sourceClient.executeSql(null, SOURCE_SCHEMA,
                     "SELECT \"ab\" FROM \"" + SOURCE_SCHEMA + "\".\"" + tableName
                             + "\" WHERE \"id\" = " + generatedId);
             assertTrue(result.isSuccess());
@@ -471,9 +475,9 @@ public class Db2ComplexTypeClientIntegrationTest {
             name.setSize(64);
             name.setNullable(true);
 
-            Db2CreateTableParam createParam = new Db2CreateTableParam(table);
+            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> createParam = new ShellTableCreateParam<>(table);
             createParam.setTable(table);
-            createParam.setColumns(new DBColumns<>(List.of(id, name)));
+            createParam.setColumns(DBColumns.of(List.of(id, name)));
             sourceClient.createTable(createParam);
 
             DBColumns<Db2Column> columns = new DBColumns<>(sourceClient.selectColumns(
@@ -484,7 +488,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             // 覆盖旧版表设计器默认值，确认预览和保存都会生成原生 IDENTITY DDL。
             existingId.setAutoIncrementType("SEQUENCE_TRIGGER");
 
-            Db2AlertTableParam alterParam = new Db2AlertTableParam(table);
+            ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> alterParam = new ShellTableAlertParam<>(table);
             alterParam.setTable(table);
             alterParam.setColumns(columns);
             sourceClient.alertTable(alterParam);
@@ -498,7 +502,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             draft.putValue("name", "generated");
             Db2RecordPrimaryKey primaryKey = new Db2RecordPrimaryKey();
             primaryKey.init(alteredColumns.column("id"), draft);
-            Db2InsertRecordParam insertParam = new Db2InsertRecordParam(null, SOURCE_SCHEMA);
+            ShellRecordInsertParam<Db2RecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
             insertParam.setSchema(SOURCE_SCHEMA);
             insertParam.setTableName(tableName);
             insertParam.setRecord(draft.getRecordData());
@@ -517,25 +521,25 @@ public class Db2ComplexTypeClientIntegrationTest {
         dropObject(sourceClient, SOURCE_SCHEMA, sourceTable, "TABLE");
         dropObject(sourceClient, SOURCE_SCHEMA, targetTable, "TABLE");
         try {
-            Db2CreateTableParam targetParam = simpleTableParam(targetTable);
+            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> targetParam = simpleTableParam(targetTable);
             sourceClient.createTable(targetParam);
 
-            Db2CreateTableParam sourceParam = simpleTableParam(sourceTable);
+            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> sourceParam = simpleTableParam(sourceTable);
             Db2Trigger trigger = new Db2Trigger();
             trigger.setCreated(true);
             trigger.setName("TRIGGER_SOURCE_INSERT");
             trigger.setPolicy("BEFORE INSERT");
             trigger.setDefinition("INSERT INTO \"" + SOURCE_SCHEMA + "\".\""
                     + targetTable + "\"(\"name\") VALUES ('triggered')");
-            sourceParam.setTriggers(new DBObjects<>(List.of(trigger)));
+            sourceParam.setTriggers(DBTriggers.of(List.of(trigger)));
             sourceClient.createTable(sourceParam);
 
-            DBQueryResults<ShellDb2ExecuteResult> insert = sourceClient.executeSql(
+            DBQueryResults<ShellDb2ExecuteResult> insert = sourceClient.executeSql(null,
                     SOURCE_SCHEMA, "INSERT INTO \"" + SOURCE_SCHEMA + "\".\""
                             + sourceTable + "\"(\"name\") VALUES ('source')");
             assertTrue(insert.getErrMsg(), insert.isSuccess());
 
-            DBQueryResults<ShellDb2ExecuteResult> result = sourceClient.executeSql(
+            DBQueryResults<ShellDb2ExecuteResult> result = sourceClient.executeSql(null,
                     SOURCE_SCHEMA, "SELECT \"name\" FROM \"" + SOURCE_SCHEMA + "\".\""
                             + targetTable + "\"");
             assertTrue(result.getErrMsg(), result.isSuccess());
@@ -557,7 +561,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         try {
             sourceClient.createTable(simpleTableParam(targetTable));
 
-            Db2CreateTableParam sourceParam = simpleTableParam(sourceTable);
+            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> sourceParam = simpleTableParam(sourceTable);
             Db2Trigger before = new Db2Trigger();
             before.setCreated(true);
             before.setName("TRIGGER_BEFORE_INSERT");
@@ -570,7 +574,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             after.setPolicy("AFTER INSERT");
             after.setDefinition("INSERT INTO \"" + SOURCE_SCHEMA + "\".\""
                     + targetTable + "\"(\"name\") VALUES ('after')");
-            sourceParam.setTriggers(new DBObjects<>(List.of(before, after)));
+            sourceParam.setTriggers(DBTriggers.of(List.of(before, after)));
             sourceClient.createTable(sourceParam);
 
             DBColumns<Db2Column> sourceColumns = new DBColumns<>(sourceClient.selectColumns(
@@ -579,7 +583,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             draft.putValue("name", "source");
             Db2RecordPrimaryKey primaryKey = new Db2RecordPrimaryKey();
             primaryKey.init(sourceColumns.column("id"), draft);
-            Db2InsertRecordParam insertParam = new Db2InsertRecordParam(null, SOURCE_SCHEMA);
+            ShellRecordInsertParam<Db2RecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
             insertParam.setSchema(SOURCE_SCHEMA);
             insertParam.setTableName(sourceTable);
             insertParam.setRecord(draft.getRecordData());
@@ -587,7 +591,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             assertEquals(1, sourceClient.insertRecord(insertParam));
             assertNotNull(primaryKey.getReturnData());
 
-            DBQueryResults<ShellDb2ExecuteResult> sourceResult = sourceClient.executeSql(
+            DBQueryResults<ShellDb2ExecuteResult> sourceResult = sourceClient.executeSql(null,
                     SOURCE_SCHEMA, "SELECT \"id\", \"name\" FROM \"" + SOURCE_SCHEMA
                             + "\".\"" + sourceTable + "\"");
             assertTrue(sourceResult.getErrMsg(), sourceResult.isSuccess());
@@ -595,7 +599,7 @@ public class Db2ComplexTypeClientIntegrationTest {
                     number(sourceResult.getResults().getFirst().getRecords()
                             .getFirst().getValue("id")).longValue());
 
-            DBQueryResults<ShellDb2ExecuteResult> targetResult = sourceClient.executeSql(
+            DBQueryResults<ShellDb2ExecuteResult> targetResult = sourceClient.executeSql(null,
                     SOURCE_SCHEMA, "SELECT \"name\" FROM \"" + SOURCE_SCHEMA
                             + "\".\"" + targetTable + "\" ORDER BY \"id\"");
             assertTrue(targetResult.getErrMsg(), targetResult.isSuccess());
@@ -640,10 +644,10 @@ public class Db2ComplexTypeClientIntegrationTest {
             uniqueIndex.setColumns(List.of(
                     new DBIndexColumn("id"),
                     new DBIndexColumn("name")));
-            Db2CreateTableParam createParam = new Db2CreateTableParam(table);
+            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> createParam = new ShellTableCreateParam<>(table);
             createParam.setTable(table);
-            createParam.setColumns(new DBColumns<>(List.of(id, name)));
-            createParam.setIndexes(new DBObjects<>(List.of(nameIndex, uniqueIndex)));
+            createParam.setColumns(DBColumns.of(List.of(id, name)));
+            createParam.setIndexes(DBIndexs.of(List.of(nameIndex, uniqueIndex)));
             sourceClient.createTable(createParam);
 
             DBColumns<Db2Column> columns = new DBColumns<>(sourceClient.selectColumns(
@@ -651,10 +655,10 @@ public class Db2ComplexTypeClientIntegrationTest {
             Db2Column existingName = columns.column("name");
             existingName.setType("VARCHAR");
             existingName.setSize(4);
-            Db2AlertTableParam alterParam = new Db2AlertTableParam(table);
+            ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> alterParam = new ShellTableAlertParam<>(table);
             alterParam.setTable(table);
             alterParam.setColumns(columns);
-            alterParam.setIndexes(new DBObjects<>(
+            alterParam.setIndexes(DBIndexs.of(
                     sourceClient.selectIndexes(null, SOURCE_SCHEMA, tableName)));
             sourceClient.alertTable(alterParam);
 
@@ -667,7 +671,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             assertTrue(indexNames.contains("index_name"));
             assertTrue(indexNames.contains("index_id_name"));
 
-            DBQueryResults<ShellDb2ExecuteResult> insert = sourceClient.executeSql(
+            DBQueryResults<ShellDb2ExecuteResult> insert = sourceClient.executeSql(null,
                     SOURCE_SCHEMA, "INSERT INTO \"" + SOURCE_SCHEMA + "\".\""
                             + tableName + "\"(\"name\") VALUES ('abc')");
             assertTrue(insert.getErrMsg(), insert.isSuccess());
@@ -743,9 +747,9 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertGeneratedColumn(targetRecords.getFirst());
         assertVirtualText(targetRecords.getFirst(), "alpha O'Reilly 中文 😀");
 
-        DBColumns<Db2Column> targetViewColumns = new DBColumns<>(
-                targetClient.viewColumns(TARGET_SCHEMA, VIEW));
-        List<Db2Record> targetViewRecords = targetClient.viewRecords(
+        DBColumns<Db2Column> targetViewColumns = DBColumns.of(
+                targetClient.viewColumns(null, TARGET_SCHEMA, VIEW));
+        List<Db2Record> targetViewRecords = viewRecords(targetClient,
                 TARGET_SCHEMA, VIEW, 0L, 10L, null, targetViewColumns);
         assertEquals(messages.toString(), 1, targetViewRecords.size());
         assertValues(seedValues(), targetViewRecords.getFirst());
@@ -814,7 +818,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         return client;
     }
 
-    private static Db2CreateTableParam simpleTableParam(String tableName) {
+    private static ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> simpleTableParam(String tableName) {
         Db2Table table = new Db2Table();
         table.setSchema(SOURCE_SCHEMA);
         table.setName(tableName);
@@ -828,9 +832,9 @@ public class Db2ComplexTypeClientIntegrationTest {
         name.setType("VARCHAR");
         name.setSize(64);
         name.setNullable(true);
-        Db2CreateTableParam param = new Db2CreateTableParam(table);
+        ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(id, name)));
+        param.setColumns(DBColumns.of(List.of(id, name)));
         return param;
     }
 
@@ -937,7 +941,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         for (Map.Entry<String, Object> entry : seedValues().entrySet()) {
             data.put(columns.column(entry.getKey()), entry.getValue());
         }
-        Db2InsertRecordParam param = new Db2InsertRecordParam(null, schema);
+        ShellRecordInsertParam<Db2RecordPrimaryKey> param = new ShellRecordInsertParam<>(null, schema);
         param.setSchema(schema);
         param.setTableName(TABLE);
         param.setRecord(data);
@@ -1150,4 +1154,18 @@ public class Db2ComplexTypeClientIntegrationTest {
             return false;
         }
     }
+
+    private static List<Db2Record> viewRecords(ShellDb2Client client, String schema, String viewName,
+                                               Long start, Long limit,
+                                               List<? extends cn.oyzh.fx.db.record.DBRecordFilter> filters,
+                                               List<Db2Column> columns) {
+        ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param =
+                new ShellRecordSelectParam<>(null, schema, viewName);
+        param.setStart(start);
+        param.setLimit(limit);
+        param.setFilters(filters);
+        param.setColumns(columns);
+        return client.viewRecords(param);
+    }
+
 }

@@ -1,11 +1,11 @@
 package cn.oyzh.easyshell.dameng;
 
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
-import cn.oyzh.easyshell.dameng.record.DamengUpdateRecordParam;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
@@ -169,7 +169,7 @@ public class DamengComplexDataIntegrationTest {
         }
         DamengRecordPrimaryKey primaryKey = new DamengRecordPrimaryKey();
         primaryKey.init(editable.getColumns().column("ID"), editable);
-        DamengUpdateRecordParam updateParam = new DamengUpdateRecordParam(null, SCHEMA);
+        ShellRecordUpdateParam<DamengRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(null, SCHEMA);
         updateParam.setSchema(SCHEMA);
         updateParam.setTableName(TABLE);
         updateParam.setRecord(editable.getOriginalRecordData());
@@ -223,7 +223,7 @@ public class DamengComplexDataIntegrationTest {
         record.putValue("NUMBER_VALUES", "INT_ARRAY(7,8,9)");
         DamengRecordPrimaryKey primaryKey = new DamengRecordPrimaryKey();
         primaryKey.init(new DBColumns<>(columns).column("ID"), record);
-        DamengInsertRecordParam insertParam = new DamengInsertRecordParam(null, SCHEMA);
+        ShellRecordInsertParam<DamengRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, SCHEMA);
         insertParam.setSchema(SCHEMA);
         insertParam.setTableName(UDT_TABLE);
         insertParam.setRecord(record.getRecordData());
@@ -262,7 +262,7 @@ public class DamengComplexDataIntegrationTest {
         record.putValue("NUMBER_VALUES", "INT_ARRAY(11,12,13)");
         DamengRecordPrimaryKey primaryKey = new DamengRecordPrimaryKey();
         primaryKey.init(new DBColumns<>(columns).column("ID"), record);
-        DamengInsertRecordParam insertParam = new DamengInsertRecordParam(null, SCHEMA);
+        ShellRecordInsertParam<DamengRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, SCHEMA);
         insertParam.setSchema(SCHEMA);
         insertParam.setTableName(UDT_TABLE);
         insertParam.setRecord(record.getRecordData());
@@ -409,7 +409,7 @@ public class DamengComplexDataIntegrationTest {
         record.putValue("NUMBER_VALUES", "INT_ARRAY(1,2,3)");
         DamengRecordPrimaryKey primaryKey = new DamengRecordPrimaryKey();
         primaryKey.init(new DBColumns<>(columns).column("ID"), record);
-        DamengInsertRecordParam param = new DamengInsertRecordParam(null, SCHEMA);
+        ShellRecordInsertParam<DamengRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
         param.setTableName("UDT_TYPES");
         param.setRecord(record.getRecordData());
@@ -434,7 +434,7 @@ public class DamengComplexDataIntegrationTest {
         inserted.getProperty("NUMBER_VALUES").setChanged(true);
         primaryKey = new DamengRecordPrimaryKey();
         primaryKey.init(new DBColumns<>(columns).column("ID"), inserted);
-        DamengUpdateRecordParam updateParam = new DamengUpdateRecordParam(null, SCHEMA);
+        ShellRecordUpdateParam<DamengRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(null, SCHEMA);
         updateParam.setSchema(SCHEMA);
         updateParam.setTableName("UDT_TYPES");
         updateParam.setRecord(inserted.getOriginalRecordData());
@@ -559,7 +559,7 @@ public class DamengComplexDataIntegrationTest {
 
         DamengRecordPrimaryKey primaryKey = new DamengRecordPrimaryKey();
         primaryKey.init(new DBColumns<>(columns).column("ID"), record);
-        DamengInsertRecordParam param = new DamengInsertRecordParam(null, SCHEMA);
+        ShellRecordInsertParam<DamengRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
         param.setTableName(TABLE);
         param.setRecord(record.getRecordData());

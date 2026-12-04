@@ -13,7 +13,7 @@ public class OracleQuerySchemaTest {
     @Test
     public void fillsMissingColumnSchemaFromExecutingSchema() {
         OracleColumn column = new OracleColumn("id");
-        DBColumns<OracleColumn> columns = new DBColumns<>();
+        DBColumns<OracleColumn> columns = new DBColumns<OracleColumn>();
         columns.add(column);
 
         ShellOracleExecuteResult result = new ShellOracleExecuteResult();
@@ -27,7 +27,7 @@ public class OracleQuerySchemaTest {
     public void keepsSchemaReturnedByMetadata() {
         OracleColumn column = new OracleColumn("id");
         column.setSchema("SOURCE_SCHEMA");
-        DBColumns<OracleColumn> columns = new DBColumns<>();
+        DBColumns<OracleColumn> columns = new DBColumns<OracleColumn>();
         columns.add(column);
 
         ShellOracleExecuteResult result = new ShellOracleExecuteResult();

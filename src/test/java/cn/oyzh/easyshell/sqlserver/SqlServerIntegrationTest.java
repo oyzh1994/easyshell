@@ -1,5 +1,15 @@
 package cn.oyzh.easyshell.sqlserver;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
+import cn.oyzh.fx.db.DBForeignKeys;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
@@ -22,17 +32,12 @@ import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerAlertProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerCreateProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerDeleteRecordParam;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerInsertRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerUpdateRecordParam;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerCreateSequenceParam;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerAlertTableParam;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerCreateTableParam;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
@@ -199,7 +204,7 @@ public class SqlServerIntegrationTest {
         insert.putValue("C_XML", "<root><value>中文</value></root>");
         SqlServerRecordPrimaryKey primaryKey = new SqlServerRecordPrimaryKey();
         primaryKey.init(byName.get("ID"), insert);
-        SqlServerInsertRecordParam insertParam = new SqlServerInsertRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordInsertParam<SqlServerRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
         insertParam.setSchema(SOURCE_SCHEMA);
         insertParam.setTableName(table);
         insertParam.setRecord(insert.getRecordData());
@@ -222,7 +227,7 @@ public class SqlServerIntegrationTest {
         selected.getProperty("C_NVARCHAR").setChanged(true);
         primaryKey.setData(primaryKey.getReturnData());
         primaryKey.setOriginalData(primaryKey.getReturnData());
-        SqlServerUpdateRecordParam updateParam = new SqlServerUpdateRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordUpdateParam<SqlServerRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(null, SOURCE_SCHEMA);
         updateParam.setSchema(SOURCE_SCHEMA);
         updateParam.setTableName(table);
         updateParam.setRecord(selected.getOriginalRecordData());
@@ -234,7 +239,7 @@ public class SqlServerIntegrationTest {
         assertEquals(1, client.selectRecordCount(selectParamFor(SOURCE_SCHEMA, clone)));
         assertFalse(client.selectColumns(new ShellColumnSelectParam(SOURCE_SCHEMA, SOURCE_SCHEMA, clone)).isEmpty());
 
-        SqlServerDeleteRecordParam deleteParam = new SqlServerDeleteRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordDeleteParam<SqlServerRecordPrimaryKey> deleteParam = new ShellRecordDeleteParam<>(null, SOURCE_SCHEMA);
         deleteParam.setSchema(SOURCE_SCHEMA);
         deleteParam.setTableName(table);
         deleteParam.setPrimaryKey(primaryKey);
@@ -304,7 +309,7 @@ public class SqlServerIntegrationTest {
         assertFalse(record.getRecordData().columns().contains("LOG_LENGTH"));
         SqlServerRecordPrimaryKey primaryKey = new SqlServerRecordPrimaryKey();
         primaryKey.init(columns.column("ID"), record);
-        SqlServerInsertRecordParam param = new SqlServerInsertRecordParam(null, queryResult.schema());
+        ShellRecordInsertParam<SqlServerRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, queryResult.schema());
         param.setSchema(queryResult.schema());
         param.setTableName(queryResult.tableName());
         param.setRecord(record.getRecordData());
@@ -741,7 +746,7 @@ public class SqlServerIntegrationTest {
         record.putValue("C_DATETIMEOFFSET", java.time.OffsetDateTime.parse("2026-11-22T10:20:30+08:00"));
         SqlServerRecordPrimaryKey primaryKey = new SqlServerRecordPrimaryKey();
         primaryKey.init(columns.column("ID"), record);
-        SqlServerInsertRecordParam insertParam = new SqlServerInsertRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordInsertParam<SqlServerRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
         insertParam.setSchema(SOURCE_SCHEMA);
         insertParam.setTableName(table);
         insertParam.setRecord(record.getRecordData());
@@ -1189,12 +1194,12 @@ public class SqlServerIntegrationTest {
         trigger.setDefinition("INSERT INTO [EASYSHELL_SRC].[" + triggerLog
                 + "] ([SOURCE_ID]) SELECT [ID] FROM inserted;");
 
-        SqlServerCreateTableParam createParam = new SqlServerCreateTableParam(table);
+        ShellTableCreateParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> createParam = new ShellTableCreateParam<>(table);
         createParam.setTable(table);
-        createParam.setColumns(new DBColumns<>(List.of(id, name, amount, computed)));
-        createParam.setIndexes(DBObjects.of(List.of(index)));
-        createParam.setChecks(DBObjects.of(List.of(check)));
-        createParam.setTriggers(DBObjects.of(List.of(trigger)));
+        createParam.setColumns(DBColumns.of(List.of(id, name, amount, computed)));
+        createParam.setIndexes(DBIndexs.of(List.of(index)));
+        createParam.setChecks(DBChecks.of(List.of(check)));
+        createParam.setTriggers(DBTriggers.of(List.of(trigger)));
         client.createTable(createParam);
 
         List<SqlServerColumn> createdColumns = client.selectColumns(
@@ -1251,12 +1256,12 @@ public class SqlServerIntegrationTest {
         SqlServerTable alertTable = new SqlServerTable();
         alertTable.setSchema(SOURCE_SCHEMA);
         alertTable.setName(tableName);
-        SqlServerAlertTableParam alertParam = new SqlServerAlertTableParam(alertTable);
+        ShellTableAlertParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> alertParam = new ShellTableAlertParam<>(alertTable);
         alertParam.setTable(alertTable);
-        alertParam.setColumns(new DBColumns<>(createdColumns));
-        alertParam.setIndexes(DBObjects.of(List.of(addedIndex)));
-        alertParam.setChecks(DBObjects.of(List.of(addedCheck)));
-        alertParam.setTriggers(DBObjects.of(List.of(createdTrigger)));
+        alertParam.setColumns(DBColumns.of(createdColumns));
+        alertParam.setIndexes(DBIndexs.of(List.of(addedIndex)));
+        alertParam.setChecks(DBChecks.of(List.of(addedCheck)));
+        alertParam.setTriggers(DBTriggers.of(List.of(createdTrigger)));
         alertParam.setExistAutoIncrement(client.existAutoIncrement(SOURCE_SCHEMA, tableName));
         alertParam.setPrimaryKeys(client.selectPrimaryKeys(null, SOURCE_SCHEMA, tableName));
         client.alertTable(alertParam);
@@ -1299,14 +1304,14 @@ public class SqlServerIntegrationTest {
         SqlServerTable table = new SqlServerTable();
         table.setSchema(SOURCE_SCHEMA);
         table.setName(tableName);
-        SqlServerAlertTableParam param = new SqlServerAlertTableParam(table);
+        ShellTableAlertParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> param = new ShellTableAlertParam<>(table);
         List<String> originalPrimaryKeys = client.selectPrimaryKeys(null, SOURCE_SCHEMA, tableName);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(columns));
-        param.setIndexes(new DBObjects<>());
-        param.setForeignKeys(new DBObjects<>());
-        param.setChecks(new DBObjects<>());
-        param.setTriggers(new DBObjects<>());
+        param.setColumns(DBColumns.of(columns));
+        param.setIndexes(new DBIndexs<>());
+        param.setForeignKeys(new DBForeignKeys<>());
+        param.setChecks(new DBChecks<>());
+        param.setTriggers(new DBTriggers<>());
         param.setPrimaryKeys(originalPrimaryKeys);
         param.setExistAutoIncrement(client.existAutoIncrement(SOURCE_SCHEMA, tableName));
         client.alertTable(param);
@@ -1354,7 +1359,7 @@ public class SqlServerIntegrationTest {
         insert.putValue(viewColumns.stream()
                 .filter(column -> "LOG".equals(column.getName()))
                 .findFirst().orElseThrow(), "b");
-        SqlServerInsertRecordParam insertParam = new SqlServerInsertRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordInsertParam<SqlServerRecordPrimaryKey> insertParam = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
         insertParam.setSchema(SOURCE_SCHEMA);
         insertParam.setTableName(viewName);
         insertParam.setRecord(insert.getRecordData());
@@ -1367,14 +1372,14 @@ public class SqlServerIntegrationTest {
         selected.getProperty("LOG").setChanged(true);
         SqlServerRecordPrimaryKey primaryKey = new SqlServerRecordPrimaryKey();
         primaryKey.init(idColumn, selected);
-        SqlServerUpdateRecordParam updateParam = new SqlServerUpdateRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordUpdateParam<SqlServerRecordPrimaryKey> updateParam = new ShellRecordUpdateParam<>(null, SOURCE_SCHEMA);
         updateParam.setSchema(SOURCE_SCHEMA);
         updateParam.setTableName(viewName);
         updateParam.setPrimaryKey(primaryKey);
         updateParam.setUpdateRecord(selected.getChangedRecordData());
         assertEquals(1, client.updateRecord(updateParam));
 
-        SqlServerDeleteRecordParam deleteParam = new SqlServerDeleteRecordParam(null, SOURCE_SCHEMA);
+        ShellRecordDeleteParam<SqlServerRecordPrimaryKey> deleteParam = new ShellRecordDeleteParam<>(null, SOURCE_SCHEMA);
         deleteParam.setSchema(SOURCE_SCHEMA);
         deleteParam.setTableName(viewName);
         deleteParam.setPrimaryKey(primaryKey);

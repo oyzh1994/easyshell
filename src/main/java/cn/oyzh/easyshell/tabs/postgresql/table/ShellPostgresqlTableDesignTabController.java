@@ -1,11 +1,14 @@
 package cn.oyzh.easyshell.tabs.postgresql.table;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheckControl;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumnControl;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKeyControl;
@@ -13,14 +16,16 @@ import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableAlertSqlGener
 import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndexControl;
-import cn.oyzh.easyshell.postgresql.table.PostgresqlAlertTableParam;
-import cn.oyzh.easyshell.postgresql.table.PostgresqlCreateTableParam;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTriggerControl;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -147,8 +152,8 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
      *
      * @return 建表参数
      */
-    private PostgresqlCreateTableParam initCreateParam() {
-        return (PostgresqlCreateTableParam) this.initParam(true);
+    private ShellTableCreateParam<?, ?, ?, ?, ?, ?> initCreateParam() {
+        return (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) this.initParam(true);
     }
 
     /**
@@ -156,8 +161,8 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
      *
      * @return 改表参数
      */
-    private PostgresqlAlertTableParam initAlertParam() {
-        return (PostgresqlAlertTableParam) this.initParam(false);
+    private ShellTableAlertParam<?, ?, ?, ?, ?, ?> initAlertParam() {
+        return (ShellTableAlertParam<?, ?, ?, ?, ?, ?>) this.initParam(false);
     }
 
     /**
@@ -198,7 +203,7 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
         }
 
         // 索引处理
-        DBObjects<PostgresqlIndex> indexes = new DBObjects<>();
+        DBIndexs<PostgresqlIndex> indexes = new DBIndexs<>();
         for (PostgresqlIndex index : this.indexTable.getItems()) {
             if (!index.isInvalid()) {
                 indexes.add(index);
@@ -209,7 +214,7 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
         }
 
         // 外键处理
-        DBObjects<PostgresqlForeignKey> foreignKeys = new DBObjects<>();
+        DBForeignKeys<PostgresqlForeignKey> foreignKeys = new DBForeignKeys<>();
         for (PostgresqlForeignKey foreignKey : this.foreignKeyTable.getItems()) {
             if (!foreignKey.isInvalid()) {
                 foreignKeys.add(foreignKey);
@@ -220,7 +225,7 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
         }
 
         // 触发器处理
-        DBObjects<PostgresqlTrigger> triggers = new DBObjects<>();
+        DBTriggers<PostgresqlTrigger> triggers = new DBTriggers<>();
         for (PostgresqlTrigger trigger : this.triggerTable.getItems()) {
             if (!trigger.isInvalid()) {
                 triggers.add(trigger);
@@ -231,9 +236,9 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
         }
 
         // 检查处理
-        DBObjects<PostgresqlCheck> checks = null;
+        DBChecks<PostgresqlCheck> checks = null;
         if (this.dbItem.isSupportCheckFeature()) {
-            checks = new DBObjects<>();
+            checks = new DBChecks<>();
             for (PostgresqlCheck check : this.checkTable.getItems()) {
                 if (!check.isInvalid()) {
                     checks.add(check);
@@ -344,10 +349,10 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
 
             // 创建表
             if (this.newData) {
-                PostgresqlCreateTableParam param = this.initCreateParam();
+                ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
                 param.setTableName(this.tableName);
                 if (param.getColumns() != null) {
-                    for (PostgresqlColumn column : param.getColumns()) {
+                    for (DBColumn column : param.getColumns()) {
                         column.setSchema(param.schema());
                         column.setTableName(param.tableName());
                     }
@@ -356,7 +361,7 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
                 this.table = this.dbItem.selectTable(tableName);
                 this.dbItem.getTableTypeChild().addTable(table);
             } else {// 修改表
-                PostgresqlAlertTableParam param = this.initAlertParam();
+                ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
                 this.dbItem.alterTable(param);
                 ShellPostgresqlEventUtil.tableAlerted(this.tableName, this.dbItem);
             }
@@ -702,19 +707,19 @@ public class ShellPostgresqlTableDesignTabController extends ParentTabController
     private void initPreview() {
         String sql;
         if (this.newData) {
-            PostgresqlCreateTableParam param = this.initCreateParam();
+            ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
             if (param.tableName() == null) {
                 param.setTableName(I18nHelper.unnamedTable());
             }
             if (param.getColumns() != null) {
-                for (PostgresqlColumn column : param.getColumns()) {
+                for (DBColumn column : param.getColumns()) {
                     column.setSchema(param.schema());
                     column.setTableName(param.tableName());
                 }
             }
             sql = PostgresqlTableCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            PostgresqlAlertTableParam param = this.initAlertParam();
+            ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
             sql = PostgresqlTableAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

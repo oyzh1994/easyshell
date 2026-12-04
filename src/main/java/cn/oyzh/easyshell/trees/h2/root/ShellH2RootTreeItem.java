@@ -91,7 +91,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @return 执行结果
      */
     public DBQueryResults<ShellH2ExecuteResult> executeSql(String sql) {
-        return this.client().executeSql(sql);
+        return (DBQueryResults<ShellH2ExecuteResult>) this.client().executeSql(null, this.client().schema(), sql);
     }
 
     /**
@@ -102,7 +102,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @return 执行结果
      */
     public DBQueryResults<ShellH2ExecuteResult> executeSql(String dbName, String sql) {
-        return this.client().executeSql(dbName, sql);
+        return (DBQueryResults<ShellH2ExecuteResult>) this.client().executeSql(null, dbName, sql);
     }
 
     /**

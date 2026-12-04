@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.oracle;
 
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.common.function.ExceptionConsumer;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -443,11 +444,11 @@ public class ShellOracleUtil {
 //     * @param columns 字段列表
 //     * @param record  记录
 //     */
-//    public static OracleInsertRecordParam toInsertRecordParam(DBColumns<OracleColumn> columns, OracleRecord record) {
+//    public static ShellRecordInsertParam<?> toInsertRecordParam(DBColumns<OracleColumn> columns, OracleRecord record) {
 //        OracleColumn column = columns.getFirst();
 //        OracleRecordData recordData = record.getRecordData();
 //        OracleRecordPrimaryKey primaryKey = initPrimaryKey(columns, record);
-//        OracleInsertRecordParam insertRecordParam = new OracleInsertRecordParam();
+//        ShellRecordInsertParam<?> insertRecordParam = new ShellRecordInsertParam<>();
 //        insertRecordParam.setRecord(recordData);
 //        insertRecordParam.setPrimaryKey(primaryKey);
 //        insertRecordParam.setDbName(column.getDbName());

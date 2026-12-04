@@ -1,13 +1,19 @@
 package cn.oyzh.easyshell.h2.generator.table;
 
-import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.h2.index.H2Index;
+import cn.oyzh.easyshell.h2.trigger.H2Trigger;
+import cn.oyzh.easyshell.h2.table.H2Table;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.h2.check.H2Check;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
+import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
-import cn.oyzh.easyshell.h2.index.H2Index;
-import cn.oyzh.easyshell.h2.table.H2CreateTableParam;
-import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.fx.db.DBSqlGenerator;
 
@@ -30,22 +36,22 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建表参数
      */
-    private void _generate(H2CreateTableParam param) {
+    private void _generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this.sqlList = new ArrayList<>();
         this.sqlBuilder = new StringBuilder(createTable(
-                param.getTable().getDbName(), param.tableName(), param.getColumns(),
+                param.getTable().getDbName(), param.tableName(), new ArrayList<>(param.getColumns()),
                 this.constraints(param)));
         if (param.hasIndex()) {
-            for (H2Index index : param.getIndexes()) {
+            for (DBIndex index : param.getIndexes()) {
                 if (!index.isDeleted() && StringUtil.isNotBlank(index.getDefinition())) {
-                    this.sqlList.add(index.normalizedDefinition(null, param.tableName()));
+                    this.sqlList.add(((H2Index) index).normalizedDefinition(null, param.tableName()));
                 }
             }
         }
         if (param.hasTrigger()) {
-            for (H2Trigger trigger : param.getTriggers()) {
+            for (DBTrigger trigger : param.getTriggers()) {
                 if (!trigger.isDeleted() && StringUtil.isNotBlank(trigger.getDefinition())) {
-                    this.sqlList.add(trigger.normalizedDefinition(null, param.tableName()));
+                    this.sqlList.add(((H2Trigger) trigger).normalizedDefinition(null, param.tableName()));
                 }
             }
         }
@@ -57,22 +63,22 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return 约束定义
      */
-    private String constraints(H2CreateTableParam param) {
+    private String constraints(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         List<String> definitions = new ArrayList<>();
-        if (StringUtil.isNotBlank(param.getTable().getConstraints())) {
-            definitions.add(param.getTable().getConstraints().trim());
+        if (StringUtil.isNotBlank(((H2Table) param.getTable()).getConstraints())) {
+            definitions.add(((H2Table) param.getTable()).getConstraints().trim());
         }
         if (param.getChecks() != null) {
-            for (H2Check check : param.getChecks()) {
+            for (DBCheck check : param.getChecks()) {
                 if (check != null && !check.isDeleted() && !check.isInvalid()) {
-                    definitions.add(check.toConstraintSql());
+                    definitions.add(((H2Check) check).toConstraintSql());
                 }
             }
         }
         if (param.getForeignKeys() != null) {
-            for (H2ForeignKey foreignKey : param.getForeignKeys()) {
+            for (DBForeignKey foreignKey : param.getForeignKeys()) {
                 if (foreignKey != null && !foreignKey.isDeleted() && !foreignKey.isInvalid()) {
-                    definitions.add(foreignKey.toConstraintSql());
+                    definitions.add(((H2ForeignKey) foreignKey).toConstraintSql());
                 }
             }
         }
@@ -85,7 +91,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL列表
      */
-    public List<String> generate(H2CreateTableParam param) {
+    public List<String> generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -96,7 +102,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL语句
      */
-    public String generateSingle(H2CreateTableParam param) {
+    public String generateSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -107,7 +113,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(H2CreateTableParam param) {
+    public static List<String> generateSql(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         return new H2TableCreateSqlGenerator().generate(param);
     }
 
@@ -117,7 +123,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(H2CreateTableParam param) {
+    public static String generateSqlSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         return new H2TableCreateSqlGenerator().generateSingle(param);
     }
 
@@ -129,7 +135,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param constraints 表约束
      * @return SQL语句
      */
-    public static String createTable(String name, Collection<H2Column> columns,
+    public static String createTable(String name, Collection<? extends DBColumn> columns,
                                      String constraints) {
         return createTable(null, name, columns, constraints);
     }
@@ -143,7 +149,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param constraints 表约束
      * @return SQL 语句
      */
-    public static String createTable(String schema, String name, Collection<H2Column> columns,
+    public static String createTable(String schema, String name, Collection<? extends DBColumn> columns,
                                      String constraints) {
         H2GeneratorUtil.requireName(name);
         if (columns == null || columns.isEmpty()) {
@@ -152,9 +158,9 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
         List<String> definitions = new ArrayList<>();
         Map<String, String> renamedColumns = renamedColumns(columns);
         int identityCount = 0;
-        for (H2Column column : columns) {
+        for (DBColumn column : columns) {
             if (column != null) {
-                column.normalizeGeneratedAttributes();
+                ((H2Column) column).normalizeGeneratedAttributes();
             }
             validateColumn(column);
             if (column.isAutoIncrement()) {
@@ -185,14 +191,14 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @return 注释 SQL 列表
      */
     public static List<String> commentSql(String schema, String tableName,
-                                          String comment, Collection<H2Column> columns) {
+                                          String comment, Collection<? extends DBColumn> columns) {
         List<String> sqlList = new ArrayList<>();
         String tableComment = commentOnTableSql(schema, tableName, comment);
         if (tableComment != null) {
             sqlList.add(tableComment);
         }
         if (columns != null) {
-            for (H2Column column : columns) {
+            for (DBColumn column : columns) {
                 if (column == null || column.isDeleted()) {
                     continue;
                 }
@@ -233,7 +239,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param column 字段对象
      * @return 字段定义
      */
-    public static String columnDefinition(H2Column column) {
+    public static String columnDefinition(DBColumn column) {
         return columnDefinition(column, new LinkedHashMap<>());
     }
 
@@ -244,7 +250,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param renamedColumns    字段重命名映射
      * @return 字段定义
      */
-    public static String columnDefinition(H2Column column, Map<String, String> renamedColumns) {
+    public static String columnDefinition(DBColumn column, Map<String, String> renamedColumns) {
         StringBuilder sql = new StringBuilder(H2GeneratorUtil.quote(column.getName()));
         if (StringUtil.isNotBlank(column.getType())) {
             sql.append(' ').append(dataType(column));
@@ -258,15 +264,15 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
         if (!column.isNullable() && !column.isPrimaryKey()) {
             sql.append(" NOT NULL");
         }
-        if (column.isUnique()) {
+        if (((H2Column) column).isUnique()) {
             sql.append(" UNIQUE");
         }
         if (!column.isGenerated() && StringUtil.isNotBlank(column.getDefaultValueString())) {
             sql.append(" DEFAULT ").append(column.getDefaultValueString().trim());
         }
-        if (StringUtil.isNotBlank(column.getCheck())) {
+        if (StringUtil.isNotBlank(((H2Column) column).getCheck())) {
             sql.append(" CHECK (").append(H2GeneratorUtil.replaceColumnReferences(
-                    column.getCheck().trim(), renamedColumns)).append(')');
+                    ((H2Column) column).getCheck().trim(), renamedColumns)).append(')');
         }
         if (column.isGenerated()) {
             sql.append(" GENERATED ALWAYS AS (").append(H2GeneratorUtil.replaceColumnReferences(
@@ -282,7 +288,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param column 字段
      * @return 数据类型
      */
-    public static String dataType(H2Column column) {
+    public static String dataType(DBColumn column) {
         String type = column.getType().trim();
         if (type.contains("(") || column.getSize() == null || !column.supportSize()) {
             return type;
@@ -296,12 +302,12 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
         return value.append(')').toString();
     }
 
-    private static Map<String, String> renamedColumns(Collection<H2Column> columns) {
+    private static Map<String, String> renamedColumns(Collection<? extends DBColumn> columns) {
         Map<String, String> result = new LinkedHashMap<>();
         if (columns == null) {
             return result;
         }
-        for (H2Column column : columns) {
+        for (DBColumn column : columns) {
             if (column == null) {
                 continue;
             }
@@ -313,7 +319,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
         return result;
     }
 
-    private static void validateColumn(H2Column column) {
+    private static void validateColumn(DBColumn column) {
         if (column == null) {
             throw new IllegalArgumentException("H2 column is null");
         }
@@ -321,7 +327,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
         if (column.isGenerated() && StringUtil.isNotBlank(column.getDefaultValueString())) {
             throw new IllegalArgumentException("Generated column cannot have a default value");
         }
-        if (column.isGenerated() && (column.isPrimaryKey() || column.isUnique() || column.isAutoIncrement())) {
+        if (column.isGenerated() && (column.isPrimaryKey() || ((H2Column) column).isUnique() || column.isAutoIncrement())) {
             throw new IllegalArgumentException("Generated column cannot be a key or identity column");
         }
         if (column.isGenerated()) {

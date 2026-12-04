@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.oracle.handler;
 
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
@@ -8,7 +9,6 @@ import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
@@ -311,7 +311,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
                 data.put(column, sourceRecord.getValue(column.getName()));
             }
         }
-        OracleInsertRecordParam param = new OracleInsertRecordParam(null, this.targetSchema);
+        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>(null, this.targetSchema);
         param.setSchema(this.targetSchema);
         param.setTableName(tableName);
         param.setRecord(data);

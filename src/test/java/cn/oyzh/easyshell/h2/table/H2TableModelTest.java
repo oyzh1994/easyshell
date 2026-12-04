@@ -1,5 +1,11 @@
 package cn.oyzh.easyshell.h2.table;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.easyshell.h2.index.H2Index;
+import cn.oyzh.easyshell.h2.table.H2Table;
+import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.h2.check.H2Check;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
@@ -36,11 +42,11 @@ public class H2TableModelTest {
         H2Table table = new H2Table("ITEM");
         table.setDbName("PUBLIC");
 
-        H2CreateTableParam param = new H2CreateTableParam(table);
+        ShellTableCreateParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(new DBColumns<H2Column>(List.of(id)));
-        param.setChecks(DBObjects.of(List.of(check)));
-        param.setForeignKeys(DBObjects.of(List.of(foreignKey)));
+        param.setChecks(DBChecks.of(List.of(check)));
+        param.setForeignKeys(DBForeignKeys.of(List.of(foreignKey)));
 
         assertEquals(1, param.getColumns().size());
         assertEquals(1, param.getChecks().size());

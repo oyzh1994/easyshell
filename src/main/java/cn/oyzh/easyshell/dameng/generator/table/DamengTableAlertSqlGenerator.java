@@ -1,14 +1,20 @@
 package cn.oyzh.easyshell.dameng.generator.table;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.check.DamengCheck;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
 import cn.oyzh.easyshell.dameng.index.DamengIndex;
-import cn.oyzh.easyshell.dameng.table.DamengAlertTableParam;
+import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
-import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
@@ -31,8 +37,8 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void _generate(DamengAlertTableParam param) {
-        DamengTable table = param.getTable();
+    private void _generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        DamengTable table = (DamengTable) param.getTable();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
         // 修改字段
         if (param.columnChanged()) {
@@ -83,10 +89,10 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void triggerHandle(DamengAlertTableParam param) {
-        DBObjects<DamengTrigger> triggers = param.getTriggers();
+    protected void triggerHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         // 删除、变更的语句先执行，否则可能异常
-        for (DamengTrigger trigger : triggers) {
+        for (DBTrigger trigger : triggers) {
             if (DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 builder.append("DROP TRIGGER ")
@@ -119,7 +125,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void columnHandle(DamengAlertTableParam param) {
+    protected void columnHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
@@ -129,7 +135,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
                 .append(fullName)
                 .append(" ");
         len = builder.length();
-        for (DamengColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isChanged(column) && column.isNameChanged()) {
                 // 达梦 RENAME COLUMN 只支持 old TO new，不含类型信息
                 builder.append(" RENAME COLUMN ")
@@ -153,7 +159,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
                 .append(fullName)
                 .append(" ");
         len = builder.length();
-        for (DamengColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isDeleted(column)) {
                 builder.append(" DROP COLUMN ")
                         .append(DBUtil.wrap(column.getName(), DBDialect.DAMENG))
@@ -175,8 +181,8 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
                 .append(" ");
         builder.append(" ADD COLUMN (\n");
         len = builder.length();
-        for (DamengColumn column : param.getColumns()) {
-            if (column.requiresGeneratedColumnRebuild()) {
+        for (DBColumn column : param.getColumns()) {
+            if (((DamengColumn) column).requiresGeneratedColumnRebuild()) {
                 StringBuilder drop = new StringBuilder("ALTER TABLE ")
                         .append(fullName)
                         .append(" DROP COLUMN ")
@@ -186,8 +192,8 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
                 this.sqlList.add(drop.toString());
             }
         }
-        for (DamengColumn column : param.getColumns()) {
-            if (DBObjectList.isCreated(column) || column.requiresGeneratedColumnRebuild()) {
+        for (DBColumn column : param.getColumns()) {
+            if (DBObjectList.isCreated(column) || ((DamengColumn) column).requiresGeneratedColumnRebuild()) {
                 builder.append("\t");
                 builder.append(DBUtil.wrap(column.getName(), DBDialect.DAMENG));
                 this.appendColumnType(builder, column, true);
@@ -202,8 +208,8 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 修改字段
-        for (DamengColumn column : param.getColumns()) {
-            if (DBObjectList.isChanged(column) && !column.requiresGeneratedColumnRebuild()) {
+        for (DBColumn column : param.getColumns()) {
+            if (DBObjectList.isChanged(column) && !((DamengColumn) column).requiresGeneratedColumnRebuild()) {
                 StringUtil.clear(builder);
                 if (param.isExistAutoIncrement()) {
                     boolean dropIdentity = false;
@@ -254,7 +260,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 注释
-        for (DamengColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isChanged(column) || DBObjectList.isCreated(column)) {
                 if (column.hasComment() && column.isCommentChanged()) {
                     String commentSql = """
@@ -275,7 +281,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void primaryKeyHandle(DamengAlertTableParam param) {
+    protected void primaryKeyHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
@@ -296,7 +302,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         builder.append("ALTER TABLE ").append(tableFullName).append(" ");
         builder.append(" ADD PRIMARY KEY (");
         len = builder.length();
-        for (DamengColumn column : param.primaryKeys()) {
+        for (DBColumn column : param.primaryKeys()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.DAMENG));
             if (column.supportKeySize()) {
                 if (column.getPrimaryKeySize() != null) {
@@ -321,12 +327,12 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void indexHandle(DamengAlertTableParam param) {
-        DBObjects<DamengIndex> indexes = param.getIndexes();
+    protected void indexHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
 
         // 删除索引
-        for (DamengIndex index : indexes) {
+        for (DBIndex index : indexes) {
             // 索引删除用独立DROP INDEX语句（达梦不支持 ALTER TABLE DROP INDEX）
             if (DBObjectList.isDeleted(index) || DBObjectList.isChanged(index)) {
                 StringBuilder builder = new StringBuilder("DROP INDEX ");
@@ -337,15 +343,15 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 新增、编辑索引
-        for (DamengIndex index : indexes) {
+        for (DBIndex index : indexes) {
             // 索引新增用独立CREATE INDEX语句
             if (DBObjectList.isCreated(index) || DBObjectList.isChanged(index)) {
                 StringBuilder builder = new StringBuilder("CREATE ");
                 if (index.isUnique()) {
                     builder.append("UNIQUE ");
                 }
-                if (StringUtil.isNotBlank(index.methodPrefix())) {
-                    builder.append(index.methodPrefix()).append(" ");
+                if (StringUtil.isNotBlank(((DamengIndex) index).methodPrefix())) {
+                    builder.append(((DamengIndex) index).methodPrefix()).append(" ");
                 }
                 builder.append("INDEX ")
                         .append(DBUtil.wrap(index.getName(), DBDialect.DAMENG))
@@ -367,13 +373,13 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void foreignKeyHandle(DamengAlertTableParam param) {
-        DBObjects<DamengForeignKey> foreignKeys = param.getForeignKeys();
+    protected void foreignKeyHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
 
         // 删除外键
-        for (DamengForeignKey foreignKey : foreignKeys) {
+        for (DBForeignKey foreignKey : foreignKeys) {
             if (DBObjectList.isDeleted(foreignKey) || DBObjectList.isChanged(foreignKey)) {
                 String fkName = foreignKey.originalName();
                 // 名称为null是临时数据
@@ -389,7 +395,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 新增外键
-        for (DamengForeignKey foreignKey : foreignKeys) {
+        for (DBForeignKey foreignKey : foreignKeys) {
             if (DBObjectList.isCreated(foreignKey) || DBObjectList.isChanged(foreignKey)) {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
@@ -423,13 +429,13 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void checkHandle(DamengAlertTableParam param) {
+    protected void checkHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
-        DBObjects<DamengCheck> checks = param.getChecks();
+        DBChecks<? extends DBCheck> checks = param.getChecks();
 
         // 删除检查
-        for (DamengCheck check : checks) {
+        for (DBCheck check : checks) {
             if (DBObjectList.isDeleted(check) || DBObjectList.isChanged(check)) {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
@@ -441,7 +447,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 新增、编辑检查
-        for (DamengCheck check : checks) {
+        for (DBCheck check : checks) {
             if (DBObjectList.isCreated(check) || DBObjectList.isChanged(check)) {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
@@ -463,7 +469,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      * @param column  列
      * @param created 是否为新增列
      */
-    private void appendColumnType(StringBuilder builder, DamengColumn column, boolean created) {
+    private void appendColumnType(StringBuilder builder, DBColumn column, boolean created) {
         builder.append(" ").append(column.getType());
         if (column.supportSize() && column.getSize() != null) {
             builder.append("(").append(column.getSize());
@@ -505,7 +511,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public List<String> generate(DamengAlertTableParam param) {
+    public List<String> generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -516,7 +522,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public String generateSingle(DamengAlertTableParam param) {
+    public String generateSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -527,7 +533,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public static List<String> generateSql(DamengAlertTableParam param) {
+    public static List<String> generateSql(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         return new DamengTableAlertSqlGenerator().generate(param);
     }
 
@@ -537,7 +543,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public static String generateSqlSingle(DamengAlertTableParam param) {
+    public static String generateSqlSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         return new DamengTableAlertSqlGenerator().generateSingle(param);
     }
 

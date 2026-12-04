@@ -67,7 +67,7 @@ public class Db2DataAdapter implements ShellDataAdapter {
             case FUNCTION -> dbClient.selectFunctions(null, schema);
             case PROCEDURE -> dbClient.selectProcedures(null, schema);
             case TRIGGER -> dbClient.selectTriggers(null, schema, null);
-            case SEQUENCE -> dbClient.selectSequences(schema);
+            case SEQUENCE -> dbClient.selectSequencesSimple(null, schema);
             case CUSTOM_TYPE -> dbClient.selectTypes(null, schema);
             default -> List.of();
         };

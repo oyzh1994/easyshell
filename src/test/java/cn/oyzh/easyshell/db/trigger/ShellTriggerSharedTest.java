@@ -1,4 +1,11 @@
 package cn.oyzh.easyshell.db.trigger;
+import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
+import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
+import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
+import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
+import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
+import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
+import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;

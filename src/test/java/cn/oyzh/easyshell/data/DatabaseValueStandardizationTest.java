@@ -1,4 +1,5 @@
 package cn.oyzh.easyshell.data;
+import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;

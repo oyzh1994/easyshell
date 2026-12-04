@@ -1,11 +1,17 @@
 package cn.oyzh.easyshell.sqlite.generator.table;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
+import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
-import cn.oyzh.easyshell.sqlite.table.SQLiteCreateTableParam;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.fx.db.DBSqlGenerator;
 
 import java.util.ArrayList;
@@ -28,22 +34,22 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建表参数
      */
-    private void _generate(SQLiteCreateTableParam param) {
+    private void _generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this.sqlList = new ArrayList<>();
-        this.sqlBuilder = new StringBuilder(createTable(param.tableName(), param.getColumns(),
-                param.getTable().getConstraints(), param.getTable().isWithoutRowid(),
-                param.getTable().isStrict()));
+        this.sqlBuilder = new StringBuilder(createTable(param.tableName(), new ArrayList<>(param.getColumns()),
+                ((SQLiteTable) param.getTable()).getConstraints(), ((SQLiteTable) param.getTable()).isWithoutRowid(),
+                ((SQLiteTable) param.getTable()).isStrict()));
         if (param.hasIndex()) {
-            for (SQLiteIndex index : param.getIndexes()) {
+            for (DBIndex index : param.getIndexes()) {
                 if (!index.isDeleted() && StringUtil.isNotBlank(index.getDefinition())) {
-                    this.sqlList.add(index.normalizedDefinition(null, param.tableName()));
+                    this.sqlList.add(((SQLiteIndex) index).normalizedDefinition(null, param.tableName()));
                 }
             }
         }
         if (param.hasTrigger()) {
-            for (SQLiteTrigger trigger : param.getTriggers()) {
+            for (DBTrigger trigger : param.getTriggers()) {
                 if (!trigger.isDeleted() && StringUtil.isNotBlank(trigger.getDefinition())) {
-                    this.sqlList.add(trigger.normalizedDefinition(null, param.tableName()));
+                    this.sqlList.add(((SQLiteTrigger) trigger).normalizedDefinition(null, param.tableName()));
                 }
             }
         }
@@ -55,7 +61,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL列表
      */
-    public List<String> generate(SQLiteCreateTableParam param) {
+    public List<String> generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -66,7 +72,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL语句
      */
-    public String generateSingle(SQLiteCreateTableParam param) {
+    public String generateSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -77,7 +83,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(SQLiteCreateTableParam param) {
+    public static List<String> generateSql(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         return new SQLiteTableCreateSqlGenerator().generate(param);
     }
 
@@ -87,7 +93,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(SQLiteCreateTableParam param) {
+    public static String generateSqlSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         return new SQLiteTableCreateSqlGenerator().generateSingle(param);
     }
 
@@ -101,7 +107,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      * @param strict       是否为STRICT表
      * @return SQL语句
      */
-    public static String createTable(String name, Collection<SQLiteColumn> columns,
+    public static String createTable(String name, Collection<? extends DBColumn> columns,
                                      String constraints, boolean withoutRowid, boolean strict) {
         SQLiteGeneratorUtil.requireName(name);
         if (columns == null || columns.isEmpty()) {
@@ -112,9 +118,9 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
         int primaryKeyCount = 0;
         int autoIncrementCount = 0;
         boolean tablePrimaryKey = containsTablePrimaryKey(constraints);
-        for (SQLiteColumn column : columns) {
+        for (DBColumn column : columns) {
             if (column != null) {
-                column.normalizeGeneratedAttributes();
+                ((SQLiteColumn) column).normalizeGeneratedAttributes();
             }
             validateColumn(column);
             if (column.isPrimaryKey() && !tablePrimaryKey) {
@@ -166,7 +172,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      * @param column 字段对象
      * @return 字段定义
      */
-    public static String columnDefinition(SQLiteColumn column) {
+    public static String columnDefinition(DBColumn column) {
         return columnDefinition(column, true);
     }
 
@@ -177,7 +183,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      * @param includePrimaryKey 是否包含主键定义
      * @return 字段定义
      */
-    public static String columnDefinition(SQLiteColumn column, boolean includePrimaryKey) {
+    public static String columnDefinition(DBColumn column, boolean includePrimaryKey) {
         Map<String, String> renamedColumns = new LinkedHashMap<>();
         String originalName = StringUtil.blankToDefault(column.originalName(), column.getName());
         if (!StringUtil.equals(originalName, column.getName())) {
@@ -186,7 +192,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
         return columnDefinition(column, includePrimaryKey, renamedColumns);
     }
 
-    private static String columnDefinition(SQLiteColumn column, boolean includePrimaryKey,
+    private static String columnDefinition(DBColumn column, boolean includePrimaryKey,
                                            Map<String, String> renamedColumns) {
         StringBuilder sql = new StringBuilder(SQLiteGeneratorUtil.quote(column.getName()));
         if (StringUtil.isNotBlank(column.getType())) {
@@ -205,18 +211,18 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
         if (!column.isNullable() && (!includePrimaryKey || !column.isPrimaryKey())) {
             sql.append(" NOT NULL");
         }
-        if (column.isUnique()) {
+        if (((SQLiteColumn) column).isUnique()) {
             sql.append(" UNIQUE");
         }
         if (!column.isGenerated() && StringUtil.isNotBlank(column.getDefaultValueString())) {
             sql.append(" DEFAULT ").append(column.getDefaultValueString().trim());
         }
-        if (StringUtil.isNotBlank(column.getCollate())) {
-            sql.append(" COLLATE ").append(column.getCollate().trim());
+        if (StringUtil.isNotBlank(((SQLiteColumn) column).getCollate())) {
+            sql.append(" COLLATE ").append(((SQLiteColumn) column).getCollate().trim());
         }
-        if (StringUtil.isNotBlank(column.getCheck())) {
+        if (StringUtil.isNotBlank(((SQLiteColumn) column).getCheck())) {
             sql.append(" CHECK (").append(SQLiteGeneratorUtil.replaceColumnReferences(
-                    column.getCheck().trim(), renamedColumns)).append(')');
+                    ((SQLiteColumn) column).getCheck().trim(), renamedColumns)).append(')');
         }
         if (column.isGenerated()) {
             String storage = StringUtil.blankToDefault(column.getGeneratedStorage(), "VIRTUAL");
@@ -227,12 +233,12 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
         return sql.toString();
     }
 
-    private static Map<String, String> renamedColumns(Collection<SQLiteColumn> columns) {
+    private static Map<String, String> renamedColumns(Collection<? extends DBColumn> columns) {
         Map<String, String> result = new LinkedHashMap<>();
         if (columns == null) {
             return result;
         }
-        for (SQLiteColumn column : columns) {
+        for (DBColumn column : columns) {
             if (column == null) {
                 continue;
             }
@@ -249,7 +255,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
                 .matcher(constraints).find();
     }
 
-    private static void validateColumn(SQLiteColumn column) {
+    private static void validateColumn(DBColumn column) {
         if (column == null) {
             throw new IllegalArgumentException("SQLite column is null");
         }
@@ -257,7 +263,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
         if (column.isGenerated() && StringUtil.isNotBlank(column.getDefaultValueString())) {
             throw new IllegalArgumentException("Generated column cannot have a default value");
         }
-        if (column.isGenerated() && (column.isPrimaryKey() || column.isUnique() || column.isAutoIncrement())) {
+        if (column.isGenerated() && (column.isPrimaryKey() || ((SQLiteColumn) column).isUnique() || column.isAutoIncrement())) {
             throw new IllegalArgumentException("Generated column cannot be a key or unique column");
         }
         if (column.isGenerated()) {

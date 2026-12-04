@@ -1,5 +1,11 @@
 package cn.oyzh.easyshell.mariadb;
 
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -38,15 +44,10 @@ import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbAlertProcedureParam;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbCreateProcedureParam;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
-import cn.oyzh.easyshell.mariadb.record.MariadbDeleteRecordParam;
-import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordFilter;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-import cn.oyzh.easyshell.mariadb.record.MariadbUpdateRecordParam;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
-import cn.oyzh.easyshell.mariadb.table.MariadbAlertTableParam;
-import cn.oyzh.easyshell.mariadb.table.MariadbCreateTableParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
 import cn.oyzh.easyshell.mariadb.view.MariadbAlertViewParam;
@@ -616,7 +617,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertFunction(MariadbAlertFunctionParam param) {
+    public void alertFunction(ShellFunctionAlertParam<?> param) {
         Connection connection = null;
         try {
             connection = this.connection(param.getDbName(), null);
@@ -891,8 +892,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                     SELECT
                         COUNT(*)
                     FROM
-                        `INFORMATION_SCHEMA`.`EVENTS` 
-                    WHERE 
+                        `INFORMATION_SCHEMA`.`EVENTS`
+                    WHERE
                         `EVENT_SCHEMA` = ?
                     """;
             this.printSql(sql);
@@ -1270,12 +1271,12 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             //if (param.isFull()) {
             String sql = """
                     SELECT
-                        `AUTO_INCREMENT`, `ROW_FORMAT`, `TABLE_COLLATION`, `TABLE_NAME`, `TABLE_COMMENT`, `ENGINE` 
-                    FROM 
-                        information_schema.TABLES 
-                    WHERE 
-                        `TABLE_SCHEMA` = ? 
-                    AND 
+                        `AUTO_INCREMENT`, `ROW_FORMAT`, `TABLE_COLLATION`, `TABLE_NAME`, `TABLE_COMMENT`, `ENGINE`
+                    FROM
+                        information_schema.TABLES
+                    WHERE
+                        `TABLE_SCHEMA` = ?
+                    AND
                         `TABLE_TYPE` != 'VIEW'
                     """;
             this.printSql(sql);
@@ -1517,9 +1518,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 受影响行数
      */
-    public int insertRecord(ShellRecordInsertParam<?> p) {
+    public long insertRecord(ShellRecordInsertParam<?> p) {
         @SuppressWarnings("unchecked")
-        MariadbInsertRecordParam param = (MariadbInsertRecordParam) p;
+        ShellRecordInsertParam<?> param = (ShellRecordInsertParam<?>) p;
         if (param == null || param.getRecord() == null) {
             return 0;
         }
@@ -1553,7 +1554,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 DBUtil.setVal(statement, valueForBinding(param.getRecord(), colName), index++);
             }
             int count = statement.executeUpdate();
-            MariadbRecordPrimaryKey primaryKey = param.getPrimaryKey();
+            MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
             // 处理自动递增值
             if (primaryKey != null && primaryKey.shouldReturnData()) {
                 Long newId = this.getGeneratedKeys(statement);
@@ -1573,9 +1574,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 受影响行数
      */
-    public int deleteRecord(ShellRecordDeleteParam<?> p) {
+    public long deleteRecord(ShellRecordDeleteParam<?> p) {
         @SuppressWarnings("unchecked")
-        MariadbDeleteRecordParam param = (MariadbDeleteRecordParam) p;
+        ShellRecordDeleteParam<?> param = (ShellRecordDeleteParam<?>) p;
         try {
             int updateCount;
             String dbName = param.getDbName();
@@ -1608,7 +1609,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 }
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
-                MariadbRecordPrimaryKey primaryKey = param.getPrimaryKey();
+                MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
                 builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
                         .append(" = ?");
                 String sql = builder.toString();
@@ -1631,9 +1632,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 受影响行数
      */
-    public int updateRecord(ShellRecordUpdateParam<?> p) {
+    public long updateRecord(ShellRecordUpdateParam<?> p) {
         @SuppressWarnings("unchecked")
-        MariadbUpdateRecordParam param = (MariadbUpdateRecordParam) p;
+        ShellRecordUpdateParam<?> param = (ShellRecordUpdateParam<?>) p;
         try {
             int updateCount;
             String dbName = param.getDbName();
@@ -1683,7 +1684,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 updateCount = DBUtil.executeUpdate(statement);
                 IOUtil.close(statement);
             } else {
-                MariadbRecordPrimaryKey primaryKey = param.getPrimaryKey();
+                MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
                 builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect())).append(" = ?");
                 builder.append(" LIMIT 1");
                 String sql = builder.toString();
@@ -1927,9 +1928,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                         ENGINE
                     FROM
                         information_schema.ENGINES
-                    WHERE 
-                        SUPPORT = 'YES' 
-                    OR 
+                    WHERE
+                        SUPPORT = 'YES'
+                    OR
                         SUPPORT = 'DEFAULT'
                     """;
             this.printSql(sql);
@@ -2175,7 +2176,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             String viewName = param.getViewName();
             String sql = """
                     SELECT
-                        t.`TABLE_NAME`, 
+                        t.`TABLE_NAME`,
                         t.`TABLE_COMMENT`,
                         v.`IS_UPDATABLE` AS `UPDATABLE`,
                         v.`CHECK_OPTION` AS `CHECK_OPTION`,
@@ -2183,9 +2184,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                         v.`SECURITY_TYPE` AS `SECURITY_TYPE`
                     FROM
                         information_schema.`TABLES` t
-                    LEFT JOIN 
+                    LEFT JOIN
                         information_schema.`VIEWS` v
-                    ON 
+                    ON
                         t.`TABLE_NAME` = v.`TABLE_NAME`
                     WHERE
                         t.`TABLE_TYPE` = 'VIEW'
@@ -2278,7 +2279,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             List<MariadbView> list = new ArrayList<>();
             String sql = """
                     SELECT
-                        t.`TABLE_NAME`, 
+                        t.`TABLE_NAME`,
                         t.`TABLE_COMMENT`,
                         v.`IS_UPDATABLE` AS `UPDATABLE`,
                         v.`CHECK_OPTION` AS `CHECK_OPTION`,
@@ -2286,11 +2287,11 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                         v.`SECURITY_TYPE` AS `SECURITY_TYPE`
                     FROM
                         information_schema.`TABLES` t
-                    LEFT JOIN 
+                    LEFT JOIN
                         information_schema.`VIEWS` v
-                    ON 
+                    ON
                         t.`TABLE_NAME` = v.`TABLE_NAME`
-                    AND 
+                    AND
                         t.`TABLE_SCHEMA` = v.`TABLE_SCHEMA`
                     WHERE
                         t.`TABLE_TYPE` = 'VIEW'
@@ -3265,8 +3266,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
-        MariadbCreateTableParam param = (MariadbCreateTableParam) p;
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> p) {
+        ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) p;
         Connection connection = null;
         try {
             String dbName = param.dbName();
@@ -3292,7 +3293,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertTable(MariadbAlertTableParam param) {
+    public void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         Connection connection = null;
         try {
             List<String> sqlList = MariadbTableAlertSqlGenerator.generateSql(param);
@@ -4412,7 +4413,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             String dbName = param.getDbName();
             String tableName = param.getTableName();
             Connection connection = this.connection(dbName, null);
-            MariadbRecordPrimaryKey primaryKey = param.getPrimaryKey();
+            MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(dbName, tableName, this.dialect()))
                     .append(" WHERE ")
@@ -4565,11 +4566,13 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             table.setName(newTableName);
 
             // 克隆表结构的检查、外键、触发器
-            MariadbAlertTableParam alertTableParam = new MariadbAlertTableParam(table);
+            ShellTableAlertParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> alertTableParam = new ShellTableAlertParam<>(table);
             alertTableParam.setTable(table);
-            alertTableParam.setChecks(DBObjects.of(checks));
-            alertTableParam.setTriggers(DBObjects.of(triggers));
-            alertTableParam.setForeignKeys(DBObjects.of(foreignKeys));
+            alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new ShellColumnSelectParam(schema, schema, newTableName))));
+            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new ShellIndexSelectParam(schema, schema, newTableName))));
+            alertTableParam.setChecks(DBChecks.of(checks));
+            alertTableParam.setTriggers(DBTriggers.of(triggers));
+            alertTableParam.setForeignKeys(DBForeignKeys.of(foreignKeys));
             this.alertTable(alertTableParam);
 
             // 克隆数据

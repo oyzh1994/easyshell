@@ -7,11 +7,11 @@
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlDeleteRecordParam;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlInsertRecordParam;
+//import cn.oyzh.easyshell.postgresql.record.ShellRecordDeleteParam<?>;
+//import cn.oyzh.easyshell.postgresql.record.ShellRecordInsertParam<?>;
 //import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 //import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
-//import cn.oyzh.easyshell.postgresql.record.PostgresqlUpdateRecordParam;
+//import cn.oyzh.easyshell.postgresql.record.ShellRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
 //import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -237,7 +237,7 @@
 //    private void insertRecord(PostgresqlRecord record) {
 //        DBRecordData recordData = record.getRecordData();
 //        PostgresqlRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        PostgresqlInsertRecordParam param = new PostgresqlInsertRecordParam();
+//        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>();
 //        param.setRecord(recordData);
 //        param.setPrimaryKey(primaryKey);
 //        param.setSchema(this.result.schema());
@@ -261,7 +261,7 @@
 //    private void updateRecord(PostgresqlRecord record) {
 //        // 获取主键
 //        PostgresqlRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        PostgresqlUpdateRecordParam param = new PostgresqlUpdateRecordParam();
+//        ShellRecordUpdateParam<?> param = new ShellRecordUpdateParam<>();
 //        param.setSchema(this.result.schema());
 //        param.setTableName(this.result.tableName());
 //        // 主键存在，则根据主键更新
@@ -465,7 +465,7 @@
 //        } else {
 //            // 获取主键
 //            PostgresqlRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//            PostgresqlDeleteRecordParam param = new PostgresqlDeleteRecordParam();
+//            ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>();
 //            param.setSchema(this.result.schema());
 //            param.setTableName(this.result.tableName());
 //            param.setPrimaryKey(primaryKey);

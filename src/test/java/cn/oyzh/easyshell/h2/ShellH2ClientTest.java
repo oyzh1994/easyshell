@@ -1,5 +1,10 @@
 package cn.oyzh.easyshell.h2;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
 
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.check.H2Check;
@@ -9,13 +14,10 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.h2.database.H2Database;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.index.H2IndexControl;
-import cn.oyzh.easyshell.h2.record.H2InsertRecordParam;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.routine.H2Routine;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
-import cn.oyzh.easyshell.h2.table.H2AlertTableParam;
-import cn.oyzh.easyshell.h2.table.H2CreateTableParam;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.view.H2View;
@@ -225,7 +227,7 @@ public class ShellH2ClientTest {
             Assert.assertEquals("10", altered.getIncrement());
             Assert.assertEquals("9", altered.getCacheSize());
             Assert.assertEquals("200", altered.getCurrentValue());
-            Object nextValue = client.executeSql("SELECT NEXT VALUE FOR APP.SEQ_ORDER")
+            Object nextValue = client.executeSql(null, client.schema(), "SELECT NEXT VALUE FOR APP.SEQ_ORDER")
                     .getResults().getFirst().getRecords().getFirst()
                     .getRecordData().values().iterator().next();
             Assert.assertEquals(200L, ((Number) nextValue).longValue());
@@ -304,10 +306,10 @@ public class ShellH2ClientTest {
 
         H2Table target = new H2Table("T");
         target.setDbName("PUBLIC");
-        H2AlertTableParam param = new H2AlertTableParam(target);
+        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableAlertParam<>(target);
         param.setTable(target);
-        param.setColumns(new DBColumns<>(client.selectColumns(null, "PUBLIC", "T")));
-        param.setChecks(DBObjects.of(List.of(check)));
+        param.setColumns(DBColumns.of(client.selectColumns(null, "PUBLIC", "T")));
+        param.setChecks(DBChecks.of(List.of(check)));
         param.getTable().setOriginalName("T");
         client.alertTable(param);
 
@@ -330,9 +332,9 @@ public class ShellH2ClientTest {
         H2Table table = new H2Table("COMMENT_TABLE");
         table.setDbName("PUBLIC");
         table.setComment("table comment");
-        H2CreateTableParam createParam = new H2CreateTableParam(table);
+        ShellTableCreateParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> createParam = new ShellTableCreateParam<>(table);
         createParam.setTable(table);
-        createParam.setColumns(new DBColumns<>(List.of(id, name)));
+        createParam.setColumns(DBColumns.of(List.of(id, name)));
         client.createTable(createParam);
 
         H2Table loaded = client.selectTable("PUBLIC", null, "COMMENT_TABLE");
@@ -354,10 +356,10 @@ public class ShellH2ClientTest {
         H2Table target = new H2Table("COMMENT_TABLE");
         target.setDbName("PUBLIC");
         target.setComment("updated table comment");
-        H2AlertTableParam alertParam = new H2AlertTableParam(target);
+        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> alertParam = new ShellTableAlertParam<>(target);
         alertParam.setTable(target);
-        alertParam.setComment(target.getComment());
-        alertParam.setColumns(new DBColumns<>(columns));
+        alertParam.getTable().setComment(target.getComment());
+        alertParam.setColumns(DBColumns.of(columns));
         alertParam.getTable().setOriginalName("COMMENT_TABLE");
         client.alertTable(alertParam);
 
@@ -367,7 +369,7 @@ public class ShellH2ClientTest {
                 .filter(column -> "NAME".equals(column.getName()))
                 .findFirst().orElseThrow().getComment());
         target.setComment(null);
-        alertParam.setComment(null);
+        alertParam.getTable().setComment(null);
         alertParam.getTable().setOriginalName("COMMENT_TABLE");
         client.alertTable(alertParam);
         Assert.assertNull(client.selectTable("PUBLIC", null, "COMMENT_TABLE").getComment());
@@ -389,9 +391,9 @@ public class ShellH2ClientTest {
         amount.setCheck("AMOUNT >= 0");
         H2Table table = new H2Table("COLUMN_CHECK");
         table.setDbName("PUBLIC");
-        H2CreateTableParam createParam = new H2CreateTableParam(table);
+        ShellTableCreateParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> createParam = new ShellTableCreateParam<>(table);
         createParam.setTable(table);
-        createParam.setColumns(new DBColumns<>(List.of(id, amount)));
+        createParam.setColumns(DBColumns.of(List.of(id, amount)));
         client.createTable(createParam);
 
         H2Table loaded = client.selectTable("PUBLIC", null, "COLUMN_CHECK");
@@ -407,9 +409,9 @@ public class ShellH2ClientTest {
         loadedAmount.setCheck("AMOUNT >= 10");
         H2Table target = new H2Table("COLUMN_CHECK");
         target.setDbName("PUBLIC");
-        H2AlertTableParam alertParam = new H2AlertTableParam(target);
+        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> alertParam = new ShellTableAlertParam<>(target);
         alertParam.setTable(target);
-        alertParam.setColumns(new DBColumns<>(loadedColumns));
+        alertParam.setColumns(DBColumns.of(loadedColumns));
         alertParam.getTable().setOriginalName("COLUMN_CHECK");
         client.alertTable(alertParam);
         H2Column updated = client.selectColumns(null, "PUBLIC", "COLUMN_CHECK").stream()
@@ -447,7 +449,7 @@ public class ShellH2ClientTest {
         H2Column column = client.selectColumns(null, "PUBLIC", "t2").getFirst();
         DBRecordData record = new DBRecordData();
         record.put(column, "x");
-        H2InsertRecordParam insert = new H2InsertRecordParam("PUBLIC", null);
+        ShellRecordInsertParam<H2RecordPrimaryKey> insert = new ShellRecordInsertParam<>("PUBLIC", null);
         insert.setTableName("t2");
         insert.setDbName("PUBLIC");
         insert.setRecord(record);
@@ -471,8 +473,8 @@ public class ShellH2ClientTest {
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
         Assert.assertTrue(client.isConnected());
-        client.executeSql("CREATE TABLE t1(id INT PRIMARY KEY, name VARCHAR(20))");
-        client.executeSql("INSERT INTO t1 VALUES(1, 'a')");
+        client.executeSql(null, client.schema(), "CREATE TABLE t1(id INT PRIMARY KEY, name VARCHAR(20))");
+        client.executeSql(null, client.schema(), "INSERT INTO t1 VALUES(1, 'a')");
         client.close();
         Assert.assertFalse(client.isConnected());
 
@@ -485,7 +487,7 @@ public class ShellH2ClientTest {
         ShellH2Client readonlyClient = new ShellH2Client(this.connect(file, true, false));
         readonlyClient.start(5);
         Assert.assertTrue(readonlyClient.isConnected());
-        DBQueryResults<ShellH2ExecuteResult> results = readonlyClient.executeSql("INSERT INTO t1 VALUES(2, 'b')");
+        DBQueryResults<ShellH2ExecuteResult> results = readonlyClient.executeSql(null, readonlyClient.schema(), "INSERT INTO t1 VALUES(2, 'b')");
         Assert.assertFalse(results.isSuccess());
         readonlyClient.close();
     }
@@ -515,16 +517,16 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("meta");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSql("""
+        client.executeSql(null, client.schema(), """
                 CREATE TABLE "user"(
                     "id" INT PRIMARY KEY,
                     "name" VARCHAR(50) NOT NULL,
                     "score" DECIMAL(10,2) DEFAULT 0,
                     "remark" VARCHAR(100)
                 )""");
-        client.executeSql("CREATE VIEW \"user_view\" AS SELECT \"id\", \"name\" FROM \"user\"");
-        client.executeSql("INSERT INTO \"user\" VALUES(1, '张三', 88.5, '备注')");
-        client.executeSql("INSERT INTO \"user\" VALUES(2, '李四', NULL, NULL)");
+        client.executeSql(null, client.schema(), "CREATE VIEW \"user_view\" AS SELECT \"id\", \"name\" FROM \"user\"");
+        client.executeSql(null, client.schema(), "INSERT INTO \"user\" VALUES(1, '张三', 88.5, '备注')");
+        client.executeSql(null, client.schema(), "INSERT INTO \"user\" VALUES(2, '李四', NULL, NULL)");
 
         List<H2Table> tables = client.selectTables();
         Assert.assertEquals(1, tables.size());
@@ -626,10 +628,10 @@ public class ShellH2ClientTest {
         check.setChanged(true);
 
         H2Table target = new H2Table("T");
-        H2AlertTableParam param = new H2AlertTableParam(target);
+        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableAlertParam<>(target);
         param.setTable(target);
-        param.setColumns(new DBColumns<>(columns));
-        param.setChecks(DBObjects.of(List.of(check)));
+        param.setColumns(DBColumns.of(columns));
+        param.setChecks(DBChecks.of(List.of(check)));
         param.getTable().setOriginalName("t");
         client.alertTable(param);
 
@@ -656,9 +658,9 @@ public class ShellH2ClientTest {
         client.executeSqlSimple("CREATE INDEX idx_t1_a ON t1(a)");
 
         H2Table target = new H2Table("T1");
-        H2AlertTableParam param = new H2AlertTableParam(target);
+        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableAlertParam<>(target);
         param.setTable(target);
-        param.setColumns(new DBColumns<>(client.selectColumns("t1")));
+        param.setColumns(DBColumns.of(client.selectColumns("t1")));
         param.getTable().setOriginalName("t1");
         client.alertTable(param);
 
@@ -807,7 +809,7 @@ public class ShellH2ClientTest {
         client.start(5);
 
         // 多语句单事务：全部成功
-        DBQueryResults<ShellH2ExecuteResult> results = client.executeSql(
+        DBQueryResults<ShellH2ExecuteResult> results = client.executeSql(null, client.schema(),
                 "CREATE TABLE t(id INT PRIMARY KEY, v VARCHAR(10));"
                         + "INSERT INTO t VALUES(1, 'a');"
                         + "INSERT INTO t VALUES(2, 'b')");
@@ -816,13 +818,13 @@ public class ShellH2ClientTest {
         Assert.assertEquals(2, client.selectRowCount("t"));
 
         // 多语句失败回滚
-        DBQueryResults<ShellH2ExecuteResult> failed = client.executeSql(
+        DBQueryResults<ShellH2ExecuteResult> failed = client.executeSql(null, client.schema(),
                 "INSERT INTO t VALUES(3, 'c');INSERT INTO t VALUES(1, 'dup')");
         Assert.assertFalse(failed.isSuccess());
         Assert.assertEquals(2, client.selectRowCount("t"));
 
         // 错误语句记录错误信息
-        DBQueryResults<ShellH2ExecuteResult> error = client.executeSql("SELECT * FROM not_exists");
+        DBQueryResults<ShellH2ExecuteResult> error = client.executeSql(null, client.schema(), "SELECT * FROM not_exists");
         Assert.assertFalse(error.isSuccess());
         Assert.assertNotNull(error.getErrMsg());
         client.close();
@@ -836,8 +838,8 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("records");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSql("CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
-        client.executeSql("INSERT INTO t VALUES(1, 'a'),(2, 'b'),(3, 'c'),(4, NULL)");
+        client.executeSql(null, client.schema(), "CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
+        client.executeSql(null, client.schema(), "INSERT INTO t VALUES(1, 'a'),(2, 'b'),(3, 'c'),(4, NULL)");
 
         List<H2Column> columns = client.selectColumns("t");
         ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>("main", null);
@@ -852,7 +854,7 @@ public class ShellH2ClientTest {
         Assert.assertEquals(4, client.selectRecordCount(param));
 
         // 插入
-        H2InsertRecordParam insert = new H2InsertRecordParam("main", null);
+        ShellRecordInsertParam<H2RecordPrimaryKey> insert = new ShellRecordInsertParam<>("main", null);
         insert.setTableName("t");
         DBRecordData data = new DBRecordData();
         data.put(columns.get(0), 10);
@@ -877,8 +879,8 @@ public class ShellH2ClientTest {
         connect.setEnvironment("urlMode=mem\nschema=PUBLIC\n");
         ShellH2Client client = new ShellH2Client(connect);
         client.start(5);
-        client.executeSql("CREATE TABLE m(id INT PRIMARY KEY)");
-        client.executeSql("INSERT INTO m VALUES(1)");
+        client.executeSql(null, client.schema(), "CREATE TABLE m(id INT PRIMARY KEY)");
+        client.executeSql(null, client.schema(), "INSERT INTO m VALUES(1)");
         Assert.assertEquals(1, client.selectRowCount("m"));
         Assert.assertTrue(client.isConnected());
         client.close();
@@ -892,8 +894,8 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("life2");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSql("CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
-        client.executeSql("INSERT INTO t VALUES(1, 'a'),(2, 'b')");
+        client.executeSql(null, client.schema(), "CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
+        client.executeSql(null, client.schema(), "INSERT INTO t VALUES(1, 'a'),(2, 'b')");
 
         // 克隆结构+数据
         client.cloneTable("t", "t_copy", true);
@@ -927,9 +929,9 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("views");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSql("CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
-        client.executeSql("INSERT INTO t VALUES(1, 'a')");
-        client.executeSql("CREATE VIEW v AS SELECT id FROM t");
+        client.executeSql(null, client.schema(), "CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
+        client.executeSql(null, client.schema(), "INSERT INTO t VALUES(1, 'a')");
+        client.executeSql(null, client.schema(), "CREATE VIEW v AS SELECT id FROM t");
 
         client.renameView("v", "v2");
         Assert.assertNotNull(client.selectView("v2"));
@@ -950,9 +952,9 @@ public class ShellH2ClientTest {
         Path file = this.tempDir.resolve("identity");
         ShellH2Client client = new ShellH2Client(this.connect(file, false, true));
         client.start(5);
-        client.executeSql("CREATE TABLE g(id INT AUTO_INCREMENT PRIMARY KEY, price DECIMAL(10,2), "
+        client.executeSql(null, client.schema(), "CREATE TABLE g(id INT AUTO_INCREMENT PRIMARY KEY, price DECIMAL(10,2), "
                 + "price_with_tax DECIMAL(10,2) GENERATED ALWAYS AS (price * 1.1))");
-        client.executeSql("INSERT INTO g(price) VALUES(100)");
+        client.executeSql(null, client.schema(), "INSERT INTO g(price) VALUES(100)");
         Assert.assertEquals(1, client.selectRowCount("g"));
 
         List<H2Column> columns = client.selectColumns("g");
@@ -974,7 +976,7 @@ public class ShellH2ClientTest {
         Assert.assertTrue(record.getProperties().get(generated.getName()).isReadonly());
         Assert.assertFalse(record.getRecordData().columns().stream()
                 .anyMatch(name -> "price_with_tax".equalsIgnoreCase(name)));
-        ShellH2ExecuteResult queryResult = client.executeSql("SELECT * FROM g")
+        ShellH2ExecuteResult queryResult = client.executeSql(null, client.schema(), "SELECT * FROM g")
                 .getResults().getFirst();
         H2Column queryGenerated = queryResult.getColumns().column("price_with_tax");
         Assert.assertTrue(queryGenerated.isGenerated());
@@ -992,11 +994,11 @@ public class ShellH2ClientTest {
         Path target = this.tempDir.resolve("dst");
         ShellH2Client sourceClient = new ShellH2Client(this.connect(source, false, true));
         sourceClient.start(5);
-        sourceClient.executeSql("CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
-        sourceClient.executeSql("CREATE INDEX idx_t_name ON t(name)");
-        sourceClient.executeSql("CREATE VIEW v AS SELECT id FROM t");
-        sourceClient.executeSql("INSERT INTO t VALUES(1, 'a'),(2, 'b')");
-        sourceClient.executeSql("CREATE TABLE dst_tag(id INT PRIMARY KEY)");
+        sourceClient.executeSql(null, sourceClient.schema(), "CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
+        sourceClient.executeSql(null, sourceClient.schema(), "CREATE INDEX idx_t_name ON t(name)");
+        sourceClient.executeSql(null, sourceClient.schema(), "CREATE VIEW v AS SELECT id FROM t");
+        sourceClient.executeSql(null, sourceClient.schema(), "INSERT INTO t VALUES(1, 'a'),(2, 'b')");
+        sourceClient.executeSql(null, sourceClient.schema(), "CREATE TABLE dst_tag(id INT PRIMARY KEY)");
 
         ShellH2Client targetClient = new ShellH2Client(this.connect(target, false, true));
         targetClient.start(5);

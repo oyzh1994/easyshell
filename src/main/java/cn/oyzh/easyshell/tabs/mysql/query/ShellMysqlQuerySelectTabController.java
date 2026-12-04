@@ -7,11 +7,11 @@
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.mysql.column.MysqlColumn;
-//import cn.oyzh.easyshell.mysql.record.MysqlDeleteRecordParam;
-//import cn.oyzh.easyshell.mysql.record.MysqlInsertRecordParam;
+//import cn.oyzh.easyshell.mysql.record.ShellRecordDeleteParam<?>;
+//import cn.oyzh.easyshell.mysql.record.ShellRecordInsertParam<?>;
 //import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 //import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
-//import cn.oyzh.easyshell.mysql.record.MysqlUpdateRecordParam;
+//import cn.oyzh.easyshell.mysql.record.ShellRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.query.mysql.ShellMysqlExecuteResult;
 //import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -237,7 +237,7 @@
 //    private void insertRecord(MysqlRecord record) {
 //        DBRecordData recordData = record.getRecordData();
 //        MysqlRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        MysqlInsertRecordParam param = new MysqlInsertRecordParam();
+//        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>();
 //        param.setRecord(recordData);
 //        param.setPrimaryKey(primaryKey);
 //        param.setDbName(this.result.dbName());
@@ -261,7 +261,7 @@
 //    private void updateRecord(MysqlRecord record) {
 //        // 获取主键
 //        MysqlRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        MysqlUpdateRecordParam param = new MysqlUpdateRecordParam();
+//        ShellRecordUpdateParam<?> param = new ShellRecordUpdateParam<>();
 //        param.setDbName(this.result.dbName());
 //        param.setTableName(this.result.tableName());
 //        // 主键存在，则根据主键更新
@@ -456,7 +456,7 @@
 //        } else {
 //            // 获取主键
 //            MysqlRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//            MysqlDeleteRecordParam param = new MysqlDeleteRecordParam();
+//            ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>();
 //            param.setDbName(this.result.dbName());
 //            param.setTableName(this.result.tableName());
 //            param.setPrimaryKey(primaryKey);

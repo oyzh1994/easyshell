@@ -1,12 +1,12 @@
 package cn.oyzh.easyshell.trees.h2.schema;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.schema.H2Schema;
-import cn.oyzh.easyshell.h2.table.H2AlertTableParam;
-import cn.oyzh.easyshell.h2.table.H2CreateTableParam;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.view.H2AlertViewParam;
@@ -216,7 +216,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @param param 参数
      */
-    public void createTable(H2CreateTableParam param) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this.client().createTable(param);
     }
 
@@ -225,7 +225,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @param param 参数
      */
-    public void alterTable(H2AlertTableParam param) {
+    public void alterTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this.client().alertTable(param);
     }
 

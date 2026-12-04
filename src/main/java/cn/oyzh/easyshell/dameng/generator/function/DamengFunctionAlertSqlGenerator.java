@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.dameng.generator.function;
 
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.function.DamengAlertFunctionParam;
 import cn.oyzh.easyshell.dameng.function.DamengFunction;
 import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
@@ -24,8 +24,8 @@ public class DamengFunctionAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改函数参数
      */
-    private void _generate(DamengAlertFunctionParam param) {
-        DamengFunction function = param.getFunction();
+    private void _generate(ShellFunctionAlertParam<?> param) {
+        DamengFunction function = (DamengFunction) param.getFunction();
         this.sqlBuilder.append("CREATE OR REPLACE FUNCTION ");
         this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.DAMENG));
         // 参数
@@ -81,7 +81,7 @@ public class DamengFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public String generateSingle(DamengAlertFunctionParam param) {
+    public String generateSingle(ShellFunctionAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -92,7 +92,7 @@ public class DamengFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(DamengAlertFunctionParam param) {
+    public static String generateSqlSingle(ShellFunctionAlertParam<?> param) {
         return new DamengFunctionAlertSqlGenerator().generateSingle(param);
     }
 }

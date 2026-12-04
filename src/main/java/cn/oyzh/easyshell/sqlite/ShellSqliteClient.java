@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.sqlite;
+import cn.oyzh.easyshell.exception.ShellException;
 
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
@@ -31,8 +34,6 @@ import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlite.table.SQLiteAlertTableParam;
-import cn.oyzh.easyshell.sqlite.table.SQLiteCreateTableParam;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.view.SQLiteAlertViewParam;
@@ -101,6 +102,11 @@ import java.util.stream.Collectors;
  * @since 2026-11-02
  */
 public class ShellSqliteClient implements ShellBaseClient, DBClient {
+
+    @Override
+    public boolean dropDatabase(String database) {
+        throw new ShellException("SQLite不支持通过数据库连接删除数据库");
+    }
 
     private final ShellConnect shellConnect;
 
@@ -1342,7 +1348,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 受影响行数
      */
-    public int insertRecord(ShellRecordInsertParam<?> param) {
+    public long insertRecord(ShellRecordInsertParam<?> param) {
         if (param == null || param.getRecord() == null || param.getRecord().isEmpty()) {
             return 0;
         }
@@ -1386,7 +1392,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @return 受影响行数
      */
-    public int updateRecord(ShellRecordUpdateParam<?> param) {
+    public long updateRecord(ShellRecordUpdateParam<?> param) {
         if (param == null || param.getUpdateRecord() == null || param.getUpdateRecord().isEmpty()) {
             return 0;
         }
@@ -1438,7 +1444,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @return 受影响行数
      */
-    public int deleteRecord(ShellRecordDeleteParam<?> param) {
+    public long deleteRecord(ShellRecordDeleteParam<?> param) {
         if (param == null) {
             return 0;
         }
@@ -1781,8 +1787,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
-        SQLiteCreateTableParam param = (SQLiteCreateTableParam) p;
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> p) {
+        ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) p;
         List<String> sqlList = SQLiteTableCreateSqlGenerator.generateSql(param);
         for (String sql : sqlList) {
             this.executeSqlSimple(sql);
@@ -1794,7 +1800,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertTable(SQLiteAlertTableParam param) {
+    public void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(param);
         if (StringUtil.isBlank(sql)) {
             return;
@@ -1834,7 +1840,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     public void createFunction(SQLiteCreateFunctionParam param) {
-        SQLiteFunction.validate(param.getFunction());
+        SQLiteFunction.validate((SQLiteFunction) param.getFunction());
         this.executeSqlSimple(SQLiteFunctionCreateSqlGenerator.generateSqlSingle(param));
     }
 
@@ -1843,8 +1849,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertFunction(SQLiteAlertFunctionParam param) {
-        SQLiteFunction.validate(param.getFunction());
+    public void alertFunction(ShellFunctionAlertParam<?> param) {
+        SQLiteFunction.validate((SQLiteFunction) param.getFunction());
         this.executeSqlSimple(SQLiteFunctionAlertSqlGenerator.generateSqlSingle(param));
     }
 

@@ -1,19 +1,17 @@
 package cn.oyzh.easyshell.data.db2.handler;
 
-import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.HexUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.common.util.TextUtil;
-import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.data.db2.file.ShellDb2DataImportHelper;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
+import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataExcelTypeFileReader;
@@ -22,6 +20,8 @@ import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
 import cn.oyzh.fx.db.data.handler.DBDataImportHandler;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBDataUtil;
 
@@ -119,7 +119,7 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
                             this.writeRecord(dbColumns, records);
                             long end2 = System.currentTimeMillis();
                             JulLog.info("写入耗时: {}ms", (end2 - start2));
-//                            this.processed(records.size());
+                            //                            this.processed(records.size());
                         } catch (Exception ex) {
                             if (this.isContinueWithErrors()) {
                                 this.exception(ex);
@@ -183,7 +183,7 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
      * @throws Exception 异常
      */
     private List<Db2Record> readRecords(DBDataTypeFileReader reader, int count,
-                                           DBColumns<Db2Column> columns) throws Exception {
+                                        DBColumns<Db2Column> columns) throws Exception {
         List<Db2Record> records = new ArrayList<>();
         List<Map<String, Object>> list = reader.readRecords(count);
         for (Map<String, Object> objectMap : list) {
@@ -218,11 +218,11 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
                             column, record.getValue(column.getName()));
                     data.put(column, value);
                 }
-                Db2InsertRecordParam param = new Db2InsertRecordParam(null, this.schema);
+                ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>(this.dbName, this.schema);
                 param.setSchema(this.schema);
                 param.setTableName(columns.tableName());
                 param.setRecord(data);
-                int count = this.dbClient.insertRecord(param);
+                long count = this.dbClient.insertRecord(param);
                 this.processedIncr(count);
             }
             return;
@@ -314,7 +314,7 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) {
         try {
-            int result = this.dbClient.insertBatch(this.schema, list, parallel);
+            int result = this.dbClient.insertBatch(this.getDbName(), this.getSchema(), list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

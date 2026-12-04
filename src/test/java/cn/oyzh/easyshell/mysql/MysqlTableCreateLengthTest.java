@@ -1,10 +1,14 @@
 package cn.oyzh.easyshell.mysql;
+import cn.oyzh.easyshell.mysql.check.MysqlCheck;
+import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
+import cn.oyzh.easyshell.mysql.index.MysqlIndex;
+import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
 
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
-import cn.oyzh.easyshell.mysql.table.MysqlCreateTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import org.junit.Before;
@@ -48,7 +52,7 @@ public class MysqlTableCreateLengthTest {
         MysqlColumn data = new MysqlColumn("data");
         data.setType("VARBINARY");
 
-        MysqlCreateTableParam param = this.param(id, name, data);
+        ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = this.param(id, name, data);
         String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("`name` VARCHAR(255)"));
         assertTrue(sql, sql.contains("`data` VARBINARY(65535)"));
@@ -71,14 +75,14 @@ public class MysqlTableCreateLengthTest {
         }
     }
 
-    private MysqlCreateTableParam param(MysqlColumn... columns) {
+    private ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param(MysqlColumn... columns) {
         MysqlTable table = new MysqlTable();
         table.setDbName("demo");
         table.setName("length_test");
 
-        MysqlCreateTableParam param = new MysqlCreateTableParam(table);
+        ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(columns)));
+        param.setColumns(DBColumns.of(List.of(columns)));
         return param;
     }
 

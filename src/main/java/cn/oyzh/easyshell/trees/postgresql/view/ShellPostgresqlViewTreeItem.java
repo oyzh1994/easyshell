@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.trees.postgresql.view;
 
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
@@ -9,12 +12,9 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlDeleteRecordParam;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlInsertRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlUpdateRecordParam;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 import cn.oyzh.easyshell.trees.db.object.ShellDBViewTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -256,7 +256,7 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      * @param recordData 记录数据
      * @return 影响行数
      */
-    public int insertRecord(DBRecordData recordData) {
+    public long insertRecord(DBRecordData recordData) {
         return this.insertRecord(recordData, null);
     }
 
@@ -267,8 +267,8 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      * @param primaryKey 主键
      * @return 影响行数
      */
-    public int insertRecord(DBRecordData recordData, PostgresqlRecordPrimaryKey primaryKey) {
-        PostgresqlInsertRecordParam param = new PostgresqlInsertRecordParam(this.ownerDbName(), this.dbName());
+    public long insertRecord(DBRecordData recordData, PostgresqlRecordPrimaryKey primaryKey) {
+        ShellRecordInsertParam<PostgresqlRecordPrimaryKey> param = new ShellRecordInsertParam<>(this.ownerDbName(), this.dbName());
         param.setRecord(recordData);
         param.setSchema(this.dbName());
         param.setDbName(this.ownerDbName());
@@ -283,8 +283,8 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      * @param recordData 记录数据
      * @return 影响行数
      */
-    public int deleteRecord(DBRecordData recordData) {
-        PostgresqlDeleteRecordParam param = new PostgresqlDeleteRecordParam(this.ownerDbName(), this.dbName());
+    public long deleteRecord(DBRecordData recordData) {
+        ShellRecordDeleteParam<PostgresqlRecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.ownerDbName(), this.dbName());
         param.setRecord(recordData);
         param.setSchema(this.dbName());
         param.setDbName(this.ownerDbName());
@@ -298,8 +298,8 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      * @param primaryKey 主键
      * @return 影响行数
      */
-    public int deleteRecord(PostgresqlRecordPrimaryKey primaryKey) {
-        PostgresqlDeleteRecordParam param = new PostgresqlDeleteRecordParam(this.ownerDbName(), this.dbName());
+    public long deleteRecord(PostgresqlRecordPrimaryKey primaryKey) {
+        ShellRecordDeleteParam<PostgresqlRecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.ownerDbName(), this.dbName());
         param.setSchema(this.dbName());
         param.setDbName(this.ownerDbName());
         param.setTableName(this.viewName());
@@ -329,8 +329,8 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      * @param primaryKey 主键
      * @return 影响行数
      */
-    public int updateRecord(DBRecordData recordData, PostgresqlRecordPrimaryKey primaryKey) {
-        PostgresqlUpdateRecordParam param = new PostgresqlUpdateRecordParam(this.ownerDbName(), this.dbName());
+    public long updateRecord(DBRecordData recordData, PostgresqlRecordPrimaryKey primaryKey) {
+        ShellRecordUpdateParam<PostgresqlRecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.ownerDbName(), this.dbName());
         param.setSchema(this.dbName());
         param.setDbName(this.ownerDbName());
         param.setTableName(this.viewName());
@@ -346,8 +346,8 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      * @param originalRecordData 原始记录数据
      * @return 影响行数
      */
-    public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        PostgresqlUpdateRecordParam param = new PostgresqlUpdateRecordParam(this.ownerDbName(), this.dbName());
+    public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
+        ShellRecordUpdateParam<PostgresqlRecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.ownerDbName(), this.dbName());
         param.setSchema(this.dbName());
         param.setDbName(this.ownerDbName());
         param.setTableName(this.viewName());

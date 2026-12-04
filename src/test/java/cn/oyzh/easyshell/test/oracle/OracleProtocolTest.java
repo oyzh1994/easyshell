@@ -1,5 +1,12 @@
 package cn.oyzh.easyshell.test.oracle;
+import cn.oyzh.easyshell.oracle.check.OracleCheck;
+import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
+import cn.oyzh.easyshell.oracle.index.OracleIndex;
+import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
+import cn.oyzh.fx.db.DBTriggers;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataFormatter;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataImportHelper;
@@ -18,8 +25,6 @@ import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
-import cn.oyzh.easyshell.oracle.table.OracleAlertTableParam;
-import cn.oyzh.easyshell.oracle.table.OracleCreateTableParam;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.view.OracleCreateViewParam;
 import cn.oyzh.easyshell.oracle.view.OracleView;
@@ -374,10 +379,10 @@ public class OracleProtocolTest {
         name.setSize(255);
         name.setNullable(false);
 
-        OracleCreateTableParam param = new OracleCreateTableParam(table);
+        ShellTableCreateParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(id, name)));
-        param.setTriggers(new DBObjects<>());
+        param.setColumns(DBColumns.of(List.of(id, name)));
+        param.setTriggers(new DBTriggers<>());
 
         List<String> sql = OracleTableCreateSqlGenerator.generateSql(param);
         String ddl = String.join("\n", sql);
@@ -401,10 +406,10 @@ public class OracleProtocolTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
 
-        OracleCreateTableParam param = new OracleCreateTableParam(table);
+        ShellTableCreateParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(id)));
-        param.setTriggers(new DBObjects<>());
+        param.setColumns(DBColumns.of(List.of(id)));
+        param.setTriggers(new DBTriggers<>());
 
         String ddl = String.join("\n", OracleTableCreateSqlGenerator.generateSql(param));
         assertTrue("Unexpected Oracle identity DDL: " + ddl,
@@ -433,9 +438,9 @@ public class OracleProtocolTest {
         doubled.setGenerated(true);
         doubled.setGeneratedExpression("\"AMOUNT\" * 2");
 
-        OracleCreateTableParam createParam = new OracleCreateTableParam(table);
+        ShellTableCreateParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> createParam = new ShellTableCreateParam<>(table);
         createParam.setTable(table);
-        createParam.setColumns(new DBColumns<>(List.of(amount, doubled)));
+        createParam.setColumns(DBColumns.of(List.of(amount, doubled)));
         String createSql = String.join("\n",
                 OracleTableCreateSqlGenerator.generateSql(createParam));
         assertTrue(createSql, createSql.contains(
@@ -443,15 +448,15 @@ public class OracleProtocolTest {
         assertFalse(createSql.contains("\"DOUBLED\" NUMBER(20,2) DEFAULT"));
 
         doubled.setGeneratedExpression("\"AMOUNT\" * 3");
-        OracleAlertTableParam alertParam = new OracleAlertTableParam(table);
+        ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> alertParam = new ShellTableAlertParam<>(table);
         alertParam.setTable(table);
-        alertParam.setColumns(new DBColumns<>(List.of(amount, doubled)));
+        alertParam.setColumns(DBColumns.of(List.of(amount, doubled)));
         String alertSql = OracleTableAlertSqlGenerator.generateSqlSingle(alertParam);
         assertTrue(alertSql, alertSql.contains(
                 "MODIFY (\"DOUBLED\" NUMBER(20,2) GENERATED ALWAYS AS (\"AMOUNT\" * 3) VIRTUAL)"));
 
         doubled.setGenerated(false);
-        alertParam.setColumns(new DBColumns<>(List.of(amount, doubled)));
+        alertParam.setColumns(DBColumns.of(List.of(amount, doubled)));
         alertSql = String.join("\n",
                 OracleTableAlertSqlGenerator.generateSql(alertParam, false));
         assertTrue(alertSql, alertSql.contains("ADD (\"TMP_"));
@@ -465,7 +470,7 @@ public class OracleProtocolTest {
         regular.setGenerated(false);
         regular.setGenerated(true);
         regular.setGeneratedExpression("\"AMOUNT\" * 4");
-        alertParam.setColumns(new DBColumns<>(List.of(amount, regular)));
+        alertParam.setColumns(DBColumns.of(List.of(amount, regular)));
         alertSql = String.join("\n",
                 OracleTableAlertSqlGenerator.generateSql(alertParam, false));
         assertTrue(alertSql, alertSql.contains("ADD (\"TMP_"));
@@ -508,10 +513,10 @@ public class OracleProtocolTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
 
-        OracleCreateTableParam param = new OracleCreateTableParam(table);
+        ShellTableCreateParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(text, id)));
-        param.setTriggers(new DBObjects<>());
+        param.setColumns(DBColumns.of(List.of(text, id)));
+        param.setTriggers(new DBTriggers<>());
 
         String modernDdl = String.join("\n", OracleTableCreateSqlGenerator.generateSql(param, true));
         assertTrue("Missing VARCHAR length should default to 255: " + modernDdl,
@@ -542,9 +547,9 @@ public class OracleProtocolTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
 
-        OracleAlertTableParam param = new OracleAlertTableParam(table);
+        ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(id)));
+        param.setColumns(DBColumns.of(List.of(id)));
 
         String ddl = String.join("\n",
                 OracleTableAlertSqlGenerator.generateSql(param, true));
@@ -572,9 +577,9 @@ public class OracleProtocolTest {
         doubled.setGenerated(true);
         doubled.setGeneratedExpression("\"AMOUNT\" * 2");
 
-        OracleAlertTableParam param = new OracleAlertTableParam(table);
+        ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(amount, doubled)));
+        param.setColumns(DBColumns.of(List.of(amount, doubled)));
 
         String ddl = String.join("\n",
                 OracleTableAlertSqlGenerator.generateSql(param, true));
@@ -607,10 +612,10 @@ public class OracleProtocolTest {
         id.setAutoIncrement(true);
         id.setName("USER_ID");
 
-        OracleAlertTableParam param = new OracleAlertTableParam(table);
+        ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(id)));
-        param.setTriggers(new DBObjects<>());
+        param.setColumns(DBColumns.of(List.of(id)));
+        param.setTriggers(new DBTriggers<>());
 
         String ddl = OracleTableAlertSqlGenerator.generateSqlSingle(param);
         assertTrue(ddl.contains("RENAME COLUMN \"ID\" TO \"USER_ID\""));
@@ -632,9 +637,9 @@ public class OracleProtocolTest {
         username.setComment("old comment");
         username.setComment("new comment");
 
-        OracleAlertTableParam param = new OracleAlertTableParam(table);
+        ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(username)));
+        param.setColumns(DBColumns.of(List.of(username)));
 
         String sql = OracleTableAlertSqlGenerator.generateSqlSingle(param);
         assertFalse(sql.contains(" MODIFY ("));
@@ -652,9 +657,9 @@ public class OracleProtocolTest {
         username.setNullable(false);
         username.setSize(128);
 
-        OracleAlertTableParam param = new OracleAlertTableParam(table);
+        ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(username)));
+        param.setColumns(DBColumns.of(List.of(username)));
 
         String sql = OracleTableAlertSqlGenerator.generateSqlSingle(param);
         assertTrue(sql.contains(" MODIFY ("));
@@ -677,10 +682,10 @@ public class OracleProtocolTest {
         id.setAutoIncrementTriggerName("CUSTOM_ID_TRG");
         id.setName("USER_ID");
 
-        OracleAlertTableParam param = new OracleAlertTableParam(table);
+        ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(id)));
-        param.setTriggers(new DBObjects<>());
+        param.setColumns(DBColumns.of(List.of(id)));
+        param.setTriggers(new DBTriggers<>());
 
         String ddl = OracleTableAlertSqlGenerator.generateSqlSingle(param);
         assertTrue(ddl.contains("RENAME COLUMN \"ID\" TO \"USER_ID\""));

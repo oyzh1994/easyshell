@@ -1,11 +1,14 @@
 package cn.oyzh.easyshell.tabs.dameng.table;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;
 import cn.oyzh.easyshell.dameng.check.DamengCheckControl;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.column.DamengColumnControl;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
 import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKeyControl;
@@ -13,14 +16,16 @@ import cn.oyzh.easyshell.dameng.generator.table.DamengTableAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.index.DamengIndex;
 import cn.oyzh.easyshell.dameng.index.DamengIndexControl;
-import cn.oyzh.easyshell.dameng.table.DamengAlertTableParam;
-import cn.oyzh.easyshell.dameng.table.DamengCreateTableParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 import cn.oyzh.easyshell.dameng.trigger.DamengTriggerControl;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -147,8 +152,8 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
      *
      * @return 建表参数
      */
-    private DamengCreateTableParam initCreateParam() {
-        return (DamengCreateTableParam) this.initParam(true);
+    private ShellTableCreateParam<?, ?, ?, ?, ?, ?> initCreateParam() {
+        return (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) this.initParam(true);
     }
 
     /**
@@ -156,8 +161,8 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
      *
      * @return 改表参数
      */
-    private DamengAlertTableParam initAlertParam() {
-        return (DamengAlertTableParam) this.initParam(false);
+    private ShellTableAlertParam<?, ?, ?, ?, ?, ?> initAlertParam() {
+        return (ShellTableAlertParam<?, ?, ?, ?, ?, ?>) this.initParam(false);
     }
 
     /**
@@ -198,7 +203,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
         }
 
         // 索引处理
-        DBObjects<DamengIndex> indexes = new DBObjects<>();
+        DBIndexs<DamengIndex> indexes = new DBIndexs<>();
         for (DamengIndex index : this.indexTable.getItems()) {
             if (!index.isInvalid()) {
                 indexes.add(index);
@@ -209,7 +214,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
         }
 
         // 外键处理
-        DBObjects<DamengForeignKey> foreignKeys = new DBObjects<>();
+        DBForeignKeys<DamengForeignKey> foreignKeys = new DBForeignKeys<>();
         for (DamengForeignKey foreignKey : this.foreignKeyTable.getItems()) {
             if (!foreignKey.isInvalid()) {
                 foreignKeys.add(foreignKey);
@@ -220,7 +225,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
         }
 
         // 触发器处理
-        DBObjects<DamengTrigger> triggers = new DBObjects<>();
+        DBTriggers<DamengTrigger> triggers = new DBTriggers<>();
         for (DamengTrigger trigger : this.triggerTable.getItems()) {
             if (!trigger.isInvalid()) {
                 triggers.add(trigger);
@@ -231,9 +236,9 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
         }
 
         // 检查处理
-        DBObjects<DamengCheck> checks = null;
+        DBChecks<DamengCheck> checks = null;
         if (this.dbItem.isSupportCheckFeature()) {
-            checks = new DBObjects<>();
+            checks = new DBChecks<>();
             for (DamengCheck check : this.checkTable.getItems()) {
                 if (!check.isInvalid()) {
                     checks.add(check);
@@ -344,10 +349,10 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
 
             // 创建表
             if (this.newData) {
-                DamengCreateTableParam param = this.initCreateParam();
+                ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
                 param.setTableName(this.tableName);
                 if (param.getColumns() != null) {
-                    for (DamengColumn column : param.getColumns()) {
+                    for (DBColumn column : param.getColumns()) {
                         column.setSchema(param.schema());
                         column.setTableName(param.tableName());
                     }
@@ -356,7 +361,7 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
                 this.table = this.dbItem.selectTable(tableName);
                 this.dbItem.getTableTypeChild().addTable(table);
             } else {// 修改表
-                DamengAlertTableParam param = this.initAlertParam();
+                ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
                 this.dbItem.alterTable(param);
                 ShellDamengEventUtil.tableAlerted(this.tableName, this.dbItem);
             }
@@ -702,19 +707,19 @@ public class ShellDamengTableDesignTabController extends ParentTabController {
     private void initPreview() {
         String sql;
         if (this.newData) {
-            DamengCreateTableParam param = this.initCreateParam();
+            ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
             if (param.tableName() == null) {
                 param.setTableName(I18nHelper.unnamedTable());
             }
             if (param.getColumns() != null) {
-                for (DamengColumn column : param.getColumns()) {
+                for (DBColumn column : param.getColumns()) {
                     column.setSchema(param.schema());
                     column.setTableName(param.tableName());
                 }
             }
             sql = DamengTableCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            DamengAlertTableParam param = this.initAlertParam();
+            ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
             sql = DamengTableAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

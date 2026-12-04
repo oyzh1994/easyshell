@@ -1,5 +1,12 @@
 package cn.oyzh.easyshell.trees.postgresql.schema;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
@@ -17,15 +24,12 @@ import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlAlertProcedureParam;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlCreateProcedureParam;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
-import cn.oyzh.easyshell.postgresql.record.PostgresqlDeleteRecordParam;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlAlertSequenceParam;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlCreateSequenceParam;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
-import cn.oyzh.easyshell.postgresql.table.PostgresqlAlertTableParam;
-import cn.oyzh.easyshell.postgresql.table.PostgresqlCreateTableParam;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
 import cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition;
@@ -334,7 +338,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void createTable(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBObjects<PostgresqlIndex> indexes, DBObjects<PostgresqlForeignKey> foreignKeys, DBObjects<PostgresqlTrigger> triggers, DBObjects<PostgresqlCheck> checks) {
+    public void createTable(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBIndexs<PostgresqlIndex> indexes, DBForeignKeys<PostgresqlForeignKey> foreignKeys, DBTriggers<PostgresqlTrigger> triggers, DBChecks<PostgresqlCheck> checks) {
         this.client().createTable(this.createTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -343,7 +347,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      *
      * @param param 创建表参数
      */
-    public void createTable(PostgresqlCreateTableParam param) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this.client().createTable(param);
     }
 
@@ -358,8 +362,8 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public PostgresqlCreateTableParam createTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBObjects<PostgresqlIndex> indexes, DBObjects<PostgresqlForeignKey> foreignKeys, DBObjects<PostgresqlTrigger> triggers, DBObjects<PostgresqlCheck> checks) {
-        PostgresqlCreateTableParam param = new PostgresqlCreateTableParam(table);
+    public ShellTableCreateParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> createTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBIndexs<PostgresqlIndex> indexes, DBForeignKeys<PostgresqlForeignKey> foreignKeys, DBTriggers<PostgresqlTrigger> triggers, DBChecks<PostgresqlCheck> checks) {
+        ShellTableCreateParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -379,7 +383,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void alterTable(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBObjects<PostgresqlIndex> indexes, DBObjects<PostgresqlForeignKey> foreignKeys, DBObjects<PostgresqlTrigger> triggers, DBObjects<PostgresqlCheck> checks) {
+    public void alterTable(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBIndexs<PostgresqlIndex> indexes, DBForeignKeys<PostgresqlForeignKey> foreignKeys, DBTriggers<PostgresqlTrigger> triggers, DBChecks<PostgresqlCheck> checks) {
         this.client().alertTable(this.alterTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -388,7 +392,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      *
      * @param param 修改表参数
      */
-    public void alterTable(PostgresqlAlertTableParam param) {
+    public void alterTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this.client().alertTable(param);
     }
 
@@ -403,8 +407,8 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public PostgresqlAlertTableParam alterTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBObjects<PostgresqlIndex> indexes, DBObjects<PostgresqlForeignKey> foreignKeys, DBObjects<PostgresqlTrigger> triggers, DBObjects<PostgresqlCheck> checks) {
-        PostgresqlAlertTableParam param = new PostgresqlAlertTableParam(table);
+    public ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> alterTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBIndexs<PostgresqlIndex> indexes, DBForeignKeys<PostgresqlForeignKey> foreignKeys, DBTriggers<PostgresqlTrigger> triggers, DBChecks<PostgresqlCheck> checks) {
+        ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -703,7 +707,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param param 删除记录参数
      * @return 受影响行数
      */
-    public int deleteRecord(PostgresqlDeleteRecordParam param) {
+    public long deleteRecord(ShellRecordDeleteParam<?> param) {
         return this.client().deleteRecord(param);
     }
 

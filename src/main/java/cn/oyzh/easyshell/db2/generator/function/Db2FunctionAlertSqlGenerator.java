@@ -4,6 +4,7 @@ import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.easyshell.db2.function.Db2AlertFunctionParam;
 import cn.oyzh.easyshell.db2.function.Db2Function;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 
 /**
  * Db2修改函数SQL生成器
@@ -18,8 +19,8 @@ public class Db2FunctionAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改函数参数
      */
-    private void _generate(Db2AlertFunctionParam param) {
-        Db2Function function = param.getFunction();
+    private void _generate(ShellFunctionAlertParam<?> param) {
+        Db2Function function = (Db2Function) param.getFunction();
         String ddl = ShellDb2Helper.buildRoutineDdl("FUNCTION", function.getSchema(),
                 function.getName(), ShellDb2Helper.buildRoutineParams(function.getParams()),
                 function.getReturnParam() == null ? null : function.getReturnParam().getTypeDefinition(),
@@ -34,7 +35,7 @@ public class Db2FunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public String generateSingle(Db2AlertFunctionParam param) {
+    public String generateSingle(ShellFunctionAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -45,7 +46,7 @@ public class Db2FunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(Db2AlertFunctionParam param) {
+    public static String generateSqlSingle(ShellFunctionAlertParam<?> param) {
         return new Db2FunctionAlertSqlGenerator().generateSingle(param);
     }
 }

@@ -1,3 +1,6 @@
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.column.DBColumns;
 //package cn.oyzh.easyshell.tabs.h2.query;
 //
@@ -8,11 +11,11 @@ import cn.oyzh.fx.db.column.DBColumns;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.h2.column.H2Column;
 //import DBColumns<H2Column>;
-//import cn.oyzh.easyshell.h2.record.H2DeleteRecordParam;
-//import cn.oyzh.easyshell.h2.record.H2InsertRecordParam;
+//import cn.oyzh.easyshell.h2.record.ShellRecordDeleteParam<?>;
+//import cn.oyzh.easyshell.h2.record.ShellRecordInsertParam<?>;
 //import cn.oyzh.easyshell.h2.record.H2Record;
 //import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
-//import cn.oyzh.easyshell.h2.record.H2UpdateRecordParam;
+//import cn.oyzh.easyshell.h2.record.ShellRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 //import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -245,7 +248,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //    private void insertRecord(H2Record record) {
 //        DBRecordData recordData = record.getRecordData();
 //        H2RecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        H2InsertRecordParam param = new H2InsertRecordParam();
+//        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>();
 //        param.setRecord(recordData);
 //        param.setPrimaryKey(primaryKey);
 //        param.setDbName(this.result.dbName());
@@ -271,7 +274,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //     */
 //    private void updateRecord(H2Record record) {
 //        H2RecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        H2UpdateRecordParam param = new H2UpdateRecordParam();
+//        ShellRecordUpdateParam<?> param = new ShellRecordUpdateParam<>();
 //        param.setDbName(this.result.dbName());
 //        param.setTableName(this.result.tableName());
 //        if (primaryKey != null) {
@@ -471,7 +474,7 @@ import cn.oyzh.fx.db.column.DBColumns;
 //        } else {
 //            // 获取主键
 //            H2RecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//            H2DeleteRecordParam param = new H2DeleteRecordParam();
+//            ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>();
 //            param.setDbName(this.result.dbName());
 //            param.setTableName(this.result.tableName());
 //            param.setPrimaryKey(primaryKey);

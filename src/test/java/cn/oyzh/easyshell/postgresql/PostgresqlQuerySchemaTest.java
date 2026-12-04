@@ -13,7 +13,7 @@ public class PostgresqlQuerySchemaTest {
     @Test
     public void fillsMissingColumnSchemaFromExecutingSchema() {
         PostgresqlColumn column = new PostgresqlColumn("id");
-        DBColumns<PostgresqlColumn> columns = new DBColumns<>();
+        DBColumns<PostgresqlColumn> columns = new DBColumns<PostgresqlColumn>();
         columns.add(column);
 
         ShellPostgresqlExecuteResult result = new ShellPostgresqlExecuteResult();
@@ -27,7 +27,7 @@ public class PostgresqlQuerySchemaTest {
     public void keepsSchemaReturnedByMetadata() {
         PostgresqlColumn column = new PostgresqlColumn("id");
         column.setSchema("source_schema");
-        DBColumns<PostgresqlColumn> columns = new DBColumns<>();
+        DBColumns<PostgresqlColumn> columns = new DBColumns<PostgresqlColumn>();
         columns.add(column);
 
         ShellPostgresqlExecuteResult result = new ShellPostgresqlExecuteResult();

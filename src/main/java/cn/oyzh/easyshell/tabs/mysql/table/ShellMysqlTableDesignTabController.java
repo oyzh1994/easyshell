@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.tabs.mysql.table;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.mysql.ShellMysqlEventUtil;
@@ -11,6 +13,7 @@ import cn.oyzh.easyshell.mysql.check.MysqlCheck;
 import cn.oyzh.easyshell.mysql.check.MysqlCheckControl;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.column.MysqlColumnControl;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKeyControl;
@@ -18,12 +21,14 @@ import cn.oyzh.easyshell.mysql.generator.table.MysqlTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.index.MysqlIndex;
 import cn.oyzh.easyshell.mysql.index.MysqlIndexControl;
-import cn.oyzh.easyshell.mysql.table.MysqlAlertTableParam;
-import cn.oyzh.easyshell.mysql.table.MysqlCreateTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
 import cn.oyzh.easyshell.mysql.trigger.MysqlTriggerControl;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -189,8 +194,8 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
      *
      * @return 建表参数
      */
-    private MysqlCreateTableParam initCreateParam() {
-        return (MysqlCreateTableParam) this.initParam(true);
+    private ShellTableCreateParam<?, ?, ?, ?, ?, ?> initCreateParam() {
+        return (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) this.initParam(true);
     }
 
     /**
@@ -198,8 +203,8 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
      *
      * @return 改表参数
      */
-    private MysqlAlertTableParam initAlertParam() {
-        return (MysqlAlertTableParam) this.initParam(false);
+    private ShellTableAlertParam<?, ?, ?, ?, ?, ?> initAlertParam() {
+        return (ShellTableAlertParam<?, ?, ?, ?, ?, ?>) this.initParam(false);
     }
 
     /**
@@ -268,7 +273,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
         }
 
         // 索引处理
-        DBObjects<MysqlIndex> indexes = new DBObjects<MysqlIndex>();
+        DBIndexs<MysqlIndex> indexes = new DBIndexs<MysqlIndex>();
         for (MysqlIndex index : this.indexTable.getItems()) {
             if (!index.isInvalid()) {
                 indexes.add(index);
@@ -279,7 +284,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
         }
 
         // 外键处理
-        DBObjects<MysqlForeignKey> foreignKeys = new DBObjects<MysqlForeignKey>();
+        DBForeignKeys<MysqlForeignKey> foreignKeys = new DBForeignKeys<MysqlForeignKey>();
         for (MysqlForeignKey foreignKey : this.foreignKeyTable.getItems()) {
             if (!foreignKey.isInvalid()) {
                 foreignKeys.add(foreignKey);
@@ -290,7 +295,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
         }
 
         // 触发器处理
-        DBObjects<MysqlTrigger> triggers = new DBObjects<MysqlTrigger>();
+        DBTriggers<MysqlTrigger> triggers = new DBTriggers<MysqlTrigger>();
         for (MysqlTrigger trigger : this.triggerTable.getItems()) {
             if (!trigger.isInvalid()) {
                 triggers.add(trigger);
@@ -301,9 +306,9 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
         }
 
         // 检查处理
-        DBObjects<MysqlCheck> checks = null;
+        DBChecks<MysqlCheck> checks = null;
         if (this.dbItem.isSupportCheckFeature()) {
-            checks = new DBObjects<>();
+            checks = new DBChecks<>();
             for (MysqlCheck check : this.checkTable.getItems()) {
                 if (!check.isInvalid()) {
                     checks.add(check);
@@ -414,10 +419,10 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
 
             // 创建表
             if (this.newData) {
-                MysqlCreateTableParam param = this.initCreateParam();
+                ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
                 param.setTableName(tableName);
                 if (param.getColumns() != null) {
-                    for (MysqlColumn column : param.getColumns()) {
+                    for (DBColumn column : param.getColumns()) {
                         column.setDbName(param.dbName());
                         column.setTableName(param.tableName());
                     }
@@ -426,7 +431,7 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
                 this.table = this.dbItem.selectTable(tableName);
                 this.dbItem.getTableTypeChild().addTable(table);
             } else {// 修改表
-                MysqlAlertTableParam param = this.initAlertParam();
+                ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
                 this.dbItem.alterTable(param);
                 ShellMysqlEventUtil.tableAlerted(this.tableName, this.dbItem);
             }
@@ -816,19 +821,19 @@ public class ShellMysqlTableDesignTabController extends ParentTabController {
     private void initPreview() {
         String sql;
         if (this.newData) {
-            MysqlCreateTableParam param = this.initCreateParam();
+            ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
             if (param.tableName() == null) {
                 param.setTableName("Unnamed_Table");
             }
             if (param.getColumns() != null) {
-                for (MysqlColumn column : param.getColumns()) {
+                for (DBColumn column : param.getColumns()) {
                     column.setDbName(param.dbName());
                     column.setTableName(param.tableName());
                 }
             }
             sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            MysqlAlertTableParam param = this.initAlertParam();
+            ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
             sql = MysqlTableAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

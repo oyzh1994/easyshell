@@ -6,6 +6,11 @@ import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.check.Db2CheckControl;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.column.Db2ColumnControl;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKeyControl;
@@ -13,8 +18,6 @@ import cn.oyzh.easyshell.db2.generator.table.Db2TableAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.index.Db2Index;
 import cn.oyzh.easyshell.db2.index.Db2IndexControl;
-import cn.oyzh.easyshell.db2.table.Db2AlertTableParam;
-import cn.oyzh.easyshell.db2.table.Db2CreateTableParam;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.easyshell.db2.trigger.Db2TriggerControl;
@@ -24,6 +27,8 @@ import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.ParentTabController;
@@ -147,8 +152,8 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
      *
      * @return 建表参数
      */
-    private Db2CreateTableParam initCreateParam() {
-        return (Db2CreateTableParam) this.initParam(true);
+    private ShellTableCreateParam<?, ?, ?, ?, ?, ?> initCreateParam() {
+        return (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) this.initParam(true);
     }
 
     /**
@@ -156,8 +161,8 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
      *
      * @return 改表参数
      */
-    private Db2AlertTableParam initAlertParam() {
-        return (Db2AlertTableParam) this.initParam(false);
+    private ShellTableAlertParam<?, ?, ?, ?, ?, ?> initAlertParam() {
+        return (ShellTableAlertParam<?, ?, ?, ?, ?, ?>) this.initParam(false);
     }
 
     /**
@@ -198,7 +203,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
         }
 
         // 索引处理
-        DBObjects<Db2Index> indexes = new DBObjects<>();
+        DBIndexs<Db2Index> indexes = new DBIndexs<>();
         for (Db2Index index : this.indexTable.getItems()) {
             if (!index.isInvalid()) {
                 indexes.add(index);
@@ -209,7 +214,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
         }
 
         // 外键处理
-        DBObjects<Db2ForeignKey> foreignKeys = new DBObjects<>();
+        DBForeignKeys<Db2ForeignKey> foreignKeys = new DBForeignKeys<>();
         for (Db2ForeignKey foreignKey : this.foreignKeyTable.getItems()) {
             if (!foreignKey.isInvalid()) {
                 foreignKeys.add(foreignKey);
@@ -220,7 +225,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
         }
 
         // 触发器处理
-        DBObjects<Db2Trigger> triggers = new DBObjects<>();
+        DBTriggers<Db2Trigger> triggers = new DBTriggers<>();
         for (Db2Trigger trigger : this.triggerTable.getItems()) {
             if (!trigger.isInvalid()) {
                 triggers.add(trigger);
@@ -231,9 +236,9 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
         }
 
         // 检查处理
-        DBObjects<Db2Check> checks = null;
+        DBChecks<Db2Check> checks = null;
         if (this.dbItem.isSupportCheckFeature()) {
-            checks = new DBObjects<>();
+            checks = new DBChecks<>();
             for (Db2Check check : this.checkTable.getItems()) {
                 if (!check.isInvalid()) {
                     checks.add(check);
@@ -344,10 +349,10 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
 
             // 创建表
             if (this.newData) {
-                Db2CreateTableParam param = this.initCreateParam();
+                ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
                 param.setTableName(this.tableName);
                 if (param.getColumns() != null) {
-                    for (Db2Column column : param.getColumns()) {
+                    for (DBColumn column : param.getColumns()) {
                         column.setSchema(param.schema());
                         column.setTableName(param.tableName());
                     }
@@ -356,7 +361,7 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
                 this.table = this.dbItem.selectTable(tableName);
                 this.dbItem.getTableTypeChild().addTable(table);
             } else {// 修改表
-                Db2AlertTableParam param = this.initAlertParam();
+                ShellTableAlertParam<?, ?, ?, ?, ?, ?>  param = this.initAlertParam();
                 this.dbItem.alterTable(param);
                 ShellDb2EventUtil.tableAlerted(this.tableName, this.dbItem);
             }
@@ -702,22 +707,23 @@ public class ShellDb2TableDesignTabController extends ParentTabController {
     private void initPreview() {
         String sql;
         if (this.newData) {
-            Db2CreateTableParam param = this.initCreateParam();
+            ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
             if (param.tableName() == null) {
                 param.setTableName(I18nHelper.unnamedTable());
             }
             if (param.getColumns() != null) {
-                for (Db2Column column : param.getColumns()) {
+                for (DBColumn column : param.getColumns()) {
                     column.setSchema(param.schema());
                     column.setTableName(param.tableName());
                 }
             }
-            sql = String.join("\n", Db2TableCreateSqlGenerator.generateSql(
-                    param, this.dbItem.client().supportsIdentity()));
+            param.setIdentitySupported(this.dbItem.client().supportsIdentity());
+            sql = String.join("\n", Db2TableCreateSqlGenerator.generateSql(param));
         } else {
-            Db2AlertTableParam param = this.initAlertParam();
+            ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
+            param.setIdentitySupported(this.dbItem.client().supportsIdentity());
             sql = String.join("\n", Db2TableAlertSqlGenerator.generateSql(
-                    param, this.dbItem.client().supportsIdentity()));
+                    param));
         }
         this.preview.text(sql);
     }

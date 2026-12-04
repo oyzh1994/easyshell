@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.mariadb.generator.function;
 
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.function.MariadbAlertFunctionParam;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
@@ -24,9 +24,9 @@ public class MariadbFunctionAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改函数参数
      */
-    private void _generate(MariadbAlertFunctionParam param) {
+    private void _generate(ShellFunctionAlertParam<?> param) {
         String fullName = DBUtil.wrap(param.getDbName(), param.getFunctionName(), DBDialect.MARIADB);
-        MariadbFunction function = param.getFunction();
+        MariadbFunction function = (MariadbFunction) param.getFunction();
 
         // 删除
         StringBuilder builder = new StringBuilder("DROP FUNCTION IF EXISTS ");
@@ -88,7 +88,7 @@ public class MariadbFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL列表
      */
-    public List<String> generate(MariadbAlertFunctionParam param) {
+    public List<String> generate(ShellFunctionAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -99,7 +99,7 @@ public class MariadbFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public String generateSingle(MariadbAlertFunctionParam param) {
+    public String generateSingle(ShellFunctionAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -110,7 +110,7 @@ public class MariadbFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL列表
      */
-    public static List<String> generateSql(MariadbAlertFunctionParam param) {
+    public static List<String> generateSql(ShellFunctionAlertParam<?> param) {
         return new MariadbFunctionAlertSqlGenerator().generate(param);
     }
 
@@ -120,7 +120,7 @@ public class MariadbFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(MariadbAlertFunctionParam param) {
+    public static String generateSqlSingle(ShellFunctionAlertParam<?> param) {
         return new MariadbFunctionAlertSqlGenerator().generateSingle(param);
     }
 }

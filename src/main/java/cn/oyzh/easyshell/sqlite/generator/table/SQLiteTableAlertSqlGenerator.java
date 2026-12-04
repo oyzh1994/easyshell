@@ -1,11 +1,16 @@
 package cn.oyzh.easyshell.sqlite.generator.table;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
+import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
-import cn.oyzh.easyshell.sqlite.table.SQLiteAlertTableParam;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
+import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.fx.db.DBSqlGenerator;
 
 import java.util.ArrayList;
@@ -27,18 +32,18 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改表参数
      */
-    private void _generate(SQLiteAlertTableParam param) {
+    private void _generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         String originalName = StringUtil.blankToDefault(
                 param.getTable().originalName(), param.tableName());
         String tableName = param.tableName();
         String temporaryName = "__easyshell_new_" + UUID.randomUUID().toString().replace("-", "");
         StringBuilder script = new StringBuilder("BEGIN;\n");
         script.append(SQLiteTableCreateSqlGenerator.createTable(temporaryName,
-                param.getColumns(), param.getTable().getConstraints(),
-                param.getTable().isWithoutRowid(), param.getTable().isStrict())).append('\n');
+                param.getColumns(), ((SQLiteTable) param.getTable()).getConstraints(),
+                ((SQLiteTable) param.getTable()).isWithoutRowid(), ((SQLiteTable) param.getTable()).isStrict())).append('\n');
         List<String> copyTargetColumns = new ArrayList<>();
         List<String> copySourceColumns = new ArrayList<>();
-        for (SQLiteColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (column.isCreated() || column.isDeleted() || column.isGenerated()) {
                 continue;
             }
@@ -56,19 +61,19 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
         script.append("ALTER TABLE ").append(SQLiteGeneratorUtil.quote(temporaryName))
                 .append(" RENAME TO ").append(SQLiteGeneratorUtil.quote(tableName)).append(";\n");
         if (param.getIndexes() != null) {
-            for (SQLiteIndex index : param.getIndexes()) {
+            for (DBIndex index : param.getIndexes()) {
                 if (!index.isDeleted() && StringUtil.isNotBlank(index.getDefinition())) {
                     String definition = SQLiteGeneratorUtil.replaceTableReference(
-                            index.normalizedDefinition(originalName, tableName), originalName, tableName);
+                            ((SQLiteIndex) index).normalizedDefinition(originalName, tableName), originalName, tableName);
                     script.append(definition).append(";\n");
                 }
             }
         }
         if (param.getTriggers() != null) {
-            for (SQLiteTrigger trigger : param.getTriggers()) {
+            for (DBTrigger trigger : param.getTriggers()) {
                 if (!trigger.isDeleted() && StringUtil.isNotBlank(trigger.getDefinition())) {
                     String definition = SQLiteGeneratorUtil.replaceTableReference(
-                            trigger.normalizedDefinition(originalName, tableName), originalName, tableName);
+                            ((SQLiteTrigger) trigger).normalizedDefinition(originalName, tableName), originalName, tableName);
                     script.append(definition).append(";\n");
                 }
             }
@@ -83,7 +88,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL列表
      */
-    public List<String> generate(SQLiteAlertTableParam param) {
+    public List<String> generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -94,7 +99,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL语句
      */
-    public String generateSingle(SQLiteAlertTableParam param) {
+    public String generateSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -105,7 +110,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(SQLiteAlertTableParam param) {
+    public static List<String> generateSql(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         return new SQLiteTableAlertSqlGenerator().generate(param);
     }
 
@@ -115,7 +120,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(SQLiteAlertTableParam param) {
+    public static String generateSqlSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         return new SQLiteTableAlertSqlGenerator().generateSingle(param);
     }
 }

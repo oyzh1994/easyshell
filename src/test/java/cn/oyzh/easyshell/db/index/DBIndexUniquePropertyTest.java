@@ -1,17 +1,26 @@
 package cn.oyzh.easyshell.db.index;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.easyshell.mysql.check.MysqlCheck;
+import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
+import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
+import cn.oyzh.easyshell.dameng.check.DamengCheck;
+import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
+import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.index.DamengIndex;
-import cn.oyzh.easyshell.dameng.table.DamengCreateTableParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.index.MysqlIndex;
 import cn.oyzh.easyshell.mysql.index.MysqlIndexControl;
-import cn.oyzh.easyshell.mysql.table.MysqlCreateTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
@@ -73,13 +82,13 @@ public class DBIndexUniquePropertyTest {
         index.type("FULLTEXT", 0);
         index.addColumn("name", 0);
 
-        MysqlCreateTableParam param = new MysqlCreateTableParam(table);
+        ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(column)));
-        param.setIndexes(new DBObjects<>(List.of(index)));
-        param.setForeignKeys(new DBObjects<>());
-        param.setChecks(new DBObjects<>());
-        param.setTriggers(new DBObjects<>());
+        param.setColumns(DBColumns.of(List.of(column)));
+        param.setIndexes(DBIndexs.of(List.of(index)));
+        param.setForeignKeys(new DBForeignKeys<>());
+        param.setChecks(new DBChecks<>());
+        param.setTriggers(new DBTriggers<>());
 
         String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("UNIQUE FULLTEXT INDEX"));
@@ -138,13 +147,13 @@ public class DBIndexUniquePropertyTest {
         bitmap.setCreated(true);
         bitmap.addColumn("STATUS");
 
-        DamengCreateTableParam param = new DamengCreateTableParam(table);
+        ShellTableCreateParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(column)));
-        param.setIndexes(new DBObjects<>(List.of(bitmap)));
-        param.setForeignKeys(new DBObjects<>());
-        param.setChecks(new DBObjects<>());
-        param.setTriggers(new DBObjects<>());
+        param.setColumns(DBColumns.of(List.of(column)));
+        param.setIndexes(DBIndexs.of(List.of(bitmap)));
+        param.setForeignKeys(new DBForeignKeys<>());
+        param.setChecks(new DBChecks<>());
+        param.setTriggers(new DBTriggers<>());
 
         String sql = DamengTableCreateSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("CREATE BITMAP INDEX"));

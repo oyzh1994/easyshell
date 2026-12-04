@@ -1,5 +1,12 @@
 package cn.oyzh.easyshell.mysql;
+import cn.oyzh.easyshell.mysql.check.MysqlCheck;
+import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
+import cn.oyzh.easyshell.mysql.index.MysqlIndex;
+import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
 
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
@@ -8,11 +15,8 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
-import cn.oyzh.easyshell.mysql.record.MysqlInsertRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
-import cn.oyzh.easyshell.mysql.table.MysqlAlertTableParam;
-import cn.oyzh.easyshell.mysql.table.MysqlCreateTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import org.junit.AfterClass;
@@ -89,9 +93,9 @@ public class MysqlGeneratedColumnIntegrationTest {
         stored.normalizeGeneratedAttributes();
 
         MysqlTable table = table(tableName);
-        MysqlCreateTableParam param = new MysqlCreateTableParam(table);
+        ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(id, source, virtual, stored)));
+        param.setColumns(DBColumns.of(List.of(id, source, virtual, stored)));
         String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("GENERATED ALWAYS AS"));
         client.createTable(param);
@@ -197,7 +201,7 @@ public class MysqlGeneratedColumnIntegrationTest {
         record.putValue("source", "alpha");
         MysqlRecordPrimaryKey primaryKey = new MysqlRecordPrimaryKey();
         primaryKey.init(new DBColumns<>(columns).column("id"), record);
-        MysqlInsertRecordParam param = new MysqlInsertRecordParam(DATABASE, null);
+        ShellRecordInsertParam<MysqlRecordPrimaryKey> param = new ShellRecordInsertParam<>(DATABASE, null);
         param.setDbName(DATABASE);
         param.setTableName(tableName);
         param.setRecord(record.getRecordData());
@@ -226,9 +230,9 @@ public class MysqlGeneratedColumnIntegrationTest {
         List<MysqlColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
                 ? column : candidate);
-        MysqlAlertTableParam param = new MysqlAlertTableParam(table(tableName));
+        ShellTableAlertParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = new ShellTableAlertParam<>(table(tableName));
         param.setTable(table(tableName));
-        param.setColumns(new DBColumns<>(columns));
+        param.setColumns(DBColumns.of(columns));
         client.alertTable(param);
     }
 

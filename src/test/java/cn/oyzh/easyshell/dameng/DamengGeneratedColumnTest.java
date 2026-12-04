@@ -1,13 +1,17 @@
 package cn.oyzh.easyshell.dameng;
+import cn.oyzh.easyshell.dameng.check.DamengCheck;
+import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
+import cn.oyzh.easyshell.dameng.index.DamengIndex;
+import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.table.DamengTableCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
-import cn.oyzh.easyshell.dameng.table.DamengAlertTableParam;
-import cn.oyzh.easyshell.dameng.table.DamengCreateTableParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import org.junit.Before;
@@ -38,9 +42,9 @@ public class DamengGeneratedColumnTest {
         generated.setGenerated(true);
         generated.setGeneratedExpression("\"VALUE\" + 1");
 
-        DamengCreateTableParam param = new DamengCreateTableParam(table());
+        ShellTableCreateParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> param = new ShellTableCreateParam<>(table());
         param.setTable(table());
-        param.setColumns(new DBColumns<>(List.of(value, generated)));
+        param.setColumns(DBColumns.of(List.of(value, generated)));
         String sql = DamengTableCreateSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("\"VALUE_PLUS\" INT GENERATED ALWAYS AS "
                 + "(\"VALUE\" + 1) VIRTUAL"));
@@ -54,9 +58,9 @@ public class DamengGeneratedColumnTest {
         generated.setGenerated(true);
         generated.setGeneratedExpression("\"VALUE\" + 1");
         generated.setChanged(true);
-        DamengAlertTableParam param = new DamengAlertTableParam(table());
+        ShellTableAlertParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> param = new ShellTableAlertParam<>(table());
         param.setTable(table());
-        param.setColumns(new DBColumns<>(List.of(generated)));
+        param.setColumns(DBColumns.of(List.of(generated)));
         String sql = DamengTableAlertSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("ALTER TABLE \"SYSDBA\".\"ITEM\" DROP COLUMN \"COMPUTED\""));
         assertTrue(sql, sql.contains("ADD COLUMN (\n\t\"COMPUTED\" INT GENERATED ALWAYS AS "
@@ -68,7 +72,7 @@ public class DamengGeneratedColumnTest {
         normal.setGenerated(false);
         normal.normalizeGeneratedAttributes();
         normal.setChanged(true);
-        param.setColumns(new DBColumns<>(List.of(normal)));
+        param.setColumns(DBColumns.of(List.of(normal)));
         sql = DamengTableAlertSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("DROP COLUMN \"COMPUTED\""));
         assertTrue(sql, sql.contains("\"COMPUTED\" INT NULL"));

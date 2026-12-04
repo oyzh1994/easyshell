@@ -4,15 +4,14 @@ import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.column.Db2Column;
-import cn.oyzh.easyshell.db2.record.Db2DeleteRecordParam;
-import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordFilter;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
-import cn.oyzh.easyshell.db2.record.Db2UpdateRecordParam;
 import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
@@ -21,6 +20,7 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.util.DBColumnUtil;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -190,7 +190,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @return 列
      */
     public DBColumns<Db2Column> columns() {
-        return new DBColumns<>(this.client().viewColumns(this.dbName(), this.viewName()));
+        return DBColumns.of(this.client().viewColumns(this.dbName(),this.schema(), this.viewName()));
     }
 
     /**
@@ -231,8 +231,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
         param.setStart(pageNo * limit);
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
-        List<Db2Record> records = this.client().viewRecords(
-                this.dbName(), this.viewName(), pageNo * limit, limit, filters, columns);
+        List<Db2Record> records = this.client().viewRecords(param);
         long count = this.client().selectRecordCount(param);
         Paging<Db2Record> paging = new Paging<>(records, limit, count);
         paging.currentPage(pageNo);
@@ -245,7 +244,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @param recordData 记录数据
      * @return 影响行数
      */
-    public int insertRecord(DBRecordData recordData) {
+    public long insertRecord(DBRecordData recordData) {
         return this.insertRecord(recordData, null);
     }
 
@@ -256,8 +255,8 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @param primaryKey 主键
      * @return 影响行数
      */
-    public int insertRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
-        Db2InsertRecordParam param = new Db2InsertRecordParam(null, this.dbName());
+    public long insertRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
+        ShellRecordInsertParam<Db2RecordPrimaryKey> param = new ShellRecordInsertParam<>(this.dbName(), this.schema());
         param.setRecord(recordData);
         param.setSchema(this.dbName());
         param.setPrimaryKey(primaryKey);
@@ -271,8 +270,8 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @param recordData 记录数据
      * @return 影响行数
      */
-    public int deleteRecord(DBRecordData recordData) {
-        Db2DeleteRecordParam param = new Db2DeleteRecordParam(null, this.dbName());
+    public long deleteRecord(DBRecordData recordData) {
+        ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>(this.dbName(), this.schema());
         param.setRecord(recordData);
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
@@ -285,8 +284,8 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @param primaryKey 主键
      * @return 影响行数
      */
-    public int deleteRecord(Db2RecordPrimaryKey primaryKey) {
-        Db2DeleteRecordParam param = new Db2DeleteRecordParam(null, this.dbName());
+    public long deleteRecord(Db2RecordPrimaryKey primaryKey) {
+        ShellRecordDeleteParam<Db2RecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), this.schema());
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -301,7 +300,6 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      */
     public Db2Record selectRecord(Db2RecordPrimaryKey primaryKey) {
         ShellRecordSelectParam<Db2Column, Db2RecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.dbName());
-        param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         return this.client().selectRecord(param);
@@ -314,9 +312,8 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @param primaryKey 主键
      * @return 影响行数
      */
-    public int updateRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
-        Db2UpdateRecordParam param = new Db2UpdateRecordParam(null, this.dbName());
-        param.setSchema(this.dbName());
+    public long updateRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
+        ShellRecordUpdateParam<Db2RecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), this.schema());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         param.setUpdateRecord(recordData);
@@ -330,8 +327,8 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @param originalRecordData 原始记录数据
      * @return 影响行数
      */
-    public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        Db2UpdateRecordParam param = new Db2UpdateRecordParam(null, this.dbName());
+    public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
+        ShellRecordUpdateParam<Db2RecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), this.schema());
         param.setSchema(this.dbName());
         param.setTableName(this.viewName());
         param.setUpdateRecord(recordData);

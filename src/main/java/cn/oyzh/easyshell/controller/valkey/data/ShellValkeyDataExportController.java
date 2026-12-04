@@ -257,7 +257,7 @@ public class ShellValkeyDataExportController extends StageController {
             this.exportHandler = new ShellValkeyDataExportHandler();
             this.exportHandler.setMessageHandler(str -> this.exportMsg.appendLine(str));
             this.exportHandler.setProcessedHandler(count -> {
-                this.counter.incr(count);
+                this.counter.incr(count.intValue());
                         this.updateStatus(I18nHelper.exportInProgress());
                     });
         } else {

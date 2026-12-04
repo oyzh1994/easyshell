@@ -7,11 +7,11 @@
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
 //import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-//import cn.oyzh.easyshell.mariadb.record.MariadbDeleteRecordParam;
-//import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
+//import cn.oyzh.easyshell.mariadb.record.ShellRecordDeleteParam<?>;
+//import cn.oyzh.easyshell.mariadb.record.ShellRecordInsertParam<?>;
 //import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 //import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-//import cn.oyzh.easyshell.mariadb.record.MariadbUpdateRecordParam;
+//import cn.oyzh.easyshell.mariadb.record.ShellRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
 //import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 //import cn.oyzh.easyshell.util.ShellI18nHelper;
@@ -237,7 +237,7 @@
 //    private void insertRecord(MariadbRecord record) {
 //        DBRecordData recordData = record.getRecordData();
 //        MariadbRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        MariadbInsertRecordParam param = new MariadbInsertRecordParam();
+//        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>();
 //        param.setRecord(recordData);
 //        param.setPrimaryKey(primaryKey);
 //        param.setDbName(this.result.dbName());
@@ -261,7 +261,7 @@
 //    private void updateRecord(MariadbRecord record) {
 //        // 获取主键
 //        MariadbRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        MariadbUpdateRecordParam param = new MariadbUpdateRecordParam();
+//        ShellRecordUpdateParam<?> param = new ShellRecordUpdateParam<>();
 //        param.setDbName(this.result.dbName());
 //        param.setTableName(this.result.tableName());
 //        // 主键存在，则根据主键更新
@@ -456,7 +456,7 @@
 //        } else {
 //            // 获取主键
 //            MariadbRecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//            MariadbDeleteRecordParam param = new MariadbDeleteRecordParam();
+//            ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>();
 //            param.setDbName(this.result.dbName());
 //            param.setTableName(this.result.tableName());
 //            param.setPrimaryKey(primaryKey);

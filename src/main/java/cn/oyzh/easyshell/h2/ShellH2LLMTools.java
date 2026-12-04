@@ -46,7 +46,7 @@ public class ShellH2LLMTools implements LLMTools {
             return "SQL is required.";
         }
         try {
-            return LLMDBToolsUtil.format(this.client.executeSql(sql));
+            return LLMDBToolsUtil.format(this.client.executeSql(null, this.client.schema(), sql));
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }

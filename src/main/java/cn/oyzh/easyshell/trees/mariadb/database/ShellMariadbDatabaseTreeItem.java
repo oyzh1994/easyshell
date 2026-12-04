@@ -1,5 +1,12 @@
 package cn.oyzh.easyshell.trees.mariadb.database;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
@@ -17,11 +24,8 @@ import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbAlertProcedureParam;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbCreateProcedureParam;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
-import cn.oyzh.easyshell.mariadb.record.MariadbDeleteRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-import cn.oyzh.easyshell.mariadb.table.MariadbAlertTableParam;
-import cn.oyzh.easyshell.mariadb.table.MariadbCreateTableParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
 import cn.oyzh.easyshell.mariadb.view.MariadbAlertViewParam;
@@ -298,7 +302,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void createTable(MariadbTable table, DBColumns<MariadbColumn> columns, DBObjects<MariadbIndex> indexes, DBObjects<MariadbForeignKey> foreignKeys, DBObjects<MariadbTrigger> triggers, DBObjects<MariadbCheck> checks) {
+    public void createTable(MariadbTable table, DBColumns<MariadbColumn> columns, DBIndexs<MariadbIndex> indexes, DBForeignKeys<MariadbForeignKey> foreignKeys, DBTriggers<MariadbTrigger> triggers, DBChecks<MariadbCheck> checks) {
         this.client().createTable(this.createTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -307,7 +311,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      *
      * @param param 创建表参数
      */
-    public void createTable(MariadbCreateTableParam param) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this.client().createTable(param);
     }
 
@@ -322,8 +326,8 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public MariadbCreateTableParam createTableParam(MariadbTable table, DBColumns<MariadbColumn> columns, DBObjects<MariadbIndex> indexes, DBObjects<MariadbForeignKey> foreignKeys, DBObjects<MariadbTrigger> triggers, DBObjects<MariadbCheck> checks) {
-        MariadbCreateTableParam param = new MariadbCreateTableParam(table);
+    public ShellTableCreateParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> createTableParam(MariadbTable table, DBColumns<MariadbColumn> columns, DBIndexs<MariadbIndex> indexes, DBForeignKeys<MariadbForeignKey> foreignKeys, DBTriggers<MariadbTrigger> triggers, DBChecks<MariadbCheck> checks) {
+        ShellTableCreateParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -343,7 +347,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void alterTable(MariadbTable table, DBColumns<MariadbColumn> columns, DBObjects<MariadbIndex> indexes, DBObjects<MariadbForeignKey> foreignKeys, DBObjects<MariadbTrigger> triggers, DBObjects<MariadbCheck> checks) {
+    public void alterTable(MariadbTable table, DBColumns<MariadbColumn> columns, DBIndexs<MariadbIndex> indexes, DBForeignKeys<MariadbForeignKey> foreignKeys, DBTriggers<MariadbTrigger> triggers, DBChecks<MariadbCheck> checks) {
         this.client().alertTable(this.alterTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -352,7 +356,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      *
      * @param param 修改表参数
      */
-    public void alterTable(MariadbAlertTableParam param) {
+    public void alterTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this.client().alertTable(param);
     }
 
@@ -367,8 +371,8 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public MariadbAlertTableParam alterTableParam(MariadbTable table, DBColumns<MariadbColumn> columns, DBObjects<MariadbIndex> indexes, DBObjects<MariadbForeignKey> foreignKeys, DBObjects<MariadbTrigger> triggers, DBObjects<MariadbCheck> checks) {
-        MariadbAlertTableParam param = new MariadbAlertTableParam(table);
+    public ShellTableAlertParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> alterTableParam(MariadbTable table, DBColumns<MariadbColumn> columns, DBIndexs<MariadbIndex> indexes, DBForeignKeys<MariadbForeignKey> foreignKeys, DBTriggers<MariadbTrigger> triggers, DBChecks<MariadbCheck> checks) {
+        ShellTableAlertParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -697,7 +701,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param param 删除记录参数
      * @return 受影响行数
      */
-    public int deleteRecord(MariadbDeleteRecordParam param) {
+    public long deleteRecord(ShellRecordDeleteParam<?> param) {
         return this.client().deleteRecord(param);
     }
 

@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.sqlserver.generator.function;
 
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
-import cn.oyzh.easyshell.sqlserver.function.SqlServerAlertFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -27,8 +27,8 @@ public class SqlServerFunctionAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改函数参数
      */
-    private void _generate(SqlServerAlertFunctionParam param) {
-        SqlServerFunction function = param.getFunction();
+    private void _generate(ShellFunctionAlertParam<?> param) {
+        SqlServerFunction function = (SqlServerFunction) param.getFunction();
         String definition = ShellSqlServerHelper.normalizeFunctionDefinition(function.getDefinition());
         String schema = StringUtil.isNotBlank(function.getSchema()) ? function.getSchema() : param.getSchema();
         if (this.signatureChanged(function)) {
@@ -304,7 +304,7 @@ public class SqlServerFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public String generateSingle(SqlServerAlertFunctionParam param) {
+    public String generateSingle(ShellFunctionAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -315,7 +315,7 @@ public class SqlServerFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(SqlServerAlertFunctionParam param) {
+    public static String generateSqlSingle(ShellFunctionAlertParam<?> param) {
         return new SqlServerFunctionAlertSqlGenerator().generateSingle(param);
     }
 }

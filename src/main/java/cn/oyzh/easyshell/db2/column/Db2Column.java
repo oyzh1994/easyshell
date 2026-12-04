@@ -4,7 +4,6 @@ import cn.oyzh.common.object.ObjectCopier;
 import cn.oyzh.common.util.NumberUtil;
 import cn.oyzh.common.util.RegexUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.db2.ShellDb2Helper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -294,6 +293,7 @@ public class Db2Column extends DBObject implements DBColumn, ObjectCopier<Db2Col
      *
      * @return 结果
      */
+    @Override
     public boolean supportGenerated() {
         String type = this.getType();
         return !this.isXmlType()

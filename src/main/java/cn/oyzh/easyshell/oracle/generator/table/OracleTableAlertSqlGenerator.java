@@ -1,15 +1,20 @@
 package cn.oyzh.easyshell.oracle.generator.table;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.oracle.check.OracleCheck;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
+import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
-import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
-import cn.oyzh.easyshell.oracle.table.OracleAlertTableParam;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
-import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndexColumn;
@@ -41,8 +46,8 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void _generate(OracleAlertTableParam param) {
-        OracleTable table = param.getTable();
+    private void _generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        OracleTable table = (OracleTable) param.getTable();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
         // 修改字段
         if (param.columnChanged()) {
@@ -93,10 +98,10 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void triggerHandle(OracleAlertTableParam param) {
-        DBObjects<OracleTrigger> triggers = param.getTriggers();
+    protected void triggerHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         // 删除、变更的语句先执行，否则可能异常
-        for (OracleTrigger trigger : triggers) {
+        for (DBTrigger trigger : triggers) {
             if (DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 builder.append("DROP TRIGGER ")
@@ -125,13 +130,13 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void columnHandle(OracleAlertTableParam param) {
+    protected void columnHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
 
         // 字段重命名
-        for (OracleColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isChanged(column) && column.isNameChanged()) {
                 String renameSql = "ALTER TABLE " + fullName + " RENAME COLUMN "
                         + DBUtil.wrap(column.originalName(), DBDialect.ORACLE) + " TO "
@@ -141,7 +146,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 删除字段
-        for (OracleColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isDeleted(column)) {
                 this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
                         + DBUtil.wrap(column.getName(), DBDialect.ORACLE) + ";");
@@ -155,7 +160,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                 .append(" ");
         builder.append(" ADD (\n");
         len = builder.length();
-        for (OracleColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isCreated(column)) {
                 builder.append("\t");
                 builder.append(DBUtil.wrap(column.getName(), DBDialect.ORACLE));
@@ -171,15 +176,15 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 被虚拟列引用的基础列不能直接修改，先临时删除相关虚拟列。
-        List<OracleColumn> dependentVirtualColumns = this.dependentVirtualColumns(param);
+        List<DBColumn> dependentVirtualColumns = this.dependentVirtualColumns(param);
         for (int i = dependentVirtualColumns.size() - 1; i >= 0; i--) {
-            OracleColumn column = dependentVirtualColumns.get(i);
+            DBColumn column = dependentVirtualColumns.get(i);
             this.sqlList.add("ALTER TABLE " + fullName + " DROP COLUMN "
                     + DBUtil.wrap(column.getName(), DBDialect.ORACLE) + ";");
         }
 
         // 修改字段
-        for (OracleColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isChanged(column) && this.hasDefinitionChanged(column)) {
                 if (dependentVirtualColumns.contains(column)) {
                     continue;
@@ -209,14 +214,14 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
             }
         }
 
-        for (OracleColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isCreated(column)) {
                 this.autoIncrementHandle(param, column);
             }
         }
 
         // 基础列修改完成后按原依赖顺序重建虚拟列。
-        for (OracleColumn column : dependentVirtualColumns) {
+        for (DBColumn column : dependentVirtualColumns) {
             StringUtil.clear(builder);
             builder.append("ALTER TABLE ").append(fullName).append(" ADD (")
                     .append(DBUtil.wrap(column.getName(), DBDialect.ORACLE));
@@ -226,7 +231,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 注释
-        for (OracleColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             if (DBObjectList.isChanged(column) || DBObjectList.isCreated(column)) {
                 if (column.hasComment() && column.isCommentChanged()) {
                     String commentSql = "COMMENT ON COLUMN "
@@ -242,7 +247,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * Oracle在列非空时不允许直接减小NUMBER精度或标度，此时需要重建该列。
      */
-    private boolean requiresColumnRebuild(OracleColumn column) {
+    private boolean requiresColumnRebuild(DBColumn column) {
         if (column.isPrimaryKey() || column.isAutoIncrement() || column.isGenerated()) {
             return false;
         }
@@ -286,7 +291,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * 通过临时列转换并替换原列，避免Oracle要求先清空数据。
      */
-    private void rebuildColumn(String tableFullName, OracleAlertTableParam param, OracleColumn column) {
+    private void rebuildColumn(String tableFullName, ShellTableAlertParam<?, ?, ?, ?, ?, ?> param, DBColumn column) {
         String temporary = "TMP_" + Integer.toUnsignedString(
                 (param.tableName() + "." + column.getName()).hashCode(), 16)
                 .toUpperCase(java.util.Locale.ROOT);
@@ -319,8 +324,8 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * 查找因基础列定义变化而必须临时重建的已有虚拟列。
      */
-    private List<OracleColumn> dependentVirtualColumns(OracleAlertTableParam param) {
-        List<OracleColumn> changedBaseColumns = param.getColumns().stream()
+    private List<DBColumn> dependentVirtualColumns(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        List<? extends DBColumn> changedBaseColumns = param.getColumns().stream()
                 .filter(column -> !DBObjectList.isCreated(column))
                 .filter(column -> !DBObjectList.isDeleted(column))
                 .filter(column -> DBObjectList.isChanged(column) && this.hasDefinitionChanged(column))
@@ -328,14 +333,14 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         if (changedBaseColumns.isEmpty()) {
             return List.of();
         }
-        List<OracleColumn> virtualColumns = param.getColumns().stream()
+        List<? extends DBColumn> virtualColumns = param.getColumns().stream()
                 .filter(column -> column.isGenerated()
                         && !DBObjectList.isCreated(column)
                         && !DBObjectList.isDeleted(column))
                 .toList();
-        Set<OracleColumn> dependent = new HashSet<>();
-        for (OracleColumn virtualColumn : virtualColumns) {
-            for (OracleColumn baseColumn : changedBaseColumns) {
+        Set<DBColumn> dependent = new HashSet<>();
+        for (DBColumn virtualColumn : virtualColumns) {
+            for (DBColumn baseColumn : changedBaseColumns) {
                 if (this.expressionReferences(
                         virtualColumn.getGeneratedExpression(), baseColumn.getName())
                         || this.expressionReferences(
@@ -349,11 +354,11 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         boolean added;
         do {
             added = false;
-            for (OracleColumn virtualColumn : virtualColumns) {
+            for (DBColumn virtualColumn : virtualColumns) {
                 if (dependent.contains(virtualColumn)) {
                     continue;
                 }
-                for (OracleColumn dependency : dependent) {
+                for (DBColumn dependency : dependent) {
                     if (this.expressionReferences(
                             virtualColumn.getGeneratedExpression(), dependency.getName())) {
                         dependent.add(virtualColumn);
@@ -363,8 +368,8 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                 }
             }
         } while (added);
-        List<OracleColumn> result = new ArrayList<>();
-        for (OracleColumn virtualColumn : virtualColumns) {
+        List<DBColumn> result = new ArrayList<>();
+        for (DBColumn virtualColumn : virtualColumns) {
             if (dependent.contains(virtualColumn)) {
                 result.add(virtualColumn);
             }
@@ -385,8 +390,8 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * Oracle不能直接移除虚拟列表达式，先复制计算值到临时普通列，再替换原列。
      */
-    private void materializeVirtualColumn(String tableFullName, OracleAlertTableParam param,
-                                          OracleColumn column) {
+    private void materializeVirtualColumn(String tableFullName, ShellTableAlertParam<?, ?, ?, ?, ?, ?> param,
+                                          DBColumn column) {
         String temporary = "TMP_" + Integer.toUnsignedString(
                 (param.tableName() + "." + column.getName()).hashCode(), 16)
                 .toUpperCase(java.util.Locale.ROOT);
@@ -411,8 +416,8 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * Oracle不能直接把普通列改成虚拟列，通过临时虚拟列替换原列。
      */
-    private void convertColumnToVirtual(String tableFullName, OracleAlertTableParam param,
-                                        OracleColumn column) {
+    private void convertColumnToVirtual(String tableFullName, ShellTableAlertParam<?, ?, ?, ?, ?, ?> param,
+                                        DBColumn column) {
         if (!column.supportGenerated()) {
             throw new IllegalArgumentException(
                     "Oracle column type does not support virtual columns: " + column.getName());
@@ -452,7 +457,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         }
     }
 
-    private boolean hasDefinitionChanged(OracleColumn column) {
+    private boolean hasDefinitionChanged(DBColumn column) {
         return column.isNameChanged()
                 || column.isTypeChanged()
                 || column.isSizeChanged()
@@ -468,7 +473,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * 维护兼容Oracle 11g的序列和触发器式自增。
      */
-    protected void autoIncrementHandle(OracleAlertTableParam param, OracleColumn column) {
+    protected void autoIncrementHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param, DBColumn column) {
         if (!DBObjectList.isCreated(column) && !column.isAutoIncrementChanged()
                 && !column.isNameChanged() && !column.isAutoIncrementTypeChanged()) {
             return;
@@ -482,15 +487,15 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         String generatedSequenceName = autoIncrementObjectName(param.tableName(), sourceColumnName, "SEQ");
         String generatedTriggerName = autoIncrementObjectName(param.tableName(), sourceColumnName, "TRG");
         String oldSequenceName = StringUtil.blankToDefault(
-                column.getAutoIncrementSequenceName(), generatedSequenceName);
+                ((OracleColumn) column).getAutoIncrementSequenceName(), generatedSequenceName);
         String oldTriggerName = StringUtil.blankToDefault(
-                column.getAutoIncrementTriggerName(), generatedTriggerName);
+                ((OracleColumn) column).getAutoIncrementTriggerName(), generatedTriggerName);
         String newSequenceName = autoIncrementObjectName(param.tableName(), column.getName(), "SEQ");
         String newTriggerName = autoIncrementObjectName(param.tableName(), column.getName(), "TRG");
-        boolean customSequence = StringUtil.isNotBlank(column.getAutoIncrementSequenceName())
-                && !StringUtil.equalsIgnoreCase(column.getAutoIncrementSequenceName(), generatedSequenceName);
-        boolean customTrigger = StringUtil.isNotBlank(column.getAutoIncrementTriggerName())
-                && !StringUtil.equalsIgnoreCase(column.getAutoIncrementTriggerName(), generatedTriggerName);
+        boolean customSequence = StringUtil.isNotBlank(((OracleColumn) column).getAutoIncrementSequenceName())
+                && !StringUtil.equalsIgnoreCase(((OracleColumn) column).getAutoIncrementSequenceName(), generatedSequenceName);
+        boolean customTrigger = StringUtil.isNotBlank(((OracleColumn) column).getAutoIncrementTriggerName())
+                && !StringUtil.equalsIgnoreCase(((OracleColumn) column).getAutoIncrementTriggerName(), generatedTriggerName);
         String targetSequenceName = customSequence ? oldSequenceName : newSequenceName;
         String targetTriggerName = customTrigger ? oldTriggerName : newTriggerName;
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
@@ -550,7 +555,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
     /**
      * 新建序列。已有表从当前最大值之后开始，避免自增列与存量主键冲突。
      */
-    private void createAutoIncrementSequence(OracleAlertTableParam param, String sequenceName,
+    private void createAutoIncrementSequence(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param, String sequenceName,
                                              String columnName, boolean created) {
         String sequenceFullName = DBUtil.wrap(param.getSchema(), sequenceName, DBDialect.ORACLE);
         if (created) {
@@ -571,11 +576,11 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
                 + "END;");
     }
 
-    private void dropAutoIncrementTrigger(OracleAlertTableParam param, String triggerName) {
+    private void dropAutoIncrementTrigger(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param, String triggerName) {
         this.sqlList.add("DROP TRIGGER " + DBUtil.wrap(param.getSchema(), triggerName, DBDialect.ORACLE) + ";");
     }
 
-    private void dropAutoIncrementSequence(OracleAlertTableParam param, String sequenceName) {
+    private void dropAutoIncrementSequence(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param, String sequenceName) {
         this.sqlList.add("DROP SEQUENCE " + DBUtil.wrap(param.getSchema(), sequenceName, DBDialect.ORACLE) + ";");
     }
 
@@ -594,7 +599,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void primaryKeyHandle(OracleAlertTableParam param) {
+    protected void primaryKeyHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
@@ -615,7 +620,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         builder.append("ALTER TABLE ").append(tableFullName).append(" ");
         builder.append(" ADD PRIMARY KEY (");
         len = builder.length();
-        for (OracleColumn column : param.primaryKeys()) {
+        for (DBColumn column : param.primaryKeys()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.ORACLE));
             builder.append(",");
         }
@@ -631,12 +636,12 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void indexHandle(OracleAlertTableParam param) {
-        DBObjects<OracleIndex> indexes = param.getIndexes();
+    protected void indexHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
 
         // 删除索引
-        for (OracleIndex index : indexes) {
+        for (DBIndex index : indexes) {
             // 索引删除用独立DROP INDEX语句（Oracle不支持 ALTER TABLE DROP INDEX）
             if (DBObjectList.isDeleted(index) || DBObjectList.isChanged(index)) {
                 StringBuilder builder = new StringBuilder("DROP INDEX ");
@@ -647,7 +652,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 新增、编辑索引
-        for (OracleIndex index : indexes) {
+        for (DBIndex index : indexes) {
             // 索引新增用独立CREATE INDEX语句
             if (DBObjectList.isCreated(index) || DBObjectList.isChanged(index)) {
                 StringBuilder builder = new StringBuilder("CREATE ");
@@ -672,13 +677,13 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void foreignKeyHandle(OracleAlertTableParam param) {
-        DBObjects<OracleForeignKey> foreignKeys = param.getForeignKeys();
+    protected void foreignKeyHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
 
         // 删除外键
-        for (OracleForeignKey foreignKey : foreignKeys) {
+        for (DBForeignKey foreignKey : foreignKeys) {
             if (DBObjectList.isDeleted(foreignKey) || DBObjectList.isChanged(foreignKey)) {
                 String fkName = foreignKey.originalName();
                 // 名称为null是临时数据
@@ -694,7 +699,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 新增外键
-        for (OracleForeignKey foreignKey : foreignKeys) {
+        for (DBForeignKey foreignKey : foreignKeys) {
             if (DBObjectList.isCreated(foreignKey) || DBObjectList.isChanged(foreignKey)) {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
@@ -727,13 +732,13 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void checkHandle(OracleAlertTableParam param) {
+    protected void checkHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.ORACLE);
-        DBObjects<OracleCheck> checks = param.getChecks();
+        DBChecks<? extends DBCheck> checks = param.getChecks();
 
         // 删除检查
-        for (OracleCheck check : checks) {
+        for (DBCheck check : checks) {
             if (DBObjectList.isDeleted(check) || DBObjectList.isChanged(check)) {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
@@ -745,7 +750,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         }
 
         // 新增、编辑检查
-        for (OracleCheck check : checks) {
+        for (DBCheck check : checks) {
             if (DBObjectList.isCreated(check) || DBObjectList.isChanged(check)) {
                 StringUtil.clear(builder);
                 builder.append("ALTER TABLE ").append(tableFullName).append(" ");
@@ -767,7 +772,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      * @param column  列
      * @param created 是否为新增列
      */
-    private void appendColumnType(StringBuilder builder, OracleColumn column, boolean created) {
+    private void appendColumnType(StringBuilder builder, DBColumn column, boolean created) {
         this.appendColumnDataType(builder, column);
         if (column.isGenerated()) {
             if (!column.supportGenerated()) {
@@ -804,7 +809,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
         }
     }
 
-    private void appendColumnDataType(StringBuilder builder, OracleColumn column) {
+    private void appendColumnDataType(StringBuilder builder, DBColumn column) {
         builder.append(" ").append(column.getType());
         Integer size = column.getSize() != null
                 ? column.getSize()
@@ -826,7 +831,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public List<String> generate(OracleAlertTableParam param) {
+    public List<String> generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -838,7 +843,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      * @param identitySupported 是否支持IDENTITY
      * @return SQL列表
      */
-    public List<String> generate(OracleAlertTableParam param, boolean identitySupported) {
+    public List<String> generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param, boolean identitySupported) {
         this.identitySupported = identitySupported;
         return this.generate(param);
     }
@@ -849,7 +854,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public String generateSingle(OracleAlertTableParam param) {
+    public String generateSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -860,7 +865,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public static List<String> generateSql(OracleAlertTableParam param) {
+    public static List<String> generateSql(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         return new OracleTableAlertSqlGenerator().generate(param);
     }
 
@@ -871,7 +876,7 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      * @param identitySupported 是否支持IDENTITY
      * @return SQL列表
      */
-    public static List<String> generateSql(OracleAlertTableParam param, boolean identitySupported) {
+    public static List<String> generateSql(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param, boolean identitySupported) {
         return new OracleTableAlertSqlGenerator().generate(param, identitySupported);
     }
 
@@ -881,11 +886,11 @@ public class OracleTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public static String generateSqlSingle(OracleAlertTableParam param) {
+    public static String generateSqlSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         return new OracleTableAlertSqlGenerator().generateSingle(param);
     }
 
-    private boolean isIdentity(OracleColumn column) {
+    private boolean isIdentity(DBColumn column) {
         return this.identitySupported && column.isAutoIncrement() && column.isIdentityAutoIncrementType();
     }
 

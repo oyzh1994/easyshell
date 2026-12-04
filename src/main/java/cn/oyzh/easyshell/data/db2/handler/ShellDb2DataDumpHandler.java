@@ -524,7 +524,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpSequence() throws Exception {
-        List<Db2Sequence> sequences = this.dbClient.selectSequences(this.schema);
+        List<Db2Sequence> sequences = this.dbClient.selectSequencesSimple(null, this.schema);
         if (CollectionUtil.isNotEmpty(sequences)) {
             for (Db2Sequence sequence : sequences) {
                 if (isSystemGeneratedSequence(sequence.getName())) {

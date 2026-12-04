@@ -1,5 +1,11 @@
 package cn.oyzh.easyshell.mysql;
 
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -38,15 +44,10 @@ import cn.oyzh.easyshell.mysql.index.MysqlIndex;
 import cn.oyzh.easyshell.mysql.procedure.MysqlAlertProcedureParam;
 import cn.oyzh.easyshell.mysql.procedure.MysqlCreateProcedureParam;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
-import cn.oyzh.easyshell.mysql.record.MysqlDeleteRecordParam;
-import cn.oyzh.easyshell.mysql.record.MysqlInsertRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordFilter;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
-import cn.oyzh.easyshell.mysql.record.MysqlUpdateRecordParam;
 import cn.oyzh.easyshell.mysql.routine.MysqlRoutineParam;
-import cn.oyzh.easyshell.mysql.table.MysqlAlertTableParam;
-import cn.oyzh.easyshell.mysql.table.MysqlCreateTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
 import cn.oyzh.easyshell.mysql.view.MysqlAlertViewParam;
@@ -625,7 +626,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertFunction(MysqlAlertFunctionParam param) {
+    public void alertFunction(ShellFunctionAlertParam<?> param) {
         Connection connection = null;
         try {
             connection = this.connection(param.getDbName(), null);
@@ -899,8 +900,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                     SELECT
                         COUNT(*)
                     FROM
-                        `INFORMATION_SCHEMA`.`EVENTS` 
-                    WHERE 
+                        `INFORMATION_SCHEMA`.`EVENTS`
+                    WHERE
                         `EVENT_SCHEMA` = ?
                     """;
             this.printSql(sql);
@@ -1278,12 +1279,12 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             //if (param.isFull()) {
             String sql = """
                     SELECT
-                        `AUTO_INCREMENT`, `ROW_FORMAT`, `TABLE_COLLATION`, `TABLE_NAME`, `TABLE_COMMENT`, `ENGINE` 
-                    FROM 
-                        information_schema.TABLES 
-                    WHERE 
-                        `TABLE_SCHEMA` = ? 
-                    AND 
+                        `AUTO_INCREMENT`, `ROW_FORMAT`, `TABLE_COLLATION`, `TABLE_NAME`, `TABLE_COMMENT`, `ENGINE`
+                    FROM
+                        information_schema.TABLES
+                    WHERE
+                        `TABLE_SCHEMA` = ?
+                    AND
                         `TABLE_TYPE` != 'VIEW'
                     """;
             this.printSql(sql);
@@ -1511,9 +1512,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 受影响行数
      */
-    public int insertRecord(ShellRecordInsertParam<?> p) {
+    public long insertRecord(ShellRecordInsertParam<?> p) {
         @SuppressWarnings("unchecked")
-        MysqlInsertRecordParam param = (MysqlInsertRecordParam) p;
+        ShellRecordInsertParam<?> param = (ShellRecordInsertParam<?>) p;
         if (param == null || param.getRecord() == null) {
             return 0;
         }
@@ -1547,7 +1548,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 DBUtil.setVal(statement, valueForBinding(param.getRecord(), colName), index++);
             }
             int count = statement.executeUpdate();
-            MysqlRecordPrimaryKey primaryKey = param.getPrimaryKey();
+            MysqlRecordPrimaryKey primaryKey = (MysqlRecordPrimaryKey) param.getPrimaryKey();
             // 处理自动递增值
             if (primaryKey != null && primaryKey.shouldReturnData()) {
                 Long newId = this.getGeneratedKeys(statement);
@@ -1567,9 +1568,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 受影响行数
      */
-    public int deleteRecord(ShellRecordDeleteParam<?> p) {
+    public long deleteRecord(ShellRecordDeleteParam<?> p) {
         @SuppressWarnings("unchecked")
-        MysqlDeleteRecordParam param = (MysqlDeleteRecordParam) p;
+        ShellRecordDeleteParam<?> param = (ShellRecordDeleteParam<?>) p;
         try {
             int updateCount;
             String dbName = param.getDbName();
@@ -1607,7 +1608,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 }
                 updateCount = DBUtil.executeUpdate(statement);
             } else {
-                MysqlRecordPrimaryKey primaryKey = param.getPrimaryKey();
+                MysqlRecordPrimaryKey primaryKey = (MysqlRecordPrimaryKey) param.getPrimaryKey();
                 builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
                         .append(" = ?");
                 String sql = builder.toString();
@@ -1630,9 +1631,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 受影响行数
      */
-    public int updateRecord(ShellRecordUpdateParam<?> p) {
+    public long updateRecord(ShellRecordUpdateParam<?> p) {
         @SuppressWarnings("unchecked")
-        MysqlUpdateRecordParam param = (MysqlUpdateRecordParam) p;
+        ShellRecordUpdateParam<?> param = (ShellRecordUpdateParam<?>) p;
         try {
             int updateCount;
             String dbName = param.getDbName();
@@ -1682,7 +1683,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 updateCount = DBUtil.executeUpdate(statement);
                 IOUtil.close(statement);
             } else {
-                MysqlRecordPrimaryKey primaryKey = param.getPrimaryKey();
+                MysqlRecordPrimaryKey primaryKey = (MysqlRecordPrimaryKey) param.getPrimaryKey();
                 builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect())).append(" = ?");
                 builder.append(" LIMIT 1");
                 String sql = builder.toString();
@@ -1926,9 +1927,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         ENGINE
                     FROM
                         information_schema.ENGINES
-                    WHERE 
-                        SUPPORT = 'YES' 
-                    OR 
+                    WHERE
+                        SUPPORT = 'YES'
+                    OR
                         SUPPORT = 'DEFAULT'
                     """;
             this.printSql(sql);
@@ -2174,7 +2175,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             String viewName = param.getViewName();
             String sql = """
                     SELECT
-                        t.`TABLE_NAME`, 
+                        t.`TABLE_NAME`,
                         t.`TABLE_COMMENT`,
                         v.`IS_UPDATABLE` AS `UPDATABLE`,
                         v.`CHECK_OPTION` AS `CHECK_OPTION`,
@@ -2182,9 +2183,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         v.`SECURITY_TYPE` AS `SECURITY_TYPE`
                     FROM
                         information_schema.`TABLES` t
-                    LEFT JOIN 
+                    LEFT JOIN
                         information_schema.`VIEWS` v
-                    ON 
+                    ON
                         t.`TABLE_NAME` = v.`TABLE_NAME`
                     WHERE
                         t.`TABLE_TYPE` = 'VIEW'
@@ -2277,7 +2278,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             List<MysqlView> list = new ArrayList<>();
             String sql = """
                     SELECT
-                        t.`TABLE_NAME`, 
+                        t.`TABLE_NAME`,
                         t.`TABLE_COMMENT`,
                         v.`IS_UPDATABLE` AS `UPDATABLE`,
                         v.`CHECK_OPTION` AS `CHECK_OPTION`,
@@ -2285,11 +2286,11 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                         v.`SECURITY_TYPE` AS `SECURITY_TYPE`
                     FROM
                         information_schema.`TABLES` t
-                    LEFT JOIN 
+                    LEFT JOIN
                         information_schema.`VIEWS` v
-                    ON 
+                    ON
                         t.`TABLE_NAME` = v.`TABLE_NAME`
-                    AND 
+                    AND
                         t.`TABLE_SCHEMA` = v.`TABLE_SCHEMA`
                     WHERE
                         t.`TABLE_TYPE` = 'VIEW'
@@ -3257,8 +3258,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
-        MysqlCreateTableParam param = (MysqlCreateTableParam) p;
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> p) {
+        ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) p;
         Connection connection = null;
         try {
             String dbName = param.dbName();
@@ -3284,7 +3285,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertTable(MysqlAlertTableParam param) {
+    public void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         Connection connection = null;
         try {
             List<String> sqlList = MysqlTableAlertSqlGenerator.generateSql(param);
@@ -4408,7 +4409,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             String dbName = param.getDbName();
             String tableName = param.getTableName();
             Connection connection = this.connection(dbName, null);
-            MysqlRecordPrimaryKey primaryKey = param.getPrimaryKey();
+            MysqlRecordPrimaryKey primaryKey = (MysqlRecordPrimaryKey) param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(dbName, tableName, this.dialect()))
                     .append(" WHERE ")
@@ -4561,11 +4562,13 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             table.setName(newTableName);
 
             // 克隆表结构的检查、外键、触发器
-            MysqlAlertTableParam alertTableParam = new MysqlAlertTableParam(table);
+            ShellTableAlertParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> alertTableParam = new ShellTableAlertParam<>(table);
             alertTableParam.setTable(table);
-            alertTableParam.setChecks(DBObjects.of(checks));
-            alertTableParam.setTriggers(DBObjects.of(triggers));
-            alertTableParam.setForeignKeys(DBObjects.of(foreignKeys));
+            alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new ShellColumnSelectParam(schema, schema, newTableName))));
+            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new ShellIndexSelectParam(schema, schema, newTableName))));
+            alertTableParam.setChecks(DBChecks.of(checks));
+            alertTableParam.setTriggers(DBTriggers.of(triggers));
+            alertTableParam.setForeignKeys(DBForeignKeys.of(foreignKeys));
             this.alertTable(alertTableParam);
 
             // 克隆数据

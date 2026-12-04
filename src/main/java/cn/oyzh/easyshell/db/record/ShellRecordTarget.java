@@ -151,7 +151,7 @@ public interface ShellRecordTarget {
      * @param key  主键对象，可为 null
      * @return 影响行数
      */
-    int delete(DBRecordData data, Object key);
+    long delete(DBRecordData data, Object key);
 
     /**
      * 打开过滤条件弹窗。

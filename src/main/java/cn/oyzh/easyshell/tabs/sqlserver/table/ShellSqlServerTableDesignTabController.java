@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.tabs.sqlserver.table;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
@@ -12,15 +14,18 @@ import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableAlertSqlGenerat
 import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndexControl;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerAlertTableParam;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerCreateTableParam;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTriggerControl;
 import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableSpaceComboBox;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
@@ -147,8 +152,8 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      *
      * @return 建表参数
      */
-    private SqlServerCreateTableParam initCreateParam() {
-        return (SqlServerCreateTableParam) this.initParam(true);
+    private ShellTableCreateParam<?, ?, ?, ?, ?, ?> initCreateParam() {
+        return (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) this.initParam(true);
     }
 
     /**
@@ -156,8 +161,8 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      *
      * @return 改表参数
      */
-    private SqlServerAlertTableParam initAlertParam() {
-        return (SqlServerAlertTableParam) this.initParam(false);
+    private ShellTableAlertParam<?, ?, ?, ?, ?, ?> initAlertParam() {
+        return (ShellTableAlertParam<?, ?, ?, ?, ?, ?>) this.initParam(false);
     }
 
     /**
@@ -198,7 +203,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
         }
 
         // 索引处理
-        DBObjects<SqlServerIndex> indexes = new DBObjects<>();
+        DBIndexs<SqlServerIndex> indexes = new DBIndexs<>();
         for (SqlServerIndex index : this.indexTable.getItems()) {
             if (!index.isInvalid()) {
                 indexes.add(index);
@@ -209,7 +214,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
         }
 
         // 外键处理
-        DBObjects<SqlServerForeignKey> foreignKeys = new DBObjects<>();
+        DBForeignKeys<SqlServerForeignKey> foreignKeys = new DBForeignKeys<>();
         for (SqlServerForeignKey foreignKey : this.foreignKeyTable.getItems()) {
             if (!foreignKey.isInvalid()) {
                 foreignKeys.add(foreignKey);
@@ -220,7 +225,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
         }
 
         // 触发器处理
-        DBObjects<SqlServerTrigger> triggers = new DBObjects<>();
+        DBTriggers<SqlServerTrigger> triggers = new DBTriggers<>();
         for (SqlServerTrigger trigger : this.triggerTable.getItems()) {
             if (!trigger.isInvalid()) {
                 triggers.add(trigger);
@@ -231,9 +236,9 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
         }
 
         // 检查处理
-        DBObjects<SqlServerCheck> checks = null;
+        DBChecks<SqlServerCheck> checks = null;
         if (this.dbItem.isSupportCheckFeature()) {
-            checks = new DBObjects<>();
+            checks = new DBChecks<>();
             for (SqlServerCheck check : this.checkTable.getItems()) {
                 if (!check.isInvalid()) {
                     checks.add(check);
@@ -340,10 +345,10 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
 
             // 创建表
             if (this.newData) {
-                SqlServerCreateTableParam param = this.initCreateParam();
+                ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
                 param.setTableName(this.tableName);
                 if (param.getColumns() != null) {
-                    for (SqlServerColumn column : param.getColumns()) {
+                    for (DBColumn column : param.getColumns()) {
                         column.setSchema(param.schema());
                         column.setTableName(param.tableName());
                     }
@@ -352,7 +357,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
                 this.table = this.dbItem.client().selectTableSimple(this.dbItem.databaseName(), this.schema(), tableName);
                 this.dbItem.getTableTypeChild().addTable(table);
             } else {// 修改表
-                SqlServerAlertTableParam param = this.initAlertParam();
+                ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
                 this.dbItem.alterTable(param);
                 ShellSqlServerEventUtil.tableAlerted(this.tableName, this.dbItem);
             }
@@ -747,19 +752,19 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
     private void initPreview() {
         String sql;
         if (this.newData) {
-            SqlServerCreateTableParam param = this.initCreateParam();
+            ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
             if (param.tableName() == null) {
                 param.setTableName(I18nHelper.unnamedTable());
             }
             if (param.getColumns() != null) {
-                for (SqlServerColumn column : param.getColumns()) {
+                for (DBColumn column : param.getColumns()) {
                     column.setSchema(param.schema());
                     column.setTableName(param.tableName());
                 }
             }
             sql = SqlServerTableCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            SqlServerAlertTableParam param = this.initAlertParam();
+            ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
             sql = SqlServerTableAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

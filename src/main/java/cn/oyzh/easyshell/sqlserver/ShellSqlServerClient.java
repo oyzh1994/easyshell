@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.sqlserver;
 
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -47,8 +49,6 @@ import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerAlertSequenceParam;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerCreateSequenceParam;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerAlertTableParam;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerCreateTableParam;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
@@ -602,7 +602,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertFunction(SqlServerAlertFunctionParam param) {
+    public void alertFunction(ShellFunctionAlertParam<?> param) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -1431,7 +1431,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public int insertRecord(ShellRecordInsertParam<?> param) {
+    public long insertRecord(ShellRecordInsertParam<?> param) {
         if (param == null || param.getRecord() == null) {
             return 0;
         }
@@ -1529,7 +1529,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public int deleteRecord(ShellRecordDeleteParam<?> param) {
+    public long deleteRecord(ShellRecordDeleteParam<?> param) {
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -1585,7 +1585,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public int updateRecord(ShellRecordUpdateParam<?> param) {
+    public long updateRecord(ShellRecordUpdateParam<?> param) {
         try {
             int updateCount;
             String schema = param.getSchema();
@@ -4220,8 +4220,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?, ?, ?, ?, ?> p) {
-        SqlServerCreateTableParam param = (SqlServerCreateTableParam) p;
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> p) {
+        ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) p;
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -4257,7 +4257,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 修改参数
      */
-    public void alertTable(SqlServerAlertTableParam param) {
+    public void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -5278,7 +5278,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             String schema = param.getSchema();
             String tableName = param.getTableName();
             Connection connection = this.getConnManager().connection(param.getDbName(), null);
-            SqlServerRecordPrimaryKey primaryKey = param.getPrimaryKey();
+            SqlServerRecordPrimaryKey primaryKey = (SqlServerRecordPrimaryKey) param.getPrimaryKey();
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(schema, tableName, DBDialect.SQLSERVER))
                     .append(" WHERE ")

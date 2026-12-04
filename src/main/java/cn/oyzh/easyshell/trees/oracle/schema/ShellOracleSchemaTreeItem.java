@@ -1,5 +1,12 @@
 package cn.oyzh.easyshell.trees.oracle.schema;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
@@ -16,15 +23,12 @@ import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.procedure.OracleAlertProcedureParam;
 import cn.oyzh.easyshell.oracle.procedure.OracleCreateProcedureParam;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
-import cn.oyzh.easyshell.oracle.record.OracleDeleteRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.schema.OracleSchema;
 import cn.oyzh.easyshell.oracle.sequence.OracleAlertSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
-import cn.oyzh.easyshell.oracle.table.OracleAlertTableParam;
-import cn.oyzh.easyshell.oracle.table.OracleCreateTableParam;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.easyshell.oracle.type.OracleTypeDefinition;
@@ -316,7 +320,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void createTable(OracleTable table, DBColumns<OracleColumn> columns, DBObjects<OracleIndex> indexes, DBObjects<OracleForeignKey> foreignKeys, DBObjects<OracleTrigger> triggers, DBObjects<OracleCheck> checks) {
+    public void createTable(OracleTable table, DBColumns<OracleColumn> columns, DBIndexs<OracleIndex> indexes, DBForeignKeys<OracleForeignKey> foreignKeys, DBTriggers<OracleTrigger> triggers, DBChecks<OracleCheck> checks) {
         this.client().createTable(this.createTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -325,7 +329,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param param 创建表参数
      */
-    public void createTable(OracleCreateTableParam param) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this.client().createTable(param);
     }
 
@@ -340,8 +344,8 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public OracleCreateTableParam createTableParam(OracleTable table, DBColumns<OracleColumn> columns, DBObjects<OracleIndex> indexes, DBObjects<OracleForeignKey> foreignKeys, DBObjects<OracleTrigger> triggers, DBObjects<OracleCheck> checks) {
-        OracleCreateTableParam param = new OracleCreateTableParam(table);
+    public ShellTableCreateParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> createTableParam(OracleTable table, DBColumns<OracleColumn> columns, DBIndexs<OracleIndex> indexes, DBForeignKeys<OracleForeignKey> foreignKeys, DBTriggers<OracleTrigger> triggers, DBChecks<OracleCheck> checks) {
+        ShellTableCreateParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -361,7 +365,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void alterTable(OracleTable table, DBColumns<OracleColumn> columns, DBObjects<OracleIndex> indexes, DBObjects<OracleForeignKey> foreignKeys, DBObjects<OracleTrigger> triggers, DBObjects<OracleCheck> checks) {
+    public void alterTable(OracleTable table, DBColumns<OracleColumn> columns, DBIndexs<OracleIndex> indexes, DBForeignKeys<OracleForeignKey> foreignKeys, DBTriggers<OracleTrigger> triggers, DBChecks<OracleCheck> checks) {
         this.client().alertTable(this.alterTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -370,7 +374,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param param 修改表参数
      */
-    public void alterTable(OracleAlertTableParam param) {
+    public void alterTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this.client().alertTable(param);
     }
 
@@ -385,8 +389,8 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public OracleAlertTableParam alterTableParam(OracleTable table, DBColumns<OracleColumn> columns, DBObjects<OracleIndex> indexes, DBObjects<OracleForeignKey> foreignKeys, DBObjects<OracleTrigger> triggers, DBObjects<OracleCheck> checks) {
-        OracleAlertTableParam param = new OracleAlertTableParam(table);
+    public ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> alterTableParam(OracleTable table, DBColumns<OracleColumn> columns, DBIndexs<OracleIndex> indexes, DBForeignKeys<OracleForeignKey> foreignKeys, DBTriggers<OracleTrigger> triggers, DBChecks<OracleCheck> checks) {
+        ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -689,7 +693,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param param 删除记录参数
      * @return 受影响行数
      */
-    public int deleteRecord(OracleDeleteRecordParam param) {
+    public long deleteRecord(ShellRecordDeleteParam<?> param) {
         return this.client().deleteRecord(param);
     }
 

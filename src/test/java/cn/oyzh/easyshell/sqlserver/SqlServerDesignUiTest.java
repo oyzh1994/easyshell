@@ -1,5 +1,12 @@
 package cn.oyzh.easyshell.sqlserver;
+import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
+import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
+import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
 
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.controller.connect.sqlserver.ShellAddSqlServerConnectController;
 import cn.oyzh.easyshell.controller.connect.sqlserver.ShellUpdateSqlServerConnectController;
@@ -26,14 +33,11 @@ import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableCreateSqlGenera
 import cn.oyzh.easyshell.sqlserver.generator.view.SqlServerViewAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerAlertProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
-import cn.oyzh.easyshell.sqlserver.record.SqlServerInsertRecordParam;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerCreateSequenceParam;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerAlertTableParam;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerCreateTableParam;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerAlertViewParam;
@@ -168,9 +172,9 @@ public class SqlServerDesignUiTest {
         id.setNullable(false);
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
-        SqlServerCreateTableParam param = new SqlServerCreateTableParam(table);
+        ShellTableCreateParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(id)));
+        param.setColumns(DBColumns.of(List.of(id)));
         String sql = new SqlServerTableCreateSqlGenerator().generateSingle(param);
         assertTrue(sql.contains("IDENTITY(1,1)"));
         assertFalse(sql.contains("SERIAL"));
@@ -194,18 +198,18 @@ public class SqlServerDesignUiTest {
         trigger.setPolicy("AFTER INSERT");
         trigger.setDefinition("BEGIN INSERT INTO [LOG] ([VALUE]) VALUES ('a'); END;;");
 
-        SqlServerCreateTableParam createParam = new SqlServerCreateTableParam(table);
+        ShellTableCreateParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> createParam = new ShellTableCreateParam<>(table);
         createParam.setTable(table);
-        createParam.setColumns(new DBColumns<>(List.of()));
-        createParam.setTriggers(DBObjects.of(List.of(trigger)));
+        createParam.setColumns(DBColumns.of(List.of()));
+        createParam.setTriggers(DBTriggers.of(List.of(trigger)));
         String createSql = new SqlServerTableCreateSqlGenerator().generateSingle(createParam);
         assertTrue(createSql.contains("END;"));
         assertFalse(createSql.contains("END;;"));
 
         trigger.setChanged(true);
-        SqlServerAlertTableParam alertParam = new SqlServerAlertTableParam(table);
+        ShellTableAlertParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> alertParam = new ShellTableAlertParam<>(table);
         alertParam.setTable(table);
-        alertParam.setTriggers(DBObjects.of(List.of(trigger)));
+        alertParam.setTriggers(DBTriggers.of(List.of(trigger)));
         String alertSql = new SqlServerTableAlertSqlGenerator().generateSingle(alertParam);
         assertTrue(alertSql.contains("END;"));
         assertFalse(alertSql.contains("END;;"));
@@ -747,7 +751,7 @@ public class SqlServerDesignUiTest {
 
                 SqlServerRecordPrimaryKey primaryKey = new SqlServerRecordPrimaryKey();
                 primaryKey.init(columns.column("ID"), record);
-                SqlServerInsertRecordParam param = new SqlServerInsertRecordParam(null, "EASYSHELL_SRC");
+                ShellRecordInsertParam<SqlServerRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, "EASYSHELL_SRC");
                 param.setSchema("EASYSHELL_SRC");
                 param.setTableName(table);
                 param.setRecord(data);

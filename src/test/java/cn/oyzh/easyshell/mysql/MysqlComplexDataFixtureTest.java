@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.mysql;
 
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
@@ -7,7 +8,6 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
-import cn.oyzh.easyshell.mysql.record.MysqlInsertRecordParam;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
@@ -159,7 +159,7 @@ public class MysqlComplexDataFixtureTest {
 
         MysqlRecordPrimaryKey primaryKey = new MysqlRecordPrimaryKey();
         primaryKey.init(columns.column("id"), record);
-        MysqlInsertRecordParam param = new MysqlInsertRecordParam(SOURCE_DB, null);
+        ShellRecordInsertParam<MysqlRecordPrimaryKey> param = new ShellRecordInsertParam<>(SOURCE_DB, null);
         param.setDbName(SOURCE_DB);
         param.setTableName(TABLE);
         param.setRecord(record.getRecordData());

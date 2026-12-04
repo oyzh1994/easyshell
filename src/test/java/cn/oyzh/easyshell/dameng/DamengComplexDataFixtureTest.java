@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.dameng;
 
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.record.DamengInsertRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
@@ -117,7 +117,7 @@ public class DamengComplexDataFixtureTest {
                         .filter(column -> "ID".equals(column.getName()))
                         .findFirst()
                         .orElseThrow(), record);
-                DamengInsertRecordParam param = new DamengInsertRecordParam(null, SOURCE_SCHEMA);
+                ShellRecordInsertParam<DamengRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
                 param.setSchema(SOURCE_SCHEMA);
                 param.setTableName(TABLE);
                 param.setRecord(record.getRecordData());
@@ -158,7 +158,7 @@ public class DamengComplexDataFixtureTest {
                     .filter(column -> "ID".equals(column.getName()))
                     .findFirst()
                     .orElseThrow(), record);
-            DamengInsertRecordParam param = new DamengInsertRecordParam(null, SOURCE_SCHEMA);
+            ShellRecordInsertParam<DamengRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, SOURCE_SCHEMA);
             param.setSchema(SOURCE_SCHEMA);
             param.setTableName(UDT_TABLE);
             param.setRecord(record.getRecordData());

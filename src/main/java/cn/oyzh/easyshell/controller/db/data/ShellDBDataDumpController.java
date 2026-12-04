@@ -198,7 +198,7 @@ public class ShellDBDataDumpController extends AbstractShellDBDataController {
             this.dumpHandler.setQueryLimit(10_000);
             this.dumpHandler.setMessageHandler(str -> this.dumpMsg.appendLine(str));
             this.dumpHandler.setProcessedHandler(count -> {
-                this.counter.incr(count);
+                this.counter.incr(count.intValue());
                 this.updateStatus(I18nHelper.dumpInProgress());
             });
         } else {

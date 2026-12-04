@@ -1,14 +1,19 @@
 package cn.oyzh.easyshell.dameng.generator.table;
 
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.easyshell.dameng.index.DamengIndex;
+import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.check.DamengCheck;
-import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
-import cn.oyzh.easyshell.dameng.index.DamengIndex;
-import cn.oyzh.easyshell.dameng.table.DamengCreateTableParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
-import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
@@ -36,9 +41,9 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    private void _generate(DamengCreateTableParam param) {
+    private void _generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         String schema = param.schema();
-        DamengTable table = param.getTable();
+        DamengTable table = (DamengTable) param.getTable();
         String tableName = param.tableName();
         String fullName = DBUtil.wrap(schema, tableName, DBDialect.DAMENG);
         this.sqlBuilder.append("CREATE TABLE ")
@@ -101,9 +106,9 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    protected void triggerHandle(DamengCreateTableParam param) {
-        DBObjects<DamengTrigger> triggers = param.getTriggers();
-        for (DamengTrigger trigger : triggers) {
+    protected void triggerHandle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
+        for (DBTrigger trigger : triggers) {
             StringBuilder builder = new StringBuilder();
             if (trigger.getDefinition() == null) {
                 continue;
@@ -130,8 +135,8 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void columnHandle(StringBuilder builder, DamengCreateTableParam param) {
-        for (DamengColumn column : param.getColumns()) {
+    protected void columnHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        for (DBColumn column : param.getColumns()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.DAMENG));
             builder.append(" ").append(column.getType());
 
@@ -200,9 +205,9 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void primaryKeyHandle(StringBuilder builder, DamengCreateTableParam param) {
+    protected void primaryKeyHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         builder.append(" PRIMARY KEY (");
-        for (DamengColumn column : param.primaryKeys()) {
+        for (DBColumn column : param.primaryKeys()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.DAMENG))
                     .append(",");
         }
@@ -216,20 +221,20 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表创建参数
      */
-    protected void indexHandle(DamengCreateTableParam param) {
-        DBObjects<DamengIndex> indexes = param.getIndexes();
+    protected void indexHandle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
 
         // 新增、编辑索引
-        for (DamengIndex index : indexes) {
+        for (DBIndex index : indexes) {
             // 索引新增用独立CREATE INDEX语句
             if (DBObjectList.isCreated(index) || DBObjectList.isChanged(index)) {
                 StringBuilder builder = new StringBuilder("CREATE ");
                 if (index.isUnique()) {
                     builder.append("UNIQUE ");
                 }
-                if (StringUtil.isNotBlank(index.methodPrefix())) {
-                    builder.append(index.methodPrefix()).append(" ");
+                if (StringUtil.isNotBlank(((DamengIndex) index).methodPrefix())) {
+                    builder.append(((DamengIndex) index).methodPrefix()).append(" ");
                 }
                 builder.append("INDEX ")
                         .append(DBUtil.wrap(index.getName(), DBDialect.DAMENG))
@@ -252,9 +257,9 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void foreignKeyHandle(StringBuilder builder, DamengCreateTableParam param) {
-        DBObjects<DamengForeignKey> foreignKeys = param.getForeignKeys();
-        for (DamengForeignKey foreignKey : foreignKeys) {
+    protected void foreignKeyHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
+        for (DBForeignKey foreignKey : foreignKeys) {
             builder.append(" CONSTRAINT ")
                     .append(DBUtil.wrap(foreignKey.getName(), DBDialect.DAMENG))
                     .append(" FOREIGN KEY (");
@@ -285,9 +290,9 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param table   建表参数
      */
-    protected void checkHandle(StringBuilder builder, DamengCreateTableParam table) {
-        DBObjects<DamengCheck> checks = table.getChecks();
-        for (DamengCheck check : checks) {
+    protected void checkHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> table) {
+        DBChecks<? extends DBCheck> checks = table.getChecks();
+        for (DBCheck check : checks) {
             builder.append(" CONSTRAINT ")
                     .append(DBUtil.wrap(check.getName(), DBDialect.DAMENG))
                     .append(" CHECK (")
@@ -305,7 +310,7 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public List<String> generate(DamengCreateTableParam param) {
+    public List<String> generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -316,7 +321,7 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return 单条SQL
      */
-    public String generateSingle(DamengCreateTableParam param) {
+    public String generateSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -327,7 +332,7 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(DamengCreateTableParam param) {
+    public static List<String> generateSql(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         return new DamengTableCreateSqlGenerator().generate(param);
     }
 
@@ -337,7 +342,7 @@ public class DamengTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return 单条SQL
      */
-    public static String generateSqlSingle(DamengCreateTableParam param) {
+    public static String generateSqlSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         return new DamengTableCreateSqlGenerator().generateSingle(param);
     }
 }

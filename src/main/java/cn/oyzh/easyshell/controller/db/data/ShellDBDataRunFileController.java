@@ -165,7 +165,7 @@ public class ShellDBDataRunFileController extends AbstractShellDBDataController 
             this.fileHandler = (DBDataRunFileHandler<?>) this.adapter.createRunFileHandler(this.dbClient, database);
             this.fileHandler.setMessageHandler(str -> this.execMsg.appendLine(str));
             this.fileHandler.setProcessedHandler(count -> {
-                this.counter.incr(count);
+                this.counter.incr(count.intValue());
                 this.updateStatus(I18nHelper.execInProgress());
             });
         } else {

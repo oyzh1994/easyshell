@@ -1,5 +1,12 @@
 package cn.oyzh.easyshell.h2;
+import cn.oyzh.easyshell.h2.check.H2Check;
+import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
+import cn.oyzh.easyshell.h2.index.H2Index;
+import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
 import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
@@ -10,10 +17,7 @@ import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
-import cn.oyzh.easyshell.h2.record.H2InsertRecordParam;
-import cn.oyzh.easyshell.h2.record.H2UpdateRecordParam;
 import cn.oyzh.easyshell.h2.table.H2Table;
-import cn.oyzh.easyshell.h2.table.H2AlertTableParam;
 import cn.oyzh.easyshell.h2.view.H2AlertViewParam;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -278,9 +282,9 @@ public class H2ComplexTableIntegrationTest {
         remark.setCreated(true);
         editColumns.add(remark);
         H2Table target = new H2Table("DEMO_COMPLEX_EDIT");
-        H2AlertTableParam param = new H2AlertTableParam(target);
+        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableAlertParam<>(target);
         param.setTable(target);
-        param.setColumns(new DBColumns<>(editColumns));
+        param.setColumns(DBColumns.of(editColumns));
         param.getTable().setOriginalName("DEMO_COMPLEX_EDIT");
         this.client.alertTable(param);
         List<H2Column> updated = this.client.selectColumns("DEMO_COMPLEX_EDIT");
@@ -308,7 +312,7 @@ public class H2ComplexTableIntegrationTest {
         Assert.assertTrue(this.client.viewDefinition("DEMO_V_COMPLEX_DEPARTMENT")
                 .contains("VERSION"));
 
-        DBQueryResults<ShellH2ExecuteResult> query = this.client.executeSql("""
+        DBQueryResults<ShellH2ExecuteResult> query = this.client.executeSql(null, this.client.schema(), """
                 SELECT E.ID, E.TITLE, E.AMOUNT, D.NAME AS DEPARTMENT_NAME
                 FROM DEMO_COMPLEX_EDIT E
                 JOIN DEMO_DEPARTMENT D ON D.ID = E.DEPARTMENT_ID
@@ -327,12 +331,12 @@ public class H2ComplexTableIntegrationTest {
         changed.put(titleColumn, "Edited through query");
         H2RecordPrimaryKey primaryKey = new H2RecordPrimaryKey();
         primaryKey.init(result.getPrimaryKey(), record);
-        H2UpdateRecordParam update = new H2UpdateRecordParam("main", null);
+        ShellRecordUpdateParam<H2RecordPrimaryKey> update = new ShellRecordUpdateParam<>("main", null);
         update.setTableName(result.tableName());
         update.setPrimaryKey(primaryKey);
         update.setUpdateRecord(changed);
         Assert.assertEquals(1, this.client.updateRecord(update));
-        ShellH2ExecuteResult check = this.client.executeSql(
+        ShellH2ExecuteResult check = this.client.executeSql(null, this.client.schema(),
                 "SELECT TITLE FROM DEMO_COMPLEX_EDIT WHERE ID = 1")
                 .getResults().getFirst();
         Assert.assertEquals("Edited through query",
@@ -354,12 +358,12 @@ public class H2ComplexTableIntegrationTest {
                 data.put(column, null);
             }
         }
-        H2InsertRecordParam insert = new H2InsertRecordParam("main", null);
+        ShellRecordInsertParam<H2RecordPrimaryKey> insert = new ShellRecordInsertParam<>("main", null);
         insert.setTableName("DEMO_COMPLEX_EDIT");
         insert.setRecord(data);
         Assert.assertEquals(1, this.client.insertRecord(insert));
 
-        ShellH2ExecuteResult result = this.client.executeSql("""
+        ShellH2ExecuteResult result = this.client.executeSql(null, this.client.schema(), """
                 SELECT COUNT(*) AS CNT
                 FROM DEMO_COMPLEX_EDIT
                 WHERE CODE = 'EDIT-NEW'
@@ -391,13 +395,13 @@ public class H2ComplexTableIntegrationTest {
         H2RecordPrimaryKey primaryKey = new H2RecordPrimaryKey();
         primaryKey.setColumnName("ID");
         primaryKey.setOriginalData(1L);
-        H2UpdateRecordParam update = new H2UpdateRecordParam("main", null);
+        ShellRecordUpdateParam<H2RecordPrimaryKey> update = new ShellRecordUpdateParam<>("main", null);
         update.setTableName("DEMO_COMPLEX_EDIT");
         update.setPrimaryKey(primaryKey);
         update.setUpdateRecord(changed);
 
         Assert.assertEquals(1, this.client.updateRecord(update));
-        ShellH2ExecuteResult result = this.client.executeSql("""
+        ShellH2ExecuteResult result = this.client.executeSql(null, this.client.schema(), """
                 SELECT JSON_DATA
                 FROM DEMO_COMPLEX_EDIT
                 WHERE ID = 1

@@ -240,7 +240,7 @@ public class ShellDBDataImportController extends AbstractShellDBDataController {
             this.importHandler = this.adapter.createImportHandler(this.dbClient, this.scope);
             this.importHandler.setMessageHandler(str -> this.importMsg.appendLine(str));
             this.importHandler.setProcessedHandler(count -> {
-                this.counter.incr(count);
+                this.counter.incr(count.intValue());
                 this.updateStatus(I18nHelper.importInProgress());
             });
         } else {

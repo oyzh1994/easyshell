@@ -1,5 +1,12 @@
 package cn.oyzh.easyshell.mariadb;
+import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
+import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
+import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
+import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
 
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
@@ -8,11 +15,8 @@ import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableCreateSqlGenerator;
-import cn.oyzh.easyshell.mariadb.record.MariadbInsertRecordParam;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
-import cn.oyzh.easyshell.mariadb.table.MariadbAlertTableParam;
-import cn.oyzh.easyshell.mariadb.table.MariadbCreateTableParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import org.junit.AfterClass;
@@ -89,9 +93,9 @@ public class MariadbGeneratedColumnIntegrationTest {
         stored.normalizeGeneratedAttributes();
 
         MariadbTable table = table(tableName);
-        MariadbCreateTableParam param = new MariadbCreateTableParam(table);
+        ShellTableCreateParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(id, source, virtual, stored)));
+        param.setColumns(DBColumns.of(List.of(id, source, virtual, stored)));
         String sql = MariadbTableCreateSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("GENERATED ALWAYS AS"));
         client.createTable(param);
@@ -198,7 +202,7 @@ public class MariadbGeneratedColumnIntegrationTest {
         record.putValue("source", "alpha");
         MariadbRecordPrimaryKey primaryKey = new MariadbRecordPrimaryKey();
         primaryKey.init(new DBColumns<>(columns).column("id"), record);
-        MariadbInsertRecordParam param = new MariadbInsertRecordParam(DATABASE, null);
+        ShellRecordInsertParam<MariadbRecordPrimaryKey> param = new ShellRecordInsertParam<>(DATABASE, null);
         param.setDbName(DATABASE);
         param.setTableName(tableName);
         param.setRecord(record.getRecordData());
@@ -227,9 +231,9 @@ public class MariadbGeneratedColumnIntegrationTest {
         List<MariadbColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
                 ? column : candidate);
-        MariadbAlertTableParam param = new MariadbAlertTableParam(table(tableName));
+        ShellTableAlertParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> param = new ShellTableAlertParam<>(table(tableName));
         param.setTable(table(tableName));
-        param.setColumns(new DBColumns<>(columns));
+        param.setColumns(DBColumns.of(columns));
         client.alertTable(param);
     }
 

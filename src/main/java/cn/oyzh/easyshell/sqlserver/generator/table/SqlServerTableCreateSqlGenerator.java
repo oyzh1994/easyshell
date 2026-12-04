@@ -1,15 +1,19 @@
 package cn.oyzh.easyshell.sqlserver.generator.table;
 
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
-import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
-import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
-import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
-import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
-import cn.oyzh.easyshell.sqlserver.table.SqlServerCreateTableParam;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
-import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
@@ -37,9 +41,9 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    private void _generate(SqlServerCreateTableParam param) {
+    private void _generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         String schema = param.schema();
-        SqlServerTable table = param.getTable();
+        SqlServerTable table = (SqlServerTable) param.getTable();
         String tableName = param.tableName();
         String fullName = DBUtil.wrap(schema, tableName, DBDialect.SQLSERVER);
         this.sqlBuilder.append("CREATE TABLE ")
@@ -92,11 +96,11 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    protected void triggerHandle(SqlServerCreateTableParam param) {
-        DBObjects<SqlServerTrigger> triggers = param.getTriggers();
+    protected void triggerHandle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         String schema = param.schema();
         String tableFullName = DBUtil.wrap(schema, param.tableName(), DBDialect.SQLSERVER);
-        for (SqlServerTrigger trigger : triggers) {
+        for (DBTrigger trigger : triggers) {
             // SQL Server 触发器直接包含动作语句
             if (StringUtil.isBlank(trigger.getName()) || StringUtil.isBlank(trigger.getDefinition())) {
                 continue;
@@ -127,8 +131,8 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void columnHandle(StringBuilder builder, SqlServerCreateTableParam param) {
-        for (SqlServerColumn column : param.getColumns()) {
+    protected void columnHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        for (DBColumn column : param.getColumns()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.SQLSERVER));
             if (column.isGenerated()) {
                 builder.append(" AS (")
@@ -195,9 +199,9 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void primaryKeyHandle(StringBuilder builder, SqlServerCreateTableParam param) {
+    protected void primaryKeyHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         builder.append(" PRIMARY KEY (");
-        for (SqlServerColumn column : param.primaryKeys()) {
+        for (DBColumn column : param.primaryKeys()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.SQLSERVER))
                     .append(",");
         }
@@ -211,12 +215,12 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表创建参数
      */
-    protected void indexHandle(SqlServerCreateTableParam param) {
-        DBObjects<SqlServerIndex> indexes = param.getIndexes();
+    protected void indexHandle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.SQLSERVER);
 
         // 新增、编辑索引
-        for (SqlServerIndex index : indexes) {
+        for (DBIndex index : indexes) {
             // 索引新增用独立CREATE INDEX语句
             if (DBObjectList.isCreated(index) || DBObjectList.isChanged(index)) {
                 StringBuilder builder = new StringBuilder("CREATE ");
@@ -247,9 +251,9 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void foreignKeyHandle(StringBuilder builder, SqlServerCreateTableParam param) {
-        DBObjects<SqlServerForeignKey> foreignKeys = param.getForeignKeys();
-        for (SqlServerForeignKey foreignKey : foreignKeys) {
+    protected void foreignKeyHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
+        for (DBForeignKey foreignKey : foreignKeys) {
             builder.append(" CONSTRAINT ")
                     .append(DBUtil.wrap(foreignKey.getName(), DBDialect.SQLSERVER))
                     .append(" FOREIGN KEY (");
@@ -285,9 +289,9 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param table   建表参数
      */
-    protected void checkHandle(StringBuilder builder, SqlServerCreateTableParam table) {
-        DBObjects<SqlServerCheck> checks = table.getChecks();
-        for (SqlServerCheck check : checks) {
+    protected void checkHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> table) {
+        DBChecks<? extends DBCheck> checks = table.getChecks();
+        for (DBCheck check : checks) {
             builder.append(" CONSTRAINT ")
                     .append(DBUtil.wrap(check.getName(), DBDialect.SQLSERVER))
                     .append(" CHECK (")
@@ -305,7 +309,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      * @param column 字段
      * @return 自增列定义
      */
-    private String identityClause(SqlServerColumn column) {
+    private String identityClause(DBColumn column) {
         return "IDENTITY(1,1)";
     }
 
@@ -357,7 +361,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public List<String> generate(SqlServerCreateTableParam param) {
+    public List<String> generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -368,7 +372,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return 单条SQL
      */
-    public String generateSingle(SqlServerCreateTableParam param) {
+    public String generateSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -379,7 +383,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(SqlServerCreateTableParam param) {
+    public static List<String> generateSql(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         return new SqlServerTableCreateSqlGenerator().generate(param);
     }
 
@@ -389,7 +393,7 @@ public class SqlServerTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return 单条SQL
      */
-    public static String generateSqlSingle(SqlServerCreateTableParam param) {
+    public static String generateSqlSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         return new SqlServerTableCreateSqlGenerator().generateSingle(param);
     }
 }

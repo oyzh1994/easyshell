@@ -1,5 +1,11 @@
 package cn.oyzh.easyshell.sqlite;
+import cn.oyzh.easyshell.sqlite.check.SQLiteCheck;
+import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKey;
+import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
+import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
@@ -12,8 +18,6 @@ import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewCreateSqlGenerator;
-import cn.oyzh.easyshell.sqlite.table.SQLiteAlertTableParam;
-import cn.oyzh.easyshell.sqlite.table.SQLiteCreateTableParam;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.view.SQLiteAlertViewParam;
 import cn.oyzh.easyshell.sqlite.view.SQLiteCreateViewParam;
@@ -34,7 +38,7 @@ public class SQLiteGeneratorSqlTest {
 
     @Test
     public void testTableGenerateApi() {
-        SQLiteCreateTableParam createParam = this.createTableParam();
+        ShellTableCreateParam<SQLiteTable, SQLiteColumn, SQLiteCheck, SQLiteIndex, SQLiteTrigger, SQLiteForeignKey> createParam = this.createTableParam();
         List<String> createSqlList = SQLiteTableCreateSqlGenerator.generateSql(createParam);
         assertEquals(1, createSqlList.size());
         assertEquals(1, count(createSqlList.getFirst(), "CREATE TABLE"));
@@ -42,7 +46,7 @@ public class SQLiteGeneratorSqlTest {
         String createSql = SQLiteTableCreateSqlGenerator.generateSqlSingle(createParam);
         assertEquals(1, count(createSql, "CREATE TABLE"));
 
-        SQLiteAlertTableParam alertParam = new SQLiteAlertTableParam(createParam.getTable());
+        ShellTableAlertParam<SQLiteTable, SQLiteColumn, SQLiteCheck, SQLiteIndex, SQLiteTrigger, SQLiteForeignKey> alertParam = new ShellTableAlertParam<>(createParam.getTable());
         alertParam.setTable(createParam.getTable());
         alertParam.setColumns(createParam.getColumns());
         List<String> alertSqlList = SQLiteTableAlertSqlGenerator.generateSql(alertParam);
@@ -88,9 +92,9 @@ public class SQLiteGeneratorSqlTest {
         table.setName("person");
         table.setConstraints("CHECK (age > 5)");
 
-        SQLiteAlertTableParam alertParam = new SQLiteAlertTableParam(table);
+        ShellTableAlertParam<SQLiteTable, SQLiteColumn, SQLiteCheck, SQLiteIndex, SQLiteTrigger, SQLiteForeignKey> alertParam = new ShellTableAlertParam<>(table);
         alertParam.setTable(table);
-        alertParam.setColumns(new DBColumns<>(List.of(renamed)));
+        alertParam.setColumns(DBColumns.of(List.of(renamed)));
         String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(alertParam);
 
         assertTrue(sql.contains("CHECK (\"aget\" > 5)"));
@@ -175,15 +179,15 @@ public class SQLiteGeneratorSqlTest {
                 SQLiteFunctionCreateSqlGenerator.createFunction(invalid));
     }
 
-    private SQLiteCreateTableParam createTableParam() {
+    private ShellTableCreateParam<SQLiteTable, SQLiteColumn, SQLiteCheck, SQLiteIndex, SQLiteTrigger, SQLiteForeignKey> createTableParam() {
         SQLiteColumn id = new SQLiteColumn("id");
         id.setType("INTEGER");
         id.setPrimaryKey(true);
 
         SQLiteTable table = new SQLiteTable("sample");
-        SQLiteCreateTableParam param = new SQLiteCreateTableParam(table);
+        ShellTableCreateParam<SQLiteTable, SQLiteColumn, SQLiteCheck, SQLiteIndex, SQLiteTrigger, SQLiteForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(id)));
+        param.setColumns(DBColumns.of(List.of(id)));
         return param;
     }
 

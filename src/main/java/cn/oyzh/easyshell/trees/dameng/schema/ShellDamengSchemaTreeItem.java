@@ -1,5 +1,12 @@
 package cn.oyzh.easyshell.trees.dameng.schema;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
@@ -12,15 +19,12 @@ import cn.oyzh.easyshell.dameng.index.DamengIndex;
 import cn.oyzh.easyshell.dameng.procedure.DamengAlertProcedureParam;
 import cn.oyzh.easyshell.dameng.procedure.DamengCreateProcedureParam;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
-import cn.oyzh.easyshell.dameng.record.DamengDeleteRecordParam;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.dameng.sequence.DamengAlertSequenceParam;
 import cn.oyzh.easyshell.dameng.sequence.DamengCreateSequenceParam;
 import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
-import cn.oyzh.easyshell.dameng.table.DamengAlertTableParam;
-import cn.oyzh.easyshell.dameng.table.DamengCreateTableParam;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
@@ -316,7 +320,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void createTable(DamengTable table, DBColumns<DamengColumn> columns, DBObjects<DamengIndex> indexes, DBObjects<DamengForeignKey> foreignKeys, DBObjects<DamengTrigger> triggers, DBObjects<DamengCheck> checks) {
+    public void createTable(DamengTable table, DBColumns<DamengColumn> columns, DBIndexs<DamengIndex> indexes, DBForeignKeys<DamengForeignKey> foreignKeys, DBTriggers<DamengTrigger> triggers, DBChecks<DamengCheck> checks) {
         this.client().createTable(this.createTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -325,7 +329,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param param 创建表参数
      */
-    public void createTable(DamengCreateTableParam param) {
+    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this.client().createTable(param);
     }
 
@@ -340,8 +344,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public DamengCreateTableParam createTableParam(DamengTable table, DBColumns<DamengColumn> columns, DBObjects<DamengIndex> indexes, DBObjects<DamengForeignKey> foreignKeys, DBObjects<DamengTrigger> triggers, DBObjects<DamengCheck> checks) {
-        DamengCreateTableParam param = new DamengCreateTableParam(table);
+    public ShellTableCreateParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> createTableParam(DamengTable table, DBColumns<DamengColumn> columns, DBIndexs<DamengIndex> indexes, DBForeignKeys<DamengForeignKey> foreignKeys, DBTriggers<DamengTrigger> triggers, DBChecks<DamengCheck> checks) {
+        ShellTableCreateParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -361,7 +365,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param triggers    触发器
      * @param checks      检查约束
      */
-    public void alterTable(DamengTable table, DBColumns<DamengColumn> columns, DBObjects<DamengIndex> indexes, DBObjects<DamengForeignKey> foreignKeys, DBObjects<DamengTrigger> triggers, DBObjects<DamengCheck> checks) {
+    public void alterTable(DamengTable table, DBColumns<DamengColumn> columns, DBIndexs<DamengIndex> indexes, DBForeignKeys<DamengForeignKey> foreignKeys, DBTriggers<DamengTrigger> triggers, DBChecks<DamengCheck> checks) {
         this.client().alertTable(this.alterTableParam(table, columns, indexes, foreignKeys, triggers, checks));
     }
 
@@ -370,7 +374,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param param 修改表参数
      */
-    public void alterTable(DamengAlertTableParam param) {
+    public void alterTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this.client().alertTable(param);
     }
 
@@ -385,8 +389,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public DamengAlertTableParam alterTableParam(DamengTable table, DBColumns<DamengColumn> columns, DBObjects<DamengIndex> indexes, DBObjects<DamengForeignKey> foreignKeys, DBObjects<DamengTrigger> triggers, DBObjects<DamengCheck> checks) {
-        DamengAlertTableParam param = new DamengAlertTableParam(table);
+    public ShellTableAlertParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> alterTableParam(DamengTable table, DBColumns<DamengColumn> columns, DBIndexs<DamengIndex> indexes, DBForeignKeys<DamengForeignKey> foreignKeys, DBTriggers<DamengTrigger> triggers, DBChecks<DamengCheck> checks) {
+        ShellTableAlertParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -492,7 +496,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 执行结果
      */
     public DBQueryResults<ShellDamengExecuteResult> executeSql(String sql) {
-        return this.client().executeSql(this.schema(), sql);
+        return (DBQueryResults<ShellDamengExecuteResult>) this.client().executeSql(null, this.schema(), sql);
     }
 
     /**
@@ -679,7 +683,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param param 删除记录参数
      * @return 受影响行数
      */
-    public int deleteRecord(DamengDeleteRecordParam param) {
+    public long deleteRecord(ShellRecordDeleteParam<?> param) {
         return this.client().deleteRecord(param);
     }
 

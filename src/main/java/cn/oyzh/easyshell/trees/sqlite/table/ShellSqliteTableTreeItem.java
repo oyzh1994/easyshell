@@ -1,5 +1,8 @@
 package cn.oyzh.easyshell.trees.sqlite.table;
 
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoTable;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
@@ -10,12 +13,9 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.sqlite.ShellSqliteEventUtil;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.record.SQLiteDeleteRecordParam;
-import cn.oyzh.easyshell.sqlite.record.SQLiteInsertRecordParam;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecord;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
-import cn.oyzh.easyshell.sqlite.record.SQLiteUpdateRecordParam;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.trees.db.object.ShellDBTableTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
@@ -154,7 +154,7 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @param recordData 记录数据
      * @return 受影响行数
      */
-    public int insertRecord(DBRecordData recordData) {
+    public long insertRecord(DBRecordData recordData) {
         return this.insertRecord(recordData, null);
     }
 
@@ -165,8 +165,8 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @param primaryKey 主键
      * @return 受影响行数
      */
-    public int insertRecord(DBRecordData recordData, SQLiteRecordPrimaryKey primaryKey) {
-        SQLiteInsertRecordParam param = new SQLiteInsertRecordParam(this.dbName(), null);
+    public long insertRecord(DBRecordData recordData, SQLiteRecordPrimaryKey primaryKey) {
+        ShellRecordInsertParam<SQLiteRecordPrimaryKey> param = new ShellRecordInsertParam<>(this.dbName(), null);
         param.setRecord(recordData);
         param.setDbName(this.dbName());
         param.setPrimaryKey(primaryKey);
@@ -180,8 +180,8 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @param recordData 记录数据
      * @return 受影响行数
      */
-    public int deleteRecord(DBRecordData recordData) {
-        SQLiteDeleteRecordParam param = new SQLiteDeleteRecordParam(this.dbName(), null);
+    public long deleteRecord(DBRecordData recordData) {
+        ShellRecordDeleteParam<SQLiteRecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
@@ -194,8 +194,8 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @param primaryKey 主键
      * @return 受影响行数
      */
-    public int deleteRecord(SQLiteRecordPrimaryKey primaryKey) {
-        SQLiteDeleteRecordParam param = new SQLiteDeleteRecordParam(this.dbName(), null);
+    public long deleteRecord(SQLiteRecordPrimaryKey primaryKey) {
+        ShellRecordDeleteParam<SQLiteRecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -224,8 +224,8 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @param primaryKey 主键
      * @return 受影响行数
      */
-    public int updateRecord(DBRecordData recordData, SQLiteRecordPrimaryKey primaryKey) {
-        SQLiteUpdateRecordParam param = new SQLiteUpdateRecordParam(this.dbName(), null);
+    public long updateRecord(DBRecordData recordData, SQLiteRecordPrimaryKey primaryKey) {
+        ShellRecordUpdateParam<SQLiteRecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
@@ -240,8 +240,8 @@ public class ShellSqliteTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @param originalRecordData 原始记录数据
      * @return 受影响行数
      */
-    public int updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        SQLiteUpdateRecordParam param = new SQLiteUpdateRecordParam(this.dbName(), null);
+    public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
+        ShellRecordUpdateParam<SQLiteRecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);

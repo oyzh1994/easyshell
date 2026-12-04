@@ -268,7 +268,7 @@ public class ShellValkeyDataTransportController extends StageController {
             this.transportHandler = new ShellValkeyDataTransportHandler();
             this.transportHandler.setMessageHandler(str -> this.transportMsg.appendLine(str));
             this.transportHandler.setProcessedHandler(count -> {
-                this.counter.incr(count);
+                this.counter.incr(count.intValue());
                 this.updateStatus(I18nHelper.transportInProgress());
             });
         } else {

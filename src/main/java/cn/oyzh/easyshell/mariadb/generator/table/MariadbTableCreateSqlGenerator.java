@@ -1,13 +1,16 @@
 package cn.oyzh.easyshell.mariadb.generator.table;
 
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
-import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
-import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
-import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
-import cn.oyzh.easyshell.mariadb.table.MariadbCreateTableParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
-import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjects;
@@ -35,11 +38,11 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建表参数
      */
-    private void _generate(MariadbCreateTableParam param) {
+    private void _generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this.sqlList = new ArrayList<>();
         this.sqlBuilder = new StringBuilder();
         String dbName = param.dbName();
-        MariadbTable table = param.getTable();
+        MariadbTable table = (MariadbTable) param.getTable();
         String tableName = param.tableName();
         this.sqlBuilder.append("CREATE TABLE ")
                 .append(DBUtil.wrap(dbName, tableName, DBDialect.MARIADB))
@@ -116,7 +119,7 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL列表
      */
-    public List<String> generate(MariadbCreateTableParam param) {
+    public List<String> generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return super.buildSql();
     }
@@ -127,7 +130,7 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL语句
      */
-    public String generateSingle(MariadbCreateTableParam param) {
+    public String generateSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return super.buildSqlSingle();
     }
@@ -137,8 +140,8 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建表参数
      */
-    protected void triggerHandle(MariadbCreateTableParam param) {
-        for (MariadbTrigger trigger : param.getTriggers()) {
+    protected void triggerHandle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        for (DBTrigger trigger : param.getTriggers()) {
             StringBuilder builder = new StringBuilder();
             builder.append("CREATE TRIGGER ")
                     .append(DBUtil.wrap(trigger.getName(), DBDialect.MARIADB))
@@ -159,8 +162,8 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param param   创建表参数
      */
-    protected void columnHandle(StringBuilder builder, MariadbCreateTableParam param) {
-        for (MariadbColumn column : param.getColumns()) {
+    protected void columnHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        for (DBColumn column : param.getColumns()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.MARIADB));
             // 字段类型
             builder.append(" ").append(column.getType());
@@ -250,11 +253,11 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param param   创建表参数
      */
-    protected void primaryKeyHandle(StringBuilder builder, MariadbCreateTableParam param) {
-        List<MariadbColumn> keyList = param.primaryKeys();
+    protected void primaryKeyHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        List<? extends DBColumn> keyList = param.primaryKeys();
         if (!keyList.isEmpty()) {
             builder.append(" PRIMARY KEY (");
-            for (MariadbColumn column : keyList) {
+            for (DBColumn column : keyList) {
                 builder.append(DBUtil.wrap(column.getName(), DBDialect.MARIADB))
                         .append(",");
             }
@@ -270,9 +273,9 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param param   创建表参数
      */
-    protected void indexHandle(StringBuilder builder, MariadbCreateTableParam param) {
-        DBObjects<MariadbIndex> indexes = param.getIndexes();
-        for (MariadbIndex index : indexes) {
+    protected void indexHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        DBIndexs<? extends DBIndex> indexes = param.getIndexes();
+        for (DBIndex index : indexes) {
             // 新增索引
             if (index.isUnique()) {
                 builder.append(" UNIQUE");
@@ -312,9 +315,9 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param param   创建表参数
      */
-    protected void foreignKeyHandle(StringBuilder builder, MariadbCreateTableParam param) {
-        DBObjects<MariadbForeignKey> foreignKeys = param.getForeignKeys();
-        for (MariadbForeignKey foreignKey : foreignKeys) {
+    protected void foreignKeyHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+        DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
+        for (DBForeignKey foreignKey : foreignKeys) {
             // 新增外键
             builder.append(" CONSTRAINT ")
                     .append(DBUtil.wrap(foreignKey.getName(), DBDialect.MARIADB))
@@ -346,9 +349,9 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param table   创建表参数
      */
-    protected void checkHandle(StringBuilder builder, MariadbCreateTableParam table) {
-        DBObjects<MariadbCheck> checks = table.getChecks();
-        for (MariadbCheck check : checks) {
+    protected void checkHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> table) {
+        DBChecks<? extends DBCheck> checks = table.getChecks();
+        for (DBCheck check : checks) {
             builder.append(" CONSTRAINT ")
                     .append(DBUtil.wrap(check.getName(), DBDialect.MARIADB))
                     .append(" CHECK (")
@@ -366,7 +369,7 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(MariadbCreateTableParam param) {
+    public static List<String> generateSql(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         return new MariadbTableCreateSqlGenerator().generate(param);
     }
 
@@ -376,7 +379,7 @@ public class MariadbTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(MariadbCreateTableParam param) {
+    public static String generateSqlSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
         return new MariadbTableCreateSqlGenerator().generateSingle(param);
     }
 }

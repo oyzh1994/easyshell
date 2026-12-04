@@ -1,14 +1,19 @@
 package cn.oyzh.easyshell.mysql.generator.table;
 
-import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mysql.check.MysqlCheck;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+import cn.oyzh.fx.db.DBCheck;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.DBForeignKey;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
-import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-import cn.oyzh.easyshell.mysql.table.MysqlAlertTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
-import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjectList;
@@ -37,12 +42,12 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改表参数
      */
-    private void _generate(MysqlAlertTableParam param) {
+    private void _generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this.sqlList = new ArrayList<>();
         this.sqlBuilder = new StringBuilder();
         String dbName = param.dbName();
         String tableName = param.tableName();
-        MysqlTable table = param.getTable();
+        MysqlTable table = (MysqlTable) param.getTable();
         if (param.hasForeignKey()) {
             this.foreignKeyHandle2(param);
         }
@@ -122,7 +127,7 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL列表
      */
-    public List<String> generate(MysqlAlertTableParam param) {
+    public List<String> generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -133,7 +138,7 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL语句
      */
-    public String generateSingle(MysqlAlertTableParam param) {
+    public String generateSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -143,10 +148,10 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 参数
      */
-    protected void triggerHandle(MysqlAlertTableParam param) {
-        DBObjects<MysqlTrigger> triggers = param.getTriggers();
+    protected void triggerHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         // 删除、变更的语句先执行，否则可能异常
-        for (MysqlTrigger trigger : triggers) {
+        for (DBTrigger trigger : triggers) {
             if (DBObjectList.isDeleted(trigger) || DBObjectList.isChanged(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 builder.append("DROP TRIGGER ")
@@ -155,7 +160,7 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
                 this.sqlList.add(builder.toString());
             }
         }
-        for (MysqlTrigger trigger : triggers) {
+        for (DBTrigger trigger : triggers) {
             if (DBObjectList.isChanged(trigger) || DBObjectList.isCreated(trigger)) {
                 StringBuilder builder = new StringBuilder();
                 builder.append("CREATE TRIGGER ")
@@ -178,9 +183,9 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param param   参数
      */
-    protected void columnHandle(StringBuilder builder, MysqlAlertTableParam param) {
+    protected void columnHandle(StringBuilder builder, ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         // 删除语句先执行，否则可能异常
-        for (MysqlColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             // 删除字段
             if (DBObjectList.isDeleted(column)) {
                 builder.append(" DROP COLUMN ")
@@ -189,10 +194,10 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
                 this.changeFlag = true;
             }
         }
-        for (MysqlColumn column : param.getColumns()) {
+        for (DBColumn column : param.getColumns()) {
             // 修改或者新增字段
             if (DBObjectList.isChanged(column) || DBObjectList.isCreated(column)) {
-                if (column.requiresGeneratedColumnRebuild()) {
+                if (((MysqlColumn) column).requiresGeneratedColumnRebuild()) {
                     builder.append(" DROP COLUMN ")
                             .append(DBUtil.wrap(StringUtil.blankToDefault(
                                     column.originalName(), column.getName()), DBDialect.MYSQL))
@@ -298,7 +303,7 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param   参数
      * @param column  字段
      */
-    private void columnPositionHandle(StringBuilder builder, MysqlAlertTableParam param, MysqlColumn column) {
+    private void columnPositionHandle(StringBuilder builder, ShellTableAlertParam<?, ?, ?, ?, ?, ?> param, DBColumn column) {
         Integer position = column.getPosition();
         if (position == null) {
             return;
@@ -307,8 +312,8 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
             builder.append(" FIRST");
             return;
         }
-        MysqlColumn previous = null;
-        for (MysqlColumn candidate : param.getColumns()) {
+        DBColumn previous = null;
+        for (DBColumn candidate : param.getColumns()) {
             if (candidate == column || DBObjectList.isDeleted(candidate)
                     || candidate.getPosition() == null
                     || candidate.getPosition() >= position) {
@@ -329,7 +334,7 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param param   参数
      */
-    protected void primaryKeyHandle(StringBuilder builder, MysqlAlertTableParam param) {
+    protected void primaryKeyHandle(StringBuilder builder, ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         // if (!builder.toString().endsWith(",")) {
         //     builder.append(",");
         // }
@@ -337,10 +342,10 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
             builder.append(" DROP PRIMARY KEY,\n");
             this.changeFlag = true;
         }
-        List<MysqlColumn> keyList = param.primaryKeys();
+        List<? extends DBColumn> keyList = param.primaryKeys();
         if (!keyList.isEmpty()) {
             builder.append(" ADD PRIMARY KEY (");
-            for (MysqlColumn column : keyList) {
+            for (DBColumn column : keyList) {
                 builder.append(DBUtil.wrap(column.getName(), DBDialect.MYSQL));
                 if (column.supportKeySize()) {
                     if (column.getPrimaryKeySize() != null) {
@@ -368,13 +373,13 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param param   参数
      */
-    protected void indexHandle(StringBuilder builder, MysqlAlertTableParam param) {
+    protected void indexHandle(StringBuilder builder, ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         // if(!builder.toString().endsWith(",")){
         //     builder.append(",");
         // }
-        DBObjects<MysqlIndex> indexes = param.getIndexes();
+        DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         // 删除、变更的语句先执行，否则可能异常
-        for (MysqlIndex index : indexes) {
+        for (DBIndex index : indexes) {
             // 索引删除、变更
             if (DBObjectList.isDeleted(index) || DBObjectList.isChanged(index)) {
                 builder.append("DROP INDEX ")
@@ -383,7 +388,7 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
                 this.changeFlag = true;
             }
         }
-        for (MysqlIndex index : indexes) {
+        for (DBIndex index : indexes) {
             // 索引新增、变更
             if (DBObjectList.isCreated(index) || DBObjectList.isChanged(index)) {
                 // 新增索引
@@ -432,15 +437,15 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param param   参数
      */
-    protected void foreignKeyHandle1(StringBuilder builder, MysqlAlertTableParam param) {
-        DBObjects<MysqlForeignKey> foreignKeys = param.getForeignKeys();
+    protected void foreignKeyHandle1(StringBuilder builder, ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         if (!foreignKeys.hasCreated() && !foreignKeys.hasChanged()) {
             return;
         }
         // if(!builder.toString().endsWith(",")){
         //     builder.append(",");
         // }
-        for (MysqlForeignKey foreignKey : foreignKeys.filterList(DBObjectList.TYPE_CHANGED, DBObjectList.TYPE_CREATED)) {
+        for (DBForeignKey foreignKey : foreignKeys.filterList(DBObjectList.TYPE_CHANGED, DBObjectList.TYPE_CREATED)) {
             // 新增外键
             builder.append(" ADD CONSTRAINT ")
                     .append(DBUtil.wrap(foreignKey.getName(), DBDialect.MYSQL))
@@ -472,8 +477,8 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 参数
      */
-    protected void foreignKeyHandle2(MysqlAlertTableParam param) {
-        DBObjects<MysqlForeignKey> foreignKeys = param.getForeignKeys();
+    protected void foreignKeyHandle2(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+        DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         if (!foreignKeys.hasChanged() && !foreignKeys.hasDeleted()) {
             return;
         }
@@ -481,7 +486,7 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
         builder.append("ALTER TABLE ")
                 .append(DBUtil.wrap(param.dbName(), param.tableName(), DBDialect.MYSQL));
         builder.append("\n");
-        for (MysqlForeignKey foreignKey : foreignKeys.filterList(DBObjectList.TYPE_DELETED, DBObjectList.TYPE_CHANGED)) {
+        for (DBForeignKey foreignKey : foreignKeys.filterList(DBObjectList.TYPE_DELETED, DBObjectList.TYPE_CHANGED)) {
             String fkName = foreignKey.originalName();
             // 名称为null是临时数据
             if (StringUtil.isNotBlank(fkName)) {
@@ -501,13 +506,13 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param builder 语句
      * @param param   修改表参数
      */
-    protected void checkHandle(StringBuilder builder, MysqlAlertTableParam param) {
+    protected void checkHandle(StringBuilder builder, ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         // if (!builder.toString().endsWith(",")) {
         //     builder.append(",");
         // }
-        DBObjects<MysqlCheck> checks = param.getChecks();
+        DBChecks<? extends DBCheck> checks = param.getChecks();
         // 删除、变更语句先执行，否则可能异常
-        for (MysqlCheck check : checks) {
+        for (DBCheck check : checks) {
             // 检查删除、变更
             if (DBObjectList.isDeleted(check) || DBObjectList.isChanged(check)) {
                 builder.append("DROP CONSTRAINT ")
@@ -516,7 +521,7 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
                 this.changeFlag = true;
             }
         }
-        for (MysqlCheck check : checks) {
+        for (DBCheck check : checks) {
             // 检查新增、变更
             if (DBObjectList.isCreated(check) || DBObjectList.isChanged(check)) {
                 builder.append(" ADD CONSTRAINT ")
@@ -538,7 +543,7 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(MysqlAlertTableParam param) {
+    public static List<String> generateSql(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         return new MysqlTableAlertSqlGenerator().generate(param);
     }
 
@@ -548,7 +553,7 @@ public class MysqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(MysqlAlertTableParam param) {
+    public static String generateSqlSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
         return new MysqlTableAlertSqlGenerator().generateSingle(param);
     }
 }

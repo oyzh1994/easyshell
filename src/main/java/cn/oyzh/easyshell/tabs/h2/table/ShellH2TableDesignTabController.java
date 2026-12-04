@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.tabs.h2.table;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.event.h2.ShellH2EventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBEditor;
@@ -15,8 +17,6 @@ import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.table.H2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.index.H2IndexControl;
-import cn.oyzh.easyshell.h2.table.H2AlertTableParam;
-import cn.oyzh.easyshell.h2.table.H2CreateTableParam;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.trigger.H2TriggerControl;
@@ -25,6 +25,8 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -642,7 +644,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
             } else {
                 this.dropChangedIndexes();
                 this.dropChangedTriggers();
-                H2AlertTableParam param = this.buildAlertParam(targetName);
+                ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.buildAlertParam(targetName);
                 // 以原名称标识待修改对象，供客户端区分新建与修改
                 param.getTable().setOriginalName(previousName);
                 this.dbItem.alterTable(param);
@@ -698,9 +700,10 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * @param name 表名称
      * @return 创建表参数
      */
-    private H2CreateTableParam buildCreateParam(String name) {
-        H2CreateTableParam param = new H2CreateTableParam(this.buildTable(name));
-        param.setTable(this.buildTable(name));
+    private ShellTableCreateParam<?, ?, ?, ?, ?, ?> buildCreateParam(String name) {
+        H2Table table = this.buildTable(name);
+        ShellTableCreateParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableCreateParam<>(table);
+        param.setTable(table);
         param.setColumns(this.buildColumns());
         param.setChecks(this.buildChecks());
         param.setForeignKeys(this.buildForeignKeys());
@@ -713,10 +716,10 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * @param name 表名称
      * @return 修改表参数
      */
-    private H2AlertTableParam buildAlertParam(String name) {
-        H2AlertTableParam param = new H2AlertTableParam(this.buildTable(name));
-        param.setTable(this.buildTable(name));
-        param.setComment(this.tableComment.getTextTrim());
+    private ShellTableAlertParam<?, ?, ?, ?, ?, ?> buildAlertParam(String name) {
+        H2Table table = this.buildTable(name);
+        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableAlertParam<>(table);
+        param.setTable(table);
         param.setColumns(this.buildColumns());
         param.setChecks(this.buildChecks());
         param.setForeignKeys(this.buildForeignKeys());
@@ -743,13 +746,13 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      *
      * @return 检查约束集合
      */
-    private DBObjects<H2Check> buildChecks() {
+    private DBChecks<H2Check> buildChecks() {
         List<H2Check> checks = new ArrayList<>();
         checks.addAll(this.checkTable.getItems());
         if (this.checkTable.getDeleteItems() != null) {
             checks.addAll(this.checkTable.getDeleteItems());
         }
-        return DBObjects.of(checks);
+        return DBChecks.of(checks);
     }
 
     /**
@@ -757,13 +760,13 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      *
      * @return 外键集合
      */
-    private DBObjects<H2ForeignKey> buildForeignKeys() {
+    private DBForeignKeys<H2ForeignKey> buildForeignKeys() {
         List<H2ForeignKey> foreignKeys = new ArrayList<>();
         foreignKeys.addAll(this.foreignKeyTable.getItems());
         if (this.foreignKeyTable.getDeleteItems() != null) {
             foreignKeys.addAll(this.foreignKeyTable.getDeleteItems());
         }
-        return DBObjects.of(foreignKeys);
+        return DBForeignKeys.of(foreignKeys);
     }
 
     private String buildConstraints() {
@@ -900,7 +903,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     private void initPreview() {
         try {
             String name = this.designTableName();
-            H2CreateTableParam param = this.buildCreateParam(name);
+            ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.buildCreateParam(name);
             StringBuilder sql = new StringBuilder(
                     H2TableCreateSqlGenerator.generateSqlSingle(param));
             for (String commentSql : H2TableCreateSqlGenerator.commentSql(

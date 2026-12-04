@@ -1,8 +1,8 @@
 package cn.oyzh.easyshell.postgresql.generator.function;
 
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.postgresql.function.PostgresqlAlertFunctionParam;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
@@ -26,8 +26,8 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改函数参数
      */
-    private void _generate(PostgresqlAlertFunctionParam param) {
-        PostgresqlFunction function = param.getFunction();
+    private void _generate(ShellFunctionAlertParam<?> param) {
+        PostgresqlFunction function = (PostgresqlFunction) param.getFunction();
         String definition = function.getDefinition();
         // 函数体已是完整的CREATE语句，原样返回
         if (StringUtil.isNotBlank(definition) && StringUtil.startWithIgnoreCase(definition.trim(), "CREATE ")) {
@@ -393,7 +393,7 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public String generateSingle(PostgresqlAlertFunctionParam param) {
+    public String generateSingle(ShellFunctionAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -404,7 +404,7 @@ public class PostgresqlFunctionAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(PostgresqlAlertFunctionParam param) {
+    public static String generateSqlSingle(ShellFunctionAlertParam<?> param) {
         return new PostgresqlFunctionAlertSqlGenerator().generateSingle(param);
     }
 }

@@ -1,12 +1,16 @@
 package cn.oyzh.easyshell.mysql;
+import cn.oyzh.easyshell.mysql.check.MysqlCheck;
+import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
+import cn.oyzh.easyshell.mysql.index.MysqlIndex;
+import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
 
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
-import cn.oyzh.easyshell.mysql.table.MysqlAlertTableParam;
-import cn.oyzh.easyshell.mysql.table.MysqlCreateTableParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import org.junit.Before;
@@ -42,9 +46,9 @@ public class MysqlGeneratedColumnTest {
         stored.setGeneratedExpression("CONCAT(`name`, '-s')");
         stored.setGeneratedStorage("STORED");
 
-        MysqlCreateTableParam param = new MysqlCreateTableParam(table());
+        ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = new ShellTableCreateParam<>(table());
         param.setTable(table());
-        param.setColumns(new DBColumns<>(List.of(name, virtual, stored)));
+        param.setColumns(DBColumns.of(List.of(name, virtual, stored)));
         String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
 
         assertTrue(sql, sql.contains("`name_virtual` VARCHAR(100) GENERATED ALWAYS AS "
@@ -62,9 +66,9 @@ public class MysqlGeneratedColumnTest {
         generated.setGeneratedExpression("UPPER(`name`)");
         generated.setGeneratedStorage("VIRTUAL");
 
-        MysqlAlertTableParam param = new MysqlAlertTableParam(table());
+        ShellTableAlertParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = new ShellTableAlertParam<>(table());
         param.setTable(table());
-        param.setColumns(new DBColumns<>(List.of(generated)));
+        param.setColumns(DBColumns.of(List.of(generated)));
         String sql = MysqlTableAlertSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains(" ADD COLUMN `name_upper` VARCHAR(100) "
                 + "GENERATED ALWAYS AS (UPPER(`name`)) VIRTUAL"));
@@ -76,7 +80,7 @@ public class MysqlGeneratedColumnTest {
         rebuilt.setGeneratedStorage("VIRTUAL");
         rebuilt.setGeneratedExpression("UPPER(`name`)");
         rebuilt.setChanged(true);
-        param.setColumns(new DBColumns<>(List.of(rebuilt)));
+        param.setColumns(DBColumns.of(List.of(rebuilt)));
         sql = MysqlTableAlertSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains(" DROP COLUMN `name_upper`,\n"
                 + " ADD COLUMN `name_upper` VARCHAR(100) "

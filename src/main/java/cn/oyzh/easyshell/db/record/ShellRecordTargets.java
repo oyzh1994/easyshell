@@ -625,7 +625,7 @@ public final class ShellRecordTargets {
 
     @FunctionalInterface
     private interface DeleteOp {
-        int apply(DBRecordData data, Object key);
+        long apply(DBRecordData data, Object key);
     }
 
     /**
@@ -792,7 +792,7 @@ public final class ShellRecordTargets {
         }
 
         @Override
-        public int delete(DBRecordData data, Object key) {
+        public long delete(DBRecordData data, Object key) {
             return this.deleteOp == null ? 0 : this.deleteOp.apply(data, key);
         }
 

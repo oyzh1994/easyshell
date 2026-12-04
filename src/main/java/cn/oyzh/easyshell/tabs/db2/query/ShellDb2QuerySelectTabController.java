@@ -5,11 +5,11 @@
 //import cn.oyzh.easyshell.data.db2.dto.ShellDb2DataExportTable;
 //import cn.oyzh.easyshell.db.param.ShellRecordSelectParam;
 //import cn.oyzh.easyshell.db2.column.Db2Column;
-//import cn.oyzh.easyshell.db2.record.Db2DeleteRecordParam;
-//import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
+//import cn.oyzh.easyshell.db2.record.ShellRecordDeleteParam<?>;
+//import cn.oyzh.easyshell.db2.record.ShellRecordInsertParam<?>;
 //import cn.oyzh.easyshell.db2.record.Db2Record;
 //import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
-//import cn.oyzh.easyshell.db2.record.Db2UpdateRecordParam;
+//import cn.oyzh.easyshell.db2.record.ShellRecordUpdateParam<?>;
 //import cn.oyzh.easyshell.domain.ShellQuery;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordColumn;
 //import cn.oyzh.easyshell.fx.db.record.ShellDBRecordTableView;
@@ -238,7 +238,7 @@
 //    private void insertRecord(Db2Record record) {
 //        DBRecordData recordData = record.getRecordData();
 //        Db2RecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        Db2InsertRecordParam param = new Db2InsertRecordParam();
+//        ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>();
 //        param.setRecord(recordData);
 //        param.setPrimaryKey(primaryKey);
 //        param.setSchema(this.result.schema());
@@ -262,7 +262,7 @@
 //    private void updateRecord(Db2Record record) {
 //        // 获取主键
 //        Db2RecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//        Db2UpdateRecordParam param = new Db2UpdateRecordParam();
+//        ShellRecordUpdateParam<?> param = new ShellRecordUpdateParam<>();
 //        param.setSchema(this.result.schema());
 //        param.setTableName(this.result.tableName());
 //        // 主键存在，则根据主键更新
@@ -468,7 +468,7 @@
 //        } else {
 //            // 获取主键
 //            Db2RecordPrimaryKey primaryKey = this.initPrimaryKey(record);
-//            Db2DeleteRecordParam param = new Db2DeleteRecordParam();
+//            ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>();
 //            param.setSchema(this.result.schema());
 //            param.setTableName(this.result.tableName());
 //            param.setPrimaryKey(primaryKey);

@@ -1,5 +1,11 @@
 package cn.oyzh.easyshell.db2;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBIndexs;
+import cn.oyzh.fx.db.DBTriggers;
 
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.fx.db.column.DBColumns;
@@ -11,7 +17,6 @@ import cn.oyzh.easyshell.db2.index.Db2Index;
 import cn.oyzh.easyshell.db2.procedure.Db2AlertProcedureParam;
 import cn.oyzh.easyshell.db2.procedure.Db2CreateProcedureParam;
 import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
-import cn.oyzh.easyshell.db2.record.Db2InsertRecordParam;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.routine.Db2RoutineParam;
@@ -19,7 +24,6 @@ import cn.oyzh.easyshell.db2.schema.Db2Schema;
 import cn.oyzh.easyshell.db2.sequence.Db2AlertSequenceParam;
 import cn.oyzh.easyshell.db2.sequence.Db2CreateSequenceParam;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
-import cn.oyzh.easyshell.db2.table.Db2CreateTableParam;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
@@ -192,7 +196,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
 
             Db2RecordPrimaryKey primaryKey = new Db2RecordPrimaryKey();
             primaryKey.init(columns.column("CODE"), record);
-            Db2InsertRecordParam param = new Db2InsertRecordParam(null, SCHEMA);
+            ShellRecordInsertParam<Db2RecordPrimaryKey> param = new ShellRecordInsertParam<>(null, SCHEMA);
             param.setSchema(SCHEMA);
             param.setTableName(table);
             param.setRecord(record.getRecordData());
@@ -258,12 +262,12 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             trigger.setPolicy("AFTER INSERT");
             trigger.setDefinition("INSERT INTO " + quoted(log)
                     + "(\"name\") VALUES ('renamed trigger')");
-            Db2CreateTableParam sourceParam = new Db2CreateTableParam(table);
+            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> sourceParam = new ShellTableCreateParam<>(table);
             sourceParam.setTable(table);
-            sourceParam.setColumns(new DBColumns<>(List.of(id, parentIdColumn, age)));
-            sourceParam.setChecks(new DBObjects<>(List.of(check)));
-            sourceParam.setForeignKeys(new DBObjects<>(List.of(outbound)));
-            sourceParam.setTriggers(new DBObjects<>(List.of(trigger)));
+            sourceParam.setColumns(DBColumns.of(List.of(id, parentIdColumn, age)));
+            sourceParam.setChecks(DBChecks.of(List.of(check)));
+            sourceParam.setForeignKeys(DBForeignKeys.of(List.of(outbound)));
+            sourceParam.setTriggers(DBTriggers.of(List.of(trigger)));
             client.createTable(sourceParam);
 
             Db2Table childTable = new Db2Table();
@@ -285,10 +289,10 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             inbound.setReferencedTable(source);
             inbound.setReferencedColumns(List.of("id"));
             inbound.setDeletePolicy("CASCADE");
-            Db2CreateTableParam childParam = new Db2CreateTableParam(childTable);
+            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> childParam = new ShellTableCreateParam<>(childTable);
             childParam.setTable(childTable);
-            childParam.setColumns(new DBColumns<>(List.of(childId, sourceId)));
-            childParam.setForeignKeys(new DBObjects<>(List.of(inbound)));
+            childParam.setColumns(DBColumns.of(List.of(childId, sourceId)));
+            childParam.setForeignKeys(DBForeignKeys.of(List.of(inbound)));
             client.createTable(childParam);
 
             execute("INSERT INTO " + quoted(parent) + "(\"name\") VALUES ('parent')");
@@ -502,8 +506,8 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                 client.existObject("DEMO", "v1", "VIEW"));
                 Db2View view = client.selectView(null, "DEMO", "v1");
         assertTrue(view.isUpdatable());
-        DBColumns<Db2Column> columns = new DBColumns<>(
-                client.viewColumns("DEMO", "v1"));
+        DBColumns<Db2Column> columns = DBColumns.of(
+                client.viewColumns(null, "DEMO", "v1"));
         assertEquals(1, columns.primaryKeys().size());
         assertTrue(columns.column("ID").isPrimaryKey());
         assertTrue(columns.column("VIRTUAL_TEXT").isGenerated());
@@ -686,12 +690,12 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertTrue(client.selectTypeDefinition(null, SCHEMA, type).toUpperCase()
                     .contains("INTEGER"));
 
-            client.alertType(SCHEMA, type, type(type, "BIGINT"));
+            client.alertType(typeInSchema(SCHEMA, type(type, "BIGINT")));
             assertTrue(client.selectTypeDefinition(null, SCHEMA, type).toUpperCase()
                     .contains("BIGINT"));
-            client.cloneType(SCHEMA, type, clone);
+            client.cloneType(null, SCHEMA, type, clone);
             assertTrue(client.existType(null, SCHEMA, clone));
-            client.renameType(SCHEMA, clone, renamed);
+            client.renameType(null, SCHEMA, clone, renamed);
             assertTrue(client.existType(null, SCHEMA, renamed));
             client.dropType(null, SCHEMA, renamed, "T");
             assertFalse(client.existType(null, SCHEMA, renamed));
@@ -720,27 +724,27 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         value.setType("VARCHAR");
         value.setSize(64);
         value.setNullable(true);
-        Db2CreateTableParam param = new Db2CreateTableParam(table);
+        ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
-        param.setColumns(new DBColumns<>(List.of(id, value)));
+        param.setColumns(DBColumns.of(List.of(id, value)));
         if (withObjects) {
             Db2Check check = new Db2Check();
             check.setCreated(true);
             check.setName("OBJ_CHECK");
             check.setClause("LENGTH(\"name\") > 0");
-            param.setChecks(new DBObjects<>(List.of(check)));
+            param.setChecks(DBChecks.of(List.of(check)));
             Db2Index index = new Db2Index();
             index.setCreated(true);
             index.setName(indexName);
             index.setColumns(List.of(new DBIndexColumn("name")));
-            param.setIndexes(new DBObjects<>(List.of(index)));
+            param.setIndexes(DBIndexs.of(List.of(index)));
             Db2Trigger trigger = new Db2Trigger();
             trigger.setCreated(true);
             trigger.setName("OBJ_TRIGGER");
             trigger.setPolicy("AFTER INSERT");
             trigger.setDefinition("INSERT INTO " + quoted(logTable)
                     + "(\"name\") VALUES ('triggered')");
-            param.setTriggers(new DBObjects<>(List.of(trigger)));
+            param.setTriggers(DBTriggers.of(List.of(trigger)));
         }
         client.createTable(param);
     }
@@ -859,7 +863,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     private static ShellDb2ExecuteResult execute(String sql) {
-        DBQueryResults<ShellDb2ExecuteResult> results = client.executeSql(SCHEMA, sql);
+        DBQueryResults<ShellDb2ExecuteResult> results = client.executeSql(null, SCHEMA, sql);
         assertTrue(results.getErrMsg(), results.isSuccess());
         ShellDb2ExecuteResult result = results.getResults().getFirst();
         assertTrue(result.getMsg(), result.isSuccess());
@@ -867,7 +871,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     private static ShellDb2ExecuteResult executeResult(String sql) {
-        DBQueryResults<ShellDb2ExecuteResult> results = client.executeSql(SCHEMA, sql);
+        DBQueryResults<ShellDb2ExecuteResult> results = client.executeSql(null, SCHEMA, sql);
         return results.getResults().getFirst();
     }
 

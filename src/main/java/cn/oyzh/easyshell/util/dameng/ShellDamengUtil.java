@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.util.dameng;
 
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.common.function.ExceptionConsumer;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
@@ -443,11 +444,11 @@ public class ShellDamengUtil {
 //     * @param columns 字段列表
 //     * @param record  记录
 //     */
-//    public static DamengInsertRecordParam toInsertRecordParam(DBColumns<DamengColumn> columns, DamengRecord record) {
+//    public static ShellRecordInsertParam<?> toInsertRecordParam(DBColumns<DamengColumn> columns, DamengRecord record) {
 //        DamengColumn column = columns.getFirst();
 //        DamengRecordData recordData = record.getRecordData();
 //        DamengRecordPrimaryKey primaryKey = initPrimaryKey(columns, record);
-//        DamengInsertRecordParam insertRecordParam = new DamengInsertRecordParam();
+//        ShellRecordInsertParam<?> insertRecordParam = new ShellRecordInsertParam<>();
 //        insertRecordParam.setRecord(recordData);
 //        insertRecordParam.setPrimaryKey(primaryKey);
 //        insertRecordParam.setDbName(column.getDbName());

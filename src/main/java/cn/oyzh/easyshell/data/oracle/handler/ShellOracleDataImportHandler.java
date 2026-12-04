@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.data.oracle.handler;
 
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.log.JulLog;
@@ -12,7 +13,6 @@ import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataImportHelper;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
-import cn.oyzh.easyshell.oracle.record.OracleInsertRecordParam;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
@@ -218,11 +218,11 @@ public class ShellOracleDataImportHandler extends DBDataImportHandler<String> {
                             column, record.getValue(column.getName()));
                     data.put(column, value);
                 }
-                OracleInsertRecordParam param = new OracleInsertRecordParam(null, this.schema);
+                ShellRecordInsertParam<?> param = new ShellRecordInsertParam<>(null, this.schema);
                 param.setSchema(this.schema);
                 param.setTableName(columns.tableName());
                 param.setRecord(data);
-                int count = this.dbClient.insertRecord(param);
+                long count = this.dbClient.insertRecord(param);
                 this.processedIncr(count);
             }
             return;
