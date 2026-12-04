@@ -4,14 +4,14 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewCreateSqlGenerator;
-import cn.oyzh.easyshell.db2.view.Db2AlertViewParam;
-import cn.oyzh.easyshell.db2.view.Db2CreateViewParam;
 import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -321,6 +321,15 @@ public class ShellDb2ViewDesignTabController extends RichTabController {
     }
 
     /**
+     * 获取库名称
+     *
+     * @return 库名称
+     */
+    public String dbName() {
+        return this.dbItem.dbName();
+    }
+
+    /**
      * 获取视图名称
      *
      * @return 视图名称
@@ -354,17 +363,15 @@ public class ShellDb2ViewDesignTabController extends RichTabController {
         Db2View temp = this.tempData();
         String sql;
         if (this.newData) {
-            Db2CreateViewParam param = new Db2CreateViewParam(temp);
+            ShellViewCreateParam<Db2View> param = new ShellViewCreateParam<>(view);
             param.setView(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getViewName())) {
                 param.setViewName("Unnamed_View");
             }
             sql = Db2ViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            Db2AlertViewParam param = new Db2AlertViewParam(temp);
+            ShellViewAlertParam<Db2View> param = new ShellViewAlertParam<>(view);
             param.setView(temp);
-            param.setSchema(this.schema());
             sql = Db2ViewAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

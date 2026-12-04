@@ -2,8 +2,6 @@ package cn.oyzh.easyshell.tabs.dameng.function;
 
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.function.DamengAlertFunctionParam;
-import cn.oyzh.easyshell.dameng.function.DamengCreateFunctionParam;
 import cn.oyzh.easyshell.dameng.function.DamengFunction;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionCreateSqlGenerator;
@@ -13,6 +11,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -442,17 +442,15 @@ public class ShellDamengFunctionDesignTabController extends RichTabController {
         DamengFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            DamengCreateFunctionParam param = new DamengCreateFunctionParam(null, this.schema());
+            ShellFunctionCreateParam<DamengFunction> param = new ShellFunctionCreateParam<>(this.dbName(), this.schema());
             param.setFunction(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getFunctionName())) {
                 param.setFunctionName("Unnamed_Function");
             }
             sql = DamengFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            DamengAlertFunctionParam param = new DamengAlertFunctionParam(null, this.schema());
+            ShellFunctionAlertParam<DamengFunction> param = new ShellFunctionAlertParam<>(this.dbName(), this.schema());
             param.setFunction(temp);
-            param.setSchema(this.schema());
             sql = DamengFunctionAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);
@@ -529,6 +527,15 @@ public class ShellDamengFunctionDesignTabController extends RichTabController {
      */
     public String schema() {
         return this.dbItem.schema();
+    }
+
+    /**
+     * 获取模式名称
+     *
+     * @return 模式名称
+     */
+    public String dbName() {
+        return this.dbItem.dbName();
     }
 
     /**

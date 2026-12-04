@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.dameng.generator.function;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.function.DamengCreateFunctionParam;
 import cn.oyzh.easyshell.dameng.function.DamengFunction;
 import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -24,8 +24,8 @@ public class DamengFunctionCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建函数参数
      */
-    private void _generate(DamengCreateFunctionParam param) {
-        DamengFunction function = param.getFunction();
+    private void _generate(ShellFunctionCreateParam<?> param) {
+        DamengFunction function = (DamengFunction) param.getFunction();
         this.sqlBuilder.append("CREATE FUNCTION ");
         this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.DAMENG));
         // 参数
@@ -81,7 +81,7 @@ public class DamengFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public String generateSingle(DamengCreateFunctionParam param) {
+    public String generateSingle(ShellFunctionCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -92,7 +92,7 @@ public class DamengFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(DamengCreateFunctionParam param) {
+    public static String generateSqlSingle(ShellFunctionCreateParam<?> param) {
         return new DamengFunctionCreateSqlGenerator().generateSingle(param);
     }
 }

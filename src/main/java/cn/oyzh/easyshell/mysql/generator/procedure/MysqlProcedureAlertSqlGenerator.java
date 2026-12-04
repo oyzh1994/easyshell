@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.mysql.generator.procedure;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mysql.procedure.MysqlAlertProcedureParam;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.routine.MysqlRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -24,9 +24,9 @@ public class MysqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改存储过程参数
      */
-    private void _generate(MysqlAlertProcedureParam param) {
+    private void _generate(ShellProcedureAlertParam<?> param) {
         String fullName = DBUtil.wrap(param.getDbName(), param.getProcedureName(), DBDialect.MYSQL);
-        MysqlProcedure procedure = param.getProcedure();
+        MysqlProcedure procedure = (MysqlProcedure) param.getProcedure();
         // 删除
         StringBuilder builder = new StringBuilder("DROP PROCEDURE IF EXISTS ");
         builder.append(fullName);
@@ -81,7 +81,7 @@ public class MysqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public List<String> generate(MysqlAlertProcedureParam param) {
+    public List<String> generate(ShellProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -92,7 +92,7 @@ public class MysqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public String generateSingle(MysqlAlertProcedureParam param) {
+    public String generateSingle(ShellProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -103,7 +103,7 @@ public class MysqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public static List<String> generateSql(MysqlAlertProcedureParam param) {
+    public static List<String> generateSql(ShellProcedureAlertParam<?> param) {
         return new MysqlProcedureAlertSqlGenerator().generate(param);
     }
 
@@ -113,7 +113,7 @@ public class MysqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(MysqlAlertProcedureParam param) {
+    public static String generateSqlSingle(ShellProcedureAlertParam<?> param) {
         return new MysqlProcedureAlertSqlGenerator().generateSingle(param);
     }
 }

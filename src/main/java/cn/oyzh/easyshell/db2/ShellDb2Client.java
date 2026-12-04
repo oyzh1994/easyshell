@@ -11,7 +11,6 @@ import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.easyshell.db2.database.Db2Database;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
-import cn.oyzh.easyshell.db2.function.Db2CreateFunctionParam;
 import cn.oyzh.easyshell.db2.function.Db2Function;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionCreateSqlGenerator;
@@ -24,15 +23,11 @@ import cn.oyzh.easyshell.db2.generator.table.Db2TableCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.view.Db2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.index.Db2Index;
-import cn.oyzh.easyshell.db2.procedure.Db2AlertProcedureParam;
-import cn.oyzh.easyshell.db2.procedure.Db2CreateProcedureParam;
 import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.routine.Db2RoutineParam;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
-import cn.oyzh.easyshell.db2.sequence.Db2AlertSequenceParam;
-import cn.oyzh.easyshell.db2.sequence.Db2CreateSequenceParam;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
@@ -73,14 +68,18 @@ import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
 import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
@@ -5165,7 +5164,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createProcedure(Db2CreateProcedureParam param) {
+    @Override
+    public void createProcedure(ShellProcedureCreateParam<?> param) {
         try {
             String sql = Db2ProcedureCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -5183,7 +5183,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertProcedure(Db2AlertProcedureParam param) {
+    @Override
+    public void alertProcedure(ShellProcedureAlertParam<?> param) {
         try {
             String sql = Db2ProcedureAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -5322,9 +5323,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createFunction(Db2CreateFunctionParam param) {
+    @Override
+    public void createFunction(ShellFunctionCreateParam<?> param) {
         try {
-            if (param.getFunction() == null || StringUtil.isBlank(param.getFunction().getReturnType())) {
+            Db2Function function = (Db2Function) param.getFunction();
+            if (function == null || StringUtil.isBlank(function.getReturnType())) {
                 throw new ShellException("Db2 function return type is required");
             }
             String sql = Db2FunctionCreateSqlGenerator.generateSqlSingle(param);
@@ -5333,7 +5336,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             Statement statement = connection.createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
-            this.assertFunctionValid(connection, param.getSchema(), param.getFunction().getName());
+            this.assertFunctionValid(connection, param.getSchema(), function.getName());
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -6241,7 +6244,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createSequence(Db2CreateSequenceParam param) {
+    @Override
+    public void createSequence(ShellSequenceCreateParam<?> param) {
         try {
             String sql = Db2SequenceCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -6254,10 +6258,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    public int sequenceSize(String schema) {
+    @Override
+    public long sequenceSize(String dbName, String schema) {
         int size = 0;
         try {
-            Connection connection = this.connection(null, schema);
+            Connection connection = this.connection(dbName, schema);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -6282,14 +6287,14 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         return size;
     }
 
-    @Override
-    public List<Db2Sequence> selectSequencesSimple(String database, String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setDbName(database);
-        return this.selectSequences(param);
-    }
+//    @Override
+//    public List<Db2Sequence> selectSequencesSimple(String database, String schema) {
+//        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        param.setDbName(database);
+//        return this.selectSequences(param);
+//    }
 
     @Override
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
@@ -6390,12 +6395,21 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    public void alertSequence(Db2AlertSequenceParam param) {
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
+        ShellSequenceAlertParam<Db2Sequence> p = new ShellSequenceAlertParam<>(param.getDbName(), param.getSchema());
+        p.setSequence((Db2Sequence) param.getSequence());
+        if (p.getSequenceName() != null) {
+            p.setOriginalSequence((Db2Sequence) this.selectSequence(param.getDbName(), param.getSchema(), p.getSequenceName()));
+        }
+        p.setRestartSupported(this.supportsSequenceRestart());
+        this.alertSequenceInternal(p);
+    }
+
+    private void alertSequenceInternal(ShellSequenceAlertParam<Db2Sequence> param) {
         Connection connection = null;
         try {
             String schema = param.getSchema();
-            param.setOriginalSequence(this.selectSequence(schema, param.getSequenceName()));
-            param.setRestartSupported(this.supportsSequenceRestart());
             List<String> sqlList = Db2SequenceAlertSqlGenerator.generateSql(param);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
@@ -6426,15 +6440,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         DBUtil.printSql(sql);
         String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
-    }
-
-    @Override
-    public void alertSequence(ShellSequenceAlertParam<?> param) {
-        Db2AlertSequenceParam p = new Db2AlertSequenceParam(param.getDbName(), param.getSchema());
-        p.setSequence(param.sequence());
-        p.setOriginalSequence(param.originalSequence());
-        p.setRestartSupported(param.isRestartSupported());
-        this.alertSequence(p);
     }
 
 }

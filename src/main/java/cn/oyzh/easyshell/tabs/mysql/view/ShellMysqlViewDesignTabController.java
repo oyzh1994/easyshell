@@ -8,13 +8,13 @@ import cn.oyzh.easyshell.fx.mysql.view.ShellMysqlViewAlgorithmComboBox;
 import cn.oyzh.easyshell.fx.mysql.view.ShellMysqlViewCheckOptionComboBox;
 import cn.oyzh.easyshell.mysql.generator.view.MysqlViewAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.view.MysqlViewCreateSqlGenerator;
-import cn.oyzh.easyshell.mysql.view.MysqlAlertViewParam;
-import cn.oyzh.easyshell.mysql.view.MysqlCreateViewParam;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlQueryEditor;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
@@ -370,17 +370,15 @@ public class ShellMysqlViewDesignTabController extends RichTabController {
         MysqlView temp = this.tempData();
         String sql;
         if (this.newData) {
-            MysqlCreateViewParam param = new MysqlCreateViewParam(temp);
+            ShellViewCreateParam<MysqlView> param = new ShellViewCreateParam<>(this.view);
             param.setView(temp);
-            param.setDbName(this.dbName());
             if (StringUtil.isBlank(param.getViewName())) {
                 param.setViewName("Unnamed_View");
             }
             sql = MysqlViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            MysqlAlertViewParam param = new MysqlAlertViewParam(temp);
+            ShellViewAlertParam<MysqlView> param = new ShellViewAlertParam<>(this.view);
             param.setView(temp);
-            param.setDbName(this.dbName());
             sql = MysqlViewAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

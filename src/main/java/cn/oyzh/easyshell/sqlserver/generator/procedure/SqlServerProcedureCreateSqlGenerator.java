@@ -3,12 +3,12 @@ package cn.oyzh.easyshell.sqlserver.generator.procedure;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
-import cn.oyzh.easyshell.sqlserver.procedure.SqlServerCreateProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -26,8 +26,8 @@ public class SqlServerProcedureCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建存储过程参数
      */
-    private void _generate(SqlServerCreateProcedureParam param) {
-        SqlServerProcedure procedure = param.getProcedure();
+    private void _generate(ShellProcedureCreateParam<?> param) {
+        SqlServerProcedure procedure = (SqlServerProcedure) param.getProcedure();
         String definition = ShellSqlServerHelper.normalizeProcedureDefinition(procedure.getDefinition());
         String schema = StringUtil.isNotBlank(procedure.getSchema()) ? procedure.getSchema() : param.getSchema();
         this.sqlBuilder.append("CREATE OR ALTER PROCEDURE ");
@@ -111,7 +111,7 @@ public class SqlServerProcedureCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建存储过程参数
      * @return SQL语句
      */
-    public String generateSingle(SqlServerCreateProcedureParam param) {
+    public String generateSingle(ShellProcedureCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -122,7 +122,7 @@ public class SqlServerProcedureCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建存储过程参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(SqlServerCreateProcedureParam param) {
+    public static String generateSqlSingle(ShellProcedureCreateParam<?> param) {
         return new SqlServerProcedureCreateSqlGenerator().generateSingle(param);
     }
 }

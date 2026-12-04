@@ -4,37 +4,24 @@ import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
-import cn.oyzh.easyshell.postgresql.function.PostgresqlAlertFunctionParam;
-import cn.oyzh.easyshell.postgresql.function.PostgresqlCreateFunctionParam;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
-import cn.oyzh.easyshell.postgresql.procedure.PostgresqlAlertProcedureParam;
-import cn.oyzh.easyshell.postgresql.procedure.PostgresqlCreateProcedureParam;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
-import cn.oyzh.easyshell.postgresql.sequence.PostgresqlAlertSequenceParam;
-import cn.oyzh.easyshell.postgresql.sequence.PostgresqlCreateSequenceParam;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
 import cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition;
-import cn.oyzh.easyshell.postgresql.view.PostgresqlAlertViewParam;
-import cn.oyzh.easyshell.postgresql.view.PostgresqlCreateViewParam;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExplainResult;
@@ -62,6 +49,19 @@ import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -415,7 +415,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
         param.setIndexes(indexes);
         param.setTriggers(triggers);
         param.setForeignKeys(foreignKeys);
-        param.setPrimaryKeys(this.selectePrimaryKeys(table.getName()));
+        param.setPrimaryKeys(this.selectPrimaryKeys(table.getName()));
         param.setExistAutoIncrement(this.existAutoIncrement(table.getName()));
         return param;
     }
@@ -426,8 +426,8 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param tableName 表名称
      * @return 主键列
      */
-    public List<String> selectePrimaryKeys(String tableName) {
-        return this.client().selectePrimaryKeys(this.databaseName(), this.schema(), tableName);
+    public List<String> selectPrimaryKeys(String tableName) {
+        return this.client().selectPrimaryKeys(this.databaseName(), this.schema(), tableName);
     }
 
     /**
@@ -543,7 +543,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param function 函数对象
      */
     public void createFunction(PostgresqlFunction function) {
-        PostgresqlCreateFunctionParam param = new PostgresqlCreateFunctionParam(this.databaseName(), this.schema());
+        ShellFunctionCreateParam<PostgresqlFunction> param = new ShellFunctionCreateParam<>(this.databaseName(), this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
         param.setDbName(this.databaseName());
@@ -556,7 +556,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param function 函数对象
      */
     public void alertFunction(PostgresqlFunction function) {
-        PostgresqlAlertFunctionParam param = new PostgresqlAlertFunctionParam(this.databaseName(), this.schema());
+        ShellFunctionAlertParam<PostgresqlFunction> param = new ShellFunctionAlertParam<>(this.databaseName(), this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
         param.setDbName(this.databaseName());
@@ -598,7 +598,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param procedure 过程对象
      */
     public void createProcedure(PostgresqlProcedure procedure) {
-        PostgresqlCreateProcedureParam param = new PostgresqlCreateProcedureParam(this.databaseName(), this.schema());
+        ShellProcedureCreateParam<PostgresqlProcedure> param = new ShellProcedureCreateParam<>(this.databaseName(), this.schema());
         param.setSchema(this.schema());
         param.setDbName(this.databaseName());
         param.setProcedure(procedure);
@@ -611,7 +611,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param procedure 过程对象
      */
     public void alertProcedure(PostgresqlProcedure procedure) {
-        PostgresqlAlertProcedureParam param = new PostgresqlAlertProcedureParam(this.databaseName(), this.schema());
+        ShellProcedureAlertParam<PostgresqlProcedure> param = new ShellProcedureAlertParam<>(this.databaseName(), this.schema());
         param.setSchema(this.schema());
         param.setDbName(this.databaseName());
         param.setProcedure(procedure);
@@ -653,7 +653,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param view 视图对象
      */
     public void createView(PostgresqlView view) {
-        PostgresqlCreateViewParam param = new PostgresqlCreateViewParam(view);
+        ShellViewCreateParam<PostgresqlView> param = new ShellViewCreateParam<>(view);
         param.setView(view);
         param.setSchema(this.schema());
         param.setDbName(this.databaseName());
@@ -666,7 +666,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param view 视图对象
      */
     public void alertView(PostgresqlView view) {
-        PostgresqlAlertViewParam param = new PostgresqlAlertViewParam(view);
+        ShellViewAlertParam<PostgresqlView> param = new ShellViewAlertParam<>(view);
         param.setView(view);
         param.setSchema(this.schema());
         param.setDbName(this.databaseName());
@@ -861,7 +861,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param sequence 序列对象
      */
     public void createSequence(PostgresqlSequence sequence) {
-        PostgresqlCreateSequenceParam param = new PostgresqlCreateSequenceParam(this.databaseName(), this.schema());
+        ShellSequenceCreateParam<PostgresqlSequence> param = new ShellSequenceCreateParam<>(this.databaseName(), this.schema());
         param.setSequence(sequence);
         param.setSchema(this.schema());
         param.setDbName(this.databaseName());
@@ -874,7 +874,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param sequence 序列对象
      */
     public void alertSequence(PostgresqlSequence sequence) {
-        PostgresqlAlertSequenceParam param = new PostgresqlAlertSequenceParam(this.databaseName(), this.schema());
+        ShellSequenceAlertParam<PostgresqlSequence> param = new ShellSequenceAlertParam<>(this.databaseName(), this.schema());
         param.setSequence(sequence);
         param.setSchema(this.schema());
         param.setDbName(this.databaseName());

@@ -3,8 +3,6 @@ package cn.oyzh.easyshell.tabs.oracle.function;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.easyshell.oracle.function.OracleAlertFunctionParam;
-import cn.oyzh.easyshell.oracle.function.OracleCreateFunctionParam;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
 import cn.oyzh.easyshell.oracle.generator.function.OracleFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.function.OracleFunctionCreateSqlGenerator;
@@ -14,6 +12,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -475,17 +475,15 @@ public class ShellOracleFunctionDesignTabController extends RichTabController {
         OracleFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            OracleCreateFunctionParam param = new OracleCreateFunctionParam(null, this.schema());
+            ShellFunctionCreateParam<OracleFunction> param = new ShellFunctionCreateParam<>(null, this.schema());
             param.setFunction(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getFunctionName())) {
                 param.setFunctionName("Unnamed_Function");
             }
             sql = OracleFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            OracleAlertFunctionParam param = new OracleAlertFunctionParam(null, this.schema());
+            ShellFunctionAlertParam<OracleFunction> param = new ShellFunctionAlertParam<>(null, this.schema());
             param.setFunction(temp);
-            param.setSchema(this.schema());
             sql = OracleFunctionAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

@@ -1,11 +1,9 @@
 package cn.oyzh.easyshell.mysql;
 
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -27,8 +25,6 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
-import cn.oyzh.easyshell.mysql.function.MysqlAlertFunctionParam;
-import cn.oyzh.easyshell.mysql.function.MysqlCreateFunctionParam;
 import cn.oyzh.easyshell.mysql.function.MysqlFunction;
 import cn.oyzh.easyshell.mysql.generator.event.MysqlEventAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.event.MysqlEventCreateSqlGenerator;
@@ -41,8 +37,6 @@ import cn.oyzh.easyshell.mysql.generator.table.MysqlTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.view.MysqlViewAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.view.MysqlViewCreateSqlGenerator;
 import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-import cn.oyzh.easyshell.mysql.procedure.MysqlAlertProcedureParam;
-import cn.oyzh.easyshell.mysql.procedure.MysqlCreateProcedureParam;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordFilter;
@@ -50,8 +44,6 @@ import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.routine.MysqlRoutineParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
-import cn.oyzh.easyshell.mysql.view.MysqlAlertViewParam;
-import cn.oyzh.easyshell.mysql.view.MysqlCreateViewParam;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExecuteResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExplainResult;
@@ -72,15 +64,20 @@ import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellEventSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.fx.db.param.ShellViewAlertParam;
@@ -2425,8 +2422,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createView(ShellViewCreateParam<?> p) {
-        MysqlCreateViewParam param = (MysqlCreateViewParam) p;
+    @Override
+    public void createView(ShellViewCreateParam<?> param) {
         try {
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             String sql = MysqlViewCreateSqlGenerator.generateSqlSingle(param);
@@ -2443,8 +2440,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertView(ShellViewAlertParam<?> p) {
-        MysqlAlertViewParam param = (MysqlAlertViewParam) p;
+    @Override
+    public void alertView(ShellViewAlertParam<?> param) {
         try {
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             String sql = MysqlViewAlertSqlGenerator.generateSqlSingle(param);
@@ -4256,7 +4253,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createProcedure(MysqlCreateProcedureParam param) {
+    @Override
+    public void createProcedure(ShellProcedureCreateParam<?> param) {
         try {
             String sql = MysqlProcedureCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -4274,7 +4272,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertProcedure(MysqlAlertProcedureParam param) {
+    @Override
+    public void alertProcedure(ShellProcedureAlertParam<?> param) {
         Connection connection = null;
         try {
             connection = this.connection(param.getDbName(), null);
@@ -4383,7 +4382,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createFunction(MysqlCreateFunctionParam param) {
+    @Override
+    public void createFunction(ShellFunctionCreateParam<?> param) {
         try {
             String sql = MysqlFunctionCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);

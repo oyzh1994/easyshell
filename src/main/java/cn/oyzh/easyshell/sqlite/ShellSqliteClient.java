@@ -17,7 +17,6 @@ import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumnDefinitionParser;
 import cn.oyzh.easyshell.sqlite.database.SQLiteDatabase;
 import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKey;
-import cn.oyzh.easyshell.sqlite.function.SQLiteCreateFunctionParam;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionAlertSqlGenerator;
@@ -32,8 +31,6 @@ import cn.oyzh.easyshell.sqlite.record.SQLiteRecordFilter;
 import cn.oyzh.easyshell.sqlite.record.SQLiteRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
-import cn.oyzh.easyshell.sqlite.view.SQLiteAlertViewParam;
-import cn.oyzh.easyshell.sqlite.view.SQLiteCreateViewParam;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
 import cn.oyzh.fx.db.DBClient;
@@ -47,6 +44,7 @@ import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
@@ -1819,8 +1817,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createView(ShellViewCreateParam<?> p) {
-        SQLiteCreateViewParam param = (SQLiteCreateViewParam) p;
+    @Override
+    public void createView(ShellViewCreateParam<?> param) {
         this.executeSqlSimple(SQLiteViewCreateSqlGenerator.generateSqlSingle(param));
     }
 
@@ -1829,8 +1827,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertView(ShellViewAlertParam<?> p) {
-        SQLiteAlertViewParam param = (SQLiteAlertViewParam) p;
+    @Override
+    public void alertView(ShellViewAlertParam<?> param) {
         this.executeSqlSimple(SQLiteViewAlertSqlGenerator.generateSqlSingle(param));
     }
 
@@ -1839,7 +1837,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createFunction(SQLiteCreateFunctionParam param) {
+    @Override
+    public void createFunction(ShellFunctionCreateParam<?> param) {
         SQLiteFunction.validate((SQLiteFunction) param.getFunction());
         this.executeSqlSimple(SQLiteFunctionCreateSqlGenerator.generateSqlSingle(param));
     }

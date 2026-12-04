@@ -1,7 +1,5 @@
 package cn.oyzh.easyshell.trees.h2.schema;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -9,8 +7,6 @@ import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.schema.H2Schema;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
-import cn.oyzh.easyshell.h2.view.H2AlertViewParam;
-import cn.oyzh.easyshell.h2.view.H2CreateViewParam;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.easyshell.trees.db.value.ShellDBScopeTreeItemValue;
@@ -29,6 +25,10 @@ import cn.oyzh.easyshell.util.h2.ShellH2ViewFactory;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import javafx.scene.control.TreeItem;
@@ -246,7 +246,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @param param 参数
      */
-    public void createView(H2CreateViewParam param) {
+    public void createView(ShellViewCreateParam<H2View> param) {
         this.client().createView(param);
     }
 
@@ -255,7 +255,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @param param 参数
      */
-    public void alterView(H2AlertViewParam param) {
+    public void alterView(ShellViewAlertParam<H2View> param) {
         this.client().alertView(param);
     }
 
@@ -267,7 +267,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      */
     public void alterView(H2View view, String originalName) {
         view.setOriginalName(originalName);
-        H2AlertViewParam param = new H2AlertViewParam(view);
+        ShellViewAlertParam<H2View> param = new ShellViewAlertParam<>(view);
         param.setView(view);
         this.alterView(param);
     }

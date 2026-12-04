@@ -4,14 +4,14 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewCreateSqlGenerator;
-import cn.oyzh.easyshell.postgresql.view.PostgresqlAlertViewParam;
-import cn.oyzh.easyshell.postgresql.view.PostgresqlCreateViewParam;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.tab.FXTabPane;
@@ -343,17 +343,15 @@ public class ShellPostgresqlViewDesignTabController extends RichTabController {
         PostgresqlView temp = this.tempData();
         String sql;
         if (this.newData) {
-            PostgresqlCreateViewParam param = new PostgresqlCreateViewParam(temp);
+            ShellViewCreateParam<PostgresqlView> param = new ShellViewCreateParam<>(this.view);
             param.setView(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getViewName())) {
                 param.setViewName("Unnamed_View");
             }
             sql = PostgresqlViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            PostgresqlAlertViewParam param = new PostgresqlAlertViewParam(temp);
+            ShellViewAlertParam<PostgresqlView> param = new ShellViewAlertParam<>(this.view);
             param.setView(temp);
-            param.setSchema(this.schema());
             sql = PostgresqlViewAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

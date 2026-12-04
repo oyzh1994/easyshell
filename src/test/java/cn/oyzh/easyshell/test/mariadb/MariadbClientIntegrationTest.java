@@ -1,28 +1,28 @@
 package cn.oyzh.easyshell.test.mariadb;
 
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
-import cn.oyzh.easyshell.mariadb.function.MariadbCreateFunctionParam;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbCreateProcedureParam;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
-import cn.oyzh.easyshell.mariadb.view.MariadbCreateViewParam;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import org.junit.AfterClass;
 import org.junit.Assume;
@@ -166,7 +166,7 @@ public class MariadbClientIntegrationTest {
 
         MariadbView view = view("mariadb_it_view");
         view.setDefinition("SELECT `id`, `name` FROM `items`");
-        MariadbCreateViewParam viewParam = new MariadbCreateViewParam(view);
+        ShellViewCreateParam<MariadbView> viewParam = new ShellViewCreateParam<>(view);
         viewParam.setDbName(DB_NAME);
         viewParam.setView(view);
         client.createView(viewParam);
@@ -179,7 +179,7 @@ public class MariadbClientIntegrationTest {
         MariadbRoutineParam returnParam = new MariadbRoutineParam();
         returnParam.setType("INT");
         function.setReturnParam(returnParam);
-        MariadbCreateFunctionParam functionParam = new MariadbCreateFunctionParam(DB_NAME, null);
+        ShellFunctionCreateParam<MariadbFunction> functionParam = new ShellFunctionCreateParam<>(DB_NAME, null);
         functionParam.setDbName(DB_NAME);
         functionParam.setFunction(function);
         client.createFunction(functionParam);
@@ -188,7 +188,7 @@ public class MariadbClientIntegrationTest {
         MariadbProcedure procedure = procedure("mariadb_it_procedure");
         procedure.setDefinition("BEGIN SELECT 42 AS answer; END");
         procedure.setCharacteristic("DETERMINISTIC");
-        MariadbCreateProcedureParam procedureParam = new MariadbCreateProcedureParam(DB_NAME, null);
+        ShellProcedureCreateParam<MariadbProcedure> procedureParam = new ShellProcedureCreateParam<>(DB_NAME, null);
         procedureParam.setDbName(DB_NAME);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);

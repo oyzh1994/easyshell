@@ -1,7 +1,5 @@
 package cn.oyzh.easyshell.sqlserver;
 
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -25,8 +23,6 @@ import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.database.SqlServerDatabase;
 import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
-import cn.oyzh.easyshell.sqlserver.function.SqlServerAlertFunctionParam;
-import cn.oyzh.easyshell.sqlserver.function.SqlServerCreateFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
@@ -39,21 +35,15 @@ import cn.oyzh.easyshell.sqlserver.generator.table.SqlServerTableCreateSqlGenera
 import cn.oyzh.easyshell.sqlserver.generator.view.SqlServerViewAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.view.SqlServerViewCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
-import cn.oyzh.easyshell.sqlserver.procedure.SqlServerAlertProcedureParam;
-import cn.oyzh.easyshell.sqlserver.procedure.SqlServerCreateProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
-import cn.oyzh.easyshell.sqlserver.sequence.SqlServerAlertSequenceParam;
-import cn.oyzh.easyshell.sqlserver.sequence.SqlServerCreateSequenceParam;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
-import cn.oyzh.easyshell.sqlserver.view.SqlServerAlertViewParam;
-import cn.oyzh.easyshell.sqlserver.view.SqlServerCreateViewParam;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
@@ -61,6 +51,7 @@ import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
@@ -75,15 +66,21 @@ import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
@@ -3316,8 +3313,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createView(ShellViewCreateParam<?> p) {
-        SqlServerCreateViewParam param = (SqlServerCreateViewParam) p;
+    @Override
+    public void createView(ShellViewCreateParam<?> param) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -3360,8 +3357,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertView(ShellViewAlertParam<?> p) {
-        SqlServerAlertViewParam param = (SqlServerAlertViewParam) p;
+    @Override
+    public void alertView(ShellViewAlertParam<?> param) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -5107,7 +5104,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createProcedure(SqlServerCreateProcedureParam param) {
+    @Override
+    public void createProcedure(ShellProcedureCreateParam<?> param) {
         try {
             String sql = SqlServerProcedureCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -5125,7 +5123,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertProcedure(SqlServerAlertProcedureParam param) {
+    @Override
+    public void alertProcedure(ShellProcedureAlertParam<?> param) {
         try {
             String sql = SqlServerProcedureAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -5143,7 +5142,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param function 函数
      */
-    public void dropFunction(SqlServerFunction function) {
+    @Override
+    public void dropFunction(DBFunction function) {
         if (function == null || StringUtil.isBlank(function.getSchema()) || StringUtil.isBlank(function.getName())) {
             return;
         }
@@ -5254,7 +5254,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createFunction(SqlServerCreateFunctionParam param) {
+    @Override
+    public void createFunction(ShellFunctionCreateParam<?> param) {
         try {
             String sql = SqlServerFunctionCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -5384,11 +5385,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      * @return 主键约束名称列表
      */
-    public List<String> selectePrimaryKeys(String schema, String tableName) {
-        return this.selectePrimaryKeys(null, schema, tableName);
+    public List<String> selectPrimaryKeys(String schema, String tableName) {
+        return this.selectPrimaryKeys(null, schema, tableName);
     }
 
-    public List<String> selectePrimaryKeys(String database, String schema, String tableName) {
+    public List<String> selectPrimaryKeys(String database, String schema, String tableName) {
         try {
             Connection connection = this.getConnManager().connection(database, null);
             String sql = """
@@ -5887,7 +5888,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createSequence(SqlServerCreateSequenceParam param) {
+    @Override
+    public void createSequence(ShellSequenceCreateParam<?> param) {
         try {
             String sql = SqlServerSequenceCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -5900,11 +5902,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public int sequenceSize(String schema) {
-        return this.sequenceSize(null, schema);
-    }
+//    public int sequenceSize(String schema) {
+//        return this.sequenceSize(null, schema);
+//    }
 
-    public int sequenceSize(String database, String schema) {
+    public long sequenceSize(String database, String schema) {
         int size = 0;
         try {
             Connection connection = this.getConnManager().connection(database, null);
@@ -5930,14 +5932,14 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         return size;
     }
 
-    @Override
-    public List<SqlServerSequence> selectSequencesSimple(String database, String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setDbName(database);
-        return this.selectSequences(param);
-    }
+//    @Override
+//    public List<SqlServerSequence> selectSequencesSimple(String database, String schema) {
+//        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        param.setDbName(database);
+//        return this.selectSequences(param);
+//    }
 
     @Override
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
@@ -6056,7 +6058,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public void alertSequence(SqlServerAlertSequenceParam param) {
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -6096,13 +6099,5 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
 
-    @Override
-    public void alertSequence(ShellSequenceAlertParam<?> param) {
-        SqlServerAlertSequenceParam p = new SqlServerAlertSequenceParam(param.getDbName(), param.getSchema());
-        p.setSequence(param.sequence());
-        p.setOriginalSequence(param.originalSequence());
-        p.setRestartSupported(param.isRestartSupported());
-        this.alertSequence(p);
-    }
 
 }

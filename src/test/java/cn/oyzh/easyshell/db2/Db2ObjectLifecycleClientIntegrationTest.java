@@ -4,31 +4,21 @@ import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
 
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
-import cn.oyzh.easyshell.db2.function.Db2AlertFunctionParam;
-import cn.oyzh.easyshell.db2.function.Db2CreateFunctionParam;
 import cn.oyzh.easyshell.db2.function.Db2Function;
 import cn.oyzh.easyshell.db2.index.Db2Index;
-import cn.oyzh.easyshell.db2.procedure.Db2AlertProcedureParam;
-import cn.oyzh.easyshell.db2.procedure.Db2CreateProcedureParam;
 import cn.oyzh.easyshell.db2.procedure.Db2Procedure;
 import cn.oyzh.easyshell.db2.record.Db2Record;
 import cn.oyzh.easyshell.db2.record.Db2RecordPrimaryKey;
 import cn.oyzh.easyshell.db2.routine.Db2RoutineParam;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
-import cn.oyzh.easyshell.db2.sequence.Db2AlertSequenceParam;
-import cn.oyzh.easyshell.db2.sequence.Db2CreateSequenceParam;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
-import cn.oyzh.easyshell.db2.view.Db2AlertViewParam;
-import cn.oyzh.easyshell.db2.view.Db2CreateViewParam;
 import cn.oyzh.easyshell.db2.view.Db2View;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
@@ -45,6 +35,16 @@ import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import org.junit.AfterClass;
 import org.junit.Assume;
@@ -541,7 +541,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             changed.setDefinition("SELECT \"id\", UPPER(\"name\") AS \"name\" FROM "
                     + quoted(table));
             changed.setComment("view updated");
-            Db2AlertViewParam alert = new Db2AlertViewParam(changed);
+            ShellViewAlertParam<Db2View> alert = new ShellViewAlertParam<>(changed);
             alert.setSchema(SCHEMA);
             alert.setView(changed);
             client.alertView(alert);
@@ -583,7 +583,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             changed.setIncrementBy(BigInteger.valueOf(5));
             changed.setCurrentVal(BigInteger.valueOf(500));
             changed.setCacheSize(BigInteger.TEN);
-            Db2AlertSequenceParam alert = new Db2AlertSequenceParam(null, SCHEMA);
+            ShellSequenceAlertParam<Db2Sequence> alert = new ShellSequenceAlertParam<>(null, SCHEMA);
             alert.setSchema(SCHEMA);
             alert.setSequence(changed);
             client.alertSequence(alert);
@@ -617,7 +617,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertNotNull(loaded.getCreateDefinition());
 
             Db2Function changed = function(function, 2);
-            Db2AlertFunctionParam alert = new Db2AlertFunctionParam(null, SCHEMA);
+            ShellFunctionAlertParam<Db2Function> alert = new ShellFunctionAlertParam<>(null, SCHEMA);
             alert.setSchema(SCHEMA);
             alert.setFunction(changed);
             client.alertFunction(alert);
@@ -653,7 +653,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertEquals(6, scalar("SELECT \"id\" AS \"value\" FROM " + quoted(table)));
 
             Db2Procedure changed = procedure(procedure, table, "value + 2");
-            Db2AlertProcedureParam alert = new Db2AlertProcedureParam(null, SCHEMA);
+            ShellProcedureAlertParam<Db2Procedure> alert = new ShellProcedureAlertParam<>(null, SCHEMA);
             alert.setSchema(SCHEMA);
             alert.setProcedure(changed);
             client.alertProcedure(alert);
@@ -755,7 +755,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         view.setName(name);
         view.setDefinition(definition);
         view.setComment(comment);
-        Db2CreateViewParam param = new Db2CreateViewParam(view);
+        ShellViewCreateParam<Db2View> param = new ShellViewCreateParam<>(view);
         param.setSchema(SCHEMA);
         param.setView(view);
         client.createView(param);
@@ -776,7 +776,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     private static void createSequence(Db2Sequence sequence) {
-        Db2CreateSequenceParam param = new Db2CreateSequenceParam(null, SCHEMA);
+        ShellSequenceCreateParam<Db2Sequence> param = new ShellSequenceCreateParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
         param.setSequence(sequence);
         client.createSequence(param);
@@ -793,7 +793,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     private static void createFunction(String name, int delta) {
-        Db2CreateFunctionParam param = new Db2CreateFunctionParam(null, SCHEMA);
+        ShellFunctionCreateParam<Db2Function> param = new ShellFunctionCreateParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
         param.setFunction(function(name, delta));
         client.createFunction(param);
@@ -810,7 +810,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     private static void createProcedure(String name, String table, String expression) {
-        Db2CreateProcedureParam param = new Db2CreateProcedureParam(null, SCHEMA);
+        ShellProcedureCreateParam<Db2Procedure> param = new ShellProcedureCreateParam<>(null, SCHEMA);
         param.setSchema(SCHEMA);
         param.setProcedure(procedure(name, table, expression));
         client.createProcedure(param);

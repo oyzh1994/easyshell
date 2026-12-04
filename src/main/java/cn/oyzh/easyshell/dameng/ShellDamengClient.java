@@ -1,22 +1,12 @@
 package cn.oyzh.easyshell.dameng;
-import cn.oyzh.easyshell.exception.ShellException;
 
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.DBChecks;
-import cn.oyzh.fx.db.DBForeignKeys;
-import cn.oyzh.fx.db.DBIndexs;
-import cn.oyzh.fx.db.DBTriggers;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
-import cn.oyzh.easyshell.dameng.function.DamengAlertFunctionParam;
-import cn.oyzh.easyshell.dameng.function.DamengCreateFunctionParam;
 import cn.oyzh.easyshell.dameng.function.DamengFunction;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.function.DamengFunctionCreateSqlGenerator;
@@ -29,22 +19,16 @@ import cn.oyzh.easyshell.dameng.generator.table.DamengTableCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.view.DamengViewCreateSqlGenerator;
 import cn.oyzh.easyshell.dameng.index.DamengIndex;
-import cn.oyzh.easyshell.dameng.procedure.DamengAlertProcedureParam;
-import cn.oyzh.easyshell.dameng.procedure.DamengCreateProcedureParam;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordFilter;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
-import cn.oyzh.easyshell.dameng.sequence.DamengAlertSequenceParam;
-import cn.oyzh.easyshell.dameng.sequence.DamengCreateSequenceParam;
 import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
-import cn.oyzh.easyshell.dameng.view.DamengAlertViewParam;
-import cn.oyzh.easyshell.dameng.view.DamengCreateViewParam;
 import cn.oyzh.easyshell.dameng.view.DamengView;
 import cn.oyzh.easyshell.db.ShellDBProviderConfig;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
@@ -62,29 +46,42 @@ import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
 import cn.oyzh.easyshell.query.dameng.ShellDamengExplainResult;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
+import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
+import cn.oyzh.fx.db.DBForeignKeys;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBIndexColumn;
+import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
 import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
@@ -382,7 +379,6 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
 
-
     @Override
     public DBQueryResults<ShellDamengExecuteResult> executeSql(String database, String schema, String sql) {
         schema = this.scopeOf(database, schema);
@@ -428,37 +424,37 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         return results;
     }
 
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 执行SQL语句
-//     *
-//     * @param schema 模式名称
-//     * @param sql    SQL语句
-//     * @return 执行结果
-//     */
-//    public DBQueryResults<ShellDamengExecuteResult> executeSql(String schema, String sql) {
-//        return this.executeSql(null, schema, sql);
-//    }
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 执行SQL语句
+    //     *
+    //     * @param schema 模式名称
+    //     * @param sql    SQL语句
+    //     * @return 执行结果
+    //     */
+    //    public DBQueryResults<ShellDamengExecuteResult> executeSql(String schema, String sql) {
+    //        return this.executeSql(null, schema, sql);
+    //    }
 
 
-//    /**
-//     * 执行SQL语句
-//     *
-//     * @param sql SQL语句
-//     * @return 执行结果
-//     */
-//    public DBQueryResults<ShellDamengExecuteResult> executeSql(String sql) {
-//        return (DBQueryResults<ShellDamengExecuteResult>) this.executeSql(null, null, sql);
-//    }
+    //    /**
+    //     * 执行SQL语句
+    //     *
+    //     * @param sql SQL语句
+    //     * @return 执行结果
+    //     */
+    //    public DBQueryResults<ShellDamengExecuteResult> executeSql(String sql) {
+    //        return (DBQueryResults<ShellDamengExecuteResult>) this.executeSql(null, null, sql);
+    //    }
 
-//    public int insertBatch(String database, String schema, List<String> sqlList) {
-//        schema = this.scopeOf(database, schema);
-//        return this.insertBatch(schema, sqlList, false);
-//    }
-//
-//    public int insertBatch(String schema, List<String> sqlList) {
-//        return this.insertBatch(null, schema, sqlList);
-//    }
+    //    public int insertBatch(String database, String schema, List<String> sqlList) {
+    //        schema = this.scopeOf(database, schema);
+    //        return this.insertBatch(schema, sqlList, false);
+    //    }
+    //
+    //    public int insertBatch(String schema, List<String> sqlList) {
+    //        return this.insertBatch(null, schema, sqlList);
+    //    }
 
 
     /**
@@ -949,14 +945,14 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         return false;
     }
 
-//    /**
-//     * 是否支持检查约束特性
-//     *
-//     * @return 支持返回true，否则返回false
-//     */
-//    public boolean isSupportCheckFeature() {
-//        return this.isSupportFeature(DBFeature.CHECK);
-//    }
+    //    /**
+    //     * 是否支持检查约束特性
+    //     *
+    //     * @return 支持返回true，否则返回false
+    //     */
+    //    public boolean isSupportCheckFeature() {
+    //        return this.isSupportFeature(DBFeature.CHECK);
+    //    }
 
     @Override
     public Long getGeneratedKeys(Statement statement) throws Exception {
@@ -1060,55 +1056,55 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     //        }
     //    }
 
-//    /**
-//     * 查询创建类型语句
-//     *
-//     * @param connection 连接
-//     * @param schema     模式名称
-//     * @param type       类型
-//     * @return 创建语句
-//     */
-//    private String showCreateType(Connection connection, String schema, DamengTypeDefinition type) {
-//        try {
-//            String sql = "SELECT DBMS_METADATA.GET_DDL(?, ?, ?) FROM DUAL";
-//            this.printSql(sql);
-//            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-//                statement.setString(1, type.getObjectType());
-//                statement.setString(2, type.getName());
-//                statement.setString(3, schema);
-//                try (ResultSet resultSet = statement.executeQuery()) {
-//                    String definition = resultSet.next() ? resultSet.getString(1) : "";
-//                    return StringUtil.isBlank(definition) ? "" : definition.strip();
-//                }
-//            }
-//        } catch (Exception ex) {
-//            throw new ShellException(ex);
-//        }
-//    }
-//
-//    /**
-//     * 收集类型之间的依赖关系
-//     *
-//     * @param types 类型列表
-//     */
-//    private void collectTypeDependencies(List<DamengTypeDefinition> types) {
-//        for (DamengTypeDefinition type : types) {
-//            String definition = type.getCreateDefinition();
-//            if (StringUtil.isBlank(definition)) {
-//                continue;
-//            }
-//            for (DamengTypeDefinition dependency : types) {
-//                if (type == dependency) {
-//                    continue;
-//                }
-//                String dependencyName = dependency.getName().toUpperCase();
-//                if (containsTypeReference(definition, dependency.getName())
-//                        && !type.getDependencies().contains(dependencyName)) {
-//                    type.getDependencies().add(dependencyName);
-//                }
-//            }
-//        }
-//    }
+    //    /**
+    //     * 查询创建类型语句
+    //     *
+    //     * @param connection 连接
+    //     * @param schema     模式名称
+    //     * @param type       类型
+    //     * @return 创建语句
+    //     */
+    //    private String showCreateType(Connection connection, String schema, DamengTypeDefinition type) {
+    //        try {
+    //            String sql = "SELECT DBMS_METADATA.GET_DDL(?, ?, ?) FROM DUAL";
+    //            this.printSql(sql);
+    //            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+    //                statement.setString(1, type.getObjectType());
+    //                statement.setString(2, type.getName());
+    //                statement.setString(3, schema);
+    //                try (ResultSet resultSet = statement.executeQuery()) {
+    //                    String definition = resultSet.next() ? resultSet.getString(1) : "";
+    //                    return StringUtil.isBlank(definition) ? "" : definition.strip();
+    //                }
+    //            }
+    //        } catch (Exception ex) {
+    //            throw new ShellException(ex);
+    //        }
+    //    }
+    //
+    //    /**
+    //     * 收集类型之间的依赖关系
+    //     *
+    //     * @param types 类型列表
+    //     */
+    //    private void collectTypeDependencies(List<DamengTypeDefinition> types) {
+    //        for (DamengTypeDefinition type : types) {
+    //            String definition = type.getCreateDefinition();
+    //            if (StringUtil.isBlank(definition)) {
+    //                continue;
+    //            }
+    //            for (DamengTypeDefinition dependency : types) {
+    //                if (type == dependency) {
+    //                    continue;
+    //                }
+    //                String dependencyName = dependency.getName().toUpperCase();
+    //                if (containsTypeReference(definition, dependency.getName())
+    //                        && !type.getDependencies().contains(dependencyName)) {
+    //                    type.getDependencies().add(dependencyName);
+    //                }
+    //            }
+    //        }
+    //    }
 
     /**
      * 判断定义中是否引用了指定类型
@@ -2208,10 +2204,9 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
 
     @Override
     public void alertView(ShellViewAlertParam<?> param) {
-        DamengAlertViewParam alertParam = (DamengAlertViewParam) param;
         Connection connection = null;
         try {
-            List<String> sqlList = DamengViewAlertSqlGenerator.generateSql(alertParam);
+            List<String> sqlList = DamengViewAlertSqlGenerator.generateSql(param);
             // 无变化
             if (CollectionUtil.isEmpty(sqlList)) {
                 return;
@@ -3217,13 +3212,13 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param oldViewName 原视图名称
      * @param newViewName 新视图名称
      */
+    @Override
     public void renameView(String database, String schema, String oldViewName, String newViewName) {
-        schema = this.scopeOf(database, schema);
         try {
             // 查询
-            DamengView view = this.selectView(null, schema, oldViewName);
+            DamengView view = this.selectView(database, schema, oldViewName);
             view.setName(newViewName);
-            DamengCreateViewParam param = new DamengCreateViewParam(view);
+            ShellViewCreateParam<DamengView> param = new ShellViewCreateParam<>(view);
             param.setSchema(schema);
             param.setView(view);
             // 创建新的
@@ -3273,7 +3268,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
         schema = this.scopeOf(database, schema);
         try {
-            this.cloneFunction(schema, oldFunctionName, newFunctionName);
+            this.cloneFunction(database, schema, oldFunctionName, newFunctionName);
             DamengFunction function = new DamengFunction();
             function.setSchema(schema);
             function.setName(oldFunctionName);
@@ -3297,18 +3292,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
 
-    /**
-     * 重命名过程
-     *
-     * @param database         库名称
-     * @param schema           模式名称
-     * @param oldProcedureName 过程名称
-     * @param newProcedureName 新过程名称
-     */
+    @Override
     public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
         schema = this.scopeOf(database, schema);
         try {
-            this.cloneProcedure(schema, oldProcedureName, newProcedureName);
+            this.cloneProcedure(database, schema, oldProcedureName, newProcedureName);
             DamengProcedure procedure = new DamengProcedure();
             procedure.setSchema(schema);
             procedure.setName(oldProcedureName);
@@ -3566,16 +3554,16 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         return result;
     }
 
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 简单执行SQL
-//     *
-//     * @param schema 模式名称
-//     * @param sql    SQL语句
-//     */
-//    public void executeSqlSimple(String schema, String sql) {
-//        this.executeSqlSimple(null, schema, sql);
-//    }
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 简单执行SQL
+    //     *
+    //     * @param schema 模式名称
+    //     * @param sql    SQL语句
+    //     */
+    //    public void executeSqlSimple(String schema, String sql) {
+    //        this.executeSqlSimple(null, schema, sql);
+    //    }
 
 
     /**
@@ -3621,20 +3609,20 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         return DBDialect.DAMENG;
     }
 
-//    /**
-//     * 查询函数列表(简要信息)
-//     *
-//     * @param database 库名称
-//     * @param schema   模式名称
-//     * @return 函数列表
-//     */
-//    public List<DamengFunction> selectFunctionsSimple(String database, String schema) {
-//        schema = this.scopeOf(database, schema);
-//        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, null);
-//        param.setFull(false);
-//        param.setSchema(schema);
-//        return this.selectFunctions(param);
-//    }
+    //    /**
+    //     * 查询函数列表(简要信息)
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @return 函数列表
+    //     */
+    //    public List<DamengFunction> selectFunctionsSimple(String database, String schema) {
+    //        schema = this.scopeOf(database, schema);
+    //        ShellFunctionSelectParam param = new ShellFunctionSelectParam(null, schema, null);
+    //        param.setFull(false);
+    //        param.setSchema(schema);
+    //        return this.selectFunctions(param);
+    //    }
 
     /**
      * 查询函数列表
@@ -3644,6 +3632,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      */
     public List<DamengFunction> selectFunctions(ShellFunctionSelectParam param) {
         try {
+            String dbName = param.getDbName();
             String schema = param.getSchema();
             List<DamengFunction> list = new ArrayList<>();
             String sql = """
@@ -3668,7 +3657,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         O.OBJECT_TYPE = 'FUNCTION'
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.connection(null, schema).prepareStatement(sql);
+            PreparedStatement statement = this.connection(dbName, schema).prepareStatement(sql);
             statement.setString(1, schema);
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
@@ -3685,7 +3674,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 StringBuilder characteristic = new StringBuilder();
                 if (param.isFull()) {
-                    List<DamengRoutineParam> params = this.listFunctionParam(schema, name);
+                    List<DamengRoutineParam> params = (List<DamengRoutineParam>) this.listFunctionParam(dbName, schema, name);
                     function.setParams(params);
                 }
                 String definition = createDefinition.substring(createDefinition.indexOf("\nAS\n") + 4);
@@ -3747,6 +3736,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      */
     public List<DamengProcedure> selectProcedures(ShellProcedureSelectParam param) {
         try {
+            String dbName = param.getDbName();
             String schema = param.getSchema();
             List<DamengProcedure> list = new ArrayList<>();
             String sql = """
@@ -3767,7 +3757,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         O.OBJECT_TYPE = 'PROCEDURE'
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.connection(null, schema).prepareStatement(sql);
+            PreparedStatement statement = this.connection(dbName, schema).prepareStatement(sql);
             statement.setString(1, schema);
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
@@ -3784,7 +3774,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 StringBuilder characteristic = new StringBuilder();
                 if (param.isFull()) {
-                    List<DamengRoutineParam> params = this.listProcedureParam(schema, name);
+                    List<DamengRoutineParam> params = (List<DamengRoutineParam>) this.listProcedureParam(dbName, schema, name);
                     procedure.setParams(params);
                 }
                 String definition = createDefinition.substring(createDefinition.indexOf("\nAS\n") + 4);
@@ -3823,20 +3813,20 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-//    /**
-//     * 查询存储过程信息(简要信息)
-//     *
-//     * @param schema        模式名称
-//     * @param procedureName 过程名称
-//     * @return 存储过程对象
-//     */
-//    public DamengProcedure selectProcedureSimple(String schema, String procedureName) {
-//        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, procedureName);
-//        param.setFull(false);
-//        param.setSchema(schema);
-//        param.setProcedureName(procedureName);
-//        return this.selectProcedure(param);
-//    }
+    //    /**
+    //     * 查询存储过程信息(简要信息)
+    //     *
+    //     * @param schema        模式名称
+    //     * @param procedureName 过程名称
+    //     * @return 存储过程对象
+    //     */
+    //    public DamengProcedure selectProcedureSimple(String schema, String procedureName) {
+    //        ShellProcedureSelectParam param = new ShellProcedureSelectParam(null, schema, procedureName);
+    //        param.setFull(false);
+    //        param.setSchema(schema);
+    //        param.setProcedureName(procedureName);
+    //        return this.selectProcedure(param);
+    //    }
 
     /**
      * 查询存储过程信息
@@ -3847,6 +3837,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public DamengProcedure selectProcedure(ShellProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
+            String dbName = param.getDbName();
             String produceName = param.getProcedureName();
             String sql = """
                     SELECT
@@ -3867,7 +3858,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                         O.OBJECT_TYPE = 'PROCEDURE'
                     """;
             this.printSql(sql);
-            PreparedStatement statement = this.connection(null, schema).prepareStatement(sql);
+            PreparedStatement statement = this.connection(dbName, schema).prepareStatement(sql);
             statement.setString(1, schema);
             statement.setString(2, produceName);
             // 执行SQL查询并获取结果集
@@ -3886,7 +3877,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 StringBuilder characteristic = new StringBuilder();
                 if (param.isFull()) {
-                    List<DamengRoutineParam> params = this.listProcedureParam(schema, produceName);
+                    List<DamengRoutineParam> params = (List<DamengRoutineParam>) this.listProcedureParam(dbName,schema, produceName);
                     procedure.setParams(params);
                 }
                 String definition = createDefinition.substring(createDefinition.indexOf("\nAS\n") + 4);
@@ -3941,12 +3932,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 创建过程
-     *
-     * @param param 参数
-     */
-    public void createProcedure(DamengCreateProcedureParam param) {
+    @Override
+    public void createProcedure(ShellProcedureCreateParam<?> param) {
         try {
             String sql = DamengProcedureCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -3959,12 +3946,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 修改过程
-     *
-     * @param param 参数
-     */
-    public void alertProcedure(DamengAlertProcedureParam param) {
+    @Override
+    public void alertProcedure(ShellProcedureAlertParam<?> param) {
         try {
             String sql = DamengProcedureAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -3977,12 +3960,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 删除函数
-     *
-     * @param function 函数
-     */
-    public void dropFunction(DamengFunction function) {
+    @Override
+    public void dropFunction(DBFunction function) {
         try {
             String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.DAMENG);
             this.printSql(sql);
@@ -4010,15 +3989,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     //        return this.selectFunction(param);
     //    }
 
-    /**
-     * 查询函数
-     *
-     * @param param 参数
-     * @return 结果
-     */
+    @Override
     public DamengFunction selectFunction(ShellFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
+            String dbName = param.getDbName();
             String functionName = param.getFunctionName();
             String sql = """
                     SELECT
@@ -4058,7 +4033,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 StringBuilder characteristic = new StringBuilder();
                 if (param.isFull()) {
-                    List<DamengRoutineParam> params = this.listFunctionParam(schema, functionName);
+                    List<DamengRoutineParam> params = (List<DamengRoutineParam>) this.listFunctionParam(dbName, schema, functionName);
                     function.setParams(params);
                 }
                 String definition = createDefinition.substring(createDefinition.indexOf("\nAS\n") + 4);
@@ -4095,12 +4070,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 创建函数
-     *
-     * @param param 参数
-     */
-    public void createFunction(DamengCreateFunctionParam param) {
+    @Override
+    public void createFunction(ShellFunctionCreateParam<?> param) {
         try {
             String sql = DamengFunctionCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -4156,16 +4127,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断表是否存在自增列
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 存在返回true，否则返回false
-     */
-    public boolean existAutoIncrement(String schema, String tableName) {
+    @Override
+    public boolean existAutoIncrement(String dbName, String schema, String tableName) {
         try {
-            Connection connection = this.connection(null, schema);
+            Connection connection = this.connection(dbName, schema);
             boolean exist = false;
             //            if (this.isDbaRole()) {
             //                // String sql = "SELECT COUNT(*) FROM ALL_CONSTRAINTS WHERE OWNER = ? AND TABLE_NAME = ? AND CONSTRAINT_TYPE = 'P'";
@@ -4220,7 +4185,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      * @return 主键约束名称列表
      */
-    public List<String> selectePrimaryKeys(String schema, String tableName) {
+    @Override
+    public List<String> selectPrimaryKeys(String dbName, String schema, String tableName) {
         try {
             Connection connection = this.connection(null, schema);
             String sql = "SELECT *  FROM ALL_CONSTRAINTS WHERE OWNER = ? AND TABLE_NAME = ? AND CONSTRAINT_TYPE = 'P'";
@@ -4242,16 +4208,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆表
-     *
-     * @param schema        数据库
-     * @param tableName     表名称
-     * @param newTableName  新表名称
-     * @param includeRecord 是否包含数据
-     * @return 克隆表名称
-     */
-    public String cloneTable(String schema, String tableName, String newTableName, boolean includeRecord) {
+    @Override
+    public String cloneTable(String dbName, String schema, String tableName, String newTableName, boolean includeRecord) {
         // 查询检查
         List<DamengCheck> checks = this.selectChecks(null, schema, tableName);
         // 查询触发器
@@ -4359,14 +4317,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         return newTableName;
     }
 
-    /**
-     * 克隆视图
-     *
-     * @param schema      数据库
-     * @param viewName    视图名称
-     * @param newViewName 新视图名称
-     */
-    public void cloneView(String schema, String viewName, String newViewName) {
+    @Override
+    public void cloneView(String dbName, String schema, String viewName, String newViewName) {
         String sql = this.showCreateView(null, schema, viewName);
         try {
             sql = sql.replace("VIEW " + DBUtil.wrap(viewName, DBDialect.DAMENG), "VIEW " + DBUtil.wrap(newViewName, DBDialect.DAMENG));
@@ -4389,7 +4341,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param functionName    函数名称
      * @param newFunctionName 新函数名称
      */
-    public void cloneFunction(String schema, String functionName, String newFunctionName) {
+    public void cloneFunction(String dbName, String schema, String functionName, String newFunctionName) {
         String sql = this.showCreateFunction(null, schema, functionName);
         try {
             sql = sql.replace("FUNCTION " + DBUtil.wrap(functionName, DBDialect.DAMENG), "FUNCTION " + DBUtil.wrap(newFunctionName, DBDialect.DAMENG));
@@ -4412,7 +4364,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param procedureName    过程名称
      * @param newProcedureName 新过程名称
      */
-    public void cloneProcedure(String schema, String procedureName, String newProcedureName) {
+    public void cloneProcedure(String dbName, String schema, String procedureName, String newProcedureName) {
         String sql = this.showCreateProcedure(null, schema, procedureName);
         try {
             sql = sql.replace("PROCEDURE " + DBUtil.wrap(procedureName, DBDialect.DAMENG), "PROCEDURE " + DBUtil.wrap(newProcedureName, DBDialect.DAMENG));
@@ -4429,45 +4381,6 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 克隆视图
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param viewName    原视图名称
-     * @param newViewName 新视图名称
-     */
-    @Override
-    public void cloneView(String database, String schema, String viewName, String newViewName) {
-        this.cloneView(this.scopeOf(database, schema), viewName, newViewName);
-    }
-
-    /**
-     * 克隆函数
-     *
-     * @param database        库名称
-     * @param schema          模式名称
-     * @param functionName    原函数名称
-     * @param newFunctionName 新函数名称
-     */
-    @Override
-    public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
-        this.cloneFunction(this.scopeOf(database, schema), functionName, newFunctionName);
-    }
-
-    /**
-     * 克隆过程
-     *
-     * @param database         库名称
-     * @param schema           模式名称
-     * @param procedureName    原过程名称
-     * @param newProcedureName 新过程名称
-     */
-    @Override
-    public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
-        this.cloneProcedure(this.scopeOf(database, schema), procedureName, newProcedureName);
-    }
-
-    /**
      * 查询例程参数列表
      *
      * @param schema      模式名称
@@ -4476,7 +4389,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @return 例程参数列表
      * @throws Exception 异常
      */
-    public List<DamengRoutineParam> listRoutineParam(String schema, String routineName, String routineType) throws Exception {
+    @Override
+    public List<DamengRoutineParam> listRoutineParam(String dbName, String schema, String routineName, String routineType) throws Exception {
         try {
             Connection connection = this.connection(null, schema);
             String sql = """
@@ -4524,29 +4438,19 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         return Collections.emptyList();
     }
 
-    /**
-     * 查询函数参数列表
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 参数列表
-     * @throws Exception 异常
-     */
-    public List<DamengRoutineParam> listFunctionParam(String schema, String functionName) throws Exception {
-        return listRoutineParam(schema, functionName, "FUNCTION");
-    }
-
-    /**
-     * 查询过程参数列表
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 参数列表
-     * @throws Exception 异常
-     */
-    public List<DamengRoutineParam> listProcedureParam(String schema, String procedureName) throws Exception {
-        return listRoutineParam(schema, procedureName, "PROCEDURE");
-    }
+    //
+    //    /**
+    //     * 查询过程参数列表
+    //     *
+    //     * @param schema        模式名称
+    //     * @param procedureName 过程名称
+    //     * @return 参数列表
+    //     * @throws Exception 异常
+    //     */
+    //    @Override
+    //    public List<DamengRoutineParam> listProcedureParam(String dbName, String schema, String procedureName) throws Exception {
+    //        return listRoutineParam(dbName,schema, procedureName, "PROCEDURE");
+    //    }
 
     //    private Boolean dbaRole;
     //
@@ -4588,12 +4492,9 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         return parents;
     }
 
-    /**
-     * 创建序列
-     *
-     * @param param 参数
-     */
-    public void createSequence(DamengCreateSequenceParam param) {
+
+    @Override
+    public void createSequence(ShellSequenceCreateParam<?> param) {
         try {
             String sql = DamengSequenceCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -4606,10 +4507,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public int sequenceSize(String schema) {
+    @Override
+    public long sequenceSize(String dbName, String schema) {
         int size = 0;
         try {
-            Connection connection = this.connection(null, schema);
+            Connection connection = this.connection(dbName, schema);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -4636,14 +4538,14 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         return size;
     }
 
-    @Override
-    public List<DamengSequence> selectSequencesSimple(String database, String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setDbName(database);
-        return this.selectSequences(param);
-    }
+    //    @Override
+    //    public List<DamengSequence> selectSequencesSimple(String database, String schema) {
+    //        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
+    //        param.setFull(false);
+    //        param.setSchema(schema);
+    //        param.setDbName(database);
+    //        return this.selectSequences(param);
+    //    }
 
     @Override
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
@@ -4662,10 +4564,13 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public DamengSequence selectSequence(String schema, String sequenceName) {
+    @Override
+    public DamengSequence selectSequence(ShellSequenceSelectParam param) {
         try {
+            String schema = param.getSchema();
+            String sequenceName = param.getSequenceName();
             PreparedStatement statement;
-            Connection connection = this.connection(null, schema);
+            Connection connection = this.connection(param);
             String sql = """
                     SELECT
                         SEQUENCE_OWNER,
@@ -4714,7 +4619,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public void dropSequence(DamengSequence sequence) {
+    @Override
+    public void dropSequence(DBSequence sequence) {
         try {
             String sql = "DROP Sequence IF EXISTS " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.DAMENG);
             this.printSql(sql);
@@ -4727,9 +4633,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public void renameSequence(String schema, String oldSequenceName, String newSequenceName) {
+    @Override
+    public void renameSequence(String dbName, String schema, String oldSequenceName, String newSequenceName) {
         try {
-            this.cloneSequence(null, schema, oldSequenceName, newSequenceName);
+            this.cloneSequence(dbName, schema, oldSequenceName, newSequenceName);
             DamengSequence sequence = new DamengSequence();
             sequence.setSchema(schema);
             sequence.setName(oldSequenceName);
@@ -4740,7 +4647,8 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public void alertSequence(DamengAlertSequenceParam param) {
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
         Connection connection = null;
         try {
             String sql = DamengSequenceAlertSqlGenerator.generateSqlSingle(param);
@@ -4770,13 +4678,13 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
 
-    @Override
-    public void alertSequence(ShellSequenceAlertParam<?> param) {
-        DamengAlertSequenceParam p = new DamengAlertSequenceParam(param.getDbName(), param.getSchema());
-        p.setSequence(param.sequence());
-        p.setOriginalSequence(param.originalSequence());
-        p.setRestartSupported(param.isRestartSupported());
-        this.alertSequence(p);
-    }
+    //    @Override
+    //    public void alertSequence(ShellSequenceAlertParam<?> param) {
+    //        DamengAlertSequenceParam p = new DamengAlertSequenceParam(param.getDbName(), param.getSchema());
+    //        p.setSequence(param.sequence());
+    //        p.setOriginalSequence(param.originalSequence());
+    //        p.setRestartSupported(param.isRestartSupported());
+    //        this.alertSequence(p);
+    //    }
 
 }

@@ -5,10 +5,6 @@ import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.common.json.JSONUtil;
 import cn.oyzh.easyshell.data.db.dto.ShellDBDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
@@ -17,8 +13,6 @@ import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataImportHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataRunSqlFileHandler;
 import cn.oyzh.easyshell.data.oracle.handler.ShellOracleDataTransportHandler;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.fx.db.ShellDBColumnKindComboBox;
 import cn.oyzh.easyshell.internal.ShellPrototype;
@@ -26,8 +20,6 @@ import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.record.OracleRecordProperty;
-import cn.oyzh.easyshell.oracle.sequence.OracleAlertSequenceParam;
-import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
@@ -38,6 +30,14 @@ import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.file.DBDataCsvTypeFileReader;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.editor.incubator.control.XmlTextFiled;
 import cn.oyzh.fx.plus.ext.FXMLLoaderExt;
@@ -646,7 +646,7 @@ public class OracleComplexDataIntegrationTest {
         sequence.setOrder(false);
         boolean created = false;
         try {
-            OracleCreateSequenceParam createParam = new OracleCreateSequenceParam(null, this.sourceSchema);
+            ShellSequenceCreateParam<OracleSequence> createParam = new ShellSequenceCreateParam<>(null, this.sourceSchema);
             createParam.setSchema(this.sourceSchema);
             createParam.setSequence(sequence);
             this.sourceClient.createSequence(createParam);
@@ -654,7 +654,7 @@ public class OracleComplexDataIntegrationTest {
 
             OracleSequence selected = this.sourceClient.selectSequence(this.sourceSchema, sequenceName);
             selected.setCurrentVal(BigInteger.valueOf(1000));
-            OracleAlertSequenceParam alertParam = new OracleAlertSequenceParam(null, this.sourceSchema);
+            ShellSequenceAlertParam<OracleSequence> alertParam = new ShellSequenceAlertParam<>(null, this.sourceSchema);
             alertParam.setSchema(this.sourceSchema);
             alertParam.setSequence(selected);
             this.sourceClient.alertSequence(alertParam);
@@ -669,7 +669,7 @@ public class OracleComplexDataIntegrationTest {
 
             OracleSequence lowered = this.sourceClient.selectSequence(this.sourceSchema, sequenceName);
             lowered.setCurrentVal(BigInteger.TEN);
-            OracleAlertSequenceParam lowerParam = new OracleAlertSequenceParam(null, this.sourceSchema);
+            ShellSequenceAlertParam<OracleSequence> lowerParam = new ShellSequenceAlertParam<>(null, this.sourceSchema);
             lowerParam.setSchema(this.sourceSchema);
             lowerParam.setSequence(lowered);
             this.sourceClient.alertSequence(lowerParam);

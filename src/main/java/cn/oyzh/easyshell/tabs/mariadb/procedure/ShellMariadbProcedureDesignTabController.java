@@ -5,14 +5,14 @@ import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.mariadb.routine.ShellMariadbCharacteristicCombobox;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.procedure.MariadbProcedureCreateSqlGenerator;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbAlertProcedureParam;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbCreateProcedureParam;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
 import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -333,15 +333,14 @@ public class ShellMariadbProcedureDesignTabController extends RichTabController 
         MariadbProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            MariadbCreateProcedureParam param = new MariadbCreateProcedureParam(this.dbName(), null);
+            ShellProcedureCreateParam<MariadbProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), null);
             param.setProcedure(temp);
-            param.setDbName(this.dbName());
             if (StringUtil.isBlank(param.getProcedureName())) {
                 param.setProcedureName("Unnamed_Procedure");
             }
             sql = MariadbProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            MariadbAlertProcedureParam param = new MariadbAlertProcedureParam(this.dbItem.dbName(), null);
+            ShellProcedureAlertParam<MariadbProcedure> param = new ShellProcedureAlertParam<>(this.dbItem.dbName(), null);
             param.setProcedure(temp);
             param.setDbName(this.dbItem.dbName());
             sql = MariadbProcedureAlertSqlGenerator.generateSqlSingle(param);

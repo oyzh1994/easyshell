@@ -1,12 +1,10 @@
 package cn.oyzh.easyshell.oracle;
 import cn.oyzh.easyshell.exception.ShellException;
 
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -18,7 +16,6 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.domain.ShellJumpConfig;
 import cn.oyzh.easyshell.domain.ShellProxyConfig;
 import cn.oyzh.easyshell.event.ShellEventUtil;
-import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
@@ -26,8 +23,6 @@ import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
-import cn.oyzh.easyshell.oracle.function.OracleAlertFunctionParam;
-import cn.oyzh.easyshell.oracle.function.OracleCreateFunctionParam;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
 import cn.oyzh.easyshell.oracle.generator.function.OracleFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.function.OracleFunctionCreateSqlGenerator;
@@ -40,22 +35,16 @@ import cn.oyzh.easyshell.oracle.generator.table.OracleTableCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.view.OracleViewAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.view.OracleViewCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
-import cn.oyzh.easyshell.oracle.procedure.OracleAlertProcedureParam;
-import cn.oyzh.easyshell.oracle.procedure.OracleCreateProcedureParam;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordFilter;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
 import cn.oyzh.easyshell.oracle.schema.OracleSchema;
-import cn.oyzh.easyshell.oracle.sequence.OracleAlertSequenceParam;
-import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.easyshell.oracle.type.OracleTypeDefinition;
-import cn.oyzh.easyshell.oracle.view.OracleAlertViewParam;
-import cn.oyzh.easyshell.oracle.view.OracleCreateViewParam;
 import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
 import cn.oyzh.easyshell.query.oracle.ShellOracleExplainResult;
@@ -66,6 +55,7 @@ import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.DBView;
@@ -76,15 +66,21 @@ import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
@@ -2599,8 +2595,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createView(ShellViewCreateParam<?> p) {
-        OracleCreateViewParam param = (OracleCreateViewParam) p;
+    @Override
+    public void createView(ShellViewCreateParam<?> param) {
         Connection connection = null;
         try {
             List<String> sqlList = OracleViewCreateSqlGenerator.generateSql(param, this.supportsBequeath());
@@ -2634,8 +2630,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertView(ShellViewAlertParam<?> p) {
-        OracleAlertViewParam param = (OracleAlertViewParam) p;
+    @Override
+    public void alertView(ShellViewAlertParam<?> param) {
         Connection connection = null;
         try {
             List<String> sqlList = OracleViewAlertSqlGenerator.generateSql(param, this.supportsBequeath());
@@ -3703,13 +3699,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param oldViewName 原视图名称
      * @param newViewName 新视图名称
      */
+    @Override
     public void renameView(String database, String schema, String oldViewName, String newViewName) {
         schema = this.scopeOf(database, schema);
         try {
             // 查询
-            OracleView view = this.selectView(null, schema, oldViewName);
+            OracleView view = this.selectView(database, schema, oldViewName);
             view.setName(newViewName);
-            OracleCreateViewParam param = new OracleCreateViewParam(view);
+            ShellViewCreateParam<OracleView> param = new ShellViewCreateParam<>(view);
             param.setSchema(schema);
             param.setView(view);
             // 创建新的
@@ -4566,7 +4563,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createProcedure(OracleCreateProcedureParam param) {
+    @Override
+    public void createProcedure(ShellProcedureCreateParam<?> param) {
         try {
             String sql = OracleProcedureCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -4584,7 +4582,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertProcedure(OracleAlertProcedureParam param) {
+    @Override
+    public void alertProcedure(ShellProcedureAlertParam<?> param) {
         try {
             String sql = OracleProcedureAlertSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -4602,7 +4601,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param function 函数
      */
-    public void dropFunction(OracleFunction function) {
+    @Override
+    public void dropFunction(DBFunction function) {
         try {
             String sql = "DROP FUNCTION " + DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.ORACLE);
             this.printSql(sql);
@@ -4724,9 +4724,11 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createFunction(OracleCreateFunctionParam param) {
+    @Override
+    public void createFunction(ShellFunctionCreateParam<?> param) {
+        OracleFunction function = (OracleFunction) param.getFunction();
         try {
-            if (param.getFunction() == null || StringUtil.isBlank(param.getFunction().getReturnType())) {
+            if (function == null || StringUtil.isBlank(function.getReturnType())) {
                 throw new ShellException("Oracle function return type is required");
             }
             String sql = OracleFunctionCreateSqlGenerator.generateSqlSingle(param);
@@ -4735,7 +4737,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             Statement statement = connection.createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
-            this.assertFunctionValid(connection, param.getSchema(), param.getFunction().getName());
+            this.assertFunctionValid(connection, param.getSchema(), function.getName());
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -4853,7 +4855,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      * @return 主键约束名称列表
      */
-    public List<String> selectePrimaryKeys(String schema, String tableName) {
+    public List<String> selectPrimaryKeys(String schema, String tableName) {
         try {
             Connection connection = this.connection(null, schema);
             String sql = "SELECT *  FROM ALL_CONSTRAINTS WHERE OWNER = ? AND TABLE_NAME = ? AND CONSTRAINT_TYPE = 'P'";
@@ -5541,7 +5543,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createSequence(OracleCreateSequenceParam param) {
+    @Override
+    public void createSequence(ShellSequenceCreateParam<?> param) {
         try {
             String sql = OracleSequenceCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -5554,10 +5557,11 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public int sequenceSize(String schema) {
+    @Override
+    public long sequenceSize(String dbName, String schema) {
         int size = 0;
         try {
-            Connection connection = this.connection(null, schema);
+            Connection connection = this.connection(dbName, schema);
             String sql = """
                     SELECT
                         COUNT(*)
@@ -5584,14 +5588,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         return size;
     }
 
-    @Override
-    public List<OracleSequence> selectSequencesSimple(String database, String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setDbName(database);
-        return this.selectSequences(param);
-    }
+//    @Override
+//    public List<OracleSequence> selectSequencesSimple(String database, String schema) {
+//        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        param.setDbName(database);
+//        return this.selectSequences(param);
+//    }
 
     @Override
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
@@ -5692,11 +5696,12 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public void alertSequence(OracleAlertSequenceParam param) {
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
         Connection connection = null;
         try {
             String schema = param.getSchema();
-            param.setOriginalSequence(this.selectSequence(schema, param.getSequenceName()));
+            param.originalSequence(this.selectSequence(schema, param.getSequenceName()));
             param.setRestartSupported(this.supportsSequenceRestart());
             List<String> sqlList = OracleSequenceAlertSqlGenerator.generateSql(param);
             // 无变化
@@ -5728,15 +5733,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         DBUtil.printSql(sql);
         String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
-    }
-
-    @Override
-    public void alertSequence(ShellSequenceAlertParam<?> param) {
-        OracleAlertSequenceParam p = new OracleAlertSequenceParam(param.getDbName(), param.getSchema());
-        p.setSequence(param.sequence());
-        p.setOriginalSequence(param.originalSequence());
-        p.setRestartSupported(param.isRestartSupported());
-        this.alertSequence(p);
     }
 
 }

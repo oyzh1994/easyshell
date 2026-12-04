@@ -3,8 +3,6 @@ import cn.oyzh.easyshell.db2.foreignKey.Db2ForeignKey;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.fx.db.DBIndexs;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.check.Db2Check;
 import cn.oyzh.easyshell.db2.column.Db2Column;
@@ -17,14 +15,16 @@ import cn.oyzh.easyshell.db2.generator.sequence.Db2SequenceCreateSqlGenerator;
 import cn.oyzh.easyshell.db2.index.Db2Index;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
 import cn.oyzh.easyshell.db2.table.Db2Table;
-import cn.oyzh.easyshell.db2.view.Db2AlertViewParam;
-import cn.oyzh.easyshell.db2.view.Db2CreateViewParam;
 import cn.oyzh.easyshell.db2.view.Db2View;
-import cn.oyzh.easyshell.db2.sequence.Db2CreateSequenceParam;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.easyshell.util.db2.ShellDb2Util;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import org.junit.Test;
 
 import java.math.BigDecimal;
@@ -60,7 +60,7 @@ public class Db2DdlSyntaxTest {
         sequence.setCycle(false);
         sequence.setOrder(false);
 
-        Db2CreateSequenceParam param = new Db2CreateSequenceParam(null, null);
+        ShellSequenceCreateParam<Db2Sequence> param = new ShellSequenceCreateParam<>(null, null);
         param.setSequence(sequence);
         String sql = Db2SequenceCreateSqlGenerator.generateSqlSingle(param);
 
@@ -338,7 +338,7 @@ public class Db2DdlSyntaxTest {
         view.setSecurityType("DEFINER");
         view.setDefinition("SELECT * FROM \"DEMO\".\"T2\" WITH READ ONLY");
 
-        Db2CreateViewParam createParam = new Db2CreateViewParam(view);
+        ShellViewCreateParam<Db2View> createParam = new ShellViewCreateParam<>(view);
         createParam.setSchema("DEMO");
         createParam.setView(view);
         String createSql = Db2ViewCreateSqlGenerator.generateSqlSingle(createParam);
@@ -346,7 +346,7 @@ public class Db2DdlSyntaxTest {
         assertFalse(createSql, createSql.contains("BEQUEATH"));
         assertFalse(createSql, createSql.contains("WITH READ ONLY"));
 
-        Db2AlertViewParam alertParam = new Db2AlertViewParam(view);
+        ShellViewAlertParam<Db2View> alertParam = new ShellViewAlertParam<>(view);
         alertParam.setSchema("DEMO");
         alertParam.setView(view);
         String alertSql = Db2ViewAlertSqlGenerator.generateSqlSingle(alertParam);

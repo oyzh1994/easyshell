@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.mariadb.generator.view;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.view.MariadbCreateViewParam;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 /**
@@ -20,8 +20,8 @@ public class MariadbViewCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建视图参数
      */
-    private void _generate(MariadbCreateViewParam param) {
-        MariadbView view = param.getView();
+    private void _generate(ShellViewCreateParam<?> param) {
+        MariadbView view = (MariadbView) param.getView();
         String dbName = param.getDbName();
         this.sqlBuilder.append("CREATE ");
         if (StringUtil.isNotBlank(view.getAlgorithm())) {
@@ -52,7 +52,7 @@ public class MariadbViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public String generateSingle(MariadbCreateViewParam param) {
+    public String generateSingle(ShellViewCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -63,7 +63,7 @@ public class MariadbViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(MariadbCreateViewParam param) {
+    public static String generateSqlSingle(ShellViewCreateParam<?> param) {
         return new MariadbViewCreateSqlGenerator().generateSingle(param);
     }
 }

@@ -4,14 +4,14 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.generator.procedure.PostgresqlProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.procedure.PostgresqlProcedureCreateSqlGenerator;
-import cn.oyzh.easyshell.postgresql.procedure.PostgresqlAlertProcedureParam;
-import cn.oyzh.easyshell.postgresql.procedure.PostgresqlCreateProcedureParam;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -324,17 +324,15 @@ public class ShellPostgresqlProcedureDesignTabController extends RichTabControll
         PostgresqlProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            PostgresqlCreateProcedureParam param = new PostgresqlCreateProcedureParam(null, this.schema());
+            ShellProcedureCreateParam<PostgresqlProcedure> param = new ShellProcedureCreateParam<>(null, this.schema());
             param.setProcedure(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getProcedureName())) {
                 param.setProcedureName("Unnamed_Procedure");
             }
             sql = PostgresqlProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            PostgresqlAlertProcedureParam param = new PostgresqlAlertProcedureParam(null, this.schema());
+            ShellProcedureAlertParam<PostgresqlProcedure> param = new ShellProcedureAlertParam<>(null, this.schema());
             param.setProcedure(temp);
-            param.setSchema(this.schema());
             sql = PostgresqlProcedureAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

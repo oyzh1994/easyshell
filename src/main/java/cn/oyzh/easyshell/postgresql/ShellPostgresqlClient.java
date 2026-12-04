@@ -1,7 +1,5 @@
 package cn.oyzh.easyshell.postgresql;
 
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -23,7 +21,6 @@ import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
-import cn.oyzh.easyshell.postgresql.function.PostgresqlCreateFunctionParam;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionCreateSqlGenerator;
@@ -36,22 +33,16 @@ import cn.oyzh.easyshell.postgresql.generator.table.PostgresqlTableCreateSqlGene
 import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.view.PostgresqlViewCreateSqlGenerator;
 import cn.oyzh.easyshell.postgresql.index.PostgresqlIndex;
-import cn.oyzh.easyshell.postgresql.procedure.PostgresqlAlertProcedureParam;
-import cn.oyzh.easyshell.postgresql.procedure.PostgresqlCreateProcedureParam;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecord;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordFilter;
 import cn.oyzh.easyshell.postgresql.record.PostgresqlRecordPrimaryKey;
 import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
 import cn.oyzh.easyshell.postgresql.schema.PostgresqlSchema;
-import cn.oyzh.easyshell.postgresql.sequence.PostgresqlAlertSequenceParam;
-import cn.oyzh.easyshell.postgresql.sequence.PostgresqlCreateSequenceParam;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.easyshell.postgresql.table.PostgresqlTable;
 import cn.oyzh.easyshell.postgresql.trigger.PostgresqlTrigger;
 import cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition;
-import cn.oyzh.easyshell.postgresql.view.PostgresqlAlertViewParam;
-import cn.oyzh.easyshell.postgresql.view.PostgresqlCreateViewParam;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExecuteResult;
 import cn.oyzh.easyshell.query.postgresql.ShellPostgresqlExplainResult;
@@ -61,6 +52,7 @@ import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlDataUtil;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
@@ -74,15 +66,21 @@ import cn.oyzh.fx.db.object.DBObjects;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
 import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.db.param.ShellSequenceSelectParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
@@ -3870,8 +3868,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createView(ShellViewCreateParam<?> p) {
-        PostgresqlCreateViewParam param = (PostgresqlCreateViewParam) p;
+    @Override
+    public void createView(ShellViewCreateParam<?> param) {
         String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -3915,8 +3913,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertView(ShellViewAlertParam<?> p) {
-        PostgresqlAlertViewParam param = (PostgresqlAlertViewParam) p;
+    @Override
+    public void alertView(ShellViewAlertParam<?> param) {
         String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -5951,7 +5949,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createProcedure(PostgresqlCreateProcedureParam param) {
+    @Override
+    public void createProcedure(ShellProcedureCreateParam<?> param) {
         String database = param.getDbName();
         try {
             String sql = PostgresqlProcedureCreateSqlGenerator.generateSqlSingle(param);
@@ -5970,7 +5969,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertProcedure(PostgresqlAlertProcedureParam param) {
+    @Override
+    public void alertProcedure(ShellProcedureAlertParam<?> param) {
         String database = param.getDbName();
         try {
             String sql = PostgresqlProcedureAlertSqlGenerator.generateSqlSingle(param);
@@ -5989,7 +5989,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param function 函数
      */
-    public void dropFunction(PostgresqlFunction function) {
+    @Override
+    public void dropFunction(DBFunction function) {
         if (function == null || StringUtil.isBlank(function.getSchema()) || StringUtil.isBlank(function.getName())) {
             return;
         }
@@ -6117,7 +6118,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createFunction(PostgresqlCreateFunctionParam param) {
+    @Override
+    public void createFunction(ShellFunctionCreateParam<?> param) {
         String database = param.getDbName();
         try {
             String sql = PostgresqlFunctionCreateSqlGenerator.generateSqlSingle(param);
@@ -6272,8 +6274,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      * @return 主键约束名称列表
      */
-    public List<String> selectePrimaryKeys(String schema, String tableName) {
-        return this.selectePrimaryKeys(null, schema, tableName);
+    public List<String> selectPrimaryKeys(String schema, String tableName) {
+        return this.selectPrimaryKeys(null, schema, tableName);
     }
 
     /**
@@ -6284,7 +6286,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param database  库名称
      * @return 主键约束名称列表
      */
-    public List<String> selectePrimaryKeys(String database, String schema, String tableName) {
+    public List<String> selectPrimaryKeys(String database, String schema, String tableName) {
         try {
             Connection connection = this.getConnManager().connection(database, null);
             String sql = """
@@ -6893,7 +6895,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createSequence(PostgresqlCreateSequenceParam param) {
+    @Override
+    public void createSequence(ShellSequenceCreateParam<?> param) {
         String database = param.getDbName();
         try {
             String sql = PostgresqlSequenceCreateSqlGenerator.generateSqlSingle(param);
@@ -6907,16 +6910,16 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public int sequenceSize(String schema) {
-        return this.sequenceSize(null, schema);
-    }
+//    public int sequenceSize(String schema) {
+//        return this.sequenceSize(null, schema);
+//    }
 
     /**
      * 库级重载（指定库）
      *
      * @param database 库名称
      */
-    public int sequenceSize(String database, String schema) {
+    public long sequenceSize(String database, String schema) {
         int size = 0;
         try {
             Connection connection = this.getConnManager().connection(database, null);
@@ -6957,14 +6960,14 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         return size;
     }
 
-    @Override
-    public List<PostgresqlSequence> selectSequencesSimple(String database, String schema) {
-        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
-        param.setFull(false);
-        param.setDbName(database);
-        param.setSchema(schema);
-        return this.selectSequences(param);
-    }
+//    @Override
+//    public List<PostgresqlSequence> selectSequencesSimple(String database, String schema) {
+//        ShellSequenceSelectParam param = new ShellSequenceSelectParam(database, schema, null);
+//        param.setFull(false);
+//        param.setDbName(database);
+//        param.setSchema(schema);
+//        return this.selectSequences(param);
+//    }
 
     @Override
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
@@ -7090,7 +7093,8 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public void alertSequence(PostgresqlAlertSequenceParam param) {
+    @Override
+    public void alertSequence(ShellSequenceAlertParam<?> param) {
         String database = param.getDbName();
         Connection connection = null;
         boolean autoCommit = true;
@@ -7131,13 +7135,5 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
 
-    @Override
-    public void alertSequence(ShellSequenceAlertParam<?> param) {
-        PostgresqlAlertSequenceParam p = new PostgresqlAlertSequenceParam(param.getDbName(), param.getSchema());
-        p.setSequence(param.sequence());
-        p.setOriginalSequence(param.originalSequence());
-        p.setRestartSupported(param.isRestartSupported());
-        this.alertSequence(p);
-    }
 
 }

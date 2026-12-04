@@ -1,38 +1,20 @@
 package cn.oyzh.easyshell.trees.dameng.schema;
-import cn.oyzh.fx.db.DBChecks;
-import cn.oyzh.fx.db.DBForeignKeys;
-import cn.oyzh.fx.db.DBIndexs;
-import cn.oyzh.fx.db.DBTriggers;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.check.DamengCheck;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
-import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.foreignKey.DamengForeignKey;
-import cn.oyzh.easyshell.dameng.function.DamengAlertFunctionParam;
-import cn.oyzh.easyshell.dameng.function.DamengCreateFunctionParam;
 import cn.oyzh.easyshell.dameng.function.DamengFunction;
 import cn.oyzh.easyshell.dameng.index.DamengIndex;
-import cn.oyzh.easyshell.dameng.procedure.DamengAlertProcedureParam;
-import cn.oyzh.easyshell.dameng.procedure.DamengCreateProcedureParam;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
-import cn.oyzh.easyshell.dameng.sequence.DamengAlertSequenceParam;
-import cn.oyzh.easyshell.dameng.sequence.DamengCreateSequenceParam;
 import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
-import cn.oyzh.easyshell.dameng.view.DamengAlertViewParam;
-import cn.oyzh.easyshell.dameng.view.DamengCreateViewParam;
 import cn.oyzh.easyshell.dameng.view.DamengView;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
 import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
@@ -55,12 +37,28 @@ import cn.oyzh.easyshell.trees.index.ShellIndexTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.trees.type.ShellTypesTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
+import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBTypeDefinition;
-import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -106,10 +104,10 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         return items;
     }
 
-//    @Override
-//    protected String confirmDeleteMessage() {
-//        return ShellI18nHelper.confirmDeleteSchema(this.schema());
-//    }
+    //    @Override
+    //    protected String confirmDeleteMessage() {
+    //        return ShellI18nHelper.confirmDeleteSchema(this.schema());
+    //    }
 
     @Override
     protected boolean dropScope() {
@@ -397,7 +395,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         param.setIndexes(indexes);
         param.setTriggers(triggers);
         param.setForeignKeys(foreignKeys);
-        param.setPrimaryKeys(this.selectePrimaryKeys(table.getName()));
+        param.setPrimaryKeys(this.selectPrimaryKeys(table.getName()));
         param.setExistAutoIncrement(this.existAutoIncrement(table.getName()));
         return param;
     }
@@ -408,8 +406,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param tableName 表名称
      * @return 主键列
      */
-    public List<String> selectePrimaryKeys(String tableName) {
-        return this.client().selectePrimaryKeys(this.schema(), tableName);
+    public List<String> selectPrimaryKeys(String tableName) {
+        return this.client().selectPrimaryKeys(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -419,7 +417,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 是否存在
      */
     public boolean existAutoIncrement(String tableName) {
-        return this.client().existAutoIncrement(this.schema(), tableName);
+        return this.client().existAutoIncrement(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -525,7 +523,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param function 函数对象
      */
     public void createFunction(DamengFunction function) {
-        DamengCreateFunctionParam param = new DamengCreateFunctionParam(null, this.schema());
+        ShellFunctionCreateParam<DamengFunction> param = new ShellFunctionCreateParam<>(null, this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
         this.client().createFunction(param);
@@ -537,7 +535,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param function 函数对象
      */
     public void alertFunction(DamengFunction function) {
-        DamengAlertFunctionParam param = new DamengAlertFunctionParam(null, this.schema());
+        ShellFunctionAlertParam<DamengFunction> param = new ShellFunctionAlertParam<>(null, this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
         this.client().alertFunction(param);
@@ -578,8 +576,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param procedure 过程对象
      */
     public void createProcedure(DamengProcedure procedure) {
-        DamengCreateProcedureParam param = new DamengCreateProcedureParam(null, this.schema());
-        param.setSchema(this.schema());
+        ShellProcedureCreateParam<DamengProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), this.schema());
         param.setProcedure(procedure);
         this.client().createProcedure(param);
     }
@@ -590,8 +587,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param procedure 过程对象
      */
     public void alertProcedure(DamengProcedure procedure) {
-        DamengAlertProcedureParam param = new DamengAlertProcedureParam(null, this.schema());
-        param.setSchema(this.schema());
+        ShellProcedureAlertParam<DamengProcedure> param = new ShellProcedureAlertParam<>(this.dbName(), this.schema());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
     }
@@ -631,9 +627,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param view 视图对象
      */
     public void createView(DamengView view) {
-        DamengCreateViewParam param = new DamengCreateViewParam(view);
+        ShellViewCreateParam<DamengView> param = new ShellViewCreateParam<DamengView>(view);
         param.setView(view);
-        param.setSchema(this.schema());
         this.client().createView(param);
     }
 
@@ -643,9 +638,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param view 视图对象
      */
     public void alertView(DamengView view) {
-        DamengAlertViewParam param = new DamengAlertViewParam(view);
+        ShellViewAlertParam<DamengView> param = new ShellViewAlertParam<DamengView>(view);
         param.setView(view);
-        param.setSchema(this.schema());
         this.client().alertView(param);
     }
 
@@ -758,7 +752,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param includeRecord 是否包含数据
      */
     public void cloneTable(String tableName, String newTableName, boolean includeRecord) {
-        this.client().cloneTable(this.schema(), tableName, newTableName, includeRecord);
+        this.client().cloneTable(this.dbName(), this.schema(), tableName, newTableName, includeRecord);
     }
 
     /**
@@ -768,7 +762,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newViewName 新视图名称
      */
     public void cloneView(String viewName, String newViewName) {
-        this.client().cloneView(this.schema(), viewName, newViewName);
+        this.client().cloneView(this.dbName(), this.schema(), viewName, newViewName);
     }
 
     /**
@@ -778,7 +772,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newFunctionName 新函数名称
      */
     public void cloneFunction(String functionName, String newFunctionName) {
-        this.client().cloneFunction(this.schema(), functionName, newFunctionName);
+        this.client().cloneFunction(this.dbName(), this.schema(), functionName, newFunctionName);
     }
 
     /**
@@ -788,7 +782,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newProcedureName 新过程名称
      */
     public void cloneProcedure(String procedureName, String newProcedureName) {
-        this.client().cloneProcedure(this.schema(), procedureName, newProcedureName);
+        this.client().cloneProcedure(this.dbName(), this.schema(), procedureName, newProcedureName);
     }
 
     /**
@@ -798,7 +792,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newSequenceName 新序列名称
      */
     public void cloneSequence(String sequenceName, String newSequenceName) {
-        this.client().cloneSequence(this.scopeDatabase(), this.schema(), sequenceName, newSequenceName);
+        this.client().cloneSequence(this.dbName(), this.schema(), sequenceName, newSequenceName);
     }
 
     /**
@@ -808,7 +802,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 序列对象
      */
     public DamengSequence selectSequence(String sequenceName) {
-        return this.client().selectSequence(this.schema(), sequenceName);
+        return (DamengSequence) this.client().selectSequence(this.dbName(), this.schema(), sequenceName);
     }
 
     /**
@@ -827,7 +821,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newSequenceName 新序列名称
      */
     public void renameSequence(String oldSequenceName, String newSequenceName) {
-        this.client().renameSequence(this.schema(), oldSequenceName, newSequenceName);
+        this.client().renameSequence(this.dbName(), this.schema(), oldSequenceName, newSequenceName);
     }
 
     /**
@@ -836,9 +830,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param sequence 序列对象
      */
     public void createSequence(DamengSequence sequence) {
-        DamengCreateSequenceParam param = new DamengCreateSequenceParam(null, this.schema());
+        ShellSequenceCreateParam<DamengSequence> param = new ShellSequenceCreateParam<>(this.dbName(), this.schema());
         param.setSequence(sequence);
-        param.setSchema(this.schema());
         this.client().createSequence(param);
     }
 
@@ -848,9 +841,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param sequence 序列对象
      */
     public void alertSequence(DamengSequence sequence) {
-        DamengAlertSequenceParam param = new DamengAlertSequenceParam(null, this.schema());
+        ShellSequenceAlertParam<DamengSequence> param = new ShellSequenceAlertParam<>(this.dbName(), this.schema());
         param.setSequence(sequence);
-        param.setSchema(this.schema());
         this.client().alertSequence(param);
     }
 

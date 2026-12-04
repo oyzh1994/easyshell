@@ -3,12 +3,12 @@ package cn.oyzh.easyshell.tabs.postgresql.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.generator.sequence.PostgresqlSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.sequence.PostgresqlSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.postgresql.sequence.PostgresqlAlertSequenceParam;
-import cn.oyzh.easyshell.postgresql.sequence.PostgresqlCreateSequenceParam;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -357,17 +357,15 @@ public class ShellPostgresqlSequenceDesignTabController extends RichTabControlle
         PostgresqlSequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            PostgresqlCreateSequenceParam param = new PostgresqlCreateSequenceParam(null, this.schema());
+            ShellSequenceCreateParam<PostgresqlSequence> param = new ShellSequenceCreateParam<>(null, this.schema());
             param.setSequence(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getSequenceName())) {
                 param.setSequenceName("Unnamed_Sequence");
             }
             sql = PostgresqlSequenceCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            PostgresqlAlertSequenceParam param = new PostgresqlAlertSequenceParam(null, this.schema());
+            ShellSequenceAlertParam<PostgresqlSequence> param = new ShellSequenceAlertParam<>(null, this.schema());
             param.setSequence(temp);
-            param.setSchema(this.schema());
             sql = PostgresqlSequenceAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

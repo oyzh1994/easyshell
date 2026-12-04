@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.dameng.generator.view;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.view.DamengAlertViewParam;
 import cn.oyzh.easyshell.dameng.view.DamengView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -22,8 +22,8 @@ public class DamengViewAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改视图参数
      */
-    private void _generate(DamengAlertViewParam param) {
-        DamengView view = param.getView();
+    private void _generate(ShellViewAlertParam<?> param) {
+        DamengView view = (DamengView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
         String viewFullName = DBUtil.wrap(schema, viewName, DBDialect.DAMENG);
@@ -61,7 +61,7 @@ public class DamengViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL列表
      */
-    public List<String> generate(DamengAlertViewParam param) {
+    public List<String> generate(ShellViewAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -72,7 +72,7 @@ public class DamengViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public String generateSingle(DamengAlertViewParam param) {
+    public String generateSingle(ShellViewAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -83,7 +83,7 @@ public class DamengViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL列表
      */
-    public static List<String> generateSql(DamengAlertViewParam param) {
+    public static List<String> generateSql(ShellViewAlertParam<?> param) {
         return new DamengViewAlertSqlGenerator().generate(param);
     }
 
@@ -93,7 +93,7 @@ public class DamengViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(DamengAlertViewParam param) {
+    public static String generateSqlSingle(ShellViewAlertParam<?> param) {
         return new DamengViewAlertSqlGenerator().generateSingle(param);
     }
 }

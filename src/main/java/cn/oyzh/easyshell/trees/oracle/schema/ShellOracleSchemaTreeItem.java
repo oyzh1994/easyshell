@@ -6,24 +6,16 @@ import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
-import cn.oyzh.easyshell.oracle.function.OracleAlertFunctionParam;
-import cn.oyzh.easyshell.oracle.function.OracleCreateFunctionParam;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
-import cn.oyzh.easyshell.oracle.procedure.OracleAlertProcedureParam;
-import cn.oyzh.easyshell.oracle.procedure.OracleCreateProcedureParam;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.schema.OracleSchema;
-import cn.oyzh.easyshell.oracle.sequence.OracleAlertSequenceParam;
-import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.easyshell.oracle.type.OracleTypeDefinition;
-import cn.oyzh.easyshell.oracle.view.OracleAlertViewParam;
-import cn.oyzh.easyshell.oracle.view.OracleCreateViewParam;
 import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.query.oracle.ShellOracleExecuteResult;
 import cn.oyzh.easyshell.query.oracle.ShellOracleExplainResult;
@@ -56,10 +48,18 @@ import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -396,7 +396,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         param.setIndexes(indexes);
         param.setTriggers(triggers);
         param.setForeignKeys(foreignKeys);
-        param.setPrimaryKeys(this.selectePrimaryKeys(table.getName()));
+        param.setPrimaryKeys(this.selectPrimaryKeys(table.getName()));
         param.setExistAutoIncrement(this.existAutoIncrement(table.getName()));
         return param;
     }
@@ -407,8 +407,8 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param tableName 表名称
      * @return 主键列
      */
-    public List<String> selectePrimaryKeys(String tableName) {
-        return this.client().selectePrimaryKeys(this.schema(), tableName);
+    public List<String> selectPrimaryKeys(String tableName) {
+        return this.client().selectPrimaryKeys(this.schema(), tableName);
     }
 
     /**
@@ -524,7 +524,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param function 函数对象
      */
     public void createFunction(OracleFunction function) {
-        OracleCreateFunctionParam param = new OracleCreateFunctionParam(null, this.schema());
+        ShellFunctionCreateParam<OracleFunction> param = new ShellFunctionCreateParam<>(null, this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
         this.client().createFunction(param);
@@ -536,7 +536,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param function 函数对象
      */
     public void alertFunction(OracleFunction function) {
-        OracleAlertFunctionParam param = new OracleAlertFunctionParam(null, this.schema());
+        ShellFunctionAlertParam<OracleFunction> param = new ShellFunctionAlertParam<>(null, this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
         this.client().alertFunction(param);
@@ -577,7 +577,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param procedure 过程对象
      */
     public void createProcedure(OracleProcedure procedure) {
-        OracleCreateProcedureParam param = new OracleCreateProcedureParam(null, this.schema());
+        ShellProcedureCreateParam<OracleProcedure> param = new ShellProcedureCreateParam<>(null, this.schema());
         param.setSchema(this.schema());
         param.setProcedure(procedure);
         this.client().createProcedure(param);
@@ -589,7 +589,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param procedure 过程对象
      */
     public void alertProcedure(OracleProcedure procedure) {
-        OracleAlertProcedureParam param = new OracleAlertProcedureParam(null, this.schema());
+        ShellProcedureAlertParam<OracleProcedure> param = new ShellProcedureAlertParam<>(null, this.schema());
         param.setSchema(this.schema());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
@@ -630,7 +630,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param view 视图对象
      */
     public void createView(OracleView view) {
-        OracleCreateViewParam param = new OracleCreateViewParam(view);
+        ShellViewCreateParam<OracleView> param = new ShellViewCreateParam<>(view);
         param.setView(view);
         param.setSchema(this.schema());
         this.client().createView(param);
@@ -642,7 +642,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param view 视图对象
      */
     public void alertView(OracleView view) {
-        OracleAlertViewParam param = new OracleAlertViewParam(view);
+        ShellViewAlertParam<OracleView> param = new ShellViewAlertParam<>(view);
         param.setView(view);
         param.setSchema(this.schema());
         this.client().alertView(param);
@@ -845,7 +845,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param sequence 序列对象
      */
     public void createSequence(OracleSequence sequence) {
-        OracleCreateSequenceParam param = new OracleCreateSequenceParam(null, this.schema());
+        ShellSequenceCreateParam<OracleSequence> param = new ShellSequenceCreateParam<>(null, this.schema());
         param.setSequence(sequence);
         param.setSchema(this.schema());
         this.client().createSequence(param);
@@ -857,7 +857,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param sequence 序列对象
      */
     public void alertSequence(OracleSequence sequence) {
-        OracleAlertSequenceParam param = new OracleAlertSequenceParam(null, this.schema());
+        ShellSequenceAlertParam<OracleSequence> param = new ShellSequenceAlertParam<>(null, this.schema());
         param.setSequence(sequence);
         param.setSchema(this.schema());
         this.client().alertSequence(param);

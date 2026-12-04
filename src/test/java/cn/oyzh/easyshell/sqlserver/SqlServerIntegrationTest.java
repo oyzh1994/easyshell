@@ -13,24 +13,17 @@ import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerQueryObject;
 import cn.oyzh.easyshell.sqlserver.check.SqlServerCheck;
 import cn.oyzh.easyshell.sqlserver.column.SqlServerColumn;
 import cn.oyzh.easyshell.sqlserver.foreignKey.SqlServerForeignKey;
-import cn.oyzh.easyshell.sqlserver.function.SqlServerAlertFunctionParam;
-import cn.oyzh.easyshell.sqlserver.function.SqlServerCreateFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.index.SqlServerIndex;
-import cn.oyzh.easyshell.sqlserver.procedure.SqlServerAlertProcedureParam;
-import cn.oyzh.easyshell.sqlserver.procedure.SqlServerCreateProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecord;
 import cn.oyzh.easyshell.sqlserver.record.SqlServerRecordPrimaryKey;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
-import cn.oyzh.easyshell.sqlserver.sequence.SqlServerCreateSequenceParam;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
 import cn.oyzh.easyshell.sqlserver.table.SqlServerTable;
 import cn.oyzh.easyshell.sqlserver.trigger.SqlServerTrigger;
 import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
-import cn.oyzh.easyshell.sqlserver.view.SqlServerAlertViewParam;
-import cn.oyzh.easyshell.sqlserver.view.SqlServerCreateViewParam;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
@@ -41,12 +34,19 @@ import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
 import org.junit.Test;
@@ -403,7 +403,7 @@ public class SqlServerIntegrationTest {
         view.setName(viewName);
         view.setDefinition("SELECT [ID],[NAME] FROM [EASYSHELL_SRC].[" + table + "]");
         view.setComment("视图注释");
-        SqlServerCreateViewParam viewParam = new SqlServerCreateViewParam(view);
+        ShellViewCreateParam<SqlServerView> viewParam = new ShellViewCreateParam<>(view);
         viewParam.setSchema(SOURCE_SCHEMA);
         viewParam.setView(view);
         client.createView(viewParam);
@@ -418,7 +418,7 @@ public class SqlServerIntegrationTest {
         returnParam.setType("INT");
         function.setReturnParam(returnParam);
         function.setDefinition("RETURN 42;");
-        SqlServerCreateFunctionParam functionParam = new SqlServerCreateFunctionParam(null, SOURCE_SCHEMA);
+        ShellFunctionCreateParam<SqlServerFunction> functionParam = new ShellFunctionCreateParam<>(null, SOURCE_SCHEMA);
         functionParam.setSchema(SOURCE_SCHEMA);
         functionParam.setFunction(function);
         client.createFunction(functionParam);
@@ -433,7 +433,7 @@ public class SqlServerIntegrationTest {
         procedure.setName(procedureName);
         procedure.setSchema(SOURCE_SCHEMA);
         procedure.setDefinition("SELECT 42 AS answer;");
-        SqlServerCreateProcedureParam procedureParam = new SqlServerCreateProcedureParam(null, SOURCE_SCHEMA);
+        ShellProcedureCreateParam<SqlServerProcedure> procedureParam = new ShellProcedureCreateParam<>(null, SOURCE_SCHEMA);
         procedureParam.setSchema(SOURCE_SCHEMA);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
@@ -444,7 +444,7 @@ public class SqlServerIntegrationTest {
                 .startsWith("CREATE"));
         selectedView.setDefinition("SELECT [ID],[NAME] FROM [EASYSHELL_SRC].[" + table + "] WHERE [ID] > 0");
         selectedView.setComment("新视图注释");
-        SqlServerAlertViewParam alertViewParam = new SqlServerAlertViewParam(selectedView);
+        ShellViewAlertParam<SqlServerView> alertViewParam = new ShellViewAlertParam<>(selectedView);
         alertViewParam.setSchema(SOURCE_SCHEMA);
         alertViewParam.setView(selectedView);
         client.alertView(alertViewParam);
@@ -455,7 +455,7 @@ public class SqlServerIntegrationTest {
         assertFalse(selectedFunction.getDefinition().stripLeading().toUpperCase()
                 .startsWith("CREATE"));
         selectedFunction.setDefinition("RETURN 43;");
-        SqlServerAlertFunctionParam alertFunctionParam = new SqlServerAlertFunctionParam(null, SOURCE_SCHEMA);
+        ShellFunctionAlertParam<SqlServerFunction> alertFunctionParam = new ShellFunctionAlertParam<>(null, SOURCE_SCHEMA);
         alertFunctionParam.setSchema(SOURCE_SCHEMA);
         alertFunctionParam.setFunction(selectedFunction);
         client.alertFunction(alertFunctionParam);
@@ -470,7 +470,7 @@ public class SqlServerIntegrationTest {
         assertEquals("CALLER", selectedProcedure.getSecurityType());
         selectedProcedure.setDefinition("SELECT 43 AS answer;");
         selectedProcedure.setSecurityType("SELF");
-        SqlServerAlertProcedureParam alertProcedureParam = new SqlServerAlertProcedureParam(null, SOURCE_SCHEMA);
+        ShellProcedureAlertParam<SqlServerProcedure> alertProcedureParam = new ShellProcedureAlertParam<>(null, SOURCE_SCHEMA);
         alertProcedureParam.setSchema(SOURCE_SCHEMA);
         alertProcedureParam.setProcedure(selectedProcedure);
         client.alertProcedure(alertProcedureParam);
@@ -483,7 +483,7 @@ public class SqlServerIntegrationTest {
         sequence.setSchema(SOURCE_SCHEMA);
         sequence.setIncrementBy(java.math.BigInteger.ONE);
         sequence.setCurrentVal(java.math.BigInteger.valueOf(10));
-        SqlServerCreateSequenceParam sequenceParam = new SqlServerCreateSequenceParam(null, SOURCE_SCHEMA);
+        ShellSequenceCreateParam<SqlServerSequence> sequenceParam = new ShellSequenceCreateParam<>(null, SOURCE_SCHEMA);
         sequenceParam.setSchema(SOURCE_SCHEMA);
         sequenceParam.setSequence(sequence);
         client.createSequence(sequenceParam);
@@ -530,7 +530,7 @@ public class SqlServerIntegrationTest {
         function.setReturnParam(functionReturn);
         function.setDefinition("RETURN @value + @other + @third;");
         function.setSecurityType("CALLER");
-        SqlServerCreateFunctionParam functionCreate = new SqlServerCreateFunctionParam(null, SOURCE_SCHEMA);
+        ShellFunctionCreateParam<SqlServerFunction> functionCreate = new ShellFunctionCreateParam<>(null, SOURCE_SCHEMA);
         functionCreate.setSchema(SOURCE_SCHEMA);
         functionCreate.setFunction(function);
         client.createFunction(functionCreate);
@@ -539,7 +539,7 @@ public class SqlServerIntegrationTest {
         assertTrue(selectedFunction.getParams().stream()
                 .allMatch(param -> "IN".equals(param.getMode())));
         selectedFunction.setSecurityType("SELF");
-        SqlServerAlertFunctionParam functionAlert = new SqlServerAlertFunctionParam(null, SOURCE_SCHEMA);
+        ShellFunctionAlertParam<SqlServerFunction> functionAlert = new ShellFunctionAlertParam<>(null, SOURCE_SCHEMA);
         functionAlert.setSchema(SOURCE_SCHEMA);
         functionAlert.setFunction(selectedFunction);
         client.alertFunction(functionAlert);
@@ -564,7 +564,7 @@ public class SqlServerIntegrationTest {
         procedure.setSchema(SOURCE_SCHEMA);
         procedure.setParams(List.of(procedureParam, procedureOut));
         procedure.setDefinition("SET @result = @value * 3; SELECT @result AS [answer];");
-        SqlServerCreateProcedureParam procedureCreate = new SqlServerCreateProcedureParam(null, SOURCE_SCHEMA);
+        ShellProcedureCreateParam<SqlServerProcedure> procedureCreate = new ShellProcedureCreateParam<>(null, SOURCE_SCHEMA);
         procedureCreate.setSchema(SOURCE_SCHEMA);
         procedureCreate.setProcedure(procedure);
         client.createProcedure(procedureCreate);
@@ -602,7 +602,7 @@ public class SqlServerIntegrationTest {
         procedure.setSchema(SOURCE_SCHEMA);
         procedure.setDefinition("SELECT 1 AS [answer];");
         procedure.setSecurityType("SELF");
-        SqlServerCreateProcedureParam procedureParam = new SqlServerCreateProcedureParam(null, SOURCE_SCHEMA);
+        ShellProcedureCreateParam<SqlServerProcedure> procedureParam = new ShellProcedureCreateParam<>(null, SOURCE_SCHEMA);
         procedureParam.setSchema(SOURCE_SCHEMA);
         procedureParam.setProcedure(procedure);
         client.createProcedure(procedureParam);
@@ -616,7 +616,7 @@ public class SqlServerIntegrationTest {
         SqlServerRoutineParam returnParam = new SqlServerRoutineParam();
         returnParam.setType("INT");
         function.setReturnParam(returnParam);
-        SqlServerCreateFunctionParam functionParam = new SqlServerCreateFunctionParam(null, SOURCE_SCHEMA);
+        ShellFunctionCreateParam<SqlServerFunction> functionParam = new ShellFunctionCreateParam<>(null, SOURCE_SCHEMA);
         functionParam.setSchema(SOURCE_SCHEMA);
         functionParam.setFunction(function);
         client.createFunction(functionParam);
@@ -1071,7 +1071,7 @@ public class SqlServerIntegrationTest {
         transportView.setName(view);
         transportView.setDefinition("SELECT [ID],[NAME],[DOUBLE_VALUE] FROM [EASYSHELL_SRC].["
                 + parent + "]");
-        SqlServerCreateViewParam viewParam = new SqlServerCreateViewParam(transportView);
+        ShellViewCreateParam<SqlServerView> viewParam = new ShellViewCreateParam<>(transportView);
         viewParam.setSchema(SOURCE_SCHEMA);
         viewParam.setView(transportView);
         client.createView(viewParam);
@@ -1083,7 +1083,7 @@ public class SqlServerIntegrationTest {
         returnParam.setType("INT");
         transportFunction.setReturnParam(returnParam);
         transportFunction.setDefinition("RETURN (SELECT COUNT(*) FROM [EASYSHELL_SRC].[" + child + "]);");
-        SqlServerCreateFunctionParam functionParam = new SqlServerCreateFunctionParam(null, SOURCE_SCHEMA);
+        ShellFunctionCreateParam<SqlServerFunction> functionParam = new ShellFunctionCreateParam<>(null, SOURCE_SCHEMA);
         functionParam.setSchema(SOURCE_SCHEMA);
         functionParam.setFunction(transportFunction);
         client.createFunction(functionParam);
@@ -1092,7 +1092,7 @@ public class SqlServerIntegrationTest {
         transportProcedure.setName(procedure);
         transportProcedure.setSchema(SOURCE_SCHEMA);
         transportProcedure.setDefinition("SELECT COUNT(*) AS [CNT] FROM [EASYSHELL_SRC].[" + child + "];");
-        SqlServerCreateProcedureParam procedureParam = new SqlServerCreateProcedureParam(null, SOURCE_SCHEMA);
+        ShellProcedureCreateParam<SqlServerProcedure> procedureParam = new ShellProcedureCreateParam<>(null, SOURCE_SCHEMA);
         procedureParam.setSchema(SOURCE_SCHEMA);
         procedureParam.setProcedure(transportProcedure);
         client.createProcedure(procedureParam);
@@ -1102,7 +1102,7 @@ public class SqlServerIntegrationTest {
         transportSequence.setSchema(SOURCE_SCHEMA);
         transportSequence.setIncrementBy(java.math.BigInteger.ONE);
         transportSequence.setCurrentVal(java.math.BigInteger.valueOf(20));
-        SqlServerCreateSequenceParam sequenceParam = new SqlServerCreateSequenceParam(null, SOURCE_SCHEMA);
+        ShellSequenceCreateParam<SqlServerSequence> sequenceParam = new ShellSequenceCreateParam<>(null, SOURCE_SCHEMA);
         sequenceParam.setSchema(SOURCE_SCHEMA);
         sequenceParam.setSequence(transportSequence);
         client.createSequence(sequenceParam);
@@ -1339,7 +1339,7 @@ public class SqlServerIntegrationTest {
         SqlServerView view = new SqlServerView();
         view.setName(viewName);
         view.setDefinition("SELECT * FROM [EASYSHELL_SRC].[" + tableName + "]");
-        SqlServerCreateViewParam createParam = new SqlServerCreateViewParam(view);
+        ShellViewCreateParam<SqlServerView> createParam = new ShellViewCreateParam<>(view);
         createParam.setSchema(SOURCE_SCHEMA);
         createParam.setView(view);
         client.createView(createParam);

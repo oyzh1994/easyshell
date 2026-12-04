@@ -3,6 +3,14 @@ package cn.oyzh.easyshell.db;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBConnectionScope;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import org.junit.Test;
 
 import java.lang.reflect.Method;
@@ -36,6 +44,44 @@ public class DBClientScopeArchitectureTest {
             cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class,
             cn.oyzh.easyshell.h2.ShellH2Client.class,
             cn.oyzh.easyshell.sqlite.ShellSqliteClient.class
+    );
+
+    /**
+     * 支持函数设计的客户端
+     */
+    private static final List<Class<?>> FUNCTION_CLIENTS = List.of(
+            cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
+            cn.oyzh.easyshell.mariadb.ShellMariadbClient.class,
+            cn.oyzh.easyshell.oracle.ShellOracleClient.class,
+            cn.oyzh.easyshell.dameng.ShellDamengClient.class,
+            cn.oyzh.easyshell.db2.ShellDb2Client.class,
+            cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
+            cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class,
+            cn.oyzh.easyshell.sqlite.ShellSqliteClient.class
+    );
+
+    /**
+     * 支持过程设计的客户端
+     */
+    private static final List<Class<?>> PROCEDURE_CLIENTS = List.of(
+            cn.oyzh.easyshell.mysql.ShellMysqlClient.class,
+            cn.oyzh.easyshell.mariadb.ShellMariadbClient.class,
+            cn.oyzh.easyshell.oracle.ShellOracleClient.class,
+            cn.oyzh.easyshell.dameng.ShellDamengClient.class,
+            cn.oyzh.easyshell.db2.ShellDb2Client.class,
+            cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
+            cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class
+    );
+
+    /**
+     * 支持序列设计的客户端
+     */
+    private static final List<Class<?>> SEQUENCE_CLIENTS = List.of(
+            cn.oyzh.easyshell.oracle.ShellOracleClient.class,
+            cn.oyzh.easyshell.dameng.ShellDamengClient.class,
+            cn.oyzh.easyshell.db2.ShellDb2Client.class,
+            cn.oyzh.easyshell.postgresql.ShellPostgresqlClient.class,
+            cn.oyzh.easyshell.sqlserver.ShellSqlServerClient.class
     );
 
     /**
@@ -81,8 +127,40 @@ public class DBClientScopeArchitectureTest {
     }
 
     @Test
-    public void testExistIndexInheritsDbClientTemplate() throws NoSuchMethodException {
+    public void testClientDeclaresGenericDesignParams() {
+        // 各客户端必须以通用参数对象实现设计入口，避免落到 DBClient 的空实现
         for (Class<?> client : CLIENTS) {
+            this.assertDesignMethod(client, "createView", ShellViewCreateParam.class);
+            this.assertDesignMethod(client, "alertView", ShellViewAlertParam.class);
+        }
+        for (Class<?> client : FUNCTION_CLIENTS) {
+            this.assertDesignMethod(client, "createFunction", ShellFunctionCreateParam.class);
+            this.assertDesignMethod(client, "alertFunction", ShellFunctionAlertParam.class);
+        }
+        for (Class<?> client : PROCEDURE_CLIENTS) {
+            this.assertDesignMethod(client, "createProcedure", ShellProcedureCreateParam.class);
+            this.assertDesignMethod(client, "alertProcedure", ShellProcedureAlertParam.class);
+        }
+        for (Class<?> client : SEQUENCE_CLIENTS) {
+            this.assertDesignMethod(client, "createSequence", ShellSequenceCreateParam.class);
+            this.assertDesignMethod(client, "alertSequence", ShellSequenceAlertParam.class);
+        }
+    }
+
+    /**
+     * 断言客户端自身声明了指定设计方法
+     *
+     * @param client    客户端
+     * @param name      方法名
+     * @param paramType 参数类型
+     */
+    private void assertDesignMethod(Class<?> client, String name, Class<?> paramType) {
+        Method method = this.findMethod(client, name, paramType);
+        assertNotNull(client.getSimpleName() + " 缺少 " + name + "(" + paramType.getSimpleName() + "<?>)", method);
+    }
+
+    @Test
+    public void testExistIndexInheritsDbClientTemplate() throws NoSuchMethodException {        for (Class<?> client : CLIENTS) {
             Method method = client.getMethod("existIndex", String.class, String.class, String.class);
             assertEquals(client.getSimpleName() + " 不应覆盖 existIndex",
                     DBClient.class, method.getDeclaringClass());

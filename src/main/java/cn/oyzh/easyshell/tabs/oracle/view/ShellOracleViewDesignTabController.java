@@ -4,14 +4,14 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.generator.view.OracleViewAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.view.OracleViewCreateSqlGenerator;
-import cn.oyzh.easyshell.oracle.view.OracleAlertViewParam;
-import cn.oyzh.easyshell.oracle.view.OracleCreateViewParam;
 import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -354,17 +354,15 @@ public class ShellOracleViewDesignTabController extends RichTabController {
         OracleView temp = this.tempData();
         String sql;
         if (this.newData) {
-            OracleCreateViewParam param = new OracleCreateViewParam(temp);
+            ShellViewCreateParam<OracleView> param = new ShellViewCreateParam<>(this.view);
             param.setView(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getViewName())) {
                 param.setViewName("Unnamed_View");
             }
             sql = OracleViewCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            OracleAlertViewParam param = new OracleAlertViewParam(temp);
+            ShellViewAlertParam<OracleView> param = new ShellViewAlertParam<>(this.view);
             param.setView(temp);
-            param.setSchema(this.schema());
             sql = OracleViewAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

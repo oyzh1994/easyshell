@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.oracle.generator.procedure;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.oracle.procedure.OracleAlertProcedureParam;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -24,8 +24,8 @@ public class OracleProcedureAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改存储过程参数
      */
-    private void _generate(OracleAlertProcedureParam param) {
-        OracleProcedure procedure = param.getProcedure();
+    private void _generate(ShellProcedureAlertParam<?> param) {
+        OracleProcedure procedure = (OracleProcedure) param.getProcedure();
         this.sqlBuilder.append("CREATE OR REPLACE PROCEDURE ");
         this.sqlBuilder.append(DBUtil.wrap(procedure.getSchema(), procedure.getName(), DBDialect.ORACLE));
         // 参数
@@ -63,7 +63,7 @@ public class OracleProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public List<String> generate(OracleAlertProcedureParam param) {
+    public List<String> generate(ShellProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -74,7 +74,7 @@ public class OracleProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public String generateSingle(OracleAlertProcedureParam param) {
+    public String generateSingle(ShellProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -85,7 +85,7 @@ public class OracleProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public static List<String> generateSql(OracleAlertProcedureParam param) {
+    public static List<String> generateSql(ShellProcedureAlertParam<?> param) {
         return new OracleProcedureAlertSqlGenerator().generate(param);
     }
 
@@ -95,7 +95,7 @@ public class OracleProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(OracleAlertProcedureParam param) {
+    public static String generateSqlSingle(ShellProcedureAlertParam<?> param) {
         return new OracleProcedureAlertSqlGenerator().generateSingle(param);
     }
 }

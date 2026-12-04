@@ -3,8 +3,6 @@ package cn.oyzh.easyshell.tabs.db2.function;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.exception.ShellException;
-import cn.oyzh.easyshell.db2.function.Db2AlertFunctionParam;
-import cn.oyzh.easyshell.db2.function.Db2CreateFunctionParam;
 import cn.oyzh.easyshell.db2.function.Db2Function;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.function.Db2FunctionCreateSqlGenerator;
@@ -14,6 +12,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -475,17 +475,15 @@ public class ShellDb2FunctionDesignTabController extends RichTabController {
         Db2Function temp = this.tempData();
         String sql;
         if (this.newData) {
-            Db2CreateFunctionParam param = new Db2CreateFunctionParam(null, this.schema());
+            ShellFunctionCreateParam<Db2Function> param = new ShellFunctionCreateParam<>(this.dbName(), this.schema());
             param.setFunction(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getFunctionName())) {
                 param.setFunctionName("Unnamed_Function");
             }
             sql = Db2FunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            Db2AlertFunctionParam param = new Db2AlertFunctionParam(null, this.schema());
+            ShellFunctionAlertParam<Db2Function> param = new ShellFunctionAlertParam<>(this.dbName(), this.schema());
             param.setFunction(temp);
-            param.setSchema(this.schema());
             sql = Db2FunctionAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);
@@ -562,6 +560,15 @@ public class ShellDb2FunctionDesignTabController extends RichTabController {
      */
     public String schema() {
         return this.dbItem.schema();
+    }
+
+    /**
+     * 获取库名称
+     *
+     * @return 库名称
+     */
+    public String dbName() {
+        return this.dbItem.dbName();
     }
 
     /**

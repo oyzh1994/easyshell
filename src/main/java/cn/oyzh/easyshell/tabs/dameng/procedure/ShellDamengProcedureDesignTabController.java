@@ -4,14 +4,14 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.generator.procedure.DamengProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.procedure.DamengProcedureCreateSqlGenerator;
-import cn.oyzh.easyshell.dameng.procedure.DamengAlertProcedureParam;
-import cn.oyzh.easyshell.dameng.procedure.DamengCreateProcedureParam;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
 import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -323,17 +323,15 @@ public class ShellDamengProcedureDesignTabController extends RichTabController {
         DamengProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            DamengCreateProcedureParam param = new DamengCreateProcedureParam(null, this.schema());
+            ShellProcedureCreateParam<DamengProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), this.schema());
             param.setProcedure(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getProcedureName())) {
                 param.setProcedureName("Unnamed_Procedure");
             }
             sql = DamengProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            DamengAlertProcedureParam param = new DamengAlertProcedureParam(null, this.schema());
+            ShellProcedureAlertParam<DamengProcedure> param = new ShellProcedureAlertParam<>(this.dbName(), this.schema());
             param.setProcedure(temp);
-            param.setSchema(this.schema());
             sql = DamengProcedureAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);
@@ -428,6 +426,15 @@ public class ShellDamengProcedureDesignTabController extends RichTabController {
      */
     public String schema() {
         return this.dbItem.schema();
+    }
+
+    /**
+     * 获取模式名称
+     *
+     * @return 模式名称
+     */
+    public String dbName() {
+        return this.dbItem.dbName();
     }
 
     /**

@@ -5,14 +5,14 @@ import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.mysql.routine.ShellMysqlCharacteristicCombobox;
 import cn.oyzh.easyshell.mysql.generator.procedure.MysqlProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.procedure.MysqlProcedureCreateSqlGenerator;
-import cn.oyzh.easyshell.mysql.procedure.MysqlAlertProcedureParam;
-import cn.oyzh.easyshell.mysql.procedure.MysqlCreateProcedureParam;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.routine.MysqlRoutineParam;
 import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -333,15 +333,14 @@ public class ShellMysqlProcedureDesignTabController extends RichTabController {
         MysqlProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            MysqlCreateProcedureParam param = new MysqlCreateProcedureParam(this.dbName(), null);
+            ShellProcedureCreateParam<MysqlProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), null);
             param.setProcedure(temp);
-            param.setDbName(this.dbName());
             if (StringUtil.isBlank(param.getProcedureName())) {
                 param.setProcedureName("Unnamed_Procedure");
             }
             sql = MysqlProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            MysqlAlertProcedureParam param = new MysqlAlertProcedureParam(this.dbItem.dbName(), null);
+            ShellProcedureAlertParam<MysqlProcedure> param = new ShellProcedureAlertParam<>(this.dbItem.dbName(), null);
             param.setProcedure(temp);
             param.setDbName(this.dbItem.dbName());
             sql = MysqlProcedureAlertSqlGenerator.generateSqlSingle(param);

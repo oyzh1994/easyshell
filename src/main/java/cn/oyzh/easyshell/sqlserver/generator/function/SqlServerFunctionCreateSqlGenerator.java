@@ -3,12 +3,12 @@ package cn.oyzh.easyshell.sqlserver.generator.function;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
-import cn.oyzh.easyshell.sqlserver.function.SqlServerCreateFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -26,8 +26,8 @@ public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建函数参数
      */
-    private void _generate(SqlServerCreateFunctionParam param) {
-        SqlServerFunction function = param.getFunction();
+    private void _generate(ShellFunctionCreateParam<?> param) {
+        SqlServerFunction function = (SqlServerFunction) param.getFunction();
         String definition = ShellSqlServerHelper.normalizeFunctionDefinition(function.getDefinition());
         String schema = StringUtil.isNotBlank(function.getSchema()) ? function.getSchema() : param.getSchema();
         this.sqlBuilder.append("CREATE OR ALTER FUNCTION ");
@@ -123,7 +123,7 @@ public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public String generateSingle(SqlServerCreateFunctionParam param) {
+    public String generateSingle(ShellFunctionCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -134,7 +134,7 @@ public class SqlServerFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(SqlServerCreateFunctionParam param) {
+    public static String generateSqlSingle(ShellFunctionCreateParam<?> param) {
         return new SqlServerFunctionCreateSqlGenerator().generateSingle(param);
     }
 }

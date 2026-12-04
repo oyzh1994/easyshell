@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.dameng.generator.view;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.view.DamengCreateViewParam;
 import cn.oyzh.easyshell.dameng.view.DamengView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;

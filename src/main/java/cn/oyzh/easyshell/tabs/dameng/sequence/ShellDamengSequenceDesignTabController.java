@@ -3,12 +3,13 @@ package cn.oyzh.easyshell.tabs.dameng.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.generator.sequence.DamengSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.sequence.DamengSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.dameng.sequence.DamengAlertSequenceParam;
-import cn.oyzh.easyshell.dameng.sequence.DamengCreateSequenceParam;
 import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -19,12 +20,9 @@ import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
 import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.fxml.FXML;
-
-import java.math.BigInteger;
 
 
 /**
@@ -357,17 +355,15 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
         DamengSequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            DamengCreateSequenceParam param = new DamengCreateSequenceParam(null, this.schema());
+            ShellSequenceCreateParam<DamengSequence> param = new ShellSequenceCreateParam<>(this.dbName(), this.schema());
             param.setSequence(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getSequenceName())) {
                 param.setSequenceName("Unnamed_Sequence");
             }
             sql = DamengSequenceCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            DamengAlertSequenceParam param = new DamengAlertSequenceParam(null, this.schema());
+            ShellSequenceAlertParam<DamengSequence> param = new ShellSequenceAlertParam<>(this.dbName(), this.schema());
             param.setSequence(temp);
-            param.setSchema(this.schema());
             sql = DamengSequenceAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);
@@ -398,6 +394,15 @@ public class ShellDamengSequenceDesignTabController extends RichTabController {
      */
     public String schema() {
         return this.dbItem.schema();
+    }
+
+    /**
+     * 获取模式名称
+     *
+     * @return 模式名称
+     */
+    public String dbName() {
+        return this.dbItem.dbName();
     }
 
     /**

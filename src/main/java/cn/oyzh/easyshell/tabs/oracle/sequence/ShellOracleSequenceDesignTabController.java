@@ -3,12 +3,12 @@ package cn.oyzh.easyshell.tabs.oracle.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.generator.sequence.OracleSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.sequence.OracleSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.oracle.sequence.OracleAlertSequenceParam;
-import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -357,15 +357,14 @@ public class ShellOracleSequenceDesignTabController extends RichTabController {
         OracleSequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            OracleCreateSequenceParam param = new OracleCreateSequenceParam(null, this.schema());
+            ShellSequenceCreateParam<OracleSequence> param = new ShellSequenceCreateParam<>(null, this.schema());
             param.setSequence(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getSequenceName())) {
                 param.setSequenceName("Unnamed_Sequence");
             }
             sql = OracleSequenceCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            OracleAlertSequenceParam param = new OracleAlertSequenceParam(null, this.schema());
+            ShellSequenceAlertParam<OracleSequence> param = new ShellSequenceAlertParam<>(null, this.schema());
             param.setSequence(temp);
             param.setOriginalSequence(this.sequence);
             param.setSchema(this.schema());

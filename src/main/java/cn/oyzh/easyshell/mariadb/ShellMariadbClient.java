@@ -1,11 +1,9 @@
 package cn.oyzh.easyshell.mariadb;
 
-import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
 import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.IOUtil;
@@ -27,8 +25,6 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
-import cn.oyzh.easyshell.mariadb.function.MariadbAlertFunctionParam;
-import cn.oyzh.easyshell.mariadb.function.MariadbCreateFunctionParam;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.event.MariadbEventCreateSqlGenerator;
@@ -41,8 +37,6 @@ import cn.oyzh.easyshell.mariadb.generator.table.MariadbTableCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.view.MariadbViewAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.view.MariadbViewCreateSqlGenerator;
 import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbAlertProcedureParam;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbCreateProcedureParam;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordFilter;
@@ -50,8 +44,6 @@ import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
-import cn.oyzh.easyshell.mariadb.view.MariadbAlertViewParam;
-import cn.oyzh.easyshell.mariadb.view.MariadbCreateViewParam;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExplainResult;
@@ -72,15 +64,20 @@ import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
 import cn.oyzh.fx.db.param.ShellEventSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.param.ShellFunctionSelectParam;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.param.ShellProcedureSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.param.ShellTableSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
 import cn.oyzh.fx.db.param.ShellViewAlertParam;
@@ -2427,8 +2424,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createView(ShellViewCreateParam<?> p) {
-        MariadbCreateViewParam param = (MariadbCreateViewParam) p;
+    @Override
+    public void createView(ShellViewCreateParam<?> param) {
         try {
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             String sql = MariadbViewCreateSqlGenerator.generateSqlSingle(param);
@@ -2445,8 +2442,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertView(ShellViewAlertParam<?> p) {
-        MariadbAlertViewParam param = (MariadbAlertViewParam) p;
+    @Override
+    public void alertView(ShellViewAlertParam<?> param) {
         try {
             Statement statement = this.connection(param.getDbName(), null).createStatement();
             String sql = MariadbViewAlertSqlGenerator.generateSqlSingle(param);
@@ -4261,7 +4258,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createProcedure(MariadbCreateProcedureParam param) {
+    @Override
+    public void createProcedure(ShellProcedureCreateParam<?> param) {
         try {
             String sql = MariadbProcedureCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
@@ -4279,7 +4277,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertProcedure(MariadbAlertProcedureParam param) {
+    @Override
+    public void alertProcedure(ShellProcedureAlertParam<?> param) {
         Connection connection = null;
         try {
             connection = this.connection(param.getDbName(), null);
@@ -4388,7 +4387,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createFunction(MariadbCreateFunctionParam param) {
+    @Override
+    public void createFunction(ShellFunctionCreateParam<?> param) {
         try {
             String sql = MariadbFunctionCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);

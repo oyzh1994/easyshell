@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.dameng.generator.sequence;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.sequence.DamengAlertSequenceParam;
 import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -22,8 +22,8 @@ public class DamengSequenceAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改序列参数
      */
-    private void _generate(DamengAlertSequenceParam param) {
-        DamengSequence sequence = param.getSequence();
+    private void _generate(ShellSequenceAlertParam<?> param) {
+        DamengSequence sequence = (DamengSequence) param.getSequence();
         this.sqlBuilder.append("ALTER SEQUENCE ");
         this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.DAMENG));
         int len = this.sqlBuilder.length();
@@ -64,7 +64,7 @@ public class DamengSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public List<String> generate(DamengAlertSequenceParam param) {
+    public List<String> generate(ShellSequenceAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -75,7 +75,7 @@ public class DamengSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改序列参数
      * @return SQL语句
      */
-    public String generateSingle(DamengAlertSequenceParam param) {
+    public String generateSingle(ShellSequenceAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -86,7 +86,7 @@ public class DamengSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(DamengAlertSequenceParam param) {
+    public static List<String> generateSql(ShellSequenceAlertParam<?> param) {
         return new DamengSequenceAlertSqlGenerator().generate(param);
     }
 
@@ -96,7 +96,7 @@ public class DamengSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改序列参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(DamengAlertSequenceParam param) {
+    public static String generateSqlSingle(ShellSequenceAlertParam<?> param) {
         return new DamengSequenceAlertSqlGenerator().generateSingle(param);
     }
 }

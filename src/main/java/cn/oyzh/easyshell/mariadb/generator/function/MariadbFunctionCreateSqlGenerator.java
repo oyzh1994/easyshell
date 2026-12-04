@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.mariadb.generator.function;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.function.MariadbCreateFunctionParam;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -24,9 +24,9 @@ public class MariadbFunctionCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建函数参数
      */
-    private void _generate(MariadbCreateFunctionParam param) {
+    private void _generate(ShellFunctionCreateParam<?> param) {
         String dbName = param.getDbName();
-        MariadbFunction function = param.getFunction();
+        MariadbFunction function = (MariadbFunction) param.getFunction();
         this.sqlBuilder.append("CREATE ");
         // 定义者
         if (StringUtil.isNotBlank(function.getDefiner())) {
@@ -78,7 +78,7 @@ public class MariadbFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public String generateSingle(MariadbCreateFunctionParam param) {
+    public String generateSingle(ShellFunctionCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -89,7 +89,7 @@ public class MariadbFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(MariadbCreateFunctionParam param) {
+    public static String generateSqlSingle(ShellFunctionCreateParam<?> param) {
         return new MariadbFunctionCreateSqlGenerator().generateSingle(param);
     }
 }

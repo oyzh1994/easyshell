@@ -5,8 +5,6 @@ import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.easyshell.data.db.file.ShellDBXmlTypeFileWriter;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataFormatter;
 import cn.oyzh.easyshell.data.oracle.file.ShellOracleDataImportHelper;
@@ -23,10 +21,8 @@ import cn.oyzh.easyshell.oracle.generator.table.OracleTableCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.view.OracleViewCreateSqlGenerator;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
-import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
-import cn.oyzh.easyshell.oracle.view.OracleCreateViewParam;
 import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
@@ -36,6 +32,10 @@ import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.data.dto.DBDataExportConfig;
 import cn.oyzh.fx.db.data.dto.DBDataImportConfig;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import java.math.BigInteger;
 import java.nio.file.Files;
@@ -704,7 +704,7 @@ public class OracleProtocolTest {
         sequence.setMinVal(BigInteger.ONE);
         sequence.setCurrentVal(BigInteger.ONE);
 
-        OracleCreateSequenceParam sequenceParam = new OracleCreateSequenceParam(null, null);
+        ShellSequenceCreateParam<OracleSequence> sequenceParam = new ShellSequenceCreateParam<>(null, null);
         sequenceParam.setSequence(sequence);
         String sequenceDdl = OracleSequenceCreateSqlGenerator.generateSqlSingle(sequenceParam);
         assertTrue(sequenceDdl.startsWith("CREATE SEQUENCE \"APP\".\"USER_ID_SEQ\""));
@@ -718,7 +718,7 @@ public class OracleProtocolTest {
         view.setSecurityType("CURRENT_USER");
         view.setUpdatable(false);
 
-        OracleCreateViewParam viewParam = new OracleCreateViewParam(view);
+        ShellViewCreateParam<OracleView> viewParam = new ShellViewCreateParam<>(view);
         viewParam.setView(view);
         String viewDdl = OracleViewCreateSqlGenerator.generateSqlSingle(viewParam);
         assertTrue(viewDdl.contains("CREATE VIEW \"APP\".\"ACTIVE_USERS\"\nBEQUEATH CURRENT_USER AS"));

@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.oracle.generator.sequence;
 
-import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 /**
@@ -19,8 +19,8 @@ public class OracleSequenceCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建序列参数
      */
-    private void _generate(OracleCreateSequenceParam param) {
-        OracleSequence sequence = param.getSequence();
+    private void _generate(ShellSequenceCreateParam<?> param) {
+        OracleSequence sequence = (OracleSequence) param.getSequence();
         this.sqlBuilder.append("CREATE SEQUENCE ");
         this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.ORACLE));
         // 参数
@@ -57,7 +57,7 @@ public class OracleSequenceCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建序列参数
      * @return SQL语句
      */
-    public String generateSingle(OracleCreateSequenceParam param) {
+    public String generateSingle(ShellSequenceCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -68,7 +68,7 @@ public class OracleSequenceCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建序列参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(OracleCreateSequenceParam param) {
+    public static String generateSqlSingle(ShellSequenceCreateParam<?> param) {
         return new OracleSequenceCreateSqlGenerator().generateSingle(param);
     }
 }

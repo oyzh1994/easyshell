@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.sqlserver.generator.sequence;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.sqlserver.sequence.SqlServerAlertSequenceParam;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -22,8 +22,8 @@ public class SqlServerSequenceAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改序列参数
      */
-    private void _generate(SqlServerAlertSequenceParam param) {
-        SqlServerSequence sequence = param.getSequence();
+    private void _generate(ShellSequenceAlertParam<?> param) {
+        SqlServerSequence sequence = (SqlServerSequence) param.getSequence();
         this.sqlBuilder.append("ALTER SEQUENCE ");
         this.sqlBuilder.append(DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.SQLSERVER));
         int len = this.sqlBuilder.length();
@@ -70,7 +70,7 @@ public class SqlServerSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public List<String> generate(SqlServerAlertSequenceParam param) {
+    public List<String> generate(ShellSequenceAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -81,7 +81,7 @@ public class SqlServerSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改序列参数
      * @return SQL语句
      */
-    public String generateSingle(SqlServerAlertSequenceParam param) {
+    public String generateSingle(ShellSequenceAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -92,7 +92,7 @@ public class SqlServerSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(SqlServerAlertSequenceParam param) {
+    public static List<String> generateSql(ShellSequenceAlertParam<?> param) {
         return new SqlServerSequenceAlertSqlGenerator().generate(param);
     }
 
@@ -102,7 +102,7 @@ public class SqlServerSequenceAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改序列参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(SqlServerAlertSequenceParam param) {
+    public static String generateSqlSingle(ShellSequenceAlertParam<?> param) {
         return new SqlServerSequenceAlertSqlGenerator().generateSingle(param);
     }
 }

@@ -3,8 +3,6 @@ package cn.oyzh.easyshell.tabs.sqlserver.function;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
-import cn.oyzh.easyshell.sqlserver.function.SqlServerAlertFunctionParam;
-import cn.oyzh.easyshell.sqlserver.function.SqlServerCreateFunctionParam;
 import cn.oyzh.easyshell.sqlserver.function.SqlServerFunction;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.function.SqlServerFunctionCreateSqlGenerator;
@@ -14,6 +12,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -382,17 +382,15 @@ public class ShellSqlServerFunctionDesignTabController extends RichTabController
         SqlServerFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            SqlServerCreateFunctionParam param = new SqlServerCreateFunctionParam(null, this.schema());
+            ShellFunctionCreateParam<SqlServerFunction> param = new ShellFunctionCreateParam<>(null, this.schema());
             param.setFunction(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getFunctionName())) {
                 param.setFunctionName("Unnamed_Function");
             }
             sql = SqlServerFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            SqlServerAlertFunctionParam param = new SqlServerAlertFunctionParam(null, this.schema());
+            ShellFunctionAlertParam<SqlServerFunction> param = new ShellFunctionAlertParam<>(null, this.schema());
             param.setFunction(temp);
-            param.setSchema(this.schema());
             sql = SqlServerFunctionAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

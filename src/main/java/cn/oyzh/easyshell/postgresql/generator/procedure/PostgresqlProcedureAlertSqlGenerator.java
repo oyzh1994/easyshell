@@ -2,12 +2,12 @@ package cn.oyzh.easyshell.postgresql.generator.procedure;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.postgresql.procedure.PostgresqlAlertProcedureParam;
 import cn.oyzh.easyshell.postgresql.procedure.PostgresqlProcedure;
 import cn.oyzh.easyshell.postgresql.routine.PostgresqlRoutineParam;
 import cn.oyzh.fx.db.column.DBColumnFieldManager;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -25,8 +25,8 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改存储过程参数
      */
-    private void _generate(PostgresqlAlertProcedureParam param) {
-        PostgresqlProcedure procedure = param.getProcedure();
+    private void _generate(ShellProcedureAlertParam<?> param) {
+        PostgresqlProcedure procedure = (PostgresqlProcedure) param.getProcedure();
         String schema = StringUtil.isNotBlank(procedure.getSchema()) ? procedure.getSchema() : param.getSchema();
         String fullName = DBUtil.wrap(schema, procedure.getName(), DBDialect.POSTGRESQL);
         String definition = procedure.getDefinition();
@@ -130,7 +130,7 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public List<String> generate(PostgresqlAlertProcedureParam param) {
+    public List<String> generate(ShellProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -141,7 +141,7 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public String generateSingle(PostgresqlAlertProcedureParam param) {
+    public String generateSingle(ShellProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -152,7 +152,7 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public static List<String> generateSql(PostgresqlAlertProcedureParam param) {
+    public static List<String> generateSql(ShellProcedureAlertParam<?> param) {
         return new PostgresqlProcedureAlertSqlGenerator().generate(param);
     }
 
@@ -162,7 +162,7 @@ public class PostgresqlProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(PostgresqlAlertProcedureParam param) {
+    public static String generateSqlSingle(ShellProcedureAlertParam<?> param) {
         return new PostgresqlProcedureAlertSqlGenerator().generateSingle(param);
     }
 }

@@ -1,12 +1,14 @@
 package cn.oyzh.easyshell.internal;
 
 import cn.oyzh.common.util.StringUtil;
+import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import javafx.beans.property.ObjectProperty;
 import javafx.beans.value.ChangeListener;
 
 import java.nio.charset.Charset;
+import java.util.List;
 
 /**
  * 基础客户端

@@ -14,21 +14,15 @@ import cn.oyzh.easyshell.oracle.ShellOracleHelper;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.foreignKey.OracleForeignKey;
-import cn.oyzh.easyshell.oracle.function.OracleAlertFunctionParam;
-import cn.oyzh.easyshell.oracle.function.OracleCreateFunctionParam;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
 import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.oracle.record.OracleRecord;
 import cn.oyzh.easyshell.oracle.record.OracleRecordPrimaryKey;
 import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
-import cn.oyzh.easyshell.oracle.sequence.OracleAlertSequenceParam;
-import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.oracle.table.OracleTable;
 import cn.oyzh.easyshell.oracle.trigger.OracleTrigger;
-import cn.oyzh.easyshell.oracle.view.OracleAlertViewParam;
-import cn.oyzh.easyshell.oracle.view.OracleCreateViewParam;
 import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
@@ -41,11 +35,17 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.param.ShellRecordInsertParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.sql.DBOraclePagination;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -1358,12 +1358,12 @@ public class OracleDockerIntegrationTest {
         sequence.setCycle(false);
         sequence.setOrder(false);
 
-        OracleCreateSequenceParam createParam = new OracleCreateSequenceParam(null, schema);
+        ShellSequenceCreateParam<OracleSequence> createParam = new ShellSequenceCreateParam<>(null, schema);
         createParam.setSchema(schema);
         createParam.setSequence(original);
         client.createSequence(createParam);
         try {
-            OracleAlertSequenceParam alertParam = new OracleAlertSequenceParam(null, schema);
+            ShellSequenceAlertParam<OracleSequence> alertParam = new ShellSequenceAlertParam<>(null, schema);
             alertParam.setSchema(schema);
             alertParam.setSequence(sequence);
             client.alertSequence(alertParam);
@@ -1679,7 +1679,7 @@ public class OracleDockerIntegrationTest {
         view.setSecurityType("CURRENT_USER");
         view.setComment("EASYSHELL_VIEW_COMMENT");
         view.setUpdatable(false);
-        OracleCreateViewParam param = new OracleCreateViewParam(view);
+        ShellViewCreateParam<OracleView> param = new ShellViewCreateParam<>(view);
         param.setSchema("DEMO");
         param.setView(view);
         client.createView(param);
@@ -1698,7 +1698,7 @@ public class OracleDockerIntegrationTest {
             view.setSecurityType("DEFINER");
             view.setComment("EASYSHELL_VIEW_COMMENT_UPDATED");
             view.setUpdatable(false);
-            OracleAlertViewParam alertParam = new OracleAlertViewParam(view);
+            ShellViewAlertParam<OracleView> alertParam = new ShellViewAlertParam<>(view);
             alertParam.setSchema("DEMO");
             alertParam.setView(view);
             client.alertView(alertParam);
@@ -1766,7 +1766,7 @@ public class OracleDockerIntegrationTest {
         OracleRoutineParam initialReturnParam = new OracleRoutineParam();
         initialReturnParam.setType("NUMBER");
         function.setReturnParam(initialReturnParam);
-        OracleCreateFunctionParam createParam = new OracleCreateFunctionParam(null, schema);
+        ShellFunctionCreateParam<OracleFunction> createParam = new ShellFunctionCreateParam<>(null, schema);
         createParam.setSchema(schema);
         createParam.setFunction(function);
         client.createFunction(createParam);
@@ -1780,7 +1780,7 @@ public class OracleDockerIntegrationTest {
             editedReturnParam.setType("NUMBER");
             function.setReturnParam(editedReturnParam);
             function.setDefinition("BEGIN\n    p_out_value := 1;\n    RETURN 2;\nEND;");
-            OracleAlertFunctionParam alertParam = new OracleAlertFunctionParam(null, schema);
+            ShellFunctionAlertParam<OracleFunction> alertParam = new ShellFunctionAlertParam<>(null, schema);
             alertParam.setSchema(schema);
             alertParam.setFunction(function);
             client.alertFunction(alertParam);
@@ -1818,7 +1818,7 @@ public class OracleDockerIntegrationTest {
         returnParam.setType("NUMBER");
         function.setReturnParam(returnParam);
         function.setDefinition("BEGIN\n    p_out_value := 1;\n    p_inout_value := p_in_value;\n    RETURN 2;\nEND;");
-        OracleCreateFunctionParam param = new OracleCreateFunctionParam(null, schema);
+        ShellFunctionCreateParam<OracleFunction> param = new ShellFunctionCreateParam<>(null, schema);
         param.setSchema(schema);
         param.setFunction(function);
         client.createFunction(param);
@@ -1857,7 +1857,7 @@ public class OracleDockerIntegrationTest {
         function.setReturnParam(returnParam);
         function.setSecurityType("CURRENT_USER");
         function.setDefinition("BEGIN\n    p_out_value := 1;\n    RETURN 2;\nEND;");
-        OracleCreateFunctionParam createParam = new OracleCreateFunctionParam(null, schema);
+        ShellFunctionCreateParam<OracleFunction> createParam = new ShellFunctionCreateParam<>(null, schema);
         createParam.setSchema(schema);
         createParam.setFunction(function);
         client.createFunction(createParam);
@@ -1868,7 +1868,7 @@ public class OracleDockerIntegrationTest {
             assertEquals("NUMBER", created.getReturnType());
 
             function.setSecurityType("DEFINER");
-            OracleAlertFunctionParam alertParam = new OracleAlertFunctionParam(null, schema);
+            ShellFunctionAlertParam<OracleFunction> alertParam = new ShellFunctionAlertParam<>(null, schema);
             alertParam.setSchema(schema);
             alertParam.setFunction(function);
             client.alertFunction(alertParam);
@@ -1977,7 +1977,7 @@ public class OracleDockerIntegrationTest {
             extreme.setIncrementBy(BigInteger.ONE);
             extreme.setCycle(false);
             extreme.setOrder(false);
-            OracleCreateSequenceParam createParam = new OracleCreateSequenceParam(null, "SYSTEM");
+            ShellSequenceCreateParam<OracleSequence> createParam = new ShellSequenceCreateParam<>(null, "SYSTEM");
             createParam.setSchema("SYSTEM");
             createParam.setSequence(extreme);
             client.createSequence(createParam);

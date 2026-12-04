@@ -1,9 +1,9 @@
 package cn.oyzh.easyshell.sqlserver.generator.routine;
 
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureCreateSqlGenerator;
-import cn.oyzh.easyshell.sqlserver.procedure.SqlServerCreateProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 
 /**
  * 存储过程sql生成器
@@ -19,7 +19,7 @@ public class SqlServerProcedureSqlGenerator extends DBSqlGenerator {
      * @param procedure 存储过程
      */
     private void _generate(SqlServerProcedure procedure) {
-        SqlServerCreateProcedureParam param = new SqlServerCreateProcedureParam(null, procedure.getSchema());
+        ShellProcedureCreateParam<SqlServerProcedure> param = new ShellProcedureCreateParam<>(null, procedure.getSchema());
         param.setSchema(procedure.getSchema());
         param.setProcedure(procedure);
         this.sqlBuilder.append(SqlServerProcedureCreateSqlGenerator.generateSqlSingle(param));

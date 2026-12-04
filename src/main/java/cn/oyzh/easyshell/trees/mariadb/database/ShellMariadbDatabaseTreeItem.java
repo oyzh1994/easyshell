@@ -4,12 +4,7 @@ import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.fx.db.param.ShellColumnSelectParam;
-import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
@@ -17,19 +12,13 @@ import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.foreignKey.MariadbForeignKey;
-import cn.oyzh.easyshell.mariadb.function.MariadbAlertFunctionParam;
-import cn.oyzh.easyshell.mariadb.function.MariadbCreateFunctionParam;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbAlertProcedureParam;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbCreateProcedureParam;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecord;
 import cn.oyzh.easyshell.mariadb.record.MariadbRecordPrimaryKey;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
-import cn.oyzh.easyshell.mariadb.view.MariadbAlertViewParam;
-import cn.oyzh.easyshell.mariadb.view.MariadbCreateViewParam;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExplainResult;
@@ -55,6 +44,17 @@ import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.object.DBObjects;
+import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
+import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
+import cn.oyzh.fx.db.param.ShellRecordSelectParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
 import javafx.scene.control.TreeItem;
@@ -506,7 +506,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param function 函数对象
      */
     public void createFunction(MariadbFunction function) {
-        MariadbCreateFunctionParam param = new MariadbCreateFunctionParam(this.dbName(), null);
+        ShellFunctionCreateParam<MariadbFunction> param = new ShellFunctionCreateParam<>(this.dbName(), null);
         param.setFunction(function);
         param.setDbName(this.dbName());
         this.client().createFunction(param);
@@ -518,7 +518,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param function 函数对象
      */
     public void alertFunction(MariadbFunction function) {
-        MariadbAlertFunctionParam param = new MariadbAlertFunctionParam(this.dbName(), null);
+        ShellFunctionAlertParam<MariadbFunction> param = new ShellFunctionAlertParam<>(this.dbName(), null);
         param.setFunction(function);
         param.setDbName(this.dbName());
         this.client().alertFunction(param);
@@ -559,7 +559,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param procedure 过程对象
      */
     public void createProcedure(MariadbProcedure procedure) {
-        MariadbCreateProcedureParam param = new MariadbCreateProcedureParam(this.dbName(), null);
+        ShellProcedureCreateParam<MariadbProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().createProcedure(param);
@@ -571,7 +571,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param procedure 过程对象
      */
     public void alertProcedure(MariadbProcedure procedure) {
-        MariadbAlertProcedureParam param = new MariadbAlertProcedureParam(this.dbName(), null);
+        ShellProcedureAlertParam<MariadbProcedure> param = new ShellProcedureAlertParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
@@ -612,7 +612,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param view 视图对象
      */
     public void createView(MariadbView view) {
-        MariadbCreateViewParam param = new MariadbCreateViewParam(view);
+        ShellViewCreateParam<MariadbView> param = new ShellViewCreateParam<>(view);
         param.setView(view);
         param.setDbName(this.dbName());
         this.client().createView(param);
@@ -624,7 +624,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param view 视图对象
      */
     public void alertView(MariadbView view) {
-        MariadbAlertViewParam param = new MariadbAlertViewParam(view);
+        ShellViewAlertParam<MariadbView> param = new ShellViewAlertParam<>(view);
         param.setView(view);
         param.setDbName(this.dbName());
         this.client().alertView(param);

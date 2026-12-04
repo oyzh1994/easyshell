@@ -7,19 +7,13 @@ import cn.oyzh.easyshell.mysql.column.MysqlColumn;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.mysql.foreignKey.MysqlForeignKey;
-import cn.oyzh.easyshell.mysql.function.MysqlAlertFunctionParam;
-import cn.oyzh.easyshell.mysql.function.MysqlCreateFunctionParam;
 import cn.oyzh.easyshell.mysql.function.MysqlFunction;
 import cn.oyzh.easyshell.mysql.index.MysqlIndex;
-import cn.oyzh.easyshell.mysql.procedure.MysqlAlertProcedureParam;
-import cn.oyzh.easyshell.mysql.procedure.MysqlCreateProcedureParam;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.record.MysqlRecord;
 import cn.oyzh.easyshell.mysql.record.MysqlRecordPrimaryKey;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
 import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
-import cn.oyzh.easyshell.mysql.view.MysqlAlertViewParam;
-import cn.oyzh.easyshell.mysql.view.MysqlCreateViewParam;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExecuteResult;
 import cn.oyzh.easyshell.query.mysql.ShellMysqlExplainResult;
@@ -50,10 +44,16 @@ import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.ShellColumnSelectParam;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.param.ShellRecordDeleteParam;
 import cn.oyzh.fx.db.param.ShellRecordSelectParam;
 import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.gui.svg.glyph.database.DatabaseSVGGlyph;
 import javafx.scene.control.TreeItem;
@@ -505,7 +505,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param function 函数对象
      */
     public void createFunction(MysqlFunction function) {
-        MysqlCreateFunctionParam param = new MysqlCreateFunctionParam(this.dbName(), null);
+        ShellFunctionCreateParam<MysqlFunction> param = new ShellFunctionCreateParam<>(this.dbName(), null);
         param.setFunction(function);
         param.setDbName(this.dbName());
         this.client().createFunction(param);
@@ -517,7 +517,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param function 函数对象
      */
     public void alertFunction(MysqlFunction function) {
-        MysqlAlertFunctionParam param = new MysqlAlertFunctionParam(this.dbName(), null);
+        ShellFunctionAlertParam<MysqlFunction> param = new ShellFunctionAlertParam<>(this.dbName(), null);
         param.setFunction(function);
         param.setDbName(this.dbName());
         this.client().alertFunction(param);
@@ -558,7 +558,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param procedure 过程对象
      */
     public void createProcedure(MysqlProcedure procedure) {
-        MysqlCreateProcedureParam param = new MysqlCreateProcedureParam(this.dbName(), null);
+        ShellProcedureCreateParam<MysqlProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().createProcedure(param);
@@ -570,7 +570,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param procedure 过程对象
      */
     public void alertProcedure(MysqlProcedure procedure) {
-        MysqlAlertProcedureParam param = new MysqlAlertProcedureParam(this.dbName(), null);
+        ShellProcedureAlertParam<MysqlProcedure> param = new ShellProcedureAlertParam<>(this.dbName(), null);
         param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
@@ -611,7 +611,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param view 视图对象
      */
     public void createView(MysqlView view) {
-        MysqlCreateViewParam param = new MysqlCreateViewParam(view);
+        ShellViewCreateParam<MysqlView> param = new ShellViewCreateParam<>(view);
         param.setView(view);
         param.setDbName(this.dbName());
         this.client().createView(param);
@@ -623,7 +623,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param view 视图对象
      */
     public void alertView(MysqlView view) {
-        MysqlAlertViewParam param = new MysqlAlertViewParam(view);
+        ShellViewAlertParam<MysqlView> param = new ShellViewAlertParam<>(view);
         param.setView(view);
         param.setDbName(this.dbName());
         this.client().alertView(param);

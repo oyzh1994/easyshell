@@ -1,9 +1,10 @@
 package cn.oyzh.easyshell.sqlite.generator.view;
 
-import cn.oyzh.easyshell.sqlite.view.SQLiteAlertViewParam;
 import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
+import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.fx.db.DBSqlGenerator;
 
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
 import java.util.List;
 
 /**
@@ -21,11 +22,11 @@ public class SQLiteViewAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改视图参数
      */
-    private void _generate(SQLiteAlertViewParam param) {
+    private void _generate(ShellViewAlertParam<?> param) {
         this.sqlBuilder.append("DROP VIEW IF EXISTS ")
                 .append(SQLiteGeneratorUtil.quote(param.getView().getName()))
                 .append(";");
-        this.sqlList.add(SQLiteViewCreateSqlGenerator.createView(param.getView()));
+        this.sqlList.add(SQLiteViewCreateSqlGenerator.createView((SQLiteView) param.getView()));
     }
 
     /**
@@ -34,7 +35,7 @@ public class SQLiteViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL列表
      */
-    public List<String> generate(SQLiteAlertViewParam param) {
+    public List<String> generate(ShellViewAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -45,7 +46,7 @@ public class SQLiteViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public String generateSingle(SQLiteAlertViewParam param) {
+    public String generateSingle(ShellViewAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -56,7 +57,7 @@ public class SQLiteViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL列表
      */
-    public static List<String> generateSql(SQLiteAlertViewParam param) {
+    public static List<String> generateSql(ShellViewAlertParam<?> param) {
         return new SQLiteViewAlertSqlGenerator().generate(param);
     }
 
@@ -66,7 +67,7 @@ public class SQLiteViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(SQLiteAlertViewParam param) {
+    public static String generateSqlSingle(ShellViewAlertParam<?> param) {
         return new SQLiteViewAlertSqlGenerator().generateSingle(param);
     }
 }

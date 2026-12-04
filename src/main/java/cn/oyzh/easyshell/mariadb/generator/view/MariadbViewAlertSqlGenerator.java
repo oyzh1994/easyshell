@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.mariadb.generator.view;
 
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.view.MariadbAlertViewParam;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 /**
@@ -20,8 +20,8 @@ public class MariadbViewAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改视图参数
      */
-    private void _generate(MariadbAlertViewParam param) {
-        MariadbView view = param.getView();
+    private void _generate(ShellViewAlertParam<?> param) {
+        MariadbView view = (MariadbView) param.getView();
         String dbName = param.getDbName();
         this.sqlBuilder.append("CREATE OR REPLACE ");
         if (StringUtil.isNotBlank(view.getAlgorithm())) {
@@ -52,7 +52,7 @@ public class MariadbViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public String generateSingle(MariadbAlertViewParam param) {
+    public String generateSingle(ShellViewAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -63,7 +63,7 @@ public class MariadbViewAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(MariadbAlertViewParam param) {
+    public static String generateSqlSingle(ShellViewAlertParam<?> param) {
         return new MariadbViewAlertSqlGenerator().generateSingle(param);
     }
 }

@@ -3,8 +3,6 @@ package cn.oyzh.easyshell.tabs.postgresql.function;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlHelper;
-import cn.oyzh.easyshell.postgresql.function.PostgresqlAlertFunctionParam;
-import cn.oyzh.easyshell.postgresql.function.PostgresqlCreateFunctionParam;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.function.PostgresqlFunctionCreateSqlGenerator;
@@ -14,6 +12,8 @@ import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.trees.postgresql.schema.ShellPostgresqlSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
@@ -473,17 +473,15 @@ public class ShellPostgresqlFunctionDesignTabController extends RichTabControlle
         PostgresqlFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            PostgresqlCreateFunctionParam param = new PostgresqlCreateFunctionParam(null, this.schema());
+            ShellFunctionCreateParam<PostgresqlFunction> param = new ShellFunctionCreateParam<>(null, this.schema());
             param.setFunction(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getFunctionName())) {
                 param.setFunctionName("Unnamed_Function");
             }
             sql = PostgresqlFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            PostgresqlAlertFunctionParam param = new PostgresqlAlertFunctionParam(null, this.schema());
+            ShellFunctionAlertParam<PostgresqlFunction> param = new ShellFunctionAlertParam<>(null, this.schema());
             param.setFunction(temp);
-            param.setSchema(this.schema());
             sql = PostgresqlFunctionAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.mysql.generator.procedure;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mysql.procedure.MysqlCreateProcedureParam;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.routine.MysqlRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -24,9 +24,9 @@ public class MysqlProcedureCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建存储过程参数
      */
-    private void _generate(MysqlCreateProcedureParam param) {
+    private void _generate(ShellProcedureCreateParam<?> param) {
         String dbName = param.getDbName();
-        MysqlProcedure procedure = param.getProcedure();
+        MysqlProcedure procedure = (MysqlProcedure) param.getProcedure();
         this.sqlBuilder.append("CREATE ");
         // 定义者
         if (StringUtil.isNotBlank(procedure.getDefiner())) {
@@ -72,7 +72,7 @@ public class MysqlProcedureCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建存储过程参数
      * @return SQL语句
      */
-    public String generateSingle(MysqlCreateProcedureParam param) {
+    public String generateSingle(ShellProcedureCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -83,7 +83,7 @@ public class MysqlProcedureCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建存储过程参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(MysqlCreateProcedureParam param) {
+    public static String generateSqlSingle(ShellProcedureCreateParam<?> param) {
         return new MysqlProcedureCreateSqlGenerator().generateSingle(param);
     }
 }

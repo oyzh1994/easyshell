@@ -4,14 +4,14 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.oracle.generator.procedure.OracleProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.procedure.OracleProcedureCreateSqlGenerator;
-import cn.oyzh.easyshell.oracle.procedure.OracleAlertProcedureParam;
-import cn.oyzh.easyshell.oracle.procedure.OracleCreateProcedureParam;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
 import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.oracle.schema.ShellOracleSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -323,17 +323,15 @@ public class ShellOracleProcedureDesignTabController extends RichTabController {
         OracleProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            OracleCreateProcedureParam param = new OracleCreateProcedureParam(null, this.schema());
+            ShellProcedureCreateParam<OracleProcedure> param = new ShellProcedureCreateParam<>(null, this.schema());
             param.setProcedure(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getProcedureName())) {
                 param.setProcedureName("Unnamed_Procedure");
             }
             sql = OracleProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            OracleAlertProcedureParam param = new OracleAlertProcedureParam(null, this.schema());
+            ShellProcedureAlertParam<OracleProcedure> param = new ShellProcedureAlertParam<>(null, this.schema());
             param.setProcedure(temp);
-            param.setSchema(this.schema());
             sql = OracleProcedureAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

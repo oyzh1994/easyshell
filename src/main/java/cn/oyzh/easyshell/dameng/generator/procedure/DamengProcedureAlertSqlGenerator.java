@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.dameng.generator.procedure;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.dameng.procedure.DamengAlertProcedureParam;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
 import cn.oyzh.easyshell.dameng.routine.DamengRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -24,8 +24,8 @@ public class DamengProcedureAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改存储过程参数
      */
-    private void _generate(DamengAlertProcedureParam param) {
-        DamengProcedure procedure = param.getProcedure();
+    private void _generate(ShellProcedureAlertParam<?> param) {
+        DamengProcedure procedure = (DamengProcedure) param.getProcedure();
         this.sqlBuilder.append("CREATE OR REPLACE PROCEDURE ");
         this.sqlBuilder.append(DBUtil.wrap(procedure.getName(), DBDialect.DAMENG));
         // 参数
@@ -61,7 +61,7 @@ public class DamengProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public List<String> generate(DamengAlertProcedureParam param) {
+    public List<String> generate(ShellProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -72,7 +72,7 @@ public class DamengProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public String generateSingle(DamengAlertProcedureParam param) {
+    public String generateSingle(ShellProcedureAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -83,7 +83,7 @@ public class DamengProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL列表
      */
-    public static List<String> generateSql(DamengAlertProcedureParam param) {
+    public static List<String> generateSql(ShellProcedureAlertParam<?> param) {
         return new DamengProcedureAlertSqlGenerator().generate(param);
     }
 
@@ -93,7 +93,7 @@ public class DamengProcedureAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改存储过程参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(DamengAlertProcedureParam param) {
+    public static String generateSqlSingle(ShellProcedureAlertParam<?> param) {
         return new DamengProcedureAlertSqlGenerator().generateSingle(param);
     }
 }

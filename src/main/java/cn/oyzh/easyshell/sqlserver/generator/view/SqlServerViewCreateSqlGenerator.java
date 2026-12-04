@@ -2,10 +2,10 @@ package cn.oyzh.easyshell.sqlserver.generator.view;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerHelper;
-import cn.oyzh.easyshell.sqlserver.view.SqlServerCreateViewParam;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -23,8 +23,8 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建视图参数
      */
-    private void _generate(SqlServerCreateViewParam param) {
-        SqlServerView view = param.getView();
+    private void _generate(ShellViewCreateParam<?> param) {
+        SqlServerView view = (SqlServerView) param.getView();
         String schema = param.getSchema();
         String viewName = param.getViewName();
         String viewFullName = DBUtil.wrap(schema, viewName, DBDialect.SQLSERVER);
@@ -64,7 +64,7 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL列表
      */
-    public List<String> generate(SqlServerCreateViewParam param) {
+    public List<String> generate(ShellViewCreateParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -75,7 +75,7 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public String generateSingle(SqlServerCreateViewParam param) {
+    public String generateSingle(ShellViewCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -86,7 +86,7 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL列表
      */
-    public static List<String> generateSql(SqlServerCreateViewParam param) {
+    public static List<String> generateSql(ShellViewCreateParam<?> param) {
         return new SqlServerViewCreateSqlGenerator().generate(param);
     }
 
@@ -96,7 +96,7 @@ public class SqlServerViewCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建视图参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(SqlServerCreateViewParam param) {
+    public static String generateSqlSingle(ShellViewCreateParam<?> param) {
         return new SqlServerViewCreateSqlGenerator().generateSingle(param);
     }
 }

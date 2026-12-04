@@ -3,12 +3,12 @@ package cn.oyzh.easyshell.tabs.db2.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db2.generator.sequence.Db2SequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.db2.generator.sequence.Db2SequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.db2.sequence.Db2AlertSequenceParam;
-import cn.oyzh.easyshell.db2.sequence.Db2CreateSequenceParam;
 import cn.oyzh.easyshell.db2.sequence.Db2Sequence;
 import cn.oyzh.easyshell.trees.db2.schema.ShellDb2SchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -357,18 +357,16 @@ public class ShellDb2SequenceDesignTabController extends RichTabController {
         Db2Sequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            Db2CreateSequenceParam param = new Db2CreateSequenceParam(null, this.schema());
+            ShellSequenceCreateParam<Db2Sequence> param = new ShellSequenceCreateParam<>(this.dbName(), this.schema());
             param.setSequence(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getSequenceName())) {
                 param.setSequenceName("Unnamed_Sequence");
             }
             sql = Db2SequenceCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            Db2AlertSequenceParam param = new Db2AlertSequenceParam(null, this.schema());
+            ShellSequenceAlertParam<Db2Sequence> param = new ShellSequenceAlertParam<>(this.dbName(), this.schema());
             param.setSequence(temp);
             param.setOriginalSequence(this.sequence);
-            param.setSchema(this.schema());
             param.setRestartSupported(this.dbItem.client().supportsSequenceRestart());
             sql = Db2SequenceAlertSqlGenerator.generateSqlSingle(param);
         }
@@ -400,6 +398,15 @@ public class ShellDb2SequenceDesignTabController extends RichTabController {
      */
     public String schema() {
         return this.dbItem.schema();
+    }
+
+    /**
+     * 获取库名称
+     *
+     * @return 库名称
+     */
+    public String dbName() {
+        return this.dbItem.dbName();
     }
 
     /**

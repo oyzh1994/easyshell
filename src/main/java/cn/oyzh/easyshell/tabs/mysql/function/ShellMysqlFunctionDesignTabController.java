@@ -5,8 +5,6 @@ import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.mysql.routine.ShellMysqlCharacteristicCombobox;
-import cn.oyzh.easyshell.mysql.function.MysqlAlertFunctionParam;
-import cn.oyzh.easyshell.mysql.function.MysqlCreateFunctionParam;
 import cn.oyzh.easyshell.mysql.function.MysqlFunction;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mysql.generator.function.MysqlFunctionCreateSqlGenerator;
@@ -15,6 +13,8 @@ import cn.oyzh.easyshell.trees.mysql.database.ShellMysqlDatabaseTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -416,7 +416,7 @@ public class ShellMysqlFunctionDesignTabController extends RichTabController {
         MysqlFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            MysqlCreateFunctionParam param = new MysqlCreateFunctionParam(this.dbItem.dbName(), null);
+            ShellFunctionCreateParam<MysqlFunction> param = new ShellFunctionCreateParam<>(this.dbItem.dbName(), null);
             param.setFunction(temp);
             param.setDbName(this.dbItem.dbName());
             if (StringUtil.isBlank(param.getFunctionName())) {
@@ -424,7 +424,7 @@ public class ShellMysqlFunctionDesignTabController extends RichTabController {
             }
             sql = MysqlFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            MysqlAlertFunctionParam param = new MysqlAlertFunctionParam(this.dbItem.dbName(), null);
+            ShellFunctionAlertParam<MysqlFunction> param = new ShellFunctionAlertParam<>(this.dbItem.dbName(), null);
             param.setFunction(temp);
             param.setDbName(this.dbItem.dbName());
             sql = MysqlFunctionAlertSqlGenerator.generateSqlSingle(param);

@@ -4,13 +4,9 @@ import cn.oyzh.easyshell.sqlite.foreignKey.SQLiteForeignKey;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
-import cn.oyzh.fx.db.param.ShellTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
 
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.function.SQLiteAlertFunctionParam;
-import cn.oyzh.easyshell.sqlite.function.SQLiteCreateFunctionParam;
 import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.function.SQLiteFunctionCreateSqlGenerator;
@@ -19,9 +15,13 @@ import cn.oyzh.easyshell.sqlite.generator.table.SQLiteTableCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlite.generator.view.SQLiteViewCreateSqlGenerator;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
-import cn.oyzh.easyshell.sqlite.view.SQLiteAlertViewParam;
-import cn.oyzh.easyshell.sqlite.view.SQLiteCreateViewParam;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellTableCreateParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
+import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import org.junit.Test;
 
 import java.util.List;
@@ -108,11 +108,11 @@ public class SQLiteGeneratorSqlTest {
         view.setName("simple_view");
         view.setDefinition("SELECT 1 AS value");
 
-        SQLiteCreateViewParam createParam = new SQLiteCreateViewParam(view);
+        ShellViewCreateParam<SQLiteView> createParam = new ShellViewCreateParam<>(view);
         List<String> createSqlList = SQLiteViewCreateSqlGenerator.generateSql(createParam);
         assertEquals(List.of(SQLiteViewCreateSqlGenerator.generateSqlSingle(createParam)), createSqlList);
 
-        SQLiteAlertViewParam alertParam = new SQLiteAlertViewParam(view);
+        ShellViewAlertParam<SQLiteView> alertParam = new ShellViewAlertParam<>(view);
         List<String> alertSqlList = SQLiteViewAlertSqlGenerator.generateSql(alertParam);
         assertEquals(2, alertSqlList.size());
         assertTrue(alertSqlList.getFirst().startsWith("DROP VIEW IF EXISTS "));
@@ -139,12 +139,12 @@ public class SQLiteGeneratorSqlTest {
         function.setKind(SQLiteFunction.KIND_TABLE_VIEW);
         function.setDefinition("SELECT 1 AS value");
 
-        SQLiteCreateFunctionParam createParam = new SQLiteCreateFunctionParam(null, null);
+        ShellFunctionCreateParam<SQLiteFunction> createParam = new ShellFunctionCreateParam<>(null, null);
         createParam.setFunction(function);
         assertEquals("CREATE VIEW \"simple_view\" AS\nSELECT 1 AS value;",
                 SQLiteFunctionCreateSqlGenerator.generateSqlSingle(createParam));
 
-        SQLiteAlertFunctionParam alertParam = new SQLiteAlertFunctionParam(null, null);
+        ShellFunctionAlertParam<SQLiteFunction> alertParam = new ShellFunctionAlertParam<>(null, null);
         alertParam.setFunction(function);
         List<String> alertSqlList = SQLiteFunctionAlertSqlGenerator.generateSql(alertParam);
         assertEquals(2, alertSqlList.size());
@@ -166,7 +166,7 @@ public class SQLiteGeneratorSqlTest {
         function.setExpression(" price * 2 ");
         function.setGeneratedStorage("invalid");
 
-        SQLiteCreateFunctionParam param = new SQLiteCreateFunctionParam(null, null);
+        ShellFunctionCreateParam<SQLiteFunction> param = new ShellFunctionCreateParam<>(null, null);
         param.setFunction(function);
         assertEquals("ALTER TABLE \" raw_table \" ADD COLUMN \" raw_name \" REAL "
                         + "GENERATED ALWAYS AS ( price * 2 ) invalid;",

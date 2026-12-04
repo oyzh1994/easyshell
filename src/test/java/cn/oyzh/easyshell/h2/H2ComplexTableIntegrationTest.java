@@ -4,9 +4,6 @@ import cn.oyzh.easyshell.h2.foreignKey.H2ForeignKey;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 
-import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
-import cn.oyzh.fx.db.param.ShellRecordInsertParam;
-import cn.oyzh.fx.db.param.ShellTableAlertParam;
 import cn.oyzh.easyshell.data.h2.dto.H2DataExportTable;
 import cn.oyzh.easyshell.data.h2.dto.H2DataImportFile;
 import cn.oyzh.easyshell.data.h2.handler.H2DataExportHandler;
@@ -18,10 +15,13 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.h2.record.H2Record;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.table.H2Table;
-import cn.oyzh.easyshell.h2.view.H2AlertViewParam;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
+import cn.oyzh.fx.db.param.ShellRecordInsertParam;
+import cn.oyzh.fx.db.param.ShellRecordUpdateParam;
+import cn.oyzh.fx.db.param.ShellTableAlertParam;
+import cn.oyzh.fx.db.param.ShellViewAlertParam;
 import cn.oyzh.fx.db.record.DBRecordData;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.query.DBQueryResults;
@@ -306,7 +306,7 @@ public class H2ComplexTableIntegrationTest {
                 JOIN DEMO_DEPARTMENT D ON D.ID = E.DEPARTMENT_ID
                 """);
         view.setOriginalName("DEMO_V_COMPLEX_DEPARTMENT");
-        H2AlertViewParam viewParam = new H2AlertViewParam(view);
+        ShellViewAlertParam<H2View> viewParam = new ShellViewAlertParam<>(view);
         viewParam.setDbName("PUBLIC");
         this.client.alertView(viewParam);
         Assert.assertTrue(this.client.viewDefinition("DEMO_V_COMPLEX_DEPARTMENT")

@@ -3,12 +3,12 @@ package cn.oyzh.easyshell.tabs.sqlserver.sequence;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.generator.sequence.SqlServerSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.sequence.SqlServerSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.sqlserver.sequence.SqlServerAlertSequenceParam;
-import cn.oyzh.easyshell.sqlserver.sequence.SqlServerCreateSequenceParam;
 import cn.oyzh.easyshell.sqlserver.sequence.SqlServerSequence;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
@@ -353,17 +353,15 @@ public class ShellSqlServerSequenceDesignTabController extends RichTabController
         SqlServerSequence temp = this.tempData();
         String sql;
         if (this.newData) {
-            SqlServerCreateSequenceParam param = new SqlServerCreateSequenceParam(null, this.schema());
+            ShellSequenceCreateParam<SqlServerSequence> param = new ShellSequenceCreateParam<>(null, this.schema());
             param.setSequence(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getSequenceName())) {
                 param.setSequenceName("Unnamed_Sequence");
             }
             sql = SqlServerSequenceCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            SqlServerAlertSequenceParam param = new SqlServerAlertSequenceParam(null, this.schema());
+            ShellSequenceAlertParam<SqlServerSequence> param = new ShellSequenceAlertParam<>(null, this.schema());
             param.setSequence(temp);
-            param.setSchema(this.schema());
             sql = SqlServerSequenceAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

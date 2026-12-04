@@ -29,8 +29,6 @@ import cn.oyzh.easyshell.h2.schema.H2Schema;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
-import cn.oyzh.easyshell.h2.view.H2AlertViewParam;
-import cn.oyzh.easyshell.h2.view.H2CreateViewParam;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.h2.view.H2ViewUpdateMapping;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
@@ -3162,8 +3160,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createView(ShellViewCreateParam<?> p) {
-        H2CreateViewParam param = (H2CreateViewParam) p;
+    @Override
+    public void createView(ShellViewCreateParam<?> param) {
         this.executeSqlSimple(H2ViewCreateSqlGenerator.generateSqlSingle(param));
     }
 
@@ -3172,8 +3170,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertView(ShellViewAlertParam<?> p) {
-        H2AlertViewParam param = (H2AlertViewParam) p;
+    @Override
+    public void alertView(ShellViewAlertParam<?> param) {
         this.executeSqlSimple(H2ViewAlertSqlGenerator.generateSqlSingle(param));
     }
 

@@ -2,20 +2,16 @@ package cn.oyzh.easyshell.test.db;
 
 import cn.oyzh.easyshell.dameng.generator.sequence.DamengSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.dameng.generator.sequence.DamengSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.dameng.sequence.DamengAlertSequenceParam;
-import cn.oyzh.easyshell.dameng.sequence.DamengCreateSequenceParam;
 import cn.oyzh.easyshell.dameng.sequence.DamengSequence;
 import cn.oyzh.easyshell.oracle.generator.sequence.OracleSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.oracle.generator.sequence.OracleSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.oracle.sequence.OracleAlertSequenceParam;
-import cn.oyzh.easyshell.oracle.sequence.OracleCreateSequenceParam;
 import cn.oyzh.easyshell.oracle.sequence.OracleSequence;
 import cn.oyzh.easyshell.postgresql.generator.sequence.PostgresqlSequenceAlertSqlGenerator;
 import cn.oyzh.easyshell.postgresql.generator.sequence.PostgresqlSequenceCreateSqlGenerator;
-import cn.oyzh.easyshell.postgresql.sequence.PostgresqlAlertSequenceParam;
-import cn.oyzh.easyshell.postgresql.sequence.PostgresqlCreateSequenceParam;
 import cn.oyzh.easyshell.postgresql.sequence.PostgresqlSequence;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
+import cn.oyzh.fx.db.param.ShellSequenceAlertParam;
+import cn.oyzh.fx.db.param.ShellSequenceCreateParam;
 import org.junit.Test;
 
 import javax.sql.rowset.CachedRowSet;
@@ -81,7 +77,7 @@ public class SequenceBigIntegerTest {
         OracleSequence changed = oracleSequence();
         changed.setMaxVal(MAX_VAL.subtract(BigInteger.ONE));
 
-        OracleAlertSequenceParam param = alertParam(changed);
+        ShellSequenceAlertParam<OracleSequence> param = alertParam(changed);
         param.setOriginalSequence(original);
         String sql = OracleSequenceAlertSqlGenerator.generateSqlSingle(param);
 
@@ -97,7 +93,7 @@ public class SequenceBigIntegerTest {
         OracleSequence changed = oracleSequence();
         changed.setCurrentVal(BigInteger.valueOf(1000));
 
-        OracleAlertSequenceParam param = alertParam(changed);
+        ShellSequenceAlertParam<OracleSequence> param = alertParam(changed);
         param.setOriginalSequence(original);
 
         param.setRestartSupported(true);
@@ -185,39 +181,39 @@ public class SequenceBigIntegerTest {
         }
     }
 
-    private static OracleCreateSequenceParam createParam(OracleSequence sequence) {
-        OracleCreateSequenceParam param = new OracleCreateSequenceParam(null, null);
+    private static ShellSequenceCreateParam<OracleSequence> createParam(OracleSequence sequence) {
+        ShellSequenceCreateParam<OracleSequence> param = new ShellSequenceCreateParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }
 
-    private static OracleAlertSequenceParam alertParam(OracleSequence sequence) {
-        OracleAlertSequenceParam param = new OracleAlertSequenceParam(null, null);
+    private static ShellSequenceAlertParam<OracleSequence> alertParam(OracleSequence sequence) {
+        ShellSequenceAlertParam<OracleSequence> param = new ShellSequenceAlertParam<>(null, null);
         param.setSequence(sequence);
         param.setRestartSupported(true);
         return param;
     }
 
-    private static DamengCreateSequenceParam createParam(DamengSequence sequence) {
-        DamengCreateSequenceParam param = new DamengCreateSequenceParam(null, null);
+    private static ShellSequenceCreateParam<DamengSequence> createParam(DamengSequence sequence) {
+        ShellSequenceCreateParam<DamengSequence> param = new ShellSequenceCreateParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }
 
-    private static DamengAlertSequenceParam alertParam(DamengSequence sequence) {
-        DamengAlertSequenceParam param = new DamengAlertSequenceParam(null, null);
+    private static ShellSequenceAlertParam<DamengSequence> alertParam(DamengSequence sequence) {
+        ShellSequenceAlertParam<DamengSequence> param = new ShellSequenceAlertParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }
 
-    private static PostgresqlCreateSequenceParam createParam(PostgresqlSequence sequence) {
-        PostgresqlCreateSequenceParam param = new PostgresqlCreateSequenceParam(null, null);
+    private static ShellSequenceCreateParam<PostgresqlSequence> createParam(PostgresqlSequence sequence) {
+        ShellSequenceCreateParam<PostgresqlSequence> param = new ShellSequenceCreateParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }
 
-    private static PostgresqlAlertSequenceParam alertParam(PostgresqlSequence sequence) {
-        PostgresqlAlertSequenceParam param = new PostgresqlAlertSequenceParam(null, null);
+    private static ShellSequenceAlertParam<PostgresqlSequence> alertParam(PostgresqlSequence sequence) {
+        ShellSequenceAlertParam<PostgresqlSequence> param = new ShellSequenceAlertParam<>(null, null);
         param.setSequence(sequence);
         return param;
     }

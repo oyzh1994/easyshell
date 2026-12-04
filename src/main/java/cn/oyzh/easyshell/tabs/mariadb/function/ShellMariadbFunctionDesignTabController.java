@@ -5,8 +5,6 @@ import cn.oyzh.easyshell.fx.db.ShellDBEnumTextFiled;
 import cn.oyzh.easyshell.fx.db.ShellDBCharsetComboBox;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.fx.mariadb.routine.ShellMariadbCharacteristicCombobox;
-import cn.oyzh.easyshell.mariadb.function.MariadbAlertFunctionParam;
-import cn.oyzh.easyshell.mariadb.function.MariadbCreateFunctionParam;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionAlertSqlGenerator;
 import cn.oyzh.easyshell.mariadb.generator.function.MariadbFunctionCreateSqlGenerator;
@@ -15,6 +13,8 @@ import cn.oyzh.easyshell.trees.mariadb.database.ShellMariadbDatabaseTreeItem;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellFunctionAlertParam;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.ui.DBFiledTypeComboBox;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.util.DBUtil;
@@ -416,7 +416,7 @@ public class ShellMariadbFunctionDesignTabController extends RichTabController {
         MariadbFunction temp = this.tempData();
         String sql;
         if (this.newData) {
-            MariadbCreateFunctionParam param = new MariadbCreateFunctionParam(this.dbItem.dbName(), null);
+            ShellFunctionCreateParam<MariadbFunction> param = new ShellFunctionCreateParam<>(this.dbItem.dbName(), null);
             param.setFunction(temp);
             param.setDbName(this.dbItem.dbName());
             if (StringUtil.isBlank(param.getFunctionName())) {
@@ -424,7 +424,7 @@ public class ShellMariadbFunctionDesignTabController extends RichTabController {
             }
             sql = MariadbFunctionCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            MariadbAlertFunctionParam param = new MariadbAlertFunctionParam(this.dbItem.dbName(), null);
+            ShellFunctionAlertParam<MariadbFunction> param = new ShellFunctionAlertParam<>(this.dbItem.dbName(), null);
             param.setFunction(temp);
             param.setDbName(this.dbItem.dbName());
             sql = MariadbFunctionAlertSqlGenerator.generateSqlSingle(param);

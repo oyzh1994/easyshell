@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.oracle.generator.function;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.oracle.function.OracleCreateFunctionParam;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
 import cn.oyzh.easyshell.oracle.routine.OracleRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellFunctionCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -24,8 +24,8 @@ public class OracleFunctionCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建函数参数
      */
-    private void _generate(OracleCreateFunctionParam param) {
-        OracleFunction function = param.getFunction();
+    private void _generate(ShellFunctionCreateParam<?> param) {
+        OracleFunction function = (OracleFunction) param.getFunction();
         this.sqlBuilder.append("CREATE FUNCTION ");
         this.sqlBuilder.append(DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.ORACLE));
         // 参数
@@ -80,7 +80,7 @@ public class OracleFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public String generateSingle(OracleCreateFunctionParam param) {
+    public String generateSingle(ShellFunctionCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -91,7 +91,7 @@ public class OracleFunctionCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建函数参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(OracleCreateFunctionParam param) {
+    public static String generateSqlSingle(ShellFunctionCreateParam<?> param) {
         return new OracleFunctionCreateSqlGenerator().generateSingle(param);
     }
 }

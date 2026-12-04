@@ -2,11 +2,11 @@ package cn.oyzh.easyshell.mariadb.generator.procedure;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
-import cn.oyzh.easyshell.mariadb.procedure.MariadbCreateProcedureParam;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBSqlGenerator;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
@@ -24,9 +24,9 @@ public class MariadbProcedureCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建存储过程参数
      */
-    private void _generate(MariadbCreateProcedureParam param) {
+    private void _generate(ShellProcedureCreateParam<?> param) {
         String dbName = param.getDbName();
-        MariadbProcedure procedure = param.getProcedure();
+        MariadbProcedure procedure = (MariadbProcedure) param.getProcedure();
         this.sqlBuilder.append("CREATE ");
         // 定义者
         if (StringUtil.isNotBlank(procedure.getDefiner())) {
@@ -72,7 +72,7 @@ public class MariadbProcedureCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建存储过程参数
      * @return SQL语句
      */
-    public String generateSingle(MariadbCreateProcedureParam param) {
+    public String generateSingle(ShellProcedureCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -83,7 +83,7 @@ public class MariadbProcedureCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建存储过程参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(MariadbCreateProcedureParam param) {
+    public static String generateSqlSingle(ShellProcedureCreateParam<?> param) {
         return new MariadbProcedureCreateSqlGenerator().generateSingle(param);
     }
 }

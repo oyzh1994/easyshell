@@ -135,6 +135,7 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      * 关闭后回调
      */
     protected void onClosed() {
+        ShellDBSchemaEventUtil.schemaClosed(this);
     }
 
     /**

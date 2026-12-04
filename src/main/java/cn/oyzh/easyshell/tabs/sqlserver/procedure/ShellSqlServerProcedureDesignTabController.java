@@ -4,14 +4,14 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureAlertSqlGenerator;
 import cn.oyzh.easyshell.sqlserver.generator.procedure.SqlServerProcedureCreateSqlGenerator;
-import cn.oyzh.easyshell.sqlserver.procedure.SqlServerAlertProcedureParam;
-import cn.oyzh.easyshell.sqlserver.procedure.SqlServerCreateProcedureParam;
 import cn.oyzh.easyshell.sqlserver.procedure.SqlServerProcedure;
 import cn.oyzh.easyshell.sqlserver.routine.SqlServerRoutineParam;
 import cn.oyzh.easyshell.fx.db.ShellDBSecurityTypeComboBox;
 import cn.oyzh.easyshell.trees.sqlserver.schema.ShellSqlServerSchemaTreeItem;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.ShellProcedureAlertParam;
+import cn.oyzh.fx.db.param.ShellProcedureCreateParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.editor.incubator.Editor;
 import cn.oyzh.fx.gui.tabs.RichTabController;
@@ -300,17 +300,15 @@ public class ShellSqlServerProcedureDesignTabController extends RichTabControlle
         SqlServerProcedure temp = this.tempData();
         String sql;
         if (this.newData) {
-            SqlServerCreateProcedureParam param = new SqlServerCreateProcedureParam(null, this.schema());
+            ShellProcedureCreateParam<SqlServerProcedure> param = new ShellProcedureCreateParam<>(null, this.schema());
             param.setProcedure(temp);
-            param.setSchema(this.schema());
             if (StringUtil.isBlank(param.getProcedureName())) {
                 param.setProcedureName("Unnamed_Procedure");
             }
             sql = SqlServerProcedureCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            SqlServerAlertProcedureParam param = new SqlServerAlertProcedureParam(null, this.schema());
+            ShellProcedureAlertParam<SqlServerProcedure> param = new ShellProcedureAlertParam<>(null, this.schema());
             param.setProcedure(temp);
-            param.setSchema(this.schema());
             sql = SqlServerProcedureAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);
