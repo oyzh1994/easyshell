@@ -56,17 +56,19 @@ public class MysqlTableCreateLengthTest {
 
     @Test
     public void testNewColumnSizeSuggestionIsWrittenToModelAcrossDialects() throws Exception {
+        // 建议长度的回填逻辑已上提到共享助手，各方言 ColumnControl 只负责委派
+        String helper = Files.readString(Path.of(
+                "src/main/java/cn/oyzh/easyshell/db/ShellDBColumnControlHelper.java"));
+        assertTrue(helper, helper.contains("textField.setValue(suggestValue);"));
+        assertTrue(helper, helper.contains("column.setSize(suggestValue);"));
+        assertTrue(helper,
+                helper.contains("column.isCreated() && column.getSize() == null && column.supportSize()"));
+
         for (String dialect : List.of("mysql", "mariadb", "oracle", "postgresql", "sqlserver", "dameng")) {
             String source = Files.readString(Path.of(
                     "src/main/java/cn/oyzh/easyshell", dialect, "column",
                     this.columnControl(dialect)));
-            assertTrue(dialect, source.contains("textField.setValue(suggestSize);"));
-            assertTrue(dialect, source.contains("this.setSize(suggestSize);"));
-            assertTrue(dialect,
-                    source.contains("this.isCreated() && this.getSize() == null && this.supportSize()"));
-            assertFalse(dialect, source.contains(
-                    "this.supportSize() && this.isCreated() && this.suggestSize() != null) {\n"
-                            + "            textField.setValue(this.getSize());"));
+            assertTrue(dialect, source.contains("ShellDBColumnControlHelper.sizeControl("));
         }
     }
 

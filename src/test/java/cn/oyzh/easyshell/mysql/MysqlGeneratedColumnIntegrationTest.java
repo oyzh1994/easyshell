@@ -5,6 +5,7 @@ import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
@@ -45,6 +46,7 @@ public class MysqlGeneratedColumnIntegrationTest {
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("MySQL endpoint is not reachable", isReachable(HOST, PORT));
+        ShellJdbcDriverContext.initialize();
         ShellMysqlColumnUtil.init();
         client = openClient();
         dropDatabase();

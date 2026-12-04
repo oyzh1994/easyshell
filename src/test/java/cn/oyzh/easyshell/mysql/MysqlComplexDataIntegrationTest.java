@@ -12,6 +12,7 @@ import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataImportHandler;
 import cn.oyzh.easyshell.data.mysql.handler.ShellMysqlDataTransportHandler;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
@@ -116,6 +117,7 @@ public class MysqlComplexDataIntegrationTest {
     @BeforeClass
     public static void setUp() throws Throwable {
         Assume.assumeTrue("MySQL endpoint is not reachable", isReachable(HOST, PORT));
+        ShellJdbcDriverContext.initialize();
         ShellMysqlColumnUtil.init();
         sourceClient = openClient();
         targetClient = openClient();

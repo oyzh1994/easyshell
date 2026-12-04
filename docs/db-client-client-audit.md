@@ -1,0 +1,166 @@
+# DBClient 子类排查（第九轮之后）
+
+> 目标：9 个 JDBC 客户端（MySQL、MariaDB、PostgreSQL、Oracle、SQL Server、DB2、H2、SQLite、达梦）统一收敛到
+> `DBClient` 的「库 + 模式 + 参数对象」契约，清理可推导/重复的实现，修复方言硬实现，逐个方言跑真实集成测试。
+
+## 1. 最近 5 天的重构脉络
+
+### fx-base（fx-db）
+
+| 提交 | 意图 |
+| --- | --- |
+| `a315adec` / `13c43ee3` / `d5694423` | 列模型与列类型判断上提到公共模型 |
+| `212f0fdc` / `83a75998` | 数据库对象公共结构、客户端公共能力上提 |
+| `3c8fcb4d` | `param` 类改为作用域必填，`DBClient` 契约收敛到 param 方法 |
+| `83eb4309` | `DBClient` 统一作用域双参契约，支持方言泛型列 |
+| `9cb6be15` | 补通用默认实现（索引查询参数支持表名收窄） |
+| `4a31c8ab` | 字段/类型/序列查询收敛为查询参数入口 |
+| `7a45a96f` | 触发器/类型定义命名对齐 `showCreateXxx`，`selectParentTables` 收敛三参模板 |
+| `19781be9` | 下线 `executeSql(schema, sql)`、`insertBatch(dbName, list)`、`executeSqlSimple(schema, sql)` |
+| `4b809a8d` | 事件模型与事件操作上提，创建/修改改参数入口 |
+
+主线：**作用域从「单参 scope」收敛为「dbName + schema」双参；对象查询从「多参数」收敛为「xxSelectParam」；
+可推导逻辑下沉到 `DBClient` 默认方法，方言只保留真正有差异的实现。**
+
+### easyshell
+
+对应跟随改造：`8add63d37`、`5df3f3ec2`、`0233ebddb`、`a06f73fd7`、`8c34c906e`；
+另有 H2/SQLite 双作用域专项：`c24241eda`、`f1d17237f`、`91004a6db`。
+
+## 2. 契约现状
+
+`DBClient` 约 200 个方法（162 个方法名），核心约定：
+
+1. **作用域方法**：`xxx(String database, String schema, ...)`，由 `applyScope(param, database, schema)` 做方言折算
+   （`DBScopeLevel`：DATABASE 级填 `dbName`、SCHEMA 级填 `schema`）。
+2. **param 入口**：对象查询/设计统一 `xxx(XxxParam ...)`；能由 param 推导的便捷重载放在 `DBClient` 默认方法里。
+3. **模板方法**：`tableSize/viewSize/procedureSize/functionSize/sequenceSize/existView/existType/existTrigger/
+   selectParentTables/selectForeignKeyTables/insertBatch(database, schema, sqlList)` 等均有默认实现。
+4. **工厂与方言声明**：`dialect()`、`newEvent()`、`isSupportFeature()` 由客户端声明。
+
+## 3. 客户端现状
+
+| 方言 | 文件行数 | `@Override` 数 |
+| --- | --- | --- |
+| MySQL | 4355 | 45 |
+| MariaDB | 4251 | 41 |
+| PostgreSQL | 6895 | 44 |
+| Oracle | 5648 | 60 |
+| SQL Server | 6047 | 56 |
+| DB2 | 6368 | 96 |
+| H2 | 3922 | 88 |
+| SQLite | 2788 | 44 |
+| 达梦 | 4442 | 74 |
+
+注：部分方法实现了接口但未写 `@Override`（如 MySQL 的 `tableSize`、`selectTables(param)`），统计时按方法名补充识别。
+
+## 4. 问题分类
+
+### A. 与 `DBClient` 模板重复、可直接删除的覆写
+
+| 方言 | 方法 | 现状 | 处理 |
+| --- | --- | --- | --- |
+| MySQL/MariaDB/SQLite | `alertSequence(param)` | 空方法体 + 注释 | 删除，走默认空实现 |
+| MySQL/MariaDB | `insertBatch(database, schema, sqlList)` | `scopeOf` 后转调私有三参 | 删除，改由模板转调四参覆写 |
+| H2 | `sequenceSize(dbName, schema)` | `selectSequences(param).size()`，等价模板 | 删除 |
+| 待补 | 其余方言 | 逐个核对 | 进行中 |
+
+### B. 遗留「两级/单作用域」入口
+
+接口成员中仍保留 `(String schema, ...)` 或 `(String dbName, ...)` 旧签名，需要迁移或注释下线：
+
+| 方言 | 旧签名 | 目标 |
+| --- | --- | --- |
+| MySQL/MariaDB | `insertBatch(dbName, sqlList, newConnection)` | 四参覆写 |
+| MySQL/MariaDB | `listRoutineParam(dbName, name, type)`、`listFunctionParam(dbName, name)`、`listProcedureParam(dbName, name)` | 注释下线（`DBClient` 已有三/四参模板） |
+| PostgreSQL/Oracle/SQL Server/DB2/达梦 | `cloneTable(schema, ...)`、`cloneView/cloneFunction/cloneProcedure(schema, ...)` | 逻辑移入三级签名，旧壳下线 |
+| PostgreSQL/Oracle/SQL Server/DB2 | `listRoutineParam(schema, ...)`、`listFunctionParam(schema, name)`、`listProcedureParam(schema, name)` | 同上 |
+| PostgreSQL/Oracle/SQL Server/DB2/达梦 | `renameSequence(schema, old, new)` | 同上 |
+| PostgreSQL/Oracle/SQL Server | `insertBatch(schema, sqlList, newConnection)` | 四参覆写 |
+
+非接口成员的 UI 便利方法（如 H2 `showCreate(name)`、SQLite `showCreate(dbName, objectName)`、`selectRowCount(name)`)
+保留，但需在注释里标明「树节点/UI 便利入口」，避免被误当作契约成员。
+
+### C. 需要补的 param 实现（方言返回空默认值）
+
+逐个方言比对 `DBClient` 返回 `null`/`List.of()`/`0` 的默认方法与客户端实现，补齐真正可支持的 param 入口。
+
+### D. 硬实现/疑似缺陷
+
+| 方言 | 位置 | 现象 | 判定 |
+| --- | --- | --- | --- |
+| 达梦 | `alterSchema` | `try { return true; }`，不执行任何 DDL | 假成功，需改为真实 `ALTER USER` 或明确抛不支持 |
+| DB2 | `createDatabase/alterDatabase/dropDatabase` | 均 `return false`/空实现 | 需确认 DB2 是否真不支持；若支持应实现 |
+| MySQL | 集成测试 `MysqlComplexDataIntegrationTest` | `JDBC provider manager is not configured` | 测试未触发 `ShellJdbcDriverContext` 静态初始化 |
+| MySQL | `MysqlTableCreateLengthTest` | 文本断言 `suggestSize` 全方言缺失 | 既有失败，与本轮 client 契约无关，单独记录 |
+
+### E. 刻意保留（有方言语义）
+
+`existTrigger`/`existType`（scope 双写 + 连接定位）、`tableSize`/`viewSize`/`procedureSize`/`functionSize`
+（方言 COUNT 更快）、`showCreateXxx`（DDL 拼装）、`dropView`/`dropIndex`/`insertBatch` 四参（批量策略）、
+`executeSqlRaw`（H2/SQLite 自有单参执行）、`clear/drop/truncateTable`（存在性校验）、各 `selectXxx(param)` 实现。
+
+## 5. 测试环境
+
+连接来源：`/Users/oyzh/Desktop/EasyShell-连接-2026-12-05.json`（仅取本地/docker 条目）。
+
+| 方言 | 端点 | 账号 | 容器 |
+| --- | --- | --- | --- |
+| MySQL | 127.0.0.1:13306 | root/123456 | `silly_hamilton` (mysql) |
+| MariaDB | 127.0.0.1:33306 | root/123456 | `friendly_mirzakhani` (mariadb) |
+| PostgreSQL | 127.0.0.1:15432 | postgres/postgres@2026，库 postgres | `easyshell-pg` |
+| Oracle 11g | 127.0.0.1:21521 | SYSTEM/easyshell@2026，服务 XE | `easyshell-oracle11` |
+| Oracle 23c | 127.0.0.1:31521 | SYSTEM/easyshell@2026，服务 FREEPDB1 | `easyshell-oracle23` |
+| SQL Server | 127.0.0.1:14333 | sa/easyshell@2026 | `easyshell-sqlserver` |
+| DB2 | 127.0.0.1:15000 | db2inst1/easyshell，库 TESTDB | `easyshell-db2` |
+| H2 | 127.0.0.1:19092（tcp） | sa | `easyshell-h2` |
+| SQLite | 本地文件 | - | 临时文件 |
+| 达梦 | 127.0.0.1:15237 | SYSDBA/SYSDBA | `practical_ishizaka` |
+
+测试备查：
+
+- 集成测试启动前必须触发 `cn.oyzh.easyshell.driver.ShellJdbcDriverContext` 静态初始化，否则
+  `DBConnManager.providerManager` 为空，连接直接抛 `JDBC provider manager is not configured`。
+- 测试均支持 `-D<db>.host/.port/.user/.password` 与环境变量覆盖，默认值即上表。
+
+## 6. 方言处理清单与进度
+
+| 方言 | 上提/清理 | 旧签名迁移 | 真实测试 | 提交 |
+| --- | --- | --- | --- | --- |
+| MySQL | 完成 | 完成 | 完成 | 待提交 |
+| MariaDB | 待办 | 待办 | 待办 | 待办 |
+| H2 | 待办 | 待办 | 待办 | 待办 |
+| SQLite | 待办 | 待办 | 待办 | 待办 |
+| PostgreSQL | 待办 | 待办 | 待办 | 待办 |
+| SQL Server | 待办 | 待办 | 待办 | 待办 |
+| Oracle | 待办 | 待办 | 待办 | 待办 |
+| DB2 | 待办 | 待办 | 待办 | 待办 |
+| 达梦 | 待办 | 待办 | 待办 | 待办 |
+
+## 7. 验证记录
+
+### 7.1 MySQL（2026-12-05）
+
+改动摘要：
+
+- 共享层：新增 `DBIndexBase` / `DBTypeDefinitionBase`，替换 `DBClient` 中三处匿名
+  `new DBIndex() {}` / `new DBTypeDefinition() {}`（不可变 `Map.of()`，第一个 setter 即抛
+  `UnsupportedOperationException`），修复 `dropIndex` / `dropType` 便捷重载。
+- 共享层：`existTrigger(database, schema, name)` 改为先 `applyScope` 再查询，方言不再需要
+  自行折算作用域；`eventIntervalClause` 要求间隔值与单位同时有效，消除
+  `+ INTERVAL '0' null`。
+- 方言层：`dropIndex(DBIndex)` 在 MySQL/MariaDB 落地（索引名不能带库前缀，表名带库前缀），
+  且未给表名时按作用域回查索引所属表。
+- 方言层：`dropView` 去掉两级 `dropView(dbName, MysqlView)` 入口，三参实现改用
+  `scopeOf` + `executeSqlSimple`，不再自建 Statement；删除与模板等价的 `existTrigger` 覆写。
+- 测试：`MysqlTableCreateLengthTest` 的源码文本断言改为断言共享助手
+  `ShellDBColumnControlHelper` 并校验各方言委派。
+
+测试类与用例数：
+
+- `MysqlClientContractIntegrationTest` 7 例（表/视图/索引触发器/外键父表/例程/批量插入/事件）
+- `MysqlComplexDataIntegrationTest` 5 例（分页查询跳过生成列/复杂列编辑/JSON 编辑/导入导出全格式/跨库传输）
+- `MysqlGeneratedColumnIntegrationTest` 3 例
+- 回归：`cn.oyzh.easyshell.db.**` + `mysql.**` + `driver.**` 共 158 例通过，1 例跳过
+  （`MysqlComplexDataFixtureTest` 依赖外部夹具）
+

@@ -52,6 +52,7 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBFeature;
+import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBProcedure;
@@ -512,12 +513,6 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 //    public DBQueryResults<ShellMysqlExecuteResult> executeSql(String sql) {
 //        return this.executeSql(null, sql);
 //    }
-
-    @Override
-    public int insertBatch(String database, String schema, List<String> sqlList) {
-        String dbName = this.scopeOf(database, schema);
-        return this.insertBatch(dbName, sqlList, false);
-    }
 
 //    public int insertBatch(String dbName, List<String> sqlList) {
 //        return this.insertBatch(dbName, null, sqlList);
@@ -1983,33 +1978,18 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 删除视图
+     * 删除视图（指定库）
      *
      * @param database 库名称
      * @param schema   模式名称
      * @param view     视图
      */
     public void dropView(String database, String schema, MysqlView view) {
-        String dbName = this.scopeOf(database, schema);
-        try {
-            String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(view.getDbName(), view.getName(), this.dialect());
-            Statement statement = this.connection(database, schema).createStatement();
-            this.printSql(sql);
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
+        String dbName = this.scopeOf(database, view.getDbName());
+        String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(dbName, view.getName(), this.dialect());
+        this.executeSqlSimple(dbName, null, sql);
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 删除视图
-     *
-     * @param dbName 数据库名称
-     * @param view   视图
-     */
     /**
      * 删除视图。
      *
@@ -2017,11 +1997,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      */
     @Override
     public void dropView(DBView view) {
-        this.dropView(view.getDbName(), (MysqlView) view);
-    }
-
-    public void dropView(String dbName, MysqlView view) {
-        this.dropView(dbName, null, view);
+        this.dropView(view.getDbName(), view.getSchema(), (MysqlView) view);
     }
 
 
@@ -2304,56 +2280,37 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     }
     */
 
-//    /**
-//     * 删除索引
-//     *
-//     * @param database  库名称
-//     * @param schema    模式名称
-//     * @param indexName 索引名称
-//     * @param tableName 表名称
-//     */
-//    public void dropIndex(String database, String schema, String indexName, String tableName) {
-//        String dbName = this.scopeOf(database, schema);
-//        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.MYSQL)
-//                + " ON " + DBUtil.wrap(dbName, tableName, DBDialect.MYSQL);
-//        this.executeIndexSql(dbName, null, List.of(sql));
-//    }
-
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 删除索引
-//     *
-//     * @param dbName    数据库名称
-//     * @param indexName 索引名称
-//     * @param tableName 表名称
-//     */
-//    @Override
-//    public void dropIndex(String database, String schema, String indexName) {
-//        DBIndexSelectParam indexParam = new DBIndexSelectParam(database, schema, null);
-//        this.applyScope(indexParam, database, schema);
-//        String tableName = this.<MysqlIndex>selectIndexes(indexParam).stream()
-//                .filter(index -> StringUtil.equalsIgnoreCase(index.getName(), indexName))
-//                .map(DBIndex::getTableName)
-//                .findFirst()
-//                .orElse(null);
-//        if (tableName != null) {
-//            this.dropIndex(database, schema, indexName, tableName);
-//        }
-//    }
-
-
     /**
-     * 判断触发器是否存在
+     * 删除索引
+     * <p>
+     * MySQL 的索引名不能带库前缀，库前缀只能加在表名上：
+     * {@code DROP INDEX `idx` ON `db`.`table`}。
      *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @return 是否存在
+     * @param index 索引
      */
-    public boolean existTrigger(String database, String schema, String triggerName) {
-        String scope = this.scopeOf(database, schema);
-        return !this.selectTriggers(new DBTriggerSelectParam(scope, scope, triggerName)).isEmpty();
+    @Override
+    public void dropIndex(DBIndex index) {
+        String indexName = index.getName();
+        String dbName = this.scopeOf(index.getDbName(), index.getSchema());
+        String tableName = index.getTableName();
+        // 未指定所属表时按作用域回查索引列表
+        if (StringUtil.isBlank(tableName)) {
+            DBIndexSelectParam selectParam = new DBIndexSelectParam(index.getDbName(), index.getSchema(), indexName);
+            this.applyScope(selectParam, index.getDbName(), index.getSchema());
+            tableName = this.selectIndexes(selectParam).stream()
+                    .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName))
+                    .map(DBIndex::getTableName)
+                    .findFirst()
+                    .orElse(null);
+        }
+        if (StringUtil.isBlank(tableName)) {
+            return;
+        }
+        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.MYSQL)
+                + " ON " + DBUtil.wrap(dbName, tableName, DBDialect.MYSQL);
+        this.executeIndexSql(dbName, null, List.of(sql));
     }
+
 
     /**
      * 删除触发器
@@ -3470,13 +3427,18 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
 
     /**
      * 批量插入
+     * <p>
+     * MySQL 走 JDBC batch，比逐条执行快，因此覆写模板的四参入口。
      *
-     * @param dbName        数据库名称
+     * @param database      数据库名称
+     * @param schema        模式名称，MySQL 为空
      * @param sqlList       sql列表
      * @param newConnection 是否使用新连接
      * @return 结果
      */
-    public int insertBatch(String dbName, List<String> sqlList, boolean newConnection) {
+    @Override
+    public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
+        String dbName = this.scopeOf(database, schema);
         Connection connection = null;
         int result = 0;
         try {
@@ -3552,7 +3514,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
                 if (param.isFull()) {
-                    List<MysqlRoutineParam> params = this.listFunctionParam(dbName, functionName);
+                    @SuppressWarnings("unchecked")
+                    List<MysqlRoutineParam> params =
+                            (List<MysqlRoutineParam>) this.listFunctionParam(dbName, null, functionName);
                     function.setParams(params);
                     String createDefinition = this.showCreateFunction(dbName, null, functionName);
                     function.setCreateDefinition(createDefinition);
@@ -3617,7 +3581,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
                 if (param.isFull()) {
-                    List<MysqlRoutineParam> params = this.listFunctionParam(dbName, name);
+                    @SuppressWarnings("unchecked")
+                    List<MysqlRoutineParam> params =
+                            (List<MysqlRoutineParam>) this.listFunctionParam(dbName, null, name);
                     function.setParams(params);
                     String createDefinition = this.showCreateFunction(dbName, null, name);
                     function.setCreateDefinition(createDefinition);
@@ -3681,7 +3647,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
                 procedure.setDbName(dbName);
                 if (param.isFull()) {
-                    List<MysqlRoutineParam> params = this.listProcedureParam(dbName, procedureName);
+                    @SuppressWarnings("unchecked")
+                    List<MysqlRoutineParam> params =
+                            (List<MysqlRoutineParam>) this.listProcedureParam(dbName, null, procedureName);
                     procedure.setParams(params);
                     String createDefinition = this.showCreateProcedure(dbName, null, procedureName);
                     procedure.setCreateDefinition(createDefinition);
@@ -3746,7 +3714,9 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
                 String definition = resultSet.getString("ROUTINE_DEFINITION");
                 String sqlDataAccess = resultSet.getString("SQL_DATA_ACCESS");
                 if (param.isFull()) {
-                    List<MysqlRoutineParam> params = this.listProcedureParam(dbName, name);
+                    @SuppressWarnings("unchecked")
+                    List<MysqlRoutineParam> params =
+                            (List<MysqlRoutineParam>) this.listProcedureParam(dbName, null, name);
                     procedure.setParams(params);
                     String createDefinition = this.showCreateProcedure(dbName, null, name);
                     procedure.setCreateDefinition(createDefinition);
@@ -4040,6 +4010,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
      * @param newTableName  新表名称
      * @param includeRecord 是否包含数据
      */
+    @Override
     public String cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
         String dbName = this.scopeOf(database, schema);
         // // 查询表
@@ -4107,8 +4078,8 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             // 克隆表结构的检查、外键、触发器
             DBTableAlertParam<MysqlTable> alertTableParam = new DBTableAlertParam<>(table);
             alertTableParam.setTable(table);
-            alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new DBColumnSelectParam(schema, schema, newTableName))));
-            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new DBIndexSelectParam(schema, schema, newTableName))));
+            alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new DBColumnSelectParam(dbName, null, newTableName))));
+            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new DBIndexSelectParam(dbName, null, newTableName))));
             alertTableParam.setChecks(DBChecks.of(checks));
             alertTableParam.setTriggers(DBTriggers.of(triggers));
             alertTableParam.setForeignKeys(DBForeignKeys.of(foreignKeys));
@@ -4300,56 +4271,15 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         return Collections.emptyList();
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 查询例程参数列表
-     *
-     * @param dbName      数据库名称
-     * @param routineName 例程名称
-     * @param routineType 例程类型
-     * @return 例程参数列表
-     * @throws Exception 查询异常
-     */
-    public List<MysqlRoutineParam> listRoutineParam(String dbName, String routineName,
-                                                    String routineType) throws Exception {
-        return this.listRoutineParam(dbName, null, routineName, routineType);
-    }
-
-
-    /**
-     * 查询函数参数列表
-     *
-     * @param dbName       数据库名称
-     * @param functionName 函数名称
-     * @return 函数参数列表
-     * @throws Exception 查询异常
-     */
-    public List<MysqlRoutineParam> listFunctionParam(String dbName, String functionName) throws Exception {
-        return listRoutineParam(dbName, functionName, "FUNCTION");
-    }
-
-    /**
-     * 查询过程参数列表
-     *
-     * @param dbName        数据库名称
-     * @param procedureName 过程名称
-     * @return 过程参数列表
-     * @throws Exception 查询异常
-     */
-    public List<MysqlRoutineParam> listProcedureParam(String dbName, String procedureName) throws Exception {
-        return listRoutineParam(dbName, procedureName, "PROCEDURE");
-    }
+    // 已下线：listRoutineParam(dbName, routineName, routineType)、listFunctionParam(dbName, functionName)、
+    // listProcedureParam(dbName, procedureName)。统一使用 DBClient 提供的
+    // listRoutineParam/listFunctionParam/listProcedureParam(database, schema, name[, type])。
 
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
         String compressedSql = DBSqlParser.compressSql(sql, this.dialect());
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
-    }
-
-    @Override
-    public void alertSequence(DBSequenceAlertParam<?> param) {
-        // 该方言不提供序列修改能力
     }
 
 }

@@ -52,6 +52,7 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBFeature;
+import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBProcedure;
@@ -2295,38 +2296,36 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     */
 
 
-//    @Override
-//    public void dropIndex(String database, String schema, String indexName, String tableName) {
-//        String dbName = this.scopeOf(database, schema);
-//        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.MARIADB)
-//                + " ON " + DBUtil.wrap(dbName, tableName, DBDialect.MARIADB);
-//        this.executeIndexSql(dbName, null, List.of(sql));
-//    }
-
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 删除索引
-//     *
-//     * @param dbName    数据库名称
-//     * @param indexName 索引名称
-//     * @param tableName 表名称
-//     */
-//    @Override
-//    public void dropIndex(DBIndex index) {
-//        String database = index.getDbName();
-//        String schema = index.getSchema();
-//        String indexName = index.getName();
-//        DBIndexSelectParam indexParam = new DBIndexSelectParam(database, schema, null);
-//        this.applyScope(indexParam, database, schema);
-//        String tableName = this.<MariadbIndex>selectIndexes(indexParam).stream()
-//                .filter(i -> StringUtil.equalsIgnoreCase(i.getName(), indexName))
-//                .map(DBIndex::getTableName)
-//                .findFirst()
-//                .orElse(null);
-//        if (index.getTableName()tableName != null) {
-//            this.dropIndex(database, schema, indexName, tableName);
-//        }
-//    }
+    /**
+     * 删除索引
+     * <p>
+     * MariaDB 的索引名不能带库前缀，库前缀只能加在表名上：
+     * {@code DROP INDEX `idx` ON `db`.`table`}。
+     *
+     * @param index 索引
+     */
+    @Override
+    public void dropIndex(DBIndex index) {
+        String indexName = index.getName();
+        String dbName = this.scopeOf(index.getDbName(), index.getSchema());
+        String tableName = index.getTableName();
+        // 未指定所属表时按作用域回查索引列表
+        if (StringUtil.isBlank(tableName)) {
+            DBIndexSelectParam selectParam = new DBIndexSelectParam(index.getDbName(), index.getSchema(), indexName);
+            this.applyScope(selectParam, index.getDbName(), index.getSchema());
+            tableName = this.selectIndexes(selectParam).stream()
+                    .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), indexName))
+                    .map(DBIndex::getTableName)
+                    .findFirst()
+                    .orElse(null);
+        }
+        if (StringUtil.isBlank(tableName)) {
+            return;
+        }
+        String sql = "DROP INDEX " + DBUtil.wrap(indexName, DBDialect.MARIADB)
+                + " ON " + DBUtil.wrap(dbName, tableName, DBDialect.MARIADB);
+        this.executeIndexSql(dbName, null, List.of(sql));
+    }
 
 
     /**

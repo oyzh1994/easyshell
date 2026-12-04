@@ -638,7 +638,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param view 视图对象
      */
     public void dropView(MysqlView view) {
-        this.client().dropView(this.dbName(), view);
+        this.client().dropView(this.dbName(), null, view);
     }
 
     /**

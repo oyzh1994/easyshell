@@ -179,6 +179,47 @@ Do not silently collapse NULL into `''`.
 - Provider test accidentally uses classpath: verify through a temporary isolated
   provider registry and restore the application provider afterward.
 
+## Environment prerequisites
+
+- Call `ShellJdbcDriverContext.initialize()` in `@BeforeClass` of every live test
+  class. Without it the class never triggers the context static block, the provider
+  manager stays unconfigured, and every connection fails with
+  `JDBC provider manager is not configured` even though the database is reachable
+  from a plain JDBC test. Treat this message as a test-environment defect, not a
+  driver or network problem.
+
+## Contract-layer failure patterns
+
+The shared `DBClient` contract is where uplifted defaults live, so a live test can
+fail inside fx-db rather than in the dialect client. Check these first.
+
+- `UnsupportedOperationException` from `DBBaseObject.putData` /
+  `ImmutableCollections$MapN.put`: the test path built a `DBIndex`, `DBTypeDefinition`
+  or similar interface with an anonymous subclass (`new DBIndex() {}`). Interface
+  defaults return `Map.of()` for `currentData()`/`originalData()`, so the first setter
+  throws. Use the mutable bases `cn.oyzh.fx.db.DBIndexBase` /
+  `cn.oyzh.fx.db.DBTypeDefinitionBase` (they extend `DBObject`) whenever fx-db needs
+  a temporary object for a by-name operation such as `dropIndex`.
+- `DROP INDEX` syntax error near the qualified index name: MySQL/MariaDB accept
+  `DROP INDEX idx ON db.table` and reject a qualified index name. Override
+  `dropIndex(DBIndex)` in the dialect client instead of qualifying the index name in
+  the shared template; the lookup of the owning table must stay for the three-argument
+  form.
+- Event DDL ends with `+ INTERVAL '0' null`: a single-occurrence event read back from
+  `INFORMATION_SCHEMA.EVENTS` can carry `INTERVAL_VALUE=0` with a null
+  `INTERVAL_FIELD`. Emit an interval clause only when both the value is positive and
+  the field is non-blank (`DBClient.eventIntervalClause`).
+- Shared-vs-dialect audit: assert uplifted behavior through the shared helper, not by
+  scanning dialect source text. A source-text assertion such as
+  `source.contains("textField.setValue(suggestSize);")` starts failing as soon as the
+  logic moves into `ShellDBColumnControlHelper`; assert the shared helper content once
+  and then assert each dialect delegates to it.
+- `existTrigger` returning false for a dialect that keys triggers by a single scope:
+  the shared template must write the scope through `applyScope(param, database, schema)`
+  before querying, otherwise a caller passing only `(database, null)` leaves the
+  dialect's scope field empty. When the template is fixed, delete the per-dialect
+  override instead of keeping two implementations.
+
 ## Commands
 
 Use targeted tests during development:
