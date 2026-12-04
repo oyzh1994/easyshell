@@ -311,7 +311,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      *
      * @param param 创建表参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public void createTable(ShellTableCreateParam<?> param) {
         this.client().createTable(param);
     }
 
@@ -326,8 +326,8 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public ShellTableCreateParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> createTableParam(MariadbTable table, DBColumns<MariadbColumn> columns, DBIndexs<MariadbIndex> indexes, DBForeignKeys<MariadbForeignKey> foreignKeys, DBTriggers<MariadbTrigger> triggers, DBChecks<MariadbCheck> checks) {
-        ShellTableCreateParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> param = new ShellTableCreateParam<>(table);
+    public ShellTableCreateParam<MariadbTable> createTableParam(MariadbTable table, DBColumns<MariadbColumn> columns, DBIndexs<MariadbIndex> indexes, DBForeignKeys<MariadbForeignKey> foreignKeys, DBTriggers<MariadbTrigger> triggers, DBChecks<MariadbCheck> checks) {
+        ShellTableCreateParam<MariadbTable> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -356,7 +356,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      *
      * @param param 修改表参数
      */
-    public void alterTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public void alterTable(ShellTableAlertParam<?> param) {
         this.client().alertTable(param);
     }
 
@@ -371,8 +371,8 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public ShellTableAlertParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> alterTableParam(MariadbTable table, DBColumns<MariadbColumn> columns, DBIndexs<MariadbIndex> indexes, DBForeignKeys<MariadbForeignKey> foreignKeys, DBTriggers<MariadbTrigger> triggers, DBChecks<MariadbCheck> checks) {
-        ShellTableAlertParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> param = new ShellTableAlertParam<>(table);
+    public ShellTableAlertParam<MariadbTable> alterTableParam(MariadbTable table, DBColumns<MariadbColumn> columns, DBIndexs<MariadbIndex> indexes, DBForeignKeys<MariadbForeignKey> foreignKeys, DBTriggers<MariadbTrigger> triggers, DBChecks<MariadbCheck> checks) {
+        ShellTableAlertParam<MariadbTable> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -410,7 +410,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param newViewName 新视图名称
      */
     public void renameView(String oldViewName, String newViewName) {
-        this.client().renameView(this.dbName(), oldViewName, newViewName);
+        this.client().renameView(this.dbName(), null, oldViewName, newViewName);
     }
 
     /**
@@ -430,7 +430,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param newFunctionName 新函数名称
      */
     public void renameFunction(String oldFunctionName, String newFunctionName) {
-        this.client().renameFunction(this.dbName(), oldFunctionName, newFunctionName);
+        this.client().renameFunction(this.dbName(), null, oldFunctionName, newFunctionName);
     }
 
     /**
@@ -440,7 +440,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param newProcedureName 新过程名称
      */
     public void renameProcedure(String oldProcedureName, String newProcedureName) {
-        this.client().renameProcedure(this.dbName(), oldProcedureName, newProcedureName);
+        this.client().renameProcedure(this.dbName(), null, oldProcedureName, newProcedureName);
     }
 
     /**
@@ -487,7 +487,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 执行结果
      */
     public ShellMariadbExecuteResult executeSingleSql(String sql) {
-        return this.client().executeSingleSql(this.dbName(), sql);
+        return this.client().executeSingleSql(this.dbName(), null, sql);
     }
 
     /**
@@ -497,7 +497,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 执行结果集
      */
     public DBQueryResults<ShellMariadbExplainResult> explainSql(String sql) {
-        return this.client().explainSql(this.dbName(), sql);
+        return this.client().explainSql(this.dbName(), null, sql);
     }
 
     /**
@@ -529,8 +529,8 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      *
      * @param function 函数对象
      */
-    public void dropFunction(MariadbFunction function) {
-        this.client().dropFunction(this.dbName(), function);
+    public void dropFunction(MariadbFunction function) throws Exception {
+        this.client().dropFunction(function);
     }
 
     /**
@@ -582,8 +582,8 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      *
      * @param procedure 过程对象
      */
-    public void dropProcedure(MariadbProcedure procedure) {
-        this.client().dropProcedure(this.dbName(), procedure);
+    public void dropProcedure(MariadbProcedure procedure) throws Exception {
+        this.client().dropProcedure(procedure);
     }
 
     /**
@@ -776,7 +776,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param includeRecord 是否包含数据
      */
     public void cloneTable(String tableName, String newTableName, boolean includeRecord) {
-        this.client().cloneTable(this.dbName(), tableName, newTableName, includeRecord);
+        this.client().cloneTable(this.dbName(), null, tableName, newTableName, includeRecord);
     }
 
     /**
@@ -786,7 +786,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param newViewName 新视图名称
      */
     public void cloneView(String viewName, String newViewName) {
-        this.client().cloneView(this.dbName(), viewName, newViewName);
+        this.client().cloneView(this.dbName(), null, viewName, newViewName);
     }
 
     /**
@@ -796,7 +796,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param newFunctionName 新函数名称
      */
     public void cloneFunction(String functionName, String newFunctionName) {
-        this.client().cloneFunction(this.dbName(), functionName, newFunctionName);
+        this.client().cloneFunction(this.dbName(), null, functionName, newFunctionName);
     }
 
     /**
@@ -806,7 +806,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @param newProcedureName 新过程名称
      */
     public void cloneProcedure(String procedureName, String newProcedureName) {
-        this.client().cloneProcedure(this.dbName(), procedureName, newProcedureName);
+        this.client().cloneProcedure(this.dbName(), null, procedureName, newProcedureName);
     }
 
     /**

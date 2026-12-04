@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class ShellTableCreateParam<?, ?, ?, ?, ?, ?> extends ShellTableCreateParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, DBObjects<PostgresqlCheck>, PostgresqlIndex, DBObjects<PostgresqlIndex>, PostgresqlTrigger, DBObjects<PostgresqlTrigger>, PostgresqlForeignKey, DBObjects<PostgresqlForeignKey>> {
+//public class ShellTableCreateParam<?> extends ShellTableCreateParam<PostgresqlTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableCreateParam<?, ?, ?, ?, ?, ?>(PostgresqlTable table) {
+//    public ShellTableCreateParam<?>(PostgresqlTable table) {
 //        super(table);
 //    }
 //

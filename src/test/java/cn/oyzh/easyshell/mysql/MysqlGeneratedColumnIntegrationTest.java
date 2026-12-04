@@ -93,7 +93,7 @@ public class MysqlGeneratedColumnIntegrationTest {
         stored.normalizeGeneratedAttributes();
 
         MysqlTable table = table(tableName);
-        ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<MysqlTable> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, source, virtual, stored)));
         String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
@@ -139,13 +139,19 @@ public class MysqlGeneratedColumnIntegrationTest {
         client.executeSqlSimple(DATABASE, "INSERT INTO `" + tableName
                 + "`(`id`, `source`) VALUES(1, 'view-value')");
 
-        List<MysqlColumn> viewColumns = client.viewColumns(DATABASE, viewName);
+        List<MysqlColumn> viewColumns = client.viewColumns(DATABASE, null, viewName);
         MysqlColumn calculated = viewColumns.stream()
                 .filter(column -> "calculated".equals(column.getName()))
                 .findFirst().orElseThrow();
         assertTrue(calculated.isGenerated());
 
-        MysqlRecord record = client.viewRecords(DATABASE, viewName, 0L, 10L, null, viewColumns).getFirst();
+        ShellRecordSelectParam<MysqlColumn, MysqlRecordPrimaryKey> selectParam =
+                new ShellRecordSelectParam<>(DATABASE, null);
+        selectParam.setTableName(viewName);
+        selectParam.setStart(0L);
+        selectParam.setLimit(10L);
+        selectParam.setColumns(viewColumns);
+        MysqlRecord record = client.viewRecords(selectParam).getFirst();
         assertTrue(record.getColumns().column("calculated").isGenerated());
         assertTrue(record.getProperty("calculated").isReadonly());
     }
@@ -230,7 +236,7 @@ public class MysqlGeneratedColumnIntegrationTest {
         List<MysqlColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
                 ? column : candidate);
-        ShellTableAlertParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = new ShellTableAlertParam<>(table(tableName));
+        ShellTableAlertParam<MysqlTable> param = new ShellTableAlertParam<>(table(tableName));
         param.setTable(table(tableName));
         param.setColumns(DBColumns.of(columns));
         client.alertTable(param);

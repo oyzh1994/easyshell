@@ -209,7 +209,7 @@ public class DamengComplexDataFixtureTest {
 
     private static void recreateSchema(ShellDamengClient client, String schemaName) {
         if (client.existSchema(schemaName)) {
-            client.dropSchema(schemaName);
+            client.dropSchema(null, schemaName);
         }
         DamengSchema schema = new DamengSchema();
         schema.setName(schemaName);

@@ -60,7 +60,8 @@ public class ShellDamengSequencesTreeItem extends ShellDBSequenceGroupTreeItem<S
      */
     private void addSequence() {
         DamengSequence sequence = new DamengSequence();
-        sequence.setSchema(this.dbName());
+        sequence.setDbName(this.dbName());
+        sequence.setSchema(this.schema());
         ShellDamengEventUtil.designSequence(sequence, this.parent());
     }
 

@@ -42,7 +42,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    private void _generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    private void _generate(ShellTableCreateParam<?> param) {
         String schema = param.schema();
         PostgresqlTable table = (PostgresqlTable) param.getTable();
         String tableName = param.tableName();
@@ -102,7 +102,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 建表参数
      */
-    protected void triggerHandle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    protected void triggerHandle(ShellTableCreateParam<?> param) {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         String schema = param.schema();
         String tableFullName = DBUtil.wrap(schema, param.tableName(), DBDialect.POSTGRESQL);
@@ -149,7 +149,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void columnHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    protected void columnHandle(StringBuilder builder, ShellTableCreateParam<?> param) {
         for (DBColumn column : param.getColumns()) {
             String serialType = ((PostgresqlColumn) column).getSerialType();
             builder.append(DBUtil.wrap(column.getName(), DBDialect.POSTGRESQL));
@@ -211,7 +211,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void primaryKeyHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    protected void primaryKeyHandle(StringBuilder builder, ShellTableCreateParam<?> param) {
         builder.append(" PRIMARY KEY (");
         for (DBColumn column : param.primaryKeys()) {
             builder.append(DBUtil.wrap(column.getName(), DBDialect.POSTGRESQL))
@@ -227,7 +227,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表创建参数
      */
-    protected void indexHandle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    protected void indexHandle(ShellTableCreateParam<?> param) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.POSTGRESQL);
 
@@ -265,7 +265,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param param   建表参数
      */
-    protected void foreignKeyHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    protected void foreignKeyHandle(StringBuilder builder, ShellTableCreateParam<?> param) {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         for (DBForeignKey foreignKey : foreignKeys) {
             builder.append(" CONSTRAINT ")
@@ -303,7 +303,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param builder SQL构建器
      * @param table   建表参数
      */
-    protected void checkHandle(StringBuilder builder, ShellTableCreateParam<?, ?, ?, ?, ?, ?> table) {
+    protected void checkHandle(StringBuilder builder, ShellTableCreateParam<?> table) {
         DBChecks<? extends DBCheck> checks = table.getChecks();
         for (DBCheck check : checks) {
             builder.append(" CONSTRAINT ")
@@ -363,7 +363,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public List<String> generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public List<String> generate(ShellTableCreateParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -374,7 +374,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return 单条SQL
      */
-    public String generateSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public String generateSingle(ShellTableCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -385,7 +385,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public static List<String> generateSql(ShellTableCreateParam<?> param) {
         return new PostgresqlTableCreateSqlGenerator().generate(param);
     }
 
@@ -395,7 +395,7 @@ public class PostgresqlTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 建表参数
      * @return 单条SQL
      */
-    public static String generateSqlSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public static String generateSqlSingle(ShellTableCreateParam<?> param) {
         return new PostgresqlTableCreateSqlGenerator().generateSingle(param);
     }
 }

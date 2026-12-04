@@ -420,7 +420,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             ab.setGenerated(true);
             ab.setGeneratedExpression("concat(a,b)");
 
-            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = new ShellTableCreateParam<>(table);
+            ShellTableCreateParam<Db2Table> param = new ShellTableCreateParam<>(table);
             param.setTable(table);
             param.setColumns(DBColumns.of(List.of(id, a, b, ab)));
             sourceClient.createTable(param);
@@ -475,7 +475,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             name.setSize(64);
             name.setNullable(true);
 
-            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> createParam = new ShellTableCreateParam<>(table);
+            ShellTableCreateParam<Db2Table> createParam = new ShellTableCreateParam<>(table);
             createParam.setTable(table);
             createParam.setColumns(DBColumns.of(List.of(id, name)));
             sourceClient.createTable(createParam);
@@ -488,7 +488,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             // 覆盖旧版表设计器默认值，确认预览和保存都会生成原生 IDENTITY DDL。
             existingId.setAutoIncrementType("SEQUENCE_TRIGGER");
 
-            ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> alterParam = new ShellTableAlertParam<>(table);
+            ShellTableAlertParam<Db2Table> alterParam = new ShellTableAlertParam<>(table);
             alterParam.setTable(table);
             alterParam.setColumns(columns);
             sourceClient.alertTable(alterParam);
@@ -521,10 +521,10 @@ public class Db2ComplexTypeClientIntegrationTest {
         dropObject(sourceClient, SOURCE_SCHEMA, sourceTable, "TABLE");
         dropObject(sourceClient, SOURCE_SCHEMA, targetTable, "TABLE");
         try {
-            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> targetParam = simpleTableParam(targetTable);
+            ShellTableCreateParam<Db2Table> targetParam = simpleTableParam(targetTable);
             sourceClient.createTable(targetParam);
 
-            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> sourceParam = simpleTableParam(sourceTable);
+            ShellTableCreateParam<Db2Table> sourceParam = simpleTableParam(sourceTable);
             Db2Trigger trigger = new Db2Trigger();
             trigger.setCreated(true);
             trigger.setName("TRIGGER_SOURCE_INSERT");
@@ -561,7 +561,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         try {
             sourceClient.createTable(simpleTableParam(targetTable));
 
-            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> sourceParam = simpleTableParam(sourceTable);
+            ShellTableCreateParam<Db2Table> sourceParam = simpleTableParam(sourceTable);
             Db2Trigger before = new Db2Trigger();
             before.setCreated(true);
             before.setName("TRIGGER_BEFORE_INSERT");
@@ -644,7 +644,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             uniqueIndex.setColumns(List.of(
                     new DBIndexColumn("id"),
                     new DBIndexColumn("name")));
-            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> createParam = new ShellTableCreateParam<>(table);
+            ShellTableCreateParam<Db2Table> createParam = new ShellTableCreateParam<>(table);
             createParam.setTable(table);
             createParam.setColumns(DBColumns.of(List.of(id, name)));
             createParam.setIndexes(DBIndexs.of(List.of(nameIndex, uniqueIndex)));
@@ -655,7 +655,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             Db2Column existingName = columns.column("name");
             existingName.setType("VARCHAR");
             existingName.setSize(4);
-            ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> alterParam = new ShellTableAlertParam<>(table);
+            ShellTableAlertParam<Db2Table> alterParam = new ShellTableAlertParam<>(table);
             alterParam.setTable(table);
             alterParam.setColumns(columns);
             alterParam.setIndexes(DBIndexs.of(
@@ -818,7 +818,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         return client;
     }
 
-    private static ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> simpleTableParam(String tableName) {
+    private static ShellTableCreateParam<Db2Table> simpleTableParam(String tableName) {
         Db2Table table = new Db2Table();
         table.setSchema(SOURCE_SCHEMA);
         table.setName(tableName);
@@ -832,7 +832,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         name.setType("VARCHAR");
         name.setSize(64);
         name.setNullable(true);
-        ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<Db2Table> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, name)));
         return param;
@@ -857,7 +857,7 @@ public class Db2ComplexTypeClientIntegrationTest {
                 client.dropTrigger(null, schema, trigger.getName(), trigger.getTableName());
             }
             if (client.existSchema(schema)) {
-                client.dropSchema(schema);
+                client.dropSchema(null, schema);
             }
         } catch (Exception ignored) {
         }

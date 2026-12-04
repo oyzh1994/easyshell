@@ -1258,18 +1258,21 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param filters  过滤条件
      * @return 记录列表
      */
-    public List<SQLiteRecord> viewRecords(String dbName, String viewName, Long start, Long limit, List<SQLiteRecordFilter> filters) {
-        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> param = new ShellRecordSelectParam<>(dbName, null);
-        param.setDbName(dbName);
-        param.setTableName(viewName);
-        param.setStart(start);
-        param.setLimit(limit);
-        param.setFilters(filters);
-        param.setColumns(this.viewColumns(dbName, null, viewName));
-        param.setReadonly(true);
-        return this.selectRecords(param);
+        /**
+     * 查询视图记录
+     *
+     * @param param 查询参数
+     * @return 记录列表
+     */
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<SQLiteRecord> viewRecords(ShellRecordSelectParam<?, ?> param) {
+        ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> selectParam =
+                (ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey>) param;
+        selectParam.setColumns(this.viewColumns(param.getDbName(), null, param.getTableName()));
+        selectParam.setReadonly(true);
+        return this.selectRecords(selectParam);
     }
-
     @Override
     public long selectRecordCount(ShellRecordSelectParam<?, ?> param) {
         StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ")
@@ -1508,6 +1511,11 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param sql SQL
      * @return 执行结果
      */
+    @Override
+    public ShellSQLiteExecuteResult executeSingleSql(String dbName, String schema, String sql) {
+        return this.executeSingleSql(sql);
+    }
+
     public ShellSQLiteExecuteResult executeSingleSql(String sql) {
         DBQueryResults<ShellSQLiteExecuteResult> results = (DBQueryResults<ShellSQLiteExecuteResult>) this.executeSql(sql);
         if (!results.isSuccess()) {
@@ -1785,8 +1793,8 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> p) {
-        ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) p;
+    public void createTable(ShellTableCreateParam<?> p) {
+        ShellTableCreateParam<?> param = (ShellTableCreateParam<?>) p;
         List<String> sqlList = SQLiteTableCreateSqlGenerator.generateSql(param);
         for (String sql : sqlList) {
             this.executeSqlSimple(sql);
@@ -1798,7 +1806,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public void alertTable(ShellTableAlertParam<?> param) {
         String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(param);
         if (StringUtil.isBlank(sql)) {
             return;
@@ -2186,6 +2194,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param oldName  原视图名
      * @param newName  新视图名
      */
+    @Override
     public void renameView(String database, String schema, String oldName, String newName) {
         String dbName = this.scopeOf(database, schema);
         this.renameView(oldName, newName);
@@ -2199,12 +2208,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param oldName 原视图名
      * @param newName 新视图名
      */
-    public void renameView(String dbName, String oldName, String newName) {
-        this.renameView(dbName, null, oldName, newName);
-    }
-
-
-    /**
+        /**
      * 删除视图。
      *
      * @param viewName 视图名
@@ -2231,24 +2235,14 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param schema   模式名称
      * @param view     视图
      */
-    public void dropView(String database, String schema, SQLiteView view) {
-        String dbName = this.scopeOf(database, schema);
-        this.dropView(view.getName());
-    }
-
-    /**
+        /**
      * 单作用域入口，按方言归属到库或模式。
      * 删除视图。
      *
      * @param dbName 库名称
      * @param view   视图
      */
-    public void dropView(String dbName, SQLiteView view) {
-        this.dropView(dbName, null, view);
-    }
-
-
-    /**
+        /**
      * 克隆视图。
      *
      * @param sourceName 源视图名
@@ -2552,6 +2546,11 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param sql SQL
      * @return 分析结果
      */
+    @Override
+    public DBQueryResults<ShellSQLiteExecuteResult> explainSql(String dbName, String schema, String sql) {
+        return this.explainSql(sql);
+    }
+
     public DBQueryResults<ShellSQLiteExecuteResult> explainSql(String sql) {
         DBQueryResults<ShellSQLiteExecuteResult> results = new DBQueryResults<>();
         List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());

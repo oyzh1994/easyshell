@@ -46,7 +46,7 @@ public class MysqlGeneratedColumnTest {
         stored.setGeneratedExpression("CONCAT(`name`, '-s')");
         stored.setGeneratedStorage("STORED");
 
-        ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = new ShellTableCreateParam<>(table());
+        ShellTableCreateParam<MysqlTable> param = new ShellTableCreateParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(name, virtual, stored)));
         String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
@@ -66,7 +66,7 @@ public class MysqlGeneratedColumnTest {
         generated.setGeneratedExpression("UPPER(`name`)");
         generated.setGeneratedStorage("VIRTUAL");
 
-        ShellTableAlertParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = new ShellTableAlertParam<>(table());
+        ShellTableAlertParam<MysqlTable> param = new ShellTableAlertParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(generated)));
         String sql = MysqlTableAlertSqlGenerator.generateSqlSingle(param);

@@ -32,7 +32,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 修改表参数
      */
-    private void _generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    private void _generate(ShellTableAlertParam<?> param) {
         String originalName = StringUtil.blankToDefault(
                 param.getTable().originalName(), param.tableName());
         String tableName = param.tableName();
@@ -88,7 +88,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL列表
      */
-    public List<String> generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public List<String> generate(ShellTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -99,7 +99,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL语句
      */
-    public String generateSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public String generateSingle(ShellTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -110,7 +110,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public static List<String> generateSql(ShellTableAlertParam<?> param) {
         return new SQLiteTableAlertSqlGenerator().generate(param);
     }
 
@@ -120,7 +120,7 @@ public class SQLiteTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 修改表参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public static String generateSqlSingle(ShellTableAlertParam<?> param) {
         return new SQLiteTableAlertSqlGenerator().generateSingle(param);
     }
 }

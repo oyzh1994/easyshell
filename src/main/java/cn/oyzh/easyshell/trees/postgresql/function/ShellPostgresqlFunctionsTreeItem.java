@@ -35,9 +35,9 @@ public class ShellPostgresqlFunctionsTreeItem extends ShellDBFunctionGroupTreeIt
 
     @Override
     protected List<PostgresqlFunction> selectItems() {
-        // 注意：父节点是模式节点，dbName() 返回的是模式名，库名需通过 databaseName() 获取
+        // 父节点为模式节点：dbName() 取所属库名，schema() 取模式名
         ShellPostgresqlSchemaTreeItem parent = this.parent();
-        return this.client().selectFunctionsSimple(parent == null ? null : parent.databaseName(), this.dbName());
+        return this.client().selectFunctionsSimple(parent == null ? null : parent.dbName(), this.dbName());
     }
 
     @Override
@@ -62,7 +62,8 @@ public class ShellPostgresqlFunctionsTreeItem extends ShellDBFunctionGroupTreeIt
      */
     private void addFunction() {
         PostgresqlFunction function = new PostgresqlFunction();
-        function.setSchema(this.dbName());
+        function.setDbName(this.dbName());
+        function.setSchema(this.schema());
         ShellPostgresqlEventUtil.designFunction(function, this.parent());
     }
 

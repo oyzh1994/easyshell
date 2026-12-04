@@ -98,7 +98,7 @@ public class ShellDb2ProcedureTreeItem extends ShellDBProcedureTreeItem<ShellDBO
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropProcedure(this.value());
     }
 

@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2026-10-09
 // */
-//public class ShellTableAlertParam<?, ?, ?, ?, ?, ?> extends ShellTableAlertParam<MariadbTable, MariadbColumn, MariadbCheck, DBObjects<MariadbCheck>, MariadbIndex, DBObjects<MariadbIndex>, MariadbTrigger, DBObjects<MariadbTrigger>, MariadbForeignKey, DBObjects<MariadbForeignKey>> {
+//public class ShellTableAlertParam<?> extends ShellTableAlertParam<MariadbTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableAlertParam<?, ?, ?, ?, ?, ?>(MariadbTable table) {
+//    public ShellTableAlertParam<?>(MariadbTable table) {
 //        super(table);
 //    }
 //

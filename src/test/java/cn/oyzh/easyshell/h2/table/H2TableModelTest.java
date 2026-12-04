@@ -42,7 +42,7 @@ public class H2TableModelTest {
         H2Table table = new H2Table("ITEM");
         table.setDbName("PUBLIC");
 
-        ShellTableCreateParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<H2Table> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(new DBColumns<H2Column>(List.of(id)));
         param.setChecks(DBChecks.of(List.of(check)));

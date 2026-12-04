@@ -70,7 +70,7 @@ public class ShellMysqlFunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBO
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropFunction(this.value());
     }
 

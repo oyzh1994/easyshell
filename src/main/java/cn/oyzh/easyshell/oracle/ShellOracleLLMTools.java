@@ -242,7 +242,7 @@ public class ShellOracleLLMTools implements LLMTools {
             return "Schema and SQL are required.";
         }
         try {
-            return LLMDBToolsUtil.format(this.client.explainSql(schema, sql));
+            return LLMDBToolsUtil.format(this.client.explainSql(null, schema, sql));
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }

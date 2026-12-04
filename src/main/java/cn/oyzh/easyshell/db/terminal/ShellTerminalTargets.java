@@ -101,7 +101,7 @@ public final class ShellTerminalTargets {
             @Override
             public String database() {
                 if (item instanceof ShellDBSchemaTreeItem schemaItem) {
-                    return schemaItem.scopeDatabase();
+                    return schemaItem.dbName();
                 }
                 return null;
             }

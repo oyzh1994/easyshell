@@ -98,7 +98,7 @@ public class ShellOracleSequenceTreeItem extends ShellDBSequenceTreeItem<ShellDB
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropSequence(this.value());
     }
 

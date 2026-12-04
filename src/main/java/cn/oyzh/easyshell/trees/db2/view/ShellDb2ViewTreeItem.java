@@ -229,7 +229,8 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
         param.setFilters(filters);
         param.setColumns(columns);
         param.setStart(pageNo * limit);
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         List<Db2Record> records = this.client().viewRecords(param);
         long count = this.client().selectRecordCount(param);
@@ -258,7 +259,8 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
     public long insertRecord(DBRecordData recordData, Db2RecordPrimaryKey primaryKey) {
         ShellRecordInsertParam<Db2RecordPrimaryKey> param = new ShellRecordInsertParam<>(this.dbName(), this.schema());
         param.setRecord(recordData);
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setPrimaryKey(primaryKey);
         param.setTableName(this.viewName());
         return this.client().insertRecord(param);
@@ -273,7 +275,8 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
     public long deleteRecord(DBRecordData recordData) {
         ShellRecordDeleteParam<?> param = new ShellRecordDeleteParam<>(this.dbName(), this.schema());
         param.setRecord(recordData);
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         return this.client().deleteRecord(param);
     }
@@ -286,7 +289,8 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      */
     public long deleteRecord(Db2RecordPrimaryKey primaryKey) {
         ShellRecordDeleteParam<Db2RecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), this.schema());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         return this.client().deleteRecord(param);
@@ -329,7 +333,8 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      */
     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
         ShellRecordUpdateParam<Db2RecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), this.schema());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         param.setUpdateRecord(recordData);
         param.setRecord(originalRecordData);

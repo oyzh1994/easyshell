@@ -21,6 +21,7 @@ import cn.oyzh.easyshell.internal.ShellClientChecker;
 import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
@@ -52,10 +53,12 @@ import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbUtil;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.DBName;
+import cn.oyzh.fx.db.DBProcedure;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
@@ -85,6 +88,7 @@ import cn.oyzh.fx.db.param.ShellViewCreateParam;
 import cn.oyzh.fx.db.param.ShellViewSelectParam;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
+import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.sql.DBSqlParser;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.ssh.domain.SSHConnect;
@@ -3059,12 +3063,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param viewName 视图名称
      * @return 字段列表
      */
-    public List<MariadbColumn> viewColumns(String dbName, String viewName) {
-        return this.viewColumns(dbName, null, viewName);
-    }
-
-
-    /**
+        /**
      * 初始化视图生成列。MariaDB 视图自身不保留基表的生成列标记。
      *
      * @param dbName   数据库名称
@@ -3186,31 +3185,18 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 查询视图记录
      *
-     * @param dbName   数据库名称
-     * @param viewName 视图名称
-     * @param start    起始位置
-     * @param limit    限制行数
-     * @param filters  过滤条件
+     * @param param 查询参数
      * @return 记录列表
      */
-    public List<MariadbRecord> viewRecords(String dbName, String viewName, Long start, Long limit, List<MariadbRecordFilter> filters) {
-        return this.viewRecords(dbName, viewName, start, limit, filters, null);
-    }
-
-    /**
-     * 查询视图记录
-     *
-     * @param dbName   数据库名称
-     * @param viewName 视图名称
-     * @param start    起始位置
-     * @param limit    限制行数
-     * @param filters  过滤条件
-     * @param columns  视图字段元数据
-     * @return 记录列表
-     */
-    public List<MariadbRecord> viewRecords(String dbName, String viewName, Long start, Long limit,
-                                           List<MariadbRecordFilter> filters, List<MariadbColumn> columns) {
+    @Override
+    public List<MariadbRecord> viewRecords(ShellRecordSelectParam<?, ?> param) {
         try {
+            String dbName = this.scopeOf(param.getDbName(), param.getSchema());
+            String viewName = param.getTableName();
+            Long start = param.getStart();
+            Long limit = param.getLimit();
+            List<? extends DBRecordFilter> filters = param.getFilters();
+            List<? extends DBColumn> columns = param.getColumns();
             Connection connection = this.connection(dbName, null);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(dbName, viewName, this.dialect()));
@@ -3226,8 +3212,8 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             List<MariadbRecord> records = new ArrayList<>();
             boolean updatable = ShellMariadbHelper.isViewUpdatable(connection, dbName, viewName);
             DBColumns<MariadbColumn> recordColumns = columns == null || columns.isEmpty()
-                    ? new DBColumns<>(this.viewColumns(dbName, viewName))
-                    : new DBColumns<>(columns);
+                    ? new DBColumns<>(this.viewColumns(dbName, null, viewName))
+                    : DBColumns.of(columns);
             List<Object[]> rows = new ArrayList<>();
             try (Statement statement = connection.createStatement();
                  ResultSet resultSet = statement.executeQuery(sql)) {
@@ -3260,14 +3246,13 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
-
     /**
      * 创建表
      *
      * @param param 参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> p) {
-        ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) p;
+    public void createTable(ShellTableCreateParam<?> p) {
+        ShellTableCreateParam<?> param = (ShellTableCreateParam<?>) p;
         Connection connection = null;
         try {
             String dbName = param.dbName();
@@ -3293,7 +3278,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public void alertTable(ShellTableAlertParam<?> param) {
         Connection connection = null;
         try {
             List<String> sqlList = MariadbTableAlertSqlGenerator.generateSql(param);
@@ -3368,6 +3353,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param oldViewName 原视图名称
      * @param newViewName 新视图名称
      */
+    @Override
     public void renameView(String database, String schema, String oldViewName, String newViewName) {
         String dbName = this.scopeOf(database, schema);
         this.renameTable(dbName, null, oldViewName, newViewName);
@@ -3381,12 +3367,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param oldViewName 原视图名称
      * @param newViewName 新视图名称
      */
-    public void renameView(String dbName, String oldViewName, String newViewName) {
-        this.renameView(dbName, null, oldViewName, newViewName);
-    }
-
-
-    /**
+        /**
      * 重命名事件
      *
      * @param database     库名称
@@ -3434,14 +3415,15 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param oldFunctionName 函数名称
      * @param newFunctionName 新函数名称
      */
+    @Override
     public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
         String dbName = this.scopeOf(database, schema);
         try {
-            this.cloneFunction(dbName, oldFunctionName, newFunctionName);
+            this.cloneFunction(dbName, null, oldFunctionName, newFunctionName);
             MariadbFunction mariadbFunction = new MariadbFunction();
             mariadbFunction.setDbName(dbName);
             mariadbFunction.setName(oldFunctionName);
-            this.dropFunction(dbName, mariadbFunction);
+            this.dropFunction(mariadbFunction);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -3456,12 +3438,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param oldFunctionName 函数名称
      * @param newFunctionName 新函数名称
      */
-    public void renameFunction(String dbName, String oldFunctionName, String newFunctionName) {
-        this.renameFunction(dbName, null, oldFunctionName, newFunctionName);
-    }
-
-
-    /**
+        /**
      * 重命名过程
      *
      * @param database         库名称
@@ -3469,14 +3446,15 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param oldProcedureName 过程名称
      * @param newProcedureName 新过程名称
      */
+    @Override
     public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
         String dbName = this.scopeOf(database, schema);
         try {
-            this.cloneProcedure(dbName, oldProcedureName, newProcedureName);
+            this.cloneProcedure(dbName, null, oldProcedureName, newProcedureName);
             MariadbProcedure mariadbProcedure = new MariadbProcedure();
             mariadbProcedure.setDbName(dbName);
             mariadbProcedure.setName(oldProcedureName);
-            this.dropProcedure(dbName, mariadbProcedure);
+            this.dropProcedure(mariadbProcedure);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -3491,12 +3469,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param oldProcedureName 过程名称
      * @param newProcedureName 新过程名称
      */
-    public void renameProcedure(String dbName, String oldProcedureName, String newProcedureName) {
-        this.renameProcedure(dbName, null, oldProcedureName, newProcedureName);
-    }
-
-
-    /**
+        /**
      * 清空表数据
      *
      * @param database  库名称
@@ -3777,7 +3750,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param sql    sql
      * @return 结果
      */
-    public DBQueryResults<ShellMariadbExplainResult> explainSql(String dbName, String sql) {
+    @Override
+    public DBQueryResults<ShellMariadbExplainResult> explainSql(String database, String schema, String sql) {
+        String dbName = this.scopeOf(database, schema);
         DBQueryResults<ShellMariadbExplainResult> results = new DBQueryResults<>();
         Connection connection = null;
         try {
@@ -3820,7 +3795,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param sql    sql
      * @return 结果
      */
-    public ShellMariadbExecuteResult executeSingleSql(String dbName, String sql) {
+    @Override
+    public ShellMariadbExecuteResult executeSingleSql(String database, String schema, String sql) {
+        String dbName = this.scopeOf(database, schema);
         Connection connection = null;
         ShellMariadbExecuteResult result = new ShellMariadbExecuteResult();
         result.setContent(sql);
@@ -4223,16 +4200,15 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 删除过程
      *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param routine  过程
+     * @param procedure 过程
      */
-    public void dropProcedure(String database, String schema, MariadbProcedure routine) {
-        String dbName = this.scopeOf(database, schema);
+    @Override
+    public void dropProcedure(DBProcedure procedure) throws Exception {
+        String dbName = this.scopeOf(procedure.getDbName(), procedure.getSchema());
         try {
-            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(dbName, routine.getName(), this.dialect());
+            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(dbName, procedure.getName(), this.dialect());
             this.printSql(sql);
-            Statement statement = this.connection(database, schema).createStatement();
+            Statement statement = this.connection(dbName, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -4248,12 +4224,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param dbName  数据库名称
      * @param routine 过程
      */
-    public void dropProcedure(String dbName, MariadbProcedure routine) {
-        this.dropProcedure(dbName, null, routine);
-    }
-
-
-    /**
+        /**
      * 创建过程
      *
      * @param param 参数
@@ -4301,16 +4272,15 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     /**
      * 删除函数
      *
-     * @param database 库名称
-     * @param schema   模式名称
      * @param function 函数
      */
-    public void dropFunction(String database, String schema, MariadbFunction function) {
-        String dbName = this.scopeOf(database, schema);
+    @Override
+    public void dropFunction(DBFunction function) throws Exception {
+        String dbName = this.scopeOf(function.getDbName(), function.getSchema());
         try {
-            String sql = "DROP function IF EXISTS " + DBUtil.wrap(dbName, function.getName(), this.dialect());
+            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(dbName, function.getName(), this.dialect());
             this.printSql(sql);
-            Statement statement = this.connection(database, schema).createStatement();
+            Statement statement = this.connection(dbName, null).createStatement();
             statement.executeUpdate(sql);
             IOUtil.close(statement);
         } catch (Exception ex) {
@@ -4326,12 +4296,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param dbName   数据库名称
      * @param function 函数
      */
-    public void dropFunction(String dbName, MariadbFunction function) {
-        this.dropFunction(dbName, null, function);
-    }
-
-
-    // public MariadbFunction selectFunction(String dbName, String functionName) {
+        // public MariadbFunction selectFunction(String dbName, String functionName) {
     //     try {
     //         String sql = """
     //                 SELECT
@@ -4504,6 +4469,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param newTableName  新表名称
      * @param includeRecord 是否包含数据
      */
+    @Override
     public String cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
         String dbName = this.scopeOf(database, schema);
         // // 查询表
@@ -4569,7 +4535,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             table.setName(newTableName);
 
             // 克隆表结构的检查、外键、触发器
-            ShellTableAlertParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> alertTableParam = new ShellTableAlertParam<>(table);
+            ShellTableAlertParam<MariadbTable> alertTableParam = new ShellTableAlertParam<>(table);
             alertTableParam.setTable(table);
             alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new ShellColumnSelectParam(schema, schema, newTableName))));
             alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new ShellIndexSelectParam(schema, schema, newTableName))));
@@ -4603,12 +4569,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param newTableName  新表名称
      * @param includeRecord 是否包含数据
      */
-    public void cloneTable(String dbName, String tableName, String newTableName, boolean includeRecord) {
-        this.cloneTable(dbName, null, tableName, newTableName, includeRecord);
-    }
-
-
-    /**
+        /**
      * 克隆视图
      *
      * @param database    库名称
@@ -4616,6 +4577,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param viewName    视图名称
      * @param newViewName 新视图名称
      */
+    @Override
     public void cloneView(String database, String schema, String viewName, String newViewName) {
         String dbName = this.scopeOf(database, schema);
         String sql = this.showCreateView(dbName, null, viewName);
@@ -4641,12 +4603,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param viewName    视图名称
      * @param newViewName 新视图名称
      */
-    public void cloneView(String dbName, String viewName, String newViewName) {
-        this.cloneView(dbName, null, viewName, newViewName);
-    }
-
-
-    /**
+        /**
      * 克隆函数
      *
      * @param database        库名称
@@ -4654,6 +4611,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param functionName    函数名称
      * @param newFunctionName 新函数名称
      */
+    @Override
     public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
         String dbName = this.scopeOf(database, schema);
         String sql = this.showCreateFunction(dbName, null, functionName);
@@ -4679,12 +4637,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param functionName    函数名称
      * @param newFunctionName 新函数名称
      */
-    public void cloneFunction(String dbName, String functionName, String newFunctionName) {
-        this.cloneFunction(dbName, null, functionName, newFunctionName);
-    }
-
-
-    /**
+        /**
      * 克隆过程
      *
      * @param database         库名称
@@ -4692,6 +4645,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param procedureName    过程名称
      * @param newProcedureName 新过程名称
      */
+    @Override
     public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
         String dbName = this.scopeOf(database, schema);
         String sql = this.showCreateProcedure(dbName, null, procedureName);
@@ -4717,12 +4671,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param procedureName    过程名称
      * @param newProcedureName 新过程名称
      */
-    public void cloneProcedure(String dbName, String procedureName, String newProcedureName) {
-        this.cloneProcedure(dbName, null, procedureName, newProcedureName);
-    }
-
-
-    /**
+        /**
      * 克隆事件
      *
      * @param database     库名称

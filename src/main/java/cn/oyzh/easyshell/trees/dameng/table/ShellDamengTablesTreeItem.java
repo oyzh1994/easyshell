@@ -86,7 +86,8 @@ public class ShellDamengTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDB
      */
     private void addTable() {
         DamengTable table = new DamengTable();
-        table.setSchema(this.dbName());
+        table.setDbName(this.dbName());
+        table.setSchema(this.schema());
         ShellDamengEventUtil.designTable(table, this.parent());
     }
 

@@ -60,7 +60,8 @@ public class ShellOracleSequencesTreeItem extends ShellDBSequenceGroupTreeItem<S
      */
     private void addSequence() {
         OracleSequence sequence = new OracleSequence();
-        sequence.setSchema(this.dbName());
+        sequence.setDbName(this.dbName());
+        sequence.setSchema(this.schema());
         ShellOracleEventUtil.designSequence(sequence, this.parent());
     }
 

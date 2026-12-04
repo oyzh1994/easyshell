@@ -172,7 +172,7 @@ public class SqlServerDesignUiTest {
         id.setNullable(false);
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
-        ShellTableCreateParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> param = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<SqlServerTable> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id)));
         String sql = new SqlServerTableCreateSqlGenerator().generateSingle(param);
@@ -198,7 +198,7 @@ public class SqlServerDesignUiTest {
         trigger.setPolicy("AFTER INSERT");
         trigger.setDefinition("BEGIN INSERT INTO [LOG] ([VALUE]) VALUES ('a'); END;;");
 
-        ShellTableCreateParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> createParam = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<SqlServerTable> createParam = new ShellTableCreateParam<>(table);
         createParam.setTable(table);
         createParam.setColumns(DBColumns.of(List.of()));
         createParam.setTriggers(DBTriggers.of(List.of(trigger)));
@@ -207,7 +207,7 @@ public class SqlServerDesignUiTest {
         assertFalse(createSql.contains("END;;"));
 
         trigger.setChanged(true);
-        ShellTableAlertParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> alertParam = new ShellTableAlertParam<>(table);
+        ShellTableAlertParam<SqlServerTable> alertParam = new ShellTableAlertParam<>(table);
         alertParam.setTable(table);
         alertParam.setTriggers(DBTriggers.of(List.of(trigger)));
         String alertSql = new SqlServerTableAlertSqlGenerator().generateSingle(alertParam);

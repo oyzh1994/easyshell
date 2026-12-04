@@ -116,7 +116,7 @@ public abstract class ShellDBProcedureTreeItem<V extends RichTreeItemValue, T ex
     /**
      * 执行删除
      */
-    protected abstract void dropObject();
+    protected abstract void dropObject() throws Exception;
 
     /**
      * 删除后回调

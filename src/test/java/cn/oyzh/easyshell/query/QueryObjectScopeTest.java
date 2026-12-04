@@ -105,12 +105,12 @@ public class QueryObjectScopeTest {
         String pg = this.branch(source,
                 "if (source instanceof ShellPostgresqlSchemaTreeItem item)",
                 "if (source instanceof ShellSqlServerSchemaTreeItem item)");
-        assertTrue("PostgreSQL保存查询缺少库名", pg.contains("query.setDbName(item.databaseName());"));
+        assertTrue("PostgreSQL保存查询缺少库名", pg.contains("query.setDbName(item.dbName());"));
         assertTrue("PostgreSQL保存查询缺少模式名", pg.contains("query.setSchema(item.schema());"));
         String sqlServer = this.branch(source,
                 "if (source instanceof ShellSqlServerSchemaTreeItem item)",
                 "if (source instanceof ShellMysqlDatabaseTreeItem item)");
-        assertTrue("SqlServer保存查询缺少库名", sqlServer.contains("query.setDbName(item.databaseName());"));
+        assertTrue("SqlServer保存查询缺少库名", sqlServer.contains("query.setDbName(item.dbName());"));
         assertTrue("SqlServer保存查询缺少模式名", sqlServer.contains("query.setSchema(item.schema());"));
     }
 

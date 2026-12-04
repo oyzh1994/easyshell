@@ -64,6 +64,7 @@ import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import javafx.scene.control.TreeItem;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -129,10 +130,10 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         ShellDamengViewFactory.updateSchema(this.value(), this.parent());
     }
 
-    @Override
-    protected void dump() {
-        ShellDamengViewFactory.dumpData(this.client(), this.schema(), null, 1);
-    }
+//    @Override
+//    protected void dump() {
+//        ShellDamengViewFactory.dumpData(this.client(), this.schema(), null, 1);
+//    }
 
     @Override
     protected void runSqlFile() {
@@ -327,7 +328,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param param 创建表参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public void createTable(ShellTableCreateParam<?> param) {
         this.client().createTable(param);
     }
 
@@ -342,8 +343,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public ShellTableCreateParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> createTableParam(DamengTable table, DBColumns<DamengColumn> columns, DBIndexs<DamengIndex> indexes, DBForeignKeys<DamengForeignKey> foreignKeys, DBTriggers<DamengTrigger> triggers, DBChecks<DamengCheck> checks) {
-        ShellTableCreateParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> param = new ShellTableCreateParam<>(table);
+    public ShellTableCreateParam<DamengTable > createTableParam(DamengTable table, DBColumns<DamengColumn> columns, DBIndexs<DamengIndex> indexes, DBForeignKeys<DamengForeignKey> foreignKeys, DBTriggers<DamengTrigger> triggers, DBChecks<DamengCheck> checks) {
+        ShellTableCreateParam<DamengTable > param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -372,7 +373,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param param 修改表参数
      */
-    public void alterTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public void alterTable(ShellTableAlertParam<?> param) {
         this.client().alertTable(param);
     }
 
@@ -387,8 +388,8 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public ShellTableAlertParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> alterTableParam(DamengTable table, DBColumns<DamengColumn> columns, DBIndexs<DamengIndex> indexes, DBForeignKeys<DamengForeignKey> foreignKeys, DBTriggers<DamengTrigger> triggers, DBChecks<DamengCheck> checks) {
-        ShellTableAlertParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> param = new ShellTableAlertParam<>(table);
+    public ShellTableAlertParam<DamengTable> alterTableParam(DamengTable table, DBColumns<DamengColumn> columns, DBIndexs<DamengIndex> indexes, DBForeignKeys<DamengForeignKey> foreignKeys, DBTriggers<DamengTrigger> triggers, DBChecks<DamengCheck> checks) {
+        ShellTableAlertParam<DamengTable> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -427,7 +428,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newTableName 新表名称
      */
     public void renameTable(String oldTableName, String newTableName) {
-        this.client().renameTable(this.scopeDatabase(), this.schema(), oldTableName, newTableName);
+        this.client().renameTable(this.dbName(), this.schema(), oldTableName, newTableName);
     }
 
     /**
@@ -437,7 +438,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newViewName 新视图名称
      */
     public void renameView(String oldViewName, String newViewName) {
-        this.client().renameView(this.schema(), oldViewName, newViewName);
+        this.client().renameView(this.dbName(),this.schema(), oldViewName, newViewName);
     }
 
     /**
@@ -447,7 +448,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newFunctionName 新函数名称
      */
     public void renameFunction(String oldFunctionName, String newFunctionName) {
-        this.client().renameFunction(this.schema(), oldFunctionName, newFunctionName);
+        this.client().renameFunction(this.dbName(),this.schema(), oldFunctionName, newFunctionName);
     }
 
     /**
@@ -457,7 +458,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newProcedureName 新过程名称
      */
     public void renameProcedure(String oldProcedureName, String newProcedureName) {
-        this.client().renameProcedure(this.schema(), oldProcedureName, newProcedureName);
+        this.client().renameProcedure(this.dbName(),this.schema(), oldProcedureName, newProcedureName);
     }
 
     /**
@@ -466,7 +467,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param tableName 表名称
      */
     public void clearTable(String tableName) {
-        this.client().clearTable(this.scopeDatabase(), this.schema(), tableName);
+        this.client().clearTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -475,7 +476,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param tableName 表名称
      */
     public void truncateTable(String tableName) {
-        this.client().truncateTable(this.scopeDatabase(), this.schema(), tableName);
+        this.client().truncateTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -484,7 +485,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param tableName 表名称
      */
     public void dropTable(String tableName) {
-        this.client().dropTable(this.scopeDatabase(), this.schema(), tableName);
+        this.client().dropTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -504,7 +505,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 执行结果
      */
     public ShellDamengExecuteResult executeSingleSql(String sql) {
-        return this.client().executeSingleSql(this.schema(), sql);
+        return this.client().executeSingleSql(this.dbName(),this.schema(), sql);
     }
 
     /**
@@ -514,7 +515,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 解析结果
      */
     public DBQueryResults<ShellDamengExplainResult> explainSql(String sql) {
-        return this.client().explainSql(this.schema(), sql);
+        return (DBQueryResults<ShellDamengExplainResult>) this.client().explainSql(this.dbName(), this.schema(), sql);
     }
 
     /**
@@ -546,7 +547,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param function 函数对象
      */
-    public void dropFunction(DamengFunction function) {
+    public void dropFunction(DamengFunction function) throws Exception {
         this.client().dropFunction(function);
     }
 
@@ -557,7 +558,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 函数对象
      */
     public DamengFunction selectFunction(String functionName) {
-        return this.client().selectFunction(this.scopeDatabase(), this.schema(), functionName);
+        return this.client().selectFunction(this.dbName(), this.schema(), functionName);
     }
 
     /**
@@ -567,7 +568,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 过程对象
      */
     public DamengProcedure selectProcedure(String procedureName) {
-        return this.client().selectProcedure(this.scopeDatabase(), this.schema(), procedureName);
+        return this.client().selectProcedure(this.dbName(), this.schema(), procedureName);
     }
 
     /**
@@ -597,7 +598,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param procedure 过程对象
      */
-    public void dropProcedure(DamengProcedure procedure) {
+    public void dropProcedure(DamengProcedure procedure) throws Exception {
         this.client().dropProcedure(procedure);
     }
 
@@ -608,7 +609,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 视图对象
      */
     public DamengView selectView(String viewName) {
-        return this.client().selectView(this.scopeDatabase(), this.schema(), viewName);
+        return this.client().selectView(this.dbName(), this.schema(), viewName);
     }
 
     /**
@@ -618,7 +619,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表对象
      */
     public DamengTable selectTable(String tableName) {
-        return this.client().selectTable(this.scopeDatabase(), this.schema(), tableName);
+        return this.client().selectTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -688,7 +689,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表检查约束列表
      */
     public List<DamengCheck> checks(String tableName) {
-        return this.client().selectChecks(this.scopeDatabase(), this.schema(), tableName);
+        return this.client().selectChecks(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -698,7 +699,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表触发器列表
      */
     public List<DamengTrigger> triggers(String tableName) {
-        return this.client().selectTriggers(this.scopeDatabase(), this.schema(), tableName);
+        return this.client().selectTriggers(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -721,7 +722,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表索引列表
      */
     public List<DamengIndex> indexes(String tableName) {
-        return this.client().selectIndexes(this.scopeDatabase(), this.schema(), tableName);
+        return this.client().selectIndexes(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -731,7 +732,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表外键列表
      */
     public List<DamengForeignKey> foreignKeys(String tableName) {
-        return this.client().selectForeignKeys(this.scopeDatabase(), this.schema(), tableName);
+        return this.client().selectForeignKeys(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -810,7 +811,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param sequence 序列对象
      */
-    public void dropSequence(DamengSequence sequence) {
+    public void dropSequence(DamengSequence sequence) throws SQLException {
         this.client().dropSequence(sequence);
     }
 
@@ -875,27 +876,27 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectTypes(this.scopeDatabase(), this.typeScope());
+        return this.client().selectTypes(this.dbName(), this.typeScope());
     }
 
     @Override
     public String selectTypeDefinition(String typeName) {
-        return this.client().selectTypeDefinition(this.scopeDatabase(), this.typeScope(), typeName);
+        return this.client().selectTypeDefinition(this.dbName(), this.typeScope(), typeName);
     }
 
     @Override
     public void executeTypeSql(List<String> sqlList) {
-        this.client().executeTypeSql(this.scopeDatabase(), this.typeScope(), sqlList);
+        this.client().executeTypeSql(this.dbName(), this.typeScope(), sqlList);
     }
 
     @Override
     public boolean existType(String typeName) {
-        return this.client().existType(this.scopeDatabase(), this.typeScope(), typeName);
+        return this.client().existType(this.dbName(), this.typeScope(), typeName);
     }
 
     @Override
     public void dropType(String typeName, String objectType) {
-        this.client().dropType(this.scopeDatabase(), this.typeScope(), typeName, objectType);
+        this.client().dropType(this.dbName(), this.typeScope(), typeName, objectType);
     }
 
     @Override

@@ -98,7 +98,7 @@ public class ShellDb2SequenceTreeItem extends ShellDBSequenceTreeItem<ShellDBObj
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropSequence(this.value());
     }
 

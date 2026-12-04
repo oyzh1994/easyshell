@@ -46,7 +46,7 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      */
     private String ownerDbName() {
         ShellPostgresqlSchemaTreeItem schemaItem = this.scopeItem();
-        return schemaItem == null ? null : schemaItem.databaseName();
+        return schemaItem == null ? null : schemaItem.dbName();
     }
 
     /**
@@ -239,11 +239,11 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
         param.setFilters(filters);
         param.setColumns(columns);
         param.setStart(pageNo * limit);
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setDbName(this.ownerDbName());
         param.setTableName(this.viewName());
-        List<PostgresqlRecord> records = this.client().viewRecords(
-                this.ownerDbName(), this.dbName(), this.viewName(), pageNo * limit, limit, filters, columns);
+        List<PostgresqlRecord> records = this.client().viewRecords(param);
         long count = this.client().selectRecordCount(param);
         Paging<PostgresqlRecord> paging = new Paging<>(records, limit, count);
         paging.currentPage(pageNo);
@@ -270,7 +270,8 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
     public long insertRecord(DBRecordData recordData, PostgresqlRecordPrimaryKey primaryKey) {
         ShellRecordInsertParam<PostgresqlRecordPrimaryKey> param = new ShellRecordInsertParam<>(this.ownerDbName(), this.dbName());
         param.setRecord(recordData);
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setDbName(this.ownerDbName());
         param.setPrimaryKey(primaryKey);
         param.setTableName(this.viewName());
@@ -286,7 +287,8 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
     public long deleteRecord(DBRecordData recordData) {
         ShellRecordDeleteParam<PostgresqlRecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.ownerDbName(), this.dbName());
         param.setRecord(recordData);
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setDbName(this.ownerDbName());
         param.setTableName(this.viewName());
         return this.client().deleteRecord(param);
@@ -300,7 +302,8 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      */
     public long deleteRecord(PostgresqlRecordPrimaryKey primaryKey) {
         ShellRecordDeleteParam<PostgresqlRecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.ownerDbName(), this.dbName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setDbName(this.ownerDbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -315,7 +318,8 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      */
     public PostgresqlRecord selectRecord(PostgresqlRecordPrimaryKey primaryKey) {
         ShellRecordSelectParam<PostgresqlColumn, PostgresqlRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.ownerDbName(), this.dbName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setDbName(this.ownerDbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -331,7 +335,8 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      */
     public long updateRecord(DBRecordData recordData, PostgresqlRecordPrimaryKey primaryKey) {
         ShellRecordUpdateParam<PostgresqlRecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.ownerDbName(), this.dbName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setDbName(this.ownerDbName());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
@@ -348,7 +353,8 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      */
     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
         ShellRecordUpdateParam<PostgresqlRecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.ownerDbName(), this.dbName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setDbName(this.ownerDbName());
         param.setTableName(this.viewName());
         param.setUpdateRecord(recordData);

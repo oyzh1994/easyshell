@@ -60,7 +60,8 @@ public class ShellDamengFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<S
      */
     private void addFunction() {
         DamengFunction function = new DamengFunction();
-        function.setSchema(this.dbName());
+        function.setDbName(this.dbName());
+        function.setSchema(this.schema());
         ShellDamengEventUtil.designFunction(function, this.parent());
     }
 

@@ -175,7 +175,7 @@ public class SqlServerIntegrationTest {
         assertTrue(client.<SqlServerSchema>selectSchemas().stream()
                 .anyMatch(schema -> SOURCE_SCHEMA.equals(schema.getName())));
         assertNotNull(client.selectTable(null, SOURCE_SCHEMA, table));
-        var plan = client.explainSql(SOURCE_SCHEMA, "SELECT * FROM [EASYSHELL_SRC].["
+        var plan = client.explainSql(null, SOURCE_SCHEMA, "SELECT * FROM [EASYSHELL_SRC].["
                 + table + "]");
         assertTrue(plan.isSuccess());
         assertTrue(plan.getResults().getFirst().isSuccess());
@@ -334,13 +334,13 @@ public class SqlServerIntegrationTest {
 
         String schemaName = "EASYSHELL_DROP_TEST";
         if (client.existSchema(schemaName)) {
-            client.dropSchema(schemaName);
+            client.dropSchema(null, schemaName);
         }
         SqlServerSchema schema = new SqlServerSchema();
         schema.setName(schemaName);
         client.createSchema(schema);
         assertTrue(client.existSchema(schemaName));
-        assertTrue(client.dropSchema(schemaName));
+        assertTrue(client.dropSchema(null, schemaName));
         assertFalse(client.existSchema(schemaName));
     }
 
@@ -1193,7 +1193,7 @@ public class SqlServerIntegrationTest {
         trigger.setDefinition("INSERT INTO [EASYSHELL_SRC].[" + triggerLog
                 + "] ([SOURCE_ID]) SELECT [ID] FROM inserted;");
 
-        ShellTableCreateParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> createParam = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<SqlServerTable> createParam = new ShellTableCreateParam<>(table);
         createParam.setTable(table);
         createParam.setColumns(DBColumns.of(List.of(id, name, amount, computed)));
         createParam.setIndexes(DBIndexs.of(List.of(index)));
@@ -1255,7 +1255,7 @@ public class SqlServerIntegrationTest {
         SqlServerTable alertTable = new SqlServerTable();
         alertTable.setSchema(SOURCE_SCHEMA);
         alertTable.setName(tableName);
-        ShellTableAlertParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> alertParam = new ShellTableAlertParam<>(alertTable);
+        ShellTableAlertParam<SqlServerTable> alertParam = new ShellTableAlertParam<>(alertTable);
         alertParam.setTable(alertTable);
         alertParam.setColumns(DBColumns.of(createdColumns));
         alertParam.setIndexes(DBIndexs.of(List.of(addedIndex)));
@@ -1303,7 +1303,7 @@ public class SqlServerIntegrationTest {
         SqlServerTable table = new SqlServerTable();
         table.setSchema(SOURCE_SCHEMA);
         table.setName(tableName);
-        ShellTableAlertParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> param = new ShellTableAlertParam<>(table);
+        ShellTableAlertParam<SqlServerTable> param = new ShellTableAlertParam<>(table);
         List<String> originalPrimaryKeys = client.selectPrimaryKeys(null, SOURCE_SCHEMA, tableName);
         param.setTable(table);
         param.setColumns(DBColumns.of(columns));
@@ -1402,7 +1402,7 @@ public class SqlServerIntegrationTest {
                         + tableTypeName + "]");
                 client.executeSqlSimple(schema, "DROP TYPE IF EXISTS [" + schema + "].["
                         + typeName + "]");
-                client.dropSchema(schema);
+                client.dropSchema(null, schema);
             }
             SqlServerSchema sqlServerSchema = new SqlServerSchema();
             sqlServerSchema.setName(schema);
@@ -1464,7 +1464,7 @@ public class SqlServerIntegrationTest {
                     + tableTypeName + "]");
             client.executeSqlSimple(schema, "DROP TYPE IF EXISTS [" + schema + "].["
                     + typeName + "]");
-            client.dropSchema(schema);
+            client.dropSchema(null, schema);
         }
     }
 

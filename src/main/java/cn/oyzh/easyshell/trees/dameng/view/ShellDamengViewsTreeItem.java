@@ -60,7 +60,8 @@ public class ShellDamengViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBOb
      */
     private void addView() {
         DamengView view = new DamengView();
-        view.setSchema(this.dbName());
+        view.setDbName(this.dbName());
+        view.setSchema(this.schema());
         ShellDamengEventUtil.designView(view, this.parent());
     }
 

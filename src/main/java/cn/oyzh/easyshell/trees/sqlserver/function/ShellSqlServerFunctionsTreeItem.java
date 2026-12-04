@@ -35,9 +35,9 @@ public class ShellSqlServerFunctionsTreeItem extends ShellDBFunctionGroupTreeIte
 
     @Override
     protected List<SqlServerFunction> selectItems() {
-        // 注意：父节点是模式节点，dbName() 返回的是模式名，库名需通过 databaseName() 获取
+        // 注意：父节点是模式节点，dbName() 返回的是模式名，库名需通过 dbName() 获取
         ShellSqlServerSchemaTreeItem parent = this.parent();
-        return this.client().selectFunctionsSimple(parent == null ? null : parent.databaseName(), this.dbName());
+        return this.client().selectFunctionsSimple(parent == null ? null : parent.dbName(), this.dbName());
     }
 
     @Override
@@ -62,8 +62,8 @@ public class ShellSqlServerFunctionsTreeItem extends ShellDBFunctionGroupTreeIte
      */
     private void addFunction() {
         SqlServerFunction function = new SqlServerFunction();
-        function.setDbName(this.parent().databaseName());
-        function.setSchema(this.dbName());
+        function.setDbName(this.dbName());
+        function.setSchema(this.schema());
         ShellSqlServerEventUtil.designFunction(function, this.parent());
     }
 

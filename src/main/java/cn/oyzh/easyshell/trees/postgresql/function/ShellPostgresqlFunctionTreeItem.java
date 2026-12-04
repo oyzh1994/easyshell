@@ -32,7 +32,7 @@ public class ShellPostgresqlFunctionTreeItem extends ShellDBFunctionTreeItem<She
      */
     private String ownerDbName() {
         ShellPostgresqlSchemaTreeItem schemaItem = this.scopeItem();
-        return schemaItem == null ? null : schemaItem.databaseName();
+        return schemaItem == null ? null : schemaItem.dbName();
     }
 
     /**
@@ -108,7 +108,7 @@ public class ShellPostgresqlFunctionTreeItem extends ShellDBFunctionTreeItem<She
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropFunction(this.value());
     }
 

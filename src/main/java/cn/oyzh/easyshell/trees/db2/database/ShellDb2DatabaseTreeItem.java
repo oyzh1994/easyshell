@@ -280,7 +280,7 @@ public class ShellDb2DatabaseTreeItem extends ShellDBTreeItem<ShellDBScopeTreeIt
      * @return 是否成功
      */
     public boolean dropSchema(String schemaName) {
-        return this.client().dropSchema(schemaName);
+        return this.client().dropSchema(this.dbName(), schemaName);
     }
 
     /**

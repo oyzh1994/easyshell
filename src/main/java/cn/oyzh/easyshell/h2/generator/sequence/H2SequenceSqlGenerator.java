@@ -7,6 +7,7 @@ import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * H2 序列 SQL 生成器。
@@ -35,14 +36,12 @@ public final class H2SequenceSqlGenerator {
         StringBuilder sql = new StringBuilder("ALTER SEQUENCE ")
                 .append(H2GeneratorUtil.qualified(sequence.getSchema(), originalName));
         int optionStart = sql.length();
-        String currentValue = original == null ? null
-                : StringUtil.blankToDefault(original.getCurrentValue(), original.getStartValue());
-        boolean restart = original == null
-                || !StringUtil.equals(currentValue, sequence.getStartValue());
+        BigInteger currentValue = original == null ? null : original.getCurrentVal();
+        boolean restart = original == null || !Objects.equals(currentValue, sequence.getCurrentVal());
         boolean updateStart = original != null
-                && StringUtil.isNotBlank(sequence.getStartValue())
-                && !inRange(original.getStartValue(),
-                sequence.getMinimumValue(), sequence.getMaximumValue());
+                && sequence.getCurrentVal() != null
+                && !inRange(original.getCurrentVal(),
+                sequence.getMinVal(), sequence.getMaxVal());
         appendOptions(sql, sequence, false, updateStart, restart);
         if (sql.length() == optionStart) {
             return scripts;
@@ -53,23 +52,23 @@ public final class H2SequenceSqlGenerator {
 
     private static void appendOptions(StringBuilder sql, H2Sequence sequence,
                                       boolean create, boolean updateStart, boolean restart) {
-        if (updateStart && StringUtil.isNotBlank(sequence.getStartValue())) {
-            sql.append(" START WITH ").append(sequence.getStartValue().trim());
+        if (updateStart && sequence.getCurrentVal() != null) {
+            sql.append(" START WITH ").append(sequence.getCurrentVal());
         }
-        if (restart && StringUtil.isNotBlank(sequence.getStartValue())) {
-            sql.append(" RESTART WITH ").append(sequence.getStartValue().trim());
+        if (restart && sequence.getCurrentVal() != null) {
+            sql.append(" RESTART WITH ").append(sequence.getCurrentVal());
         }
-        if (StringUtil.isNotBlank(sequence.getIncrement())) {
-            sql.append(" INCREMENT BY ").append(sequence.getIncrement().trim());
+        if (sequence.getIncrementBy() != null) {
+            sql.append(" INCREMENT BY ").append(sequence.getIncrementBy());
         }
-        if (StringUtil.isNotBlank(sequence.getMinimumValue())) {
-            sql.append(" MINVALUE ").append(sequence.getMinimumValue().trim());
+        if (sequence.getMinVal() != null) {
+            sql.append(" MINVALUE ").append(sequence.getMinVal());
         }
-        if (StringUtil.isNotBlank(sequence.getMaximumValue())) {
-            sql.append(" MAXVALUE ").append(sequence.getMaximumValue().trim());
+        if (sequence.getMaxVal() != null) {
+            sql.append(" MAXVALUE ").append(sequence.getMaxVal());
         }
-        if (StringUtil.isNotBlank(sequence.getCacheSize())) {
-            sql.append(" CACHE ").append(sequence.getCacheSize().trim());
+        if (sequence.getCacheSize() != null) {
+            sql.append(" CACHE ").append(sequence.getCacheSize());
         }
         if (sequence.isCycle()) {
             sql.append(" CYCLE");
@@ -90,11 +89,11 @@ public final class H2SequenceSqlGenerator {
         if (sequence == null) {
             throw new IllegalArgumentException("Sequence is required");
         }
-        BigInteger minimum = number(sequence.getMinimumValue(), "minimum value");
-        BigInteger maximum = number(sequence.getMaximumValue(), "maximum value");
-        BigInteger increment = number(sequence.getIncrement(), "increment");
-        BigInteger cache = number(sequence.getCacheSize(), "cache size");
-        BigInteger target = number(sequence.getStartValue(), "start value");
+        BigInteger minimum = sequence.getMinVal();
+        BigInteger maximum = sequence.getMaxVal();
+        BigInteger increment = sequence.getIncrementBy();
+        BigInteger cache = sequence.getCacheSize();
+        BigInteger target = sequence.getCurrentVal();
         if (minimum != null && maximum != null && minimum.compareTo(maximum) > 0) {
             throw new IllegalArgumentException(
                     "Sequence minimum value cannot be greater than maximum value");
@@ -112,38 +111,38 @@ public final class H2SequenceSqlGenerator {
             requireInRange(target, minimum, maximum, "start value");
         }
         if (original != null) {
-            String currentText = StringUtil.blankToDefault(
-                    original.getCurrentValue(), original.getStartValue());
-            BigInteger current = number(currentText, "current value");
-            boolean restarted = sequence.getStartValue() != null
-                    && !StringUtil.equals(currentText, sequence.getStartValue());
+            BigInteger current = original.getCurrentVal();
+            boolean restarted = sequence.getCurrentVal() != null
+                    && !Objects.equals(current, sequence.getCurrentVal());
             requireInRange(restarted ? target : current,
                     minimum, maximum, "current value");
         }
     }
 
-    private static boolean inRange(String value, String minimumText, String maximumText) {
-        BigInteger number = number(value, "value");
-        if (number == null) {
+    private static boolean inRange(BigInteger value, BigInteger minimum, BigInteger maximum) {
+        if (value == null) {
             return true;
         }
-        BigInteger minimum = number(minimumText, "minimum value");
-        BigInteger maximum = number(maximumText, "maximum value");
-        return (minimum == null || number.compareTo(minimum) >= 0)
-                && (maximum == null || number.compareTo(maximum) <= 0);
+        return (minimum == null || value.compareTo(minimum) >= 0)
+                && (maximum == null || value.compareTo(maximum) <= 0);
     }
 
     private static void requireInRange(BigInteger value, BigInteger minimum,
                                        BigInteger maximum, String name) {
-        if (value != null
-                && ((minimum != null && value.compareTo(minimum) < 0)
-                || (maximum != null && value.compareTo(maximum) > 0))) {
+        if (value != null && !inRange(value, minimum, maximum)) {
             throw new IllegalArgumentException(
                     "Sequence " + name + " must be between minimum and maximum values");
         }
     }
 
-    private static BigInteger number(String value, String name) {
+    /**
+     * 解析序列数值。
+     *
+     * @param value 数值文本
+     * @param name  属性名称
+     * @return 数值，文本为空时返回 {@code null}
+     */
+    public static BigInteger number(String value, String name) {
         if (StringUtil.isBlank(value)) {
             return null;
         }

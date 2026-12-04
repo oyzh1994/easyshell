@@ -60,7 +60,8 @@ public class ShellDb2SequencesTreeItem extends ShellDBSequenceGroupTreeItem<Shel
      */
     private void addSequence() {
         Db2Sequence sequence = new Db2Sequence();
-        sequence.setSchema(this.dbName());
+        sequence.setDbName(this.dbName());
+        sequence.setSchema(this.schema());
         ShellDb2EventUtil.designSequence(sequence, this.parent());
     }
 

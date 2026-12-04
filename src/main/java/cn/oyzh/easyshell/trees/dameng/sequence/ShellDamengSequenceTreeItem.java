@@ -17,6 +17,8 @@ import cn.oyzh.fx.gui.tree.view.RichTreeView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.window.StageManager;
 
+import java.sql.SQLException;
+
 /**
  * Dameng数据库树序列节点
  *
@@ -98,7 +100,7 @@ public class ShellDamengSequenceTreeItem extends ShellDBSequenceTreeItem<ShellDB
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws SQLException {
         this.dbItem().dropSequence(this.value());
     }
 

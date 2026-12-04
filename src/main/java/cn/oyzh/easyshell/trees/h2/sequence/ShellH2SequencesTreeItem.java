@@ -69,7 +69,8 @@ public class ShellH2SequencesTreeItem extends ShellDBSequenceGroupTreeItem<Shell
      */
     private void addSequence() {
         H2Sequence sequence = new H2Sequence();
-        sequence.setSchema(this.dbName());
+        sequence.setDbName(this.dbName());
+        sequence.setSchema(this.schema());
         this.parent().parent().tabPane().openSequenceDesign(sequence, this);
     }
 

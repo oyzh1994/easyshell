@@ -51,7 +51,7 @@ public class DamengGeneratedColumnIntegrationTest {
         ShellDamengColumnUtil.init();
         client = openClient();
         if (client.existSchema(SCHEMA)) {
-            client.dropSchema(SCHEMA);
+            client.dropSchema(null, SCHEMA);
         }
         DamengSchema schema = new DamengSchema();
         schema.setName(SCHEMA);
@@ -62,7 +62,7 @@ public class DamengGeneratedColumnIntegrationTest {
     public static void tearDown() {
         try {
             if (client != null && client.existSchema(SCHEMA)) {
-                client.dropSchema(SCHEMA);
+                client.dropSchema(null, SCHEMA);
             }
         } finally {
             if (client != null) {
@@ -82,7 +82,7 @@ public class DamengGeneratedColumnIntegrationTest {
         generated.setGeneratedExpression("CONCAT(\"SOURCE\", '-generated')");
         generated.normalizeGeneratedAttributes();
 
-        ShellTableCreateParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> param = new ShellTableCreateParam<>(table(tableName));
+        ShellTableCreateParam<DamengTable> param = new ShellTableCreateParam<>(table(tableName));
         param.setTable(table(tableName));
         param.setColumns(DBColumns.of(List.of(id, source, generated)));
         client.createTable(param);
@@ -155,7 +155,7 @@ public class DamengGeneratedColumnIntegrationTest {
         List<DamengColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
                 ? column : candidate);
-        ShellTableAlertParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> param = new ShellTableAlertParam<>(table(tableName));
+        ShellTableAlertParam<DamengTable> param = new ShellTableAlertParam<>(table(tableName));
         param.setTable(table(tableName));
         param.setColumns(DBColumns.of(columns));
         client.alertTable(param);

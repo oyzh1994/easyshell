@@ -171,7 +171,12 @@ public class MariadbClientIntegrationTest {
         viewParam.setView(view);
         client.createView(viewParam);
         assertTrue(client.existView(DB_NAME, null, "mariadb_it_view"));
-        assertEquals(1, client.viewRecords(DB_NAME, "mariadb_it_view", 0L, 10L, null).size());
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> viewParam2 =
+                new ShellRecordSelectParam<>(DB_NAME, null);
+        viewParam2.setTableName("mariadb_it_view");
+        viewParam2.setStart(0L);
+        viewParam2.setLimit(10L);
+        assertEquals(1, client.viewRecords(viewParam2).size());
 
         MariadbFunction function = function("mariadb_it_function");
         function.setDefinition("RETURN 42");
@@ -210,7 +215,7 @@ public class MariadbClientIntegrationTest {
         assertTrue(queryResults.isSuccess());
         assertEquals(2, queryResults.getResults().size());
         assertTrue(queryResults.getResults().stream().allMatch(ShellMariadbExecuteResult::isSuccess));
-        assertNotNull(client.explainSql(DB_NAME, "SELECT * FROM `items`"));
+        assertNotNull(client.explainSql(DB_NAME, null, "SELECT * FROM `items`"));
 
         primaryKey.setData(primaryKey.getReturnData());
         ShellRecordDeleteParam<MariadbRecordPrimaryKey> deleteParam = new ShellRecordDeleteParam<>(DB_NAME, null);

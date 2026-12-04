@@ -60,7 +60,8 @@ public class ShellDb2ViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBObjec
      */
     private void addView() {
         Db2View view = new Db2View();
-        view.setSchema(this.dbName());
+        view.setDbName(this.dbName());
+        view.setSchema(this.schema());
         ShellDb2EventUtil.designView(view, this.parent());
     }
 

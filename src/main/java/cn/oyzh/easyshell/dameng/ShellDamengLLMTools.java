@@ -1,10 +1,10 @@
 package cn.oyzh.easyshell.dameng;
 
-import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.easyshell.llm.LLMDBToolsUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
-import cn.oyzh.easyshell.llm.tool.LLMTools;
 import cn.oyzh.easyshell.llm.LLMUtil;
+import cn.oyzh.easyshell.llm.tool.LLMTools;
+import cn.oyzh.fx.db.DBRawQueryResults;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 
@@ -242,7 +242,7 @@ public class ShellDamengLLMTools implements LLMTools {
             return "Schema and SQL are required.";
         }
         try {
-            return LLMDBToolsUtil.format(this.client.explainSql(schema, sql));
+            return LLMDBToolsUtil.format(this.client.explainSql(null, schema, sql));
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }

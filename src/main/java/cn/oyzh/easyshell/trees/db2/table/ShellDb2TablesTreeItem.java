@@ -86,7 +86,8 @@ public class ShellDb2TablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBObj
      */
     private void addTable() {
         Db2Table table = new Db2Table();
-        table.setSchema(this.dbName());
+        table.setDbName(this.dbName());
+        table.setSchema(this.schema());
         ShellDb2EventUtil.designTable(table, this.parent());
     }
 

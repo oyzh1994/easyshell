@@ -60,7 +60,8 @@ public class ShellDb2ProceduresTreeItem extends ShellDBProcedureGroupTreeItem<Sh
      */
     private void addProcedure() {
         Db2Procedure procedure = new Db2Procedure();
-        procedure.setSchema(this.dbName());
+        procedure.setDbName(this.dbName());
+        procedure.setSchema(this.schema());
         ShellDb2EventUtil.designProcedure(procedure, this.parent());
     }
 

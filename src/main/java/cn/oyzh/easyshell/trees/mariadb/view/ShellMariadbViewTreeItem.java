@@ -162,7 +162,7 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
      * @return 视图列列表
      */
     public DBColumns<MariadbColumn> columns() {
-        return new DBColumns<>(this.client().viewColumns(this.dbName(), this.viewName()));
+        return new DBColumns<>(this.client().viewColumns(this.dbName(), null, this.viewName()));
     }
 
     /**
@@ -203,7 +203,7 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
         param.setStart(pageNo * limit);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
-        List<MariadbRecord> records = this.client().viewRecords(this.dbName(), this.viewName(), pageNo * limit, limit, filters, columns);
+        List<MariadbRecord> records = this.client().viewRecords(param);
         long count = this.client().selectRecordCount(param);
         Paging<MariadbRecord> paging = new Paging<>(records, limit, count);
         paging.currentPage(pageNo);

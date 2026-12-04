@@ -14,6 +14,7 @@ import org.junit.Test;
 
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.math.BigInteger;
 import java.util.List;
 import java.util.Map;
 
@@ -220,17 +221,17 @@ public class H2GeneratorSqlTest {
         H2Sequence sequence = new H2Sequence();
         sequence.setSchema("PUBLIC");
         sequence.setName("SEQ_ORDER");
-        sequence.setStartValue("14");
-        sequence.setMinimumValue("1");
-        sequence.setMaximumValue("999");
-        sequence.setIncrement("1");
-        sequence.setCacheSize("7");
+        sequence.setCurrentVal(BigInteger.valueOf(14));
+        sequence.setMinVal(BigInteger.ONE);
+        sequence.setMaxVal(BigInteger.valueOf(999));
+        sequence.setIncrementBy(BigInteger.ONE);
+        sequence.setCacheSize(BigInteger.valueOf(7));
 
         String sql = H2SequenceSqlGenerator.create(sequence);
         assertTrue(sql, sql.contains("START WITH 14"));
         assertTrue(sql, sql.contains("CACHE 7"));
 
-        sequence.setMinimumValue("121");
+        sequence.setMinVal(BigInteger.valueOf(121));
         assertThrows(IllegalArgumentException.class,
                 () -> H2SequenceSqlGenerator.create(sequence));
     }

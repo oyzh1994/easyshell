@@ -39,7 +39,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void _generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    private void _generate(ShellTableAlertParam<?> param) {
         PostgresqlTable table = (PostgresqlTable) param.getTable();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.POSTGRESQL);
         // 修改字段
@@ -91,7 +91,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void triggerHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    protected void triggerHandle(ShellTableAlertParam<?> param) {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         String schema = param.getSchema();
         String tableFullName = DBUtil.wrap(schema, param.tableName(), DBDialect.POSTGRESQL);
@@ -159,7 +159,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void columnHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    protected void columnHandle(ShellTableAlertParam<?> param) {
         StringBuilder builder;
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.POSTGRESQL);
 
@@ -317,7 +317,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void primaryKeyHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    protected void primaryKeyHandle(ShellTableAlertParam<?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.POSTGRESQL);
@@ -358,7 +358,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void indexHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    protected void indexHandle(ShellTableAlertParam<?> param) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.POSTGRESQL);
 
@@ -409,7 +409,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void foreignKeyHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    protected void foreignKeyHandle(ShellTableAlertParam<?> param) {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.POSTGRESQL);
@@ -470,7 +470,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void checkHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    protected void checkHandle(ShellTableAlertParam<?> param) {
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.POSTGRESQL);
         DBChecks<? extends DBCheck> checks = param.getChecks();
@@ -615,7 +615,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public List<String> generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public List<String> generate(ShellTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -626,7 +626,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public String generateSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public String generateSingle(ShellTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -637,7 +637,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public static List<String> generateSql(ShellTableAlertParam<?> param) {
         return new PostgresqlTableAlertSqlGenerator().generate(param);
     }
 
@@ -647,7 +647,7 @@ public class PostgresqlTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public static String generateSqlSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public static String generateSqlSingle(ShellTableAlertParam<?> param) {
         return new PostgresqlTableAlertSqlGenerator().generateSingle(param);
     }
 

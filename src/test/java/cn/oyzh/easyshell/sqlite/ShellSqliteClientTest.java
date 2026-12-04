@@ -196,7 +196,11 @@ public class ShellSqliteClientTest {
                             + "INSERT INTO item(name) VALUES('view row'), (NULL), ('NULL');"
                             + "CREATE VIEW item_view AS SELECT id, name FROM item;"));
 
-            List<SQLiteRecord> records = client.viewRecords("main", "item_view", 0L, 10L, null);
+            ShellRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> viewParam = new ShellRecordSelectParam<>("main", null);
+            viewParam.setTableName("item_view");
+            viewParam.setStart(0L);
+            viewParam.setLimit(10L);
+            List<SQLiteRecord> records = client.viewRecords(viewParam);
             assertEquals(3, records.size());
             SQLiteRecord record = records.stream()
                     .filter(item -> "view row".equals(item.getProperty("name").getValue()))

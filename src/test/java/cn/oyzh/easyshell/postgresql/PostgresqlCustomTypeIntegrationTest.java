@@ -62,7 +62,7 @@ public class PostgresqlCustomTypeIntegrationTest {
         if (client != null) {
             for (String schema : List.of(SOURCE_SCHEMA, TARGET_SCHEMA)) {
                 if (client.existSchema(schema)) {
-                    client.dropSchema(schema);
+                    client.dropSchema(null, schema);
                 }
             }
             client.close();
@@ -132,7 +132,7 @@ public class PostgresqlCustomTypeIntegrationTest {
 
     private static void recreateSchema(String schema) {
         if (client.existSchema(schema)) {
-            client.dropSchema(schema);
+            client.dropSchema(null, schema);
         }
         PostgresqlSchema postgresqlSchema = new PostgresqlSchema();
         postgresqlSchema.setName(schema);

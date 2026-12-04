@@ -282,7 +282,7 @@ public class H2ComplexTableIntegrationTest {
         remark.setCreated(true);
         editColumns.add(remark);
         H2Table target = new H2Table("DEMO_COMPLEX_EDIT");
-        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableAlertParam<>(target);
+        ShellTableAlertParam<H2Table> param = new ShellTableAlertParam<>(target);
         param.setTable(target);
         param.setColumns(DBColumns.of(editColumns));
         param.getTable().setOriginalName("DEMO_COMPLEX_EDIT");

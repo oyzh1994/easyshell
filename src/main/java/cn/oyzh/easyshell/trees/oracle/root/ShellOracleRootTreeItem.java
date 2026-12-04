@@ -159,11 +159,11 @@ public class ShellOracleRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
     /**
      * 删除模式
      *
-     * @param dbName 模式名称
+     * @param schema 模式名称
      * @return 是否成功
      */
-    public boolean dropSchema(String dbName) {
-        return this.client().dropSchema(dbName);
+    public boolean dropSchema(String schema) {
+        return this.client().dropSchema(this.dbName(), schema);
     }
 
     /**

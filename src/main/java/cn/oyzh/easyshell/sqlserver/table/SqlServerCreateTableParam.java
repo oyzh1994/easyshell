@@ -14,13 +14,13 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class ShellTableCreateParam<?, ?, ?, ?, ?, ?> extends ShellTableCreateParam<SqlServerTable, SqlServerColumn, SqlServerCheck, DBObjects<SqlServerCheck>, SqlServerIndex, DBObjects<SqlServerIndex>, SqlServerTrigger, DBObjects<SqlServerTrigger>, SqlServerForeignKey, DBObjects<SqlServerForeignKey>> {
+//public class ShellTableCreateParam<?> extends ShellTableCreateParam<SqlServerTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableCreateParam<?, ?, ?, ?, ?, ?>(SqlServerTable table) {
+//    public ShellTableCreateParam<?>(SqlServerTable table) {
 //        super(table);
 //    }
 //

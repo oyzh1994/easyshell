@@ -75,6 +75,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.easyshell.exception.ShellException;
 
 /**
  * Oracle Docker JDBC集成测试；仅在提供oracle.docker.url时运行。
@@ -994,7 +995,7 @@ public class OracleDockerIntegrationTest {
                             && "NO ACTION".equals(foreignKey.getUpdatePolicy())
                             && "NO ACTION".equals(foreignKey.getDeletePolicy())));
 
-            List<OracleColumn> viewColumns = client.viewColumns("DEMO", "V_ORDERS");
+            List<OracleColumn> viewColumns = client.viewColumns(null, "DEMO", "V_ORDERS");
             OracleColumn viewId = viewColumns.stream()
                     .filter(column -> "ID".equals(column.getName()))
                     .findFirst()
@@ -1007,7 +1008,7 @@ public class OracleDockerIntegrationTest {
             assertTrue(viewCreatedAt.supportTimestamp());
             assertTrue(viewCreatedAt.isDateTimeType());
 
-            var viewResult = client.executeSingleSql("DEMO", "SELECT * FROM V_ORDERS");
+            var viewResult = client.executeSingleSql(null, "DEMO", "SELECT * FROM V_ORDERS");
             assertTrue(viewResult.getPrimaryKey() != null && "ID".equals(viewResult.getPrimaryKey().getName()));
             assertTrue(viewResult.getColumns().column("CREATED_AT").supportTimestamp());
             assertTrue(viewResult.getCount() > 0);
@@ -1015,7 +1016,7 @@ public class OracleDockerIntegrationTest {
                     viewResult.getRecords().get(0).getValue("CREATED_AT"));
             assertTrue(viewTimestamp instanceof java.sql.Timestamp);
 
-            var expressionResult = client.executeSingleSql("DEMO", "SELECT ID + 1 AS NEXT_ID FROM USERS");
+            var expressionResult = client.executeSingleSql(null, "DEMO", "SELECT ID + 1 AS NEXT_ID FROM USERS");
             assertEquals("DEMO", expressionResult.schema());
             assertFullDumpAndReplay(client);
         } finally {
@@ -1046,7 +1047,7 @@ public class OracleDockerIntegrationTest {
             columnParam.setSchema("DEMO");
             columnParam.setTableName("USERS");
             assertFalse(client.selectColumns(columnParam).isEmpty());
-            assertFalse(client.viewColumns("DEMO", "V_ORDERS").isEmpty());
+            assertFalse(client.viewColumns(null, "DEMO", "V_ORDERS").isEmpty());
         }
     }
 
@@ -1071,7 +1072,7 @@ public class OracleDockerIntegrationTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
 
-        ShellTableCreateParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> createParam = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<OracleTable> createParam = new ShellTableCreateParam<>(table);
         createParam.setTable(table);
         createParam.setColumns(DBColumns.of(List.of(text, id)));
         createParam.setTriggers(new DBTriggers<>());
@@ -1145,7 +1146,7 @@ public class OracleDockerIntegrationTest {
             createdAt.setNullable(true);
             createdAt.setCreated(true);
 
-            ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> alertParam = new ShellTableAlertParam<>(table);
+            ShellTableAlertParam<OracleTable> alertParam = new ShellTableAlertParam<>(table);
             alertParam.setTable(table);
             alertParam.setColumns(DBColumns.of(List.of(createdText, createdId, createdAt)));
             OracleCheck check = new OracleCheck();
@@ -1215,7 +1216,7 @@ public class OracleDockerIntegrationTest {
         foreignKey.setDeletePolicy("RESTRICT");
         foreignKey.setUpdatePolicy("RESTRICT");
 
-        ShellTableCreateParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> createParam = new ShellTableCreateParam<>(childTable);
+        ShellTableCreateParam<OracleTable> createParam = new ShellTableCreateParam<>(childTable);
         createParam.setTable(childTable);
         createParam.setColumns(DBColumns.of(List.of(parentId)));
         createParam.setForeignKeys(DBForeignKeys.of(List.of(foreignKey)));
@@ -1285,7 +1286,7 @@ public class OracleDockerIntegrationTest {
         columnParam.setSchema(table.getSchema());
         columnParam.setTableName(table.getName());
 
-        ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> alertParam = new ShellTableAlertParam<>(table);
+        ShellTableAlertParam<OracleTable> alertParam = new ShellTableAlertParam<>(table);
         alertParam.setTable(table);
         alertParam.setColumns(DBColumns.of(client.selectColumns(columnParam)));
         alertParam.setForeignKeys(DBForeignKeys.of(List.of(foreignKey)));
@@ -1374,7 +1375,11 @@ public class OracleDockerIntegrationTest {
             assertEquals(BigInteger.TWO, altered.getCacheSize());
             assertEquals(BigInteger.valueOf(5), altered.getIncrementBy());
         } finally {
-            client.dropSequence(sequence);
+            try {
+                client.dropSequence(sequence);
+            } catch (Exception ex) {
+                throw new ShellException(ex);
+            }
         }
     }
 
@@ -1729,17 +1734,17 @@ public class OracleDockerIntegrationTest {
             statement.execute("CREATE OR REPLACE PROCEDURE " + oldName + " AS BEGIN NULL; END;");
         }
         try {
-            client.renameProcedure(schema, oldName, newName);
+            client.renameProcedure(null, schema, oldName, newName);
             renamed = true;
             assertTrue(client.selectProceduresSimple(null, schema).stream()
                     .anyMatch(procedure -> newName.equals(procedure.getName())));
-            client.renameProcedure(schema, newName, oldName);
+            client.renameProcedure(null, schema, newName, oldName);
             renamed = false;
             assertTrue(client.selectProceduresSimple(null, schema).stream()
                     .anyMatch(procedure -> oldName.equals(procedure.getName())));
         } finally {
             if (renamed) {
-                client.renameProcedure(schema, newName, oldName);
+                client.renameProcedure(null, schema, newName, oldName);
             }
             dropProcedureIfPresent(client, schema, oldName);
             dropProcedureIfPresent(client, schema, newName);
@@ -1751,7 +1756,11 @@ public class OracleDockerIntegrationTest {
             OracleProcedure procedure = new OracleProcedure();
             procedure.setSchema(schema);
             procedure.setName(name);
-            client.dropProcedure(procedure);
+            try {
+                client.dropProcedure(procedure);
+            } catch (Exception ex) {
+                throw new ShellException(ex);
+            }
         }
     }
 
@@ -1933,7 +1942,11 @@ public class OracleDockerIntegrationTest {
             OracleFunction function = new OracleFunction();
             function.setSchema(schema);
             function.setName(name);
-            client.dropFunction(function);
+            try {
+                client.dropFunction(function);
+            } catch (Exception ex) {
+                throw new ShellException(ex);
+            }
         }
     }
 

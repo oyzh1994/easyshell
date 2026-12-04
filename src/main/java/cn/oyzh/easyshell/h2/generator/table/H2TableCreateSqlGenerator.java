@@ -36,7 +36,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建表参数
      */
-    private void _generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    private void _generate(ShellTableCreateParam<?> param) {
         this.sqlList = new ArrayList<>();
         this.sqlBuilder = new StringBuilder(createTable(
                 param.getTable().getDbName(), param.tableName(), new ArrayList<>(param.getColumns()),
@@ -63,7 +63,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return 约束定义
      */
-    private String constraints(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    private String constraints(ShellTableCreateParam<?> param) {
         List<String> definitions = new ArrayList<>();
         if (StringUtil.isNotBlank(((H2Table) param.getTable()).getConstraints())) {
             definitions.add(((H2Table) param.getTable()).getConstraints().trim());
@@ -91,7 +91,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL列表
      */
-    public List<String> generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public List<String> generate(ShellTableCreateParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -102,7 +102,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL语句
      */
-    public String generateSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public String generateSingle(ShellTableCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -113,7 +113,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public static List<String> generateSql(ShellTableCreateParam<?> param) {
         return new H2TableCreateSqlGenerator().generate(param);
     }
 
@@ -123,7 +123,7 @@ public class H2TableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public static String generateSqlSingle(ShellTableCreateParam<?> param) {
         return new H2TableCreateSqlGenerator().generateSingle(param);
     }
 

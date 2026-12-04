@@ -42,7 +42,7 @@ public class DamengGeneratedColumnTest {
         generated.setGenerated(true);
         generated.setGeneratedExpression("\"VALUE\" + 1");
 
-        ShellTableCreateParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> param = new ShellTableCreateParam<>(table());
+        ShellTableCreateParam<DamengTable> param = new ShellTableCreateParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(value, generated)));
         String sql = DamengTableCreateSqlGenerator.generateSqlSingle(param);
@@ -58,7 +58,7 @@ public class DamengGeneratedColumnTest {
         generated.setGenerated(true);
         generated.setGeneratedExpression("\"VALUE\" + 1");
         generated.setChanged(true);
-        ShellTableAlertParam<DamengTable, DamengColumn, DamengCheck, DamengIndex, DamengTrigger, DamengForeignKey> param = new ShellTableAlertParam<>(table());
+        ShellTableAlertParam<DamengTable> param = new ShellTableAlertParam<>(table());
         param.setTable(table());
         param.setColumns(DBColumns.of(List.of(generated)));
         String sql = DamengTableAlertSqlGenerator.generateSqlSingle(param);

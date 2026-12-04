@@ -115,7 +115,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                     for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(null, SCHEMA, null)) {
                         client.dropTrigger(null, SCHEMA, trigger.getName(), trigger.getTableName());
                     }
-                    client.dropSchema(SCHEMA);
+                    client.dropSchema(null, SCHEMA);
                 } catch (Exception ignored) {
                 }
                 client.close();
@@ -262,7 +262,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             trigger.setPolicy("AFTER INSERT");
             trigger.setDefinition("INSERT INTO " + quoted(log)
                     + "(\"name\") VALUES ('renamed trigger')");
-            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> sourceParam = new ShellTableCreateParam<>(table);
+            ShellTableCreateParam<Db2Table> sourceParam = new ShellTableCreateParam<>(table);
             sourceParam.setTable(table);
             sourceParam.setColumns(DBColumns.of(List.of(id, parentIdColumn, age)));
             sourceParam.setChecks(DBChecks.of(List.of(check)));
@@ -289,7 +289,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             inbound.setReferencedTable(source);
             inbound.setReferencedColumns(List.of("id"));
             inbound.setDeletePolicy("CASCADE");
-            ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> childParam = new ShellTableCreateParam<>(childTable);
+            ShellTableCreateParam<Db2Table> childParam = new ShellTableCreateParam<>(childTable);
             childParam.setTable(childTable);
             childParam.setColumns(DBColumns.of(List.of(childId, sourceId)));
             childParam.setForeignKeys(DBForeignKeys.of(List.of(inbound)));
@@ -552,7 +552,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                     client.cloneView(null, SCHEMA, view, clone);
             assertEquals("ALPHA", scalarString("SELECT \"name\" AS \"value\" FROM "
                     + quoted(clone)));
-            client.renameView(SCHEMA, clone, renamed);
+            client.renameView(null, SCHEMA, clone, renamed);
             assertTrue(client.existView(null, SCHEMA, renamed));
             client.dropView(client.selectView(null, SCHEMA, renamed));
             assertFalse(client.existView(null, SCHEMA, renamed));
@@ -566,7 +566,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     @Test
-    public void sequenceLifecycleCoversCreateAlertCloneRenameDrop() {
+    public void sequenceLifecycleCoversCreateAlertCloneRenameDrop() throws Exception {
         String sequence = "OBJ_SEQ";
         String clone = "OBJ_SEQ_CLONE";
         String renamed = "OBJ_SEQ_RENAMED";
@@ -603,7 +603,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     @Test
-    public void functionLifecycleCoversCreateAlertCloneRenameDrop() {
+    public void functionLifecycleCoversCreateAlertCloneRenameDrop() throws Exception {
         String function = "OBJ_FUNCTION";
         String clone = "OBJ_FUNCTION_CLONE";
         String renamed = "OBJ_FUNCTION_RENAMED";
@@ -625,7 +625,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
 
             client.cloneFunction(null, SCHEMA, function, clone);
             assertEquals(7, scalar("VALUES " + routineName(clone) + "(5)"));
-            client.renameFunction(SCHEMA, clone, renamed);
+            client.renameFunction(null, SCHEMA, clone, renamed);
             assertEquals(7, scalar("VALUES " + routineName(renamed) + "(5)"));
             client.dropFunction(client.selectFunction(null, SCHEMA, renamed));
             assertFalse(client.existObject(SCHEMA, renamed, "FUNCTION"));
@@ -637,7 +637,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     @Test
-    public void procedureLifecycleCoversCreateAlertCloneRenameDrop() {
+    public void procedureLifecycleCoversCreateAlertCloneRenameDrop() throws Exception {
         String table = "OBJ_PROC_TABLE";
         String procedure = "OBJ_PROCEDURE";
         String clone = "OBJ_PROCEDURE_CLONE";
@@ -663,7 +663,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             client.cloneProcedure(null, SCHEMA, procedure, clone);
             execute("CALL " + routineName(clone) + "(20)");
             assertEquals(22, scalar("SELECT MAX(\"id\") AS \"value\" FROM " + quoted(table)));
-            client.renameProcedure(SCHEMA, clone, renamed);
+            client.renameProcedure(null, SCHEMA, clone, renamed);
             execute("CALL " + routineName(renamed) + "(30)");
             assertEquals(32, scalar("SELECT MAX(\"id\") AS \"value\" FROM " + quoted(table)));
             client.dropProcedure(client.selectProcedure(null, SCHEMA, renamed));
@@ -724,7 +724,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
         value.setType("VARCHAR");
         value.setSize(64);
         value.setNullable(true);
-        ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<Db2Table> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, value)));
         if (withObjects) {

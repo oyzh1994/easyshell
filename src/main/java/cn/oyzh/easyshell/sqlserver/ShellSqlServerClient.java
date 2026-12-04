@@ -115,6 +115,9 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBSequence;
 
 /**
  * SqlServer数据库客户端封装，提供数据库连接、表/视图/函数/过程/触发器等对象的CRUD操作，
@@ -4220,8 +4223,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> p) {
-        ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) p;
+    public void createTable(ShellTableCreateParam<?> p) {
+        ShellTableCreateParam<?> param = (ShellTableCreateParam<?>) p;
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -4257,7 +4260,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param param 修改参数
      */
-    public void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public void alertTable(ShellTableAlertParam<?> param) {
         Connection connection = null;
         boolean autoCommit = true;
         Statement statement = null;
@@ -4327,14 +4330,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     /**
      * 重命名视图
      *
+     * @param database    库名称
      * @param schema      模式名称
      * @param oldViewName 原视图名称
      * @param newViewName 新视图名称
      */
-    public void renameView(String schema, String oldViewName, String newViewName) {
-        this.renameView(null, schema, oldViewName, newViewName);
-    }
-
+    @Override
     public void renameView(String database, String schema, String oldViewName, String newViewName) {
         try {
             this.renameObject(schema, oldViewName, newViewName);
@@ -4347,14 +4348,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     /**
      * 重命名函数
      *
-     * @param schema          库名称
+     * @param database        库名称
+     * @param schema          模式名称
      * @param oldFunctionName 函数名称
      * @param newFunctionName 新函数名称
      */
-    public void renameFunction(String schema, String oldFunctionName, String newFunctionName) {
-        this.renameFunction(null, schema, oldFunctionName, newFunctionName);
-    }
-
+    @Override
     public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
         try {
             this.renameObject(schema, oldFunctionName, newFunctionName);
@@ -4367,14 +4366,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     /**
      * 重命名过程
      *
-     * @param schema           库名称
+     * @param database         库名称
+     * @param schema           模式名称
      * @param oldProcedureName 过程名称
      * @param newProcedureName 新过程名称
      */
-    public void renameProcedure(String schema, String oldProcedureName, String newProcedureName) {
-        this.renameProcedure(null, schema, oldProcedureName, newProcedureName);
-    }
-
+    @Override
     public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
         try {
             this.renameObject(schema, oldProcedureName, newProcedureName);
@@ -4481,7 +4478,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param schema 模式
      */
-    public void createSchema(SqlServerSchema schema) {
+    @Override
+    public void createSchema(DBSchema schema) {
         this.createSchema(null, schema);
     }
 
@@ -4491,7 +4489,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param database 库名称
      * @param schema   模式
      */
-    public void createSchema(String database, SqlServerSchema schema) {
+    public void createSchema(String database, DBSchema schema) {
         try {
             StringBuilder builder = new StringBuilder("CREATE SCHEMA ");
             builder.append(DBUtil.wrap(schema.getName(), DBDialect.SQLSERVER));
@@ -4512,7 +4510,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param schema 模式
      * @return 修改成功返回true，否则返回false
      */
-    public boolean alterSchema(SqlServerSchema schema) {
+    @Override
+    public boolean alterSchema(DBSchema schema) {
         return this.alterSchema(null, schema);
     }
 
@@ -4523,7 +4522,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param schema   模式
      * @return 修改成功返回true，否则返回false
      */
-    public boolean alterSchema(String database, SqlServerSchema schema) {
+    public boolean alterSchema(String database, DBSchema schema) {
         try {
             return true;
         } catch (Exception ex) {
@@ -4534,13 +4533,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     /**
      * 删除模式
      *
-     * @param schema 模式名称
+     * @param database 库名称
+     * @param schema   模式名称
      * @return 删除成功返回true，否则返回false
      */
-    public boolean dropSchema(String schema) {
-        return this.dropSchema(null, schema);
-    }
-
+    @Override
     public boolean dropSchema(String database, String schema) {
         try {
             String sql = "DROP SCHEMA " + DBUtil.wrap(schema, DBDialect.SQLSERVER);
@@ -4557,14 +4554,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     /**
      * 解释SQL
      *
-     * @param schema 模式名称
-     * @param sql    SQL语句
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sql      SQL语句
      * @return 执行计划结果
      */
-    public DBQueryResults<ShellSqlServerExplainResult> explainSql(String schema, String sql) {
-        return this.explainSql(null, schema, sql);
-    }
-
+    @Override
     public DBQueryResults<ShellSqlServerExplainResult> explainSql(String database, String schema, String sql) {
         DBQueryResults<ShellSqlServerExplainResult> results = new DBQueryResults<>();
         Connection connection = null;
@@ -4606,14 +4601,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     /**
      * 执行单条SQL
      *
-     * @param schema 模式名称
-     * @param sql    SQL语句
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sql      SQL语句
      * @return 执行结果
      */
-    public ShellSqlServerExecuteResult executeSingleSql(String schema, String sql) {
-        return this.executeSingleSql(null, schema, sql);
-    }
-
+    @Override
     public ShellSqlServerExecuteResult executeSingleSql(String database, String schema, String sql) {
         Connection connection = null;
         boolean autoCommit = true;
@@ -5083,7 +5076,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      *
      * @param routine 存储过程
      */
-    public void dropProcedure(SqlServerProcedure routine) {
+    @Override
+    public void dropProcedure(DBProcedure routine) throws Exception {
         if (routine == null || StringUtil.isBlank(routine.getSchema()) || StringUtil.isBlank(routine.getName())) {
             return;
         }
@@ -5143,7 +5137,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
      * @param function 函数
      */
     @Override
-    public void dropFunction(DBFunction function) {
+    public void dropFunction(DBFunction function) throws Exception {
         if (function == null || StringUtil.isBlank(function.getSchema()) || StringUtil.isBlank(function.getName())) {
             return;
         }
@@ -6021,7 +6015,8 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public void dropSequence(SqlServerSequence sequence) {
+    @Override
+    public void dropSequence(DBSequence sequence) throws SQLException {
         if (sequence == null || StringUtil.isBlank(sequence.getSchema()) || StringUtil.isBlank(sequence.getName())) {
             return;
         }

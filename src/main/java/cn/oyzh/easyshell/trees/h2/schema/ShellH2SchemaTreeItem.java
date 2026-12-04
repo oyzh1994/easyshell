@@ -123,10 +123,10 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
         ShellH2ViewFactory.updateSchema(this.value(), this.parent());
     }
 
-    @Override
-    protected void dump() {
-        ShellH2ViewFactory.dumpData(this.client(), this.schema(), null, 1, 0);
-    }
+//    @Override
+//    protected void dump() {
+//        ShellH2ViewFactory.dumpData(this.client(), this.schema(), null, 1, 0);
+//    }
 
     @Override
     protected void runSqlFile() {
@@ -216,7 +216,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @param param 参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public void createTable(ShellTableCreateParam<?> param) {
         this.client().createTable(param);
     }
 
@@ -225,7 +225,7 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
      *
      * @param param 参数
      */
-    public void alterTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public void alterTable(ShellTableAlertParam<?> param) {
         this.client().alertTable(param);
     }
 

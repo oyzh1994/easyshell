@@ -35,9 +35,9 @@ public class ShellPostgresqlSequencesTreeItem extends ShellDBSequenceGroupTreeIt
 
     @Override
     protected List<PostgresqlSequence> selectItems() {
-        // 注意：父节点是模式节点，dbName() 返回的是模式名，库名需通过 databaseName() 获取
+        // 父节点为模式节点：dbName() 取所属库名，schema() 取模式名
         ShellPostgresqlSchemaTreeItem parent = this.parent();
-        return this.client().selectSequencesSimple(parent == null ? null : parent.databaseName(), this.dbName());
+        return this.client().selectSequencesSimple(parent == null ? null : parent.dbName(), this.dbName());
     }
 
     @Override
@@ -62,7 +62,8 @@ public class ShellPostgresqlSequencesTreeItem extends ShellDBSequenceGroupTreeIt
      */
     private void addSequence() {
         PostgresqlSequence sequence = new PostgresqlSequence();
-        sequence.setSchema(this.dbName());
+        sequence.setDbName(this.dbName());
+        sequence.setSchema(this.schema());
         ShellPostgresqlEventUtil.designSequence(sequence, this.parent());
     }
 

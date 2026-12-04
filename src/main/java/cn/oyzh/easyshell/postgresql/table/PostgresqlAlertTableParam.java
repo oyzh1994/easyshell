@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellTableAlertParam<?, ?, ?, ?, ?, ?> extends ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, DBObjects<PostgresqlCheck>, PostgresqlIndex, DBObjects<PostgresqlIndex>, PostgresqlTrigger, DBObjects<PostgresqlTrigger>, PostgresqlForeignKey, DBObjects<PostgresqlForeignKey>> {
+//public class ShellTableAlertParam<?> extends ShellTableAlertParam<PostgresqlTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableAlertParam<?, ?, ?, ?, ?, ?>(PostgresqlTable table) {
+//    public ShellTableAlertParam<?>(PostgresqlTable table) {
 //        super(table);
 //    }
 //

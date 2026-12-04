@@ -238,7 +238,7 @@ public class ShellMariadbLLMTools implements LLMTools {
             return "Database and SQL are required.";
         }
         try {
-            return LLMDBToolsUtil.format(this.client.explainSql(database, sql));
+            return LLMDBToolsUtil.format(this.client.explainSql(database, null, sql));
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
         }

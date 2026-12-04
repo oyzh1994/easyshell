@@ -2,6 +2,7 @@ package cn.oyzh.easyshell.trees.db.scope;
 
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
+import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
 import cn.oyzh.easyshell.event.dameng.ShellDamengEventUtil;
@@ -18,6 +19,7 @@ import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.param.ShellIndexSelectParam;
 import cn.oyzh.fx.db.param.ShellTriggerSelectParam;
+import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -81,18 +83,18 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     public String scopeName() {
         return this.value == null ? null : this.value.getName();
     }
-
-    /**
-     * 获取模式所属的库名称
-     * <p>
-     * 库与模式扁平的数据库（如 MySQL）模式即库，此处返回null表示无独立库维度；
-     * 库与模式分层的数据库（如 PostgreSQL）需要覆写该方法返回所属库名称。
-     *
-     * @return 库名称，无库维度时返回null
-     */
-    public String scopeDatabase() {
-        return null;
-    }
+//
+//    /**
+//     * 获取模式所属的库名称
+//     * <p>
+//     * 库与模式扁平的数据库（如 MySQL）模式即库，此处返回null表示无独立库维度；
+//     * 库与模式分层的数据库（如 PostgreSQL）需要覆写该方法返回所属库名称。
+//     *
+//     * @return 库名称，无库维度时返回null
+//     */
+//    public String scopeDatabase() {
+//        return null;
+//    }
 
     /**
      * 创建分组子节点
@@ -199,10 +201,13 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      */
     public abstract void editDB();
 
+
     /**
      * 转储
      */
-    protected abstract void dump();
+    protected  void dump(){
+        ShellDataViewFactory.dumpData(this.client(), DBUtil.scopeName(this.dbName(),this.schema()), null, 1);
+    }
 
     /**
      * 运行sql文件
@@ -275,25 +280,25 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      * @return 索引查询参数
      */
     protected ShellIndexSelectParam indexSelectParam() {
-        ShellIndexSelectParam param = new ShellIndexSelectParam(this.scopeDatabase(), this.indexScope(), null);
-        this.client().applyScope(param, this.scopeDatabase(), this.indexScope());
+        ShellIndexSelectParam param = new ShellIndexSelectParam(this.dbName(), this.indexScope(), null);
+        this.client().applyScope(param, this.dbName(), this.indexScope());
         return param;
     }
 
     @Override
     public String selectIndexDefinition(String indexName) {
-        String database = this.scopeDatabase();
+        String database = this.dbName();
         if (database == null) {
-            return this.client().selectIndexDefinition(this.scopeDatabase(), this.indexScope(), indexName);
+            return this.client().selectIndexDefinition(this.dbName(), this.indexScope(), indexName);
         }
         return this.client().selectIndexDefinition(database, this.indexScope(), indexName);
     }
 
     @Override
     public void executeIndexSql(List<String> sqlList) {
-        String database = this.scopeDatabase();
+        String database = this.dbName();
         if (database == null) {
-            this.client().executeIndexSql(this.scopeDatabase(), this.indexScope(), sqlList);
+            this.client().executeIndexSql(this.dbName(), this.indexScope(), sqlList);
             return;
         }
         this.client().executeIndexSql(database, this.indexScope(), sqlList);
@@ -301,9 +306,9 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 
     @Override
     public boolean existIndex(String indexName) {
-        String database = this.scopeDatabase();
+        String database = this.dbName();
         if (database == null) {
-            return this.client().existIndex(this.scopeDatabase(), this.indexScope(), indexName);
+            return this.client().existIndex(this.dbName(), this.indexScope(), indexName);
         }
         return this.client().existIndex(database, this.indexScope(), indexName);
     }
@@ -350,26 +355,26 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      * @return 触发器查询参数
      */
     protected ShellTriggerSelectParam triggerSelectParam() {
-        ShellTriggerSelectParam param = new ShellTriggerSelectParam(this.scopeDatabase(), this.triggerScope(), null);
+        ShellTriggerSelectParam param = new ShellTriggerSelectParam(this.dbName(), this.triggerScope(), null);
         param.setFull(true);
-        this.client().applyScope(param, this.scopeDatabase(), this.triggerScope());
+        this.client().applyScope(param, this.dbName(), this.triggerScope());
         return param;
     }
 
     @Override
     public String selectTriggerDefinition(String triggerName) {
-        String database = this.scopeDatabase();
+        String database = this.dbName();
         if (database == null) {
-            return this.client().selectTriggerDefinition(this.scopeDatabase(), this.triggerScope(), triggerName);
+            return this.client().selectTriggerDefinition(this.dbName(), this.triggerScope(), triggerName);
         }
         return this.client().selectTriggerDefinition(database, this.triggerScope(), triggerName);
     }
 
     @Override
     public void executeTriggerSql(List<String> sqlList) {
-        String database = this.scopeDatabase();
+        String database = this.dbName();
         if (database == null) {
-            this.client().executeTriggerSql(this.scopeDatabase(), this.triggerScope(), sqlList);
+            this.client().executeTriggerSql(this.dbName(), this.triggerScope(), sqlList);
             return;
         }
         this.client().executeTriggerSql(database, this.triggerScope(), sqlList);
@@ -377,18 +382,18 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 
     @Override
     public boolean existTrigger(String triggerName) {
-        String database = this.scopeDatabase();
+        String database = this.dbName();
         if (database == null) {
-            return this.client().existTrigger(this.scopeDatabase(), this.triggerScope(), triggerName);
+            return this.client().existTrigger(this.dbName(), this.triggerScope(), triggerName);
         }
         return this.client().existTrigger(database, this.triggerScope(), triggerName);
     }
 
     @Override
     public void dropTrigger(String triggerName, String tableName) {
-        String database = this.scopeDatabase();
+        String database = this.dbName();
         if (database == null) {
-            this.client().dropTrigger(this.scopeDatabase(), this.triggerScope(), triggerName, tableName);
+            this.client().dropTrigger(this.dbName(), this.triggerScope(), triggerName, tableName);
             return;
         }
         this.client().dropTrigger(database, this.triggerScope(), triggerName, tableName);

@@ -34,7 +34,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      *
      * @param param 创建表参数
      */
-    private void _generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    private void _generate(ShellTableCreateParam<?> param) {
         this.sqlList = new ArrayList<>();
         this.sqlBuilder = new StringBuilder(createTable(param.tableName(), new ArrayList<>(param.getColumns()),
                 ((SQLiteTable) param.getTable()).getConstraints(), ((SQLiteTable) param.getTable()).isWithoutRowid(),
@@ -61,7 +61,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL列表
      */
-    public List<String> generate(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public List<String> generate(ShellTableCreateParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -72,7 +72,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL语句
      */
-    public String generateSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public String generateSingle(ShellTableCreateParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -83,7 +83,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public static List<String> generateSql(ShellTableCreateParam<?> param) {
         return new SQLiteTableCreateSqlGenerator().generate(param);
     }
 
@@ -93,7 +93,7 @@ public class SQLiteTableCreateSqlGenerator extends DBSqlGenerator {
      * @param param 创建表参数
      * @return SQL语句
      */
-    public static String generateSqlSingle(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public static String generateSqlSingle(ShellTableCreateParam<?> param) {
         return new SQLiteTableCreateSqlGenerator().generateSingle(param);
     }
 

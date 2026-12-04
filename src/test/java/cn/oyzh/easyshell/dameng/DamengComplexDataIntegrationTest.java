@@ -117,10 +117,10 @@ public class DamengComplexDataIntegrationTest {
         client = openClient();
         targetClient = openClient();
         if (client.existSchema(SCHEMA)) {
-            client.dropSchema(SCHEMA);
+            client.dropSchema(null, SCHEMA);
         }
         if (client.existSchema(TARGET_SCHEMA)) {
-            client.dropSchema(TARGET_SCHEMA);
+            client.dropSchema(null, TARGET_SCHEMA);
         }
         DamengSchema schema = new DamengSchema();
         schema.setName(SCHEMA);
@@ -135,10 +135,10 @@ public class DamengComplexDataIntegrationTest {
     public static void tearDown() {
         try {
             if (client != null && client.existSchema(SCHEMA)) {
-                client.dropSchema(SCHEMA);
+                client.dropSchema(null, SCHEMA);
             }
             if (client != null && client.existSchema(TARGET_SCHEMA)) {
-                client.dropSchema(TARGET_SCHEMA);
+                client.dropSchema(null, TARGET_SCHEMA);
             }
         } finally {
             if (client != null) {

@@ -193,7 +193,7 @@ public class OracleComplexDataIntegrationTest {
                 "CREATE VIEW \"" + this.sourceSchema + "\".\"COMPLEX_TYPES_VIEW\" AS "
                         + "SELECT * FROM \"" + this.sourceSchema + "\".\"" + TABLE + "\"");
         DBColumns<OracleColumn> viewColumns = new DBColumns<>(
-                this.sourceClient.viewColumns(this.sourceSchema, "COMPLEX_TYPES_VIEW"));
+                this.sourceClient.viewColumns(null, this.sourceSchema, "COMPLEX_TYPES_VIEW"));
         assertTrue(viewColumns.column("C_JSON").supportJson());
         assertTrue(viewColumns.column("C_VIRTUAL").isGenerated());
         assertFalse(viewColumns.column("C_VIRTUAL").isDmlWritable());
@@ -211,7 +211,7 @@ public class OracleComplexDataIntegrationTest {
         this.assertComplexValues(this.seedValues(1), inserted);
         assertGeneratedValue(inserted);
         OracleRecord viewRecord = this.sourceClient.viewRecords(
-                this.sourceSchema, "COMPLEX_TYPES_VIEW", 0L, 10L, null, viewColumns).getFirst();
+                this.viewParam(this.sourceSchema, "COMPLEX_TYPES_VIEW", viewColumns)).getFirst();
         assertTrue(viewRecord.getColumns().column("C_XML").isXmlType());
         assertTrue(viewRecord.getColumns().column("C_VIRTUAL").isGenerated());
         assertTrue(viewRecord.getProperty("C_VIRTUAL").isReadonly());
@@ -364,9 +364,9 @@ public class OracleComplexDataIntegrationTest {
                         + this.sourceSchema + "\".\"" + UDT_TABLE + "\"");
 
         DBColumns<OracleColumn> viewColumns = new DBColumns<>(
-                this.sourceClient.viewColumns(this.sourceSchema, "UDT_TYPES_VIEW"));
+                this.sourceClient.viewColumns(null, this.sourceSchema, "UDT_TYPES_VIEW"));
         List<OracleRecord> records = this.sourceClient.viewRecords(
-                this.sourceSchema, "UDT_TYPES_VIEW", 0L, 10L, null, viewColumns);
+                this.viewParam(this.sourceSchema, "UDT_TYPES_VIEW", viewColumns));
         assertEquals(1, records.size());
         assertUdtValues(records.getFirst(), "Main St", "Shanghai",
                 List.of(1, 2, 3), List.of("tag1", "tag2"));
@@ -388,7 +388,7 @@ public class OracleComplexDataIntegrationTest {
         assertEquals(1, this.sourceClient.insertRecord(insertParam));
 
         OracleRecord insertedViewRecord = this.sourceClient.viewRecords(
-                        this.sourceSchema, "UDT_TYPES_VIEW", 0L, 10L, null, viewColumns).stream()
+                        this.viewParam(this.sourceSchema, "UDT_TYPES_VIEW", viewColumns)).stream()
                 .filter(record -> number(record.getValue("ID")).intValue() == 2)
                 .findFirst().orElseThrow();
         assertUdtValues(insertedViewRecord, "View St", "Hangzhou",
@@ -454,7 +454,7 @@ public class OracleComplexDataIntegrationTest {
         virtual.setGenerated(true);
         virtual.setGeneratedExpression("UPPER(\"BASE_TEXT\")");
 
-        ShellTableCreateParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> createParam = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<OracleTable> createParam = new ShellTableCreateParam<>(table);
         createParam.setTable(table);
         createParam.setColumns(DBColumns.of(List.of(id, base, virtual)));
         createParam.setTriggers(new DBTriggers<>());
@@ -488,7 +488,7 @@ public class OracleComplexDataIntegrationTest {
         createdVirtual = columns.column("VIRTUAL_TEXT");
         createdVirtual.setSize(300);
         createdVirtual.setGeneratedExpression("UPPER(\"BASE_TEXT\") || '-V2'");
-        ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> alertParam = new ShellTableAlertParam<>(table);
+        ShellTableAlertParam<OracleTable> alertParam = new ShellTableAlertParam<>(table);
         alertParam.setTable(table);
         alertParam.setColumns(DBColumns.of(columns));
         this.sourceClient.alertTable(alertParam);
@@ -569,7 +569,7 @@ public class OracleComplexDataIntegrationTest {
         id.setAutoIncrement(true);
         id.setAutoIncrementType("IDENTITY");
 
-        ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> alertParam = new ShellTableAlertParam<>(table);
+        ShellTableAlertParam<OracleTable> alertParam = new ShellTableAlertParam<>(table);
         alertParam.setTable(table);
         alertParam.setColumns(DBColumns.of(columns));
         this.sourceClient.alertTable(alertParam);
@@ -617,7 +617,7 @@ public class OracleComplexDataIntegrationTest {
         table.setName(tableName);
         DBColumns<OracleColumn> columns = this.columns(this.sourceClient, this.sourceSchema, tableName);
         columns.column("BASE_NUMBER").setType("INT");
-        ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> alertParam = new ShellTableAlertParam<>(table);
+        ShellTableAlertParam<OracleTable> alertParam = new ShellTableAlertParam<>(table);
         alertParam.setTable(table);
         alertParam.setColumns(DBColumns.of(columns));
         this.sourceClient.alertTable(alertParam);
@@ -1246,6 +1246,17 @@ public class OracleComplexDataIntegrationTest {
         ShellOracleClient client = new ShellOracleClient(connect);
         client.start(10000);
         return client;
+    }
+
+    private ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> viewParam(String schema, String viewName,
+                                                                               List<OracleColumn> columns) {
+        ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param =
+                new ShellRecordSelectParam<>(null, schema);
+        param.setTableName(viewName);
+        param.setStart(0L);
+        param.setLimit(10L);
+        param.setColumns(columns);
+        return param;
     }
 
     private void createSchema(String schema) throws Exception {

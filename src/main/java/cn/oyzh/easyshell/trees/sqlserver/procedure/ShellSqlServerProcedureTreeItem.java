@@ -56,16 +56,6 @@ public class ShellSqlServerProcedureTreeItem extends ShellDBProcedureTreeItem<Sh
     }
 
     /**
-     * 获取所属数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String databaseName() {
-        ShellSqlServerSchemaTreeItem item = this.scopeItem();
-        return item == null ? null : item.databaseName();
-    }
-
-    /**
      * 获取连接信息
      *
      * @return 连接信息
@@ -108,7 +98,7 @@ public class ShellSqlServerProcedureTreeItem extends ShellDBProcedureTreeItem<Sh
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropProcedure(this.value());
     }
 

@@ -60,7 +60,8 @@ public class ShellOracleViewsTreeItem extends ShellDBViewGroupTreeItem<ShellDBOb
      */
     private void addView() {
         OracleView view = new OracleView();
-        view.setSchema(this.dbName());
+        view.setDbName(this.dbName());
+        view.setSchema(this.schema());
         ShellOracleEventUtil.designView(view, this.parent());
     }
 

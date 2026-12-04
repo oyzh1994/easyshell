@@ -190,7 +190,7 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 列
      */
     public DBColumns<OracleColumn> columns() {
-        return new DBColumns<>(this.client().viewColumns(this.dbName(), this.viewName()));
+        return new DBColumns<>(this.client().viewColumns(this.dbName(), this.schema(), this.viewName()));
     }
 
     /**
@@ -229,10 +229,10 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         param.setFilters(filters);
         param.setColumns(columns);
         param.setStart(pageNo * limit);
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
-        List<OracleRecord> records = this.client().viewRecords(
-                this.dbName(), this.viewName(), pageNo * limit, limit, filters, columns);
+        List<OracleRecord> records = this.client().viewRecords(param);
         long count = this.client().selectRecordCount(param);
         Paging<OracleRecord> paging = new Paging<>(records, limit, count);
         paging.currentPage(pageNo);
@@ -259,7 +259,8 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
     public long insertRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
         ShellRecordInsertParam<OracleRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, this.dbName());
         param.setRecord(recordData);
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setPrimaryKey(primaryKey);
         param.setTableName(this.viewName());
         return this.client().insertRecord(param);
@@ -274,7 +275,8 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
     public long deleteRecord(DBRecordData recordData) {
         ShellRecordDeleteParam<OracleRecordPrimaryKey> param = new ShellRecordDeleteParam<>(null, this.dbName());
         param.setRecord(recordData);
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         return this.client().deleteRecord(param);
     }
@@ -287,7 +289,8 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      */
     public long deleteRecord(OracleRecordPrimaryKey primaryKey) {
         ShellRecordDeleteParam<OracleRecordPrimaryKey> param = new ShellRecordDeleteParam<>(null, this.dbName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         return this.client().deleteRecord(param);
@@ -301,7 +304,8 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      */
     public OracleRecord selectRecord(OracleRecordPrimaryKey primaryKey) {
         ShellRecordSelectParam<OracleColumn, OracleRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.dbName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         return this.client().selectRecord(param);
@@ -316,7 +320,8 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      */
     public long updateRecord(DBRecordData recordData, OracleRecordPrimaryKey primaryKey) {
         ShellRecordUpdateParam<OracleRecordPrimaryKey> param = new ShellRecordUpdateParam<>(null, this.dbName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         param.setUpdateRecord(recordData);
@@ -332,7 +337,8 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      */
     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
         ShellRecordUpdateParam<OracleRecordPrimaryKey> param = new ShellRecordUpdateParam<>(null, this.dbName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         param.setUpdateRecord(recordData);
         param.setRecord(originalRecordData);

@@ -435,7 +435,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
 
     @Override
     protected void renameObject(String oldName, String newName) {
-        this.client().renameView(this.dbName(), oldName, newName);
+        this.client().renameView(this.dbName(), this.schema(), oldName, newName);
     }
 
     @Override

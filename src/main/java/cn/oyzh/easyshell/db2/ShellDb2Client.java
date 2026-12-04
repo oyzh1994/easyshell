@@ -132,6 +132,10 @@ import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Pattern;
+import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.DBFunction;
 
 /**
  * Db2数据库客户端封装，提供数据库连接、表/视图/函数/过程/触发器等对象的CRUD操作，
@@ -3856,7 +3860,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public void createTable(ShellTableCreateParam<?> param) {
         Connection connection = null;
         try {
             String schema = param.schema();
@@ -3881,7 +3885,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
 
 
     @Override
-    public void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public void alertTable(ShellTableAlertParam<?> param) {
         Connection connection = null;
         try {
             param.setIdentitySupported(this.supportsIdentity());
@@ -4232,6 +4236,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param oldViewName 原视图名称
      * @param newViewName 新视图名称
      */
+    @Override
     public void renameView(String database, String schema, String oldViewName, String newViewName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -4265,19 +4270,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 重命名视图
-     *
-     * @param schema      模式名称
-     * @param oldViewName 原视图名称
-     * @param newViewName 新视图名称
-     */
-    public void renameView(String schema, String oldViewName, String newViewName) {
-        this.renameView(null, schema, oldViewName, newViewName);
-    }
-
-
-    /**
      * 重命名函数
      *
      * @param database        库名称
@@ -4285,6 +4277,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param oldFunctionName 函数名称
      * @param newFunctionName 新函数名称
      */
+    @Override
     public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -4300,19 +4293,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 重命名函数
-     *
-     * @param schema          库名称
-     * @param oldFunctionName 函数名称
-     * @param newFunctionName 新函数名称
-     */
-    public void renameFunction(String schema, String oldFunctionName, String newFunctionName) {
-        this.renameFunction(null, schema, oldFunctionName, newFunctionName);
-    }
-
-
-    /**
      * 重命名过程
      *
      * @param database         库名称
@@ -4320,6 +4300,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param oldProcedureName 过程名称
      * @param newProcedureName 新过程名称
      */
+    @Override
     public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -4333,19 +4314,6 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
-
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 重命名过程
-     *
-     * @param schema           库名称
-     * @param oldProcedureName 过程名称
-     * @param newProcedureName 新过程名称
-     */
-    public void renameProcedure(String schema, String oldProcedureName, String newProcedureName) {
-        this.renameProcedure(null, schema, oldProcedureName, newProcedureName);
-    }
-
 
     /**
      * 清空表数据
@@ -4515,7 +4483,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @param schema 模式
      */
-    public void createSchema(Db2Schema schema) {
+    @Override
+    public void createSchema(DBSchema schema) {
         Connection connection = null;
         boolean autoCommit = true;
         try {
@@ -4544,7 +4513,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      * @param schema 模式
      * @return 修改成功返回true，否则返回false
      */
-    public boolean alterSchema(Db2Schema schema) {
+    @Override
+    public boolean alterSchema(DBSchema schema) {
         try {
             // DB2 LUW不支持Oracle风格的ALTER USER/重命名Schema，
             // Schema认证由数据库用户负责，这里只记录明确的不支持状态。
@@ -4558,10 +4528,12 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 删除模式
      *
+     * @param dbName 库名称
      * @param schema 模式名称
      * @return 删除成功返回true，否则返回false
      */
-    public boolean dropSchema(String schema) {
+    @Override
+    public boolean dropSchema(String dbName, String schema) {
         Connection connection = null;
         boolean autoCommit = true;
         try {
@@ -4741,11 +4713,13 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     /**
      * 执行单条SQL
      *
+     * @param dbName 库名称
      * @param schema 模式名称
      * @param sql    SQL语句
      * @return 执行结果
      */
-    public ShellDb2ExecuteResult executeSingleSql(String schema, String sql) {
+    @Override
+    public ShellDb2ExecuteResult executeSingleSql(String dbName, String schema, String sql) {
         Connection connection = null;
         ShellDb2ExecuteResult result = new ShellDb2ExecuteResult();
         result.setContent(sql);
@@ -5146,7 +5120,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @param routine 存储过程
      */
-    public void dropProcedure(Db2Procedure routine) {
+    @Override
+    public void dropProcedure(DBProcedure routine) throws Exception {
         try {
             String sql = "DROP PROCEDURE " + DBUtil.wrap(routine.getSchema(), routine.getName(), DBDialect.DB2);
             this.printSql(sql);
@@ -5202,7 +5177,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
      *
      * @param function 函数
      */
-    public void dropFunction(Db2Function function) {
+    @Override
+    public void dropFunction(DBFunction function) throws Exception {
         try {
             String sql = "DROP FUNCTION " + DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.DB2);
             this.printSql(sql);
@@ -5563,7 +5539,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             table.setName(newTableName);
 
             // 克隆表结构的检查、外键、触发器
-            ShellTableAlertParam<Db2Table,Db2Column,Db2Check,Db2Index,Db2Trigger,Db2ForeignKey> alertTableParam = new ShellTableAlertParam<>(table);
+            ShellTableAlertParam<Db2Table> alertTableParam = new ShellTableAlertParam<>(table);
             alertTableParam.setTable(table);
             alertTableParam.setColumns(new DBColumns<>(this.selectColumns(
                     new ShellColumnSelectParam(schema, schema, newTableName))));
@@ -6369,7 +6345,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    public void dropSequence(Db2Sequence sequence) {
+    @Override
+    public void dropSequence(DBSequence sequence) throws SQLException {
         try {
             String sql = "DROP SEQUENCE " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.DB2);
             this.printSql(sql);

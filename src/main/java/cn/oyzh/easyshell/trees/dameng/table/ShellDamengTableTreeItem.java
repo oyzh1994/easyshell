@@ -247,7 +247,8 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setStart(pageNo * limit);
         param.setTableName(this.tableName());
         List<DamengRecord> rows = this.client().selectRecords(param);
@@ -358,7 +359,8 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
     public long insertRecord(DBRecordData recordData, DamengRecordPrimaryKey primaryKey) {
         ShellRecordInsertParam<DamengRecordPrimaryKey> param = new ShellRecordInsertParam<>(null, this.dbName());
         param.setRecord(recordData);
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setPrimaryKey(primaryKey);
         param.setTableName(this.tableName());
         return this.client().insertRecord(param);
@@ -372,7 +374,8 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public long deleteRecord(DBRecordData recordData) {
         ShellRecordDeleteParam<DamengRecordPrimaryKey> param = new ShellRecordDeleteParam<>(null, this.dbName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.tableName());
         param.setRecord(recordData);
         return this.client().deleteRecord(param);
@@ -386,7 +389,8 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public long deleteRecord(DamengRecordPrimaryKey primaryKey) {
         ShellRecordDeleteParam<DamengRecordPrimaryKey> param = new ShellRecordDeleteParam<>(null, this.dbName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         return this.client().deleteRecord(param);
@@ -400,7 +404,8 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public DamengRecord selectRecord(DamengRecordPrimaryKey primaryKey) {
         ShellRecordSelectParam<DamengColumn, DamengRecordPrimaryKey> param = new ShellRecordSelectParam<>(null, this.dbName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         return this.client().selectRecord(param);
@@ -415,7 +420,8 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public long updateRecord(DBRecordData recordData, DamengRecordPrimaryKey primaryKey) {
         ShellRecordUpdateParam<DamengRecordPrimaryKey> param = new ShellRecordUpdateParam<>(null, this.dbName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.tableName());
         param.setPrimaryKey(primaryKey);
         param.setUpdateRecord(recordData);
@@ -431,7 +437,8 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      */
     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
         ShellRecordUpdateParam<DamengRecordPrimaryKey> param = new ShellRecordUpdateParam<>(null, this.dbName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.tableName());
         param.setUpdateRecord(recordData);
         param.setRecord(originalRecordData);

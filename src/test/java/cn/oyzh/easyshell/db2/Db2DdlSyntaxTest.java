@@ -317,7 +317,7 @@ public class Db2DdlSyntaxTest {
         ab.setGenerated(true);
         ab.setGeneratedExpression("concat(a,b)");
 
-        ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<Db2Table> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, a, b, ab)));
         String sql = Db2TableCreateSqlGenerator.generateSqlSingle(param);
@@ -371,7 +371,7 @@ public class Db2DdlSyntaxTest {
         createId.setAutoIncrementType("SEQUENCE_TRIGGER");
         createId.setNullable(false);
 
-        ShellTableCreateParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> createParam = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<Db2Table> createParam = new ShellTableCreateParam<>(table);
         createParam.setTable(table);
         createParam.setColumns(DBColumns.of(List.of(createId)));
         String createSql = Db2TableCreateSqlGenerator.generateSqlSingle(createParam);
@@ -387,7 +387,7 @@ public class Db2DdlSyntaxTest {
         alterId.initStatus();
         alterId.setAutoIncrement(true);
 
-        ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> alterParam = new ShellTableAlertParam<>(table);
+        ShellTableAlertParam<Db2Table> alterParam = new ShellTableAlertParam<>(table);
         alterParam.setTable(table);
         alterParam.setColumns(DBColumns.of(List.of(alterId)));
         alterParam.setIdentitySupported(true);
@@ -430,7 +430,7 @@ public class Db2DdlSyntaxTest {
                 new DBIndexColumn("id"),
                 new DBIndexColumn("name")));
 
-        ShellTableAlertParam<Db2Table, Db2Column, Db2Check, Db2Index, Db2Trigger, Db2ForeignKey> param = new ShellTableAlertParam<>(table);
+        ShellTableAlertParam<Db2Table> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, name)));
         param.setIndexes(DBIndexs.of(List.of(nameIndex, uniqueIndex)));

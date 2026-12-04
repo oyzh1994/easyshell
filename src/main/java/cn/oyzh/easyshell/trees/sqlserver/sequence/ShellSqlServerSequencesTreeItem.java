@@ -35,9 +35,9 @@ public class ShellSqlServerSequencesTreeItem extends ShellDBSequenceGroupTreeIte
 
     @Override
     protected List<SqlServerSequence> selectItems() {
-        // 注意：父节点是模式节点，dbName() 返回的是模式名，库名需通过 databaseName() 获取
+        // 父节点为模式节点：dbName() 取所属库名，schema() 取模式名
         ShellSqlServerSchemaTreeItem parent = this.parent();
-        return this.client().selectSequencesSimple(parent == null ? null : parent.databaseName(), this.dbName());
+        return this.client().selectSequencesSimple(parent == null ? null : parent.dbName(), this.dbName());
     }
 
     @Override
@@ -62,8 +62,9 @@ public class ShellSqlServerSequencesTreeItem extends ShellDBSequenceGroupTreeIte
      */
     private void addSequence() {
         SqlServerSequence sequence = new SqlServerSequence();
-        sequence.setDbName(this.parent().databaseName());
-        sequence.setSchema(this.dbName());
+        sequence.setDbName(this.parent().dbName());
+        sequence.setDbName(this.dbName());
+        sequence.setSchema(this.schema());
         ShellSqlServerEventUtil.designSequence(sequence, this.parent());
     }
 

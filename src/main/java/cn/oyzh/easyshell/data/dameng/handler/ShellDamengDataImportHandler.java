@@ -226,7 +226,7 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) {
         try {
-            int result = this.dbClient.insertBatch(this.schema, list, parallel);
+            int result = this.dbClient.insertBatch(null, this.schema, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

@@ -33,6 +33,7 @@ import org.junit.Before;
 import org.junit.Test;
 
 import java.nio.file.Files;
+import java.math.BigInteger;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
@@ -206,27 +207,27 @@ public class ShellH2ClientTest {
             H2Sequence sequence = new H2Sequence();
             sequence.setSchema("APP");
             sequence.setName("SEQ_ORDER");
-            sequence.setStartValue("100");
-            sequence.setIncrement("5");
-            sequence.setMinimumValue("1");
-            sequence.setMaximumValue("999999");
-            sequence.setCacheSize("7");
+            sequence.setCurrentVal(BigInteger.valueOf(100));
+            sequence.setIncrementBy(BigInteger.valueOf(5));
+            sequence.setMinVal(BigInteger.ONE);
+            sequence.setMaxVal(BigInteger.valueOf(999999));
+            sequence.setCacheSize(BigInteger.valueOf(7));
             sequence.setCycle(true);
             H2Sequence created = client.createSequence(sequence);
             Assert.assertNotNull(created);
-            Assert.assertEquals("5", created.getIncrement());
-            Assert.assertEquals("7", created.getCacheSize());
-            Assert.assertEquals("100", created.getCurrentValue());
+            Assert.assertEquals(BigInteger.valueOf(5), created.getIncrementBy());
+            Assert.assertEquals(BigInteger.valueOf(7), created.getCacheSize());
+            Assert.assertEquals(BigInteger.valueOf(100), created.getCurrentVal());
             Assert.assertTrue(created.isCycle());
 
-            sequence.setStartValue("200");
-            sequence.setIncrement("10");
-            sequence.setCacheSize("9");
+            sequence.setCurrentVal(BigInteger.valueOf(200));
+            sequence.setIncrementBy(BigInteger.TEN);
+            sequence.setCacheSize(BigInteger.valueOf(9));
             client.alterSequence("SEQ_ORDER", sequence);
             H2Sequence altered = client.selectSequence("APP", "SEQ_ORDER");
-            Assert.assertEquals("10", altered.getIncrement());
-            Assert.assertEquals("9", altered.getCacheSize());
-            Assert.assertEquals("200", altered.getCurrentValue());
+            Assert.assertEquals(BigInteger.TEN, altered.getIncrementBy());
+            Assert.assertEquals(BigInteger.valueOf(9), altered.getCacheSize());
+            Assert.assertEquals(BigInteger.valueOf(200), altered.getCurrentVal());
             Object nextValue = client.executeSql(null, client.schema(), "SELECT NEXT VALUE FOR APP.SEQ_ORDER")
                     .getResults().getFirst().getRecords().getFirst()
                     .getRecordData().values().iterator().next();
@@ -319,7 +320,7 @@ public class ShellH2ClientTest {
 
         H2Table target = new H2Table("T");
         target.setDbName("PUBLIC");
-        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableAlertParam<>(target);
+        ShellTableAlertParam<H2Table> param = new ShellTableAlertParam<>(target);
         param.setTable(target);
         param.setColumns(DBColumns.of(client.selectColumns(null, "PUBLIC", "T")));
         param.setChecks(DBChecks.of(List.of(check)));
@@ -345,7 +346,7 @@ public class ShellH2ClientTest {
         H2Table table = new H2Table("COMMENT_TABLE");
         table.setDbName("PUBLIC");
         table.setComment("table comment");
-        ShellTableCreateParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> createParam = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<H2Table> createParam = new ShellTableCreateParam<>(table);
         createParam.setTable(table);
         createParam.setColumns(DBColumns.of(List.of(id, name)));
         client.createTable(createParam);
@@ -369,7 +370,7 @@ public class ShellH2ClientTest {
         H2Table target = new H2Table("COMMENT_TABLE");
         target.setDbName("PUBLIC");
         target.setComment("updated table comment");
-        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> alertParam = new ShellTableAlertParam<>(target);
+        ShellTableAlertParam<H2Table> alertParam = new ShellTableAlertParam<>(target);
         alertParam.setTable(target);
         alertParam.getTable().setComment(target.getComment());
         alertParam.setColumns(DBColumns.of(columns));
@@ -404,7 +405,7 @@ public class ShellH2ClientTest {
         amount.setCheck("AMOUNT >= 0");
         H2Table table = new H2Table("COLUMN_CHECK");
         table.setDbName("PUBLIC");
-        ShellTableCreateParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> createParam = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<H2Table> createParam = new ShellTableCreateParam<>(table);
         createParam.setTable(table);
         createParam.setColumns(DBColumns.of(List.of(id, amount)));
         client.createTable(createParam);
@@ -422,7 +423,7 @@ public class ShellH2ClientTest {
         loadedAmount.setCheck("AMOUNT >= 10");
         H2Table target = new H2Table("COLUMN_CHECK");
         target.setDbName("PUBLIC");
-        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> alertParam = new ShellTableAlertParam<>(target);
+        ShellTableAlertParam<H2Table> alertParam = new ShellTableAlertParam<>(target);
         alertParam.setTable(target);
         alertParam.setColumns(DBColumns.of(loadedColumns));
         alertParam.getTable().setOriginalName("COLUMN_CHECK");
@@ -641,7 +642,7 @@ public class ShellH2ClientTest {
         check.setChanged(true);
 
         H2Table target = new H2Table("T");
-        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableAlertParam<>(target);
+        ShellTableAlertParam<H2Table> param = new ShellTableAlertParam<>(target);
         param.setTable(target);
         param.setColumns(DBColumns.of(columns));
         param.setChecks(DBChecks.of(List.of(check)));
@@ -671,7 +672,7 @@ public class ShellH2ClientTest {
         client.executeSqlSimple("CREATE INDEX idx_t1_a ON t1(a)");
 
         H2Table target = new H2Table("T1");
-        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableAlertParam<>(target);
+        ShellTableAlertParam<H2Table> param = new ShellTableAlertParam<>(target);
         param.setTable(target);
         param.setColumns(DBColumns.of(client.selectColumns("t1")));
         param.getTable().setOriginalName("t1");

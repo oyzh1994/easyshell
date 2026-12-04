@@ -98,7 +98,7 @@ public class ShellDb2FunctionTreeItem extends ShellDBFunctionTreeItem<ShellDBObj
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropFunction(this.value());
     }
 

@@ -18,13 +18,13 @@
 // * @author oyzh
 // * @since 2026-11-02
 // */
-//public class ShellTableCreateParam<?, ?, ?, ?, ?, ?> extends ShellTableCreateParam<SQLiteTable, SQLiteColumn, SQLiteCheck, SQLiteChecks, SQLiteIndex, SQLiteIndexes, SQLiteTrigger, SQLiteTriggers, SQLiteForeignKey, SQLiteForeignKeys> {
+//public class ShellTableCreateParam<?> extends ShellTableCreateParam<SQLiteTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableCreateParam<?, ?, ?, ?, ?, ?>(SQLiteTable table) {
+//    public ShellTableCreateParam<?>(SQLiteTable table) {
 //        super(table);
 //    }
 //

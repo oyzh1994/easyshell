@@ -116,7 +116,7 @@ public abstract class ShellDBSequenceTreeItem<V extends RichTreeItemValue, T ext
     /**
      * 执行删除
      */
-    protected abstract void dropObject();
+    protected abstract void dropObject() throws Exception;
 
     /**
      * 删除后回调

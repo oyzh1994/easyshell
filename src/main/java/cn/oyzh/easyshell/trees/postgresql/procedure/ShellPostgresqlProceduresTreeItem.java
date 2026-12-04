@@ -35,9 +35,9 @@ public class ShellPostgresqlProceduresTreeItem extends ShellDBProcedureGroupTree
 
     @Override
     protected List<PostgresqlProcedure> selectItems() {
-        // 注意：父节点是模式节点，dbName() 返回的是模式名，库名需通过 databaseName() 获取
+        // 父节点为模式节点：dbName() 取所属库名，schema() 取模式名
         ShellPostgresqlSchemaTreeItem parent = this.parent();
-        return this.client().selectProceduresSimple(parent == null ? null : parent.databaseName(), this.dbName());
+        return this.client().selectProceduresSimple(parent == null ? null : parent.dbName(), this.dbName());
     }
 
     @Override
@@ -62,7 +62,8 @@ public class ShellPostgresqlProceduresTreeItem extends ShellDBProcedureGroupTree
      */
     private void addProcedure() {
         PostgresqlProcedure procedure = new PostgresqlProcedure();
-        procedure.setSchema(this.dbName());
+        procedure.setDbName(this.dbName());
+        procedure.setSchema(this.schema());
         ShellPostgresqlEventUtil.designProcedure(procedure, this.parent());
     }
 

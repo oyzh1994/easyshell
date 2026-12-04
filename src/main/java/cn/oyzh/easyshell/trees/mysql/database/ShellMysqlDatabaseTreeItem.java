@@ -310,7 +310,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      *
      * @param param 创建表参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public void createTable(ShellTableCreateParam<?> param) {
         this.client().createTable(param);
     }
 
@@ -325,8 +325,8 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> createTableParam(MysqlTable table, DBColumns<MysqlColumn> columns, DBIndexs<MysqlIndex> indexes, DBForeignKeys<MysqlForeignKey> foreignKeys, DBTriggers<MysqlTrigger> triggers, DBChecks<MysqlCheck> checks) {
-        ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = new ShellTableCreateParam<>(table);
+    public ShellTableCreateParam<MysqlTable> createTableParam(MysqlTable table, DBColumns<MysqlColumn> columns, DBIndexs<MysqlIndex> indexes, DBForeignKeys<MysqlForeignKey> foreignKeys, DBTriggers<MysqlTrigger> triggers, DBChecks<MysqlCheck> checks) {
+        ShellTableCreateParam<MysqlTable> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -355,7 +355,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      *
      * @param param 修改表参数
      */
-    public void alterTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public void alterTable(ShellTableAlertParam<?> param) {
         this.client().alertTable(param);
     }
 
@@ -370,8 +370,8 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public ShellTableAlertParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> alterTableParam(MysqlTable table, DBColumns<MysqlColumn> columns, DBIndexs<MysqlIndex> indexes, DBForeignKeys<MysqlForeignKey> foreignKeys, DBTriggers<MysqlTrigger> triggers, DBChecks<MysqlCheck> checks) {
-        ShellTableAlertParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = new ShellTableAlertParam<>(table);
+    public ShellTableAlertParam<MysqlTable> alterTableParam(MysqlTable table, DBColumns<MysqlColumn> columns, DBIndexs<MysqlIndex> indexes, DBForeignKeys<MysqlForeignKey> foreignKeys, DBTriggers<MysqlTrigger> triggers, DBChecks<MysqlCheck> checks) {
+        ShellTableAlertParam<MysqlTable> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -409,7 +409,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param newViewName 新视图名称
      */
     public void renameView(String oldViewName, String newViewName) {
-        this.client().renameView(this.dbName(), oldViewName, newViewName);
+        this.client().renameView(this.dbName(), null, oldViewName, newViewName);
     }
 
     /**
@@ -429,7 +429,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param newFunctionName 新函数名称
      */
     public void renameFunction(String oldFunctionName, String newFunctionName) {
-        this.client().renameFunction(this.dbName(), oldFunctionName, newFunctionName);
+        this.client().renameFunction(this.dbName(), null, oldFunctionName, newFunctionName);
     }
 
     /**
@@ -439,7 +439,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param newProcedureName 新过程名称
      */
     public void renameProcedure(String oldProcedureName, String newProcedureName) {
-        this.client().renameProcedure(this.dbName(), oldProcedureName, newProcedureName);
+        this.client().renameProcedure(this.dbName(), null, oldProcedureName, newProcedureName);
     }
 
     /**
@@ -486,7 +486,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @return 执行结果
      */
     public ShellMysqlExecuteResult executeSingleSql(String sql) {
-        return this.client().executeSingleSql(this.dbName(), sql);
+        return this.client().executeSingleSql(this.dbName(), null, sql);
     }
 
     /**
@@ -496,7 +496,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @return 执行结果集
      */
     public DBQueryResults<ShellMysqlExplainResult> explainSql(String sql) {
-        return this.client().explainSql(this.dbName(), sql);
+        return this.client().explainSql(this.dbName(), null, sql);
     }
 
     /**
@@ -528,8 +528,8 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      *
      * @param function 函数对象
      */
-    public void dropFunction(MysqlFunction function) {
-        this.client().dropFunction(this.dbName(), function);
+    public void dropFunction(MysqlFunction function) throws Exception {
+        this.client().dropFunction(function);
     }
 
     /**
@@ -581,8 +581,8 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      *
      * @param procedure 过程对象
      */
-    public void dropProcedure(MysqlProcedure procedure) {
-        this.client().dropProcedure(this.dbName(), procedure);
+    public void dropProcedure(MysqlProcedure procedure) throws Exception {
+        this.client().dropProcedure(procedure);
     }
 
     /**
@@ -775,7 +775,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param includeRecord 是否包含数据
      */
     public void cloneTable(String tableName, String newTableName, boolean includeRecord) {
-        this.client().cloneTable(this.dbName(), tableName, newTableName, includeRecord);
+        this.client().cloneTable(this.dbName(), null, tableName, newTableName, includeRecord);
     }
 
     /**
@@ -785,7 +785,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param newViewName 新视图名称
      */
     public void cloneView(String viewName, String newViewName) {
-        this.client().cloneView(this.dbName(), viewName, newViewName);
+        this.client().cloneView(this.dbName(), null, viewName, newViewName);
     }
 
     /**
@@ -795,7 +795,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param newFunctionName 新函数名称
      */
     public void cloneFunction(String functionName, String newFunctionName) {
-        this.client().cloneFunction(this.dbName(), functionName, newFunctionName);
+        this.client().cloneFunction(this.dbName(), null, functionName, newFunctionName);
     }
 
     /**
@@ -805,7 +805,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @param newProcedureName 新过程名称
      */
     public void cloneProcedure(String procedureName, String newProcedureName) {
-        this.client().cloneProcedure(this.dbName(), procedureName, newProcedureName);
+        this.client().cloneProcedure(this.dbName(), null, procedureName, newProcedureName);
     }
 
     /**

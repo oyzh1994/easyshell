@@ -52,7 +52,7 @@ public class MysqlTableCreateLengthTest {
         MysqlColumn data = new MysqlColumn("data");
         data.setType("VARBINARY");
 
-        ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = this.param(id, name, data);
+        ShellTableCreateParam<MysqlTable> param = this.param(id, name, data);
         String sql = MysqlTableCreateSqlGenerator.generateSqlSingle(param);
         assertTrue(sql, sql.contains("`name` VARCHAR(255)"));
         assertTrue(sql, sql.contains("`data` VARBINARY(65535)"));
@@ -75,12 +75,12 @@ public class MysqlTableCreateLengthTest {
         }
     }
 
-    private ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param(MysqlColumn... columns) {
+    private ShellTableCreateParam<MysqlTable> param(MysqlColumn... columns) {
         MysqlTable table = new MysqlTable();
         table.setDbName("demo");
         table.setName("length_test");
 
-        ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, MysqlIndex, MysqlTrigger, MysqlForeignKey> param = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<MysqlTable> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(columns)));
         return param;

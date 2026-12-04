@@ -39,7 +39,7 @@ public class ShellSqlServerQueriesTreeItem extends ShellDBQueryGroupTreeItem<She
     @Override
     protected String queryDatabase() {
         ShellSqlServerSchemaTreeItem parent = this.parent();
-        return parent == null ? null : parent.databaseName();
+        return parent == null ? null : parent.dbName();
     }
 
     /**

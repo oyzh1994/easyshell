@@ -45,7 +45,7 @@ public class PostgresqlSerialAutoIncrementTest {
     public void createsSerialWithoutIdentityOrDefaultClause() {
         PostgresqlColumn id = column("id", "INTEGER", true, "SERIAL");
         DBColumns<PostgresqlColumn> columns = columns(id);
-        ShellTableCreateParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> param = new ShellTableCreateParam<>(table());
+        ShellTableCreateParam<PostgresqlTable> param = new ShellTableCreateParam<>(table());
         param.setTable(table());
         param.setColumns(columns);
 
@@ -108,7 +108,7 @@ public class PostgresqlSerialAutoIncrementTest {
         PostgresqlColumn changed = PostgresqlColumnControl.of(original);
         changed.setAutoIncrementType("SERIAL");
 
-        ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> param = alertParam(columns(changed));
+        ShellTableAlertParam<PostgresqlTable> param = alertParam(columns(changed));
         param.setExistAutoIncrement(true);
         String sql = PostgresqlTableAlertSqlGenerator.generateSqlSingle(param);
 
@@ -123,7 +123,7 @@ public class PostgresqlSerialAutoIncrementTest {
         PostgresqlColumn changed = PostgresqlColumnControl.of(original);
         changed.setAutoIncrementType("GENERATED ALWAYS");
 
-        ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> param = alertParam(columns(changed));
+        ShellTableAlertParam<PostgresqlTable> param = alertParam(columns(changed));
         param.setExistAutoIncrement(true);
         String sql = PostgresqlTableAlertSqlGenerator.generateSqlSingle(param);
 
@@ -157,8 +157,8 @@ public class PostgresqlSerialAutoIncrementTest {
         return table;
     }
 
-    private static ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> alertParam(DBColumns<PostgresqlColumn> columns) {
-        ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> param = new ShellTableAlertParam<>(table());
+    private static ShellTableAlertParam<PostgresqlTable> alertParam(DBColumns<PostgresqlColumn> columns) {
+        ShellTableAlertParam<PostgresqlTable> param = new ShellTableAlertParam<>(table());
         param.setTable(table());
         param.setColumns(columns);
         return param;

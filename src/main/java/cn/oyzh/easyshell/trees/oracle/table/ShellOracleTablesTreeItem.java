@@ -86,7 +86,8 @@ public class ShellOracleTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDB
      */
     private void addTable() {
         OracleTable table = new OracleTable();
-        table.setSchema(this.dbName());
+        table.setDbName(this.dbName());
+        table.setSchema(this.schema());
         ShellOracleEventUtil.designTable(table, this.parent());
     }
 

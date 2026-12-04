@@ -152,8 +152,8 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      *
      * @return 建表参数
      */
-    private ShellTableCreateParam<?, ?, ?, ?, ?, ?> initCreateParam() {
-        return (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) this.initParam(true);
+    private ShellTableCreateParam<?> initCreateParam() {
+        return (ShellTableCreateParam<?>) this.initParam(true);
     }
 
     /**
@@ -161,8 +161,8 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
      *
      * @return 改表参数
      */
-    private ShellTableAlertParam<?, ?, ?, ?, ?, ?> initAlertParam() {
-        return (ShellTableAlertParam<?, ?, ?, ?, ?, ?>) this.initParam(false);
+    private ShellTableAlertParam<?> initAlertParam() {
+        return (ShellTableAlertParam<?>) this.initParam(false);
     }
 
     /**
@@ -345,7 +345,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
 
             // 创建表
             if (this.newData) {
-                ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
+                ShellTableCreateParam<?> param = this.initCreateParam();
                 param.setTableName(this.tableName);
                 if (param.getColumns() != null) {
                     for (DBColumn column : param.getColumns()) {
@@ -354,10 +354,10 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
                     }
                 }
                 this.dbItem.createTable(param);
-                this.table = this.dbItem.client().selectTableSimple(this.dbItem.databaseName(), this.schema(), tableName);
+                this.table = this.dbItem.client().selectTableSimple(this.dbItem.dbName(), this.schema(), tableName);
                 this.dbItem.getTableTypeChild().addTable(table);
             } else {// 修改表
-                ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
+                ShellTableAlertParam<?> param = this.initAlertParam();
                 this.dbItem.alterTable(param);
                 ShellSqlServerEventUtil.tableAlerted(this.tableName, this.dbItem);
             }
@@ -431,7 +431,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
     private TableDesignSnapshot loadSnapshot() {
         String schema = this.dbItem.schema();
         String tableName = this.table.getName();
-        SqlServerTable currentTable = this.dbItem.client().selectTableSimple(this.dbItem.databaseName(), schema, tableName);
+        SqlServerTable currentTable = this.dbItem.client().selectTableSimple(this.dbItem.dbName(), schema, tableName);
         List<SqlServerColumn> columns = this.dbItem.columns(tableName);
         List<SqlServerIndex> indexes = this.dbItem.indexes(tableName);
         List<SqlServerForeignKey> foreignKeys = this.dbItem.foreignKeys(tableName);
@@ -752,7 +752,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
     private void initPreview() {
         String sql;
         if (this.newData) {
-            ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
+            ShellTableCreateParam<?> param = this.initCreateParam();
             if (param.tableName() == null) {
                 param.setTableName(I18nHelper.unnamedTable());
             }
@@ -764,7 +764,7 @@ public class ShellSqlServerTableDesignTabController extends ParentTabController 
             }
             sql = SqlServerTableCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
+            ShellTableAlertParam<?> param = this.initAlertParam();
             sql = SqlServerTableAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

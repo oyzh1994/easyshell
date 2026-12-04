@@ -14,13 +14,13 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellTableAlertParam<?, ?, ?, ?, ?, ?> extends ShellTableAlertParam<SqlServerTable, SqlServerColumn, SqlServerCheck, DBObjects<SqlServerCheck>, SqlServerIndex, DBObjects<SqlServerIndex>, SqlServerTrigger, DBObjects<SqlServerTrigger>, SqlServerForeignKey, DBObjects<SqlServerForeignKey>> {
+//public class ShellTableAlertParam<?> extends ShellTableAlertParam<SqlServerTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableAlertParam<?, ?, ?, ?, ?, ?>(SqlServerTable table) {
+//    public ShellTableAlertParam<?>(SqlServerTable table) {
 //        super(table);
 //    }
 //

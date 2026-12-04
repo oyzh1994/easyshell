@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2026-10-09
 // */
-//public class ShellTableCreateParam<?, ?, ?, ?, ?, ?> extends ShellTableCreateParam<MariadbTable, MariadbColumn, MariadbCheck, DBObjects<MariadbCheck>, MariadbIndex, DBObjects<MariadbIndex>, MariadbTrigger, DBObjects<MariadbTrigger>, MariadbForeignKey, DBObjects<MariadbForeignKey>> {
+//public class ShellTableCreateParam<?> extends ShellTableCreateParam<MariadbTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableCreateParam<?, ?, ?, ?, ?, ?>(MariadbTable table) {
+//    public ShellTableCreateParam<?>(MariadbTable table) {
 //        super(table);
 //    }
 //

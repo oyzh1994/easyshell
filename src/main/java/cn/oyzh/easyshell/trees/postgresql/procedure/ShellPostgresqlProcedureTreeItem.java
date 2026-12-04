@@ -98,7 +98,7 @@ public class ShellPostgresqlProcedureTreeItem extends ShellDBProcedureTreeItem<S
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropProcedure(this.value());
     }
 

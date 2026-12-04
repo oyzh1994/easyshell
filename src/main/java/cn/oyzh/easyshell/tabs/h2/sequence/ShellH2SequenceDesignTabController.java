@@ -17,6 +17,7 @@ import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.fxml.FXML;
 
+import java.math.BigInteger;
 import java.util.List;
 
 /**
@@ -81,17 +82,13 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
                     this.sequence = current;
                 }
             }
-            String currentValue = this.newData ? "1" : StringUtil.blankToDefault(
-                    this.sequence.getCurrentValue(), this.sequence.getStartValue());
-            this.startValue.setText(StringUtil.blankToDefault(currentValue, ""));
-            this.minimumValue.setText(StringUtil.blankToDefault(
-                    this.sequence.getMinimumValue(), ""));
-            this.maximumValue.setText(StringUtil.blankToDefault(
-                    this.sequence.getMaximumValue(), ""));
+            String currentValue = this.newData ? "1" : this.text(this.sequence.getCurrentVal());
+            this.startValue.setText(currentValue);
+            this.minimumValue.setText(this.text(this.sequence.getMinVal()));
+            this.maximumValue.setText(this.text(this.sequence.getMaxVal()));
             this.increment.setText(StringUtil.blankToDefault(
-                    this.sequence.getIncrement(), this.newData ? "1" : ""));
-            this.cacheSize.setText(StringUtil.blankToDefault(
-                    this.sequence.getCacheSize(), ""));
+                    this.text(this.sequence.getIncrementBy()), this.newData ? "1" : ""));
+            this.cacheSize.setText(this.text(this.sequence.getCacheSize()));
             this.cycle.setSelected(this.sequence.isCycle());
             this.unsaved = this.newData;
             this.initPreview();
@@ -199,14 +196,23 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
         H2Sequence target = new H2Sequence();
         target.setSchema(this.group.schema());
         target.setName(name);
-        target.setStartValue(this.startValue.getTextTrim());
-        target.setMinimumValue(this.minimumValue.getTextTrim());
-        target.setMaximumValue(this.maximumValue.getTextTrim());
-        target.setIncrement(this.increment.getTextTrim());
-        target.setCacheSize(this.cacheSize.getTextTrim());
-        target.setCurrentValue(this.startValue.getTextTrim());
+        target.setCurrentVal(H2SequenceSqlGenerator.number(this.startValue.getTextTrim(), "start value"));
+        target.setMinVal(H2SequenceSqlGenerator.number(this.minimumValue.getTextTrim(), "minimum value"));
+        target.setMaxVal(H2SequenceSqlGenerator.number(this.maximumValue.getTextTrim(), "maximum value"));
+        target.setIncrementBy(H2SequenceSqlGenerator.number(this.increment.getTextTrim(), "increment"));
+        target.setCacheSize(H2SequenceSqlGenerator.number(this.cacheSize.getTextTrim(), "cache size"));
         target.setCycle(this.cycle.isSelected());
         return target;
+    }
+
+    /**
+     * 将序列数值转为文本。
+     *
+     * @param value 序列数值
+     * @return 文本，数值为空时返回空串
+     */
+    private String text(BigInteger value) {
+        return value == null ? "" : value.toString();
     }
 
     public String sequenceName() {

@@ -60,7 +60,8 @@ public class ShellOracleFunctionsTreeItem extends ShellDBFunctionGroupTreeItem<S
      */
     private void addFunction() {
         OracleFunction function = new OracleFunction();
-        function.setSchema(this.dbName());
+        function.setDbName(this.dbName());
+        function.setSchema(this.schema());
         ShellOracleEventUtil.designFunction(function, this.parent());
     }
 

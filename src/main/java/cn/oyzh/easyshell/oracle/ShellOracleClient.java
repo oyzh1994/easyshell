@@ -59,6 +59,10 @@ import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.record.DBRecordFilter;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.conn.DBConnManager;
@@ -3303,6 +3307,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param viewName 视图名称
      * @return 字段列表
      */
+    @Override
     public List<OracleColumn> viewColumns(String database, String schema, String viewName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -3410,19 +3415,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 查询视图字段列表
-     *
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 字段列表
-     */
-    public List<OracleColumn> viewColumns(String schema, String viewName) {
-        return this.viewColumns(null, schema, viewName);
-    }
-
-
     private void initViewGeneratedColumns(Connection connection, String schema, String viewName,
                                           DBColumns<OracleColumn> columns) throws SQLException {
         String sql = """
@@ -3501,31 +3493,18 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询视图记录列表
      *
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @param start    起始位置
-     * @param limit    查询条数
-     * @param filters  过滤条件
+     * @param param 查询参数
      * @return 记录列表
      */
-    public List<OracleRecord> viewRecords(String schema, String viewName, Long start, Long limit, List<OracleRecordFilter> filters) {
-        return this.viewRecords(schema, viewName, start, limit, filters, null);
-    }
-
-    /**
-     * 查询视图记录列表
-     *
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @param start    起始位置
-     * @param limit    查询条数
-     * @param filters  过滤条件
-     * @param columns  视图字段元数据
-     * @return 记录列表
-     */
-    public List<OracleRecord> viewRecords(String schema, String viewName, Long start, Long limit,
-                                          List<OracleRecordFilter> filters, List<OracleColumn> columns) {
+    @Override
+    public List<OracleRecord> viewRecords(ShellRecordSelectParam<?, ?> param) {
         try {
+            String schema = this.scopeOf(param.getDbName(), param.getSchema());
+            String viewName = param.getTableName();
+            Long start = param.getStart();
+            Long limit = param.getLimit();
+            List<? extends DBRecordFilter> filters = param.getFilters();
+            List<? extends DBColumn> columns = param.getColumns();
             Connection connection = this.connection(null, schema);
             StringBuilder builder = new StringBuilder("SELECT * FROM ");
             builder.append(DBUtil.wrap(schema, viewName, DBDialect.ORACLE));
@@ -3543,8 +3522,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // 必须放在主查询之前，否则同一连接上的结果集流会被关闭。
             boolean updatable = ShellOracleHelper.isViewUpdatable(connection, schema, viewName);
             DBColumns<OracleColumn> recordColumns = columns == null || columns.isEmpty()
-                    ? new DBColumns<>(this.viewColumns(schema, viewName))
-                    : new DBColumns<>(columns);
+                    ? new DBColumns<>(this.viewColumns(param.getDbName(), schema, viewName))
+                    : DBColumns.of(columns);
             for (OracleColumn column : recordColumns) {
                 column.setTableName(viewName);
             }
@@ -3591,8 +3570,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 创建参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> p) {
-        ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) p;
+    public void createTable(ShellTableCreateParam<?> p) {
+        ShellTableCreateParam<?> param = (ShellTableCreateParam<?>) p;
         Connection connection = null;
         try {
             String schema = param.schema();
@@ -3619,7 +3598,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param param 修改参数
      */
-    public void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public void alertTable(ShellTableAlertParam<?> param) {
         Connection connection = null;
         try {
             List<String> sqlList = OracleTableAlertSqlGenerator.generateSql(param, this.supportsIdentity());
@@ -3733,19 +3712,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 重命名视图
-     *
-     * @param schema      模式名称
-     * @param oldViewName 原视图名称
-     * @param newViewName 新视图名称
-     */
-    public void renameView(String schema, String oldViewName, String newViewName) {
-        this.renameView(null, schema, oldViewName, newViewName);
-    }
-
-
-    /**
      * 重命名函数
      *
      * @param database        库名称
@@ -3753,6 +3719,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param oldFunctionName 函数名称
      * @param newFunctionName 新函数名称
      */
+    @Override
     public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -3768,19 +3735,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 重命名函数
-     *
-     * @param schema          库名称
-     * @param oldFunctionName 函数名称
-     * @param newFunctionName 新函数名称
-     */
-    public void renameFunction(String schema, String oldFunctionName, String newFunctionName) {
-        this.renameFunction(null, schema, oldFunctionName, newFunctionName);
-    }
-
-
-    /**
      * 重命名过程
      *
      * @param database         库名称
@@ -3788,6 +3742,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param oldProcedureName 过程名称
      * @param newProcedureName 新过程名称
      */
+    @Override
     public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
         schema = this.scopeOf(database, schema);
         try {
@@ -3801,19 +3756,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
-
-    /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 重命名过程
-     *
-     * @param schema           库名称
-     * @param oldProcedureName 过程名称
-     * @param newProcedureName 新过程名称
-     */
-    public void renameProcedure(String schema, String oldProcedureName, String newProcedureName) {
-        this.renameProcedure(null, schema, oldProcedureName, newProcedureName);
-    }
-
 
     /**
      * 清空表数据
@@ -3969,10 +3911,12 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param schema 模式
      */
-    public void createSchema(OracleSchema schema) {
+    @Override
+    public void createSchema(DBSchema schema) {
         try {
+            OracleSchema oracleSchema = (OracleSchema) schema;
             String user = DBUtil.wrap(schema.getName(), DBDialect.ORACLE);
-            String password = oraclePassword(schema.getPassword());
+            String password = oraclePassword(oracleSchema.getPassword());
             String[] sqlList = {
                     "CREATE USER " + user + " IDENTIFIED BY " + password,
                     "GRANT CREATE SESSION, CREATE TABLE, CREATE VIEW, CREATE SEQUENCE, CREATE PROCEDURE, CREATE TRIGGER, CREATE TYPE TO " + user,
@@ -3996,11 +3940,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param schema 模式
      * @return 修改成功返回true，否则返回false
      */
-    public boolean alterSchema(OracleSchema schema) {
+    @Override
+    public boolean alterSchema(DBSchema schema) {
         try {
-            if (StringUtil.isNotBlank(schema.getPassword())) {
+            OracleSchema oracleSchema = (OracleSchema) schema;
+            if (StringUtil.isNotBlank(oracleSchema.getPassword())) {
                 String sql = "ALTER USER " + DBUtil.wrap(schema.getName(), DBDialect.ORACLE)
-                        + " IDENTIFIED BY " + oraclePassword(schema.getPassword());
+                        + " IDENTIFIED BY " + oraclePassword(oracleSchema.getPassword());
                 this.printSql(sql);
                 try (Statement statement = this.getConnManager().connection().createStatement()) {
                     statement.execute(sql);
@@ -4015,10 +3961,12 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 删除模式
      *
+     * @param dbName 库名称
      * @param schema 模式名称
      * @return 删除成功返回true，否则返回false
      */
-    public boolean dropSchema(String schema) {
+    @Override
+    public boolean dropSchema(String dbName, String schema) {
         try {
             String sql = "DROP USER " + DBUtil.wrap(schema, DBDialect.ORACLE) + " CASCADE";
             this.printSql(sql);
@@ -4048,11 +3996,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 解释SQL
      *
-     * @param schema 模式名称
-     * @param sql    SQL语句
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sql      SQL语句
      * @return 执行计划结果
      */
-    public DBQueryResults<ShellOracleExplainResult> explainSql(String schema, String sql) {
+    @Override
+    public DBQueryResults<ShellOracleExplainResult> explainSql(String database, String schema, String sql) {
+        schema = this.scopeOf(database, schema);
         DBQueryResults<ShellOracleExplainResult> results = new DBQueryResults<>();
         Connection connection = null;
         try {
@@ -4097,11 +4048,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 执行单条SQL
      *
-     * @param schema 模式名称
-     * @param sql    SQL语句
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sql      SQL语句
      * @return 执行结果
      */
-    public ShellOracleExecuteResult executeSingleSql(String schema, String sql) {
+    @Override
+    public ShellOracleExecuteResult executeSingleSql(String database, String schema, String sql) {
+        schema = this.scopeOf(database, schema);
         Connection connection = null;
         ShellOracleExecuteResult result = new ShellOracleExecuteResult();
         result.setContent(sql);
@@ -4545,7 +4499,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      *
      * @param routine 存储过程
      */
-    public void dropProcedure(OracleProcedure routine) {
+    @Override
+    public void dropProcedure(DBProcedure routine) throws Exception {
         try {
             String sql = "DROP PROCEDURE " + DBUtil.wrap(routine.getSchema(), routine.getName(), DBDialect.ORACLE);
             this.printSql(sql);
@@ -4602,7 +4557,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param function 函数
      */
     @Override
-    public void dropFunction(DBFunction function) {
+    public void dropFunction(DBFunction function) throws Exception {
         try {
             String sql = "DROP FUNCTION " + DBUtil.wrap(function.getSchema(), function.getName(), DBDialect.ORACLE);
             this.printSql(sql);
@@ -4955,7 +4910,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             table.setName(newTableName);
 
             // 克隆表结构的检查、外键、触发器
-            ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> alertTableParam = new ShellTableAlertParam<>(table);
+            ShellTableAlertParam<OracleTable> alertTableParam = new ShellTableAlertParam<>(table);
             alertTableParam.setTable(table);
             alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new ShellColumnSelectParam(schema, schema, newTableName))));
             alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new ShellIndexSelectParam(schema, schema, newTableName))));
@@ -5670,7 +5625,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public void dropSequence(OracleSequence sequence) {
+    @Override
+    public void dropSequence(DBSequence sequence) throws SQLException {
         try {
             String sql = "DROP SEQUENCE " + DBUtil.wrap(sequence.getSchema(), sequence.getName(), DBDialect.ORACLE);
             this.printSql(sql);

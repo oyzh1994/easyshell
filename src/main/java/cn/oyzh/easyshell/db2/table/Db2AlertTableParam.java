@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellTableAlertParam<?, ?, ?, ?, ?, ?> extends ShellTableAlertParam<Db2Table, Db2Column, Db2Check, DBObjects<Db2Check>, Db2Index, DBObjects<Db2Index>, Db2Trigger, DBObjects<Db2Trigger>, Db2ForeignKey, DBObjects<Db2ForeignKey>> {
+//public class ShellTableAlertParam<?> extends ShellTableAlertParam<Db2Table> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableAlertParam<?, ?, ?, ?, ?, ?>(Db2Table table) {
+//    public ShellTableAlertParam<?>(Db2Table table) {
 //        super(table);
 //    }
 //

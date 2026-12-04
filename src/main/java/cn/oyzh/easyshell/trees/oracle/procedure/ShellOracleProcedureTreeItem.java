@@ -98,7 +98,7 @@ public class ShellOracleProcedureTreeItem extends ShellDBProcedureTreeItem<Shell
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropProcedure(this.value());
     }
 

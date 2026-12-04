@@ -98,7 +98,7 @@ public class ShellPostgresqlSequenceTreeItem extends ShellDBSequenceTreeItem<She
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropSequence(this.value());
     }
 

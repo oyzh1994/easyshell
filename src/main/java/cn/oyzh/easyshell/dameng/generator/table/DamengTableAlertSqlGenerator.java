@@ -37,7 +37,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    private void _generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    private void _generate(ShellTableAlertParam<?> param) {
         DamengTable table = (DamengTable) param.getTable();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
         // 修改字段
@@ -89,7 +89,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void triggerHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    protected void triggerHandle(ShellTableAlertParam<?> param) {
         DBTriggers<? extends DBTrigger> triggers = param.getTriggers();
         // 删除、变更的语句先执行，否则可能异常
         for (DBTrigger trigger : triggers) {
@@ -125,7 +125,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void columnHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    protected void columnHandle(ShellTableAlertParam<?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
         String fullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
@@ -281,7 +281,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void primaryKeyHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    protected void primaryKeyHandle(ShellTableAlertParam<?> param) {
         int len;
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
@@ -327,7 +327,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void indexHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    protected void indexHandle(ShellTableAlertParam<?> param) {
         DBIndexs<? extends DBIndex> indexes = param.getIndexes();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
 
@@ -373,7 +373,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void foreignKeyHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    protected void foreignKeyHandle(ShellTableAlertParam<?> param) {
         DBForeignKeys<? extends DBForeignKey> foreignKeys = param.getForeignKeys();
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
@@ -429,7 +429,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      *
      * @param param 表修改参数
      */
-    protected void checkHandle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    protected void checkHandle(ShellTableAlertParam<?> param) {
         StringBuilder builder = new StringBuilder();
         String tableFullName = DBUtil.wrap(param.getSchema(), param.tableName(), DBDialect.DAMENG);
         DBChecks<? extends DBCheck> checks = param.getChecks();
@@ -511,7 +511,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public List<String> generate(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public List<String> generate(ShellTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSql();
     }
@@ -522,7 +522,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public String generateSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public String generateSingle(ShellTableAlertParam<?> param) {
         this._generate(param);
         return this.buildSqlSingle();
     }
@@ -533,7 +533,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return SQL列表
      */
-    public static List<String> generateSql(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public static List<String> generateSql(ShellTableAlertParam<?> param) {
         return new DamengTableAlertSqlGenerator().generate(param);
     }
 
@@ -543,7 +543,7 @@ public class DamengTableAlertSqlGenerator extends DBSqlGenerator {
      * @param param 表修改参数
      * @return 单条SQL
      */
-    public static String generateSqlSingle(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public static String generateSqlSingle(ShellTableAlertParam<?> param) {
         return new DamengTableAlertSqlGenerator().generateSingle(param);
     }
 

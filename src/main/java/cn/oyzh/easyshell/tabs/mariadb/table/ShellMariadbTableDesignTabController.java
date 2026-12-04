@@ -194,8 +194,8 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      *
      * @return 建表参数
      */
-    private ShellTableCreateParam<?, ?, ?, ?, ?, ?> initCreateParam() {
-        return (ShellTableCreateParam<?, ?, ?, ?, ?, ?>) this.initParam(true);
+    private ShellTableCreateParam<?> initCreateParam() {
+        return (ShellTableCreateParam<?>) this.initParam(true);
     }
 
     /**
@@ -203,8 +203,8 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
      *
      * @return 改表参数
      */
-    private ShellTableAlertParam<?, ?, ?, ?, ?, ?> initAlertParam() {
-        return (ShellTableAlertParam<?, ?, ?, ?, ?, ?>) this.initParam(false);
+    private ShellTableAlertParam<?> initAlertParam() {
+        return (ShellTableAlertParam<?>) this.initParam(false);
     }
 
     /**
@@ -419,7 +419,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
 
             // 创建表
             if (this.newData) {
-                ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
+                ShellTableCreateParam<?> param = this.initCreateParam();
                 param.setTableName(tableName);
                 if (param.getColumns() != null) {
                     for (DBColumn column : param.getColumns()) {
@@ -431,7 +431,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
                 this.table = this.dbItem.selectTable(tableName);
                 this.dbItem.getTableTypeChild().addTable(table);
             } else {// 修改表
-                ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
+                ShellTableAlertParam<?> param = this.initAlertParam();
                 this.dbItem.alterTable(param);
                 ShellMariadbEventUtil.tableAlerted(this.tableName, this.dbItem);
             }
@@ -821,7 +821,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
     private void initPreview() {
         String sql;
         if (this.newData) {
-            ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.initCreateParam();
+            ShellTableCreateParam<?> param = this.initCreateParam();
             if (param.tableName() == null) {
                 param.setTableName("Unnamed_Table");
             }
@@ -833,7 +833,7 @@ public class ShellMariadbTableDesignTabController extends ParentTabController {
             }
             sql = MariadbTableCreateSqlGenerator.generateSqlSingle(param);
         } else {
-            ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.initAlertParam();
+            ShellTableAlertParam<?> param = this.initAlertParam();
             sql = MariadbTableAlertSqlGenerator.generateSqlSingle(param);
         }
         this.preview.text(sql);

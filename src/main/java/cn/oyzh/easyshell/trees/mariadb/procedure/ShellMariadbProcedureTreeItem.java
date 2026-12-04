@@ -70,7 +70,7 @@ public class ShellMariadbProcedureTreeItem extends ShellDBProcedureTreeItem<Shel
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropProcedure(this.value());
     }
 

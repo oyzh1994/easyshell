@@ -70,16 +70,6 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
     }
 
     /**
-     * 获取所属数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String databaseName() {
-        ShellSqlServerSchemaTreeItem item = this.scopeItem();
-        return item == null ? null : item.databaseName();
-    }
-
-    /**
      * 获取连接信息
      *
      * @return 连接信息
@@ -200,7 +190,7 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
      * @return 列
      */
     public  DBColumns<SqlServerColumn> columns() {
-        return DBColumns.of(this.client().viewColumns(this.databaseName(), this.dbName(), this.viewName()));
+        return DBColumns.of(this.client().viewColumns(this.dbName(), this.dbName(), this.viewName()));
     }
 
     /**
@@ -234,13 +224,14 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
      * @return 分页数据
      */
     public Paging<SqlServerRecord> recordPage(long pageNo, long limit, List<SqlServerRecordFilter> filters, List<SqlServerColumn> columns) {
-        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.databaseName(), this.dbName());
+        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), this.dbName());
         param.setLimit(limit);
         param.setFilters(filters);
         param.setColumns(columns);
         param.setStart(pageNo * limit);
-        param.setDbName(this.databaseName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         List<SqlServerRecord> records = this.client().viewRecords(param);
         long count = this.client().selectRecordCount(param);
@@ -267,10 +258,11 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
      * @return 影响行数
      */
     public long insertRecord(DBRecordData recordData, SqlServerRecordPrimaryKey primaryKey) {
-        ShellRecordInsertParam<SqlServerRecordPrimaryKey> param = new ShellRecordInsertParam<>(this.databaseName(), this.dbName());
+        ShellRecordInsertParam<SqlServerRecordPrimaryKey> param = new ShellRecordInsertParam<>(this.dbName(), this.dbName());
         param.setRecord(recordData);
-        param.setDbName(this.databaseName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setPrimaryKey(primaryKey);
         param.setTableName(this.viewName());
         return this.client().insertRecord(param);
@@ -283,10 +275,11 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
      * @return 影响行数
      */
     public long deleteRecord(DBRecordData recordData) {
-        ShellRecordDeleteParam<SqlServerRecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.databaseName(), this.dbName());
+        ShellRecordDeleteParam<SqlServerRecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), this.dbName());
         param.setRecord(recordData);
-        param.setDbName(this.databaseName());
-        param.setSchema(this.dbName());
+        param.setDbName(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         return this.client().deleteRecord(param);
     }
@@ -298,9 +291,10 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
      * @return 影响行数
      */
     public long deleteRecord(SqlServerRecordPrimaryKey primaryKey) {
-        ShellRecordDeleteParam<SqlServerRecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.databaseName(), this.dbName());
-        param.setDbName(this.databaseName());
-        param.setSchema(this.dbName());
+        ShellRecordDeleteParam<SqlServerRecordPrimaryKey> param = new ShellRecordDeleteParam<>(this.dbName(), this.dbName());
+        param.setDbName(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         return this.client().deleteRecord(param);
@@ -313,9 +307,10 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
      * @return 记录
      */
     public SqlServerRecord selectRecord(SqlServerRecordPrimaryKey primaryKey) {
-        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.databaseName(), this.dbName());
-        param.setDbName(this.databaseName());
-        param.setSchema(this.dbName());
+        ShellRecordSelectParam<SqlServerColumn, SqlServerRecordPrimaryKey> param = new ShellRecordSelectParam<>(this.dbName(), this.dbName());
+        param.setDbName(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         return this.client().selectRecord(param);
@@ -329,9 +324,10 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
      * @return 影响行数
      */
     public long updateRecord(DBRecordData recordData, SqlServerRecordPrimaryKey primaryKey) {
-        ShellRecordUpdateParam<SqlServerRecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.databaseName(), this.dbName());
-        param.setDbName(this.databaseName());
-        param.setSchema(this.dbName());
+        ShellRecordUpdateParam<SqlServerRecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), this.dbName());
+        param.setDbName(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         param.setPrimaryKey(primaryKey);
         param.setUpdateRecord(recordData);
@@ -346,9 +342,10 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
      * @return 影响行数
      */
     public long updateRecord(DBRecordData recordData, DBRecordData originalRecordData) {
-        ShellRecordUpdateParam<SqlServerRecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.databaseName(), this.dbName());
-        param.setDbName(this.databaseName());
-        param.setSchema(this.dbName());
+        ShellRecordUpdateParam<SqlServerRecordPrimaryKey> param = new ShellRecordUpdateParam<>(this.dbName(), this.dbName());
+        param.setDbName(this.dbName());
+        param.setDbName(this.dbName());
+        param.setSchema(this.schema());
         param.setTableName(this.viewName());
         param.setUpdateRecord(recordData);
         param.setRecord(originalRecordData);

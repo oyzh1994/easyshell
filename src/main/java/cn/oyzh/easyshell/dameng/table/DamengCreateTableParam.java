@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2026-09-02
 // */
-//public class ShellTableCreateParam<?, ?, ?, ?, ?, ?> extends ShellTableCreateParam<DamengTable, DamengColumn, DamengCheck, DBObjects<DamengCheck>, DamengIndex, DBObjects<DamengIndex>, DamengTrigger, DBObjects<DamengTrigger>, DamengForeignKey, DBObjects<DamengForeignKey>> {
+//public class ShellTableCreateParam<?> extends ShellTableCreateParam<DamengTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableCreateParam<?, ?, ?, ?, ?, ?>(DamengTable table) {
+//    public ShellTableCreateParam<?>(DamengTable table) {
 //        super(table);
 //    }
 //

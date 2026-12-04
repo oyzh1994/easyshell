@@ -162,7 +162,7 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
      * @return 视图列列表
      */
     public DBColumns<MysqlColumn> columns() {
-        return new DBColumns<>(this.client().viewColumns(this.dbName(), this.viewName()));
+        return new DBColumns<>(this.client().viewColumns(this.dbName(), null, this.viewName()));
     }
 
     /**
@@ -203,7 +203,7 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
         param.setStart(pageNo * limit);
         param.setDbName(this.dbName());
         param.setTableName(this.viewName());
-        List<MysqlRecord> records = this.client().viewRecords(this.dbName(), this.viewName(), pageNo * limit, limit, filters, columns);
+        List<MysqlRecord> records = this.client().viewRecords(param);
         long count = this.client().selectRecordCount(param);
         Paging<MysqlRecord> paging = new Paging<>(records, limit, count);
         paging.currentPage(pageNo);

@@ -60,7 +60,8 @@ public class ShellOracleProceduresTreeItem extends ShellDBProcedureGroupTreeItem
      */
     private void addProcedure() {
         OracleProcedure procedure = new OracleProcedure();
-        procedure.setSchema(this.dbName());
+        procedure.setDbName(this.dbName());
+        procedure.setSchema(this.schema());
         ShellOracleEventUtil.designProcedure(procedure, this.parent());
     }
 

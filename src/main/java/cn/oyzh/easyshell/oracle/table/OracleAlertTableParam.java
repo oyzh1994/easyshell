@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellTableAlertParam<?, ?, ?, ?, ?, ?> extends ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, DBObjects<OracleCheck>, OracleIndex, DBObjects<OracleIndex>, OracleTrigger, DBObjects<OracleTrigger>, OracleForeignKey, DBObjects<OracleForeignKey>> {
+//public class ShellTableAlertParam<?> extends ShellTableAlertParam<OracleTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableAlertParam<?, ?, ?, ?, ?, ?>(OracleTable table) {
+//    public ShellTableAlertParam<?>(OracleTable table) {
 //        super(table);
 //    }
 //

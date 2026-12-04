@@ -93,7 +93,7 @@ public class MariadbGeneratedColumnIntegrationTest {
         stored.normalizeGeneratedAttributes();
 
         MariadbTable table = table(tableName);
-        ShellTableCreateParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> param = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<MariadbTable> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id, source, virtual, stored)));
         String sql = MariadbTableCreateSqlGenerator.generateSqlSingle(param);
@@ -139,14 +139,19 @@ public class MariadbGeneratedColumnIntegrationTest {
         client.executeSqlSimple(DATABASE, "INSERT INTO `" + tableName
                 + "`(`id`, `source`) VALUES(1, 'view-value')");
 
-        List<MariadbColumn> viewColumns = client.viewColumns(DATABASE, viewName);
+        List<MariadbColumn> viewColumns = client.viewColumns(DATABASE, null, viewName);
         MariadbColumn calculated = viewColumns.stream()
                 .filter(column -> "calculated".equals(column.getName()))
                 .findFirst().orElseThrow();
         assertTrue(calculated.isGenerated());
 
-        MariadbRecord record = client.viewRecords(
-                DATABASE, viewName, 0L, 10L, null, viewColumns).getFirst();
+        ShellRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> selectParam =
+                new ShellRecordSelectParam<>(DATABASE, null);
+        selectParam.setTableName(viewName);
+        selectParam.setStart(0L);
+        selectParam.setLimit(10L);
+        selectParam.setColumns(viewColumns);
+        MariadbRecord record = client.viewRecords(selectParam).getFirst();
         assertTrue(record.getColumns().column("calculated").isGenerated());
         assertTrue(record.getProperty("calculated").isReadonly());
     }
@@ -231,7 +236,7 @@ public class MariadbGeneratedColumnIntegrationTest {
         List<MariadbColumn> columns = selectColumns(tableName);
         columns.replaceAll(candidate -> column.getName().equals(candidate.getName())
                 ? column : candidate);
-        ShellTableAlertParam<MariadbTable, MariadbColumn, MariadbCheck, MariadbIndex, MariadbTrigger, MariadbForeignKey> param = new ShellTableAlertParam<>(table(tableName));
+        ShellTableAlertParam<MariadbTable> param = new ShellTableAlertParam<>(table(tableName));
         param.setTable(table(tableName));
         param.setColumns(DBColumns.of(columns));
         client.alertTable(param);

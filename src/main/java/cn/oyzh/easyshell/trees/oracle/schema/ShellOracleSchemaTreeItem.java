@@ -68,6 +68,8 @@ import javafx.scene.control.TreeItem;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.sql.SQLException;
+
 /**
  * Oracle数据库树模式节点
  *
@@ -130,10 +132,10 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
         ShellOracleViewFactory.updateSchema(this.value(), this.parent());
     }
 
-    @Override
-    protected void dump() {
-        ShellOracleViewFactory.dumpData(this.client(), this.schema(), null, 1);
-    }
+//    @Override
+//    protected void dump() {
+//        ShellOracleViewFactory.dumpData(this.client(), this.schema(), null, 1);
+//    }
 
     @Override
     protected void runSqlFile() {
@@ -328,7 +330,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param param 创建表参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public void createTable(ShellTableCreateParam<?> param) {
         this.client().createTable(param);
     }
 
@@ -343,8 +345,8 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public ShellTableCreateParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> createTableParam(OracleTable table, DBColumns<OracleColumn> columns, DBIndexs<OracleIndex> indexes, DBForeignKeys<OracleForeignKey> foreignKeys, DBTriggers<OracleTrigger> triggers, DBChecks<OracleCheck> checks) {
-        ShellTableCreateParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> param = new ShellTableCreateParam<>(table);
+    public ShellTableCreateParam<OracleTable> createTableParam(OracleTable table, DBColumns<OracleColumn> columns, DBIndexs<OracleIndex> indexes, DBForeignKeys<OracleForeignKey> foreignKeys, DBTriggers<OracleTrigger> triggers, DBChecks<OracleCheck> checks) {
+        ShellTableCreateParam<OracleTable> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -373,7 +375,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param param 修改表参数
      */
-    public void alterTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public void alterTable(ShellTableAlertParam<?> param) {
         this.client().alertTable(param);
     }
 
@@ -388,8 +390,8 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> alterTableParam(OracleTable table, DBColumns<OracleColumn> columns, DBIndexs<OracleIndex> indexes, DBForeignKeys<OracleForeignKey> foreignKeys, DBTriggers<OracleTrigger> triggers, DBChecks<OracleCheck> checks) {
-        ShellTableAlertParam<OracleTable, OracleColumn, OracleCheck, OracleIndex, OracleTrigger, OracleForeignKey> param = new ShellTableAlertParam<>(table);
+    public ShellTableAlertParam<OracleTable> alterTableParam(OracleTable table, DBColumns<OracleColumn> columns, DBIndexs<OracleIndex> indexes, DBForeignKeys<OracleForeignKey> foreignKeys, DBTriggers<OracleTrigger> triggers, DBChecks<OracleCheck> checks) {
+        ShellTableAlertParam<OracleTable> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -428,7 +430,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newTableName 新表名称
      */
     public void renameTable(String oldTableName, String newTableName) {
-        this.client().renameTable(this.scopeDatabase(), this.schema(), oldTableName, newTableName);
+        this.client().renameTable(this.dbName(), this.schema(), oldTableName, newTableName);
     }
 
     /**
@@ -438,7 +440,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newViewName 新视图名称
      */
     public void renameView(String oldViewName, String newViewName) {
-        this.client().renameView(this.schema(), oldViewName, newViewName);
+        this.client().renameView(this.dbName(), this.schema(), oldViewName, newViewName);
     }
 
     /**
@@ -448,7 +450,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newFunctionName 新函数名称
      */
     public void renameFunction(String oldFunctionName, String newFunctionName) {
-        this.client().renameFunction(this.schema(), oldFunctionName, newFunctionName);
+        this.client().renameFunction(this.dbName(), this.schema(), oldFunctionName, newFunctionName);
     }
 
     /**
@@ -458,7 +460,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newProcedureName 新过程名称
      */
     public void renameProcedure(String oldProcedureName, String newProcedureName) {
-        this.client().renameProcedure(this.schema(), oldProcedureName, newProcedureName);
+        this.client().renameProcedure(this.dbName(), this.schema(), oldProcedureName, newProcedureName);
     }
 
     /**
@@ -467,7 +469,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param tableName 表名称
      */
     public void clearTable(String tableName) {
-        this.client().clearTable(this.scopeDatabase(), this.schema(), tableName);
+        this.client().clearTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -476,7 +478,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param tableName 表名称
      */
     public void truncateTable(String tableName) {
-        this.client().truncateTable(this.scopeDatabase(), this.schema(), tableName);
+        this.client().truncateTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -485,7 +487,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param tableName 表名称
      */
     public void dropTable(String tableName) {
-        this.client().dropTable(this.scopeDatabase(), this.schema(), tableName);
+        this.client().dropTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -505,7 +507,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 执行结果
      */
     public ShellOracleExecuteResult executeSingleSql(String sql) {
-        return this.client().executeSingleSql(this.schema(), sql);
+        return this.client().executeSingleSql(this.dbName(), this.schema(), sql);
     }
 
     /**
@@ -515,7 +517,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 解析结果
      */
     public DBQueryResults<ShellOracleExplainResult> explainSql(String sql) {
-        return this.client().explainSql(this.schema(), sql);
+        return this.client().explainSql(this.dbName(), this.schema(), sql);
     }
 
     /**
@@ -547,7 +549,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param function 函数对象
      */
-    public void dropFunction(OracleFunction function) {
+    public void dropFunction(OracleFunction function) throws Exception {
         this.client().dropFunction(function);
     }
 
@@ -558,7 +560,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 函数对象
      */
     public OracleFunction selectFunction(String functionName) {
-        return this.client().selectFunction(this.scopeDatabase(), this.schema(), functionName);
+        return this.client().selectFunction(this.dbName(), this.schema(), functionName);
     }
 
     /**
@@ -568,7 +570,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 过程对象
      */
     public OracleProcedure selectProcedure(String procedureName) {
-        return this.client().selectProcedure(this.scopeDatabase(), this.schema(), procedureName);
+        return this.client().selectProcedure(this.dbName(), this.schema(), procedureName);
     }
 
     /**
@@ -600,7 +602,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param procedure 过程对象
      */
-    public void dropProcedure(OracleProcedure procedure) {
+    public void dropProcedure(OracleProcedure procedure) throws Exception {
         this.client().dropProcedure(procedure);
     }
 
@@ -611,7 +613,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 视图对象
      */
     public OracleView selectView(String viewName) {
-        return this.client().selectView(this.scopeDatabase(), this.schema(), viewName);
+        return this.client().selectView(this.dbName(), this.schema(), viewName);
     }
 
     /**
@@ -621,7 +623,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表对象
      */
     public OracleTable selectTable(String tableName) {
-        return this.client().selectTable(this.scopeDatabase(), this.schema(), tableName);
+        return this.client().selectTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -703,7 +705,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表检查约束列表
      */
     public List<OracleCheck> checks(String tableName) {
-        return this.client().selectChecks(this.scopeDatabase(), this.schema(), tableName);
+        return this.client().selectChecks(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -713,7 +715,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表触发器列表
      */
     public List<OracleTrigger> triggers(String tableName) {
-        return this.client().selectTriggers(this.scopeDatabase(), this.schema(), tableName);
+        return this.client().selectTriggers(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -746,7 +748,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表外键列表
      */
     public List<OracleForeignKey> foreignKeys(String tableName) {
-        return this.client().selectForeignKeys(this.scopeDatabase(), this.schema(), tableName);
+        return this.client().selectForeignKeys(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -807,7 +809,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newSequenceName 新序列名称
      */
     public void cloneSequence(String sequenceName, String newSequenceName) {
-        this.client().cloneSequence(this.scopeDatabase(), this.schema(), sequenceName, newSequenceName);
+        this.client().cloneSequence(this.dbName(), this.schema(), sequenceName, newSequenceName);
     }
 
     /**
@@ -825,7 +827,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      *
      * @param sequence 序列对象
      */
-    public void dropSequence(OracleSequence sequence) {
+    public void dropSequence(OracleSequence sequence) throws SQLException {
         this.client().dropSequence(sequence);
     }
 
@@ -897,27 +899,27 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectTypes(this.scopeDatabase(), this.typeScope());
+        return this.client().selectTypes(this.dbName(), this.typeScope());
     }
 
     @Override
     public String selectTypeDefinition(String typeName) {
-        return this.client().selectTypeDefinition(this.scopeDatabase(), this.typeScope(), typeName);
+        return this.client().selectTypeDefinition(this.dbName(), this.typeScope(), typeName);
     }
 
     @Override
     public void executeTypeSql(List<String> sqlList) {
-        this.client().executeTypeSql(this.scopeDatabase(), this.typeScope(), sqlList);
+        this.client().executeTypeSql(this.dbName(), this.typeScope(), sqlList);
     }
 
     @Override
     public boolean existType(String typeName) {
-        return this.client().existType(this.scopeDatabase(), this.typeScope(), typeName);
+        return this.client().existType(this.dbName(), this.typeScope(), typeName);
     }
 
     @Override
     public void dropType(String typeName, String objectType) {
-        this.client().dropType(this.scopeDatabase(), this.typeScope(), typeName, objectType);
+        this.client().dropType(this.dbName(), this.typeScope(), typeName, objectType);
     }
 
     @Override

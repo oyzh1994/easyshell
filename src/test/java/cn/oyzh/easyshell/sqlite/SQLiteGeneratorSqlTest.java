@@ -38,7 +38,7 @@ public class SQLiteGeneratorSqlTest {
 
     @Test
     public void testTableGenerateApi() {
-        ShellTableCreateParam<SQLiteTable, SQLiteColumn, SQLiteCheck, SQLiteIndex, SQLiteTrigger, SQLiteForeignKey> createParam = this.createTableParam();
+        ShellTableCreateParam<SQLiteTable> createParam = this.createTableParam();
         List<String> createSqlList = SQLiteTableCreateSqlGenerator.generateSql(createParam);
         assertEquals(1, createSqlList.size());
         assertEquals(1, count(createSqlList.getFirst(), "CREATE TABLE"));
@@ -46,7 +46,7 @@ public class SQLiteGeneratorSqlTest {
         String createSql = SQLiteTableCreateSqlGenerator.generateSqlSingle(createParam);
         assertEquals(1, count(createSql, "CREATE TABLE"));
 
-        ShellTableAlertParam<SQLiteTable, SQLiteColumn, SQLiteCheck, SQLiteIndex, SQLiteTrigger, SQLiteForeignKey> alertParam = new ShellTableAlertParam<>(createParam.getTable());
+        ShellTableAlertParam<SQLiteTable> alertParam = new ShellTableAlertParam<>(createParam.getTable());
         alertParam.setTable(createParam.getTable());
         alertParam.setColumns(createParam.getColumns());
         List<String> alertSqlList = SQLiteTableAlertSqlGenerator.generateSql(alertParam);
@@ -92,7 +92,7 @@ public class SQLiteGeneratorSqlTest {
         table.setName("person");
         table.setConstraints("CHECK (age > 5)");
 
-        ShellTableAlertParam<SQLiteTable, SQLiteColumn, SQLiteCheck, SQLiteIndex, SQLiteTrigger, SQLiteForeignKey> alertParam = new ShellTableAlertParam<>(table);
+        ShellTableAlertParam<SQLiteTable> alertParam = new ShellTableAlertParam<>(table);
         alertParam.setTable(table);
         alertParam.setColumns(DBColumns.of(List.of(renamed)));
         String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(alertParam);
@@ -179,13 +179,13 @@ public class SQLiteGeneratorSqlTest {
                 SQLiteFunctionCreateSqlGenerator.createFunction(invalid));
     }
 
-    private ShellTableCreateParam<SQLiteTable, SQLiteColumn, SQLiteCheck, SQLiteIndex, SQLiteTrigger, SQLiteForeignKey> createTableParam() {
+    private ShellTableCreateParam<SQLiteTable> createTableParam() {
         SQLiteColumn id = new SQLiteColumn("id");
         id.setType("INTEGER");
         id.setPrimaryKey(true);
 
         SQLiteTable table = new SQLiteTable("sample");
-        ShellTableCreateParam<SQLiteTable, SQLiteColumn, SQLiteCheck, SQLiteIndex, SQLiteTrigger, SQLiteForeignKey> param = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<SQLiteTable> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(DBColumns.of(List.of(id)));
         return param;

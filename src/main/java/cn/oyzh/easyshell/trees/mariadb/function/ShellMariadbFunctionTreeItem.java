@@ -70,7 +70,7 @@ public class ShellMariadbFunctionTreeItem extends ShellDBFunctionTreeItem<ShellD
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropFunction(this.value());
     }
 

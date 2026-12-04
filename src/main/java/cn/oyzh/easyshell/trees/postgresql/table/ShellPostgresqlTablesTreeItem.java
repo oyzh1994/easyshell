@@ -37,9 +37,9 @@ public class ShellPostgresqlTablesTreeItem extends ShellDBTableGroupTreeItem<She
 
     @Override
     protected List<PostgresqlTable> selectItems() {
-        // 注意：父节点是模式节点，dbName() 返回的是模式名，库名需通过 databaseName() 获取
+        // 父节点为模式节点：dbName() 取所属库名，schema() 取模式名
         ShellPostgresqlSchemaTreeItem parent = this.parent();
-        return this.client().selectTablesSimple(parent == null ? null : parent.databaseName(), this.dbName());
+        return this.client().selectTablesSimple(parent == null ? null : parent.dbName(), this.dbName());
     }
 
     @Override
@@ -74,14 +74,14 @@ public class ShellPostgresqlTablesTreeItem extends ShellDBTableGroupTreeItem<She
      * 导出数据
      */
     private void exportData() {
-        ShellPostgresqlViewFactory.exportData(this.client(), PostgresqlDataAdapter.scopeName(this.parent().databaseName(), this.dbName()), null);
+        ShellPostgresqlViewFactory.exportData(this.client(), PostgresqlDataAdapter.scopeName(this.parent().dbName(), this.dbName()), null);
     }
 
     /**
      * 导入数据
      */
     private void importData() {
-        ShellPostgresqlViewFactory.importData(this.client(), PostgresqlDataAdapter.scopeName(this.parent().databaseName(), this.dbName()));
+        ShellPostgresqlViewFactory.importData(this.client(), PostgresqlDataAdapter.scopeName(this.parent().dbName(), this.dbName()));
     }
 
     /**
@@ -89,7 +89,8 @@ public class ShellPostgresqlTablesTreeItem extends ShellDBTableGroupTreeItem<She
      */
     private void addTable() {
         PostgresqlTable table = new PostgresqlTable();
-        table.setSchema(this.dbName());
+        table.setDbName(this.dbName());
+        table.setSchema(this.schema());
         ShellPostgresqlEventUtil.designTable(table, this.parent());
     }
 

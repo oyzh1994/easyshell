@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellTableAlertParam<?, ?, ?, ?, ?, ?> extends ShellTableAlertParam<MysqlTable, MysqlColumn, MysqlCheck, DBObjects<MysqlCheck>, MysqlIndex, DBObjects<MysqlIndex>, MysqlTrigger, DBObjects<MysqlTrigger>, MysqlForeignKey, DBObjects<MysqlForeignKey>> {
+//public class ShellTableAlertParam<?> extends ShellTableAlertParam<MysqlTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableAlertParam<?, ?, ?, ?, ?, ?>(MysqlTable table) {
+//    public ShellTableAlertParam<?>(MysqlTable table) {
 //        super(table);
 //    }
 //

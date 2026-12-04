@@ -60,9 +60,9 @@ public class ShellSqlServerFunctionTreeItem extends ShellDBFunctionTreeItem<Shel
      *
      * @return 数据库名称
      */
-    public String databaseName() {
+    public String dbName() {
         ShellSqlServerSchemaTreeItem item = this.scopeItem();
-        return item == null ? null : item.databaseName();
+        return item == null ? null : item.dbName();
     }
 
     /**
@@ -108,7 +108,7 @@ public class ShellSqlServerFunctionTreeItem extends ShellDBFunctionTreeItem<Shel
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropFunction(this.value());
     }
 
@@ -174,7 +174,7 @@ public class ShellSqlServerFunctionTreeItem extends ShellDBFunctionTreeItem<Shel
         try {
             this.setLoaded(true);
             this.setLoading(true);
-            SqlServerFunction function = this.client().selectFunction(this.databaseName(), this.dbName(), this.functionName());
+            SqlServerFunction function = this.client().selectFunction(this.dbName(), this.dbName(), this.functionName());
             if (function != null) {
                 this.value().copy(function);
             }

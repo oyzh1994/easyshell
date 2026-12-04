@@ -44,7 +44,9 @@ import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBRawQueryResults;
+import cn.oyzh.fx.db.DBSchema;
 import cn.oyzh.fx.db.DBScope;
+import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
@@ -78,6 +80,7 @@ import javafx.beans.property.ObjectProperty;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.value.ChangeListener;
 
+import java.math.BigInteger;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
@@ -270,6 +273,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 .orElse(null);
     }
 
+    @Override
+    public void createSchema(DBSchema schema) {
+        this.createSchema(schema.getName());
+    }
+
     /**
      * 创建模式。
      *
@@ -299,6 +307,12 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
         this.executeSqlSimple("ALTER SCHEMA " + H2GeneratorUtil.quote(originalName)
                 + " RENAME TO " + H2GeneratorUtil.quote(targetName.trim()));
+    }
+
+    @Override
+    public boolean dropSchema(String dbName, String schema) {
+        this.dropSchema(this.scopeOf(dbName, schema));
+        return true;
     }
 
     /**
@@ -538,12 +552,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                         H2Sequence sequence = new H2Sequence();
                         sequence.setSchema(resultSet.getString("SEQUENCE_SCHEMA"));
                         sequence.setName(resultSet.getString("SEQUENCE_NAME"));
-                        sequence.setCurrentValue(resultSet.getString("BASE_VALUE"));
-                        sequence.setStartValue(resultSet.getString("START_VALUE"));
-                        sequence.setMinimumValue(resultSet.getString("MINIMUM_VALUE"));
-                        sequence.setMaximumValue(resultSet.getString("MAXIMUM_VALUE"));
-                        sequence.setIncrement(resultSet.getString("INCREMENT"));
-                        sequence.setCacheSize(resultSet.getString("CACHE"));
+                        sequence.setCurrentVal(BigInteger.valueOf(resultSet.getLong("BASE_VALUE")));
+                        sequence.setMinVal(BigInteger.valueOf(resultSet.getLong("MINIMUM_VALUE")));
+                        sequence.setMaxVal(BigInteger.valueOf(resultSet.getLong("MAXIMUM_VALUE")));
+                        sequence.setIncrementBy(BigInteger.valueOf(resultSet.getLong("INCREMENT")));
+                        sequence.setCacheSize(BigInteger.valueOf(resultSet.getLong("CACHE")));
                         sequence.setCycle(resultSet.getBoolean("CYCLE_OPTION"));
                         sequences.add(sequence);
                     }
@@ -589,9 +602,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             throw new IllegalArgumentException("H2 sequence already exists: " + targetName);
         }
         source.setName(targetName);
-        source.setStartValue(StringUtil.blankToDefault(
-                source.getCurrentValue(), source.getStartValue()));
-        source.setCurrentValue(source.getStartValue());
+        source.setCurrentVal(source.getCurrentVal());
         H2Sequence renamed = this.createSequence(source);
         this.dropSequence(schema, originalName);
         return renamed;
@@ -607,9 +618,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             throw new IllegalArgumentException("H2 sequence already exists: " + targetName);
         }
         source.setName(targetName);
-        source.setStartValue(StringUtil.blankToDefault(
-                source.getCurrentValue(), source.getStartValue()));
-        source.setCurrentValue(source.getStartValue());
         this.createSequence(source);
     }
 
@@ -1822,18 +1830,22 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param filters  过滤条件
      * @return 记录列表
      */
-    public List<H2Record> viewRecords(String dbName, String viewName, Long start, Long limit, List<H2RecordFilter> filters) {
-        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new ShellRecordSelectParam<>(dbName, null);
-        param.setDbName(dbName);
-        param.setTableName(viewName);
-        param.setStart(start);
-        param.setLimit(limit);
-        param.setFilters(filters);
-        param.setColumns(this.viewColumns(dbName, viewName));
-        param.setReadonly(true);
-        return this.selectRecords(param);
+        /**
+     * 查询视图记录
+     *
+     * @param param 查询参数
+     * @return 记录列表
+     */
+    @Override
+    @SuppressWarnings("unchecked")
+    public List<H2Record> viewRecords(ShellRecordSelectParam<?, ?> param) {
+        ShellRecordSelectParam<H2Column, H2RecordPrimaryKey> selectParam =
+                (ShellRecordSelectParam<H2Column, H2RecordPrimaryKey>) param;
+        String dbName = selectParam.getDbName();
+        selectParam.setColumns(this.viewColumns(dbName, selectParam.getTableName()));
+        selectParam.setReadonly(true);
+        return this.selectRecords(selectParam);
     }
-
     /**
      * 查询记录数量
      *
@@ -2196,6 +2208,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param sql    SQL
      * @return 执行结果
      */
+    @Override
+    public ShellH2ExecuteResult executeSingleSql(String dbName, String schema, String sql) {
+        return this.executeSingleSql(this.scopeOf(dbName, schema), sql);
+    }
+
     public ShellH2ExecuteResult executeSingleSql(String dbName, String sql) {
         DBQueryResults<ShellH2ExecuteResult> results = (DBQueryResults<ShellH2ExecuteResult>) this.executeSql(null, dbName, sql);
         return this.firstExecuteResult(results);
@@ -2653,6 +2670,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param viewName 视图名称
      * @return 字段列表
      */
+    @Override
     public List<H2Column> viewColumns(String database, String schema, String viewName) {
         String dbName = this.scopeOf(database, schema);
         ShellColumnSelectParam param = new ShellColumnSelectParam(dbName, dbName, viewName);
@@ -3002,13 +3020,13 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> p) {
-        ShellTableCreateParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = (ShellTableCreateParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey>) p;
+    public void createTable(ShellTableCreateParam<?> p) {
+        ShellTableCreateParam<H2Table> param = (ShellTableCreateParam<H2Table>) p;
         List<String> sqlList = H2TableCreateSqlGenerator.generateSql(param);
         for (String sql : sqlList) {
             this.executeSqlSimple(sql);
         }
-        H2Table table = ((ShellTableCreateParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey>) param).getTable();
+        H2Table table = ((ShellTableCreateParam<H2Table>) param).getTable();
         for (String commentSql : H2TableCreateSqlGenerator.commentSql(
                 table.getDbName(), table.getName(), table.getComment(), param.getColumns())) {
             this.executeSqlSimple(commentSql);
@@ -3023,18 +3041,18 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
-    public void alertTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> input) {
-        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> inputParam = (ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey>) input;
-        H2Table target = inputParam.getTable();
+    @Override
+    public void alertTable(ShellTableAlertParam<?> param) {
+        H2Table target = (H2Table) param.getTable();
         String schema = this.schemaName(target.getDbName());
         String originalName = target.originalName();
         // 无原始名称视为新建
         if (StringUtil.isBlank(originalName)) {
-            ShellTableCreateParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> createParam = new ShellTableCreateParam<>(target);
+            ShellTableCreateParam<DBTable> createParam = new ShellTableCreateParam<>(target);
             createParam.setTable(target);
-            createParam.setColumns(inputParam.getColumns());
-            createParam.setChecks(inputParam.getChecks());
-            createParam.setForeignKeys(inputParam.getForeignKeys());
+            createParam.setColumns(param.getColumns());
+            createParam.setChecks(param.getChecks());
+            createParam.setForeignKeys(param.getForeignKeys());
             this.createTable(createParam);
             return;
         }
@@ -3043,35 +3061,35 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             throw new IllegalArgumentException("H2 table does not exist: " + originalName);
         }
         // 生成器以源表对象承载原状、以参数承载目标状，此处按该契约组装
-        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableAlertParam<>(source);
-        param.setTable(source);
-        param.setTableName(target.getName());
-        param.getTable().setComment(target.getComment());
-        param.setColumns(inputParam.getColumns());
+        ShellTableAlertParam<H2Table> alertParam = new ShellTableAlertParam<>(source);
+        alertParam.setTable(source);
+        alertParam.setTableName(target.getName());
+        alertParam.getTable().setComment(target.getComment());
+        alertParam.setColumns(param.getColumns());
         // 未提供的元数据按库中现状补全，索引与触发器不参与 ALTER
-        param.setChecks(inputParam.getChecks() == null
-                ? DBChecks.of(this.selectChecks(null, schema, originalName)) : inputParam.getChecks());
-        param.setForeignKeys(inputParam.getForeignKeys() == null
-                ? DBForeignKeys.of(this.selectForeignKeys(null, schema, originalName)) : inputParam.getForeignKeys());
-        param.setIndexes(inputParam.getIndexes() == null
-                ? DBIndexs.of(this.selectIndexes(null, schema, originalName)) : inputParam.getIndexes());
-        param.setTriggers(inputParam.getTriggers() == null
-                ? DBTriggers.of(this.selectTriggers(null, schema, originalName)) : inputParam.getTriggers());
+        alertParam.setChecks(param.getChecks() == null
+                ? DBChecks.of(this.selectChecks(null, schema, originalName)) : param.getChecks());
+        alertParam.setForeignKeys(param.getForeignKeys() == null
+                ? DBForeignKeys.of(this.selectForeignKeys(null, schema, originalName)) : param.getForeignKeys());
+        alertParam.setIndexes(param.getIndexes() == null
+                ? DBIndexs.of(this.selectIndexes(null, schema, originalName)) : param.getIndexes());
+        alertParam.setTriggers(param.getTriggers() == null
+                ? DBTriggers.of(this.selectTriggers(null, schema, originalName)) : param.getTriggers());
         Map<String, H2View> savedViews = this.loadReferencedViews(schema, originalName);
         for (H2View view : savedViews.values()) {
             this.executeSqlSimple("DROP VIEW IF EXISTS "
                     + H2GeneratorUtil.qualified(schema, view.getName()) + " CASCADE");
         }
         try {
-            String sql = H2TableAlertSqlGenerator.generateSqlSingle(param);
+            String sql = H2TableAlertSqlGenerator.generateSqlSingle(alertParam);
             if (StringUtil.isNotBlank(sql)) {
                 this.executeSqlSimple(sql);
             }
         } catch (Exception ex) {
-            this.restoreViews(schema, savedViews, originalName, target.getName(), new ArrayList<>(param.getColumns()));
+            this.restoreViews(schema, savedViews, originalName, target.getName(), new ArrayList<DBColumn>(param.getColumns()));
             throw new ShellException(ex);
         }
-        this.restoreViews(schema, savedViews, originalName, target.getName(), new ArrayList<>(param.getColumns()));
+        this.restoreViews(schema, savedViews, originalName, target.getName(), new ArrayList<DBColumn>(param.getColumns()));
     }
 
     /**
@@ -3103,7 +3121,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     private void restoreViews(String schema, Map<String, H2View> savedViews,
                               String oldTableName, String newTableName,
-                              List<H2Column> targetColumns) {
+                              List<? extends DBColumn> targetColumns) {
         if (savedViews.isEmpty()) {
             return;
         }
@@ -3112,7 +3130,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 .collect(Collectors.toSet());
         Map<String, String> columnRenames = new LinkedHashMap<>();
         if (targetColumns != null) {
-            for (H2Column column : targetColumns) {
+            for (DBColumn column : targetColumns) {
                 String original = StringUtil.blankToDefault(column.originalName(), column.getName());
                 if (StringUtil.isNotBlank(original)
                         && !StringUtil.equals(original, column.getName())) {
@@ -3385,20 +3403,22 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param newName 新视图名
      */
     public void renameView(String oldName, String newName) {
-        this.renameView(this.schema(), oldName, newName);
+        this.renameView(null, this.schema(), oldName, newName);
     }
 
     /**
      * 重命名视图。
      *
-     * @param dbName  库名称
-     * @param oldName 原视图名
-     * @param newName 新视图名
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param oldName  原视图名
+     * @param newName  新视图名
      */
-    public void renameView(String dbName, String oldName, String newName) {
-        String schema = this.schemaName(dbName);
-        oldName = this.requireExistingObject(schema, oldName, "view");
-        this.executeSqlSimple("ALTER TABLE " + H2GeneratorUtil.qualified(schema, oldName)
+    @Override
+    public void renameView(String database, String schema, String oldName, String newName) {
+        String scope = this.schemaName(this.scopeOf(database, schema));
+        oldName = this.requireExistingObject(scope, oldName, "view");
+        this.executeSqlSimple("ALTER TABLE " + H2GeneratorUtil.qualified(scope, oldName)
                 + " RENAME TO " + H2GeneratorUtil.quote(newName));
     }
 
@@ -3655,6 +3675,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param sql    SQL
      * @return 分析结果
      */
+    @Override
+    public DBQueryResults<ShellH2ExecuteResult> explainSql(String dbName, String schema, String sql) {
+        return this.explainSql(this.scopeOf(dbName, schema), sql);
+    }
+
     public DBQueryResults<ShellH2ExecuteResult> explainSql(String dbName, String sql) {
         DBQueryResults<ShellH2ExecuteResult> results = new DBQueryResults<>();
         List<String> sqlList = DBSqlParser.parseSql(sql, this.dialect());

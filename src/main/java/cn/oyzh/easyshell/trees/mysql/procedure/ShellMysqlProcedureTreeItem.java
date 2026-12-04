@@ -70,7 +70,7 @@ public class ShellMysqlProcedureTreeItem extends ShellDBProcedureTreeItem<ShellD
     }
 
     @Override
-    protected void dropObject() {
+    protected void dropObject() throws Exception {
         this.dbItem().dropProcedure(this.value());
     }
 

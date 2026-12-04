@@ -70,6 +70,8 @@ import javafx.scene.control.TreeItem;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.sql.SQLException;
+
 /**
  * SqlServer数据库树模式节点
  *
@@ -132,19 +134,19 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
         ShellSqlServerViewFactory.updateSchema(this.value(), this.parent());
     }
 
-    @Override
-    protected void dump() {
-        ShellSqlServerViewFactory.dumpData(this.client(), SqlServerDataAdapter.scopeName(this.databaseName(), this.schema()), null, 1);
-    }
+//    @Override
+//    protected void dump() {
+//        ShellSqlServerViewFactory.dumpData(this.client(), SqlServerDataAdapter.scopeName(this.dbName(), this.schema()), null, 1);
+//    }
 
     @Override
     protected void runSqlFile() {
-        ShellSqlServerViewFactory.runSqlFile(this.client(), SqlServerDataAdapter.scopeName(this.databaseName(), this.schema()));
+        ShellSqlServerViewFactory.runSqlFile(this.client(), SqlServerDataAdapter.scopeName(this.dbName(), this.schema()));
     }
 
     @Override
     protected void transportData() {
-        ShellSqlServerViewFactory.transportData(this.info(), SqlServerDataAdapter.scopeName(this.databaseName(), this.schema()));
+        ShellSqlServerViewFactory.transportData(this.info(), SqlServerDataAdapter.scopeName(this.dbName(), this.schema()));
     }
 
     /**
@@ -154,23 +156,6 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      */
     public String schema() {
         return this.scopeName();
-    }
-
-    /**
-     * 获取所属数据库名称
-     * <p>
-     * 模式节点自身的作用域名称仍是模式名称（{@link #schema()}），
-     * 所属数据库通过父节点获取，单独以本方法暴露，避免与作用域名混淆。
-     *
-     * @return 数据库名称
-     */
-    public String databaseName() {
-        return this.parent() == null ? null : this.parent().dbName();
-    }
-
-    @Override
-    public String scopeDatabase() {
-        return this.databaseName();
     }
 
     /**
@@ -347,7 +332,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      *
      * @param param 创建表参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public void createTable(ShellTableCreateParam<?> param) {
         this.client().createTable(param);
     }
 
@@ -362,9 +347,9 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public ShellTableCreateParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> createTableParam(SqlServerTable table, DBColumns<SqlServerColumn> columns, DBIndexs<SqlServerIndex> indexes, DBForeignKeys<SqlServerForeignKey> foreignKeys, DBTriggers<SqlServerTrigger> triggers, DBChecks<SqlServerCheck> checks) {
-        table.setDbName(this.databaseName());
-        ShellTableCreateParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> param = new ShellTableCreateParam<>(table);
+    public ShellTableCreateParam<SqlServerTable> createTableParam(SqlServerTable table, DBColumns<SqlServerColumn> columns, DBIndexs<SqlServerIndex> indexes, DBForeignKeys<SqlServerForeignKey> foreignKeys, DBTriggers<SqlServerTrigger> triggers, DBChecks<SqlServerCheck> checks) {
+        table.setDbName(this.dbName());
+        ShellTableCreateParam<SqlServerTable> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -393,7 +378,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      *
      * @param param 修改表参数
      */
-    public void alterTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public void alterTable(ShellTableAlertParam<?> param) {
         this.client().alertTable(param);
     }
 
@@ -408,9 +393,9 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public ShellTableAlertParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> alterTableParam(SqlServerTable table, DBColumns<SqlServerColumn> columns, DBIndexs<SqlServerIndex> indexes, DBForeignKeys<SqlServerForeignKey> foreignKeys, DBTriggers<SqlServerTrigger> triggers, DBChecks<SqlServerCheck> checks) {
-        table.setDbName(this.databaseName());
-        ShellTableAlertParam<SqlServerTable, SqlServerColumn, SqlServerCheck, SqlServerIndex, SqlServerTrigger, SqlServerForeignKey> param = new ShellTableAlertParam<>(table);
+    public ShellTableAlertParam<SqlServerTable> alterTableParam(SqlServerTable table, DBColumns<SqlServerColumn> columns, DBIndexs<SqlServerIndex> indexes, DBForeignKeys<SqlServerForeignKey> foreignKeys, DBTriggers<SqlServerTrigger> triggers, DBChecks<SqlServerCheck> checks) {
+        table.setDbName(this.dbName());
+        ShellTableAlertParam<SqlServerTable> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -429,7 +414,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 主键列
      */
     public List<String> selectPrimaryKeys(String tableName) {
-        return this.client().selectPrimaryKeys(this.databaseName(), this.schema(), tableName);
+        return this.client().selectPrimaryKeys(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -439,7 +424,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 是否存在
      */
     public boolean existAutoIncrement(String tableName) {
-        return this.client().existAutoIncrement(this.databaseName(), this.schema(), tableName);
+        return this.client().existAutoIncrement(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -449,7 +434,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param newTableName 新表名称
      */
     public void renameTable(String oldTableName, String newTableName) {
-        this.client().renameTable(this.databaseName(), this.schema(), oldTableName, newTableName);
+        this.client().renameTable(this.dbName(), this.schema(), oldTableName, newTableName);
     }
 
     /**
@@ -459,7 +444,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param newViewName 新视图名称
      */
     public void renameView(String oldViewName, String newViewName) {
-        this.client().renameView(this.databaseName(), this.schema(), oldViewName, newViewName);
+        this.client().renameView(this.dbName(), this.schema(), oldViewName, newViewName);
     }
 
     /**
@@ -469,7 +454,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param newFunctionName 新函数名称
      */
     public void renameFunction(String oldFunctionName, String newFunctionName) {
-        this.client().renameFunction(this.databaseName(), this.schema(), oldFunctionName, newFunctionName);
+        this.client().renameFunction(this.dbName(), this.schema(), oldFunctionName, newFunctionName);
     }
 
     /**
@@ -479,7 +464,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param newProcedureName 新过程名称
      */
     public void renameProcedure(String oldProcedureName, String newProcedureName) {
-        this.client().renameProcedure(this.databaseName(), this.schema(), oldProcedureName, newProcedureName);
+        this.client().renameProcedure(this.dbName(), this.schema(), oldProcedureName, newProcedureName);
     }
 
     /**
@@ -488,7 +473,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param tableName 表名称
      */
     public void clearTable(String tableName) {
-        this.client().clearTable(this.databaseName(), this.schema(), tableName);
+        this.client().clearTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -497,7 +482,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param tableName 表名称
      */
     public void truncateTable(String tableName) {
-        this.client().truncateTable(this.databaseName(), this.schema(), tableName);
+        this.client().truncateTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -506,7 +491,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param tableName 表名称
      */
     public void dropTable(String tableName) {
-        this.client().dropTable(this.databaseName(), this.schema(), tableName);
+        this.client().dropTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -516,7 +501,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 执行结果
      */
     public DBQueryResults<ShellSqlServerExecuteResult> executeSql(String sql) {
-        return this.client().executeSql(this.databaseName(), this.schema(), sql);
+        return this.client().executeSql(this.dbName(), this.schema(), sql);
     }
 
     /**
@@ -526,7 +511,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 执行结果
      */
     public ShellSqlServerExecuteResult executeSingleSql(String sql) {
-        return this.client().executeSingleSql(this.databaseName(), this.schema(), sql);
+        return this.client().executeSingleSql(this.dbName(), this.schema(), sql);
     }
 
     /**
@@ -536,7 +521,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 解析结果
      */
     public DBQueryResults<ShellSqlServerExplainResult> explainSql(String sql) {
-        return this.client().explainSql(this.databaseName(), this.schema(), sql);
+        return this.client().explainSql(this.dbName(), this.schema(), sql);
     }
 
     /**
@@ -545,9 +530,9 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param function 函数对象
      */
     public void createFunction(SqlServerFunction function) {
-        ShellFunctionCreateParam<SqlServerFunction> param = new ShellFunctionCreateParam<>(this.databaseName(), this.schema());
+        ShellFunctionCreateParam<SqlServerFunction> param = new ShellFunctionCreateParam<>(this.dbName(), this.schema());
         param.setFunction(function);
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         param.setSchema(this.schema());
         this.client().createFunction(param);
     }
@@ -558,9 +543,9 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param function 函数对象
      */
     public void alertFunction(SqlServerFunction function) {
-        ShellFunctionAlertParam<SqlServerFunction> param = new ShellFunctionAlertParam<>(this.databaseName(), this.schema());
+        ShellFunctionAlertParam<SqlServerFunction> param = new ShellFunctionAlertParam<>(this.dbName(), this.schema());
         param.setFunction(function);
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         param.setSchema(this.schema());
         this.client().alertFunction(param);
     }
@@ -570,7 +555,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      *
      * @param function 函数对象
      */
-    public void dropFunction(SqlServerFunction function) {
+    public void dropFunction(SqlServerFunction function) throws Exception {
         this.client().dropFunction(function);
     }
 
@@ -581,7 +566,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 函数对象
      */
     public SqlServerFunction selectFunction(String functionName) {
-        return this.client().selectFunction(this.databaseName(), this.schema(), functionName);
+        return this.client().selectFunction(this.dbName(), this.schema(), functionName);
     }
 
     /**
@@ -591,7 +576,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 过程对象
      */
     public SqlServerProcedure selectProcedure(String procedureName) {
-        return this.client().selectProcedure(this.databaseName(), this.schema(), procedureName);
+        return this.client().selectProcedure(this.dbName(), this.schema(), procedureName);
     }
 
     /**
@@ -600,8 +585,8 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param procedure 过程对象
      */
     public void createProcedure(SqlServerProcedure procedure) {
-        ShellProcedureCreateParam<SqlServerProcedure> param = new ShellProcedureCreateParam<>(this.databaseName(), this.schema());
-        param.setDbName(this.databaseName());
+        ShellProcedureCreateParam<SqlServerProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), this.schema());
+        param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setProcedure(procedure);
         this.client().createProcedure(param);
@@ -613,8 +598,8 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param procedure 过程对象
      */
     public void alertProcedure(SqlServerProcedure procedure) {
-        ShellProcedureAlertParam<SqlServerProcedure> param = new ShellProcedureAlertParam<>(this.databaseName(), this.schema());
-        param.setDbName(this.databaseName());
+        ShellProcedureAlertParam<SqlServerProcedure> param = new ShellProcedureAlertParam<>(this.dbName(), this.schema());
+        param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
@@ -625,7 +610,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      *
      * @param procedure 过程对象
      */
-    public void dropProcedure(SqlServerProcedure procedure) {
+    public void dropProcedure(SqlServerProcedure procedure) throws Exception {
         this.client().dropProcedure(procedure);
     }
 
@@ -636,7 +621,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 视图对象
      */
     public SqlServerView selectView(String viewName) {
-        return this.client().selectView(this.databaseName(), this.schema(), viewName);
+        return this.client().selectView(this.dbName(), this.schema(), viewName);
     }
 
     /**
@@ -646,7 +631,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 表对象
      */
     public SqlServerTable selectTable(String tableName) {
-        return this.client().selectTable(this.databaseName(), this.schema(), tableName);
+        return this.client().selectTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -657,7 +642,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
     public void createView(SqlServerView view) {
         ShellViewCreateParam<SqlServerView> param = new ShellViewCreateParam<>(view);
         param.setView(view);
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         param.setSchema(this.schema());
         this.client().createView(param);
     }
@@ -670,7 +655,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
     public void alertView(SqlServerView view) {
         ShellViewAlertParam<SqlServerView> param = new ShellViewAlertParam<>(view);
         param.setView(view);
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         param.setSchema(this.schema());
         this.client().alertView(param);
     }
@@ -691,7 +676,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 是否存在
      */
     public boolean existView(String viewName) {
-        return this.client().existView(this.databaseName(), this.schema(), viewName);
+        return this.client().existView(this.dbName(), this.schema(), viewName);
     }
 
     /**
@@ -720,7 +705,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 表检查约束列表
      */
     public List<SqlServerCheck> checks(String tableName) {
-        return this.client().selectChecks(this.databaseName(), this.schema(), tableName);
+        return this.client().selectChecks(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -730,7 +715,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 表触发器列表
      */
     public List<SqlServerTrigger> triggers(String tableName) {
-        return this.client().selectTriggers(this.databaseName(), this.schema(), tableName);
+        return this.client().selectTriggers(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -740,8 +725,8 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 表列列表
      */
     public List<SqlServerColumn> columns(String tableName) {
-        ShellColumnSelectParam param = new ShellColumnSelectParam(this.databaseName(), this.schema(), tableName);
-        param.setDbName(this.databaseName());
+        ShellColumnSelectParam param = new ShellColumnSelectParam(this.dbName(), this.schema(), tableName);
+        param.setDbName(this.dbName());
         param.setSchema(this.schema());
         param.setTableName(tableName);
         return this.client().selectColumns(param);
@@ -754,7 +739,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 表索引列表
      */
     public List<SqlServerIndex> indexes(String tableName) {
-        return this.client().indexes(this.databaseName(), this.schema(), tableName);
+        return this.client().indexes(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -764,7 +749,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 表外键列表
      */
     public List<SqlServerForeignKey> foreignKeys(String tableName) {
-        return this.client().selectForeignKeys(this.databaseName(), this.schema(), tableName);
+        return this.client().selectForeignKeys(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -785,7 +770,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param includeRecord 是否包含数据
      */
     public void cloneTable(String tableName, String newTableName, boolean includeRecord) {
-        this.client().cloneTable(this.databaseName(), this.schema(), tableName, newTableName, includeRecord);
+        this.client().cloneTable(this.dbName(), this.schema(), tableName, newTableName, includeRecord);
     }
 
     /**
@@ -795,7 +780,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param newViewName 新视图名称
      */
     public void cloneView(String viewName, String newViewName) {
-        this.client().cloneView(this.databaseName(), this.schema(), viewName, newViewName);
+        this.client().cloneView(this.dbName(), this.schema(), viewName, newViewName);
     }
 
     /**
@@ -805,7 +790,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param newFunctionName 新函数名称
      */
     public void cloneFunction(String functionName, String newFunctionName) {
-        this.client().cloneFunction(this.databaseName(), this.schema(), functionName, newFunctionName);
+        this.client().cloneFunction(this.dbName(), this.schema(), functionName, newFunctionName);
     }
 
     /**
@@ -815,7 +800,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param newProcedureName 新过程名称
      */
     public void cloneProcedure(String procedureName, String newProcedureName) {
-        this.client().cloneProcedure(this.databaseName(), this.schema(), procedureName, newProcedureName);
+        this.client().cloneProcedure(this.dbName(), this.schema(), procedureName, newProcedureName);
     }
 
     /**
@@ -825,7 +810,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param newSequenceName 新序列名称
      */
     public void cloneSequence(String sequenceName, String newSequenceName) {
-        this.client().cloneSequence(this.databaseName(), this.schema(), sequenceName, newSequenceName);
+        this.client().cloneSequence(this.dbName(), this.schema(), sequenceName, newSequenceName);
     }
 
     /**
@@ -835,7 +820,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 序列对象
      */
     public SqlServerSequence selectSequence(String sequenceName) {
-        return this.client().selectSequence(this.databaseName(), this.schema(), sequenceName);
+        return this.client().selectSequence(this.dbName(), this.schema(), sequenceName);
     }
 
     /**
@@ -843,7 +828,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      *
      * @param sequence 序列对象
      */
-    public void dropSequence(SqlServerSequence sequence) {
+    public void dropSequence(SqlServerSequence sequence) throws SQLException {
         this.client().dropSequence(sequence);
     }
 
@@ -854,7 +839,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param newSequenceName 新序列名称
      */
     public void renameSequence(String oldSequenceName, String newSequenceName) {
-        this.client().renameSequence(this.databaseName(), this.schema(), oldSequenceName, newSequenceName);
+        this.client().renameSequence(this.dbName(), this.schema(), oldSequenceName, newSequenceName);
     }
 
     /**
@@ -863,9 +848,9 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param sequence 序列对象
      */
     public void createSequence(SqlServerSequence sequence) {
-        ShellSequenceCreateParam<SqlServerSequence> param = new ShellSequenceCreateParam<>(this.databaseName(), this.schema());
+        ShellSequenceCreateParam<SqlServerSequence> param = new ShellSequenceCreateParam<>(this.dbName(), this.schema());
         param.setSequence(sequence);
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         param.setSchema(this.schema());
         this.client().createSequence(param);
     }
@@ -876,9 +861,9 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @param sequence 序列对象
      */
     public void alertSequence(SqlServerSequence sequence) {
-        ShellSequenceAlertParam<SqlServerSequence> param = new ShellSequenceAlertParam<>(this.databaseName(), this.schema());
+        ShellSequenceAlertParam<SqlServerSequence> param = new ShellSequenceAlertParam<>(this.dbName(), this.schema());
         param.setSequence(sequence);
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         param.setSchema(this.schema());
         this.client().alertSequence(param);
     }
@@ -890,7 +875,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
 
     @Override
     public void dropIndex(String indexName, String tableName) {
-        this.client().dropIndex(this.databaseName(), this.schema(), indexName, tableName);
+        this.client().dropIndex(this.dbName(), this.schema(), indexName, tableName);
     }
 
     @Override
@@ -912,27 +897,27 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectTypes(this.databaseName(), this.typeScope());
+        return this.client().selectTypes(this.dbName(), this.typeScope());
     }
 
     @Override
     public String selectTypeDefinition(String typeName) {
-        return this.client().selectTypeDefinition(this.databaseName(), this.typeScope(), typeName);
+        return this.client().selectTypeDefinition(this.dbName(), this.typeScope(), typeName);
     }
 
     @Override
     public void executeTypeSql(List<String> sqlList) {
-        this.client().executeTypeSql(this.databaseName(), this.typeScope(), sqlList);
+        this.client().executeTypeSql(this.dbName(), this.typeScope(), sqlList);
     }
 
     @Override
     public boolean existType(String typeName) {
-        return this.client().existType(this.databaseName(), this.typeScope(), typeName);
+        return this.client().existType(this.dbName(), this.typeScope(), typeName);
     }
 
     @Override
     public void dropType(String typeName, String objectType) {
-        this.client().dropType(this.databaseName(), this.typeScope(), typeName, objectType);
+        this.client().dropType(this.dbName(), this.typeScope(), typeName, objectType);
     }
 
     @Override

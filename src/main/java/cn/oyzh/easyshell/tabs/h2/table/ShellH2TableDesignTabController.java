@@ -644,7 +644,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
             } else {
                 this.dropChangedIndexes();
                 this.dropChangedTriggers();
-                ShellTableAlertParam<?, ?, ?, ?, ?, ?> param = this.buildAlertParam(targetName);
+                ShellTableAlertParam<?> param = this.buildAlertParam(targetName);
                 // 以原名称标识待修改对象，供客户端区分新建与修改
                 param.getTable().setOriginalName(previousName);
                 this.dbItem.alterTable(param);
@@ -700,9 +700,9 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * @param name 表名称
      * @return 创建表参数
      */
-    private ShellTableCreateParam<?, ?, ?, ?, ?, ?> buildCreateParam(String name) {
+    private ShellTableCreateParam<?> buildCreateParam(String name) {
         H2Table table = this.buildTable(name);
-        ShellTableCreateParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableCreateParam<>(table);
+        ShellTableCreateParam<H2Table> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setColumns(this.buildColumns());
         param.setChecks(this.buildChecks());
@@ -716,9 +716,9 @@ public class ShellH2TableDesignTabController extends ParentTabController {
      * @param name 表名称
      * @return 修改表参数
      */
-    private ShellTableAlertParam<?, ?, ?, ?, ?, ?> buildAlertParam(String name) {
+    private ShellTableAlertParam<?> buildAlertParam(String name) {
         H2Table table = this.buildTable(name);
-        ShellTableAlertParam<H2Table, H2Column, H2Check, H2Index, H2Trigger, H2ForeignKey> param = new ShellTableAlertParam<>(table);
+        ShellTableAlertParam<H2Table> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
         param.setColumns(this.buildColumns());
         param.setChecks(this.buildChecks());
@@ -903,7 +903,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     private void initPreview() {
         try {
             String name = this.designTableName();
-            ShellTableCreateParam<?, ?, ?, ?, ?, ?> param = this.buildCreateParam(name);
+            ShellTableCreateParam<?> param = this.buildCreateParam(name);
             StringBuilder sql = new StringBuilder(
                     H2TableCreateSqlGenerator.generateSqlSingle(param));
             for (String commentSql : H2TableCreateSqlGenerator.commentSql(

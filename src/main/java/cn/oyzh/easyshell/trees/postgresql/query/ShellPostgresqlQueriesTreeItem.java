@@ -39,7 +39,7 @@ public class ShellPostgresqlQueriesTreeItem extends ShellDBQueryGroupTreeItem<Sh
     @Override
     protected String queryDatabase() {
         ShellPostgresqlSchemaTreeItem parent = this.parent();
-        return parent == null ? null : parent.databaseName();
+        return parent == null ? null : parent.dbName();
     }
 
     /**

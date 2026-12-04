@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2026-11-02
 // */
-//public class ShellTableAlertParam<?, ?, ?, ?, ?, ?> extends ShellTableAlertParam<H2Table, H2Column, H2Check, DBObjects<H2Check>, H2Index, DBObjects<H2Index>, H2Trigger, DBObjects<H2Trigger>, H2ForeignKey, DBObjects<H2ForeignKey>> {
+//public class ShellTableAlertParam<?> extends ShellTableAlertParam<H2Table> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableAlertParam<?, ?, ?, ?, ?, ?>(H2Table table) {
+//    public ShellTableAlertParam<?>(H2Table table) {
 //        super(table);
 //    }
 //

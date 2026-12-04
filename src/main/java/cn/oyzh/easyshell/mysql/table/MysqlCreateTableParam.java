@@ -15,13 +15,13 @@
 // * @author oyzh
 // * @since 2025-11-06
 // */
-//public class ShellTableCreateParam<?, ?, ?, ?, ?, ?> extends ShellTableCreateParam<MysqlTable, MysqlColumn, MysqlCheck, DBObjects<MysqlCheck>, MysqlIndex, DBObjects<MysqlIndex>, MysqlTrigger, DBObjects<MysqlTrigger>, MysqlForeignKey, DBObjects<MysqlForeignKey>> {
+//public class ShellTableCreateParam<?> extends ShellTableCreateParam<MysqlTable> {
 //    /**
 //     * 构造参数
 //     *
 //     * @param table 表
 //     */
-//    public ShellTableCreateParam<?, ?, ?, ?, ?, ?>(MysqlTable table) {
+//    public ShellTableCreateParam<?>(MysqlTable table) {
 //        super(table);
 //    }
 //

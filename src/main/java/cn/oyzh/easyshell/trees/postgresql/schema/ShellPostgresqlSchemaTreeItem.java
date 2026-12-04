@@ -70,6 +70,8 @@ import javafx.scene.control.TreeItem;
 import java.util.ArrayList;
 import java.util.List;
 
+import java.sql.SQLException;
+
 /**
  * Postgresql数据库树模式节点
  *
@@ -114,7 +116,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
 
     @Override
     protected boolean dropScope() {
-        return this.client().dropSchema(this.databaseName(), this.schema());
+        return this.client().dropSchema(this.dbName(), this.schema());
     }
 
     @Override
@@ -132,19 +134,19 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
         ShellPostgresqlViewFactory.updateSchema(this.value(), this.parent());
     }
 
-    @Override
-    protected void dump() {
-        ShellPostgresqlViewFactory.dumpData(this.client(), PostgresqlDataAdapter.scopeName(this.databaseName(), this.schema()), null, 1);
-    }
+//    @Override
+//    protected void dump() {
+//        ShellPostgresqlViewFactory.dumpData(this.client(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()), null, 1);
+//    }
 
     @Override
     protected void runSqlFile() {
-        ShellPostgresqlViewFactory.runSqlFile(this.client(), PostgresqlDataAdapter.scopeName(this.databaseName(), this.schema()));
+        ShellPostgresqlViewFactory.runSqlFile(this.client(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()));
     }
 
     @Override
     protected void transportData() {
-        ShellPostgresqlViewFactory.transportData(this.info(), PostgresqlDataAdapter.scopeName(this.databaseName(), this.schema()));
+        ShellPostgresqlViewFactory.transportData(this.info(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()));
     }
 
     /**
@@ -154,23 +156,6 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      */
     public String schema() {
         return this.scopeName();
-    }
-
-    /**
-     * 获取所属数据库名称
-     * <p>
-     * 模式节点自身的作用域名称仍是模式名称（{@link #schema()}），
-     * 所属数据库通过父节点获取，单独以本方法暴露，避免与作用域名混淆。
-     *
-     * @return 数据库名称
-     */
-    public String databaseName() {
-        return this.parent() == null ? null : this.parent().dbName();
-    }
-
-    @Override
-    public String scopeDatabase() {
-        return this.databaseName();
     }
 
     /**
@@ -347,7 +332,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      *
      * @param param 创建表参数
      */
-    public void createTable(ShellTableCreateParam<?, ?, ?, ?, ?, ?> param) {
+    public void createTable(ShellTableCreateParam<?> param) {
         this.client().createTable(param);
     }
 
@@ -362,8 +347,8 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param checks      检查约束
      * @return 创建表参数
      */
-    public ShellTableCreateParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> createTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBIndexs<PostgresqlIndex> indexes, DBForeignKeys<PostgresqlForeignKey> foreignKeys, DBTriggers<PostgresqlTrigger> triggers, DBChecks<PostgresqlCheck> checks) {
-        ShellTableCreateParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> param = new ShellTableCreateParam<>(table);
+    public ShellTableCreateParam<PostgresqlTable> createTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBIndexs<PostgresqlIndex> indexes, DBForeignKeys<PostgresqlForeignKey> foreignKeys, DBTriggers<PostgresqlTrigger> triggers, DBChecks<PostgresqlCheck> checks) {
+        ShellTableCreateParam<PostgresqlTable> param = new ShellTableCreateParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -392,7 +377,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      *
      * @param param 修改表参数
      */
-    public void alterTable(ShellTableAlertParam<?, ?, ?, ?, ?, ?> param) {
+    public void alterTable(ShellTableAlertParam<?> param) {
         this.client().alertTable(param);
     }
 
@@ -407,8 +392,8 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param checks      检查约束
      * @return 修改表参数
      */
-    public ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> alterTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBIndexs<PostgresqlIndex> indexes, DBForeignKeys<PostgresqlForeignKey> foreignKeys, DBTriggers<PostgresqlTrigger> triggers, DBChecks<PostgresqlCheck> checks) {
-        ShellTableAlertParam<PostgresqlTable, PostgresqlColumn, PostgresqlCheck, PostgresqlIndex, PostgresqlTrigger, PostgresqlForeignKey> param = new ShellTableAlertParam<>(table);
+    public ShellTableAlertParam<PostgresqlTable> alterTableParam(PostgresqlTable table, DBColumns<PostgresqlColumn> columns, DBIndexs<PostgresqlIndex> indexes, DBForeignKeys<PostgresqlForeignKey> foreignKeys, DBTriggers<PostgresqlTrigger> triggers, DBChecks<PostgresqlCheck> checks) {
+        ShellTableAlertParam<PostgresqlTable> param = new ShellTableAlertParam<>(table);
         param.setTable(table);
         param.setChecks(checks);
         param.setColumns(columns);
@@ -427,7 +412,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 主键列
      */
     public List<String> selectPrimaryKeys(String tableName) {
-        return this.client().selectPrimaryKeys(this.databaseName(), this.schema(), tableName);
+        return this.client().selectPrimaryKeys(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -437,7 +422,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 是否存在
      */
     public boolean existAutoIncrement(String tableName) {
-        return this.client().existAutoIncrement(this.databaseName(), this.schema(), tableName);
+        return this.client().existAutoIncrement(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -447,7 +432,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param newTableName 新表名称
      */
     public void renameTable(String oldTableName, String newTableName) {
-        this.client().renameTable(this.databaseName(), this.schema(), oldTableName, newTableName);
+        this.client().renameTable(this.dbName(), this.schema(), oldTableName, newTableName);
     }
 
     /**
@@ -457,7 +442,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param newViewName 新视图名称
      */
     public void renameView(String oldViewName, String newViewName) {
-        this.client().renameView(this.databaseName(), this.schema(), oldViewName, newViewName);
+        this.client().renameView(this.dbName(), this.schema(), oldViewName, newViewName);
     }
 
     /**
@@ -467,7 +452,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param newFunctionName 新函数名称
      */
     public void renameFunction(String oldFunctionName, String newFunctionName) {
-        this.client().renameFunction(this.databaseName(), this.schema(), oldFunctionName, newFunctionName);
+        this.client().renameFunction(this.dbName(), this.schema(), oldFunctionName, newFunctionName);
     }
 
     /**
@@ -477,7 +462,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param newProcedureName 新过程名称
      */
     public void renameProcedure(String oldProcedureName, String newProcedureName) {
-        this.client().renameProcedure(this.databaseName(), this.schema(), oldProcedureName, newProcedureName);
+        this.client().renameProcedure(this.dbName(), this.schema(), oldProcedureName, newProcedureName);
     }
 
     /**
@@ -486,7 +471,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param tableName 表名称
      */
     public void clearTable(String tableName) {
-        this.client().clearTable(this.databaseName(), this.schema(), tableName);
+        this.client().clearTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -495,7 +480,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param tableName 表名称
      */
     public void truncateTable(String tableName) {
-        this.client().truncateTable(this.databaseName(), this.schema(), tableName);
+        this.client().truncateTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -504,7 +489,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param tableName 表名称
      */
     public void dropTable(String tableName) {
-        this.client().dropTable(this.databaseName(), this.schema(), tableName);
+        this.client().dropTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -514,7 +499,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 执行结果
      */
     public DBQueryResults<ShellPostgresqlExecuteResult> executeSql(String sql) {
-        return this.client().executeSql(this.databaseName(), this.schema(), sql);
+        return this.client().executeSql(this.dbName(), this.schema(), sql);
     }
 
     /**
@@ -524,7 +509,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 执行结果
      */
     public ShellPostgresqlExecuteResult executeSingleSql(String sql) {
-        return this.client().executeSingleSql(this.databaseName(), this.schema(), sql);
+        return this.client().executeSingleSql(this.dbName(), this.schema(), sql);
     }
 
     /**
@@ -534,7 +519,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 解析结果
      */
     public DBQueryResults<ShellPostgresqlExplainResult> explainSql(String sql) {
-        return this.client().explainSql(this.databaseName(), this.schema(), sql);
+        return this.client().explainSql(this.dbName(), this.schema(), sql);
     }
 
     /**
@@ -543,10 +528,10 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param function 函数对象
      */
     public void createFunction(PostgresqlFunction function) {
-        ShellFunctionCreateParam<PostgresqlFunction> param = new ShellFunctionCreateParam<>(this.databaseName(), this.schema());
+        ShellFunctionCreateParam<PostgresqlFunction> param = new ShellFunctionCreateParam<>(this.dbName(), this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         this.client().createFunction(param);
     }
 
@@ -556,10 +541,10 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param function 函数对象
      */
     public void alertFunction(PostgresqlFunction function) {
-        ShellFunctionAlertParam<PostgresqlFunction> param = new ShellFunctionAlertParam<>(this.databaseName(), this.schema());
+        ShellFunctionAlertParam<PostgresqlFunction> param = new ShellFunctionAlertParam<>(this.dbName(), this.schema());
         param.setFunction(function);
         param.setSchema(this.schema());
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         this.client().alertFunction(param);
     }
 
@@ -568,7 +553,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      *
      * @param function 函数对象
      */
-    public void dropFunction(PostgresqlFunction function) {
+    public void dropFunction(PostgresqlFunction function) throws Exception {
         this.client().dropFunction(function);
     }
 
@@ -579,7 +564,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 函数对象
      */
     public PostgresqlFunction selectFunction(String functionName) {
-        return this.client().selectFunction(this.databaseName(), this.schema(), functionName);
+        return this.client().selectFunction(this.dbName(), this.schema(), functionName);
     }
 
     /**
@@ -589,7 +574,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 过程对象
      */
     public PostgresqlProcedure selectProcedure(String procedureName) {
-        return this.client().selectProcedure(this.databaseName(), this.schema(), procedureName);
+        return this.client().selectProcedure(this.dbName(), this.schema(), procedureName);
     }
 
     /**
@@ -598,9 +583,9 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param procedure 过程对象
      */
     public void createProcedure(PostgresqlProcedure procedure) {
-        ShellProcedureCreateParam<PostgresqlProcedure> param = new ShellProcedureCreateParam<>(this.databaseName(), this.schema());
+        ShellProcedureCreateParam<PostgresqlProcedure> param = new ShellProcedureCreateParam<>(this.dbName(), this.schema());
         param.setSchema(this.schema());
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().createProcedure(param);
     }
@@ -611,9 +596,9 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param procedure 过程对象
      */
     public void alertProcedure(PostgresqlProcedure procedure) {
-        ShellProcedureAlertParam<PostgresqlProcedure> param = new ShellProcedureAlertParam<>(this.databaseName(), this.schema());
+        ShellProcedureAlertParam<PostgresqlProcedure> param = new ShellProcedureAlertParam<>(this.dbName(), this.schema());
         param.setSchema(this.schema());
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         param.setProcedure(procedure);
         this.client().alertProcedure(param);
     }
@@ -623,7 +608,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      *
      * @param procedure 过程对象
      */
-    public void dropProcedure(PostgresqlProcedure procedure) {
+    public void dropProcedure(PostgresqlProcedure procedure) throws Exception {
         this.client().dropProcedure(procedure);
     }
 
@@ -634,7 +619,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 视图对象
      */
     public PostgresqlView selectView(String viewName) {
-        return this.client().selectView(this.databaseName(), this.schema(), viewName);
+        return this.client().selectView(this.dbName(), this.schema(), viewName);
     }
 
     /**
@@ -644,7 +629,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 表对象
      */
     public PostgresqlTable selectTable(String tableName) {
-        return this.client().selectTable(this.databaseName(), this.schema(), tableName);
+        return this.client().selectTable(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -656,7 +641,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
         ShellViewCreateParam<PostgresqlView> param = new ShellViewCreateParam<>(view);
         param.setView(view);
         param.setSchema(this.schema());
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         this.client().createView(param);
     }
 
@@ -669,7 +654,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
         ShellViewAlertParam<PostgresqlView> param = new ShellViewAlertParam<>(view);
         param.setView(view);
         param.setSchema(this.schema());
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         this.client().alertView(param);
     }
 
@@ -689,7 +674,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 是否存在
      */
     public boolean existView(String viewName) {
-        return this.client().existView(this.databaseName(), this.schema(), viewName);
+        return this.client().existView(this.dbName(), this.schema(), viewName);
     }
 
     /**
@@ -718,7 +703,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 表检查约束列表
      */
     public List<PostgresqlCheck> checks(String tableName) {
-        return this.client().selectChecks(this.databaseName(), this.schema(), tableName);
+        return this.client().selectChecks(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -728,7 +713,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 表触发器列表
      */
     public List<PostgresqlTrigger> triggers(String tableName) {
-        return this.client().selectTriggers(this.databaseName(), this.schema(), tableName);
+        return this.client().selectTriggers(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -738,9 +723,9 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 表列列表
      */
     public List<PostgresqlColumn> columns(String tableName) {
-        ShellColumnSelectParam param = new ShellColumnSelectParam(this.databaseName(), this.schema(), tableName);
+        ShellColumnSelectParam param = new ShellColumnSelectParam(this.dbName(), this.schema(), tableName);
         param.setSchema(this.schema());
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         param.setTableName(tableName);
         return this.client().selectColumns(param);
     }
@@ -752,7 +737,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 表索引列表
      */
     public List<PostgresqlIndex> indexes(String tableName) {
-        return this.client().indexes(this.databaseName(), this.schema(), tableName);
+        return this.client().indexes(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -762,7 +747,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 表外键列表
      */
     public List<PostgresqlForeignKey> foreignKeys(String tableName) {
-        return this.client().selectForeignKeys(this.databaseName(), this.schema(), tableName);
+        return this.client().selectForeignKeys(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -783,7 +768,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param includeRecord 是否包含数据
      */
     public void cloneTable(String tableName, String newTableName, boolean includeRecord) {
-        this.client().cloneTable(this.databaseName(), this.schema(), tableName, newTableName, includeRecord);
+        this.client().cloneTable(this.dbName(), this.schema(), tableName, newTableName, includeRecord);
     }
 
     /**
@@ -793,7 +778,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param newViewName 新视图名称
      */
     public void cloneView(String viewName, String newViewName) {
-        this.client().cloneView(this.databaseName(), this.schema(), viewName, newViewName);
+        this.client().cloneView(this.dbName(), this.schema(), viewName, newViewName);
     }
 
     /**
@@ -803,7 +788,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param newFunctionName 新函数名称
      */
     public void cloneFunction(String functionName, String newFunctionName) {
-        this.client().cloneFunction(this.databaseName(), this.schema(), functionName, newFunctionName);
+        this.client().cloneFunction(this.dbName(), this.schema(), functionName, newFunctionName);
     }
 
     /**
@@ -813,7 +798,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param newProcedureName 新过程名称
      */
     public void cloneProcedure(String procedureName, String newProcedureName) {
-        this.client().cloneProcedure(this.databaseName(), this.schema(), procedureName, newProcedureName);
+        this.client().cloneProcedure(this.dbName(), this.schema(), procedureName, newProcedureName);
     }
 
     /**
@@ -823,7 +808,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param newSequenceName 新序列名称
      */
     public void cloneSequence(String sequenceName, String newSequenceName) {
-        this.client().cloneSequence(this.databaseName(), this.schema(), sequenceName, newSequenceName);
+        this.client().cloneSequence(this.dbName(), this.schema(), sequenceName, newSequenceName);
     }
 
     /**
@@ -833,7 +818,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 序列对象
      */
     public PostgresqlSequence selectSequence(String sequenceName) {
-        return this.client().selectSequence(this.databaseName(), this.schema(), sequenceName);
+        return this.client().selectSequence(this.dbName(), this.schema(), sequenceName);
     }
 
     /**
@@ -841,7 +826,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      *
      * @param sequence 序列对象
      */
-    public void dropSequence(PostgresqlSequence sequence) {
+    public void dropSequence(PostgresqlSequence sequence) throws SQLException {
         this.client().dropSequence(sequence);
     }
 
@@ -852,7 +837,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param newSequenceName 新序列名称
      */
     public void renameSequence(String oldSequenceName, String newSequenceName) {
-        this.client().renameSequence(this.databaseName(), this.schema(), oldSequenceName, newSequenceName);
+        this.client().renameSequence(this.dbName(), this.schema(), oldSequenceName, newSequenceName);
     }
 
     /**
@@ -861,10 +846,10 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param sequence 序列对象
      */
     public void createSequence(PostgresqlSequence sequence) {
-        ShellSequenceCreateParam<PostgresqlSequence> param = new ShellSequenceCreateParam<>(this.databaseName(), this.schema());
+        ShellSequenceCreateParam<PostgresqlSequence> param = new ShellSequenceCreateParam<>(this.dbName(), this.schema());
         param.setSequence(sequence);
         param.setSchema(this.schema());
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         this.client().createSequence(param);
     }
 
@@ -874,10 +859,10 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @param sequence 序列对象
      */
     public void alertSequence(PostgresqlSequence sequence) {
-        ShellSequenceAlertParam<PostgresqlSequence> param = new ShellSequenceAlertParam<>(this.databaseName(), this.schema());
+        ShellSequenceAlertParam<PostgresqlSequence> param = new ShellSequenceAlertParam<>(this.dbName(), this.schema());
         param.setSequence(sequence);
         param.setSchema(this.schema());
-        param.setDbName(this.databaseName());
+        param.setDbName(this.dbName());
         this.client().alertSequence(param);
     }
 
@@ -888,7 +873,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
 
     @Override
     public void dropIndex(String indexName, String tableName) {
-        this.client().dropIndex(this.databaseName(), this.schema(), indexName, tableName);
+        this.client().dropIndex(this.dbName(), this.schema(), indexName, tableName);
     }
 
     @Override
@@ -910,27 +895,27 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectTypes(this.databaseName(), this.typeScope());
+        return this.client().selectTypes(this.dbName(), this.typeScope());
     }
 
     @Override
     public String selectTypeDefinition(String typeName) {
-        return this.client().selectTypeDefinition(this.databaseName(), this.typeScope(), typeName);
+        return this.client().selectTypeDefinition(this.dbName(), this.typeScope(), typeName);
     }
 
     @Override
     public void executeTypeSql(List<String> sqlList) {
-        this.client().executeTypeSql(this.databaseName(), this.typeScope(), sqlList);
+        this.client().executeTypeSql(this.dbName(), this.typeScope(), sqlList);
     }
 
     @Override
     public boolean existType(String typeName) {
-        return this.client().existType(this.databaseName(), this.typeScope(), typeName);
+        return this.client().existType(this.dbName(), this.typeScope(), typeName);
     }
 
     @Override
     public void dropType(String typeName, String objectType) {
-        this.client().dropType(this.databaseName(), this.typeScope(), typeName, objectType);
+        this.client().dropType(this.dbName(), this.typeScope(), typeName, objectType);
     }
 
     @Override

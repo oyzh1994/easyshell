@@ -60,7 +60,8 @@ public class ShellDamengProceduresTreeItem extends ShellDBProcedureGroupTreeItem
      */
     private void addProcedure() {
         DamengProcedure procedure = new DamengProcedure();
-        procedure.setSchema(this.dbName());
+        procedure.setDbName(this.dbName());
+        procedure.setSchema(this.schema());
         ShellDamengEventUtil.designProcedure(procedure, this.parent());
     }
 

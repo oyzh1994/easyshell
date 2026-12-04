@@ -60,7 +60,8 @@ public class ShellDb2FunctionsTreeItem extends ShellDBFunctionGroupTreeItem<Shel
      */
     private void addFunction() {
         Db2Function function = new Db2Function();
-        function.setSchema(this.dbName());
+        function.setDbName(this.dbName());
+        function.setSchema(this.schema());
         ShellDb2EventUtil.designFunction(function, this.parent());
     }
 
