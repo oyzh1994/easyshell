@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.db;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBConnectionScope;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureAlertParam;
@@ -97,7 +98,21 @@ public class DBClientScopeArchitectureTest {
      * 双入参（库、模式、表名）必须存在的对象级方法
      */
     private static final String[] OBJECT_SCOPE_METHODS = {
-            "selectIndexes", "selectTriggers"
+            "selectIndexes"
+    };
+
+    /**
+     * 已下线多参数入口、只保留查询参数入口的方法（库 + 模式 + 对象名）
+     */
+    private static final String[] PARAM_ONLY_METHODS = {
+            "selectTriggers", "viewColumns", "selectColumns", "selectSequence"
+    };
+
+    /**
+     * 已下线多参数入口、只保留查询参数入口的方法（库 + 模式）
+     */
+    private static final String[] PARAM_ONLY_SCOPE_METHODS = {
+            "selectTypes"
     };
 
     /**
@@ -121,6 +136,15 @@ public class DBClientScopeArchitectureTest {
             for (String name : OBJECT_SCOPE_METHODS) {
                 assertNotNull(client.getSimpleName() + " 缺少 " + name + "(database, schema, objectName)",
                         this.findMethodRecursive(client, name, String.class, String.class, String.class));
+            }
+            // 这些方法只保留查询参数入口，多参数重载必须已下线
+            for (String name : PARAM_ONLY_METHODS) {
+                assertTrue(client.getSimpleName() + " 不应再声明 " + name + "(database, schema, objectName)",
+                        this.findMethodRecursive(client, name, String.class, String.class, String.class) == null);
+            }
+            for (String name : PARAM_ONLY_SCOPE_METHODS) {
+                assertTrue(client.getSimpleName() + " 不应再声明 " + name + "(database, schema)",
+                        this.findMethodRecursive(client, name, String.class, String.class) == null);
             }
         }
     }
@@ -201,10 +225,19 @@ public class DBClientScopeArchitectureTest {
                     this.findMethod(DBClient.class, name, String.class, String.class));
         }
         // 对象级：库 + 模式 + 对象名
-        assertNotNull(this.findMethod(DBClient.class, "selectColumns", String.class, String.class, String.class));
+        assertNotNull(this.findMethod(DBClient.class, "selectColumns", DBColumnSelectParam.class));
         for (String name : OBJECT_SCOPE_METHODS) {
             assertNotNull("DBClient 缺少 " + name + "(database, schema, objectName)",
                     this.findMethod(DBClient.class, name, String.class, String.class, String.class));
+        }
+        // 只保留查询参数入口的方法，多参数重载必须已下线
+        for (String name : PARAM_ONLY_METHODS) {
+            assertTrue("DBClient 不应保留 " + name + "(database, schema, objectName)",
+                    this.findMethod(DBClient.class, name, String.class, String.class, String.class) == null);
+        }
+        for (String name : PARAM_ONLY_SCOPE_METHODS) {
+            assertTrue("DBClient 不应保留 " + name + "(database, schema)",
+                    this.findMethod(DBClient.class, name, String.class, String.class) == null);
         }
         // 连接：单参由双参折算，双参为唯一实现
         assertNotNull(this.findMethod(DBClient.class, "connection", String.class));

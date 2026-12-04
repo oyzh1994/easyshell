@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mysql.view;
 
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
@@ -162,7 +163,7 @@ public class ShellMysqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTre
      * @return 视图列列表
      */
     public DBColumns<MysqlColumn> columns() {
-        return new DBColumns<>(this.client().viewColumns(this.dbName(), null, this.viewName()));
+        return new DBColumns<>(this.client().viewColumns(new DBColumnSelectParam(this.dbName(), null, this.viewName())));
     }
 
     /**

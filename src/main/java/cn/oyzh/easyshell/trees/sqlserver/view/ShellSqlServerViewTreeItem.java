@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlserver.view;
 
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -190,7 +191,7 @@ public class ShellSqlServerViewTreeItem extends ShellDBViewTreeItem<ShellDBObjec
      * @return 列
      */
     public  DBColumns<SqlServerColumn> columns() {
-        return DBColumns.of(this.client().viewColumns(this.dbName(), this.dbName(), this.viewName()));
+        return DBColumns.of(this.client().viewColumns(new DBColumnSelectParam(this.dbName(), this.dbName(), this.viewName())));
     }
 
     /**

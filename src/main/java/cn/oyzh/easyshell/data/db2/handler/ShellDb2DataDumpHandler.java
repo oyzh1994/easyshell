@@ -5,6 +5,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
@@ -31,6 +32,7 @@ import java.math.BigDecimal;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * Db2数据转储处理器
@@ -171,7 +173,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpType() throws Exception {
-        List<Db2TypeDefinition> types = this.dbClient.selectTypes(null, this.schema);
+        List<Db2TypeDefinition> types = this.dbClient.selectTypes(new DBTypeSelectParam(null, this.schema));
         for (Db2TypeDefinition type : types) {
             this.checkInterrupt();
             this.message("Dumping Type " + type.getName());
@@ -493,7 +495,7 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<Db2Trigger> triggers = this.dbClient.selectTriggers(null, this.schema, null);
+        List<Db2Trigger> triggers = this.dbClient.selectTriggers(DBTriggerSelectParam.of(null, this.schema, null));
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (Db2Trigger trigger : triggers) {
                 try {

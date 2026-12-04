@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlserver.table;
 
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
@@ -302,7 +303,7 @@ public class ShellSqlServerTableTreeItem extends ShellDBTableTreeItem<ShellDBObj
      * @return 触发器列表
      */
     public List<SqlServerTrigger> triggers() {
-        return this.client().selectTriggers(this.dbName(), this.dbName(), this.tableName());
+        return this.client().selectTriggers(DBTriggerSelectParam.of(this.dbName(), this.dbName(), this.tableName()));
     }
 
     /**

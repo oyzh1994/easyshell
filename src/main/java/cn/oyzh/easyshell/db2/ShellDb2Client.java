@@ -4123,7 +4123,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         dependentViews.forEach(view -> names.add(
                 view.getName().toUpperCase(java.util.Locale.ROOT)));
         List<Db2Trigger> result = new ArrayList<>();
-        for (Db2Trigger trigger : this.<Db2Trigger>selectTriggers(null, schema, null)) {
+        for (Db2Trigger trigger : this.<Db2Trigger>selectTriggers(DBTriggerSelectParam.of(null, schema, null))) {
             String definition = StringUtil.blankToDefault(trigger.getCreateDefinition(), "");
             boolean dependent = names.contains(
                     StringUtil.blankToDefault(trigger.getTableName(), "")
@@ -5486,7 +5486,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         // 查询检查
         List<Db2Check> checks = this.selectChecks(null, schema, tableName);
         // 查询触发器
-        List<Db2Trigger> triggers = this.selectTriggers(null, schema, tableName);
+        List<Db2Trigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(null, schema, tableName));
         List<Db2Index> indexes = this.selectIndexes(null, schema, tableName);
         // 查询外键
         List<Db2ForeignKey> foreignKeys = this.selectForeignKeys(null, schema, tableName);
@@ -6303,11 +6303,11 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
-    public Db2Sequence selectSequence(String database, String schema, String sequenceName) {
-        return this.selectSequence(schema, sequenceName);
-    }
 
-    public Db2Sequence selectSequence(String schema, String sequenceName) {
+    @Override
+    public Db2Sequence selectSequence(DBSequenceSelectParam param) {
+        String schema = this.scopeOf(param.getDbName(), param.getSchema());
+        String sequenceName = param.getSequenceName();
         try {
             PreparedStatement statement;
             Connection connection = this.connection(null, schema);
@@ -6391,7 +6391,8 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         DBSequenceAlertParam<Db2Sequence> p = new DBSequenceAlertParam<>(param.getDbName(), param.getSchema());
         p.setSequence((Db2Sequence) param.getSequence());
         if (p.getSequenceName() != null) {
-            p.setOriginalSequence((Db2Sequence) this.selectSequence(param.getDbName(), param.getSchema(), p.getSequenceName()));
+            p.setOriginalSequence((Db2Sequence) this.selectSequence(
+                    new DBSequenceSelectParam(param.getDbName(), param.getSchema(), p.getSequenceName())));
         }
         p.setRestartSupported(this.supportsSequenceRestart());
         this.alertSequenceInternal(p);

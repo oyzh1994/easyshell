@@ -666,10 +666,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 .orElse(null);
     }
 
-    @Override
-    public H2Sequence selectSequence(String database, String schema, String sequenceName) {
-        return this.selectSequenceInternal(this.schemaName(database, schema), sequenceName);
-    }
 
     @Override
     public H2Sequence selectSequence(DBSequenceSelectParam param) {
@@ -755,7 +751,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public String showCreateSequence(String database, String schema, String sequenceName) {
-        H2Sequence sequence = this.selectSequence(database, schema, sequenceName);
+        H2Sequence sequence = this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
         return sequence == null ? null : ShellIndexHelper.stripTerminator(H2SequenceSqlGenerator.create(sequence));
     }
 
@@ -1178,12 +1174,12 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     //        return this.selectView(param);
     //    }
 
-    @Override
-    public H2View selectViewSimple(String database, String schema, String viewName) {
-        DBViewSelectParam param = new DBViewSelectParam(database, schema, viewName);
-        param.setFull(false);
-        return this.selectView(param);
-    }
+//    @Override
+//    public H2View selectViewSimple(String database, String schema, String viewName) {
+//        DBViewSelectParam param = new DBViewSelectParam(database, schema, viewName);
+//        param.setFull(false);
+//        return this.selectView(param);
+//    }
 
     @Override
     public H2View selectView(DBViewSelectParam param) {
@@ -1902,7 +1898,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         param.setTableName(this.canonicalObjectName(schema, param.getTableName()));
         List<H2Column> columns = param.getColumns();
         if (columns == null || columns.isEmpty()) {
-            columns = this.selectColumns(param.getDbName(), schema, param.getTableName());
+            columns = this.selectColumns(new DBColumnSelectParam(param.getDbName(), schema, param.getTableName()));
             param.setColumns(columns);
         }
         StringBuilder builder = new StringBuilder("SELECT * FROM ")
@@ -1963,8 +1959,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     public List<H2Record> viewRecords(DBRecordSelectParam<?, ?> param) {
         DBRecordSelectParam<H2Column, H2RecordPrimaryKey> selectParam =
                 (DBRecordSelectParam<H2Column, H2RecordPrimaryKey>) param;
-        selectParam.setColumns(this.viewColumns(selectParam.getDbName(), selectParam.getSchema(),
-                selectParam.getTableName()));
+        selectParam.setColumns(this.viewColumns(new DBColumnSelectParam(selectParam.getDbName(),
+                selectParam.getSchema(), selectParam.getTableName())));
         selectParam.setReadonly(true);
         return this.selectRecords(selectParam);
     }
@@ -2014,7 +2010,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         String schema = this.schemaName(param.getDbName(), param.getSchema());
         List<H2Column> columns = param.getColumns();
         if (columns == null || columns.isEmpty()) {
-            columns = this.selectColumns(param.getDbName(), schema, param.getTableName());
+            columns = this.selectColumns(new DBColumnSelectParam(param.getDbName(), schema, param.getTableName()));
             param.setColumns(columns);
         }
         StringBuilder builder = new StringBuilder("SELECT * FROM ")
@@ -2361,70 +2357,6 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         return results.getResults().getFirst();
     }
 
-    @Override
-    public List<H2Column> selectColumns(String dbName, String schema, String objectName) {
-        schema = this.schemaName(dbName, schema);
-        objectName = this.canonicalObjectName(schema, objectName);
-        String sql = """
-                SELECT
-                    COLUMN_NAME, ORDINAL_POSITION, COLUMN_DEFAULT, IS_NULLABLE, DATA_TYPE,
-                    CHARACTER_MAXIMUM_LENGTH, NUMERIC_PRECISION, NUMERIC_SCALE,
-                    IS_IDENTITY, IS_GENERATED, GENERATION_EXPRESSION, REMARKS
-                FROM
-                    INFORMATION_SCHEMA.COLUMNS
-                WHERE
-                    UPPER(TABLE_SCHEMA) = UPPER(?)
-                AND
-                    TABLE_NAME = ?
-                ORDER BY
-                    ORDINAL_POSITION
-                """;
-        List<H2Column> columns = new ArrayList<>();
-        try {
-            Connection connection = this.getConnManager().connection(dbName, schema);
-            List<String> primaryKeys = this.selectPrimaryKeys(connection, schema, objectName);
-            if (primaryKeys.isEmpty() && this.isView(connection, schema, objectName)) {
-                primaryKeys = this.inferViewPrimaryKeys(connection, schema, objectName);
-            }
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                statement.setString(1, schema);
-                statement.setString(2, objectName);
-                try (ResultSet resultSet = statement.executeQuery()) {
-                    while (resultSet.next()) {
-                        H2Column column = new H2Column();
-                        column.setName(resultSet.getString("COLUMN_NAME"));
-                        column.setTableName(objectName);
-                        column.setType(resultSet.getString("DATA_TYPE"));
-                        Integer size = intIfInRange(resultSet.getObject("CHARACTER_MAXIMUM_LENGTH"));
-                        if (size == null) {
-                            size = intIfInRange(resultSet.getObject("NUMERIC_PRECISION"));
-                        }
-                        column.setSize(size);
-                        column.setDigits(intIfInRange(resultSet.getObject("NUMERIC_SCALE")));
-                        column.setPosition(resultSet.getInt("ORDINAL_POSITION"));
-                        column.setNullable("YES".equalsIgnoreCase(resultSet.getString("IS_NULLABLE")));
-                        column.setDefaultValue(resultSet.getString("COLUMN_DEFAULT"));
-                        column.setPrimaryKey(primaryKeys.stream()
-                                .anyMatch(item -> StringUtil.equalsIgnoreCase(item, column.getName())));
-                        column.setAutoIncrement("YES".equalsIgnoreCase(resultSet.getString("IS_IDENTITY")));
-                        boolean generated = "ALWAYS".equalsIgnoreCase(resultSet.getString("IS_GENERATED"));
-                        column.setGenerated(generated);
-                        if (generated) {
-                            column.setGeneratedExpression(resultSet.getString("GENERATION_EXPRESSION"));
-                        }
-                        column.setComment(resultSet.getString("REMARKS"));
-                        columns.add(column);
-                    }
-                }
-            }
-            // 列级 CHECK 只存在于表级约束中：把仅引用单个字段的约束回填到字段上
-            H2ColumnDefinitionParser.enrichColumnChecks(columns,
-                    this.selectChecks(null, schema, objectName));
-            return columns;
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-    }
 
     private static Integer intIfInRange(Object value) {
         if (!(value instanceof Number number)) {
@@ -2606,7 +2538,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         if (sourceTable == null) {
             return null;
         }
-        List<H2Column> sourceColumns = this.selectColumns(dbName, schema, sourceTable.getName());
+        List<H2Column> sourceColumns = this.selectColumns(new DBColumnSelectParam(dbName, schema, sourceTable.getName()));
         List<String> sourcePrimaryKeys = this.selectPrimaryKeys(
                 connection, schema, sourceTable.getName());
         // 当前记录编辑器按单主键定位，复合主键视图保持只读以避免误更新多行。
@@ -2772,29 +2704,81 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      */
     @Override
     public List<H2Column> selectColumns(DBColumnSelectParam param) {
-        String schema = this.schemaName(param.getDbName(), param.getSchema());
         String dbName = this.databaseName(param.getDbName());
-        String tableName = param.getTableName();
-        List<H2Column> columns = this.selectColumns(dbName, schema, tableName);
-        for (H2Column column : columns) {
-            column.setDbName(dbName);
-            column.setSchema(schema);
-            column.setTableName(tableName);
+        String schema = this.schemaName(param.getDbName(), param.getSchema());
+        String objectName = this.canonicalObjectName(schema, param.getTableName());
+        String sql = """
+                SELECT
+                    COLUMN_NAME, ORDINAL_POSITION, COLUMN_DEFAULT, IS_NULLABLE, DATA_TYPE,
+                    CHARACTER_MAXIMUM_LENGTH, NUMERIC_PRECISION, NUMERIC_SCALE,
+                    IS_IDENTITY, IS_GENERATED, GENERATION_EXPRESSION, REMARKS
+                FROM
+                    INFORMATION_SCHEMA.COLUMNS
+                WHERE
+                    UPPER(TABLE_SCHEMA) = UPPER(?)
+                AND
+                    TABLE_NAME = ?
+                ORDER BY
+                    ORDINAL_POSITION
+                """;
+        List<H2Column> columns = new ArrayList<>();
+        try {
+            Connection connection = this.getConnManager().connection(dbName, schema);
+            List<String> primaryKeys = this.selectPrimaryKeys(connection, schema, objectName);
+            if (primaryKeys.isEmpty() && this.isView(connection, schema, objectName)) {
+                primaryKeys = this.inferViewPrimaryKeys(connection, schema, objectName);
+            }
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, schema);
+                statement.setString(2, objectName);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    while (resultSet.next()) {
+                        H2Column column = new H2Column();
+                        column.setName(resultSet.getString("COLUMN_NAME"));
+                        column.setDbName(dbName);
+                        column.setSchema(schema);
+                        column.setTableName(objectName);
+                        column.setType(resultSet.getString("DATA_TYPE"));
+                        Integer size = intIfInRange(resultSet.getObject("CHARACTER_MAXIMUM_LENGTH"));
+                        if (size == null) {
+                            size = intIfInRange(resultSet.getObject("NUMERIC_PRECISION"));
+                        }
+                        column.setSize(size);
+                        column.setDigits(intIfInRange(resultSet.getObject("NUMERIC_SCALE")));
+                        column.setPosition(resultSet.getInt("ORDINAL_POSITION"));
+                        column.setNullable("YES".equalsIgnoreCase(resultSet.getString("IS_NULLABLE")));
+                        column.setDefaultValue(resultSet.getString("COLUMN_DEFAULT"));
+                        column.setPrimaryKey(primaryKeys.stream()
+                                .anyMatch(item -> StringUtil.equalsIgnoreCase(item, column.getName())));
+                        column.setAutoIncrement("YES".equalsIgnoreCase(resultSet.getString("IS_IDENTITY")));
+                        boolean generated = "ALWAYS".equalsIgnoreCase(resultSet.getString("IS_GENERATED"));
+                        column.setGenerated(generated);
+                        if (generated) {
+                            column.setGeneratedExpression(resultSet.getString("GENERATION_EXPRESSION"));
+                        }
+                        column.setComment(resultSet.getString("REMARKS"));
+                        columns.add(column);
+                    }
+                }
+            }
+            // 列级 CHECK 只存在于表级约束中：把仅引用单个字段的约束回填到字段上
+            H2ColumnDefinitionParser.enrichColumnChecks(columns,
+                    this.selectChecks(null, schema, objectName));
+            return columns;
+        } catch (Exception ex) {
+            throw new ShellException(ex);
         }
-        return columns;
     }
 
     /**
      * 查询视图字段
      *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
+     * @param param 查询参数
      * @return 字段列表
      */
     @Override
-    public List<H2Column> viewColumns(String database, String schema, String viewName) {
-        return this.selectColumns(new DBColumnSelectParam(database, schema, viewName));
+    public List<H2Column> viewColumns(DBColumnSelectParam param) {
+        return this.selectColumns(param);
     }
 
 
@@ -2827,7 +2811,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
                 return scriptDefinition;
             }
             return H2TableCreateSqlGenerator.createTable(
-                    table.getName(), this.selectColumns(database, schema, objectName), null);
+                    table.getName(), this.selectColumns(new DBColumnSelectParam(database, schema, objectName)), null);
         }
         H2View view = this.selectViewSimple(null, schema, objectName);
         if (view != null) {
@@ -3031,7 +3015,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             return null;
         }
         return H2TableCreateSqlGenerator.createTable(
-                table.getName(), this.selectColumns(database, schema, tableName), null);
+                table.getName(), this.selectColumns(new DBColumnSelectParam(database, schema, tableName)), null);
     }
 
     //    /**
@@ -3094,7 +3078,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public List<String> selectPrimaryKeys(String dbName, String schema, String tableName) {
-        return this.selectColumns(dbName, schema, tableName).stream()
+        return this.selectColumns(new DBColumnSelectParam(dbName, schema, tableName)).stream()
                 .filter(DBColumn::isPrimaryKey)
                 .map(DBColumn::getName)
                 .toList();
@@ -3187,7 +3171,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         alertParam.setIndexes(param.getIndexes() == null
                 ? DBIndexs.of(this.selectIndexes(null, schema, originalName)) : param.getIndexes());
         alertParam.setTriggers(param.getTriggers() == null
-                ? DBTriggers.of(this.selectTriggers(null, schema, originalName)) : param.getTriggers());
+                ? DBTriggers.of(this.selectTriggers(DBTriggerSelectParam.of(null, schema, originalName))) : param.getTriggers());
         Map<String, H2View> savedViews = this.loadReferencedViews(schema, originalName);
         for (H2View view : savedViews.values()) {
             this.executeSqlSimple("DROP VIEW IF EXISTS "
@@ -3469,7 +3453,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             throw new IllegalArgumentException("H2 object already exists: " + targetName);
         }
         String createSql = this.showCreate(schema, sourceName);
-        List<H2Column> tableColumns = this.selectColumns(null, schema, sourceName);
+        List<H2Column> tableColumns = this.selectColumns(new DBColumnSelectParam(null, schema, sourceName));
         List<String> constraints = new ArrayList<>();
         String baseConstraints = H2ColumnDefinitionParser.baseTableConstraints(createSql);
         if (StringUtil.isNotBlank(baseConstraints)) {

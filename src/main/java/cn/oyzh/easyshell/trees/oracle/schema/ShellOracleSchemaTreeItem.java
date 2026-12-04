@@ -46,6 +46,7 @@ import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -68,6 +69,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import java.sql.SQLException;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 
 /**
  * Oracle数据库树模式节点
@@ -409,7 +412,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 主键列
      */
     public List<String> selectPrimaryKeys(String tableName) {
-        return this.client().selectPrimaryKeys(this.schema(), tableName);
+        return this.client().selectPrimaryKeys(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -419,7 +422,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 是否存在
      */
     public boolean existAutoIncrement(String tableName) {
-        return this.client().existAutoIncrement(this.schema(), tableName);
+        return this.client().existAutoIncrement(this.dbName(), this.schema(), tableName);
     }
 
     /**
@@ -714,7 +717,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表触发器列表
      */
     public List<OracleTrigger> triggers(String tableName) {
-        return this.client().selectTriggers(this.dbName(), this.schema(), tableName);
+        return this.client().selectTriggers(DBTriggerSelectParam.of(this.dbName(), this.schema(), tableName));
     }
 
     /**
@@ -818,7 +821,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 序列对象
      */
     public OracleSequence selectSequence(String sequenceName) {
-        return this.client().selectSequence(this.schema(), sequenceName);
+        return this.client().selectSequence(new DBSequenceSelectParam(this.dbName(), this.schema(), sequenceName));
     }
 
     /**
@@ -898,7 +901,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectTypes(this.dbName(), this.typeScope());
+        return this.client().selectTypes(new DBTypeSelectParam(this.dbName(), this.typeScope()));
     }
 
     @Override

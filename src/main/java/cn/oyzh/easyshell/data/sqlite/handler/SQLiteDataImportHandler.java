@@ -17,6 +17,7 @@ import cn.oyzh.fx.db.data.handler.DBDataImportHandler;
 import java.io.File;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * SQLite 数据导入处理器。
@@ -59,7 +60,7 @@ public class SQLiteDataImportHandler extends DBDataImportHandler<String> {
 
     private void importFile(SQLiteDataImportFile file) throws Exception {
         String tableName = file.getTargetTableName();
-        List<SQLiteColumn> columns = this.client.selectColumns(null, null, tableName);
+        List<SQLiteColumn> columns = this.client.selectColumns(new DBColumnSelectParam(null, null, tableName));
         if (columns.isEmpty()) {
             throw new IllegalArgumentException("SQLite target table has no columns: " + tableName);
         }

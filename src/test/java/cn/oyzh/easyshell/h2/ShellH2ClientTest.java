@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.h2;
 import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
@@ -37,6 +38,7 @@ import java.math.BigInteger;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * H2 客户端集成测试：生命周期、元数据、SQL 执行、事务、记录与对象生命周期。
@@ -101,7 +103,7 @@ public class ShellH2ClientTest {
                 .map(H2Table::getName).toList());
         Assert.assertEquals(List.of("V1"), client.<H2View>selectViewsSimple(null, "S1").stream()
                 .map(H2View::getName).toList());
-        Assert.assertEquals(2, client.selectColumns(null, "S1", "T1").size());
+        Assert.assertEquals(2, client.selectColumns(new DBColumnSelectParam(null, "S1", "T1")).size());
         Assert.assertEquals(List.of("SEQ1"), client.<H2Sequence>selectSequences(new DBSequenceSelectParam(null, "S1", null)).stream()
                 .map(sequence -> sequence.getName()).toList());
         Assert.assertEquals(List.of("F_SQRT"), client.selectFunctions(null, "S1").stream()
@@ -222,7 +224,7 @@ public class ShellH2ClientTest {
             DBSequenceCreateParam<H2Sequence> createParam = new DBSequenceCreateParam<>(null, "APP");
             createParam.setSequence(sequence);
             client.createSequence(createParam);
-            H2Sequence created = client.selectSequence(null, "APP", "SEQ_ORDER");
+            H2Sequence created = client.selectSequence(new DBSequenceSelectParam(null, "APP", "SEQ_ORDER"));
             Assert.assertNotNull(created);
             Assert.assertEquals(BigInteger.valueOf(5), created.getIncrementBy());
             Assert.assertEquals(BigInteger.valueOf(7), created.getCacheSize());
@@ -234,9 +236,9 @@ public class ShellH2ClientTest {
             sequence.setCacheSize(BigInteger.valueOf(9));
             DBSequenceAlertParam<H2Sequence> alertParam = new DBSequenceAlertParam<>(null, "APP");
             alertParam.setSequence(sequence);
-            alertParam.setOriginalSequence(client.selectSequence(null, "APP", "SEQ_ORDER"));
+            alertParam.setOriginalSequence(client.selectSequence(new DBSequenceSelectParam(null, "APP", "SEQ_ORDER")));
             client.alertSequence(alertParam);
-            H2Sequence altered = client.selectSequence(null, "APP", "SEQ_ORDER");
+            H2Sequence altered = client.selectSequence(new DBSequenceSelectParam(null, "APP", "SEQ_ORDER"));
             Assert.assertEquals(BigInteger.TEN, altered.getIncrementBy());
             Assert.assertEquals(BigInteger.valueOf(9), altered.getCacheSize());
             Assert.assertEquals(BigInteger.valueOf(200), altered.getCurrentVal());
@@ -246,11 +248,11 @@ public class ShellH2ClientTest {
             Assert.assertEquals(200L, ((Number) nextValue).longValue());
 
             client.renameSequence(null, "APP", "SEQ_ORDER", "SEQ_RENAMED");
-            Assert.assertNull(client.selectSequence(null, "APP", "SEQ_ORDER"));
-            Assert.assertNotNull(client.selectSequence(null, "APP", "SEQ_RENAMED"));
-            H2Sequence dropSequence = client.selectSequence(null, "APP", "SEQ_RENAMED");
+            Assert.assertNull(client.selectSequence(new DBSequenceSelectParam(null, "APP", "SEQ_ORDER")));
+            Assert.assertNotNull(client.selectSequence(new DBSequenceSelectParam(null, "APP", "SEQ_RENAMED")));
+            H2Sequence dropSequence = client.selectSequence(new DBSequenceSelectParam(null, "APP", "SEQ_RENAMED"));
             client.dropSequence(dropSequence);
-            Assert.assertNull(client.selectSequence(null, "APP", "SEQ_RENAMED"));
+            Assert.assertNull(client.selectSequence(new DBSequenceSelectParam(null, "APP", "SEQ_RENAMED")));
         } finally {
             client.close();
         }
@@ -335,7 +337,7 @@ public class ShellH2ClientTest {
         target.setDbName("PUBLIC");
         DBTableAlertParam<H2Table> param = new DBTableAlertParam<>(target);
         param.setTable(target);
-        param.setColumns(DBColumns.of(client.selectColumns(null, "PUBLIC", "T")));
+        param.setColumns(DBColumns.of(client.selectColumns(new DBColumnSelectParam(null, "PUBLIC", "T"))));
         param.setChecks(DBChecks.of(List.of(check)));
         param.getTable().setOriginalName("T");
         client.alertTable(param);
@@ -366,7 +368,7 @@ public class ShellH2ClientTest {
 
         H2Table loaded = client.selectTable("PUBLIC", null, "COMMENT_TABLE");
         Assert.assertEquals("table comment", loaded.getComment());
-        List<H2Column> loadedColumns = client.selectColumns(null, "PUBLIC", "COMMENT_TABLE");
+        List<H2Column> loadedColumns = client.selectColumns(new DBColumnSelectParam(null, "PUBLIC", "COMMENT_TABLE"));
         Assert.assertEquals("primary id", loadedColumns.stream()
                 .filter(column -> "ID".equals(column.getName()))
                 .findFirst().orElseThrow().getComment());
@@ -392,7 +394,7 @@ public class ShellH2ClientTest {
 
         H2Table updated = client.selectTable("PUBLIC", null, "COMMENT_TABLE");
         Assert.assertEquals("updated table comment", updated.getComment());
-        Assert.assertEquals("display name", client.selectColumns("PUBLIC", null, "COMMENT_TABLE").stream()
+        Assert.assertEquals("display name", client.selectColumns(new DBColumnSelectParam("PUBLIC", null, "COMMENT_TABLE")).stream()
                 .filter(column -> "NAME".equals(column.getName()))
                 .findFirst().orElseThrow().getComment());
         target.setComment(null);
@@ -424,7 +426,7 @@ public class ShellH2ClientTest {
         client.createTable(createParam);
 
         H2Table loaded = client.selectTable("PUBLIC", null, "COLUMN_CHECK");
-        List<H2Column> loadedColumns = client.selectColumns(null, "PUBLIC", "COLUMN_CHECK");
+        List<H2Column> loadedColumns = client.selectColumns(new DBColumnSelectParam(null, "PUBLIC", "COLUMN_CHECK"));
         H2Column loadedAmount = loadedColumns.stream()
                 .filter(column -> "AMOUNT".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -441,7 +443,7 @@ public class ShellH2ClientTest {
         alertParam.setColumns(DBColumns.of(loadedColumns));
         alertParam.getTable().setOriginalName("COLUMN_CHECK");
         client.alertTable(alertParam);
-        H2Column updated = client.selectColumns(null, "PUBLIC", "COLUMN_CHECK").stream()
+        H2Column updated = client.selectColumns(new DBColumnSelectParam(null, "PUBLIC", "COLUMN_CHECK")).stream()
                 .filter(column -> "AMOUNT".equals(column.getName()))
                 .findFirst().orElseThrow();
         Assert.assertTrue(updated.getCheck(), updated.getCheck().contains("10"));
@@ -473,7 +475,7 @@ public class ShellH2ClientTest {
         client.executeSqlSimple(legacySql);
         java.sql.Connection connection = client.getConnManager().connection();
         connection.setAutoCommit(true);
-        H2Column column = client.selectColumns(null, "PUBLIC", "t2").getFirst();
+        H2Column column = client.selectColumns(new DBColumnSelectParam(null, "PUBLIC", "t2")).getFirst();
         DBRecordData record = new DBRecordData();
         record.put(column, "x");
         DBRecordInsertParam<H2RecordPrimaryKey> insert = new DBRecordInsertParam<>("PUBLIC", null);
@@ -482,7 +484,7 @@ public class ShellH2ClientTest {
         insert.setRecord(record);
         Assert.assertEquals(1, client.insertRecord(insert));
         Assert.assertEquals(1, client.selectRowCount("\"t1\""));
-        H2Trigger loaded = client.<H2Trigger>selectTriggers(null, "PUBLIC", "t2").getFirst();
+        H2Trigger loaded = client.<H2Trigger>selectTriggers(DBTriggerSelectParam.of(null, "PUBLIC", "t2")).getFirst();
         Assert.assertFalse("DDL=" + loaded.getCreateDefinition()
                 + "\ndefinition=" + loaded.getDefinition(), loaded.isInvalid());
         Assert.assertEquals("BEFORE INSERT", loaded.getPolicy());
@@ -563,7 +565,7 @@ public class ShellH2ClientTest {
         Assert.assertEquals(1, views.size());
         Assert.assertEquals("user_view", views.getFirst().getName());
 
-        List<H2Column> columns = client.<H2Column>selectColumns(null, client.schema(), "user");
+        List<H2Column> columns = client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "user"));
         Assert.assertEquals(4, columns.size());
         Assert.assertEquals("id", columns.get(0).getName());
         Assert.assertTrue(columns.get(0).isPrimaryKey());
@@ -643,7 +645,7 @@ public class ShellH2ClientTest {
         client.executeSqlSimple("CREATE TABLE t(id INT PRIMARY KEY, "
                 + "amount NUMERIC(10,2), CONSTRAINT ck_amount CHECK(amount >= 0))");
 
-        List<H2Column> columns = client.<H2Column>selectColumns(null, client.schema(), "t");
+        List<H2Column> columns = client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "t"));
         H2Column amount = columns.stream()
                 .filter(column -> "amount".equalsIgnoreCase(column.getName()))
                 .findFirst().orElseThrow();
@@ -662,7 +664,7 @@ public class ShellH2ClientTest {
         param.getTable().setOriginalName("t");
         client.alertTable(param);
 
-        H2Column updated = client.<H2Column>selectColumns(null, client.schema(), "t").stream()
+        H2Column updated = client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "t")).stream()
                 .filter(column -> "amount".equalsIgnoreCase(column.getName()))
                 .findFirst().orElseThrow();
         Assert.assertEquals(Integer.valueOf(12), updated.getSize());
@@ -687,7 +689,7 @@ public class ShellH2ClientTest {
         H2Table target = new H2Table("T1");
         DBTableAlertParam<H2Table> param = new DBTableAlertParam<>(target);
         param.setTable(target);
-        param.setColumns(DBColumns.of(client.<H2Column>selectColumns(null, client.schema(), "t1")));
+        param.setColumns(DBColumns.of(client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "t1"))));
         param.getTable().setOriginalName("t1");
         client.alertTable(param);
 
@@ -757,16 +759,16 @@ public class ShellH2ClientTest {
                 + "SELECT e.id AS emp_id, e.name, d.name AS dept_name "
                 + "FROM employee e JOIN dept d ON d.id = e.dept_id");
 
-        Assert.assertTrue(client.<H2Column>selectColumns(null, client.schema(), "employee_simple").stream()
+        Assert.assertTrue(client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "employee_simple")).stream()
                 .filter(column -> "id".equalsIgnoreCase(column.getName()))
                 .findFirst().orElseThrow().isPrimaryKey());
-        Assert.assertTrue(client.<H2Column>selectColumns(null, client.schema(), "employee_alias").stream()
+        Assert.assertTrue(client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "employee_alias")).stream()
                 .filter(column -> "emp_id".equalsIgnoreCase(column.getName()))
                 .findFirst().orElseThrow().isPrimaryKey());
-        Assert.assertTrue(client.<H2Column>selectColumns(null, client.schema(), "employee_filtered").stream()
+        Assert.assertTrue(client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "employee_filtered")).stream()
                 .filter(column -> "id".equalsIgnoreCase(column.getName()))
                 .findFirst().orElseThrow().isPrimaryKey());
-        Assert.assertTrue(client.<H2Column>selectColumns(null, client.schema(), "employee_join").stream()
+        Assert.assertTrue(client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "employee_join")).stream()
                 .noneMatch(H2Column::isPrimaryKey));
         client.close();
     }
@@ -868,7 +870,7 @@ public class ShellH2ClientTest {
         client.executeSql(null, client.schema(), "CREATE TABLE t(id INT PRIMARY KEY, name VARCHAR(20))");
         client.executeSql(null, client.schema(), "INSERT INTO t VALUES(1, 'a'),(2, 'b'),(3, 'c'),(4, NULL)");
 
-        List<H2Column> columns = client.<H2Column>selectColumns(null, client.schema(), "t");
+        List<H2Column> columns = client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "t"));
         DBRecordSelectParam<H2Column, H2RecordPrimaryKey> param = new DBRecordSelectParam<>(null, client.schema());
         param.setTableName("t");
         List<H2Record> records = client.selectRecords(param);
@@ -986,7 +988,7 @@ public class ShellH2ClientTest {
         client.executeSql(null, client.schema(), "INSERT INTO g(price) VALUES(100)");
         Assert.assertEquals(1, client.selectRowCount("g"));
 
-        List<H2Column> columns = client.<H2Column>selectColumns(null, client.schema(), "g");
+        List<H2Column> columns = client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "g"));
         Assert.assertTrue(columns.get(0).isAutoIncrement());
         Assert.assertNull(columns.getFirst().getDefaultValue());
         H2Column generated = columns.stream()

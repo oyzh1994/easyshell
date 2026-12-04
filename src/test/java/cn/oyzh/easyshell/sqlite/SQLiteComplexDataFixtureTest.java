@@ -19,6 +19,7 @@ import java.util.Map;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * 生成 SQLite 人工复测夹具。默认跳过，使用 -Dsqlite.fixture=true 执行。
@@ -112,7 +113,7 @@ public class SQLiteComplexDataFixtureTest {
     }
 
     private static void insert(ShellSqliteClient client, String table, Map<String, Object> values) {
-        List<SQLiteColumn> columns = client.selectColumns(null, null, table);
+        List<SQLiteColumn> columns = client.selectColumns(new DBColumnSelectParam(null, null, table));
         SQLiteRecord record = new SQLiteRecord(columns);
         values.forEach(record::putValue);
         SQLiteRecordPrimaryKey primaryKey = new SQLiteRecordPrimaryKey();

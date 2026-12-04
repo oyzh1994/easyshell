@@ -22,6 +22,7 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.db2.ShellDb2ViewFactory;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
@@ -300,7 +301,7 @@ public class ShellDb2TableTreeItem extends ShellDBTableTreeItem<ShellDBObjectTre
      * @return 触发器列表
      */
     public List<Db2Trigger> triggers() {
-        return this.client().selectTriggers(null, this.dbName(), this.tableName());
+        return this.client().selectTriggers(DBTriggerSelectParam.of(null, this.dbName(), this.tableName()));
     }
 
     /**

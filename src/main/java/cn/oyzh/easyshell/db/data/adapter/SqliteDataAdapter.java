@@ -33,6 +33,7 @@ import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * SQLite数据工作流适配器
@@ -78,7 +79,7 @@ public class SqliteDataAdapter implements ShellDataAdapter {
     @Override
     public List<? extends DBColumn> columns(Object client, String dbName, String objectName) {
         List<SQLiteDataExportColumn> list = new ArrayList<>();
-        for (SQLiteColumn column : ((ShellSqliteClient) client).selectColumns(dbName, null, objectName)) {
+        for (SQLiteColumn column : ((ShellSqliteClient) client).selectColumns(new DBColumnSelectParam(dbName, null, objectName))) {
             SQLiteDataExportColumn exportColumn = new SQLiteDataExportColumn();
             exportColumn.copy(column);
             list.add(exportColumn);

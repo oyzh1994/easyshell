@@ -16,6 +16,7 @@ import cn.oyzh.easyshell.dameng.table.DamengTable;
 import cn.oyzh.easyshell.dameng.trigger.DamengTrigger;
 import cn.oyzh.easyshell.dameng.type.DamengTypeDefinition;
 import cn.oyzh.easyshell.dameng.view.DamengView;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
@@ -27,6 +28,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 
 import java.io.IOException;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * Dameng数据转储处理器
@@ -167,7 +169,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpType() throws Exception {
-        List<DamengTypeDefinition> types = this.dbClient.selectTypes(null, this.schema);
+        List<DamengTypeDefinition> types = this.dbClient.selectTypes(new DBTypeSelectParam(null, this.schema));
         if (CollectionUtil.isEmpty(types)) {
             return;
         }
@@ -442,7 +444,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<DamengTrigger> triggers = this.dbClient.selectTriggers(null, this.schema, null);
+        List<DamengTrigger> triggers = this.dbClient.selectTriggers(DBTriggerSelectParam.of(null, this.schema, null));
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (DamengTrigger trigger : triggers) {
                 try {

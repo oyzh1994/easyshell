@@ -23,6 +23,7 @@ import cn.oyzh.easyshell.trees.sqlite.terminal.ShellSqliteTerminalTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.view.ShellSqliteViewsTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteViewFactory;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.query.DBQueryResults;
@@ -327,7 +328,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
 
     @Override
     public List<? extends DBTrigger> selectTriggers() {
-        return this.client().selectTriggers(this.dbName(), null, null);
+        return this.client().selectTriggers(DBTriggerSelectParam.of(this.dbName(), null, null));
     }
 
     @Override

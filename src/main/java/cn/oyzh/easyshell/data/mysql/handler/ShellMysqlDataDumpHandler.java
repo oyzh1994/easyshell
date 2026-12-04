@@ -5,6 +5,7 @@ import cn.oyzh.common.dto.Project;
 import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
@@ -304,7 +305,7 @@ public class ShellMysqlDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<MysqlTrigger> triggers = this.dbClient.selectTriggers(this.dbName, null, null);
+        List<MysqlTrigger> triggers = this.dbClient.selectTriggers(DBTriggerSelectParam.of(this.dbName, null, null));
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (MysqlTrigger trigger : triggers) {
                 try {

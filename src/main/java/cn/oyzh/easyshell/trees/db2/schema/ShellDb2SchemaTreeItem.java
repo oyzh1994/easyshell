@@ -46,6 +46,7 @@ import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -68,6 +69,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import java.sql.SQLException;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 
 /**
  * Db2数据库树模式节点
@@ -711,7 +714,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 表触发器列表
      */
     public List<Db2Trigger> triggers(String tableName) {
-        return this.client().selectTriggers(this.dbName(), this.schema(), tableName);
+        return this.client().selectTriggers(DBTriggerSelectParam.of(this.dbName(), this.schema(), tableName));
     }
 
     /**
@@ -815,7 +818,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
      * @return 序列对象
      */
     public Db2Sequence selectSequence(String sequenceName) {
-        return this.client().selectSequence(this.schema(), sequenceName);
+        return this.client().selectSequence(new DBSequenceSelectParam(this.dbName(), this.schema(), sequenceName));
     }
 
     /**
@@ -893,7 +896,7 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectTypes(this.dbName(), this.typeScope());
+        return this.client().selectTypes(new DBTypeSelectParam(this.dbName(), this.typeScope()));
     }
 
     @Override

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.postgresql.table;
 
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
@@ -312,7 +313,7 @@ public class ShellPostgresqlTableTreeItem extends ShellDBTableTreeItem<ShellDBOb
      * @return 触发器列表
      */
     public List<PostgresqlTrigger> triggers() {
-        return this.client().selectTriggers(this.ownerDbName(), this.dbName(), this.tableName());
+        return this.client().selectTriggers(DBTriggerSelectParam.of(this.ownerDbName(), this.dbName(), this.tableName()));
     }
 
     /**

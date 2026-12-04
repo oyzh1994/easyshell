@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.db2.ShellDb2Client;
 import cn.oyzh.easyshell.db2.schema.Db2Schema;
@@ -30,6 +31,7 @@ import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * DB2数据工作流适配器
@@ -66,9 +68,9 @@ public class Db2DataAdapter implements ShellDataAdapter {
             case VIEW -> dbClient.selectViews(null, schema);
             case FUNCTION -> dbClient.selectFunctions(null, schema);
             case PROCEDURE -> dbClient.selectProcedures(null, schema);
-            case TRIGGER -> dbClient.selectTriggers(null, schema, null);
+            case TRIGGER -> dbClient.selectTriggers(DBTriggerSelectParam.of(null, schema, null));
             case SEQUENCE -> dbClient.selectSequencesSimple(null, schema);
-            case CUSTOM_TYPE -> dbClient.selectTypes(null, schema);
+            case CUSTOM_TYPE -> dbClient.selectTypes(new DBTypeSelectParam(null, schema));
             default -> List.of();
         };
     }

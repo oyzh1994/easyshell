@@ -77,6 +77,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 
 /**
  * Oracle 11g/23c 复杂类型、数据交换和生成列真实客户端集成测试。
@@ -188,7 +189,7 @@ public class OracleComplexDataIntegrationTest {
                 "CREATE VIEW \"" + this.sourceSchema + "\".\"COMPLEX_TYPES_VIEW\" AS "
                         + "SELECT * FROM \"" + this.sourceSchema + "\".\"" + TABLE + "\"");
         DBColumns<OracleColumn> viewColumns = new DBColumns<>(
-                this.sourceClient.viewColumns(null, this.sourceSchema, "COMPLEX_TYPES_VIEW"));
+                this.sourceClient.viewColumns(new DBColumnSelectParam(null, this.sourceSchema, "COMPLEX_TYPES_VIEW")));
         assertTrue(viewColumns.column("C_JSON").supportJson());
         assertTrue(viewColumns.column("C_VIRTUAL").isGenerated());
         assertFalse(viewColumns.column("C_VIRTUAL").isDmlWritable());
@@ -359,7 +360,7 @@ public class OracleComplexDataIntegrationTest {
                         + this.sourceSchema + "\".\"" + UDT_TABLE + "\"");
 
         DBColumns<OracleColumn> viewColumns = new DBColumns<>(
-                this.sourceClient.viewColumns(null, this.sourceSchema, "UDT_TYPES_VIEW"));
+                this.sourceClient.viewColumns(new DBColumnSelectParam(null, this.sourceSchema, "UDT_TYPES_VIEW")));
         List<OracleRecord> records = this.sourceClient.viewRecords(
                 this.viewParam(this.sourceSchema, "UDT_TYPES_VIEW", viewColumns));
         assertEquals(1, records.size());
@@ -647,7 +648,7 @@ public class OracleComplexDataIntegrationTest {
             this.sourceClient.createSequence(createParam);
             created = true;
 
-            OracleSequence selected = this.sourceClient.selectSequence(this.sourceSchema, sequenceName);
+            OracleSequence selected = this.sourceClient.selectSequence(new DBSequenceSelectParam(null, this.sourceSchema, sequenceName));
             selected.setCurrentVal(BigInteger.valueOf(1000));
             DBSequenceAlertParam<OracleSequence> alertParam = new DBSequenceAlertParam<>(null, this.sourceSchema);
             alertParam.setSchema(this.sourceSchema);
@@ -662,7 +663,7 @@ public class OracleComplexDataIntegrationTest {
                 assertEquals(1000, resultSet.getLong(1));
             }
 
-            OracleSequence lowered = this.sourceClient.selectSequence(this.sourceSchema, sequenceName);
+            OracleSequence lowered = this.sourceClient.selectSequence(new DBSequenceSelectParam(null, this.sourceSchema, sequenceName));
             lowered.setCurrentVal(BigInteger.TEN);
             DBSequenceAlertParam<OracleSequence> lowerParam = new DBSequenceAlertParam<>(null, this.sourceSchema);
             lowerParam.setSchema(this.sourceSchema);

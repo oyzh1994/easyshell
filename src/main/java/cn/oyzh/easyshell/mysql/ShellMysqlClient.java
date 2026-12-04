@@ -646,22 +646,22 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询触发器列表
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 结果
-     */
-    public DBObjects<MysqlTrigger> selectTriggers(String database, String schema, String tableName) {
-        String dbName = this.scopeOf(database, schema);
-        DBTriggerSelectParam param = new DBTriggerSelectParam(dbName, null, null);
-        param.setFull(true);
-        param.setDbName(dbName);
-        param.setTableName(tableName);
-        return this.selectTriggers(param);
-    }
+    //    /**
+    //     * 查询触发器列表
+    //     *
+    //     * @param database  库名称
+    //     * @param schema    模式名称
+    //     * @param tableName 表名称
+    //     * @return 结果
+    //     */
+    //    public DBObjects<MysqlTrigger> selectTriggers(String database, String schema, String tableName) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        DBTriggerSelectParam param = new DBTriggerSelectParam(dbName, null, null);
+    //        param.setFull(true);
+    //        param.setDbName(dbName);
+    //        param.setTableName(tableName);
+    //        return this.selectTriggers(param);
+    //    }
 
     //    /**
     //     * 查询触发器列表
@@ -2146,22 +2146,22 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     //     }
     // }
 
-    /**
-     * 查询视图
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 结果
-     */
-    public MysqlView selectViewSimple(String database, String schema, String viewName) {
-        String dbName = this.scopeOf(database, schema);
-        DBViewSelectParam param = new DBViewSelectParam(dbName, null, viewName);
-        param.setFull(false);
-        param.setDbName(dbName);
-        param.setViewName(viewName);
-        return this.selectView(param);
-    }
+//    /**
+//     * 查询视图
+//     *
+//     * @param database 库名称
+//     * @param schema   模式名称
+//     * @param viewName 视图名称
+//     * @return 结果
+//     */
+//    public MysqlView selectViewSimple(String database, String schema, String viewName) {
+//        String dbName = this.scopeOf(database, schema);
+//        DBViewSelectParam param = new DBViewSelectParam(dbName, null, viewName);
+//        param.setFull(false);
+//        param.setDbName(dbName);
+//        param.setViewName(viewName);
+//        return this.selectView(param);
+//    }
 
     /**
      * 查询视图
@@ -2251,20 +2251,20 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询视图列表
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 结果
-     */
-    public List<MysqlView> selectViewsSimple(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        DBViewSelectParam param = new DBViewSelectParam(dbName, null, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        return this.selectViews(param);
-    }
+//    /**
+//     * 查询视图列表
+//     *
+//     * @param database 库名称
+//     * @param schema   模式名称
+//     * @return 结果
+//     */
+//    public List<MysqlView> selectViewsSimple(String database, String schema) {
+//        String dbName = this.scopeOf(database, schema);
+//        DBViewSelectParam param = new DBViewSelectParam(dbName, null, null);
+//        param.setFull(false);
+//        param.setDbName(dbName);
+//        return this.selectViews(param);
+//    }
 
     /**
      * 查询视图列表
@@ -2964,12 +2964,14 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     /**
      * 查询视图字段
      *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
+     * @param param 查询参数
      * @return 字段列表
      */
-    public List<MysqlColumn> viewColumns(String database, String schema, String viewName) {
+    @Override
+    public List<MysqlColumn> viewColumns(DBColumnSelectParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String viewName = param.getTableName();
         String dbName = this.scopeOf(database, schema);
         //        try {
         //            if (StringUtil.isBlank(viewName)) {
@@ -3054,23 +3056,13 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         //            ex.printStackTrace();
         //            throw new ShellException(ex);
         //        }
-        DBColumnSelectParam param = new DBColumnSelectParam(dbName, null, viewName);
-        param.setDbName(dbName);
-        param.setTableName(viewName);
-        List<MysqlColumn> columns = this.selectColumns(param);
+        // MySQL 的库与模式同义，统一折算成库名再查字段
+        List<MysqlColumn> columns = this.selectColumns(new DBColumnSelectParam(dbName, null, viewName));
         this.initViewGeneratedColumns(dbName, viewName, columns);
         return columns;
     }
 
     /**
-     * 单作用域入口，按方言归属到库或模式。
-     * 查询视图字段
-     *
-     * @param dbName   数据库名称
-     * @param viewName 视图名称
-     * @return 字段列表
-     */
-        /**
      * 初始化视图生成列。MySQL 视图自身不保留基表的生成列标记。
      *
      * @param dbName   数据库名称
@@ -3220,7 +3212,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
             List<MysqlRecord> records = new ArrayList<>();
             boolean updatable = ShellMysqlHelper.isViewUpdatable(connection, dbName, viewName);
             DBColumns<MysqlColumn> recordColumns = columns == null || columns.isEmpty()
-                    ? new DBColumns<>(this.viewColumns(dbName, null, viewName))
+                    ? new DBColumns<>(this.viewColumns(new DBColumnSelectParam(dbName, null, viewName)))
                     : DBColumns.of(columns);
             List<Object[]> rows = new ArrayList<>();
             try (Statement statement = connection.createStatement();
@@ -4558,7 +4550,7 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
         // // 查询索引
         // DBObjects<MysqlIndex> indexes = this.indexes(dbName, tableName);
         // 查询触发器
-        List<MysqlTrigger> triggers = this.selectTriggers(dbName, null, tableName);
+        List<MysqlTrigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(dbName, null, tableName));
         // 查询外键
         List<MysqlForeignKey> foreignKeys = this.selectForeignKeys(dbName, null, tableName);
         // // 查询字段

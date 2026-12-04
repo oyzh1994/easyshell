@@ -10,12 +10,14 @@ import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.view.H2View;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * H2 数据转储处理器。
@@ -101,7 +103,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (H2Trigger trigger : this.client.<H2Trigger>selectTriggers(null, this.schema, null)) {
+        for (H2Trigger trigger : this.client.<H2Trigger>selectTriggers(DBTriggerSelectParam.of(null, this.schema, null))) {
             String definition = triggerDefinition(trigger);
             if (StringUtil.isBlank(definition)) {
                 continue;
@@ -182,7 +184,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     private void dumpTableTriggers(String tableName) throws Exception {
-        for (H2Trigger trigger : this.client.<H2Trigger>selectTriggers(null, this.schema, tableName)) {
+        for (H2Trigger trigger : this.client.<H2Trigger>selectTriggers(DBTriggerSelectParam.of(null, this.schema, tableName))) {
             String definition = triggerDefinition(trigger);
             if (StringUtil.isBlank(definition)) {
                 continue;
@@ -236,7 +238,7 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
     }
 
     private void dumpRecords(String tableName) throws Exception {
-        List<H2Column> columns = this.client.selectColumns(this.dbName, this.schema, tableName).stream()
+        List<H2Column> columns = this.client.selectColumns(new DBColumnSelectParam(this.dbName, this.schema, tableName)).stream()
                 .filter(column -> !column.isGenerated())
                 .toList();
         if (columns.isEmpty()) {

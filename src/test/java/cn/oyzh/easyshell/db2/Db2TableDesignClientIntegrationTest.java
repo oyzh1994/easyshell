@@ -3,6 +3,7 @@ import cn.oyzh.fx.db.DBChecks;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
@@ -105,7 +106,7 @@ public class Db2TableDesignClientIntegrationTest {
                             connection.setAutoCommit(true);
                         }
                     }
-                    for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(null, SCHEMA, null)) {
+                    for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, null))) {
                         client.dropTrigger(null, SCHEMA, trigger.getName(), trigger.getTableName());
                     }
                     client.dropSchema(null, SCHEMA);
@@ -203,7 +204,7 @@ public class Db2TableDesignClientIntegrationTest {
             assertEquals("CASCADE", loadedForeignKey.getDeletePolicy().toUpperCase());
 
             Db2Trigger loadedTrigger = findTrigger(
-            client.selectTriggers(null, SCHEMA, tableName), "trg_design_after_insert");
+            client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, tableName)), "trg_design_after_insert");
             assertNotNull(loadedTrigger);
             assertEquals("AFTER INSERT", loadedTrigger.getPolicy());
 
@@ -550,7 +551,7 @@ public class Db2TableDesignClientIntegrationTest {
             createParam.setTriggers(DBTriggers.of(triggers));
             client.createTable(createParam);
 
-            List<Db2Trigger> initial = client.selectTriggers(null, SCHEMA, source);
+            List<Db2Trigger> initial = client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, source));
             Set<String> expectedTriggerNames = Set.of("trg_design_bi", "trg_design_ai",
                     "trg_design_bu", "trg_design_au", "trg_design_bd", "trg_design_ad");
             assertTrue(initial.stream().map(Db2Trigger::getName)
@@ -571,7 +572,7 @@ public class Db2TableDesignClientIntegrationTest {
 
             execute("DELETE FROM " + quoted(log));
             List<Db2Trigger> changedTriggers = new ArrayList<>(
-            client.selectTriggers(null, SCHEMA, source));
+            client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, source)));
             Db2Trigger changed = findTrigger(changedTriggers, "trg_design_bi");
             assertNotNull(changed);
             changed.setDefinition(insertLog(log, "BI2"));
@@ -586,7 +587,7 @@ public class Db2TableDesignClientIntegrationTest {
             param.setTriggers(DBTriggers.of(changedTriggers));
             client.alertTable(param);
 
-            List<Db2Trigger> loaded = client.selectTriggers(null, SCHEMA, source);
+            List<Db2Trigger> loaded = client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, source));
             assertNotNull(findTrigger(loaded, "trg_design_bi"));
             assertNull(findTrigger(loaded, "trg_design_ad"));
             assertNotNull(findTrigger(loaded, "trg_design_au2"));

@@ -13,6 +13,7 @@ import javafx.scene.control.ComboBox;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * SQLite 外键设计组件。
@@ -108,7 +109,7 @@ public class SQLiteForeignKeyControl extends SQLiteForeignKey {
         if (this.dbClient == null || StringUtil.isBlank(this.getReferencedTable())) {
             return new ArrayList<>();
         }
-        return this.dbClient.selectColumns(null, null, this.getReferencedTable());
+        return this.dbClient.selectColumns(new DBColumnSelectParam(null, null, this.getReferencedTable()));
     }
 
     private void refreshReferencedColumns() {

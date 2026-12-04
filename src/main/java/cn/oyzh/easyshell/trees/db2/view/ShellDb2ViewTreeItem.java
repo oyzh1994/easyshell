@@ -4,6 +4,7 @@ import cn.oyzh.common.dto.Paging;
 import cn.oyzh.easyshell.db.info.ShellInfoDefinition;
 import cn.oyzh.easyshell.db.info.ShellInfoViewFactory;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
@@ -190,7 +191,7 @@ public class ShellDb2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeI
      * @return 列
      */
     public DBColumns<Db2Column> columns() {
-        return DBColumns.of(this.client().viewColumns(this.dbName(),this.schema(), this.viewName()));
+        return DBColumns.of(this.client().viewColumns(new DBColumnSelectParam(this.dbName(), this.schema(), this.viewName())));
     }
 
     /**

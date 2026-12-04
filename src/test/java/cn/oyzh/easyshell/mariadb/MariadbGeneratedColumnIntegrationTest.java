@@ -134,7 +134,7 @@ public class MariadbGeneratedColumnIntegrationTest {
         client.executeSqlSimple(DATABASE, "INSERT INTO `" + tableName
                 + "`(`id`, `source`) VALUES(1, 'view-value')");
 
-        List<MariadbColumn> viewColumns = client.viewColumns(DATABASE, null, viewName);
+        List<MariadbColumn> viewColumns = client.viewColumns(new DBColumnSelectParam(DATABASE, null, viewName));
         MariadbColumn calculated = viewColumns.stream()
                 .filter(column -> "calculated".equals(column.getName()))
                 .findFirst().orElseThrow();

@@ -12,6 +12,7 @@ import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
@@ -20,6 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * H2 数据库间表、视图和数据传输处理器。
@@ -111,7 +113,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
         if (source == null) {
             throw new IllegalArgumentException("Source H2 table does not exist: " + sourceTableName);
         }
-        List<H2Column> columns = this.sourceClient.selectColumns(this.sourceDatabase, sourceSchema, sourceTableName);
+        List<H2Column> columns = this.sourceClient.selectColumns(new DBColumnSelectParam(this.sourceDatabase, sourceSchema, sourceTableName));
         this.targetClient.executeSqlSimple("DROP TABLE IF EXISTS "
                 + H2GeneratorUtil.qualified(targetSchema, targetTableName));
         String definition = this.sourceClient.showCreate(sourceSchema, sourceTableName);
@@ -216,7 +218,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
             }
             return;
         }
-        for (H2Trigger trigger : this.sourceClient.<H2Trigger>selectTriggers(null, sourceSchema, objectName)) {
+        for (H2Trigger trigger : this.sourceClient.<H2Trigger>selectTriggers(DBTriggerSelectParam.of(null, sourceSchema, objectName))) {
             // definition 只是触发动作主体，重建触发器必须用完整 CREATE TRIGGER
             String definition = trigger.getCreateDefinition();
             this.transportDependency(sourceSchema, targetSchema, "TRIGGER",

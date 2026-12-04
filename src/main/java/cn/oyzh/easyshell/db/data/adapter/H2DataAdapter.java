@@ -35,6 +35,7 @@ import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * H2数据工作流适配器
@@ -85,7 +86,7 @@ public class H2DataAdapter implements ShellDataAdapter {
     public List<? extends DBColumn> columns(Object client, String scope, String objectName) {
         List<H2DataExportColumn> list = new ArrayList<>();
         DBScope dbScope = DBUtil.parseScope(scope);
-        for (H2Column column : ((ShellH2Client) client).selectColumns(dbScope.getDbName(), dbScope.getSchema(), objectName)) {
+        for (H2Column column : ((ShellH2Client) client).selectColumns(new DBColumnSelectParam(dbScope.getDbName(), dbScope.getSchema(), objectName))) {
             H2DataExportColumn exportColumn = new H2DataExportColumn();
             exportColumn.copy(column);
             list.add(exportColumn);

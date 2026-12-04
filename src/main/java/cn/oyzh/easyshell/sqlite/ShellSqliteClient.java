@@ -410,21 +410,21 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
-
-        /**
-     * 查询视图列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 视图列表
-     */
-    public List<SQLiteView> selectViewsSimple(String database, String schema) {
-        String dbName = this.databaseName(database, schema);
-        DBViewSelectParam param = new DBViewSelectParam(dbName, null, null);
-        param.setFull(false);
-        param.setDbName(dbName);
-        return this.selectViews(param);
-    }
+//
+//        /**
+//     * 查询视图列表(简要信息)
+//     *
+//     * @param database 库名称
+//     * @param schema   模式名称
+//     * @return 视图列表
+//     */
+//    public List<SQLiteView> selectViewsSimple(String database, String schema) {
+//        String dbName = this.databaseName(database, schema);
+//        DBViewSelectParam param = new DBViewSelectParam(dbName, null, null);
+//        param.setFull(false);
+//        param.setDbName(dbName);
+//        return this.selectViews(param);
+//    }
 
     /**
      * 查询视图列表
@@ -541,21 +541,21 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-        /**
-     * 查询指定视图(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 视图定义
-     */
-    public SQLiteView selectViewSimple(String database, String schema, String viewName) {
-        String dbName = this.databaseName(database, schema);
-        DBViewSelectParam param = new DBViewSelectParam(dbName, null, viewName);
-        param.setFull(false);
-        param.setDbName(dbName);
-        return this.selectView(param);
-    }
+//        /**
+//     * 查询指定视图(简要信息)
+//     *
+//     * @param database 库名称
+//     * @param schema   模式名称
+//     * @param viewName 视图名称
+//     * @return 视图定义
+//     */
+//    public SQLiteView selectViewSimple(String database, String schema, String viewName) {
+//        String dbName = this.databaseName(database, schema);
+//        DBViewSelectParam param = new DBViewSelectParam(dbName, null, viewName);
+//        param.setFull(false);
+//        param.setDbName(dbName);
+//        return this.selectView(param);
+//    }
 
     /**
      * 查询指定视图
@@ -1011,15 +1011,15 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     //        return new SQLiteIndexes(this.selectIndexes(dbName, tableName));
     //    }
 
-    @Override
-    public List<SQLiteTrigger> selectTriggers(String database, String schema, String tableName) {
-        String dbName = this.databaseName(database, schema);
-        DBTriggerSelectParam param = new DBTriggerSelectParam(dbName, null, null);
-        param.setFull(true);
-        param.setDbName(dbName);
-        param.setTableName(tableName);
-        return this.selectTriggers(param);
-    }
+    //    @Override
+    //    public List<SQLiteTrigger> selectTriggers(String database, String schema, String tableName) {
+    //        String dbName = this.databaseName(database, schema);
+    //        DBTriggerSelectParam param = new DBTriggerSelectParam(dbName, null, null);
+    //        param.setFull(true);
+    //        param.setDbName(dbName);
+    //        param.setTableName(tableName);
+    //        return this.selectTriggers(param);
+    //    }
 
     @Override
     public List<SQLiteTrigger> selectTriggers(DBTriggerSelectParam param) {
@@ -1266,7 +1266,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public List<SQLiteRecord> viewRecords(DBRecordSelectParam<?, ?> param) {
         DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey> selectParam =
                 (DBRecordSelectParam<SQLiteColumn, SQLiteRecordPrimaryKey>) param;
-        selectParam.setColumns(this.viewColumns(param.getDbName(), null, param.getTableName()));
+        selectParam.setColumns(this.viewColumns(new DBColumnSelectParam(param.getDbName(), null, param.getTableName())));
         selectParam.setReadonly(true);
         return this.selectRecords(selectParam);
     }
@@ -1539,16 +1539,16 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return results.getResults().getFirst();
     }
 
+
     /**
-     * 查询字段。
+     * 查询字段
      *
-     * @param database   库名称
-     * @param schema     模式名称（SQLite 无模式层级，仅作旧调用兼容）
-     * @param objectName 表或视图名称
+     * @param param 参数
      * @return 字段列表
      */
-    public List<SQLiteColumn> selectColumns(String database, String schema, String objectName) {
-        String dbName = this.databaseName(database, schema);
+    public List<SQLiteColumn> selectColumns(DBColumnSelectParam param) {
+        String dbName = this.databaseName(param.getDbName(), param.getSchema());
+        String objectName = param.getTableName();
         String sql = "PRAGMA " + ShellSqliteHelper.quote(dbName)
                 + ".table_xinfo(" + ShellSqliteHelper.quote(objectName) + ")";
         List<SQLiteColumn> columns = new ArrayList<>();
@@ -1581,28 +1581,15 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询字段
-     *
-     * @param param 参数
-     * @return 字段列表
-     */
-    public List<SQLiteColumn> selectColumns(DBColumnSelectParam param) {
-        return this.selectColumns(param.getDbName(), param.getSchema(), param.getTableName());
-    }
-
-    /**
      * 查询视图字段
      *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
+     * @param param 查询参数
      * @return 字段列表
      */
     @Override
-    public List<SQLiteColumn> viewColumns(String database, String schema, String viewName) {
-        String dbName = this.databaseName(database, schema);
-        DBColumnSelectParam param = new DBColumnSelectParam(dbName, dbName, viewName);
-        return this.selectColumns(param);
+    public List<SQLiteColumn> viewColumns(DBColumnSelectParam param) {
+        String dbName = this.databaseName(param.getDbName(), param.getSchema());
+        return this.selectColumns(new DBColumnSelectParam(dbName, dbName, param.getTableName()));
     }
 
     //    /**
@@ -1770,7 +1757,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<String> selectPrimaryKeys(String dbName, String schema, String tableName) {
-        return this.selectColumns(dbName, schema, tableName).stream()
+        return this.selectColumns(new DBColumnSelectParam(dbName, schema, tableName)).stream()
                 .filter(SQLiteColumn::isPrimaryKey)
                 .map(SQLiteColumn::getName)
                 .toList();
@@ -1894,10 +1881,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         if (source == null) {
             throw new IllegalArgumentException("SQLite table does not exist: " + originalName);
         }
-        List<SQLiteColumn> sourceColumns = this.selectColumns(dbName, null, originalName);
+        List<SQLiteColumn> sourceColumns = this.selectColumns(new DBColumnSelectParam(dbName, null, originalName));
         Map<String, String> views = this.dependentViews(dbName, originalName);
         List<SQLiteIndex> indexes = this.selectIndexes(dbName, null, originalName);
-        Collection<SQLiteTrigger> triggers = this.selectTriggers(dbName, null, originalName);
+        Collection<SQLiteTrigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(dbName, null, originalName));
 
         String temporaryName = "__easyshell_new_" + UUID.randomUUID().toString().replace("-", "");
         String createTemporary = SQLiteTableCreateSqlGenerator.createTable(
@@ -2115,7 +2102,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                 source.getDefinition(), targetName);
         StringBuilder script = new StringBuilder("BEGIN;\n").append(definition).append(";\n");
         if (includeRecords) {
-            List<String> columns = this.selectColumns(dbName, null, sourceName).stream()
+            List<String> columns = this.selectColumns(new DBColumnSelectParam(dbName, null, sourceName)).stream()
                     .filter(column -> !column.isGenerated())
                     .map(column -> SQLiteGeneratorUtil.quote(column.getName()))
                     .toList();
@@ -2727,7 +2714,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      */
     private boolean isBrokenView(String dbName, String viewName) {
         try {
-            this.selectColumns(dbName, null, viewName);
+            this.selectColumns(new DBColumnSelectParam(dbName, null, viewName));
             return false;
         } catch (Exception ex) {
             return this.isMissingSchemaReference(ex);

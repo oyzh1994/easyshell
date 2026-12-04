@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlite.view;
 
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -98,7 +99,7 @@ public class ShellSqliteViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      */
     public DBColumns<SQLiteColumn> viewColumns() {
         this.value().setColumns(new DBColumns<>(
-        this.client().viewColumns(this.dbName(), null, this.viewName())));
+        this.client().viewColumns(new DBColumnSelectParam(this.dbName(), null, this.viewName()))));
         return (DBColumns<SQLiteColumn>) this.value().getColumns();
     }
 

@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.oracle.view;
 
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
@@ -190,7 +191,7 @@ public class ShellOracleViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 列
      */
     public DBColumns<OracleColumn> columns() {
-        return new DBColumns<>(this.client().viewColumns(this.dbName(), this.schema(), this.viewName()));
+        return new DBColumns<>(this.client().viewColumns(new DBColumnSelectParam(this.dbName(), this.schema(), this.viewName())));
     }
 
     /**

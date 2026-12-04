@@ -33,6 +33,7 @@ import cn.oyzh.fx.db.DBIndexColumn;
 import cn.oyzh.fx.db.driver.JdbcDriver;
 import cn.oyzh.fx.db.driver.JdbcDriverManager;
 import cn.oyzh.fx.db.driver.JdbcDriverRegistry;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -63,6 +64,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 
 /**
  * DB2 模式对象完整生命周期集成测试。
@@ -111,7 +113,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                             connection.setAutoCommit(true);
                         }
                     }
-                    for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(null, SCHEMA, null)) {
+                    for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, null))) {
                         client.dropTrigger(null, SCHEMA, trigger.getName(), trigger.getTableName());
                     }
                     client.dropSchema(null, SCHEMA);
@@ -149,7 +151,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertEquals(2, rowCount(data));
             assertTrue(client.selectIndexes(null, SCHEMA, structure).stream()
                     .anyMatch(item -> item.getName().toUpperCase().startsWith("OBJ_TABLE_INDEX")));
-                    assertTrue(client.selectTriggers(null, SCHEMA, structure).stream()
+                    assertTrue(client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, structure)).stream()
                     .anyMatch(item -> item.getName().toUpperCase().startsWith("OBJ_TRIGGER")));
                     assertEquals("cloned table", client.selectTable(null, SCHEMA, structure).getComment());
                     assertTrue(client.selectChecks(null, SCHEMA, structure).stream()
@@ -327,7 +329,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                     assertTrue(client.selectForeignKeys(null, SCHEMA, child).stream()
                     .anyMatch(item -> item.getName().equals("OBJ_RENAME_FK_IN")
                             && item.getReferencedTable().equals(renamed)));
-                            assertTrue(client.selectTriggers(null, SCHEMA, renamed).stream()
+                            assertTrue(client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, renamed)).stream()
                     .anyMatch(item -> item.getName().equals("OBJ_RENAME_TRIGGER")));
 
             execute("INSERT INTO " + quoted(renamed)
@@ -506,7 +508,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                 Db2View view = client.selectView(null, "DEMO", "v1");
         assertTrue(view.isUpdatable());
         DBColumns<Db2Column> columns = DBColumns.of(
-                client.viewColumns(null, "DEMO", "v1"));
+                client.viewColumns(new DBColumnSelectParam(null, "DEMO", "v1")));
         assertEquals(1, columns.primaryKeys().size());
         assertTrue(columns.column("ID").isPrimaryKey());
         assertTrue(columns.column("VIRTUAL_TEXT").isGenerated());
@@ -578,7 +580,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertEquals(101, nextSequence(sequence));
             assertEquals(103, nextSequence(sequence));
 
-            Db2Sequence changed = client.selectSequence(null, SCHEMA, sequence);
+            Db2Sequence changed = client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, sequence));
             changed.setIncrementBy(BigInteger.valueOf(5));
             changed.setCurrentVal(BigInteger.valueOf(500));
             changed.setCacheSize(BigInteger.TEN);
@@ -589,10 +591,10 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertEquals(500, nextSequence(sequence));
 
             client.cloneSequence(null, SCHEMA, sequence, clone);
-            assertNotNull(client.selectSequence(null, SCHEMA, clone));
+            assertNotNull(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, clone)));
             client.renameSequence(SCHEMA, clone, renamed);
             assertTrue(client.existObject(SCHEMA, renamed, "SEQUENCE"));
-            client.dropSequence(client.selectSequence(null, SCHEMA, renamed));
+            client.dropSequence(client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, renamed)));
             assertFalse(client.existObject(SCHEMA, renamed, "SEQUENCE"));
         } finally {
             dropSequence(sequence);

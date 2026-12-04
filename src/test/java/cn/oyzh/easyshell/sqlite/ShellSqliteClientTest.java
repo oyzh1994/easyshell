@@ -36,6 +36,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * SQLite 客户端、元数据、SQL 与生命周期测试。
@@ -81,7 +82,7 @@ public class ShellSqliteClientTest {
         client.start();
         assertTrue(client.isConnected());
         assertEquals(1, client.tableSize("main", null));
-        assertEquals(2, client.selectColumns(null, null, "item").size());
+        assertEquals(2, client.selectColumns(new DBColumnSelectParam(null, null, "item")).size());
         client.close();
 
         ShellSqliteClient readOnly = this.client(file, true, false);
@@ -108,7 +109,7 @@ public class ShellSqliteClientTest {
         assertEquals(1, client.viewSize("main", null));
         assertNull(client.<SQLiteTable>selectTable(null, null, "view order"));
         assertNull(client.<SQLiteView>selectView(null, null, "order"));
-        List<SQLiteColumn> columns = client.selectColumns(null, null, "order");
+        List<SQLiteColumn> columns = client.selectColumns(new DBColumnSelectParam(null, null, "order"));
         assertEquals(2, columns.size());
         assertEquals("select", columns.get(0).getName());
         assertFalse(columns.get(0).isNullable());
@@ -276,7 +277,7 @@ public class ShellSqliteClientTest {
         assertFalse(table.isStrict());
         assertEquals(3, table.getColumns().size());
         assertTrue(table.getConstraints().contains("CONSTRAINT amount_positive CHECK"));
-        assertEquals(3, client.selectColumns(null, null, table.getName()).size());
+        assertEquals(3, client.selectColumns(new DBColumnSelectParam(null, null, table.getName())).size());
         assertEquals(0, client.selectRowCount(table.getName()));
         assertNotNull(client.showCreate(table.getName()));
 
@@ -284,7 +285,7 @@ public class ShellSqliteClientTest {
         assertNotNull(view);
         assertEquals("report_view", view.getName());
         assertEquals("SELECT id, total FROM report", view.getDefinition());
-        assertEquals(2, client.selectColumns(null, null, view.getName()).size());
+        assertEquals(2, client.selectColumns(new DBColumnSelectParam(null, null, view.getName())).size());
         assertEquals("CREATE VIEW report_view AS SELECT id, total FROM report", client.showCreate(view.getName()));
 
         List<SQLiteFunction> functions = client.<SQLiteFunction>selectFunctions(null, null);
@@ -466,11 +467,11 @@ public class ShellSqliteClientTest {
         assertEquals(0, client.selectRowCount("renamed"));
         client.executeSqlSimple("INSERT INTO renamed(name) VALUES ('after truncate')");
         List<Map<String, Object>> records = client.selectRecords(
-                null, null, "renamed", client.selectColumns(null, null, "renamed"), 0, 10);
+                null, null, "renamed", client.selectColumns(new DBColumnSelectParam(null, null, "renamed")), 0, 10);
         assertEquals(1, records.size());
         assertEquals(1L, ((Number) records.getFirst().get("id")).longValue());
         assertEquals(1, client.selectRowCount("renamed", "name LIKE 'after%'"));
-        assertEquals(1, client.selectRecords(null, null, "renamed", client.selectColumns(null, null, "renamed"),
+        assertEquals(1, client.selectRecords(null, null, "renamed", client.selectColumns(new DBColumnSelectParam(null, null, "renamed")),
                 0, 10, "name LIKE 'after%'").size());
 
         client.cloneTable(null, null, "renamed", "renamed_empty", false);
@@ -529,7 +530,7 @@ public class ShellSqliteClientTest {
         this.assertSuccess(client.executeSql(
                 "CREATE TABLE value_item (id INTEGER PRIMARY KEY, name TEXT DEFAULT 'fallback', "
                         + "empty_text TEXT, nullable_text TEXT, data BLOB)"));
-        List<SQLiteColumn> columns = client.selectColumns(null, null, "value_item");
+        List<SQLiteColumn> columns = client.selectColumns(new DBColumnSelectParam(null, null, "value_item"));
         String insert = ShellSqliteDataUtil.toInsertSql("value_item", columns, List.of(Map.of(
                 "name", "",
                 "empty_text", "",

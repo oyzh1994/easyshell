@@ -2787,9 +2787,17 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         }
     }
 
+    /**
+     * 查询视图字段列表
+     *
+     * @param param 查询参数
+     * @return 字段列表
+     */
     @Override
-    public List<DamengColumn> viewColumns(String database, String schema, String viewName) {
-        schema = this.scopeOf(database, schema);
+    public List<DamengColumn> viewColumns(DBColumnSelectParam param) {
+        String database = param.getDbName();
+        String schema = this.scopeOf(param.getDbName(), param.getSchema());
+        String viewName = param.getTableName();
         try {
             DBColumns<DamengColumn> columns = new DBColumns<>();
             String sql = """
@@ -3006,7 +3014,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             List<DamengRecord> records = new ArrayList<>();
             boolean updatable = ShellDamengHelper.isViewUpdatable(connection, schema, viewName);
             DBColumns<DamengColumn> recordColumns = columns == null || columns.isEmpty()
-                    ? new DBColumns<>(this.viewColumns(param.getDbName(), schema, viewName))
+                    ? new DBColumns<>(this.viewColumns(new DBColumnSelectParam(param.getDbName(), schema, viewName)))
                     : DBColumns.of(columns);
             for (DamengColumn column : recordColumns) {
                 column.setTableName(viewName);
@@ -4000,7 +4008,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         // 查询检查
         List<DamengCheck> checks = this.selectChecks(null, schema, tableName);
         // 查询触发器
-        List<DamengTrigger> triggers = this.selectTriggers(null, schema, tableName);
+        List<DamengTrigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(null, schema, tableName));
         // 查询外键
         List<DamengForeignKey> foreignKeys = this.selectForeignKeys(null, schema, tableName);
         if (checks != null) {

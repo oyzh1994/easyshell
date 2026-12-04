@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.h2.view;
 
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -112,7 +113,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
      */
     public DBColumns<H2Column> viewColumns() {
         DBColumns<H2Column> columns = new DBColumns<>(
-                this.client().viewColumns(this.dbName(), this.schema(), this.viewName()));
+                this.client().viewColumns(new DBColumnSelectParam(this.dbName(), this.schema(), this.viewName())));
         this.value().setColumns(columns);
         H2ViewUpdateMapping mapping = this.client().viewUpdateMapping(
                 this.dbName(), this.schema(), this.viewName(), columns);
@@ -329,8 +330,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         if (recordData == null) {
             return null;
         }
-        List<H2Column> sourceColumns = this.client().selectColumns(
-                this.dbName(), this.schemaItem().schema(), mapping.getTableName());
+        List<H2Column> sourceColumns = this.client().selectColumns(new DBColumnSelectParam(this.dbName(), this.schemaItem().schema(), mapping.getTableName()));
         DBRecordData result = new DBRecordData();
         for (var entry : recordData.entrySet()) {
             String sourceName = mapping.sourceColumn(entry.getKey().getName());
@@ -364,8 +364,7 @@ public class ShellH2ViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTreeIt
         result.setColumnName(sourceName);
         result.setData(primaryKey.getData());
         result.setOriginalData(primaryKey.getOriginalData());
-        result.setAutoIncrement(this.client().selectColumns(
-                null, this.schema(), mapping.getTableName()).stream()
+        result.setAutoIncrement(this.client().selectColumns(new DBColumnSelectParam(null, this.schema(), mapping.getTableName())).stream()
                 .filter(column -> StringUtil.equalsIgnoreCase(column.getName(), sourceName))
                 .findFirst()
                 .map(DBColumn::isAutoIncrement)

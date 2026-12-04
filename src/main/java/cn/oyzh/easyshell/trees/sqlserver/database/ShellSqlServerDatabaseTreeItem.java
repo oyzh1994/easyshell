@@ -184,7 +184,7 @@ public class ShellSqlServerDatabaseTreeItem extends ShellDBTreeItem<ShellDBScope
     protected void addSchema() {
         String name = ShellSqlServerViewFactory.addSchema(this);
         if (StringUtil.isNotBlank(name)) {
-            this.addSchemaNode(this.client().schema(name));
+            this.addSchemaNode(this.client().schema(this.dbName(), name));
         }
     }
 

@@ -633,14 +633,22 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public List<SqlServerTrigger> selectTriggers(String database, String schema, String tableName) {
-        DBTriggerSelectParam param = new DBTriggerSelectParam(database, schema, null);
-        param.setFull(true);
-        param.setDbName(database);
-        param.setSchema(schema);
-        param.setTableName(tableName);
-        return this.selectTriggers(param);
-    }
+    //    /**
+    //     * 查询触发器列表
+    //     *
+    //     * @param database  库名称
+    //     * @param schema    模式名称
+    //     * @param tableName 表名称
+    //     * @return 结果
+    //     */
+    //    public List<SqlServerTrigger> selectTriggers(String database, String schema, String tableName) {
+    //        DBTriggerSelectParam param = new DBTriggerSelectParam(database, schema, null);
+    //        param.setFull(true);
+    //        param.setDbName(database);
+    //        param.setSchema(schema);
+    //        param.setTableName(tableName);
+    //        return this.selectTriggers(param);
+    //    }
 
     //    /**
     //     * 查询触发器列表
@@ -3099,13 +3107,13 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public SqlServerView selectViewSimple(String database, String schema, String viewName) {
-        DBViewSelectParam param = new DBViewSelectParam(null, schema, viewName);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setViewName(viewName);
-        return this.selectView(param);
-    }
+//    public SqlServerView selectViewSimple(String database, String schema, String viewName) {
+//        DBViewSelectParam param = new DBViewSelectParam(null, schema, viewName);
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        param.setViewName(viewName);
+//        return this.selectView(param);
+//    }
 
     /**
      * 查询视图信息
@@ -3174,12 +3182,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public List<SqlServerView> selectViewsSimple(String database, String schema) {
-        DBViewSelectParam param = new DBViewSelectParam(null, schema, null);
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectViews(param);
-    }
+//    public List<SqlServerView> selectViewsSimple(String database, String schema) {
+//        DBViewSelectParam param = new DBViewSelectParam(null, schema, null);
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        return this.selectViews(param);
+//    }
 
     /**
      * 查询视图列表
@@ -3724,7 +3732,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
 
     public String selectTypeDefinition(String database, String scope, String typeName) {
         // 复用已有的完整类型查询，避免重复拼装DDL
-        for (SqlServerTypeDefinition type : this.<SqlServerTypeDefinition>selectTypes(database, scope)) {
+        DBTypeSelectParam param = new DBTypeSelectParam(database, scope, typeName);
+        param.setDbName(database);
+        for (SqlServerTypeDefinition type : this.<SqlServerTypeDefinition>selectTypes(param)) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
                 return ShellTypeHelper.stripTerminator(type.getCreateDefinition());
             }
@@ -3992,6 +4002,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //        return this.viewColumns(null, schema, viewName);
     //    }
 
+    @Override
     public List<SqlServerColumn> viewColumns(DBColumnSelectParam param) {
         try {
             String schema = param.getSchema();
@@ -4141,7 +4152,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             List<SqlServerRecord> records = new ArrayList<>();
             boolean updatable = ShellSqlServerHelper.isViewUpdatable(connection, schema, viewName);
             DBColumns<SqlServerColumn> recordColumns = columns == null || columns.isEmpty()
-                    ?  DBColumns.of(this.viewColumns(database, schema, viewName))
+                    ?  DBColumns.of(this.viewColumns(new DBColumnSelectParam(database, schema, viewName)))
                     : new DBColumns<>(columns);
             for (DBColumn column : recordColumns) {
                 column.setTableName(viewName);
@@ -5328,17 +5339,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 判断表是否存在自增列
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 存在返回true，否则返回false
-     */
-    public boolean existAutoIncrement(String schema, String tableName) {
-        return this.existAutoIncrement(null, schema, tableName);
-    }
-
     public boolean existAutoIncrement(String database, String schema, String tableName) {
         try {
             Connection connection = this.getConnManager().connection(database, null);
@@ -5393,17 +5393,6 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询主键约束列表
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 主键约束名称列表
-     */
-    public List<String> selectPrimaryKeys(String schema, String tableName) {
-        return this.selectPrimaryKeys(null, schema, tableName);
     }
 
     public List<String> selectPrimaryKeys(String database, String schema, String tableName) {
@@ -5975,13 +5964,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public SqlServerSequence selectSequence(String schema, String sequenceName) {
-        return this.selectSequence(null, schema, sequenceName);
-    }
 
-    public SqlServerSequence selectSequence(String database, String schema, String sequenceName) {
-        return this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
-    }
 
     @Override
     public SqlServerSequence selectSequence(DBSequenceSelectParam param) {

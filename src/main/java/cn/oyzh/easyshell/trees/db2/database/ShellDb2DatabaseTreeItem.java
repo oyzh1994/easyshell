@@ -173,7 +173,7 @@ public class ShellDb2DatabaseTreeItem extends ShellDBTreeItem<ShellDBScopeTreeIt
     protected void addSchema() {
         String name = ShellDb2ViewFactory.addSchema(this);
         if (StringUtil.isNotBlank(name)) {
-            this.addSchemaNode(this.client().schema(name));
+            this.addSchemaNode(this.client().schema(this.dbName(), name));
         }
     }
 

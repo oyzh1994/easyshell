@@ -42,7 +42,7 @@ public class ShellDamengRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
     }
 
     protected DamengSchema loadScope(String name) {
-        return this.client().schema(name);
+        return this.client().schema(null, name);
     }
 
     protected ShellDamengSchemaTreeItem createScopeNode(DamengSchema scope) {

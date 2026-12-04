@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.db2;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
@@ -63,6 +64,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * DB2 复杂类型完整数据库能力集成测试。
@@ -157,7 +159,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertVirtualText(queryResult.getRecords().getFirst(), "alpha O'Reilly 中文 😀");
 
         DBColumns<Db2Column> viewColumns = DBColumns.of(
-                sourceClient.viewColumns(null, SOURCE_SCHEMA, VIEW));
+                sourceClient.viewColumns(new DBColumnSelectParam(null, SOURCE_SCHEMA, VIEW)));
         assertNotNull(viewColumns.column("CLOB_VALUE"));
         assertNotNull(viewColumns.column("BLOB_VALUE"));
         assertTrue(viewColumns.column("XML_VALUE").isXmlType());
@@ -271,7 +273,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         Db2Record inserted = insertSeed(sourceClient, SOURCE_SCHEMA);
         long id = number(inserted.getValue("ID")).longValue();
         DBColumns<Db2Column> viewColumns = DBColumns.of(
-                sourceClient.viewColumns(null, SOURCE_SCHEMA, VIEW));
+                sourceClient.viewColumns(new DBColumnSelectParam(null, SOURCE_SCHEMA, VIEW)));
 
         Db2Record invalid = viewRecords(sourceClient,
                 SOURCE_SCHEMA, VIEW, 0L, 10L, null, viewColumns).getFirst();
@@ -352,7 +354,7 @@ public class Db2ComplexTypeClientIntegrationTest {
     @Test
     public void insertsUiStyleRecordThroughViewUsingInheritedDefaults() {
         DBColumns<Db2Column> columns = DBColumns.of(
-                sourceClient.viewColumns(null, SOURCE_SCHEMA, VIEW));
+                sourceClient.viewColumns(new DBColumnSelectParam(null, SOURCE_SCHEMA, VIEW)));
         assertEquals("CURRENT TIMESTAMP", columns.column("CREATED_AT").getDefaultValue());
         assertTrue(columns.column("ID").isAutoIncrement());
 
@@ -744,7 +746,7 @@ public class Db2ComplexTypeClientIntegrationTest {
         assertVirtualText(targetRecords.getFirst(), "alpha O'Reilly 中文 😀");
 
         DBColumns<Db2Column> targetViewColumns = DBColumns.of(
-                targetClient.viewColumns(null, TARGET_SCHEMA, VIEW));
+                targetClient.viewColumns(new DBColumnSelectParam(null, TARGET_SCHEMA, VIEW)));
         List<Db2Record> targetViewRecords = viewRecords(targetClient,
                 TARGET_SCHEMA, VIEW, 0L, 10L, null, targetViewColumns);
         assertEquals(messages.toString(), 1, targetViewRecords.size());
@@ -775,7 +777,7 @@ public class Db2ComplexTypeClientIntegrationTest {
             handler.setTypes(List.of(selected));
             handler.doAction();
 
-            List<Db2TypeDefinition> targetTypes = targetClient.selectTypes(null, TARGET_SCHEMA);
+            List<Db2TypeDefinition> targetTypes = targetClient.selectTypes(new DBTypeSelectParam(null, TARGET_SCHEMA));
             assertTrue(targetTypes.stream().anyMatch(type -> selectedName.equals(type.getName())));
             assertFalse(targetTypes.stream().anyMatch(type -> omittedName.equals(type.getName())));
 
@@ -849,7 +851,7 @@ public class Db2ComplexTypeClientIntegrationTest {
                     connection.setAutoCommit(true);
                 }
             }
-            for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(null, schema, null)) {
+            for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(DBTriggerSelectParam.of(null, schema, null))) {
                 client.dropTrigger(null, schema, trigger.getName(), trigger.getTableName());
             }
             if (client.existSchema(schema)) {

@@ -23,6 +23,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * PostgreSQL 自定义类型转储集成测试。
@@ -91,7 +92,7 @@ public class PostgresqlCustomTypeIntegrationTest {
                      ROW('[1.5,2.5)'::"price_range", ROW('Main St', 10001)::"address"));
                 """);
 
-                List<PostgresqlTypeDefinition> types = client.selectTypes(null, SOURCE_SCHEMA);
+                List<PostgresqlTypeDefinition> types = client.selectTypes(new DBTypeSelectParam(null, SOURCE_SCHEMA));
         String sourceDdl = String.join("\n", types.stream()
                 .map(PostgresqlTypeDefinition::getCreateDefinition).toList());
         assertTrue(sourceDdl, sourceDdl.contains("AS ENUM"));
@@ -123,7 +124,7 @@ public class PostgresqlCustomTypeIntegrationTest {
         String dump = Files.readString(dumpFile, StandardCharsets.UTF_8);
         assertTrue(dump, dump.contains("-- Custom types"));
         assertTrue(dump, dump.contains("AS RANGE"));
-        List<PostgresqlTypeDefinition> targetTypes = client.selectTypes(null, TARGET_SCHEMA);
+        List<PostgresqlTypeDefinition> targetTypes = client.selectTypes(new DBTypeSelectParam(null, TARGET_SCHEMA));
         assertTrue(targetTypes.stream().anyMatch(type -> type.getCreateDefinition().contains("AS RANGE")));
         assertTrue(client.selectFunctions(null, TARGET_SCHEMA).stream()
                 .noneMatch(function -> function.getName().startsWith("price_")));

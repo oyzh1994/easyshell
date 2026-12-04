@@ -8,6 +8,7 @@ import java.nio.file.Path;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * SQLite 外键设计组件测试。
@@ -22,7 +23,7 @@ public class SQLiteForeignKeyControlTest {
                 "src/main/java/cn/oyzh/easyshell/sqlite/foreignKey/SQLiteForeignKeyControl.java"));
         assertTrue(control.contains("new ShellDBFieldTextFiled("));
         assertTrue(control.contains("new ShellDBTableComboBox("));
-        assertTrue(control.contains("this.dbClient.selectColumns(null, null, this.getReferencedTable())"));
+        assertTrue(control.contains("this.dbClient.selectColumns(new DBColumnSelectParam(null, null, this.getReferencedTable()))"));
         assertTrue(control.contains("this.referencedTableProperty().addListener"));
 
         String tableComboBox = Files.readString(Path.of(

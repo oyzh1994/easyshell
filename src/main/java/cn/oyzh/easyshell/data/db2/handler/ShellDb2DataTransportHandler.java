@@ -22,6 +22,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * Db2数据传输处理器
@@ -183,7 +184,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
      * @throws Exception 异常
      */
     private boolean transportTypes() throws Exception {
-        List<Db2TypeDefinition> types = this.sourceClient.selectTypes(null, this.sourceSchema);
+        List<Db2TypeDefinition> types = this.sourceClient.selectTypes(new DBTypeSelectParam(null, this.sourceSchema));
         if (CollectionUtil.isEmpty(types)) {
             return true;
         }

@@ -41,6 +41,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * 达梦复杂字段记录编辑集成测试。
@@ -295,7 +296,7 @@ public class DamengComplexDataIntegrationTest {
     @Test
     public void dumpsUserDefinedTypesBeforeTables() throws Exception {
         prepareUdtSource();
-        List<DamengTypeDefinition> types = client.selectTypes(null, SCHEMA);
+        List<DamengTypeDefinition> types = client.selectTypes(new DBTypeSelectParam(null, SCHEMA));
         assertEquals(2, types.size());
         DamengTypeDefinition address = types.stream()
                 .filter(type -> "ADDRESS_T".equals(type.getName()))
@@ -339,7 +340,7 @@ public class DamengComplexDataIntegrationTest {
         runHandler.setFile(file.toFile());
         runHandler.doAction();
 
-        List<DamengTypeDefinition> targetTypes = targetClient.selectTypes(null, TARGET_SCHEMA);
+        List<DamengTypeDefinition> targetTypes = targetClient.selectTypes(new DBTypeSelectParam(null, TARGET_SCHEMA));
         assertEquals(2, targetTypes.size());
         List<DamengColumn> targetColumns = targetClient.selectColumns(
                 new DBColumnSelectParam(TARGET_SCHEMA, TARGET_SCHEMA, UDT_TABLE));

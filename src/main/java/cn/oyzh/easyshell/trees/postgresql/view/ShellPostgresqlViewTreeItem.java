@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.postgresql.view;
 
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
@@ -200,7 +201,7 @@ public class ShellPostgresqlViewTreeItem extends ShellDBViewTreeItem<ShellDBObje
      * @return 列
      */
     public DBColumns<PostgresqlColumn> columns() {
-        return new DBColumns<>(this.client().viewColumns(this.ownerDbName(), this.dbName(), this.viewName()));
+        return new DBColumns<>(this.client().viewColumns(new DBColumnSelectParam(this.ownerDbName(), this.dbName(), this.viewName())));
     }
 
     /**

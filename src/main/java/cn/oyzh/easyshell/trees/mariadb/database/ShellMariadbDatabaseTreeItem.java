@@ -43,6 +43,7 @@ import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -721,7 +722,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 表触发器列表
      */
     public List<MariadbTrigger> triggers(String tableName) {
-        return this.client().selectTriggers(this.dbName(), null, tableName);
+        return this.client().selectTriggers(DBTriggerSelectParam.of(this.dbName(), null, tableName));
     }
 
     /**

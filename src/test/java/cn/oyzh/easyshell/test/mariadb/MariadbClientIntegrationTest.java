@@ -15,6 +15,7 @@ import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.easyshell.query.mariadb.ShellMariadbExecuteResult;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
@@ -200,7 +201,7 @@ public class MariadbClientIntegrationTest {
         assertNotNull(client.selectProcedure(DB_NAME, null, "mariadb_it_procedure"));
 
         client.executeSqlSimple(DB_NAME, "CREATE TRIGGER `mariadb_it_trigger` BEFORE INSERT ON `items` FOR EACH ROW SET @mariadb_trigger_seen = NEW.id");
-        assertFalse(client.selectTriggers(DB_NAME, null, null).isEmpty());
+        assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DB_NAME, null, null)).isEmpty());
 
         MariadbEvent event = event("mariadb_it_event");
         event.setType("ONE TIME");

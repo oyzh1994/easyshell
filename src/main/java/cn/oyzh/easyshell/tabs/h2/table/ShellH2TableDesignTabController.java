@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.tabs.h2.table;
 
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
@@ -280,7 +281,7 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     }
 
     private List<H2TriggerControl> loadTriggers() {
-        return H2TriggerControl.of(new ArrayList<>(this.client.<H2Trigger>selectTriggers(null, this.table.getSchema(), this.originalName)).stream()
+        return H2TriggerControl.of(new ArrayList<>(this.client.<H2Trigger>selectTriggers(DBTriggerSelectParam.of(null, this.table.getSchema(), this.originalName))).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }

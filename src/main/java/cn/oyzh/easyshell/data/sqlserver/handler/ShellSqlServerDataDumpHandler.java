@@ -29,6 +29,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * SqlServer数据转储处理器
@@ -253,7 +254,7 @@ public class ShellSqlServerDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpType() throws Exception {
-        List<SqlServerTypeDefinition> types = this.dbClient.selectTypes(this.dbName, this.schema);
+        List<SqlServerTypeDefinition> types = this.dbClient.selectTypes(new DBTypeSelectParam(this.dbName, this.schema));
         if (CollectionUtil.isNotEmpty(types)) {
             this.message("Dumping custom types");
             this.fileWriter.appendLines(List.of(

@@ -47,6 +47,7 @@ import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerViewFactory;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTypeDefinition;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -69,6 +70,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import java.sql.SQLException;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * SqlServer数据库树模式节点
@@ -713,7 +716,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 表触发器列表
      */
     public List<SqlServerTrigger> triggers(String tableName) {
-        return this.client().selectTriggers(this.dbName(), this.schema(), tableName);
+        return this.client().selectTriggers(DBTriggerSelectParam.of(this.dbName(), this.schema(), tableName));
     }
 
     /**
@@ -818,7 +821,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 序列对象
      */
     public SqlServerSequence selectSequence(String sequenceName) {
-        return this.client().selectSequence(this.dbName(), this.schema(), sequenceName);
+        return this.client().selectSequence(new DBSequenceSelectParam(this.dbName(), this.schema(), sequenceName));
     }
 
     /**
@@ -895,7 +898,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectTypes(this.dbName(), this.typeScope());
+        return this.client().selectTypes(new DBTypeSelectParam(this.dbName(), this.typeScope()));
     }
 
     @Override

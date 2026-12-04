@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.mysql.ShellMysqlClient;
@@ -67,7 +68,7 @@ public class MysqlDataAdapter implements ShellDataAdapter {
             case VIEW -> dbClient.selectViews(dbName, null);
             case FUNCTION -> dbClient.selectFunctions(dbName, null);
             case PROCEDURE -> dbClient.selectProcedures(dbName, null);
-            case TRIGGER -> dbClient.selectTriggers(dbName, null, null);
+            case TRIGGER -> dbClient.selectTriggers(DBTriggerSelectParam.of(dbName, null, null));
             case EVENT -> dbClient.selectEvents(dbName);
             default -> List.of();
         };

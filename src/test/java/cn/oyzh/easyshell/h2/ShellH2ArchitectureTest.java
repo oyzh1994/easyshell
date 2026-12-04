@@ -72,6 +72,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * H2 架构与资源完整性测试。
@@ -453,7 +454,7 @@ public class ShellH2ArchitectureTest {
                 insertedKey.setOriginalData(2);
                 assertEquals(1, view.deleteRecord(insertedKey));
 
-                List<H2Column> baseColumns = client.<H2Column>selectColumns(null, client.schema(), "VIEW_EDIT");
+                List<H2Column> baseColumns = client.<H2Column>selectColumns(new DBColumnSelectParam(null, client.schema(), "VIEW_EDIT"));
                 List<java.util.Map<String, Object>> records =
                         client.selectRecords(null, client.schema(), "VIEW_EDIT", baseColumns, 0, 10);
                 assertEquals(1, records.size());

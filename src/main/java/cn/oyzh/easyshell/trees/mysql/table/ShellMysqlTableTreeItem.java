@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mysql.table;
 
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
@@ -304,7 +305,7 @@ public class ShellMysqlTableTreeItem extends ShellDBTableTreeItem<ShellDBObjectT
      * @return 表触发器列表
      */
     public List<MysqlTrigger> triggers() {
-        return this.client().selectTriggers(this.dbName(), null, this.tableName());
+        return this.client().selectTriggers(DBTriggerSelectParam.of(this.dbName(), null, this.tableName()));
     }
 
     /**

@@ -46,6 +46,7 @@ import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.fx.db.DBTypeDefinition;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -67,6 +68,8 @@ import javafx.scene.control.TreeItem;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * Dameng数据库树模式节点
@@ -699,7 +702,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表触发器列表
      */
     public List<DamengTrigger> triggers(String tableName) {
-        return this.client().selectTriggers(this.dbName(), this.schema(), tableName);
+        return this.client().selectTriggers(DBTriggerSelectParam.of(this.dbName(), this.schema(), tableName));
     }
 
     /**
@@ -803,7 +806,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 序列对象
      */
     public DamengSequence selectSequence(String sequenceName) {
-        return (DamengSequence) this.client().selectSequence(this.dbName(), this.schema(), sequenceName);
+        return (DamengSequence) this.client().selectSequence(new DBSequenceSelectParam(this.dbName(), this.schema(), sequenceName));
     }
 
     /**
@@ -876,7 +879,7 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 
     @Override
     public List<? extends DBTypeDefinition> selectTypes() {
-        return this.client().selectTypes(this.dbName(), this.typeScope());
+        return this.client().selectTypes(new DBTypeSelectParam(this.dbName(), this.typeScope()));
     }
 
     @Override

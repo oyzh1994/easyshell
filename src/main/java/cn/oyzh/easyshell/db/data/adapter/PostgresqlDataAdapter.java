@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -31,6 +32,7 @@ import cn.oyzh.fx.plus.controls.combo.FXComboBox;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * PostgreSQL数据工作流适配器
@@ -137,9 +139,9 @@ public class PostgresqlDataAdapter implements ShellDataAdapter {
             case VIEW -> dbClient.selectViews(database, schema);
             case FUNCTION -> dbClient.selectFunctions(database, schema);
             case PROCEDURE -> dbClient.selectProcedures(database, schema);
-            case TRIGGER -> dbClient.selectTriggers(database, schema, null);
+            case TRIGGER -> dbClient.selectTriggers(DBTriggerSelectParam.of(database, schema, null));
             case SEQUENCE -> dbClient.selectSequences(database, schema);
-            case CUSTOM_TYPE -> dbClient.selectTypes(database, schema);
+            case CUSTOM_TYPE -> dbClient.selectTypes(new DBTypeSelectParam(database, schema));
             default -> List.of();
         };
     }

@@ -28,6 +28,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -296,13 +297,16 @@ public class ShellTriggerSharedTest {
                 cn.oyzh.easyshell.h2.ShellH2Client.class,
                 cn.oyzh.easyshell.sqlite.ShellSqliteClient.class
         );
-        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod(
-                "selectTriggers", String.class, String.class, String.class));
+        // DBClient 只保留参数入口，多参数重载已下线
+        assertNotNull(cn.oyzh.fx.db.DBClient.class.getMethod("selectTriggers", DBTriggerSelectParam.class));
+        assertThrows(NoSuchMethodException.class, () ->
+                cn.oyzh.fx.db.DBClient.class.getMethod("selectTriggers", String.class, String.class, String.class));
         for (Class<?> client : clients) {
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("selectTriggers", String.class, String.class, String.class));
-            assertNotNull(client.getSimpleName(),
                     client.getDeclaredMethod("selectTriggers", DBTriggerSelectParam.class));
+            assertThrows(client.getSimpleName() + " 不应再声明 selectTriggers(database, schema, tableName)",
+                    NoSuchMethodException.class, () ->
+                            client.getMethod("selectTriggers", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
                     client.getMethod("selectTriggerDefinition", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),

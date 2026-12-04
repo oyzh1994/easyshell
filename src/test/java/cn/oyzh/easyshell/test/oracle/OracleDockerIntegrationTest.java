@@ -32,6 +32,7 @@ import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.conn.DBConnConfig;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -74,6 +75,8 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import cn.oyzh.easyshell.exception.ShellException;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 
 /**
  * Oracle Docker JDBC集成测试；仅在提供oracle.docker.url时运行。
@@ -957,13 +960,13 @@ public class OracleDockerIntegrationTest {
                     && !procedure.getCreateDefinition().isBlank()));
             assertTrue(client.<OracleFunction>selectFunctions("DEMO", null).stream().anyMatch(function -> "USER_COUNT".equals(function.getName())
                     && !function.getCreateDefinition().isBlank()));
-            assertTrue(client.selectTriggers("DEMO", null, null).stream()
+            assertTrue(client.selectTriggers(DBTriggerSelectParam.of("DEMO", null, null)).stream()
                     .allMatch(trigger -> StringUtil.isBlank(trigger.getDefinition())
                             && StringUtil.isBlank(trigger.getCreateDefinition())));
-            assertTrue(client.selectTriggers("DEMO", null, null).stream().anyMatch(trigger -> "USERS_UPDATED_AT_TRG".equals(trigger.getName())
+            assertTrue(client.selectTriggers(DBTriggerSelectParam.of("DEMO", null, null)).stream().anyMatch(trigger -> "USERS_UPDATED_AT_TRG".equals(trigger.getName())
                     && !trigger.getCreateDefinition().isBlank()));
 
-            OracleSequence sequence = client.selectSequence("DEMO", "DEMO_SEQ");
+            OracleSequence sequence = client.selectSequence(new DBSequenceSelectParam(null, "DEMO", "DEMO_SEQ"));
             assertEquals("DEMO_SEQ", sequence.getName());
             assertEquals(BigInteger.ONE, sequence.getMinVal());
             assertEquals(BigInteger.valueOf(5), sequence.getIncrementBy());
@@ -993,7 +996,7 @@ public class OracleDockerIntegrationTest {
                             && "NO ACTION".equals(foreignKey.getUpdatePolicy())
                             && "NO ACTION".equals(foreignKey.getDeletePolicy())));
 
-            List<OracleColumn> viewColumns = client.viewColumns(null, "DEMO", "V_ORDERS");
+            List<OracleColumn> viewColumns = client.viewColumns(new DBColumnSelectParam(null, "DEMO", "V_ORDERS"));
             OracleColumn viewId = viewColumns.stream()
                     .filter(column -> "ID".equals(column.getName()))
                     .findFirst()
@@ -1045,7 +1048,7 @@ public class OracleDockerIntegrationTest {
             columnParam.setSchema("DEMO");
             columnParam.setTableName("USERS");
             assertFalse(client.selectColumns(columnParam).isEmpty());
-            assertFalse(client.viewColumns(null, "DEMO", "V_ORDERS").isEmpty());
+            assertFalse(client.viewColumns(new DBColumnSelectParam(null, "DEMO", "V_ORDERS")).isEmpty());
         }
     }
 
@@ -1367,7 +1370,7 @@ public class OracleDockerIntegrationTest {
             alertParam.setSequence(sequence);
             client.alertSequence(alertParam);
 
-            OracleSequence altered = client.selectSequence(schema, name);
+            OracleSequence altered = client.selectSequence(new DBSequenceSelectParam(null, schema, name));
             assertEquals(BigInteger.ONE, altered.getMinVal());
             assertEquals(maxVal, altered.getMaxVal());
             assertEquals(BigInteger.TWO, altered.getCacheSize());
@@ -1426,7 +1429,7 @@ public class OracleDockerIntegrationTest {
             if (client.selectSequencesSimple(null, schema).stream().anyMatch(sequence -> sequenceName.equals(sequence.getName()))) {
                 client.executeSqlSimple(schema, "DROP SEQUENCE \"" + sequenceName + "\";");
             }
-            if (client.selectTriggers(null, schema, null).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
+            if (client.selectTriggers(DBTriggerSelectParam.of(null, schema, null)).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
                 client.executeSqlSimple(schema, "DROP TRIGGER \"" + triggerName + "\";");
             }
             if (targetClient.selectTablesSimple(null, targetSchema).stream().anyMatch(table -> tableName.equals(table.getName()))) {
@@ -1435,7 +1438,7 @@ public class OracleDockerIntegrationTest {
             if (targetClient.selectSequencesSimple(null, targetSchema).stream().anyMatch(sequence -> sequenceName.equals(sequence.getName()))) {
                 targetClient.executeSqlSimple(targetSchema, "DROP SEQUENCE \"" + sequenceName + "\";");
             }
-            if (targetClient.selectTriggers(null, targetSchema, null).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
+            if (targetClient.selectTriggers(DBTriggerSelectParam.of(null, targetSchema, null)).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
                 targetClient.executeSqlSimple(targetSchema, "DROP TRIGGER \"" + triggerName + "\";");
             }
             assertFalse(targetClient.existObject(targetSchema, tableName, "TABLE"));
@@ -1480,7 +1483,7 @@ public class OracleDockerIntegrationTest {
             if (client.selectSequencesSimple(null, schema).stream().anyMatch(sequence -> sequenceName.equals(sequence.getName()))) {
                 client.executeSqlSimple(schema, "DROP SEQUENCE \"" + sequenceName + "\";");
             }
-            if (client.selectTriggers(null, schema, null).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
+            if (client.selectTriggers(DBTriggerSelectParam.of(null, schema, null)).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
                 client.executeSqlSimple(schema, "DROP TRIGGER \"" + triggerName + "\";");
             }
             if (targetClient.selectTablesSimple(null, targetSchema).stream().anyMatch(table -> tableName.equals(table.getName()))) {
@@ -1489,7 +1492,7 @@ public class OracleDockerIntegrationTest {
             if (targetClient.selectSequencesSimple(null, targetSchema).stream().anyMatch(sequence -> sequenceName.equals(sequence.getName()))) {
                 targetClient.executeSqlSimple(targetSchema, "DROP SEQUENCE \"" + sequenceName + "\";");
             }
-            if (targetClient.selectTriggers(null, targetSchema, null).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
+            if (targetClient.selectTriggers(DBTriggerSelectParam.of(null, targetSchema, null)).stream().anyMatch(trigger -> triggerName.equals(trigger.getName()))) {
                 targetClient.executeSqlSimple(targetSchema, "DROP TRIGGER \"" + triggerName + "\";");
             }
             targetClient.close();
@@ -1618,7 +1621,7 @@ public class OracleDockerIntegrationTest {
 
             assertTrue(messages.stream().noneMatch(message -> message != null && message.contains("ORA-")));
             if (mode.equals("23c")) {
-                assertTrue(targetClient.selectTypes(null, targetSchema).stream()
+                assertTrue(targetClient.selectTypes(new DBTypeSelectParam(null, targetSchema)).stream()
                         .anyMatch(type -> "T_ADDR".equals(type.getName())));
             }
             assertTrue(targetClient.selectViews(null, targetSchema).stream().anyMatch(view -> "V_USERS".equals(view.getName())));
@@ -1993,7 +1996,7 @@ public class OracleDockerIntegrationTest {
             createParam.setSequence(extreme);
             client.createSequence(createParam);
             try {
-                OracleSequence loaded = client.selectSequence("SYSTEM", sequenceName);
+                OracleSequence loaded = client.selectSequence(new DBSequenceSelectParam(null, "SYSTEM", sequenceName));
                 assertEquals(new BigInteger("9999999999999999999999999999"), loaded.getMaxVal());
                 assertEquals(BigInteger.valueOf(20), loaded.getCacheSize());
                 assertEquals(BigInteger.ONE, loaded.getIncrementBy());

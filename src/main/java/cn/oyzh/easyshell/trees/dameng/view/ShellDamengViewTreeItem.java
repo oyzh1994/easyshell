@@ -17,6 +17,7 @@ import cn.oyzh.easyshell.trees.db.value.ShellDBObjectTreeItemValue;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
@@ -190,7 +191,7 @@ public class ShellDamengViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
      * @return 列
      */
     public DBColumns<DamengColumn> columns() {
-        return new DBColumns<>(this.client().viewColumns(this.dbName(), this.schema(), this.viewName()));
+        return new DBColumns<>(this.client().viewColumns(new DBColumnSelectParam(this.dbName(), this.schema(), this.viewName())));
     }
 
     /**

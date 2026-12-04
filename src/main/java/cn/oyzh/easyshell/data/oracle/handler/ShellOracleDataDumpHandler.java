@@ -5,6 +5,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
@@ -33,6 +34,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * Oracle数据转储处理器
@@ -173,7 +175,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpType() throws Exception {
-        List<OracleTypeDefinition> types = this.dbClient.selectTypes(null, this.schema);
+        List<OracleTypeDefinition> types = this.dbClient.selectTypes(new DBTypeSelectParam(null, this.schema));
         for (OracleTypeDefinition type : types) {
             this.checkInterrupt();
             this.message("Dumping Type " + type.getName());
@@ -506,7 +508,7 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpTrigger() throws Exception {
-        List<OracleTrigger> triggers = this.dbClient.selectTriggers(null, this.schema, null);
+        List<OracleTrigger> triggers = this.dbClient.selectTriggers(DBTriggerSelectParam.of(null, this.schema, null));
         if (CollectionUtil.isNotEmpty(triggers)) {
             for (OracleTrigger trigger : triggers) {
                 try {

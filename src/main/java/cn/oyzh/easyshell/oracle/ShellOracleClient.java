@@ -2309,22 +2309,22 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询视图信息(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 视图对象
-     */
-    public OracleView selectViewSimple(String database, String schema, String viewName) {
-        schema = this.scopeOf(database, schema);
-        DBViewSelectParam param = new DBViewSelectParam(null, schema, viewName);
-        param.setFull(false);
-        param.setSchema(schema);
-        param.setViewName(viewName);
-        return this.selectView(param);
-    }
+//    /**
+//     * 查询视图信息(简要信息)
+//     *
+//     * @param database 库名称
+//     * @param schema   模式名称
+//     * @param viewName 视图名称
+//     * @return 视图对象
+//     */
+//    public OracleView selectViewSimple(String database, String schema, String viewName) {
+//        schema = this.scopeOf(database, schema);
+//        DBViewSelectParam param = new DBViewSelectParam(null, schema, viewName);
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        param.setViewName(viewName);
+//        return this.selectView(param);
+//    }
 
     /**
      * 查询视图信息
@@ -2406,20 +2406,20 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询视图列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 视图列表
-     */
-    public List<OracleView> selectViewsSimple(String database, String schema) {
-        schema = this.scopeOf(database, schema);
-        DBViewSelectParam param = new DBViewSelectParam(null, schema, null);
-        param.setFull(false);
-        param.setSchema(schema);
-        return this.selectViews(param);
-    }
+//    /**
+//     * 查询视图列表(简要信息)
+//     *
+//     * @param database 库名称
+//     * @param schema   模式名称
+//     * @return 视图列表
+//     */
+//    public List<OracleView> selectViewsSimple(String database, String schema) {
+//        schema = this.scopeOf(database, schema);
+//        DBViewSelectParam param = new DBViewSelectParam(null, schema, null);
+//        param.setFull(false);
+//        param.setSchema(schema);
+//        return this.selectViews(param);
+//    }
 
     /**
      * 查询视图列表
@@ -3320,14 +3320,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询视图字段列表
      *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
+     * @param param 查询参数
      * @return 字段列表
      */
     @Override
-    public List<OracleColumn> viewColumns(String database, String schema, String viewName) {
-        schema = this.scopeOf(database, schema);
+    public List<OracleColumn> viewColumns(DBColumnSelectParam param) {
+        String database = param.getDbName();
+        String schema = this.scopeOf(param.getDbName(), param.getSchema());
+        String viewName = param.getTableName();
         try {
             DBColumns<OracleColumn> columns = new DBColumns<>();
             String sql = """
@@ -3540,7 +3540,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             // 必须放在主查询之前，否则同一连接上的结果集流会被关闭。
             boolean updatable = ShellOracleHelper.isViewUpdatable(connection, schema, viewName);
             DBColumns<OracleColumn> recordColumns = columns == null || columns.isEmpty()
-                    ? new DBColumns<>(this.viewColumns(param.getDbName(), schema, viewName))
+                    ? new DBColumns<>(this.viewColumns(new DBColumnSelectParam(param.getDbName(), schema, viewName)))
                     : DBColumns.of(columns);
             for (OracleColumn column : recordColumns) {
                 column.setTableName(viewName);
@@ -4767,11 +4767,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 判断表是否存在自增列
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      * @return 存在返回true，否则返回false
      */
-    public boolean existAutoIncrement(String schema, String tableName) {
+    @Override
+    public boolean existAutoIncrement(String database, String schema, String tableName) {
+        // Oracle 单库实例，库参数仅用于连接定位
         try {
             Connection connection = this.connection(null, schema);
             boolean exist = false;
@@ -4824,11 +4827,14 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询主键约束列表
      *
+     * @param database  库名称
      * @param schema    模式名称
      * @param tableName 表名称
      * @return 主键约束名称列表
      */
-    public List<String> selectPrimaryKeys(String schema, String tableName) {
+    @Override
+    public List<String> selectPrimaryKeys(String database, String schema, String tableName) {
+        // Oracle 单库实例，库参数仅用于连接定位
         try {
             Connection connection = this.connection(null, schema);
             String sql = "SELECT *  FROM ALL_CONSTRAINTS WHERE OWNER = ? AND TABLE_NAME = ? AND CONSTRAINT_TYPE = 'P'";
@@ -4868,7 +4874,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         // 查询检查
         List<OracleCheck> checks = this.selectChecks(null, schema, tableName);
         // 查询触发器
-        List<OracleTrigger> triggers = this.selectTriggers(null, schema, tableName);
+        List<OracleTrigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(null, schema, tableName));
         // 查询外键
         List<OracleForeignKey> foreignKeys = this.selectForeignKeys(null, schema, tableName);
         if (checks != null) {
@@ -5587,11 +5593,11 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public OracleSequence selectSequence(String database, String schema, String sequenceName) {
-        return this.selectSequence(schema, sequenceName);
-    }
 
-    public OracleSequence selectSequence(String schema, String sequenceName) {
+    @Override
+    public OracleSequence selectSequence(DBSequenceSelectParam param) {
+        String schema = this.scopeOf(param.getDbName(), param.getSchema());
+        String sequenceName = param.getSequenceName();
         try {
             PreparedStatement statement;
             Connection connection = this.connection(null, schema);
@@ -5675,7 +5681,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         Connection connection = null;
         try {
             String schema = param.getSchema();
-            param.originalSequence(this.selectSequence(schema, param.getSequenceName()));
+            param.originalSequence(this.selectSequence(new DBSequenceSelectParam(null, schema, param.getSequenceName())));
             param.setRestartSupported(this.supportsSequenceRestart());
             List<String> sqlList = OracleSequenceAlertSqlGenerator.generateSql(param);
             // 无变化

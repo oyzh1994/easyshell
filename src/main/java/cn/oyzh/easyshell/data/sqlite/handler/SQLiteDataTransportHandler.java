@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
@@ -16,6 +17,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * SQLite 数据库间表、视图和数据传输处理器。
@@ -85,7 +87,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
         if (source == null) {
             throw new IllegalArgumentException("Source SQLite table does not exist: " + tableName);
         }
-        List<SQLiteColumn> columns = this.sourceClient.selectColumns(null, null, tableName);
+        List<SQLiteColumn> columns = this.sourceClient.selectColumns(new DBColumnSelectParam(null, null, tableName));
         source.setColumns(columns);
         this.targetClient.executeSqlSimple("DROP TABLE IF EXISTS " + SQLiteGeneratorUtil.quote(tableName));
         if (source.getDefinition() == null || source.getDefinition().isBlank()) {
@@ -160,8 +162,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
             }
             return;
         }
-        for (SQLiteTrigger trigger : this.sourceClient.<SQLiteTrigger>selectTriggers(
-                this.sourceDatabase, null, objectName)) {
+        for (SQLiteTrigger trigger : this.sourceClient.<SQLiteTrigger>selectTriggers(DBTriggerSelectParam.of(this.sourceDatabase, null, objectName))) {
             this.transportDependency("TRIGGER", trigger.getName(), trigger.getCreateDefinition());
         }
     }

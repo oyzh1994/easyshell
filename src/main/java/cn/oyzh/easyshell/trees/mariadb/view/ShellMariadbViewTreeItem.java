@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.mariadb.view;
 
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -162,7 +163,7 @@ public class ShellMariadbViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectT
      * @return 视图列列表
      */
     public DBColumns<MariadbColumn> columns() {
-        return new DBColumns<>(this.client().viewColumns(this.dbName(), null, this.viewName()));
+        return new DBColumns<>(this.client().viewColumns(new DBColumnSelectParam(this.dbName(), null, this.viewName())));
     }
 
     /**

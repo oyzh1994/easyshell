@@ -42,7 +42,7 @@ public class ShellOracleRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
     }
 
     protected OracleSchema loadScope(String name) {
-        return this.client().schema(name);
+        return this.client().schema(null, name);
     }
 
     protected ShellOracleSchemaTreeItem createScopeNode(OracleSchema scope) {

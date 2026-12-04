@@ -134,7 +134,7 @@ public class MysqlGeneratedColumnIntegrationTest {
         client.executeSqlSimple(DATABASE, "INSERT INTO `" + tableName
                 + "`(`id`, `source`) VALUES(1, 'view-value')");
 
-        List<MysqlColumn> viewColumns = client.viewColumns(DATABASE, null, viewName);
+        List<MysqlColumn> viewColumns = client.viewColumns(new DBColumnSelectParam(DATABASE, null, viewName));
         MysqlColumn calculated = viewColumns.stream()
                 .filter(column -> "calculated".equals(column.getName()))
                 .findFirst().orElseThrow();

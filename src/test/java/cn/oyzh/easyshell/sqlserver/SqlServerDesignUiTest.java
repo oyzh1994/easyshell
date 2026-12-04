@@ -621,7 +621,7 @@ public class SqlServerDesignUiTest {
                 ShellSqlServerTreeView treeView = new ShellSqlServerTreeView();
                 treeView.setClient(client);
                 ShellSqlServerSchemaTreeItem schemaItem = new ShellSqlServerSchemaTreeItem(
-                        client.schema("EASYSHELL_SRC"), treeView);
+                        client.schema(null, "EASYSHELL_SRC"), treeView);
                 treeView.root().addChild(schemaItem);
                 SqlServerTable table = client.selectTableSimple(null, "EASYSHELL_SRC", "COMPLEX_TYPES");
 

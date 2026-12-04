@@ -21,6 +21,7 @@ import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * Dameng数据传输处理器
@@ -152,7 +153,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
      * @throws Exception 异常
      */
     private void transportTypes() throws Exception {
-        List<DamengTypeDefinition> types = this.sourceClient.selectTypes(null, this.sourceSchema);
+        List<DamengTypeDefinition> types = this.sourceClient.selectTypes(new DBTypeSelectParam(null, this.sourceSchema));
         if (CollectionUtil.isEmpty(types)) {
             return;
         }

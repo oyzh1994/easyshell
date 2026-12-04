@@ -1,5 +1,6 @@
 package cn.oyzh.easyshell.trees.dameng.table;
 
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -300,7 +301,7 @@ public class ShellDamengTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 触发器列表
      */
     public List<DamengTrigger> triggers() {
-        return this.client().selectTriggers(null, this.dbName(), this.tableName());
+        return this.client().selectTriggers(DBTriggerSelectParam.of(null, this.dbName(), this.tableName()));
     }
 
     /**

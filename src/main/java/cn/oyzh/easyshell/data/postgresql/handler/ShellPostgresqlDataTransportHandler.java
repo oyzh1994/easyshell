@@ -5,6 +5,7 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.data.postgresql.file.ShellPostgresqlDataImportHelper;
 import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
@@ -27,6 +28,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * Postgresql数据传输处理器
@@ -174,7 +177,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
      * 传输自定义枚举、域、复合类型和范围类型。
      */
     private void transportTypes() {
-        List<PostgresqlTypeDefinition> types = this.sourceClient.selectTypes(this.sourceDbName, this.sourceSchema);
+        List<PostgresqlTypeDefinition> types = this.sourceClient.selectTypes(new DBTypeSelectParam(this.sourceDbName, this.sourceSchema));
         for (int i = types.size() - 1; i >= 0; i--) {
             PostgresqlTypeDefinition type = types.get(i);
             if (!this.shouldTransportType(type.getName())) {
@@ -411,7 +414,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             String triggerTable = this.parseTriggerTable(createDefinition);
             // 触发器函数不在普通函数列表中，先创建/替换目标模式中的触发器函数
             if (StringUtil.isNotBlank(triggerTable)) {
-                for (PostgresqlTrigger sourceTrigger : this.sourceClient.selectTriggers(this.sourceDbName, this.sourceSchema, triggerTable)) {
+                for (PostgresqlTrigger sourceTrigger : this.sourceClient.selectTriggers(DBTriggerSelectParam.of(this.sourceDbName, this.sourceSchema, triggerTable))) {
                     if (StringUtil.equals(triggerName, sourceTrigger.getName())
                             && StringUtil.isNotBlank(sourceTrigger.getFunctionDefinition())) {
                         String functionDefinition = ShellPostgresqlUtil.replaceSchema(
@@ -469,7 +472,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellPostgresqlUtil.replaceSchema(createDefinition, this.sourceSchema, this.targetSchema);
             this.executeDefinition(createDefinition);
-            PostgresqlSequence sourceSequence = this.sourceClient.selectSequence(this.sourceDbName, this.sourceSchema, sequenceName);
+            PostgresqlSequence sourceSequence = this.sourceClient.selectSequence(new DBSequenceSelectParam(this.sourceDbName, this.sourceSchema, sequenceName));
             if (sourceSequence != null && sourceSequence.getCurrentVal() != null) {
                 String sequence = DBUtil.wrap(this.targetSchema, sequenceName, DBDialect.POSTGRESQL);
                 String sequenceLiteral = DBUtil.wrapData(sequence, DBDialect.POSTGRESQL).toString();

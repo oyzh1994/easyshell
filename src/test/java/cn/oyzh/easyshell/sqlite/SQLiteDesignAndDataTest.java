@@ -28,6 +28,7 @@ import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTriggerControl;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteColumnUtil;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.condition.DBBetweenCondition;
@@ -57,6 +58,7 @@ import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * SQLite 设计器与数据管理核心测试。
@@ -212,7 +214,7 @@ public class SQLiteDesignAndDataTest {
             assertNotNull(client.<SQLiteTable>selectTable(null, null, "T_FILE_COLLECT1"));
             assertNull(client.<SQLiteTable>selectTable(null, null, "T_FILE_COLLECT"));
             assertNotNull(client.showCreate("func5"));
-            assertTrue(client.selectTriggers("main", null, null).stream()
+            assertTrue(client.selectTriggers(DBTriggerSelectParam.of("main", null, null)).stream()
                     .anyMatch(item -> "trg_func5".equals(item.getName())));
         } finally {
             client.close();
@@ -238,7 +240,7 @@ public class SQLiteDesignAndDataTest {
             view.setDefinition("SELECT id, name FROM view_source");
             client.saveView(null, null, "broken_view", view);
 
-            assertEquals(2, client.selectColumns(null, null, "broken_view").size());
+            assertEquals(2, client.selectColumns(new DBColumnSelectParam(null, null, "broken_view")).size());
             assertTrue(client.showCreate("broken_view").contains("view_source"));
         } finally {
             client.close();
@@ -257,7 +259,7 @@ public class SQLiteDesignAndDataTest {
             client.executeSqlSimple("INSERT INTO filter_item (name, age, note) VALUES "
                     + "('Alice', 30, 'red'), ('Bob', 20, NULL), ('Carol', 40, ''), "
                     + "('Dave', 25, 'blue'), ('Eve', 35, NULL)");
-            List<SQLiteColumn> columns = client.selectColumns(null, null, "filter_item");
+            List<SQLiteColumn> columns = client.selectColumns(new DBColumnSelectParam(null, null, "filter_item"));
 
             SQLiteRecordFilter contains = this.filter(columns, "name",
                     CONTAINS, "a", "AND");
@@ -328,7 +330,7 @@ public class SQLiteDesignAndDataTest {
             table.setColumns(new ArrayList<>(List.of(id, name, price, quantity, amount, note)));
             client.updateTable(null, null, "person", table);
             assertEquals(1, client.selectRowCount("person"));
-            assertNotNull(client.selectColumns(null, null, "person").stream()
+            assertNotNull(client.selectColumns(new DBColumnSelectParam(null, null, "person")).stream()
                     .filter(column -> "amount".equals(column.getName())).findFirst().orElse(null));
 
             SQLiteView view = new SQLiteView();
@@ -364,7 +366,7 @@ public class SQLiteDesignAndDataTest {
             function.setReturnType("REAL");
             function.setExpression("price * 0.9");
             client.saveFunction(null, null, null, function);
-            assertTrue(client.selectColumns(null, null, "person").stream()
+            assertTrue(client.selectColumns(new DBColumnSelectParam(null, null, "person")).stream()
                     .anyMatch(column -> "discount".equals(column.getName())));
         } finally {
             client.close();
@@ -560,7 +562,7 @@ public class SQLiteDesignAndDataTest {
             client.executeSqlSimple("INSERT INTO \"aa\" (\"age\") VALUES ('6')");
 
             SQLiteTable table = client.<SQLiteTable>selectTable(null, null, "aa");
-            List<SQLiteColumn> columns = client.selectColumns(null, null, "aa");
+            List<SQLiteColumn> columns = client.selectColumns(new DBColumnSelectParam(null, null, "aa"));
             SQLiteColumn renamed = columns.stream()
                     .filter(column -> "age".equalsIgnoreCase(column.getName()))
                     .findFirst()
@@ -574,7 +576,7 @@ public class SQLiteDesignAndDataTest {
 
             String ddl = client.showCreate("aa");
             assertTrue(ddl.contains("\"aget\" TEXT CHECK (\"aget\" > 5)"));
-            List<SQLiteColumn> savedColumns = client.selectColumns(null, null, "aa");
+            List<SQLiteColumn> savedColumns = client.selectColumns(new DBColumnSelectParam(null, null, "aa"));
             assertEquals("6", String.valueOf(client.selectRecords(null, null, "aa", savedColumns, 0, 10)
                     .getFirst().get("aget")));
         } finally {
@@ -596,7 +598,7 @@ public class SQLiteDesignAndDataTest {
             client.executeSqlSimple("INSERT INTO test2 (t2_id, a, id) VALUES (1, 'value', 1)");
 
             SQLiteTable table = client.<SQLiteTable>selectTable(null, null, "test2");
-            table.setColumns(client.selectColumns(null, null, "test2"));
+            table.setColumns(client.selectColumns(new DBColumnSelectParam(null, null, "test2")));
             SQLiteForeignKey foreignKey = new SQLiteForeignKey();
             foreignKey.setName("fk_test2_t2");
             foreignKey.setColumns(List.of("t2_id", "a"));
@@ -606,7 +608,7 @@ public class SQLiteDesignAndDataTest {
 
             client.updateTable(null, null, "test2", table);
 
-            List<SQLiteColumn> columns = client.selectColumns(null, null, "test2");
+            List<SQLiteColumn> columns = client.selectColumns(new DBColumnSelectParam(null, null, "test2"));
             assertEquals("value", String.valueOf(client.selectRecords(null, null, "test2", columns, 0, 10)
                     .getFirst().get("a")));
         } finally {
@@ -645,7 +647,7 @@ public class SQLiteDesignAndDataTest {
             Path directory = Files.createTempDirectory("easyshell-sqlite-generated-output-");
             SQLiteDataExportTable exportTable = new SQLiteDataExportTable();
             exportTable.setName("generated");
-            exportTable.columns(client.selectColumns(null, null, "generated"));
+            exportTable.columns(client.selectColumns(new DBColumnSelectParam(null, null, "generated")));
             exportTable.setRecords(List.of(Map.of("id", 1, "price", 3.0, "amount", 6.0)));
             exportTable.setFilePath(directory.resolve("generated.sql").toString());
             SQLiteDataExportHandler exportHandler = new SQLiteDataExportHandler(client, "main");
@@ -676,7 +678,7 @@ public class SQLiteDesignAndDataTest {
             Path directory = Files.createTempDirectory("easyshell-sqlite-output-");
             SQLiteDataExportTable exportTable = new SQLiteDataExportTable();
             exportTable.setName("item");
-            exportTable.columns(client.selectColumns(null, null, "item"));
+            exportTable.columns(client.selectColumns(new DBColumnSelectParam(null, null, "item")));
             exportTable.setFilePath(directory.resolve("item.sql").toString());
             SQLiteDataExportHandler exportHandler = new SQLiteDataExportHandler(client, "main");
             exportHandler.setFileType("sql");
@@ -691,7 +693,7 @@ public class SQLiteDesignAndDataTest {
 
             SQLiteDataExportTable viewExportTable = new SQLiteDataExportTable();
             viewExportTable.setName("item_view");
-            viewExportTable.columns(client.selectColumns(null, null, "item_view"));
+            viewExportTable.columns(client.selectColumns(new DBColumnSelectParam(null, null, "item_view")));
             viewExportTable.setFilePath(directory.resolve("item-view.csv").toString());
             SQLiteDataExportHandler viewExportHandler = new SQLiteDataExportHandler(client, "main");
             viewExportHandler.setFileType("csv");

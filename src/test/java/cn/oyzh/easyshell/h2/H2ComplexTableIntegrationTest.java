@@ -33,6 +33,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * H2 复杂表端到端测试：元数据、导入导出、表编辑、关联视图、查询编辑和传输。
@@ -199,7 +200,7 @@ public class H2ComplexTableIntegrationTest {
 
     @Test
     public void testComplexMetadataAndJsonValue() {
-        List<H2Column> columns = this.client.<H2Column>selectColumns(null, this.client.schema(), "DEMO_COMPLEX_EDIT");
+        List<H2Column> columns = this.client.<H2Column>selectColumns(new DBColumnSelectParam(null, this.client.schema(), "DEMO_COMPLEX_EDIT"));
         Assert.assertEquals(20, columns.size());
         H2Column clob = columns.stream()
                 .filter(column -> "LONG_TEXT".equals(column.getName()))
@@ -221,7 +222,7 @@ public class H2ComplexTableIntegrationTest {
 
     @Test
     public void testComplexCsvExportImportAndTableEdit() throws Exception {
-        List<H2Column> columns = this.client.<H2Column>selectColumns(null, this.client.schema(), "DEMO_COMPLEX_EDIT");
+        List<H2Column> columns = this.client.<H2Column>selectColumns(new DBColumnSelectParam(null, this.client.schema(), "DEMO_COMPLEX_EDIT"));
         Path csv = this.tempDir.resolve("complex.csv");
         H2DataExportTable exportTable = new H2DataExportTable();
         exportTable.setName("DEMO_COMPLEX_EDIT");
@@ -253,7 +254,7 @@ public class H2ComplexTableIntegrationTest {
         importHandler.doAction();
         Assert.assertEquals(3, this.client.selectRowCount("DEMO_COMPLEX_COPY"));
 
-        List<H2Column> copiedColumns = this.client.<H2Column>selectColumns(null, this.client.schema(), "DEMO_COMPLEX_COPY");
+        List<H2Column> copiedColumns = this.client.<H2Column>selectColumns(new DBColumnSelectParam(null, this.client.schema(), "DEMO_COMPLEX_COPY"));
         Map<String, Object> copied = this.client.selectRecords(
                 "DEMO_COMPLEX_COPY", copiedColumns, 0, 10).stream()
                 .filter(record -> "EDIT-001".equals(record.get("CODE")))
@@ -262,7 +263,7 @@ public class H2ComplexTableIntegrationTest {
         Assert.assertEquals("Quarterly planning long text.", copied.get("LONG_TEXT"));
         Assert.assertArrayEquals(new byte[]{1, 2, 3, 4, 5}, (byte[]) copied.get("BINARY_DATA"));
 
-        List<H2Column> editColumns = this.client.<H2Column>selectColumns(null, this.client.schema(), "DEMO_COMPLEX_EDIT");
+        List<H2Column> editColumns = this.client.<H2Column>selectColumns(new DBColumnSelectParam(null, this.client.schema(), "DEMO_COMPLEX_EDIT"));
         H2Column editAmount = editColumns.stream()
                 .filter(column -> "AMOUNT".equals(column.getName()))
                 .findFirst().orElseThrow();
@@ -283,7 +284,7 @@ public class H2ComplexTableIntegrationTest {
         param.setColumns(DBColumns.of(editColumns));
         param.getTable().setOriginalName("DEMO_COMPLEX_EDIT");
         this.client.alertTable(param);
-        List<H2Column> updated = this.client.<H2Column>selectColumns(null, this.client.schema(), "DEMO_COMPLEX_EDIT");
+        List<H2Column> updated = this.client.<H2Column>selectColumns(new DBColumnSelectParam(null, this.client.schema(), "DEMO_COMPLEX_EDIT"));
         Assert.assertTrue(updated.stream().anyMatch(column -> "HEADLINE".equals(column.getName())));
         Assert.assertTrue(updated.stream().anyMatch(column -> "EDIT_REMARK".equals(column.getName())));
         H2Column updatedAmount = updated.stream()
@@ -341,7 +342,7 @@ public class H2ComplexTableIntegrationTest {
 
     @Test
     public void testInsertNewComplexRecordUsesDatabaseDefaults() {
-        List<H2Column> columns = this.client.<H2Column>selectColumns(null, this.client.schema(), "DEMO_COMPLEX_EDIT");
+        List<H2Column> columns = this.client.<H2Column>selectColumns(new DBColumnSelectParam(null, this.client.schema(), "DEMO_COMPLEX_EDIT"));
         DBRecordData data = new DBRecordData();
         for (H2Column column : columns) {
             if ("CODE".equals(column.getName())) {
@@ -378,7 +379,7 @@ public class H2ComplexTableIntegrationTest {
 
     @Test
     public void testUpdateJsonObjectUsesJsonSqlValue() {
-        List<H2Column> columns = this.client.<H2Column>selectColumns(null, this.client.schema(), "DEMO_COMPLEX_EDIT");
+        List<H2Column> columns = this.client.<H2Column>selectColumns(new DBColumnSelectParam(null, this.client.schema(), "DEMO_COMPLEX_EDIT"));
         H2Column jsonColumn = columns.stream()
                 .filter(column -> "JSON_DATA".equals(column.getName()))
                 .findFirst().orElseThrow();

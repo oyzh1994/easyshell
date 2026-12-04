@@ -23,6 +23,8 @@ import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
+import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
  * SqlServer数据传输处理器
@@ -175,7 +177,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
      * 传输用户自定义别名类型和表类型。
      */
     private void transportTypes() {
-        List<SqlServerTypeDefinition> types = this.sourceClient.selectTypes(this.sourceDbName, this.sourceSchema);
+        List<SqlServerTypeDefinition> types = this.sourceClient.selectTypes(new DBTypeSelectParam(this.sourceDbName, this.sourceSchema));
         for (int i = types.size() - 1; i >= 0; i--) {
             SqlServerTypeDefinition type = types.get(i);
             if (!this.shouldTransportType(type.getName())) {
@@ -458,7 +460,7 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
                     createDefinition, this.sourceSchema, this.targetSchema);
             this.executeDefinition(createDefinition);
-            SqlServerSequence sourceSequence = this.sourceClient.selectSequence(this.sourceDbName, this.sourceSchema, sequenceName);
+            SqlServerSequence sourceSequence = this.sourceClient.selectSequence(new DBSequenceSelectParam(this.sourceDbName, this.sourceSchema, sequenceName));
             if (sourceSequence != null && sourceSequence.getCurrentVal() != null) {
                 String sequence = DBUtil.wrap(this.targetSchema, sequenceName, DBDialect.SQLSERVER);
                     java.math.BigInteger next = sourceSequence.getCurrentVal();

@@ -688,22 +688,22 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询触发器列表
-     *
-     * @param database  数据库
-     * @param schema    模式
-     * @param tableName 表
-     * @return 触发器列表
-     */
-    public List<PostgresqlTrigger> selectTriggers(String database, String schema, String tableName) {
-        DBTriggerSelectParam param = new DBTriggerSelectParam(database, schema, null);
-        param.setFull(true);
-        param.setDbName(database);
-        param.setSchema(schema);
-        param.setTableName(tableName);
-        return this.selectTriggers(param);
-    }
+    //    /**
+    //     * 查询触发器列表
+    //     *
+    //     * @param database  数据库
+    //     * @param schema    模式
+    //     * @param tableName 表
+    //     * @return 触发器列表
+    //     */
+    //    public List<PostgresqlTrigger> selectTriggers(String database, String schema, String tableName) {
+    //        DBTriggerSelectParam param = new DBTriggerSelectParam(database, schema, null);
+    //        param.setFull(true);
+    //        param.setDbName(database);
+    //        param.setSchema(schema);
+    //        param.setTableName(tableName);
+    //        return this.selectTriggers(param);
+    //    }
 
     //    /**
     //     * 查询触发器列表
@@ -2242,139 +2242,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    @Override
-    /**
-     * 库级重载（指定库）
-     *
-     * @param database 库名称
-     */
-    public List<PostgresqlTypeDefinition> selectTypes(String database, String schema) {
-        try {
-            Connection connection = this.getConnManager().connection(database, null);
-            String sql = """
-                    SELECT
-                        T.TYPNAME AS "NAME",
-                        T.TYPTYPE AS "TYPE",
-                        T.OID AS "TYPE_ID",
-                        T.TYPRELID AS "RELID",
-                        PG_CATALOG.FORMAT_TYPE(T.TYPBASETYPE, T.TYPTYPMOD) AS "BASE_TYPE",
-                        T.TYPNOTNULL AS "NOT_NULL",
-                        T.TYPDEFAULT AS "DEFAULT_VALUE",
-                        C.RELKIND AS "RELKIND"
-                    FROM
-                        PG_CATALOG.PG_TYPE T
-                    JOIN
-                        PG_CATALOG.PG_NAMESPACE N ON N.OID = T.TYPNAMESPACE
-                    LEFT JOIN
-                        PG_CATALOG.PG_CLASS C ON C.OID = T.TYPRELID
-                    WHERE
-                        N.NSPNAME = ?
-                    AND
-                        (
-                            T.TYPTYPE IN ('e', 'd', 'r')
-                            OR
-                            (T.TYPTYPE = 'c' AND C.RELKIND = 'c')
-                        )
-                    ORDER BY T.TYPNAME
-                    """;
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, schema);
-            ResultSet resultSet = statement.executeQuery();
-            List<PostgresqlTypeInfo> types = new ArrayList<>();
-            while (resultSet.next()) {
-                types.add(new PostgresqlTypeInfo(
-                        resultSet.getString("NAME"),
-                        resultSet.getString("TYPE"),
-                        resultSet.getLong("TYPE_ID"),
-                        resultSet.getLong("RELID"),
-                        resultSet.getString("BASE_TYPE"),
-                        resultSet.getBoolean("NOT_NULL"),
-                        resultSet.getString("DEFAULT_VALUE"),
-                        resultSet.getString("RELKIND")
-                ));
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-
-            List<PostgresqlTypeDefinition> typeDefinitions = new ArrayList<>();
-            for (PostgresqlTypeInfo type : types) {
-                String fullName = DBUtil.wrap(schema, type.name(), DBDialect.POSTGRESQL);
-                StringBuilder builder = new StringBuilder("CREATE ");
-                String objectType;
-                if (StringUtil.equalsIgnoreCase(type.type(), "e")) {
-                    objectType = PostgresqlTypeDefinition.OBJECT_TYPE_ENUM;
-                    builder.append("TYPE ").append(fullName).append(" AS ENUM (");
-                    List<String> labels = this.selectEnumLabels(connection, type.typeId());
-                    for (String label : labels) {
-                        builder.append(this.quoteLiteral(label)).append(",");
-                    }
-                    StringUtil.deleteLast(builder, ",");
-                    builder.append(")");
-                } else if (StringUtil.equalsIgnoreCase(type.type(), "d")) {
-                    objectType = PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN;
-                    builder.append("DOMAIN ").append(fullName).append(" AS ").append(type.baseType());
-                    if (StringUtil.isNotBlank(type.defaultValue())) {
-                        builder.append(" DEFAULT ").append(type.defaultValue());
-                    }
-                    if (type.notNull()) {
-                        builder.append(" NOT NULL");
-                    }
-                    List<PostgresqlTypeConstraint> constraints = this.selectDomainConstraints(connection, type.typeId());
-                    for (PostgresqlTypeConstraint constraint : constraints) {
-                        builder.append(" CONSTRAINT ")
-                                .append(DBUtil.wrap(constraint.name(), DBDialect.POSTGRESQL))
-                                .append(" ").append(constraint.definition());
-                    }
-                } else if (StringUtil.equalsIgnoreCase(type.type(), "r")) {
-                    objectType = PostgresqlTypeDefinition.OBJECT_TYPE_RANGE;
-                    PostgresqlRangeInfo range = this.selectRangeInfo(connection, type.typeId());
-                    builder.append("TYPE ").append(fullName).append(" AS RANGE (SUBTYPE = ")
-                            .append(range.subtype());
-                    if (StringUtil.isNotBlank(range.opclassName())) {
-                        builder.append(", SUBTYPE_OPCLASS = ")
-                                .append(DBUtil.wrap(range.opclassSchema(), range.opclassName(), DBDialect.POSTGRESQL));
-                    }
-                    if (StringUtil.isNotBlank(range.collationName())) {
-                        builder.append(", COLLATION = ")
-                                .append(DBUtil.wrap(range.collationSchema(), range.collationName(), DBDialect.POSTGRESQL));
-                    }
-                    if (StringUtil.isNotBlank(range.canonicalName())) {
-                        builder.append(", CANONICAL = ")
-                                .append(DBUtil.wrap(range.canonicalSchema(), range.canonicalName(), DBDialect.POSTGRESQL));
-                    }
-                    if (StringUtil.isNotBlank(range.subtypeDiffName())) {
-                        builder.append(", SUBTYPE_DIFF = ")
-                                .append(DBUtil.wrap(range.subtypeDiffSchema(), range.subtypeDiffName(), DBDialect.POSTGRESQL));
-                    }
-                    builder.append(")");
-                } else {
-                    objectType = PostgresqlTypeDefinition.OBJECT_TYPE_COMPOSITE;
-                    builder.append("TYPE ").append(fullName).append(" AS (");
-                    List<PostgresqlTypeAttribute> attributes = this.selectCompositeAttributes(connection, type.relId());
-                    for (PostgresqlTypeAttribute attribute : attributes) {
-                        builder.append(DBUtil.wrap(attribute.name(), DBDialect.POSTGRESQL))
-                                .append(" ").append(attribute.type());
-                        if (attribute.notNull()) {
-                            builder.append(" NOT NULL");
-                        }
-                        builder.append(",");
-                    }
-                    StringUtil.deleteLast(builder, ",");
-                    builder.append(")");
-                }
-                PostgresqlTypeDefinition definition = new PostgresqlTypeDefinition();
-                definition.setName(type.name());
-                definition.setObjectType(objectType);
-                definition.setCreateDefinition(builder.toString());
-                typeDefinitions.add(definition);
-            }
-            this.collectTypeDependencies(typeDefinitions);
-            return sortTypes(typeDefinitions);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
 
     private void collectTypeDependencies(List<PostgresqlTypeDefinition> types) {
         for (PostgresqlTypeDefinition type : types) {
@@ -3594,22 +3461,22 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询视图信息(简要信息)
-     *
-     * @param database 数据库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 视图对象
-     */
-    public PostgresqlView selectViewSimple(String database, String schema, String viewName) {
-        DBViewSelectParam param = new DBViewSelectParam(database, schema, viewName);
-        param.setFull(false);
-        param.setDbName(database);
-        param.setSchema(schema);
-        param.setViewName(viewName);
-        return this.selectView(param);
-    }
+//    /**
+//     * 查询视图信息(简要信息)
+//     *
+//     * @param database 数据库名称
+//     * @param schema   模式名称
+//     * @param viewName 视图名称
+//     * @return 视图对象
+//     */
+//    public PostgresqlView selectViewSimple(String database, String schema, String viewName) {
+//        DBViewSelectParam param = new DBViewSelectParam(database, schema, viewName);
+//        param.setFull(false);
+//        param.setDbName(database);
+//        param.setSchema(schema);
+//        param.setViewName(viewName);
+//        return this.selectView(param);
+//    }
 
     /**
      * 查询视图信息
@@ -3693,20 +3560,20 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询视图列表(简要信息)
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @return 视图列表
-     */
-    public List<PostgresqlView> selectViewsSimple(String database, String schema) {
-        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
-        param.setFull(false);
-        param.setDbName(database);
-        param.setSchema(schema);
-        return this.selectViews(param);
-    }
+//    /**
+//     * 查询视图列表(简要信息)
+//     *
+//     * @param database 库名称
+//     * @param schema   模式名称
+//     * @return 视图列表
+//     */
+//    public List<PostgresqlView> selectViewsSimple(String database, String schema) {
+//        DBViewSelectParam param = new DBViewSelectParam(database, schema, null);
+//        param.setFull(false);
+//        param.setDbName(database);
+//        param.setSchema(schema);
+//        return this.selectViews(param);
+//    }
 
     /**
      * 查询视图列表
@@ -4295,48 +4162,135 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
 
     @Override
     public List<PostgresqlTypeDefinition> selectTypes(DBTypeSelectParam param) {
-        String database = param.getDbName();
         try {
-            Connection connection = this.getConnManager().connection(database, null);
+            Connection connection = this.getConnManager().connection(param.getDbName(), null);
             String sql = """
-                    SELECT T.TYPNAME AS "NAME", T.TYPTYPE AS "TYPE", C.RELKIND AS "RELKIND"
-                    FROM PG_CATALOG.PG_TYPE T
-                    JOIN PG_CATALOG.PG_NAMESPACE N ON N.OID = T.TYPNAMESPACE
-                    LEFT JOIN PG_CATALOG.PG_CLASS C ON C.OID = T.TYPRELID
-                    WHERE N.NSPNAME = ?
-                      AND (T.TYPTYPE IN ('e', 'd', 'r') OR (T.TYPTYPE = 'c' AND C.RELKIND = 'c'))
+                    SELECT
+                        T.TYPNAME AS "NAME",
+                        T.TYPTYPE AS "TYPE",
+                        T.OID AS "TYPE_ID",
+                        T.TYPRELID AS "RELID",
+                        PG_CATALOG.FORMAT_TYPE(T.TYPBASETYPE, T.TYPTYPMOD) AS "BASE_TYPE",
+                        T.TYPNOTNULL AS "NOT_NULL",
+                        T.TYPDEFAULT AS "DEFAULT_VALUE",
+                        C.RELKIND AS "RELKIND"
+                    FROM
+                        PG_CATALOG.PG_TYPE T
+                    JOIN
+                        PG_CATALOG.PG_NAMESPACE N ON N.OID = T.TYPNAMESPACE
+                    LEFT JOIN
+                        PG_CATALOG.PG_CLASS C ON C.OID = T.TYPRELID
+                    WHERE
+                        N.NSPNAME = ?
+                    AND
+                        (
+                            T.TYPTYPE IN ('e', 'd', 'r')
+                            OR
+                            (T.TYPTYPE = 'c' AND C.RELKIND = 'c')
+                        )
                     ORDER BY T.TYPNAME
                     """;
-            this.printSql(sql);
-            List<PostgresqlTypeDefinition> types = new ArrayList<>();
-            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                statement.setString(1, param.getScope());
-                try (ResultSet resultSet = statement.executeQuery()) {
-                    while (resultSet.next()) {
-                        PostgresqlTypeDefinition type = new PostgresqlTypeDefinition();
-                        type.setName(resultSet.getString("NAME"));
-                        String typtype = resultSet.getString("TYPE");
-                        if (StringUtil.equalsIgnoreCase(typtype, "e")) {
-                            type.setObjectType(PostgresqlTypeDefinition.OBJECT_TYPE_ENUM);
-                        } else if (StringUtil.equalsIgnoreCase(typtype, "d")) {
-                            type.setObjectType(PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN);
-                        } else if (StringUtil.equalsIgnoreCase(typtype, "r")) {
-                            type.setObjectType(PostgresqlTypeDefinition.OBJECT_TYPE_RANGE);
-                        } else {
-                            type.setObjectType(PostgresqlTypeDefinition.OBJECT_TYPE_COMPOSITE);
-                        }
-                        types.add(type);
-                    }
-                }
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setString(1, param.getScope());
+            ResultSet resultSet = statement.executeQuery();
+            List<PostgresqlTypeInfo> types = new ArrayList<>();
+            while (resultSet.next()) {
+                types.add(new PostgresqlTypeInfo(
+                        resultSet.getString("NAME"),
+                        resultSet.getString("TYPE"),
+                        resultSet.getLong("TYPE_ID"),
+                        resultSet.getLong("RELID"),
+                        resultSet.getString("BASE_TYPE"),
+                        resultSet.getBoolean("NOT_NULL"),
+                        resultSet.getString("DEFAULT_VALUE"),
+                        resultSet.getString("RELKIND")
+                ));
             }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+
+            List<PostgresqlTypeDefinition> typeDefinitions = new ArrayList<>();
+            for (PostgresqlTypeInfo type : types) {
+                String fullName = DBUtil.wrap(param.getScope(), type.name(), DBDialect.POSTGRESQL);
+                StringBuilder builder = new StringBuilder("CREATE ");
+                String objectType;
+                if (StringUtil.equalsIgnoreCase(type.type(), "e")) {
+                    objectType = PostgresqlTypeDefinition.OBJECT_TYPE_ENUM;
+                    builder.append("TYPE ").append(fullName).append(" AS ENUM (");
+                    List<String> labels = this.selectEnumLabels(connection, type.typeId());
+                    for (String label : labels) {
+                        builder.append(this.quoteLiteral(label)).append(",");
+                    }
+                    StringUtil.deleteLast(builder, ",");
+                    builder.append(")");
+                } else if (StringUtil.equalsIgnoreCase(type.type(), "d")) {
+                    objectType = PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN;
+                    builder.append("DOMAIN ").append(fullName).append(" AS ").append(type.baseType());
+                    if (StringUtil.isNotBlank(type.defaultValue())) {
+                        builder.append(" DEFAULT ").append(type.defaultValue());
+                    }
+                    if (type.notNull()) {
+                        builder.append(" NOT NULL");
+                    }
+                    List<PostgresqlTypeConstraint> constraints = this.selectDomainConstraints(connection, type.typeId());
+                    for (PostgresqlTypeConstraint constraint : constraints) {
+                        builder.append(" CONSTRAINT ")
+                                .append(DBUtil.wrap(constraint.name(), DBDialect.POSTGRESQL))
+                                .append(" ").append(constraint.definition());
+                    }
+                } else if (StringUtil.equalsIgnoreCase(type.type(), "r")) {
+                    objectType = PostgresqlTypeDefinition.OBJECT_TYPE_RANGE;
+                    PostgresqlRangeInfo range = this.selectRangeInfo(connection, type.typeId());
+                    builder.append("TYPE ").append(fullName).append(" AS RANGE (SUBTYPE = ")
+                            .append(range.subtype());
+                    if (StringUtil.isNotBlank(range.opclassName())) {
+                        builder.append(", SUBTYPE_OPCLASS = ")
+                                .append(DBUtil.wrap(range.opclassSchema(), range.opclassName(), DBDialect.POSTGRESQL));
+                    }
+                    if (StringUtil.isNotBlank(range.collationName())) {
+                        builder.append(", COLLATION = ")
+                                .append(DBUtil.wrap(range.collationSchema(), range.collationName(), DBDialect.POSTGRESQL));
+                    }
+                    if (StringUtil.isNotBlank(range.canonicalName())) {
+                        builder.append(", CANONICAL = ")
+                                .append(DBUtil.wrap(range.canonicalSchema(), range.canonicalName(), DBDialect.POSTGRESQL));
+                    }
+                    if (StringUtil.isNotBlank(range.subtypeDiffName())) {
+                        builder.append(", SUBTYPE_DIFF = ")
+                                .append(DBUtil.wrap(range.subtypeDiffSchema(), range.subtypeDiffName(), DBDialect.POSTGRESQL));
+                    }
+                    builder.append(")");
+                } else {
+                    objectType = PostgresqlTypeDefinition.OBJECT_TYPE_COMPOSITE;
+                    builder.append("TYPE ").append(fullName).append(" AS (");
+                    List<PostgresqlTypeAttribute> attributes = this.selectCompositeAttributes(connection, type.relId());
+                    for (PostgresqlTypeAttribute attribute : attributes) {
+                        builder.append(DBUtil.wrap(attribute.name(), DBDialect.POSTGRESQL))
+                                .append(" ").append(attribute.type());
+                        if (attribute.notNull()) {
+                            builder.append(" NOT NULL");
+                        }
+                        builder.append(",");
+                    }
+                    StringUtil.deleteLast(builder, ",");
+                    builder.append(")");
+                }
+                PostgresqlTypeDefinition definition = new PostgresqlTypeDefinition();
+                definition.setName(type.name());
+                definition.setObjectType(objectType);
+                definition.setCreateDefinition(builder.toString());
+                typeDefinitions.add(definition);
+            }
+            this.collectTypeDependencies(typeDefinitions);
             String typeName = param.getTypeName();
             if (StringUtil.isNotBlank(typeName)) {
-                return types.stream()
+                return sortTypes(typeDefinitions).stream()
                         .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), typeName))
                         .toList();
             }
-            return types;
+            return sortTypes(typeDefinitions);
         } catch (Exception ex) {
+            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
@@ -4351,7 +4305,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      */
     public String selectTypeDefinition(String database, String scope, String typeName) {
         // 复用已有的完整类型查询，避免重复拼装DDL
-        for (PostgresqlTypeDefinition type : this.selectTypes(database, scope)) {
+        DBTypeSelectParam param = new DBTypeSelectParam(database, scope, typeName);
+        param.setDbName(database);
+        for (PostgresqlTypeDefinition type : this.selectTypes(param)) {
             if (StringUtil.equalsIgnoreCase(type.getName(), typeName)) {
                 return ShellTypeHelper.stripTerminator(type.getCreateDefinition());
             }
@@ -4676,13 +4632,14 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     /**
      * 查询视图字段列表
      *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
+     * @param param 查询参数
      * @return 字段列表
      */
     @Override
-    public List<PostgresqlColumn> viewColumns(String database, String schema, String viewName) {
+    public List<PostgresqlColumn> viewColumns(DBColumnSelectParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String viewName = param.getTableName();
         try {
             DBColumns<PostgresqlColumn> columns = new DBColumns<>();
             String sql = """
@@ -4803,7 +4760,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             List<PostgresqlRecord> records = new ArrayList<>();
             boolean updatable = ShellPostgresqlHelper.isViewUpdatable(connection, schema, viewName);
             DBColumns<PostgresqlColumn> recordColumns = columns == null || columns.isEmpty()
-                    ? new DBColumns<>(this.viewColumns(database, schema, viewName))
+                    ? new DBColumns<>(this.viewColumns(new DBColumnSelectParam(database, schema, viewName)))
                     : DBColumns.of(columns);
             for (PostgresqlColumn column : recordColumns) {
                 column.setTableName(viewName);
@@ -6099,17 +6056,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      *
      * @param schema    模式名称
      * @param tableName 表名称
-     * @return 存在返回true，否则返回false
-     */
-    public boolean existAutoIncrement(String schema, String tableName) {
-        return this.existAutoIncrement(null, schema, tableName);
-    }
-
-    /**
-     * 判断表是否存在自增列
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
      * @param database  库名称
      * @return 存在返回true，否则返回false
      */
@@ -6182,17 +6128,6 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 查询主键约束列表
-     *
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 主键约束名称列表
-     */
-    public List<String> selectPrimaryKeys(String schema, String tableName) {
-        return this.selectPrimaryKeys(null, schema, tableName);
     }
 
     /**
@@ -6903,13 +6838,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public PostgresqlSequence selectSequence(String schema, String sequenceName) {
-        return this.selectSequence(null, schema, sequenceName);
-    }
 
-    public PostgresqlSequence selectSequence(String database, String schema, String sequenceName) {
-        return this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
-    }
 
     @Override
     public PostgresqlSequence selectSequence(DBSequenceSelectParam param) {

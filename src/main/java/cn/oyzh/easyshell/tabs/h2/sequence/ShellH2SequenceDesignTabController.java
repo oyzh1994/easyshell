@@ -21,6 +21,7 @@ import javafx.fxml.FXML;
 
 import java.math.BigInteger;
 import java.util.List;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 
 /**
  * H2 序列设计器控制器。
@@ -78,8 +79,7 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
     private void initInfo() {
         try {
             if (!this.newData && this.originalName != null) {
-                H2Sequence current = this.group.client().selectSequence(
-                        this.group.dbName(), this.group.schema(), this.originalName);
+                H2Sequence current = this.group.client().selectSequence(new DBSequenceSelectParam(this.group.dbName(), this.group.schema(), this.originalName));
                 if (current != null) {
                     this.sequence = current;
                 }
@@ -140,7 +140,7 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
                     return;
                 }
                 this.pendingName = targetName;
-                if (this.group.client().selectSequence(this.group.dbName(), this.group.schema(), targetName) != null) {
+                if (this.group.client().selectSequence(new DBSequenceSelectParam(this.group.dbName(), this.group.schema(), targetName)) != null) {
                     MessageBox.warn(ShellI18nHelper.alreadyExists(targetName), this.getWindow());
                     return;
                 }
@@ -160,8 +160,7 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
                 param.setOriginalSequence(this.sequence);
                 this.group.client().alertSequence(param);
             }
-            saved = this.group.client().selectSequence(
-                    this.group.dbName(), this.group.schema(), targetName);
+            saved = this.group.client().selectSequence(new DBSequenceSelectParam(this.group.dbName(), this.group.schema(), targetName));
             this.sequence = saved;
             this.originalName = targetName;
             this.pendingName = targetName;
@@ -184,8 +183,7 @@ public class ShellH2SequenceDesignTabController extends RichTabController {
             this.init(new H2Sequence(), this.group);
             return;
         }
-        H2Sequence current = this.group.client().selectSequence(
-                this.group.dbName(), this.group.schema(), this.originalName);
+        H2Sequence current = this.group.client().selectSequence(new DBSequenceSelectParam(this.group.dbName(), this.group.schema(), this.originalName));
         if (current == null) {
             MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
             return;

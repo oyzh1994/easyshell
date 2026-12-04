@@ -8,11 +8,13 @@ import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
 
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.param.DBColumnSelectParam;
 
 /**
  * SQLite 数据转储处理器。
@@ -90,7 +92,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
                 this.handleDumpError(ex);
             }
         }
-        for (SQLiteTrigger trigger : this.client.<SQLiteTrigger>selectTriggers(this.dbName, null, null)) {
+        for (SQLiteTrigger trigger : this.client.<SQLiteTrigger>selectTriggers(DBTriggerSelectParam.of(this.dbName, null, null))) {
             if (StringUtil.isBlank(trigger.getCreateDefinition())) {
                 continue;
             }
@@ -149,7 +151,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     private void dumpTableTriggers(String tableName) throws Exception {
-        for (SQLiteTrigger trigger : this.client.<SQLiteTrigger>selectTriggers(this.dbName, null, tableName)) {
+        for (SQLiteTrigger trigger : this.client.<SQLiteTrigger>selectTriggers(DBTriggerSelectParam.of(this.dbName, null, tableName))) {
             if (StringUtil.isBlank(trigger.getCreateDefinition())) {
                 continue;
             }
@@ -160,7 +162,7 @@ public class SQLiteDataDumpHandler extends DBDataDumpHandler {
     }
 
     private void dumpRecords(String tableName) throws Exception {
-        List<SQLiteColumn> columns = this.client.selectColumns(this.dbName, null, tableName).stream()
+        List<SQLiteColumn> columns = this.client.selectColumns(new DBColumnSelectParam(this.dbName, null, tableName)).stream()
                 .filter(column -> !column.isGenerated())
                 .toList();
         if (columns.isEmpty()) {

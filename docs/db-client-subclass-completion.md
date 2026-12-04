@@ -121,3 +121,23 @@
 - 部分方言的 `selectIndexes(param)` 尚未把 `tableName` 下推到 SQL（MySQL 已下推），其余方言仍依赖 `DBClient.selectIndexes(db, schema, table)` 的外层过滤，**正确但多查了数据**。
 - 各库 `xxxSimple(...)` 覆写暂未逐条删除：多数实现带有方言连接/作用域差异（如 SQL Server 需要 database 建连、H2 需要 `schemaName` 归一），统一改走默认会改变行为，保留为「有差异的覆写」。
 - `charsets()` 仅 MySQL 实现；其余方言字符集是库级属性，保持空列表。
+
+## 8. 多参数入口收敛（第二轮）
+
+按「查询参数对象为唯一入口」的口径，把剩余仍有子类重复实现的「多参数列表」方法一并下线：
+
+| 方法 | 处理 |
+|---|---|
+| `selectColumns(dbName, schema, objectName)` | `DBClient` 注释下线；H2、SQLite 把原三参实现合并进 `selectColumns(DBColumnSelectParam)`（归一化与列级库/模式回填都落到参数版） |
+| `selectTypes(database, schema)` | `DBClient` 注释下线；PostgreSQL 把原两参的完整 DDL 构造合并进 `selectTypes(DBTypeSelectParam)`，并支持 `typeName` 收窄 |
+| `selectSequence(database, schema, sequenceName)` | `DBClient` 注释下线；DB2、Oracle 把原两参实现改写为参数版，H2 / PostgreSQL / SQL Server 删除纯委派重载 |
+| `selectSequence(schema, sequenceName)`（单作用域遗留） | DB2、Oracle、PostgreSQL、SQL Server 一并删除，调用点改用参数对象 |
+| `selectPrimaryKeys(schema, tableName)` / `existAutoIncrement(schema, tableName)`（单作用域遗留） | PostgreSQL、SQL Server 删除纯委派壳；Oracle 的两个真实实现并入三参契约（单库实例，库参数仅用于连接定位） |
+
+调用点改造：`selectColumns` / `selectSequence` / `selectTypes` 共约 250 处改为 `new DBxxxSelectParam(...)`（含带泛型见证的调用），覆盖 8 个客户端、树节点、数据搬运 handler、数据适配器与集成测试。
+
+契约测试同步：`DBClientScopeArchitectureTest` 的 `PARAM_ONLY_METHODS` 增补 `selectColumns`、`selectSequence`，新增 `PARAM_ONLY_SCOPE_METHODS`（`selectTypes`）做反向断言；`ShellTypeSharedTest` 改为只断言参数版。
+
+回归：`-Dtest='cn.oyzh.easyshell.h2.**,cn.oyzh.easyshell.sqlite.**,cn.oyzh.easyshell.db.**,cn.oyzh.easyshell.driver.**'` → **319 例，0 失败，1 例既有 Skip**。
+
+保留未动：`selectTable` / `selectView` / `selectIndexes` / `selectChecks` / `selectForeignKeys` / `selectFunction` / `selectProcedure` 等多参数入口，子类均无重复实现，只是 `DBClient` 的委派默认，删除收益为零、改动面数百处，暂留。

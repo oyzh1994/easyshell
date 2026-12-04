@@ -17,6 +17,7 @@ import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTriggerControl;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
@@ -271,7 +272,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
 
     private List<SQLiteTriggerControl> loadTriggers() {
         return SQLiteTriggerControl.of(new ArrayList<>(this.client
-        .<SQLiteTrigger>selectTriggers(this.dbItem.dbName(), null, this.originalName)).stream()
+        .<SQLiteTrigger>selectTriggers(DBTriggerSelectParam.of(this.dbItem.dbName(), null, this.originalName))).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }

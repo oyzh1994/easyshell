@@ -9,6 +9,7 @@ import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBName;
@@ -293,7 +294,7 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     @Override
     public List<? extends DBTrigger> selectTriggers() {
-        return this.client().selectTriggers(this.scopeName(), null, null);
+        return this.client().selectTriggers(DBTriggerSelectParam.of(this.scopeName(), null, null));
     }
 
     @Override
