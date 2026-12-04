@@ -273,7 +273,7 @@ public class ShellOracleTableTreeItem extends ShellDBTableTreeItem<ShellDBObject
      * @return 索引列表
      */
     public List<OracleIndex> indexes() {
-        return this.client().indexes(this.dbName(), this.tableName());
+        return this.client().indexes(null, this.dbName(), this.tableName());
     }
 
     /**

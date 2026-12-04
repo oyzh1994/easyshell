@@ -678,7 +678,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 索引对象
      */
     public OracleIndex selectIndex(String indexName) {
-        return this.client().selectIndex(this.schema(), indexName);
+        return this.client().selectIndex(null, this.schema(), indexName);
     }
 
     /**
@@ -740,7 +740,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 表索引列表
      */
     public List<OracleIndex> indexes(String tableName) {
-        return this.client().indexes(this.schema(), tableName);
+        return this.client().indexes(null, this.schema(), tableName);
     }
 
     /**
@@ -771,7 +771,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param includeRecord 是否包含数据
      */
     public void cloneTable(String tableName, String newTableName, boolean includeRecord) {
-        this.client().cloneTable(this.schema(), tableName, newTableName, includeRecord);
+        this.client().cloneTable(this.dbName(), this.schema(), tableName, newTableName, includeRecord);
     }
 
     /**
@@ -781,7 +781,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newViewName 新视图名称
      */
     public void cloneView(String viewName, String newViewName) {
-        this.client().cloneView(this.schema(), viewName, newViewName);
+        this.client().cloneView(this.dbName(), this.schema(), viewName, newViewName);
     }
 
     /**
@@ -791,7 +791,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newFunctionName 新函数名称
      */
     public void cloneFunction(String functionName, String newFunctionName) {
-        this.client().cloneFunction(this.schema(), functionName, newFunctionName);
+        this.client().cloneFunction(this.dbName(), this.schema(), functionName, newFunctionName);
     }
 
     /**
@@ -801,7 +801,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newProcedureName 新过程名称
      */
     public void cloneProcedure(String procedureName, String newProcedureName) {
-        this.client().cloneProcedure(this.schema(), procedureName, newProcedureName);
+        this.client().cloneProcedure(this.dbName(), this.schema(), procedureName, newProcedureName);
     }
 
     /**
@@ -840,7 +840,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @param newSequenceName 新序列名称
      */
     public void renameSequence(String oldSequenceName, String newSequenceName) {
-        this.client().renameSequence(this.schema(), oldSequenceName, newSequenceName);
+        this.client().renameSequence(this.dbName(), this.schema(), oldSequenceName, newSequenceName);
     }
 
     /**

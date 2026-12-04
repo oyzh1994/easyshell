@@ -489,7 +489,7 @@ public class ShellOracleDataTransportHandler extends DBDataTransportHandler<Stri
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) {
         try {
-            int result = this.targetClient.insertBatch(this.targetSchema, list, parallel);
+            int result = this.targetClient.insertBatch(null, this.targetSchema, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

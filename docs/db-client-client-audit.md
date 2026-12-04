@@ -133,7 +133,7 @@
 | SQLite | 完成 | 完成 | 完成 | 完成 |
 | PostgreSQL | 完成 | 完成 | 完成 | 完成 |
 | SQL Server | 完成 | 完成 | 完成 | 完成 |
-| Oracle | 待办 | 待办 | 待办 | 待办 |
+| Oracle | 完成 | 完成 | 完成 | 完成 |
 | DB2 | 待办 | 待办 | 待办 | 待办 |
 | 达梦 | 待办 | 待办 | 待办 | 待办 |
 
@@ -284,3 +284,48 @@
 - 共享层回归 `db.**` + `driver.**` 128 例通过
 - 契约测试的模式重建：SQL Server 的 `DROP SCHEMA` 不支持 CASCADE，重跑前需按
   VIEW/PROCEDURE/FUNCTION/TABLE/SEQUENCE/TYPE 逐类清理
+
+### 7.7 Oracle（2026-12-05）
+
+改动摘要：
+
+- 方言层：删除遗留单作用域入口与重复覆写——`selectSequences(schema)`、
+  `dropIndex(database, schema, indexName)`、`dropIndex(OracleIndex)`、`existTrigger`、
+  `insertBatch(schema, list, bool)`、`insertBatch(database, schema, list)`、
+  `listFunctionParam(schema, name)`、`listProcedureParam(schema, name)`；
+  `listRoutineParam` 迁为四参 `(database, schema, name, type)`，
+  `cloneTable/cloneView/cloneFunction/cloneProcedure` 迁为四/五参并补 `@Override`，
+  `renameSequence` 迁为四参，客户端内部 4 处例程参数调用改走 `listRoutineParam`。
+- 方言层：`indexes(schema, table)`、`selectIndex(schema, index)` 迁为三级参数
+  `(database, schema, ...)`（Oracle 不使用库名，调用点传 `null`），
+  同步 schema 树节点、table 树节点与 `ShellOracleLLMTools` 共四处调用。
+- 方言层：`selectTypes` 只回填 NAME/TYPECODE，`createDefinition`/`bodyDefinition` 恒空，
+  导致 `showCreateType` 返回 null、跨模式传输建类型时 NPE（`String.strip()` 参数为 null）；
+  重构时被注释掉的 123 行旧实现一并删除，改为在 `selectTypes` 内直接补齐
+  `showCreateType` 所需定义、类型体与依赖排序（被依赖类型在前），并回填 `schema`。
+- 方言层：`cloneSequence`/`cloneView` 按固定文本替换 DDL 中的对象名称，23ai 的
+  `DBMS_METADATA` 输出带双空格、`EDITIONABLE` 与 `NOKEEP NOSCALE GLOBAL` 后缀，
+  替换不命中导致克隆对象仍用原名创建（`renameSequence` 直接报 ORA-00955）；
+  改为 `ShellOracleHelper.renameCreateDefinition`：正则定位对象关键字后的名称标识符再改写。
+- 方言层：`TIMESTAMP WITH TIME ZONE` 绑定在 ojdbc11(23.26.4) 下
+  `OraclePreparedStatementWrapper` 不暴露 `setOracleObject`，改为
+  `setObject(index, OffsetDateTime)`（无 ISO 文本时退回 `setString`），修复 23c `ORA-17004`。
+- 共享层（fx-db）：`JdbcDriverConnectionProxy.unwrap` 在 `type.isInstance(proxy)` 不成立时
+  按名称在真实连接的类型层次中重解析接口；`ShellOracleConnectionWrapper` 的代理接口集合
+  加入驱动侧 `oracle.jdbc.OracleConnection`。此前连接是只实现 `JdbcDriverConnection` 的
+  JDK 代理，`createOracleArray` 前 `unwrap(OracleConnection)` 抛 `ORA-17177`。
+- 方言层：`ShellOracleDataUtil.parameterizedForSql` 的复杂类型 SQL 字面量带源模式所有者前缀
+  （`"SRC"."T_ADDR"(...)`），跨模式传输报 `ORA-00904`；改为不带所有者的类型字面量。
+
+测试类与用例数：
+
+- `OracleClientContractIntegrationTest` 14 例（7 用例 × 11g/23c：表/视图/索引触发器/
+  外键父表/序列与类型/例程/批量插入）；模式即连接用户，由 SYSTEM 建 `CREATE USER` 并授权，
+  用例结束 `DROP USER ... CASCADE`
+- `OracleComplexDataIntegrationTest` 24 例（12 用例 × 11g/23c，含复杂类型编辑、
+  全格式导入导出、跨模式传输、UDT 视图、虚拟列设计、序列当前值设计）
+- `OracleQuerySchemaTest` / `OracleIndexDefinitionTest` / `OracleIndexTreeDisplayTest` /
+  `OracleTimestampSqlLiteralTest` / `OracleSqlLargeValueExportTest` 共 13 例
+- Oracle 全量 51 例通过
+- 版本差异：`C_JSON`/`C_VECTOR` 等原生类型仅 23c 存在，断言需按 `oracle.test.mode` 分段；
+  11g 的序列 DDL 不认 `GLOBAL/NOKEEP/NOSCALE`，`showCreateSequence` 走数据字典兜底组装

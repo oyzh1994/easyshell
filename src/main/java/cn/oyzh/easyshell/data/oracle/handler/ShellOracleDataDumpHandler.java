@@ -5,6 +5,7 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -539,7 +540,9 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpSequence() throws Exception {
-        List<OracleSequence> sequences = this.dbClient.selectSequences(this.schema);
+        DBSequenceSelectParam sequenceParam = new DBSequenceSelectParam(null, this.schema, null);
+        sequenceParam.setFull(true);
+        List<OracleSequence> sequences = this.dbClient.selectSequences(sequenceParam);
         if (CollectionUtil.isNotEmpty(sequences)) {
             for (OracleSequence sequence : sequences) {
                 if (isSystemGeneratedSequence(sequence.getName())) {

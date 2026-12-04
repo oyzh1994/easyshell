@@ -55,6 +55,14 @@ public class ShellOracleHelper {
             "(?is)^\\s*DROP\\s+INDEX\\s+");
 
     /**
+     * CREATE 语句中的对象名称匹配模式
+     * <p>
+     * 允许名称前出现 OR REPLACE、FORCE、EDITIONABLE 等修饰词，名称本身不含空格与括号。
+     */
+    private static final Pattern CREATE_OBJECT_NAME_PATTERN = Pattern.compile(
+            "(?is)^\\s*CREATE\\s+(?:OR\\s+REPLACE\\s+)?(?:[A-Z]+\\s+)*?(?:VIEW|SEQUENCE)\\s+([^\\s(]+)");
+
+    /**
      * 是否创建索引语句
      *
      * @param sql SQL语句
@@ -809,6 +817,31 @@ public class ShellOracleHelper {
         }
         definition.append(")");
         return definition.toString();
+    }
+
+    /**
+     * 改写 CREATE 语句中的对象名称（用于克隆视图、序列）。
+     *
+     * <p>{@code DBMS_METADATA} 输出的 DDL 会随版本变化：23ai 下带双空格、{@code EDITIONABLE}
+     * 修饰词以及 {@code NOKEEP NOSCALE GLOBAL} 等专有后缀，按固定文本替换名称会漏改，
+     * 克隆对象最终仍用原名创建（表现为 ORA-00955）。这里只替换紧随对象关键字之后的名称标识符。</p>
+     *
+     * @param definition 原始创建语句
+     * @param schema     模式名称
+     * @param newName    新对象名称
+     * @return 改写后的创建语句，无法解析名称时原样返回
+     */
+    public static String renameCreateDefinition(String definition, String schema, String newName) {
+        if (StringUtil.isBlank(definition)) {
+            return definition;
+        }
+        Matcher matcher = CREATE_OBJECT_NAME_PATTERN.matcher(definition);
+        if (!matcher.find()) {
+            return definition;
+        }
+        return definition.substring(0, matcher.start(1))
+                + DBUtil.wrap(schema, newName, DBDialect.ORACLE)
+                + definition.substring(matcher.end(1));
     }
 
     /**

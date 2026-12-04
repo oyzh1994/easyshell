@@ -370,7 +370,7 @@ public class OracleDockerIntegrationTest {
             }
 
             client = openShellClient(schema, password);
-            client.cloneTable(schema, sourceTable, cloneTable, true);
+            client.cloneTable(null, schema, sourceTable, cloneTable, true);
             assertTrue(client.selectTablesSimple(null, schema).stream()
                     .anyMatch(table -> cloneTable.equals(table.getName())));
             try (Connection connection = open(url, schema, password);
@@ -1240,7 +1240,7 @@ public class OracleDockerIntegrationTest {
                 }
             }
             try {
-                client.cloneTable("DEMO", childName, cloneName, false);
+                client.cloneTable(null, "DEMO", childName, cloneName, false);
                 assertTrue(client.selectTablesSimple("DEMO", null).stream()
                         .anyMatch(table -> cloneName.equals(table.getName())));
                 List<OracleForeignKey> clonedForeignKeys = client.selectForeignKeys("DEMO", null, cloneName);

@@ -473,10 +473,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     //        return this.executeSql(null, sql);
     //    }
 
-    public int insertBatch(String database, String schema, List<String> sqlList) {
-        schema = this.scopeOf(database, schema);
-        return this.insertBatch(schema, sqlList, false);
-    }
 
     // 已下线：单作用域批量插入入口，统一使用 insertBatch(database, schema, sqlList)
 
@@ -628,13 +624,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public List<OracleSequence> selectSequences(String schema) {
-        DBSequenceSelectParam param = new DBSequenceSelectParam(null, schema, null);
-        param.setFull(true);
-        param.setSchema(schema);
-        return this.selectSequences(param);
-    }
-
     /**
      * 查询序列列表
      *
@@ -699,130 +688,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
-
-    //    @Override
-    //    public List<OracleTypeDefinition> selectTypes(String dbName,String schema) {
-    //        try {
-    //            Connection connection = this.connection(null, schema);
-    //            List<OracleTypeDefinition> list = new ArrayList<>();
-    //            String sql = """
-    //                    SELECT TYPE_NAME, TYPECODE
-    //                    FROM ALL_TYPES
-    //                    WHERE OWNER = ?
-    //                      AND PREDEFINED = 'NO'
-    //                      AND TYPECODE IN ('OBJECT', 'COLLECTION')
-    //                    ORDER BY TYPE_NAME
-    //                    """;
-    //            this.printSql(sql);
-    //            try (PreparedStatement statement = connection.prepareStatement(sql)) {
-    //                statement.setString(1, schema);
-    //                try (ResultSet resultSet = statement.executeQuery()) {
-    //                    while (resultSet.next()) {
-    //                        OracleTypeDefinition type = new OracleTypeDefinition();
-    //                        type.setName(resultSet.getString("TYPE_NAME"));
-    //                        type.setObjectType(resultSet.getString("TYPECODE"));
-    //                        list.add(type);
-    //                    }
-    //                }
-    //            }
-    //            if (list.isEmpty()) {
-    //                return list;
-    //            }
-    //            Map<String, OracleTypeDefinition> typeMap = new LinkedHashMap<>();
-    //            for (OracleTypeDefinition type : list) {
-    //                typeMap.put(type.getName().toUpperCase(), type);
-    //            }
-    //            this.collectTypeDependencies(connection, schema, typeMap, """
-    //                    SELECT TYPE_NAME, ATTR_TYPE_NAME AS REFERENCED_NAME
-    //                    FROM ALL_TYPE_ATTRS
-    //                    WHERE OWNER = ? AND ATTR_TYPE_OWNER = ?
-    //                    """);
-    //            this.collectTypeDependencies(connection, schema, typeMap, """
-    //                    SELECT TYPE_NAME, ELEM_TYPE_NAME AS REFERENCED_NAME
-    //                    FROM ALL_COLL_TYPES
-    //                    WHERE OWNER = ? AND ELEM_TYPE_OWNER = ?
-    //                    """);
-    //            this.collectTypeDependencies(connection, schema, typeMap, """
-    //                    SELECT TYPE_NAME, SUPERTYPE_NAME AS REFERENCED_NAME
-    //                    FROM ALL_TYPES
-    //                    WHERE OWNER = ? AND SUPERTYPE_OWNER = ?
-    //                    """);
-    //            Set<String> typeBodies = new HashSet<>();
-    //            String bodySql = "SELECT OBJECT_NAME FROM ALL_OBJECTS WHERE OWNER = ? AND OBJECT_TYPE = 'TYPE BODY'";
-    //            try (PreparedStatement statement = connection.prepareStatement(bodySql)) {
-    //                statement.setString(1, schema);
-    //                try (ResultSet resultSet = statement.executeQuery()) {
-    //                    while (resultSet.next()) {
-    //                        typeBodies.add(resultSet.getString(1).toUpperCase());
-    //                    }
-    //                }
-    //            }
-    //            for (OracleTypeDefinition type : list) {
-    //                type.setCreateDefinition(ShellOracleHelper.getTypeDefinition(connection, schema, type.getName()));
-    //                if (typeBodies.contains(type.getName().toUpperCase())) {
-    //                    type.setBodyDefinition(ShellOracleHelper.getTypeBodyDefinition(connection, schema, type.getName()));
-    //                }
-    //            }
-    //            return sortTypes(list);
-    //        } catch (Exception ex) {
-    //            ex.printStackTrace();
-    //            throw new ShellException(ex);
-    //        }
-    //    }
-
-    //    private void collectTypeDependencies(Connection connection, String schema,
-    //                                         Map<String, OracleTypeDefinition> typeMap, String sql) throws SQLException {
-    //        try (PreparedStatement statement = connection.prepareStatement(sql)) {
-    //            statement.setString(1, schema);
-    //            statement.setString(2, schema);
-    //            try (ResultSet resultSet = statement.executeQuery()) {
-    //                while (resultSet.next()) {
-    //                    OracleTypeDefinition type = typeMap.get(resultSet.getString(1).toUpperCase());
-    //                    String referenced = resultSet.getString(2);
-    //                    if (type == null || StringUtil.isBlank(referenced)) {
-    //                        continue;
-    //                    }
-    //                    String dependency = referenced.toUpperCase();
-    //                    if (typeMap.containsKey(dependency) && !type.getDependencies().contains(dependency)) {
-    //                        type.getDependencies().add(dependency);
-    //                    }
-    //                }
-    //            }
-    //        }
-    //    }
-    //
-    //    private static List<OracleTypeDefinition> sortTypes(List<OracleTypeDefinition> types) {
-    //        Map<String, OracleTypeDefinition> typeMap = new LinkedHashMap<>();
-    //        for (OracleTypeDefinition type : types) {
-    //            typeMap.put(type.getName().toUpperCase(), type);
-    //        }
-    //        List<OracleTypeDefinition> result = new ArrayList<>(types.size());
-    //        Set<String> visited = new HashSet<>();
-    //        Set<String> visiting = new HashSet<>();
-    //        for (OracleTypeDefinition type : types) {
-    //            sortType(type, typeMap, visited, visiting, result);
-    //        }
-    //        return result;
-    //    }
-    //
-    //    private static void sortType(OracleTypeDefinition type, Map<String, OracleTypeDefinition> typeMap,
-    //                                 Set<String> visited, Set<String> visiting, List<OracleTypeDefinition> result) {
-    //        String name = type.getName().toUpperCase();
-    //        if (visited.contains(name) || visiting.contains(name)) {
-    //            return;
-    //        }
-    //        visiting.add(name);
-    //        for (String dependency : type.getDependencies()) {
-    //            OracleTypeDefinition referenced = typeMap.get(dependency);
-    //            if (referenced != null) {
-    //                sortType(referenced, typeMap, visited, visiting, result);
-    //            }
-    //        }
-    //        visiting.remove(name);
-    //        if (visited.add(name)) {
-    //            result.add(type);
-    //        }
-    //    }
 
     @Override
     public String selectVersion() {
@@ -1707,29 +1572,30 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 || "TIMESTAMPTZ".equals(upper);
     }
 
+    /**
+     * 绑定 TIMESTAMP WITH TIME ZONE 参数
+     * <p>
+     * ojdbc8 起原生支持 {@code setObject(index, OffsetDateTime)}，11g/23c 实例实测均可用；
+     * 早期实现走反射构造 {@code oracle.sql.TIMESTAMPTZ} 再调 {@code setOracleObject}，
+     * 连接池的 {@code OraclePreparedStatementWrapper} 并不暴露该方法，会退化成
+     * {@code ORA-17004: 列类型无效}。
+     *
+     * @param connection 连接
+     * @param statement  语句
+     * @param index      参数位置
+     * @param value      值
+     * @throws SQLException 异常
+     */
     private void bindTimestampTz(Connection connection, PreparedStatement statement,
                                  int index, Object value) throws SQLException {
         OffsetDateTime dateTime = this.toOffsetDateTime(value);
         if (dateTime != null) {
-            Object timestampTz = this.newOracleTimestamptz(connection, dateTime);
-            this.setOracleObjectOrObject(statement, index, timestampTz);
+            statement.setObject(index, dateTime);
         } else if (value instanceof CharSequence sequence) {
-            // 兼容Oracle原生TIMESTAMPTZ字符串格式。
-            Object timestampTz = this.newOracleTimestamptz(connection, sequence.toString());
-            this.setOracleObjectOrObject(statement, index, timestampTz);
+            // 非 ISO 文本交由 Oracle 隐式转换
+            statement.setString(index, sequence.toString());
         } else {
             DBUtil.setVal(statement, value, index);
-        }
-    }
-
-    private void setOracleObjectOrObject(PreparedStatement statement, int index, Object value)
-            throws SQLException {
-        try {
-            ShellDriverReflectionUtil.invoke(statement, "setOracleObject", index, value);
-        } catch (NoSuchMethodException ignored) {
-            statement.setObject(index, value);
-        } catch (ReflectiveOperationException | RuntimeException ex) {
-            throw new SQLException("Failed to bind Oracle JDBC value", ex);
         }
     }
 
@@ -1739,20 +1605,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             ShellDriverReflectionUtil.invoke(statement, "setOracleObject", index, value);
         } catch (ReflectiveOperationException | RuntimeException ex) {
             throw new SQLException("Failed to bind Oracle JDBC object", ex);
-        }
-    }
-
-    private Object newOracleTimestamptz(Connection connection, Object value) throws SQLException {
-        ClassLoader loader = connection.getClass().getClassLoader();
-        try {
-            if (value instanceof OffsetDateTime dateTime) {
-                return ShellDriverReflectionUtil.construct(loader, "oracle.sql.TIMESTAMPTZ",
-                        new Class<?>[]{OffsetDateTime.class}, dateTime);
-            }
-            return ShellDriverReflectionUtil.construct(loader, "oracle.sql.TIMESTAMPTZ",
-                    new Class<?>[]{Connection.class, String.class}, connection, value.toString());
-        } catch (ReflectiveOperationException | RuntimeException ex) {
-            throw new SQLException("Failed to create Oracle TIMESTAMPTZ value", ex);
         }
     }
 
@@ -2677,11 +2529,12 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询索引列表
      *
+     * @param database  库名称，Oracle 不使用
      * @param schema    模式名称
      * @param tableName 表名称
      * @return 索引列表
      */
-    public List<OracleIndex> indexes(String schema, String tableName) {
+    public List<OracleIndex> indexes(String database, String schema, String tableName) {
         try {
             Connection connection = this.connection(null, schema);
             String sql = """
@@ -2835,12 +2688,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 查询索引信息
      *
+     * @param database  库名称，Oracle 不使用
      * @param schema    模式名称
      * @param indexName 索引名称
      * @return 索引
      */
-    public OracleIndex selectIndex(String schema, String indexName) {
-        List<OracleIndex> indexes = this.selectIndexes(new DBIndexSelectParam(schema, schema, indexName));
+    public OracleIndex selectIndex(String database, String schema, String indexName) {
+        List<OracleIndex> indexes = this.selectIndexes(new DBIndexSelectParam(database, schema, indexName));
         return indexes.isEmpty() ? null : indexes.getFirst();
     }
 
@@ -2896,35 +2750,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 删除索引
-     *
-     * @param index 索引
-     */
-    @Override
-    public void dropIndex(String database, String schema, String indexName) {
-        String sql = "DROP INDEX " + DBUtil.wrap(database, schema, indexName, DBDialect.ORACLE);
-        this.executeIndexSql(database, schema, List.of(sql));
-    }
-
-    public void dropIndex(OracleIndex index) {
-        String sql = "DROP INDEX " + DBUtil.wrap(index.getSchema(), index.getName(), DBDialect.ORACLE);
-        this.executeIndexSql(null, index.getSchema(), Collections.singletonList(sql));
-    }
-
-    /**
-     * 判断触发器是否存在
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @return 是否存在
-     */
-    public boolean existTrigger(String database, String schema, String triggerName) {
-        String scope = this.scopeOf(database, schema);
-        return !this.selectTriggers(new DBTriggerSelectParam(scope, scope, triggerName)).isEmpty();
-    }
-
-    /**
      * 删除触发器
      *
      * @param database    库名称
@@ -2941,7 +2766,8 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     @Override
     public List<OracleTypeDefinition> selectTypes(DBTypeSelectParam param) {
         try {
-            Connection connection = this.connection(null, param.getScope());
+            String scope = param.getScope();
+            Connection connection = this.connection(null, scope);
             String sql = """
                     SELECT TYPE_NAME, TYPECODE
                     FROM ALL_TYPES
@@ -2953,25 +2779,136 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             List<OracleTypeDefinition> types = new ArrayList<>();
             try (PreparedStatement statement = connection.prepareStatement(sql)) {
-                statement.setString(1, param.getScope());
+                statement.setString(1, scope);
                 try (ResultSet resultSet = statement.executeQuery()) {
                     while (resultSet.next()) {
                         OracleTypeDefinition type = new OracleTypeDefinition();
                         type.setName(resultSet.getString("TYPE_NAME"));
+                        type.setSchema(scope);
                         type.setObjectType(resultSet.getString("TYPECODE"));
                         types.add(type);
                     }
                 }
             }
             String typeName = param.getTypeName();
+            List<OracleTypeDefinition> matched = types;
             if (StringUtil.isNotBlank(typeName)) {
-                return types.stream()
+                matched = types.stream()
                         .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), typeName))
                         .toList();
             }
-            return types;
+            if (matched.isEmpty()) {
+                return matched;
+            }
+            // 创建语句、类型体是类型设计、showCreateType 与跨模式传输的直接输入，
+            // 必须在此补齐；依赖关系用于决定建类型的先后顺序（被依赖的类型在前）。
+            Map<String, OracleTypeDefinition> typeMap = new LinkedHashMap<>();
+            for (OracleTypeDefinition type : types) {
+                typeMap.put(type.getName().toUpperCase(), type);
+            }
+            this.collectTypeDependencies(connection, scope, typeMap, """
+                    SELECT TYPE_NAME, ATTR_TYPE_NAME AS REFERENCED_NAME
+                    FROM ALL_TYPE_ATTRS
+                    WHERE OWNER = ? AND ATTR_TYPE_OWNER = ?
+                    """);
+            this.collectTypeDependencies(connection, scope, typeMap, """
+                    SELECT TYPE_NAME, ELEM_TYPE_NAME AS REFERENCED_NAME
+                    FROM ALL_COLL_TYPES
+                    WHERE OWNER = ? AND ELEM_TYPE_OWNER = ?
+                    """);
+            this.collectTypeDependencies(connection, scope, typeMap, """
+                    SELECT TYPE_NAME, SUPERTYPE_NAME AS REFERENCED_NAME
+                    FROM ALL_TYPES
+                    WHERE OWNER = ? AND SUPERTYPE_OWNER = ?
+                    """);
+            Set<String> typeBodies = new HashSet<>();
+            String bodySql = "SELECT OBJECT_NAME FROM ALL_OBJECTS WHERE OWNER = ? AND OBJECT_TYPE = 'TYPE BODY'";
+            try (PreparedStatement statement = connection.prepareStatement(bodySql)) {
+                statement.setString(1, scope);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    while (resultSet.next()) {
+                        typeBodies.add(resultSet.getString(1).toUpperCase());
+                    }
+                }
+            }
+            for (OracleTypeDefinition type : matched) {
+                type.setCreateDefinition(ShellOracleHelper.getTypeDefinition(connection, scope, type.getName()));
+                if (typeBodies.contains(type.getName().toUpperCase())) {
+                    type.setBodyDefinition(ShellOracleHelper.getTypeBodyDefinition(connection, scope, type.getName()));
+                }
+            }
+            return sortTypes(matched);
         } catch (Exception ex) {
             throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 采集类型之间的引用关系，用于按依赖顺序创建类型。
+     *
+     * @param connection 连接
+     * @param schema     模式名称
+     * @param typeMap    当前模式内的类型
+     * @param sql        依赖查询语句，首列为类型名称，次列为被引用名称
+     * @throws SQLException 异常
+     */
+    private void collectTypeDependencies(Connection connection, String schema,
+                                         Map<String, OracleTypeDefinition> typeMap, String sql) throws SQLException {
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, schema);
+            statement.setString(2, schema);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    OracleTypeDefinition type = typeMap.get(resultSet.getString(1).toUpperCase());
+                    String referenced = resultSet.getString(2);
+                    if (type == null || StringUtil.isBlank(referenced)) {
+                        continue;
+                    }
+                    String dependency = referenced.toUpperCase();
+                    if (typeMap.containsKey(dependency) && !type.getDependencies().contains(dependency)) {
+                        type.getDependencies().add(dependency);
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * 按依赖关系排序类型，被依赖的类型排在前面。
+     *
+     * @param types 类型列表
+     * @return 排序后的类型列表
+     */
+    private static List<OracleTypeDefinition> sortTypes(List<OracleTypeDefinition> types) {
+        Map<String, OracleTypeDefinition> typeMap = new LinkedHashMap<>();
+        for (OracleTypeDefinition type : types) {
+            typeMap.put(type.getName().toUpperCase(), type);
+        }
+        List<OracleTypeDefinition> result = new ArrayList<>(types.size());
+        Set<String> visited = new HashSet<>();
+        Set<String> visiting = new HashSet<>();
+        for (OracleTypeDefinition type : types) {
+            sortType(type, typeMap, visited, visiting, result);
+        }
+        return result;
+    }
+
+    private static void sortType(OracleTypeDefinition type, Map<String, OracleTypeDefinition> typeMap,
+                                 Set<String> visited, Set<String> visiting, List<OracleTypeDefinition> result) {
+        String name = type.getName().toUpperCase();
+        if (visited.contains(name) || visiting.contains(name)) {
+            return;
+        }
+        visiting.add(name);
+        for (String dependency : type.getDependencies()) {
+            OracleTypeDefinition referenced = typeMap.get(dependency);
+            if (referenced != null) {
+                sortType(referenced, typeMap, visited, visiting, result);
+            }
+        }
+        visiting.remove(name);
+        if (visited.add(name)) {
+            result.add(type);
         }
     }
 
@@ -3710,7 +3647,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
         schema = this.scopeOf(database, schema);
         try {
-            this.cloneFunction(schema, oldFunctionName, newFunctionName);
+            this.cloneFunction(database, schema, oldFunctionName, newFunctionName);
             OracleFunction function = new OracleFunction();
             function.setSchema(schema);
             function.setName(oldFunctionName);
@@ -3733,7 +3670,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
         schema = this.scopeOf(database, schema);
         try {
-            this.cloneProcedure(schema, oldProcedureName, newProcedureName);
+            this.cloneProcedure(database, schema, oldProcedureName, newProcedureName);
             OracleProcedure procedure = new OracleProcedure();
             procedure.setSchema(schema);
             procedure.setName(oldProcedureName);
@@ -4126,16 +4063,19 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 批量插入
      *
+     * @param database      库名称
      * @param schema        模式名称
      * @param sqlList       SQL列表
      * @param newConnection 是否使用新连接
      * @return 受影响的行数
      */
-    public int insertBatch(String schema, List<String> sqlList, boolean newConnection) {
+    @Override
+    public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
+        String scope = this.scopeOf(database, schema);
         Connection connection = null;
         int result = 0;
         try {
-            connection = newConnection ? this.getConnManager().newConnection(schema) : this.connection(null, schema);
+            connection = newConnection ? this.getConnManager().newConnection(scope) : this.connection(database, scope);
             connection.setAutoCommit(false);
             Statement statement = connection.createStatement();
             for (String sql : sqlList) {
@@ -4255,7 +4195,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 for (OracleFunction function : list) {
                     String createDefinition = ShellOracleHelper.getFunctionDefinition(
                             connection, schema, function.getName());
-                    function.setParams(this.listFunctionParam(schema, function.getName()));
+                    function.setParams(this.listRoutineParam(null, schema, function.getName(), "FUNCTION"));
                     function.setDefinition(routineBody(createDefinition));
                     function.setCreateDefinition(createDefinition);
                     String characteristic = function.getCharacteristic();
@@ -4344,7 +4284,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 for (OracleProcedure procedure : list) {
                     String createDefinition = ShellOracleHelper.getProcedureDefinition(
                             connection, schema, procedure.getName());
-                    procedure.setParams(this.listProcedureParam(schema, procedure.getName()));
+                    procedure.setParams(this.listRoutineParam(null, schema, procedure.getName(), "PROCEDURE"));
                     procedure.setDefinition(routineBody(createDefinition));
                     procedure.setCreateDefinition(createDefinition);
                     String characteristic = procedure.getCharacteristic();
@@ -4429,7 +4369,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 StringBuilder characteristic = new StringBuilder();
                 if (param.isFull()) {
-                    List<OracleRoutineParam> params = this.listProcedureParam(schema, produceName);
+                    List<OracleRoutineParam> params = this.listRoutineParam(null, schema, produceName, "PROCEDURE");
                     procedure.setParams(params);
                 }
                 String definition = routineBody(createDefinition);
@@ -4607,7 +4547,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                 String deterministic = resultSet.getString("DETERMINISTIC");
                 String characteristic = "";
                 if (param.isFull()) {
-                    List<OracleRoutineParam> params = this.listFunctionParam(schema, functionName);
+                    List<OracleRoutineParam> params = this.listRoutineParam(null, schema, functionName, "FUNCTION");
                     function.setParams(params);
                 }
                 String definition = routineBody(createDefinition);
@@ -4805,13 +4745,15 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 克隆表
      *
-     * @param schema        数据库
+     * @param database      库名称
+     * @param schema        模式名称
      * @param tableName     表名称
      * @param newTableName  新表名称
      * @param includeRecord 是否包含数据
      * @return 克隆表名称
      */
-    public String cloneTable(String schema, String tableName, String newTableName, boolean includeRecord) {
+    @Override
+    public String cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
         newTableName = cloneObjectName(newTableName, "",
                 this.supportsDatabaseVersion(12) ? 128 : 30);
         String cloneSuffix = DBUtil.genCloneName();
@@ -5156,15 +5098,17 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 克隆视图
      *
-     * @param schema      数据库
+     * @param database    库名称
+     * @param schema      模式名称
      * @param viewName    视图名称
      * @param newViewName 新视图名称
      */
-    public void cloneView(String schema, String viewName, String newViewName) {
-        String sql = this.showCreateView(null, schema, viewName);
+    @Override
+    public void cloneView(String database, String schema, String viewName, String newViewName) {
+        schema = this.scopeOf(database, schema);
+        String definition = this.showCreateView(null, schema, viewName);
         try {
-            sql = sql.replace("VIEW " + DBUtil.wrap(viewName, DBDialect.ORACLE), "VIEW " + DBUtil.wrap(newViewName, DBDialect.ORACLE));
-            sql = sql.replace("VIEW " + DBUtil.wrap(schema, viewName, DBDialect.ORACLE), "VIEW " + DBUtil.wrap(schema, newViewName, DBDialect.ORACLE));
+            String sql = ShellOracleHelper.renameCreateDefinition(definition, schema, newViewName);
             this.printSql(sql);
             Connection connection = this.connection(null, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
@@ -5179,11 +5123,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 克隆函数
      *
-     * @param schema          数据库
+     * @param database        库名称
+     * @param schema          模式名称
      * @param functionName    函数名称
      * @param newFunctionName 新函数名称
      */
-    public void cloneFunction(String schema, String functionName, String newFunctionName) {
+    @Override
+    public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
         String sql = this.showCreateFunction(null, schema, functionName);
         try {
             if (StringUtil.isBlank(sql)) {
@@ -5204,11 +5150,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     /**
      * 克隆过程
      *
-     * @param schema           数据库
+     * @param database         库名称
+     * @param schema           模式名称
      * @param procedureName    过程名称
      * @param newProcedureName 新过程名称
      */
-    public void cloneProcedure(String schema, String procedureName, String newProcedureName) {
+    @Override
+    public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
         String sql = this.showCreateProcedure(null, schema, procedureName);
         try {
             if (StringUtil.isBlank(sql)) {
@@ -5226,57 +5174,24 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 克隆视图
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param viewName    原视图名称
-     * @param newViewName 新视图名称
-     */
-    @Override
-    public void cloneView(String database, String schema, String viewName, String newViewName) {
-        this.cloneView(this.scopeOf(database, schema), viewName, newViewName);
-    }
 
-    /**
-     * 克隆函数
-     *
-     * @param database        库名称
-     * @param schema          模式名称
-     * @param functionName    原函数名称
-     * @param newFunctionName 新函数名称
-     */
-    @Override
-    public void cloneFunction(String database, String schema, String functionName, String newFunctionName) {
-        this.cloneFunction(this.scopeOf(database, schema), functionName, newFunctionName);
-    }
 
-    /**
-     * 克隆过程
-     *
-     * @param database         库名称
-     * @param schema           模式名称
-     * @param procedureName    原过程名称
-     * @param newProcedureName 新过程名称
-     */
-    @Override
-    public void cloneProcedure(String database, String schema, String procedureName, String newProcedureName) {
-        this.cloneProcedure(this.scopeOf(database, schema), procedureName, newProcedureName);
-    }
 
     /**
      * 查询例程参数列表
      *
+     * @param database    库名称
      * @param schema      模式名称
      * @param routineName 例程名称
      * @param routineType 例程类型
      * @return 例程参数列表
      * @throws Exception 异常
      */
-    public List<OracleRoutineParam> listRoutineParam(String schema, String routineName, String routineType) throws Exception {
+    @Override
+    public List<OracleRoutineParam> listRoutineParam(String database, String schema, String routineName, String routineType) throws Exception {
+        String scope = this.scopeOf(database, schema);
         try {
-            Connection connection = this.connection(null, schema);
+            Connection connection = this.connection(database, scope);
             String sql = """
                     SELECT
                     	A.POSITION,
@@ -5330,30 +5245,6 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             ex.printStackTrace();
         }
         return Collections.emptyList();
-    }
-
-    /**
-     * 查询函数参数列表
-     *
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 参数列表
-     * @throws Exception 异常
-     */
-    public List<OracleRoutineParam> listFunctionParam(String schema, String functionName) throws Exception {
-        return listRoutineParam(schema, functionName, "FUNCTION");
-    }
-
-    /**
-     * 查询过程参数列表
-     *
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 参数列表
-     * @throws Exception 异常
-     */
-    public List<OracleRoutineParam> listProcedureParam(String schema, String procedureName) throws Exception {
-        return listRoutineParam(schema, procedureName, "PROCEDURE");
     }
 
     private static String routineBody(String createDefinition) {
@@ -5508,12 +5399,12 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
 
     @Override
     public void cloneSequence(String database, String schema, String sequenceName, String newSequenceName) {
-        String sql = this.showCreateSequence(null, schema, sequenceName);
+        schema = this.scopeOf(database, schema);
+        String definition = this.showCreateSequence(null, schema, sequenceName);
         try {
-            sql = sql.replace("SEQUENCE " + DBUtil.wrap(sequenceName, DBDialect.ORACLE), "SEQUENCE " + DBUtil.wrap(newSequenceName, DBDialect.ORACLE));
-            sql = sql.replace("SEQUENCE " + DBUtil.wrap(schema, sequenceName, DBDialect.ORACLE), "SEQUENCE " + DBUtil.wrap(schema, newSequenceName, DBDialect.ORACLE));
+            String sql = ShellOracleHelper.renameCreateDefinition(definition, schema, newSequenceName);
             this.printSql(sql);
-            Connection connection = this.connection(database, schema);
+            Connection connection = this.connection(null, schema);
             PreparedStatement stmt = connection.prepareStatement(sql);
             stmt.execute();
             IOUtil.close(stmt);
@@ -5593,11 +5484,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
         }
     }
 
-    public void renameSequence(String schema, String oldSequenceName, String newSequenceName) {
+    @Override
+    public void renameSequence(String database, String schema, String oldSequenceName, String newSequenceName) {
+        String scope = this.scopeOf(database, schema);
         try {
-            this.cloneSequence(null, schema, oldSequenceName, newSequenceName);
+            this.cloneSequence(database, scope, oldSequenceName, newSequenceName);
             OracleSequence sequence = new OracleSequence();
-            sequence.setSchema(schema);
+            sequence.setSchema(scope);
             sequence.setName(oldSequenceName);
             this.dropSequence(sequence);
         } catch (Exception ex) {

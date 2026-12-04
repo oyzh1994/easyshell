@@ -13,6 +13,7 @@ import cn.oyzh.easyshell.db.data.dto.ShellDataExportOptions;
 import cn.oyzh.easyshell.db.data.dto.ShellDataExportTable;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportFile;
 import cn.oyzh.easyshell.db.data.dto.ShellDataImportOptions;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.easyshell.fx.db.table.ShellDBTableComboBox;
@@ -69,7 +70,11 @@ public class OracleDataAdapter implements ShellDataAdapter {
             case FUNCTION -> dbClient.selectFunctions(null, schema);
             case PROCEDURE -> dbClient.selectProcedures(null, schema);
             case TRIGGER -> dbClient.selectTriggers(DBTriggerSelectParam.of(null, schema, null));
-            case SEQUENCE -> dbClient.selectSequences(schema);
+            case SEQUENCE -> {
+                DBSequenceSelectParam param = new DBSequenceSelectParam(null, schema, null);
+                param.setFull(true);
+                yield dbClient.selectSequences(param);
+            }
             case CUSTOM_TYPE -> dbClient.selectTypes(new DBTypeSelectParam(null, schema));
             default -> List.of();
         };

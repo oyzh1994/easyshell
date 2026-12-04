@@ -130,7 +130,7 @@ public class ShellOracleDataRunSqlFileHandler extends DBDataRunFileHandler<Strin
     @Override
     public void doBatchInsert(List<String> list, boolean parallel) throws Exception {
         try {
-            int result = this.dbClient.insertBatch(this.schema, list, parallel);
+            int result = this.dbClient.insertBatch(null, this.schema, list, parallel);
             this.processedIncr(result);
         } catch (Exception ex) {
             this.processedDecr(list.size());

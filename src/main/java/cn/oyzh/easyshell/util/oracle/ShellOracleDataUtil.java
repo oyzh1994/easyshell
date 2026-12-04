@@ -276,7 +276,9 @@ public class ShellOracleDataUtil {
             return "NULL";
         }
         if (column.isObjectType() || column.isCollectionType()) {
-            return ShellOracleComplexValueUtil.toSqlLiteral(column, value);
+            // 类型名不带所有者：生成的 SQL 既用于同模式编辑，也用于跨模式传输/导入，
+            // 带上源模式前缀会在目标模式执行时报 ORA-00904（标识符无效）。
+            return ShellOracleComplexValueUtil.toSqlLiteral(column, value, false);
         }
         if (value instanceof Boolean bool) {
             return bool ? "TRUE" : "FALSE";

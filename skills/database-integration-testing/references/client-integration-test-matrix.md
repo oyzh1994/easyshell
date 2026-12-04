@@ -255,6 +255,41 @@ fail inside fx-db rather than in the dialect client. Check these first.
 - Contract test cannot recreate its schema: SQL Server's `DROP SCHEMA` has no CASCADE.
   Before dropping, delete the schema's views, procedures, functions, tables, sequences
   and user-defined types with a single dynamic `sp_executesql` batch.
+- `NullPointerException: Cannot invoke "String.strip()" because "<parameter1>" is null`
+  while transporting user-defined types: the transport handler passes
+  `ShellOracleUtil.removeSchema(type.getCreateDefinition(), ...)`, so a `selectTypes`
+  that returns names without `createDefinition` breaks transport, `showCreateType` and
+  the type designer at once. Fill `createDefinition` (and `bodyDefinition` for types
+  that have a body) inside `selectTypes`, and order the result by dependency so a type
+  referenced by another is created first.
+- `ORA-00955: name is already used by an existing object` on clone/rename of a sequence
+  or view: the clone path rewrote the object name with
+  `definition.replace("SEQUENCE " + wrap(old), ...)`. `DBMS_METADATA` output varies by
+  version — 23ai emits `CREATE SEQUENCE  "S"."N"` (two spaces) plus
+  `NOKEEP NOSCALE GLOBAL`, and views carry `OR REPLACE FORCE EDITIONABLE` — so the
+  replacement silently misses and the clone is created under the original name. Locate
+  the identifier after the object keyword with a regex
+  (`ShellOracleHelper.renameCreateDefinition`) instead of matching fixed text.
+- `ORA-17177: No more data to read from socket` / `unwrap` failure inside
+  `createOracleArray`: `JdbcDriverConnectionProxy` wraps the connection in a JDK proxy
+  that implements only `JdbcDriverConnection`, so
+  `connection.unwrap(oracle.jdbc.OracleConnection.class)` cannot match the driver class
+  loaded by a different classloader. Resolve the interface by name against the real
+  connection's type hierarchy, and include the driver-side `OracleConnection` in the
+  proxy's interface set.
+- `ORA-17004: invalid column type` when binding `TIMESTAMP WITH TIME ZONE` on ojdbc11:
+  `OraclePreparedStatementWrapper` does not expose `setOracleObject`. Use
+  `setObject(index, OffsetDateTime)`, which ojdbc11 maps to the TZ timestamp directly.
+- `ORA-00904: invalid identifier "SRC"."T_ADDR"` while transporting complex columns
+  across schemas: the SQL literal for a complex value was emitted with the source
+  owner prefix (`"SRC"."T_ADDR"(...)`), which does not exist in the target schema. Emit
+  the type literal without an owner prefix.
+- `ORA-00933: SQL command not properly ended` for `... NOCYCLE GLOBAL` on 11g: the
+  23ai-only sequence attributes (`KEEP/NOKEEP`, `SCALE/NOSCALE`, `GLOBAL`) must not be
+  emitted for older versions; prefer the data-dictionary assembly
+  (`ShellOracleHelper.buildSequenceDefinition`) for 11g.
+- JavaFX-free contract tests still need `ShellOracleColumnUtil.init()`: column metadata
+  (size defaults, `supportSize`) is loaded statically and `createTable` fails without it.
 
 ## Commands
 

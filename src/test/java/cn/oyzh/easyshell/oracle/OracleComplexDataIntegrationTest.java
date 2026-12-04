@@ -130,6 +130,8 @@ public class OracleComplexDataIntegrationTest {
     @BeforeClass
     public static void initColumns() throws Exception {
         ShellOracleColumnUtil.init();
+        // 连接建立依赖 JDBC provider manager，必须先完成驱动上下文初始化
+        cn.oyzh.easyshell.driver.ShellJdbcDriverContext.initialize();
         CountDownLatch startup = new CountDownLatch(1);
         try {
             Platform.startup(startup::countDown);
@@ -190,7 +192,10 @@ public class OracleComplexDataIntegrationTest {
                         + "SELECT * FROM \"" + this.sourceSchema + "\".\"" + TABLE + "\"");
         DBColumns<OracleColumn> viewColumns = new DBColumns<>(
                 this.sourceClient.viewColumns(new DBColumnSelectParam(null, this.sourceSchema, "COMPLEX_TYPES_VIEW")));
-        assertTrue(viewColumns.column("C_JSON").supportJson());
+        // C_JSON/C_VECTOR 等原生类型只有 23c 建表时才存在
+        if ("23c".equals(this.mode)) {
+            assertTrue(viewColumns.column("C_JSON").supportJson());
+        }
         assertTrue(viewColumns.column("C_VIRTUAL").isGenerated());
         assertFalse(viewColumns.column("C_VIRTUAL").isDmlWritable());
         OracleRecord viewDraft = new OracleRecord(viewColumns);
@@ -690,7 +695,7 @@ public class OracleComplexDataIntegrationTest {
         String cloneTable = UDT_TABLE + "_CLONE";
         try {
             this.sourceClient.cloneTable(
-                    this.sourceSchema, UDT_TABLE, cloneTable, true);
+                    null, this.sourceSchema, UDT_TABLE, cloneTable, true);
 
             DBColumns<OracleColumn> columns = this.columns(
                     this.sourceClient, this.sourceSchema, cloneTable);
@@ -726,7 +731,7 @@ public class OracleComplexDataIntegrationTest {
         assertTrue(cloneTable.length() <= ("11g".equals(this.mode) ? 30 : 128));
         try {
             this.sourceClient.cloneTable(
-                    this.sourceSchema, sourceTable, cloneTable, true);
+                    null, this.sourceSchema, sourceTable, cloneTable, true);
 
             List<OracleRecord> records = this.selectRows(
                     this.sourceClient, this.sourceSchema, cloneTable);
