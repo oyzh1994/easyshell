@@ -1,23 +1,23 @@
 package cn.oyzh.easyshell.trees.dameng.root;
 
-import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
-import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.schema.DamengSchema;
 import cn.oyzh.easyshell.trees.dameng.ShellDamengTreeView;
 import cn.oyzh.easyshell.trees.dameng.schema.ShellDamengSchemaTreeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
+import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
+import cn.oyzh.easyshell.trees.db.value.ShellDBRootTreeItemValue;
 import cn.oyzh.easyshell.util.dameng.ShellDamengViewFactory;
+import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.database.SchemaSVGGlyph;
 import cn.oyzh.fx.plus.window.StageAdapter;
 import cn.oyzh.i18n.I18nHelper;
+import javafx.scene.control.MenuItem;
+import javafx.scene.control.TreeItem;
 
 import java.util.ArrayList;
 import java.util.List;
-import javafx.scene.control.MenuItem;
-import javafx.scene.control.TreeItem;
 
 /**
  * Dameng数据库树根节点
@@ -185,7 +185,7 @@ public class ShellDamengRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
      * @return 是否成功
      */
     public boolean dropSchema(String schema) {
-        return this.client().dropSchema(this.dbName(),schema);
+        return this.client().dropSchema(this.dbName(), schema);
     }
 
     /**

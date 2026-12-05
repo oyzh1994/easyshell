@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.trees.h2;
 
 import cn.oyzh.easyshell.h2.ShellH2Client;
 import cn.oyzh.easyshell.tabs.h2.ShellH2TabPane;
-import cn.oyzh.easyshell.trees.db.ShellDBTreeItemFilter;
+//import cn.oyzh.easyshell.trees.db.ShellDBTreeItemFilter;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.easyshell.trees.h2.root.ShellH2RootTreeItem;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
@@ -37,10 +37,11 @@ public class ShellH2TreeView extends ShellDBTreeView<ShellH2Client> {
         return new ShellH2RootTreeItem(this);
     }
 
-    @Override
-    protected ShellDBTreeItemFilter<ShellH2Client> createItemFilter() {
-        return new ShellDBTreeItemFilter<>();
-    }
+    // 旧实现：与基类完全一致（只返回 new ShellDBTreeItemFilter<>()），已由 ShellDBTreeView#createItemFilter() 提供默认实现，原文注释保留待清理
+//    @Override
+//    protected ShellDBTreeItemFilter<ShellH2Client> createItemFilter() {
+//        return new ShellDBTreeItemFilter<>();
+//    }
 
     /**
      * 设置数据库标签页

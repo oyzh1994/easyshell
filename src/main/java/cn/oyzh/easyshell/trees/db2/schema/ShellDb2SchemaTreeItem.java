@@ -16,7 +16,7 @@ import cn.oyzh.easyshell.db2.table.Db2Table;
 import cn.oyzh.easyshell.db2.trigger.Db2Trigger;
 import cn.oyzh.easyshell.db2.type.Db2TypeDefinition;
 import cn.oyzh.easyshell.db2.view.Db2View;
-import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
+//import cn.oyzh.easyshell.event.db2.ShellDb2EventUtil;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExecuteResult;
 import cn.oyzh.easyshell.query.db2.ShellDb2ExplainResult;
 import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
@@ -114,20 +114,23 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
 //        return ShellI18nHelper.confirmDeleteSchema(this.schema());
 //    }
 
-    @Override
-    protected boolean dropScope() {
-        return this.parent().dropSchema(this.schema());
-    }
+    // 旧实现：只是 parent().dropSchema(...) 的一层转发，已由 ShellDBTreeItem#dropScope()
+    // 的模板方法统一（按维度删模式或删库），原文注释保留待清理
+//    @Override
+//    protected boolean dropScope() {
+//        return this.parent().dropSchema(this.schema());
+//    }
 
-    @Override
-    protected void onDropped() {
-        ShellDb2EventUtil.schemaDropped(this);
-    }
+    // 旧实现：与基类默认实现完全一致（只发模式事件），已由 ShellDBSchemaTreeItem#onClosed()/onDropped() 提供，原文注释保留待清理
+//    @Override
+//    protected void onDropped() {
+//        ShellDb2EventUtil.schemaDropped(this);
+//    }
 
-    @Override
-    protected void onClosed() {
-        ShellDb2EventUtil.schemaClosed(this);
-    }
+//    @Override
+//    protected void onClosed() {
+//        ShellDb2EventUtil.schemaClosed(this);
+//    }
 
     @Override
     public void editDB() {
@@ -139,15 +142,16 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
 //        ShellDb2ViewFactory.dumpData(this.client(), this.schema(), null, 1);
 //    }
 
-    @Override
-    protected void runSqlFile() {
-        ShellDb2ViewFactory.runSqlFile(this.client(), this.schema());
-    }
+    // 旧实现：与基类默认实现完全一致（只按作用域转发到数据页面），已由 ShellDBSchemaTreeItem#runSqlFile()/transportData() 提供，原文注释保留待清理
+//    @Override
+//    protected void runSqlFile() {
+//        ShellDb2ViewFactory.runSqlFile(this.client(), this.schema());
+//    }
 
-    @Override
-    protected void transportData() {
-        ShellDb2ViewFactory.transportData(this.connect(), this.schema());
-    }
+//    @Override
+//    protected void transportData() {
+//        ShellDb2ViewFactory.transportData(this.connect(), this.schema());
+//    }
 
     // 旧实现：模式名改由 ShellDBSchemaTreeItem#schema() 统一自报，原文注释保留待清理
 //    /**

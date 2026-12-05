@@ -2,18 +2,24 @@ package cn.oyzh.easyshell.trees.db;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
+import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
+import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItem;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
+import cn.oyzh.fx.plus.information.MessageBox;
+import cn.oyzh.fx.plus.menu.FXMenuItem;
+import cn.oyzh.i18n.I18nHelper;
+import javafx.scene.control.MenuItem;
 import javafx.scene.control.TreeItem;
 
 import java.util.function.Function;
 
 // 旧实现（按具体基类逐层判定）依赖以下 import，随实现一并注释保留待清理：
 // import cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem;
-// import cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem;
+// ShellDBSchemaTreeItem 已重新启用（closeScopeChildren 需要按模式节点关闭子作用域）
 
 /**
  * 数据库树节点基类
@@ -141,6 +147,100 @@ public abstract class ShellDBTreeItem<V extends RichTreeItemValue, C extends She
      */
     public String schema() {
         return this.scopeValue(ShellDBScopeItem::schema);
+    }
+
+    /**
+     * 关闭下层作用域子节点
+     * <p>
+     * 分层方言（库下再分模式）关闭或删除库时，先关闭模式子节点，各标签页才能感知关闭；
+     * 扁平方言（库即模式）没有模式子节点，调用无副作用。
+     */
+    public void closeScopeChildren() {
+        for (TreeItem<?> item : this.unfilteredChildren()) {
+            if (item instanceof ShellDBSchemaTreeItem<?, ?, ?, ?> schemaItem) {
+                schemaItem.closeDB();
+            }
+        }
+    }
+
+    /**
+     * 删除当前作用域（模板方法）
+     * <p>
+     * 删除的差异只在「删什么维度」这一处：节点自身带模式维度时删模式，否则删整个库。判定依据是
+     * {@link #schema()}——模式节点自报模式名，库节点自身没有模式维度、会继续向父链查找，
+     * 最终返回 null。
+     * <p>
+     * 方言节点因此不需要再各自实现「删库」或「删模式」：它们原先都只是把调用转发给父节点，
+     * 而父节点最终也只是调用客户端的同名方法。
+     *
+     * @return 是否成功
+     */
+    protected boolean dropScope() {
+        String schema = this.schema();
+        if (schema == null) {
+            return this.client().dropDatabase(this.dbName());
+        }
+        return this.client().dropSchema(this.dbName(), schema);
+    }
+
+    /**
+     * 是否支持整库级数据操作（转储、传输）
+     * <p>
+     * 存在模式层级的方言（库-模式-对象）整库操作无法定位到对象，导出与传输都必须先选模式；
+     * 只有库层级的方言（如 MySQL、MariaDB）才支持整库操作。判据直接取方言声明，
+     * 避免各方言节点按类型各自判断。
+     *
+     * @return 结果
+     */
+    protected boolean supportWholeDatabase() {
+        DBDialect dialect = this.dialect();
+        return dialect != null && !dialect.supportSchema();
+    }
+
+    /**
+     * 构建整库转储菜单项
+     * <p>
+     * 存在模式层级的方言不支持整库转储，菜单项以禁用态保留，提示用户改在模式节点操作。
+     *
+     * @param action 转储动作
+     * @return 菜单项
+     */
+    protected FXMenuItem wholeDatabaseDumpMenuItem(Runnable action) {
+        return this.disableIfWholeDatabaseUnsupported(MenuItemHelper.dumpData(action));
+    }
+
+    /**
+     * 构建整库传输菜单项
+     * <p>
+     * 与转储同理：模式层级的方言必须先选模式，整库传输项以禁用态保留。
+     *
+     * @param action 传输动作
+     * @return 菜单项
+     */
+    protected FXMenuItem wholeDatabaseTransportMenuItem(Runnable action) {
+        return this.disableIfWholeDatabaseUnsupported(MenuItemHelper.transportData(action));
+    }
+
+    /**
+     * 整库操作不支持时置灰
+     *
+     * @param item 菜单项
+     * @param <M>  菜单项类型
+     * @return 菜单项
+     */
+    private <M extends MenuItem> M disableIfWholeDatabaseUnsupported(M item) {
+        item.setDisable(!this.supportWholeDatabase());
+        return item;
+    }
+
+    /**
+     * 整库操作不支持的提示
+     * <p>
+     * 禁用态菜单项不会触发动作，此方法作为兜底：方言节点若手工调用整库操作，
+     * 也会给出统一提示而不是静默失败。
+     */
+    protected void wholeDatabaseUnsupported() {
+        MessageBox.warn(I18nHelper.operationNotSupport(), this.getWindow());
     }
 
     /**

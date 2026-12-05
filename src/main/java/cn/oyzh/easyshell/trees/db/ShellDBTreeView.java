@@ -63,10 +63,15 @@ public abstract class ShellDBTreeView<C extends ShellBaseClient & DBClient> exte
 
     /**
      * 创建节点过滤器
+     * <p>
+     * 默认实现即为通用过滤器（只看节点类型与名称），各方言目前没有差异，
+     * 因此子类无需重复实现；将来某个方言要定制过滤规则时覆写本方法即可。
      *
      * @return 节点过滤器
      */
-    protected abstract ShellDBTreeItemFilter<C> createItemFilter();
+    protected ShellDBTreeItemFilter<C> createItemFilter() {
+        return new ShellDBTreeItemFilter<>();
+    }
 
     @Override
     @SuppressWarnings("unchecked")

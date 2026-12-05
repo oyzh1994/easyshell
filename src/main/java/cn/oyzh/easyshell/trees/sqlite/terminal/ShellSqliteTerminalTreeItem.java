@@ -32,14 +32,14 @@ public class ShellSqliteTerminalTreeItem extends ShellSqliteTreeItem<ShellDBObje
         return (ShellSqliteRootTreeItem) super.parent();
     }
 
-    /**
-     * 获取SQLite客户端
-     *
-     * @return SQLite客户端
-     */
-    public ShellSqliteClient client() {
-        return this.getTreeView().getClient();
-    }
+//    /**
+//     * 获取SQLite客户端
+//     *
+//     * @return SQLite客户端
+//     */
+//    public ShellSqliteClient client() {
+//        return this.getTreeView().getClient();
+//    }
 
     @Override
     public void onPrimaryDoubleClick() {

@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.oracle;
 
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
-import cn.oyzh.easyshell.trees.db.ShellDBTreeItemFilter;
+//import cn.oyzh.easyshell.trees.db.ShellDBTreeItemFilter;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.easyshell.trees.oracle.root.ShellOracleRootTreeItem;
@@ -26,10 +26,11 @@ public class ShellOracleTreeView extends ShellDBTreeView<ShellOracleClient> {
         return new ShellOracleRootTreeItem(this);
     }
 
-    @Override
-    protected ShellDBTreeItemFilter<ShellOracleClient> createItemFilter() {
-        return new ShellDBTreeItemFilter<>();
-    }
+    // 旧实现：与基类完全一致（只返回 new ShellDBTreeItemFilter<>()），已由 ShellDBTreeView#createItemFilter() 提供默认实现，原文注释保留待清理
+//    @Override
+//    protected ShellDBTreeItemFilter<ShellOracleClient> createItemFilter() {
+//        return new ShellDBTreeItemFilter<>();
+//    }
 
     @Override
     public ShellOracleRootTreeItem root() {

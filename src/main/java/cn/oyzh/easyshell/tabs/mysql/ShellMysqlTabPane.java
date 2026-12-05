@@ -20,8 +20,8 @@ import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDesignEvent;
 import cn.oyzh.easyshell.event.db.trigger.ShellTriggerDroppedEvent;
 import cn.oyzh.easyshell.tabs.db.trigger.ShellTriggerDesignTab;
 import cn.oyzh.easyshell.event.db.index.ShellIndexDroppedEvent;
-import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
-import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseClosedEvent;
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseDroppedEvent;
 import cn.oyzh.easyshell.event.db.event.ShellDBEventDesignEvent;
 import cn.oyzh.easyshell.event.db.event.ShellDBEventDroppedEvent;
 import cn.oyzh.easyshell.event.db.event.ShellDBEventRenamedEvent;
@@ -628,7 +628,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onDatabaseClosed(ShellDBSchemaClosedEvent event) {
+    private void onDatabaseClosed(ShellDBDatabaseClosedEvent event) {
         // 仅处理当前数据库类型的事件
         if (!(event.data() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
             return;
@@ -644,7 +644,7 @@ public class ShellMysqlTabPane extends RichTabPane implements FXEventListener {
      * @param event 事件
      */
     @EventSubscribe
-    private void onDatabaseDropped(ShellDBSchemaDroppedEvent event) {
+    private void onDatabaseDropped(ShellDBDatabaseDroppedEvent event) {
         // 仅处理当前数据库类型的事件
         if (!(event.data() instanceof ShellMysqlDatabaseTreeItem dbItem)) {
             return;
