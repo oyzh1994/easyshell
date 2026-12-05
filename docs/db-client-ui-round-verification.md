@@ -156,7 +156,41 @@ mvn -o -Dtest='cn.oyzh.easyshell.sqlite.*Test,cn.oyzh.easyshell.data.sqlite.*Tes
 
 ### 6.2 H2
 
-（待填）
+新增 `cn.oyzh.easyshell.data.h2.H2DataWorkflowUiIntegrationTest`（8 例，真实库文件）：
+
+| 用例 | 覆盖 |
+| --- | --- |
+| `adapterMetadataReflectsLiveSchema` | 模式列表、默认模式、版本；表/视图/**序列/函数**对象族；导出对象含表与视图；表 5 列、视图 3 列 |
+| `exportsEveryFormatToChosenPath` | 8 种格式落到页面选定路径，SQL 校验表名，其余校验夹具值 |
+| `importsEveryFormatThroughAdapter` | 5 种格式回灌目标表并重查 |
+| `dumpsWholeSchemaAndRestoresByRunningFile` | 整库转储 → 新库运行文件：表/视图/索引/触发器/**序列/函数**/数据全部恢复，函数可调用 |
+| `dumpStructureOnlySkipsRecords` | `dataType=1` 不写记录 |
+| `dumpSingleTableWritesOnlyThatTable` | `dumpType=2` 单表转储 → 恢复后只出现目标表，审计表未被带出 |
+| `transportsObjectsToAnotherSchema` | 表、视图、序列、函数四类对象跨模式传输，目标模式重查 + 数据校验 |
+| `objectFamiliesKeepBehaviorAcrossRenameAndClone` | 视图改定义/改名/克隆；序列克隆/改名/删除后取值仍可用；别名函数克隆后可调用；触发器克隆后仍触发、删除克隆后不再触发；唯一索引克隆后仍强制唯一；CHECK 约束生效 |
+
+本轮修复的缺陷：
+
+1. **整库转储漏掉序列与函数**（`H2DataDumpHandler.dumpDatabase`）：
+   只写了表、索引、视图、触发器。H2 的序列与别名函数在树节点和传输页都是一等对象
+   （`ShellDataCapabilitiesRegistry` 的 `H2_OBJECTS` 明确包含 `SEQUENCE`/`FUNCTION`），
+   转储后恢复出来的库缺对象，依赖 `NEXT VALUE FOR` 的默认值会直接失效。
+   新增 `dumpSequences()` / `dumpFunctions()`，并把它们排在表之前（默认值引用序列、
+   生成列/视图引用别名函数）。修复前用例报 `sequence should be restored` 失败。
+2. 导出路径被扩展名覆盖（与 SQLite 同源的 `H2DataAdapter` 问题，已随 SQLite 轮提交）。
+
+验证命令与结果：
+
+```bash
+mvn -o -Dtest=H2DataWorkflowUiIntegrationTest test    # 8 例通过
+mvn -o -Dtest='cn.oyzh.easyshell.h2.*Test,cn.oyzh.easyshell.h2.**.*Test,cn.oyzh.easyshell.data.h2.*Test' test
+# 115 例通过
+```
+
+已知限制：单表转储不含 `CREATE SCHEMA`，恢复目标库需已存在同名模式（整库转储会写）；
+H2 无存储过程，`createProcedure` 明确抛异常；触发器为 Java 触发器（`CREATE FORCE TRIGGER ... AS $$`），
+转储时按 `INFORMATION_SCHEMA.TRIGGERS` 重建。
+
 
 ### 6.3 MySQL
 

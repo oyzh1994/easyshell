@@ -265,8 +265,25 @@ Treat a passing test with catalog leftovers as a failed cleanup.
 Record database restrictions with SQLCODE/SQLSTATE and test the actual diagnostic
 the user will receive.
 
-## 11. DB2 reference implementation
+## 10.1 Whole-schema dump coverage
 
+A dump that matches the tree but misses an object family is a silent data-loss defect: the
+restored database looks complete until something references the missing object.
+
+- Derive the dump's object families from the same capability list the UI uses
+  (`ShellDataCapabilities.transportObjects()` / the tree's object nodes), not from what the
+  handler happens to loop over. H2's dump used to write schema, tables, indexes, views and
+  triggers only, while the tree and transport page both expose sequences and alias
+  functions; restoring lost every sequence.
+- Order the output by dependency: sequences and functions before tables (defaults and
+  generated columns reference them), tables before indexes, views after tables, triggers
+  last.
+- Assert restoration by behaviour, not by name alone: call the restored function, take a
+  value from the restored sequence, query the restored view.
+- A single-table dump is not a schema dump: it carries no `CREATE SCHEMA`. State that in the
+  test (create the schema in the target first) instead of silently relying on it.
+
+## 11. DB2 reference implementation
 The maintained live matrix is `Db2ObjectLifecycleClientIntegrationTest`:
 
 | Method | Coverage |

@@ -7,9 +7,13 @@ import cn.oyzh.easyshell.h2.column.H2ColumnDefinitionParser;
 import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.record.H2RecordSqlGenerator;
 import cn.oyzh.easyshell.h2.index.H2Index;
+import cn.oyzh.easyshell.h2.routine.H2Routine;
+import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.view.H2View;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.handler.DBDataDumpHandler;
@@ -80,6 +84,9 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
     private void dumpDatabase() throws Exception {
         this.fileWriter.writeLine("CREATE SCHEMA IF NOT EXISTS "
                 + H2GeneratorUtil.quote(this.schema) + ";");
+        // 序列与函数先于表写出：表字段默认值可能引用序列，生成列/视图可能引用别名函数
+        this.dumpSequences();
+        this.dumpFunctions();
         for (H2Table table : this.client.<H2Table>selectTablesSimple(null, this.schema)) {
             this.checkInterrupt();
             try {
@@ -121,6 +128,51 @@ public class H2DataDumpHandler extends DBDataDumpHandler {
             }
             this.checkInterrupt();
             try {
+                this.writeSql(definition);
+                this.processedIncr();
+            } catch (Exception ex) {
+                this.handleDumpError(ex);
+            }
+        }
+    }
+
+    /**
+     * 输出模式下的序列
+     * <p>
+     * 序列在 H2 中是一等对象（树节点与传输页都单列），整库转储必须带上，
+     * 否则恢复后依赖 {@code NEXT VALUE FOR} 的对象会失效。
+     *
+     * @throws Exception 异常
+     */
+    private void dumpSequences() throws Exception {
+        for (H2Sequence sequence : this.client.<H2Sequence>selectSequences(new DBSequenceSelectParam(null, this.schema, null))) {
+            this.checkInterrupt();
+            try {
+                String definition = this.client.showCreateSequence(sequence);
+                if (StringUtil.isBlank(definition)) {
+                    continue;
+                }
+                this.writeSql(definition);
+                this.processedIncr();
+            } catch (Exception ex) {
+                this.handleDumpError(ex);
+            }
+        }
+    }
+
+    /**
+     * 输出模式下的函数（CREATE ALIAS）
+     *
+     * @throws Exception 异常
+     */
+    private void dumpFunctions() throws Exception {
+        for (H2Routine function : this.client.<H2Routine>selectFunctions(new DBFunctionSelectParam(null, this.schema, null))) {
+            this.checkInterrupt();
+            try {
+                String definition = this.client.showCreateFunction(function);
+                if (StringUtil.isBlank(definition)) {
+                    continue;
+                }
                 this.writeSql(definition);
                 this.processedIncr();
             } catch (Exception ex) {
