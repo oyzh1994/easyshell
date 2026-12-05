@@ -21,7 +21,6 @@ import cn.oyzh.easyshell.ssh.ShellSSHUtil;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.gui.svg.glyph.UploadSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.file.FolderSVGGlyph;
 import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
@@ -36,7 +35,6 @@ import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.beans.property.StringProperty;
-import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.SelectionMode;
 import javafx.scene.input.KeyEvent;
@@ -969,11 +967,14 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
     }
 
     /**
-     * 上传文件
+     * 上传文件：不再区分文件或文件夹，统一一次选择。
+     * <p>
+     * 普通“选择文件”入口默认 FILE + 单选；上传入口显式指定 MIXED + 多选。
      */
     public void uploadFile() {
         try {
-            List<File> files = FXChooserHelper.chooseMultiple(I18nHelper.pleaseSelectFile(), FXChooserHelper.allExtensionFilter(), this.getWindow());
+            List<File> files = FXChooserHelper.chooseMixed(this.getWindow(), I18nHelper.pleaseSelectFile(),
+                    true, false, List.of());
             this.uploadFile(files);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -981,18 +982,19 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
         }
     }
 
-    /**
-     * 上传文件夹
-     */
-    public void uploadFolder() {
-        try {
-            File file = FXChooserHelper.choose(I18nHelper.pleaseSelectDirectory());
-            this.uploadFile(file);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            MessageBox.exception(ex, this.getWindow());
-        }
-    }
+    // 上传文件夹入口已由 uploadFile()（混合 + 多选）取代，保留原实现待清理。
+//    /**
+//     * 上传文件夹
+//     */
+//    public void uploadFolder() {
+//        try {
+//            File file = FXChooserHelper.choose(I18nHelper.pleaseSelectDirectory());
+//            this.uploadFile(file);
+//        } catch (Exception ex) {
+//            ex.printStackTrace();
+//            MessageBox.exception(ex, this.getWindow());
+//        }
+//    }
 
     /**
      * 上传文件
@@ -1325,19 +1327,14 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
     }
 
     /**
-     * 初始化上传菜单
+     * 初始化上传菜单：单个“上传文件”入口，不再区分文件与文件夹。
+     * <p>
+     * 普通“选择文件”入口默认 FILE + 单选；上传入口显式指定 MIXED + 多选。
      *
-     * @return 上传菜单
+     * @return 上传菜单项
      */
-    protected Menu initUploadMenu() {
-        Menu menu = MenuItemHelper.menu(I18nHelper.upload(), new UploadSVGGlyph());
-        // 文件
-        MenuItem file = MenuItemHelper.menuItem(I18nHelper.file(), this::uploadFile);
-        // 文件夹
-        MenuItem folder = MenuItemHelper.menuItem(I18nHelper.folder(), this::uploadFolder);
-        menu.getItems().add(file);
-        menu.getItems().add(folder);
-        return menu;
+    protected MenuItem initUploadMenu() {
+        return MenuItemHelper.uploadFile(this::uploadFile);
     }
 
     @Override

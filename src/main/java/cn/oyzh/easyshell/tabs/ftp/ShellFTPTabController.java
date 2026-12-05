@@ -320,16 +320,18 @@ public class ShellFTPTabController extends ShellBaseTabController {
      */
     @FXML
     private void uploadFile() {
+        // 上传入口显式指定“混合 + 多选”；普通“选择文件”默认 FILE + 单选
         this.fileTable.uploadFile();
     }
 
-    /**
-     * 上传文件夹
-     */
-    @FXML
-    private void uploadFolder() {
-        this.fileTable.uploadFolder();
-    }
+    // 上传文件夹按钮已移除：上传文件菜单统一为“混合 + 多选”，保留原入口待清理。
+//    /**
+//     * 上传文件夹
+//     */
+//    @FXML
+//    private void uploadFolder() {
+//        this.fileTable.uploadFolder();
+//    }
 
     /**
      * 文件拖拽事件

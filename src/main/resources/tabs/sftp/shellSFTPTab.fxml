@@ -49,12 +49,14 @@
                 <Insets left="5" top="7"/>
             </FXHBox.margin>
         </FileUploadSVGGlyph>
+        <!-- 上传文件夹按钮已由“上传文件”（混合 + 多选）取代，保留待清理
         <FolderUploadSVGGlyph tipText="%base.uploadDir" enableWaiting="false"
                               onMousePrimaryClicked="#uploadFolder">
             <FXHBox.margin>
                 <Insets left="5" top="7"/>
             </FXHBox.margin>
         </FolderUploadSVGGlyph>
+        -->
         <FileAddSVGGlyph onMousePrimaryClicked="#touchFile" tipText="%base.touchFile">
             <FXHBox.margin>
                 <Insets left="5" top="7"/>

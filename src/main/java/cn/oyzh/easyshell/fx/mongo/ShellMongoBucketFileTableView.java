@@ -120,6 +120,7 @@ public class ShellMongoBucketFileTableView extends ShellFileTableView<ShellMongo
     @Override
     public List<? extends MenuItem> getMenuItems() {
         List<MenuItem> menuItems = new ArrayList<>();
+        // 上传入口显式指定“混合 + 多选”；普通“选择文件”默认 FILE + 单选
         MenuItem uploadFile = MenuItemHelper.uploadFile(this::uploadFile);
         menuItems.add(uploadFile);
         List<MongoBucketFile> files = new ArrayList<>(this.getSelectedItems());
