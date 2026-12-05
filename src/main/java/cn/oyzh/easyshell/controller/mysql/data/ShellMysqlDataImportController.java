@@ -19,8 +19,8 @@
 //import cn.oyzh.fx.gui.text.area.MsgTextArea;
 //import cn.oyzh.fx.gui.text.field.NumberTextField;
 //import cn.oyzh.fx.plus.FXConst;
-//import cn.oyzh.fx.plus.chooser.FXChooser;
-//import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+//import cn.oyzh.fx.plus.chooser.FXChooserHelper;
+//import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 //import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 //import cn.oyzh.fx.plus.controller.StageController;
 //import cn.oyzh.fx.plus.controls.box.FXVBox;
@@ -497,8 +497,8 @@
 //    @FXML
 //    private void addFile() {
 //        String fileType = this.fileType.selectedUserData();
-//        FileExtensionFilter filter = FXChooser.extensionFilter(fileType);
-//        File file = FileChooserHelper.choose(I18nHelper.pleaseSelectFile(), filter, this.getWindow());
+//        FileExtensionFilter filter = FXChooserHelper.extensionFilter(fileType);
+//        File file = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), filter, this.getWindow());
 //        if (file != null) {
 //            ShellMysqlDataImportFile importFile = new ShellMysqlDataImportFile();
 //            importFile.setFile(file);

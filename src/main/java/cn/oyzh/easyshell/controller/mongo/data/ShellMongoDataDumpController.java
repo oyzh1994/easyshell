@@ -13,8 +13,8 @@
 //import cn.oyzh.fx.gui.text.area.MsgTextArea;
 //import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
 //import cn.oyzh.fx.plus.FXConst;
-//import cn.oyzh.fx.plus.chooser.FXChooser;
-//import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+//import cn.oyzh.fx.plus.chooser.FXChooserHelper;
+//import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 //import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 //import cn.oyzh.fx.plus.controller.StageController;
 //import cn.oyzh.fx.plus.controls.box.FXVBox;
@@ -161,8 +161,8 @@
 //            } else {
 //                name += "_structure";
 //            }
-//            FileExtensionFilter filter = FXChooser.jsExtensionFilter();
-//            this.dumpFile = FileChooserHelper.save(I18nHelper.saveFile(), name, List.of(filter), this.stage.stage());
+//            FileExtensionFilter filter = FXChooserHelper.jsExtensionFilter();
+//            this.dumpFile = FXChooserHelper.save(I18nHelper.saveFile(), name, List.of(filter), this.stage.stage());
 //            if (this.dumpFile != null) {
 //                FileUtil.touch(this.dumpFile);
 //            }

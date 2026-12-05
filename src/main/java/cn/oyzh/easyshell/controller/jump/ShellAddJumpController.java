@@ -271,7 +271,7 @@ public class ShellAddJumpController extends StageController {
     //  */
     // @FXML
     // private void chooseSSHCertificate() {
-    //     File file = FileChooserHelper.choose(I18nHelper.pleaseSelectFile(), FXChooser.allExtensionFilter());
+    //     File file = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), FXChooserHelper.allExtensionFilter());
     //     if (file != null) {
     //         this.sshCertificate.setText(file.getPath());
     //     }

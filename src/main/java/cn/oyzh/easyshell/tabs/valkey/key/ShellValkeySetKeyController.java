@@ -13,8 +13,7 @@ import cn.oyzh.easyshell.util.valkey.ShellValkeyViewFactory;
 import cn.oyzh.fx.editor.incubator.EditorFormatType;
 import cn.oyzh.fx.editor.incubator.control.EditorFormatTypeTextField;
 import cn.oyzh.fx.gui.svg.label.ExpandListSVGLabel;
-import cn.oyzh.fx.plus.chooser.FXChooser;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
@@ -236,7 +235,7 @@ public class ShellValkeySetKeyController extends ShellValkeyRowKeyController<She
     @FXML
     private void saveBinaryFile() {
         try {
-            File file = FileChooserHelper.save(I18nHelper.saveFile(), this.treeItem.key(), FXChooser.allExtensionFilter(), this.getWindow());
+            File file = FXChooserHelper.save(I18nHelper.saveFile(), this.treeItem.key(), FXChooserHelper.allExtensionFilter(), this.getWindow());
             if (file != null) {
                 ShellValkeySetValue.ValkeySetRow row = this.treeItem.rawValue();
                 byte[] bytes = row.getValue().getBytes();

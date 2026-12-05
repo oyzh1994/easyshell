@@ -496,7 +496,7 @@ public class ShellMongoBucketRecordTabController extends RichTabController {
      */
     @FXML
     private void uploadRecord() {
-        //        File file = FileChooserHelper.choose(I18nHelper.pleaseSelectFile(), FXChooser.allExtensionFilter());
+        //        File file = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), FXChooserHelper.allExtensionFilter());
         //        if (file == null) {
         //            return;
         //        }
@@ -541,11 +541,11 @@ public class ShellMongoBucketRecordTabController extends RichTabController {
         //        String fileName = record.getFileName();
         //        FileExtensionFilter extensionFilter;
         //        if (StringUtil.isNotBlank(extName)) {
-        //            extensionFilter = FXChooser.newExtensionFilter(extName);
+        //            extensionFilter = FXChooserHelper.newExtensionFilter(extName);
         //        } else {
-        //            extensionFilter = FXChooser.allExtensionFilter();
+        //            extensionFilter = FXChooserHelper.allExtensionFilter();
         //        }
-        //        File file = FileChooserHelper.save(I18nHelper.pleaseSelectFile(), fileName, extensionFilter);
+        //        File file = FXChooserHelper.save(I18nHelper.pleaseSelectFile(), fileName, extensionFilter);
         //        if (file == null) {
         //            return;
         //        }

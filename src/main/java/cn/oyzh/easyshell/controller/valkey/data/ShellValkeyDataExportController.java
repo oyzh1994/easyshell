@@ -14,8 +14,7 @@ import cn.oyzh.fx.gui.text.area.MsgTextArea;
 import cn.oyzh.fx.gui.text.area.ReadOnlyTextArea;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
 import cn.oyzh.fx.plus.FXConst;
-import cn.oyzh.fx.plus.chooser.FXChooser;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
@@ -492,7 +491,7 @@ public class ShellValkeyDataExportController extends StageController {
     @FXML
     private void selectFile() {
         String fileType = this.format.selectedUserData();
-        FileExtensionFilter filter = FXChooser.extensionFilter(fileType);
+        FileExtensionFilter filter = FXChooserHelper.extensionFilter(fileType);
         String fileName = "Valkey-" + this.connect.getName();
         if (this.dbIndex != null) {
             fileName += "-db" + this.dbIndex;
@@ -500,7 +499,7 @@ public class ShellValkeyDataExportController extends StageController {
             fileName += "-db" + (this.db.getSelectedIndex() - 1);
         }
         fileName += ShellI18nHelper.redisExportSuffix(fileType);
-        this.exportFile = FileChooserHelper.save(fileName, fileName, filter, this.getWindow());
+        this.exportFile = FXChooserHelper.save(fileName, fileName, filter, this.getWindow());
         if (this.exportFile != null) {
             // 删除文件
             if (this.exportFile.exists()) {

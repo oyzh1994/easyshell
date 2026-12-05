@@ -5,8 +5,7 @@ import cn.oyzh.common.file.FileUtil;
 import cn.oyzh.easyshell.dto.ShellDataExport;
 import cn.oyzh.easyshell.sync.ShellSyncManager;
 import cn.oyzh.fx.plus.FXConst;
-import cn.oyzh.fx.plus.chooser.FXChooser;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -154,9 +153,9 @@ public class ShellDataExportController extends StageController {
      */
     @FXML
     private void selectFile() {
-        FileExtensionFilter filter = FXChooser.jsonExtensionFilter();
+        FileExtensionFilter filter = FXChooserHelper.jsonExtensionFilter();
         String fileName = ShellI18nHelper.dataExportFileName(DateHelper.formatDate());
-        this.exportFile = FileChooserHelper.save(fileName, fileName, filter, this.getWindow());
+        this.exportFile = FXChooserHelper.save(fileName, fileName, filter, this.getWindow());
         if (this.exportFile != null) {
             this.fileName.setText(this.exportFile.getPath());
         } else {

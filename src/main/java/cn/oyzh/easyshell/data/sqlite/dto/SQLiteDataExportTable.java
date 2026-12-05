@@ -3,7 +3,7 @@ package cn.oyzh.easyshell.data.sqlite.dto;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.gui.text.field.SaveFileTextField;
-import cn.oyzh.fx.plus.chooser.FXChooser;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
@@ -269,7 +269,7 @@ public class SQLiteDataExportTable implements DBName {
      */
     private void updateFilePath() {
         if (this.isSelected() || this.getFilePath() != null) {
-            this.setFilePath(FXChooser.getDesktopDirectory() + File.separator + this.fileName());
+            this.setFilePath(FXChooserHelper.getDesktopDirectory() + File.separator + this.fileName());
         }
     }
 

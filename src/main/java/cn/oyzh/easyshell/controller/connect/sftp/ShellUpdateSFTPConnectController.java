@@ -534,7 +534,7 @@ public class ShellUpdateSFTPConnectController extends StageController {
     // */
     //@FXML
     // private void chooseCertificate() {
-    //    File file = FileChooserHelper.choose(I18nHelper.pleaseSelectFile(), FXChooser.allExtensionFilter());
+    //    File file = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), FXChooserHelper.allExtensionFilter());
     //    if (file != null) {
     //        this.certificate.setText(file.getPath());
     //    }

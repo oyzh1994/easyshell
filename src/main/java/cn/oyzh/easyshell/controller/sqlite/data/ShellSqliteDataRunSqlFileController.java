@@ -13,7 +13,7 @@
 //import cn.oyzh.fx.gui.text.field.ChooseFileTextField;
 //import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
 //import cn.oyzh.fx.plus.FXConst;
-//import cn.oyzh.fx.plus.chooser.FXChooser;
+//import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 //import cn.oyzh.fx.plus.controller.StageController;
 //import cn.oyzh.fx.plus.controls.button.FXButton;
 //import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -232,7 +232,7 @@
 //    @Override
 //    public void onStageInitialize(StageAdapter stage) {
 //        super.onStageInitialize(stage);
-//        this.file.setFilter(FXChooser.sqlExtensionFilter());
+//        this.file.setFilter(FXChooserHelper.sqlExtensionFilter());
 //    }
 //}
 //

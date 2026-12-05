@@ -20,7 +20,7 @@
 //import cn.oyzh.fx.db.ui.DBNameComboBox;
 //import cn.oyzh.fx.gui.text.area.MsgTextArea;
 //import cn.oyzh.fx.plus.FXConst;
-//import cn.oyzh.fx.plus.chooser.FXChooser;
+//import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 //import cn.oyzh.fx.plus.controller.StageController;
 //import cn.oyzh.fx.plus.controls.box.FXVBox;
 //import cn.oyzh.fx.plus.controls.button.FXButton;
@@ -388,7 +388,7 @@
 //        if (this.exportTable != null) {
 //            this.exportTable.setSelected(true);
 //            if (this.exportTable.getExtension() == null) {
-//                this.exportTable.setExtension(FXChooser.extensionFilter(this.selectedFileType()));
+//                this.exportTable.setExtension(FXChooserHelper.extensionFilter(this.selectedFileType()));
 //            }
 //            exportTables.add(this.exportTable);
 //            SQLiteTable table = this.dbClient.selectTable(this.exportTable.getName());
@@ -423,7 +423,7 @@
 //                exportTable.setName(table.getName());
 //                exportTable.columns(this.dbClient.selectColumns(table.getName()));
 //                exportTable.setSelected(StringUtil.isNotBlank(this.tableName));
-//                exportTable.setExtension(FXChooser.extensionFilter(this.selectedFileType()));
+//                exportTable.setExtension(FXChooserHelper.extensionFilter(this.selectedFileType()));
 //                exportTables.add(exportTable);
 //                this.tableCombobox.addItem(table);
 //                if (StringUtil.equals(this.tableName, table.getName())) {
@@ -620,7 +620,7 @@
 //    private void applyFileType() {
 //        String type = this.selectedFileType();
 //        for (SQLiteDataExportTable table : this.exportTableView.getItems()) {
-//            table.setExtension(FXChooser.extensionFilter(type));
+//            table.setExtension(FXChooserHelper.extensionFilter(type));
 //        }
 //    }
 //

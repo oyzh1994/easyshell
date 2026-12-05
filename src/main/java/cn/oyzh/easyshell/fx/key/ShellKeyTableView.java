@@ -7,7 +7,7 @@ import cn.oyzh.easyshell.domain.ShellKey;
 import cn.oyzh.easyshell.store.ShellKeyStore;
 import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
-import cn.oyzh.fx.plus.chooser.DirChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.tableview.TableViewMouseSelectHelper;
@@ -141,7 +141,7 @@ public class ShellKeyTableView extends FXTableView<ShellKey> {
             if (key == null) {
                 return;
             }
-            File dir = DirChooserHelper.chooseDesktop(I18nHelper.pleaseSelectDirectory());
+            File dir = FXChooserHelper.chooseDesktop(I18nHelper.pleaseSelectDirectory());
             if (dir == null) {
                 return;
             }

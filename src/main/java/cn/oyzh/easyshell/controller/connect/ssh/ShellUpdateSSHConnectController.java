@@ -780,7 +780,7 @@ public class ShellUpdateSSHConnectController extends StageController {
     // */
     //@FXML
     // private void chooseCertificate() {
-    //    File file = FileChooserHelper.choose(I18nHelper.pleaseSelectFile(), FXChooser.allExtensionFilter());
+    //    File file = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), FXChooserHelper.allExtensionFilter());
     //    if (file != null) {
     //        this.certificate.setText(file.getPath());
     //    }
@@ -791,7 +791,7 @@ public class ShellUpdateSSHConnectController extends StageController {
     //  */
     // @FXML
     // private void chooseBackgroundImage() {
-    //     File file = FileChooserHelper.choose(I18nHelper.pleaseSelectFile(), new FileExtensionFilter("Types", "*.jpeg", "*.jpg", "*.png", "*.gif"));
+    //     File file = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), new FileExtensionFilter("Types", "*.jpeg", "*.jpg", "*.png", "*.gif"));
     //     if (file != null) {
     //         this.backgroundImage.setText(file.getPath());
     //     }

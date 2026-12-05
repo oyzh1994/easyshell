@@ -8,8 +8,7 @@ import cn.oyzh.easyshell.trees.valkey.key.ShellValkeyJsonKeyTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.editor.incubator.EditorUtil;
 import cn.oyzh.fx.gui.text.field.HighlightTextField;
-import cn.oyzh.fx.plus.chooser.FXChooser;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
@@ -123,7 +122,7 @@ public class ShellValkeyJsonKeyController extends ShellValkeyKeyController<Shell
     @FXML
     private void saveBinaryFile() {
         try {
-            File file = FileChooserHelper.save(I18nHelper.saveFile(), this.treeItem.key(), FXChooser.allExtensionFilter(), this.getWindow());
+            File file = FXChooserHelper.save(I18nHelper.saveFile(), this.treeItem.key(), FXChooserHelper.allExtensionFilter(), this.getWindow());
             if (file != null) {
                 Object data = this.treeItem.rawValue();
                 byte[] bytes = new byte[0];

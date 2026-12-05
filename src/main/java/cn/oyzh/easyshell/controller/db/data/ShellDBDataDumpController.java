@@ -14,8 +14,7 @@ import cn.oyzh.fx.db.data.ui.DBDataDumpTypeComboBox;
 import cn.oyzh.fx.gui.text.area.MsgTextArea;
 import cn.oyzh.fx.gui.text.field.ReadOnlyTextField;
 import cn.oyzh.fx.plus.FXConst;
-import cn.oyzh.fx.plus.chooser.FXChooser;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.button.FXButton;
@@ -168,8 +167,8 @@ public class ShellDBDataDumpController extends AbstractShellDBDataController {
                 name += "_structure";
             }
             FileExtensionFilter filter = StringUtil.equalsIgnoreCase(this.capabilities.dumpExtension(), "js")
-                    ? FXChooser.jsExtensionFilter() : FXChooser.sqlExtensionFilter();
-            this.dumpFile = FileChooserHelper.save(I18nHelper.saveFile(), name, List.of(filter), this.stage.stage());
+                    ? FXChooserHelper.jsExtensionFilter() : FXChooserHelper.sqlExtensionFilter();
+            this.dumpFile = FXChooserHelper.save(I18nHelper.saveFile(), name, List.of(filter), this.stage.stage());
             if (this.dumpFile != null) {
                 FileUtil.touch(this.dumpFile);
             }

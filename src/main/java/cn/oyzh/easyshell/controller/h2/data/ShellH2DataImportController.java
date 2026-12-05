@@ -18,8 +18,8 @@
 //import cn.oyzh.fx.gui.text.area.MsgTextArea;
 //import cn.oyzh.fx.gui.text.field.NumberTextField;
 //import cn.oyzh.fx.plus.FXConst;
-//import cn.oyzh.fx.plus.chooser.FXChooser;
-//import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+//import cn.oyzh.fx.plus.chooser.FXChooserHelper;
+//import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 //import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 //import cn.oyzh.fx.plus.controller.StageController;
 //import cn.oyzh.fx.plus.controls.box.FXVBox;
@@ -464,8 +464,8 @@
 //            MessageBox.warn(I18nHelper.pleaseSelectType(), this.getWindow());
 //            return;
 //        }
-//        FileExtensionFilter filter = FXChooser.extensionFilter(fileType);
-//        File selected = FileChooserHelper.choose(I18nHelper.pleaseSelectFile(), filter, this.getWindow());
+//        FileExtensionFilter filter = FXChooserHelper.extensionFilter(fileType);
+//        File selected = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), filter, this.getWindow());
 //        if (selected == null) {
 //            return;
 //        }

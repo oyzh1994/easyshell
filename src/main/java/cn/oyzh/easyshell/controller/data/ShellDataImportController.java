@@ -6,8 +6,7 @@ import cn.oyzh.easyshell.dto.ShellDataExport;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.sync.ShellSyncManager;
 import cn.oyzh.fx.plus.FXConst;
-import cn.oyzh.fx.plus.chooser.FXChooser;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.button.FXButton;
@@ -181,8 +180,8 @@ public class ShellDataImportController extends StageController {
      */
     @FXML
     private void selectFile() {
-        FileExtensionFilter filter = FXChooser.jsonExtensionFilter();
-        this.importFile = FileChooserHelper.choose(I18nHelper.pleaseSelectFile(), filter, this.getWindow());
+        FileExtensionFilter filter = FXChooserHelper.jsonExtensionFilter();
+        this.importFile = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), filter, this.getWindow());
         this.parseFile();
     }
 

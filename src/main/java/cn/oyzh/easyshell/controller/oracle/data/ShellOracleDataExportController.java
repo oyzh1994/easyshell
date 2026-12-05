@@ -21,7 +21,7 @@
 //import cn.oyzh.fx.db.ui.DBNameComboBox;
 //import cn.oyzh.fx.gui.text.area.MsgTextArea;
 //import cn.oyzh.fx.plus.FXConst;
-//import cn.oyzh.fx.plus.chooser.FXChooser;
+//import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 //import cn.oyzh.fx.plus.controller.StageController;
 //import cn.oyzh.fx.plus.controls.box.FXVBox;
 //import cn.oyzh.fx.plus.controls.button.FXButton;
@@ -425,7 +425,7 @@
 //        }
 //        RadioButton button = this.fileType.selectedToggle();
 //        for (ShellOracleDataExportTable exportTable : this.exportTableView.getItems()) {
-//            exportTable.setExtension(FXChooser.extensionFilter(button.getUserData().toString()));
+//            exportTable.setExtension(FXChooserHelper.extensionFilter(button.getUserData().toString()));
 //        }
 //    }
 //

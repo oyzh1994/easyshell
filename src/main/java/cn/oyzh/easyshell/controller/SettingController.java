@@ -1501,18 +1501,18 @@ public class SettingController extends StageController {
     //            if (FileUtil.exists("C:/Program Files/VcXsrv")) {
     //                initDir = "C:/Program Files/VcXsrv";
     //            } else {
-    //                initDir = FXChooser.HOME_DIR.getPath();
+    //                initDir = FXChooserHelper.HOME_DIR.getPath();
     //            }
-    //            dir = DirChooserHelper.choose(I18nHelper.pleaseSelectDirectory(), initDir, null);
+    //            dir = FXChooserHelper.choose(I18nHelper.pleaseSelectDirectory(), initDir, null);
     //
     //        } else if (OSUtil.isMacOS()) {
     //            String initDir;
     //            if (FileUtil.exists("/opt/X11")) {
     //                initDir = "/opt/X11";
     //            } else {
-    //                initDir = FXChooser.HOME_DIR.getPath();
+    //                initDir = FXChooserHelper.HOME_DIR.getPath();
     //            }
-    //            dir = DirChooserHelper.choose(I18nHelper.pleaseSelectDirectory(), initDir, null);
+    //            dir = FXChooserHelper.choose(I18nHelper.pleaseSelectDirectory(), initDir, null);
     //        }
     //        if (dir != null && dir.isDirectory() && dir.exists()) {
     //            this.x11Path.setText(dir.getPath());

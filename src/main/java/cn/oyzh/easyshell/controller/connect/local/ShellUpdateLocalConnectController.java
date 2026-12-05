@@ -204,7 +204,7 @@ public class ShellUpdateLocalConnectController extends StageController {
     //  */
     // @FXML
     // private void chooseBackgroundImage() {
-    //     File file = FileChooserHelper.choose(I18nHelper.pleaseSelectFile(), new FileExtensionFilter("Types", "*.jpeg", "*.jpg", "*.png", "*.gif"));
+    //     File file = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), new FileExtensionFilter("Types", "*.jpeg", "*.jpg", "*.png", "*.gif"));
     //     if (file != null) {
     //         this.backgroundImage.setText(file.getPath());
     //     }

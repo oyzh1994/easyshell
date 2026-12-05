@@ -11,8 +11,7 @@ import cn.oyzh.fx.editor.incubator.EditorUtil;
 import cn.oyzh.fx.gui.combobox.CharsetComboBox;
 import cn.oyzh.fx.gui.tabs.SubTabController;
 import cn.oyzh.fx.gui.text.field.HighlightTextField;
-import cn.oyzh.fx.plus.chooser.FXChooser;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.svg.SVGGlyph;
 import cn.oyzh.fx.plus.controls.tab.FXTab;
 import cn.oyzh.fx.plus.controls.text.FXText;
@@ -136,7 +135,7 @@ public class ShellZKNodeDataTabController extends SubTabController {
     @FXML
     private void saveBinaryFile() {
         try {
-            File file = FileChooserHelper.save(I18nHelper.saveFile(), "", FXChooser.allExtensionFilter(), this.getWindow());
+            File file = FXChooserHelper.save(I18nHelper.saveFile(), "", FXChooserHelper.allExtensionFilter(), this.getWindow());
             if (file != null) {
                 FileUtil.writeBytes(this.activeItem().getNodeData(), file);
                 MessageBox.info(I18nHelper.operationSuccess(), this.getWindow());

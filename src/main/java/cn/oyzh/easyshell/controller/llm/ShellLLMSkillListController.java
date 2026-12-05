@@ -12,7 +12,7 @@ import cn.oyzh.easyshell.util.llm.ShellLLMListSearchUtil;
 import cn.oyzh.fx.plus.FXConst;
 import cn.oyzh.fx.gui.svg.glyph.RefreshSVGGlyph;
 import cn.oyzh.fx.gui.text.field.ClearableTextField;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -118,7 +118,7 @@ public class ShellLLMSkillListController extends StageController {
         if (skill == null) {
             return;
         }
-        File target = FileChooserHelper.save(
+        File target = FXChooserHelper.save(
                 I18nResourceBundle.i18nString("shell.llm.skill.export"),
                 skill.getName() + ".zip",
                 new FileExtensionFilter("ZIP", "*.zip"),

@@ -12,8 +12,7 @@ import cn.oyzh.easyshell.zk.ShellZKClientUtil;
 import cn.oyzh.fx.gui.combobox.CharsetComboBox;
 import cn.oyzh.fx.gui.text.area.MsgTextArea;
 import cn.oyzh.fx.plus.FXConst;
-import cn.oyzh.fx.plus.chooser.FXChooser;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
@@ -387,9 +386,9 @@ public class ShellZKDataExportController extends StageController {
     @FXML
     private void selectFile() {
         String fileType = this.format.selectedUserData();
-        FileExtensionFilter filter = FXChooser.extensionFilter(fileType);
+        FileExtensionFilter filter = FXChooserHelper.extensionFilter(fileType);
         String fileName = ShellI18nHelper.zkExportFileName(this.connect.getName(), fileType);
-        this.exportFile = FileChooserHelper.save(fileName, fileName, filter, this.getWindow());
+        this.exportFile = FXChooserHelper.save(fileName, fileName, filter, this.getWindow());
         if (this.exportFile != null) {
             // 删除文件
             if (this.exportFile.exists()) {

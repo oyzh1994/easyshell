@@ -22,7 +22,7 @@ import cn.oyzh.fx.db.data.ui.DBDataTxtIdentifierComboBox;
 import cn.oyzh.fx.db.ui.DBNameComboBox;
 import cn.oyzh.fx.gui.text.area.MsgTextArea;
 import cn.oyzh.fx.plus.FXConst;
-import cn.oyzh.fx.plus.chooser.FXChooser;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -466,7 +466,7 @@ public class ShellDBDataExportController extends AbstractShellDBDataController {
         }
         RadioButton button = this.fileType.selectedToggle();
         for (ShellDataExportTable exportTable : this.exportTableView.getItems()) {
-            exportTable.setExtension(FXChooser.extensionFilter(button.getUserData().toString()));
+            exportTable.setExtension(FXChooserHelper.extensionFilter(button.getUserData().toString()));
         }
     }
 

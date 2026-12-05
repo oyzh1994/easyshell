@@ -34,7 +34,7 @@ import cn.oyzh.fx.gui.tabs.RichTabController;
 import cn.oyzh.fx.gui.tabs.RichTabPane;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.controls.button.FXButton;
 import cn.oyzh.fx.plus.controls.button.FXCheckBox;
@@ -1451,7 +1451,7 @@ public class ShellHttpRequestTabController extends RichTabController {
             String extension = this.responseBodyExtension();
             FileExtensionFilter filter = new FileExtensionFilter(
                     extension.toUpperCase(Locale.ROOT), "*." + extension);
-            File file = FileChooserHelper.save(I18nHelper.saveFile(), "response." + extension,
+            File file = FXChooserHelper.save(I18nHelper.saveFile(), "response." + extension,
                     filter, this.getWindow());
             if (file != null) {
                 file = this.ensureResponseBodyExtension(file, extension);

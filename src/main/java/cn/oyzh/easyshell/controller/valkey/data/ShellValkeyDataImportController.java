@@ -10,8 +10,7 @@ import cn.oyzh.easyshell.util.ShellClientUtil;
 import cn.oyzh.fx.gui.text.area.MsgTextArea;
 import cn.oyzh.fx.gui.text.field.NumberTextField;
 import cn.oyzh.fx.plus.FXConst;
-import cn.oyzh.fx.plus.chooser.FXChooser;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import cn.oyzh.fx.plus.controller.StageController;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
@@ -349,8 +348,8 @@ public class ShellValkeyDataImportController extends StageController {
     @FXML
     private void selectFile() {
         String fileType = this.format.selectedUserData();
-        FileExtensionFilter filter = FXChooser.extensionFilter(fileType);
-        this.importFile = FileChooserHelper.choose(I18nHelper.pleaseSelectFile(), filter, this.getWindow());
+        FileExtensionFilter filter = FXChooserHelper.extensionFilter(fileType);
+        this.importFile = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), filter, this.getWindow());
         if (this.importFile != null) {
             this.fileName.setText(this.importFile.getPath());
         } else {

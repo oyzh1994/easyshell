@@ -13,7 +13,7 @@
 // import cn.oyzh.fx.gui.combobox.CharsetComboBox;
 // import cn.oyzh.fx.gui.text.area.MsgTextArea;
 // import cn.oyzh.fx.plus.FXConst;
-// import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+// import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 // import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 // import cn.oyzh.fx.plus.controller.StageController;
 // import cn.oyzh.fx.plus.controls.button.FXButton;
@@ -146,7 +146,7 @@
 //     @FXML
 //     private void chooseFile() {
 //         FileExtensionFilter filter1 = new FileExtensionFilter("JSON files|TXT files", "*.json", "*.txt");
-//         File file = FileChooserHelper.choose(I18nHelper.chooseFile(), filter1);
+//         File file = FXChooserHelper.choose(I18nHelper.chooseFile(), filter1);
 //         // 解析文件
 //         this.parseFile(file);
 //     }

@@ -2,8 +2,7 @@ package cn.oyzh.easyshell.fx.driver;
 
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
-import cn.oyzh.fx.plus.chooser.DirChooserHelper;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.chooser.FileExtensionFilter;
 import javafx.geometry.Bounds;
 import javafx.scene.control.ContextMenu;
@@ -33,7 +32,7 @@ public class ShellDriverPathField extends ChooseTextField {
         ContextMenu menu = new ContextMenu();
         MenuItem fileItem = new MenuItem(ShellI18nHelper.driverChooseFile());
         fileItem.setOnAction(event -> {
-            File file = FileChooserHelper.choose(ShellI18nHelper.driverChooseFile(),
+            File file = FXChooserHelper.choose(ShellI18nHelper.driverChooseFile(),
                     new FileExtensionFilter("JAR", "*.jar"), this.getWindow());
             if (file != null) {
                 this.setText(file.getAbsolutePath());
@@ -41,7 +40,7 @@ public class ShellDriverPathField extends ChooseTextField {
         });
         MenuItem dirItem = new MenuItem(ShellI18nHelper.driverChooseDir());
         dirItem.setOnAction(event -> {
-            File dir = DirChooserHelper.choose(ShellI18nHelper.driverChooseDir(), null, this.getWindow());
+            File dir = FXChooserHelper.chooseFolder(ShellI18nHelper.driverChooseDir(), this.getWindow());
             if (dir != null) {
                 this.setText(dir.getAbsolutePath());
             }

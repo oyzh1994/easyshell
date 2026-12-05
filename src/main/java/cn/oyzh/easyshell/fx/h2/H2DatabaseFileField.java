@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.fx.h2;
 
 import cn.oyzh.fx.gui.text.field.ChooseTextField;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.window.StageManager;
 import cn.oyzh.i18n.I18nResourceBundle;
 
@@ -26,7 +26,7 @@ public class H2DatabaseFileField extends ChooseTextField {
      * 选择 H2 MVStore 主文件。实际文件名必须以 {@code .mv.db} 结尾。
      */
     public void selectDatabaseFile() {
-        File file = FileChooserHelper.choose(I18nResourceBundle.i18nString("shell.h2.openFileTitle"), this.getWindow());
+        File file = FXChooserHelper.choose(I18nResourceBundle.i18nString("shell.h2.openFileTitle"), this.getWindow());
         if (file != null) {
             this.setText(file.getAbsolutePath());
             this.setTipText(file.getAbsolutePath());

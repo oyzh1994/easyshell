@@ -23,9 +23,7 @@ import cn.oyzh.easyshell.util.ShellViewFactory;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.svg.glyph.UploadSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.file.FolderSVGGlyph;
-import cn.oyzh.fx.plus.chooser.DirChooserHelper;
-import cn.oyzh.fx.plus.chooser.FXChooser;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.table.FXTableView;
 import cn.oyzh.fx.plus.event.FXEventListener;
 import cn.oyzh.fx.plus.information.MessageBox;
@@ -975,7 +973,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
      */
     public void uploadFile() {
         try {
-            List<File> files = FileChooserHelper.chooseMultiple(I18nHelper.pleaseSelectFile(), FXChooser.allExtensionFilter(), this.getWindow());
+            List<File> files = FXChooserHelper.chooseMultiple(I18nHelper.pleaseSelectFile(), FXChooserHelper.allExtensionFilter(), this.getWindow());
             this.uploadFile(files);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -988,7 +986,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
      */
     public void uploadFolder() {
         try {
-            File file = DirChooserHelper.choose(I18nHelper.pleaseSelectDirectory());
+            File file = FXChooserHelper.choose(I18nHelper.pleaseSelectDirectory());
             this.uploadFile(file);
         } catch (Exception ex) {
             ex.printStackTrace();
@@ -1078,7 +1076,7 @@ public abstract class ShellFileTableView<C extends ShellFileClient<E>, E extends
         if (CollectionUtil.isEmpty(files)) {
             return;
         }
-        File dir = DirChooserHelper.chooseDownload(I18nHelper.pleaseSelectDirectory());
+        File dir = FXChooserHelper.chooseDownload(I18nHelper.pleaseSelectDirectory());
         if (dir != null && dir.isDirectory() && dir.exists()) {
             String[] fileArr = dir.list();
             // 检查文件是否存在

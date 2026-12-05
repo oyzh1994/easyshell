@@ -38,7 +38,7 @@ import cn.oyzh.fx.gui.svg.glyph.SettingSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.StopSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.file.FileSVGGlyph;
 import cn.oyzh.fx.gui.svg.glyph.llm.SendSVGGlyph;
-import cn.oyzh.fx.plus.chooser.FileChooserHelper;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.fx.plus.controls.box.FXHBox;
 import cn.oyzh.fx.plus.controls.box.FXVBox;
 import cn.oyzh.fx.plus.controls.button.FXButton;
@@ -1254,7 +1254,7 @@ public class LLMView extends FXSplitPane {
      * 执行choose文件处理
      */
     private void chooseFile() {
-        File file = FileChooserHelper.choose(I18nHelper.pleaseSelectFile(), this.getWindow());
+        File file = FXChooserHelper.choose(I18nHelper.pleaseSelectFile(), this.getWindow());
         if (file != null) {
             this.setSelectedFile(file);
         }
