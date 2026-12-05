@@ -140,6 +140,33 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     protected DBConnManager connManager;
 
+    // ===== 连接与属性 =====
+
+    /**
+     * 构造MariaDB客户端
+     *
+     * @param shellConnect 连接信息
+     */
+    public ShellMariadbClient(ShellConnect shellConnect) {
+        this.shellConnect = shellConnect;
+        this.addStateListener(this.stateListener);
+    }
+
+    /**
+     * 获取方言
+     *
+     * @return 方言
+     */
+    @Override
+    public DBDialect dialect() {
+        return DBDialect.MARIADB;
+    }
+
+    /**
+     * 获取连接管理器
+     *
+     * @return 连接管理器
+     */
     @Override
     public DBConnManager getConnManager() {
         if (this.connManager == null) {
@@ -153,6 +180,11 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     private Map<String, Object> properties;
 
+    /**
+     * 获取属性列表
+     *
+     * @return 结果映射
+     */
     @Override
     public Map<String, Object> getProperties() {
         if (this.properties == null) {
@@ -171,26 +203,153 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      */
     private final ChangeListener<ShellConnState> stateListener = (state1, state2, state3) -> ShellBaseClient.super.onStateChanged(state3);
 
-    @Override
-    public ObjectProperty<ShellConnState> stateProperty() {
-        return this.state;
-    }
-
     /**
-     * 构造MariaDB客户端
+     * 判断是否只读
      *
-     * @param shellConnect 连接信息
+     * @return 是否只读
      */
-    public ShellMariadbClient(ShellConnect shellConnect) {
-        this.shellConnect = shellConnect;
-        this.addStateListener(this.stateListener);
-    }
-
     @Override
     public boolean isReadonly() {
         return this.shellConnect.isReadonly();
     }
 
+    /**
+     * 关闭对象
+     */
+    @Override
+    public void close() {
+        try {
+            IOUtil.close(this.connManager);
+            IOUtil.close(this.jumpForwarder);
+            this.state.set(ShellConnState.CLOSED);
+            this.removeStateListener(this.stateListener);
+            this.connManager = null;
+            this.jumpForwarder = null;
+            this.closeProxyTunnel();
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            JulLog.warn("Mariadb client close error.", ex);
+        }
+    }
+
+    /**
+     * 关闭对象
+     */
+    private void closeProxyTunnel() {
+        if (this.proxyTunnel != null) {
+            this.proxyTunnel.close();
+            this.proxyTunnel = null;
+        }
+    }
+
+    /**
+     * 获取连接信息
+     *
+     * @return 连接信息
+     */
+    @Override
+    public ShellConnect getShellConnect() {
+        return this.shellConnect;
+    }
+
+    /**
+     * 初始化客户端
+     */
+    protected void initClient() {
+        String host = this.initHost();
+        // 连接地址
+        String ip = host.split(":")[0];
+        int port = Integer.parseInt(host.split(":")[1]);
+        // 连接配置
+        DBConnConfig connConfig = new DBConnConfig();
+        ShellDBProviderConfig.apply(connConfig, this.shellConnect, "MARIADB");
+        connConfig.setHost(ip);
+        connConfig.setPort(port);
+        connConfig.setUser(this.shellConnect.getUser());
+        connConfig.setPassword(this.shellConnect.getPassword());
+        // 环境参数
+        connConfig.setEnv(this.shellConnect.getEnvironment());
+        // 代理处理
+        if (this.shellConnect.isEnableProxy()) {
+            ShellProxyConfig proxyConfig = this.shellConnect.getProxyConfig();
+            this.closeProxyTunnel();
+            try {
+                this.proxyTunnel = new ShellDBProxyTunnel(proxyConfig, ip, port,
+                        this.shellConnect.connectTimeOutMs());
+                int localPort = this.proxyTunnel.start();
+                connConfig.setHost("127.0.0.1");
+                connConfig.setPort(localPort);
+                if (this.jumpForwarder != null) {
+                    connConfig.setHost(ip);
+                }
+            } catch (IOException ex) {
+                throw new RuntimeException("Failed to start MariaDB proxy tunnel", ex);
+            }
+        }
+        this.getConnManager().setConfig(connConfig);
+    }
+
+    /**
+     * 初始化主机地址，开启跳板时通过SSH端口转发获取本地主机地址
+     *
+     * @return 主机地址
+     */
+    private String initHost() {
+        // 连接地址
+        String host;
+        // 初始化跳板转发
+        if (this.shellConnect.isEnableJump()) {
+            if (this.jumpForwarder == null) {
+                this.jumpForwarder = new SSHJumpForwarder();
+            }
+            // 初始化跳板配置
+            List<ShellJumpConfig> jumpConfigs = this.shellConnect.getEnableJumpConfigs();
+            // 转换为目标连接
+            SSHConnect target = new SSHConnect();
+            target.setHost(this.shellConnect.hostIp());
+            target.setPort(this.shellConnect.hostPort());
+            // 执行连接
+            int localPort = this.jumpForwarder.forward(jumpConfigs, target);
+            // 连接信息
+            host = "127.0.0.1:" + localPort;
+        } else {// 直连
+            if (this.jumpForwarder != null) {
+                IOUtil.close(this.jumpForwarder);
+                this.jumpForwarder = null;
+            }
+            // 连接信息
+            host = this.shellConnect.hostIp() + ":" + this.shellConnect.hostPort();
+        }
+        return host;
+    }
+
+    /**
+     * 判断是否已连接
+     *
+     * @return 是否已连接
+     */
+    @Override
+    public boolean isConnected() {
+        try {
+            if (this.connManager == null) {
+                return false;
+            }
+            Connection connection = this.getConnManager().connection();
+            if (connection == null) {
+                return false;
+            }
+            return !connection.isClosed() && connection.isValid(Math.max(1, this.getConnManager().getConnectTimeout()));
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        return false;
+    }
+
+    /**
+     * 启动对象
+     *
+     * @param timeout 参数
+     */
     @Override
     public void start(int timeout) throws Throwable {
         if (this.isConnected() || this.isConnecting()) {
@@ -231,1148 +390,14 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-    @Override
-    public ShellConnect getShellConnect() {
-        return this.shellConnect;
-    }
-
     /**
-     * 初始化主机地址，开启跳板时通过SSH端口转发获取本地主机地址
+     * 状态属性
      *
-     * @return 主机地址
-     */
-    private String initHost() {
-        // 连接地址
-        String host;
-        // 初始化跳板转发
-        if (this.shellConnect.isEnableJump()) {
-            if (this.jumpForwarder == null) {
-                this.jumpForwarder = new SSHJumpForwarder();
-            }
-            // 初始化跳板配置
-            List<ShellJumpConfig> jumpConfigs = this.shellConnect.getEnableJumpConfigs();
-            // 转换为目标连接
-            SSHConnect target = new SSHConnect();
-            target.setHost(this.shellConnect.hostIp());
-            target.setPort(this.shellConnect.hostPort());
-            // 执行连接
-            int localPort = this.jumpForwarder.forward(jumpConfigs, target);
-            // 连接信息
-            host = "127.0.0.1:" + localPort;
-        } else {// 直连
-            if (this.jumpForwarder != null) {
-                IOUtil.close(this.jumpForwarder);
-                this.jumpForwarder = null;
-            }
-            // 连接信息
-            host = this.shellConnect.hostIp() + ":" + this.shellConnect.hostPort();
-        }
-        return host;
-    }
-
-    /**
-     * 初始化客户端
-     */
-    protected void initClient() {
-        String host = this.initHost();
-        // 连接地址
-        String ip = host.split(":")[0];
-        int port = Integer.parseInt(host.split(":")[1]);
-        // 连接配置
-        DBConnConfig connConfig = new DBConnConfig();
-        ShellDBProviderConfig.apply(connConfig, this.shellConnect, "MARIADB");
-        connConfig.setHost(ip);
-        connConfig.setPort(port);
-        connConfig.setUser(this.shellConnect.getUser());
-        connConfig.setPassword(this.shellConnect.getPassword());
-        // 环境参数
-        connConfig.setEnv(this.shellConnect.getEnvironment());
-        // 代理处理
-        if (this.shellConnect.isEnableProxy()) {
-            ShellProxyConfig proxyConfig = this.shellConnect.getProxyConfig();
-            this.closeProxyTunnel();
-            try {
-                this.proxyTunnel = new ShellDBProxyTunnel(proxyConfig, ip, port,
-                        this.shellConnect.connectTimeOutMs());
-                int localPort = this.proxyTunnel.start();
-                connConfig.setHost("127.0.0.1");
-                connConfig.setPort(localPort);
-                if (this.jumpForwarder != null) {
-                    connConfig.setHost(ip);
-                }
-            } catch (IOException ex) {
-                throw new RuntimeException("Failed to start MariaDB proxy tunnel", ex);
-            }
-        }
-        this.getConnManager().setConfig(connConfig);
-    }
-
-    @Override
-    public void close() {
-        try {
-            IOUtil.close(this.connManager);
-            IOUtil.close(this.jumpForwarder);
-            this.state.set(ShellConnState.CLOSED);
-            this.removeStateListener(this.stateListener);
-            this.connManager = null;
-            this.jumpForwarder = null;
-            this.closeProxyTunnel();
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            JulLog.warn("Mariadb client close error.", ex);
-        }
-    }
-
-    private void closeProxyTunnel() {
-        if (this.proxyTunnel != null) {
-            this.proxyTunnel.close();
-            this.proxyTunnel = null;
-        }
-    }
-
-    @Override
-    public boolean isConnected() {
-        try {
-            if (this.connManager == null) {
-                return false;
-            }
-            Connection connection = this.getConnManager().connection();
-            if (connection == null) {
-                return false;
-            }
-            return !connection.isClosed() && connection.isValid(Math.max(1, this.getConnManager().getConnectTimeout()));
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-        return false;
-    }
-
-    //    /**
-    //     * db是否连接中
-    //     *
-    //     * @return 结果
-    //     */
-    //    public boolean isConnecting() {
-    //        return this.getState() == ShellConnState.CONNECTING;
-    //    }
-
-    @Override
-    public int tableSize(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        try {
-            int size = 0;
-            Connection connection = this.connection(database, schema);
-            DatabaseMetaData metaData = connection.getMetaData();
-            ResultSet resultSet = metaData.getTables(null, dbName, "%", TABLE_TYPES);
-            DBUtil.printMetaData(resultSet);
-            while (resultSet.next()) {
-                if (ShellMariadbUtil.checkTableType(resultSet, dbName)) {
-                    size++;
-                }
-            }
-            IOUtil.close(resultSet);
-            return size;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        // int size = 0;
-        // try {
-        //     Connection connection = this.connection(dbName);
-        //     String sql = """
-        //             SELECT
-        //                 COUNT(*)
-        //             FROM
-        //                 information_schema.TABLES
-        //             WHERE
-        //                 TABLE_SCHEMA = ?
-        //             AND
-        //                 TABLE_TYPE = 'BASE TABLE'
-        //             OR
-        //                 TABLE_TYPE = 'TABLE'
-        //             OR
-        //                 TABLE_TYPE = 'SYSTEM VIEW'
-        //             OR
-        //                 TABLE_TYPE = 'SYSTEM TABLE'
-        //             """;
-        //     DBUtil.printSql(sql);
-        //     PreparedStatement statement = connection.prepareStatement(sql);
-        //     statement.setString(1, dbName);
-        //     ResultSet resultSet = statement.executeQuery();
-        //     DBUtil.printMetaData(resultSet);
-        //     if (resultSet.next()) {
-        //         size = resultSet.getInt(1);
-        //     }
-        //     IOUtil.close(resultSet);
-        // } catch (Exception ex) {
-        //     ex.printStackTrace();
-        //     throw new ShellException(ex);
-        // }
-        // return size;
-    }
-
-    @Override
-    public int viewSize(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        try {
-            int size = 0;
-            Connection connection = this.connection(database, schema);
-            DatabaseMetaData metaData = connection.getMetaData();
-            ResultSet resultSet = metaData.getTables(null, dbName, "%", VIEW_TYPES);
-            DBUtil.printMetaData(resultSet);
-            while (resultSet.next()) {
-                if (ShellMariadbUtil.checkViewType(resultSet, dbName)) {
-                    size++;
-                }
-            }
-            IOUtil.close(resultSet);
-            return size;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 执行SQL语句
-     *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param sql      SQL语句
-     * @return 执行结果
+     * @return 属性
      */
     @Override
-    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String database, String schema, String sql) {
-        String dbName = this.scopeOf(database, schema);
-        DBQueryResults<ShellMariadbExecuteResult> results = new DBQueryResults<>();
-        Connection connection = null;
-        try {
-            this.printSql(sql);
-            DBSqlParser parser = DBSqlParser.getParser(sql, this.dialect());
-            List<String> list = parser.parseSql();
-            connection = this.connection(database, schema);
-            connection.setAutoCommit(false);
-            Statement statement = connection.createStatement();
-            for (String execSql : list) {
-                ShellMariadbExecuteResult result = new ShellMariadbExecuteResult();
-                result.setContent(execSql);
-                try {
-                    long startTime = System.nanoTime();
-                    boolean isQuery = statement.execute(execSql);
-                    if (isQuery) {
-                        ResultSet resultSet = statement.getResultSet();
-                        result.setFullColumn(parser.isFullColumn(execSql));
-                        result.parseResult(resultSet, connection, !parser.isSelect(execSql));
-                        IOUtil.close(resultSet);
-                        result.setSuccess(true);
-                    } else {
-                        int updateCount = statement.getUpdateCount();
-                        result.setUpdateCount(updateCount);
-                        result.setSuccess(true);
-                    }
-                    long endTime = System.nanoTime();
-                    result.setUsed(endTime - startTime);
-                } catch (SQLException ex) {
-                    result.setMsg(ex.toString());
-                }
-                results.addResult(result);
-            }
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            DBUtil.rollback(connection);
-            results.parseError(ex);
-        }
-        return results;
-    }
-
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 执行SQL语句
-//     *
-//     * @param dbName 数据库名称
-//     * @param sql    SQL语句
-//     * @return 执行结果
-//     */
-//    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String dbName, String sql) {
-//        return this.executeSql(dbName, null, sql);
-//    }
-
-
-//    /**
-//     * 执行SQL语句
-//     *
-//     * @param sql SQL语句
-//     * @return 执行结果
-//     */
-//    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String sql) {
-//        return this.executeSql(null, sql);
-//    }
-
-    @Override
-    public int procedureSize(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        // int size = 0;
-        // try {
-        //     Connection connection = this.connection(dbName, schema);
-        //     DatabaseMetaData metaData = connection.getMetaData();
-        //     ResultSet resultSet = metaData.getProcedures(dbName, schema, "%");
-        //     DBUtil.printMetaData(resultSet);
-        //     while (resultSet.next()) {
-        //         if (ShellMariadbUtil.checkProcedureType(resultSet, dbName)) {
-        //             size++;
-        //         }
-        //     }
-        //     IOUtil.close(resultSet);
-        // } catch (Exception ex) {
-        //     ex.printStackTrace();
-        //     throw new ShellException(ex);
-        // }
-        // return size;
-        int size = 0;
-        try {
-            Connection connection = this.connection(database, schema);
-            String sql = """
-                    SELECT
-                        COUNT(*)
-                    FROM
-                        information_schema.ROUTINES
-                    WHERE
-                        ROUTINE_SCHEMA = ?
-                    AND
-                        ROUTINE_TYPE = 'PROCEDURE';
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, dbName);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            if (resultSet.next()) {
-                size = resultSet.getInt(1);
-            }
-            IOUtil.close(resultSet);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        return size;
-    }
-
-    @Override
-    public int functionSize(String database, String schema) {
-        String dbName = this.scopeOf(database, schema);
-        // int size = 0;
-        // try {
-        //     Connection connection = this.connection(dbName, schema);
-        //     DatabaseMetaData metaData = connection.getMetaData();
-        //     ResultSet resultSet = metaData.getFunctions(dbName, schema, "%");
-        //     DBUtil.printMetaData(resultSet);
-        //     if (resultSet.next()) {
-        //         if (ShellMariadbUtil.checkFunctionType(resultSet, dbName)) {
-        //             size++;
-        //         }
-        //     }
-        //     IOUtil.close(resultSet);
-        // } catch (Exception ex) {
-        //     ex.printStackTrace();
-        //     throw new ShellException(ex);
-        // }
-        // return size;
-        int size = 0;
-        try {
-            Connection connection = this.connection(database, schema);
-            String sql = """
-                    SELECT
-                        COUNT(*)
-                    FROM
-                        information_schema.ROUTINES
-                    WHERE
-                        ROUTINE_SCHEMA = ?
-                    AND
-                        ROUTINE_TYPE = 'FUNCTION';
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, dbName);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            if (resultSet.next()) {
-                size = resultSet.getInt(1);
-            }
-            IOUtil.close(resultSet);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        return size;
-    }
-
-    /**
-     * 修改函数
-     *
-     * @param param 参数
-     */
-    @Override
-    public void alertFunction(DBFunctionAlertParam<?> param) {
-        Connection connection = null;
-        try {
-            connection = this.connection(param.getDbName(), null);
-            connection.setAutoCommit(false);
-            List<String> list = MariadbFunctionAlertSqlGenerator.generateSql(param);
-            Statement statement = connection.createStatement();
-            for (String sql : list) {
-                this.printSql(sql);
-                statement.executeUpdate(sql);
-            }
-            connection.commit();
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            DBUtil.rollback(connection);
-            throw new ShellException(ex);
-        }
-    }
-
-    //    /**
-    //     * 查询触发器列表
-    //     *
-    //     * @param database  库名称
-    //     * @param schema    模式名称
-    //     * @param tableName 表名称
-    //     * @return 结果
-    //     */
-    //    public DBObjects<MariadbTrigger> selectTriggers(String database, String schema, String tableName) {
-    //        String dbName = this.scopeOf(database, schema);
-    //        DBTriggerSelectParam param = new DBTriggerSelectParam(dbName, null, null);
-    //        param.setFull(true);
-    //        param.setDbName(dbName);
-    //        param.setTableName(tableName);
-    //        return this.selectTriggers(param);
-    //    }
-
-
-    //    /**
-    //     * 查询触发器列表
-    //     *
-    //     * @param dbName 数据库名称
-    //     * @return 结果
-    //     */
-    //    public List<MariadbTrigger> selectTriggers(String dbName) {
-    //        try {
-    //            String sql = """
-    //                    SELECT
-    //                        TRIGGER_NAME,
-    //                        ACTION_TIMING,
-    //                        ACTION_STATEMENT,
-    //                        EVENT_MANIPULATION,
-    //                        EVENT_OBJECT_TABLE
-    //                    FROM
-    //                        INFORMATION_SCHEMA.TRIGGERS
-    //                    WHERE
-    //                        TRIGGER_SCHEMA = ?
-    //                    """;
-    //            this.printSql(sql);
-    //            PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql);
-    //            statement.setString(1, dbName);
-    //            ResultSet resultSet = statement.executeQuery();
-    //            List<MariadbTrigger> list = new ArrayList<>();
-    //            while (resultSet.next()) {
-    //                MariadbTrigger trigger = new MariadbTrigger();
-    //                String name = resultSet.getString("TRIGGER_NAME");
-    //                String timing = resultSet.getString("ACTION_TIMING");
-    //                String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
-    //                String manipulation = resultSet.getString("EVENT_MANIPULATION");
-    //                String actionStatement = resultSet.getString("ACTION_STATEMENT");
-    //                trigger.setName(name);
-    //                trigger.setTableName(tableName);
-    //                trigger.setDefinition(actionStatement);
-    //                trigger.setPolicy(timing, manipulation);
-    //                list.add(trigger);
-    //            }
-    //            IOUtil.close(resultSet);
-    //            IOUtil.close(statement);
-    //            return list;
-    //        } catch (Exception ex) {
-    //            throw new ShellException(ex);
-    //        }
-    //    }
-
-    /**
-     * 查询触发器列表
-     *
-     * @param param 参数
-     * @return 结果
-     */
-    @Override
-    public DBObjects<MariadbTrigger> selectTriggers(DBTriggerSelectParam param) {
-        try {
-            String dbName = param.getDbName();
-            PreparedStatement statement;
-            Connection connection = this.connection(dbName, null);
-            if (param.getTableName() == null) {
-                String sql = """
-                        SELECT
-                            TRIGGER_NAME,
-                            ACTION_TIMING,
-                            ACTION_STATEMENT,
-                            EVENT_MANIPULATION,
-                            EVENT_OBJECT_TABLE
-                        FROM
-                            INFORMATION_SCHEMA.TRIGGERS
-                        WHERE
-                            TRIGGER_SCHEMA = ?
-                        """;
-                this.printSql(sql);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, dbName);
-            } else {
-                String sql = """
-                        SELECT
-                            TRIGGER_NAME,
-                            ACTION_TIMING,
-                            ACTION_STATEMENT,
-                            EVENT_OBJECT_TABLE,
-                            EVENT_MANIPULATION
-                        FROM
-                            INFORMATION_SCHEMA.TRIGGERS
-                        WHERE
-                            TRIGGER_SCHEMA = ?
-                        AND
-                            EVENT_OBJECT_TABLE = ?
-                        """;
-                this.printSql(sql);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, dbName);
-                statement.setString(2, param.getTableName());
-            }
-
-            ResultSet resultSet = statement.executeQuery();
-            DBObjects<MariadbTrigger> list = new DBObjects<>();
-            while (resultSet.next()) {
-                MariadbTrigger trigger = new MariadbTrigger();
-                String name = resultSet.getString("TRIGGER_NAME");
-                String timing = resultSet.getString("ACTION_TIMING");
-                String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
-                String manipulation = resultSet.getString("EVENT_MANIPULATION");
-                String actionStatement = resultSet.getString("ACTION_STATEMENT");
-                trigger.setName(name);
-                trigger.setTableName(tableName);
-                trigger.setDefinition(actionStatement);
-                trigger.setPolicy(timing, manipulation);
-                if (param.isFull()) {
-                    trigger.setCreateDefinition(this.showCreateTrigger(dbName, null, name));
-                }
-                list.add(trigger);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return list;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    @Override
-    public String selectVersion() {
-        if (this.hasProperty("version")) {
-            return this.getProperty("version");
-        }
-        String version = "";
-        try {
-            Connection conn = this.getConnManager().connection();
-            Statement stmt = conn.createStatement();
-            ResultSet resultSet = stmt.executeQuery("SELECT VERSION()");
-            if (resultSet.next()) {
-                version = resultSet.getString(1);
-            }
-            this.putProperty("version", version);
-            IOUtil.close(resultSet);
-            IOUtil.close(stmt);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return version;
-    }
-
-    @Override
-    public String selectProduct() {
-        if (this.hasProperty("product")) {
-            return this.getProperty("product");
-        }
-        String product = "";
-        try {
-            Connection conn = this.getConnManager().connection();
-            Statement stmt = conn.createStatement();
-            ResultSet resultSet = stmt.executeQuery("SELECT @@version_comment AS db_product");
-            if (resultSet.next()) {
-                product = resultSet.getString(1);
-            }
-            this.putProperty("product", product);
-            IOUtil.close(resultSet);
-            IOUtil.close(stmt);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return product;
-    }
-
-    /**
-     * 创建方言的事件模型
-     *
-     * @return 事件实例
-     */
-    @Override
-    public DBEvent newEvent() {
-        return new MariadbEvent();
-    }
-
-    @Override
-    public boolean isSupportFeature(DBFeature feature) {
-        try {
-            if (feature == DBFeature.EVENT) {
-                return true;
-            }
-            // 检查约束
-            if (feature == DBFeature.CHECK) {
-                String version = this.selectVersion();
-                // mariadb
-                if (StringUtil.containsIgnoreCase(version, "mariadb")) {
-                    return true;
-                }
-                // 最低支持版本8.0.16
-                String[] arr = version.split("\\.");
-                if (Integer.parseInt(arr[0]) < 8) {
-                    return false;
-                }
-                if (Integer.parseInt(arr[0]) > 8) {
-                    return true;
-                }
-                if (Integer.parseInt(arr[0]) == 8 && arr.length >= 2) {
-                    return Integer.parseInt(arr[1]) > 0;
-                }
-                if (Integer.parseInt(arr[0]) == 8 && arr.length >= 3) {
-                    return Integer.parseInt(arr[2]) >= 16;
-                }
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-        return false;
-    }
-
-//    @Override
-//    public boolean isSupportCheckFeature() {
-//        return this.isSupportFeature(DBFeature.CHECK);
-//    }
-
-//    @Override
-//    public boolean isSupportEventFeature() {
-//        return this.isSupportFeature(DBFeature.EVENT);
-//    }
-
-    @Override
-    public Long getGeneratedKeys(Statement statement) throws Exception {
-        ResultSet rs = statement.getGeneratedKeys();
-        Long newId = null;
-        if (rs.next()) {
-            newId = rs.getLong(1);
-        } else {
-            IOUtil.close(statement);
-            String sql = "SELECT LAST_INSERT_ID();";
-            statement = statement.getConnection().createStatement();
-            ResultSet resultSet = statement.executeQuery(sql);
-            if (resultSet.next()) {
-                newId = resultSet.getLong(1);
-            }
-            IOUtil.close(statement);
-            IOUtil.close(resultSet);
-        }
-        IOUtil.close(rs);
-        return newId;
-    }
-
-    /**
-     * 表类型集合
-     */
-    public static final String[] TABLE_TYPES = new String[]{"TABLE", "SYSTEM TABLE", "SYSTEM VIEW", "GLOBAL TEMPORARY", "LOCAL TEMPORARY", "ALIAS", "SYNONYM"};
-
-    /**
-     * 视图类型集合
-     */
-    public static final String[] VIEW_TYPES = new String[]{"VIEW"};
-
-    //    /**
-    //     * 查询表列表(简要信息)
-    //     *
-    //     * @param database 库名称
-    //     * @param schema   模式名称
-    //     * @return 表列表
-    //     */
-    //    public List<MariadbTable> selectTablesSimple(String database, String schema) {
-    //        String dbName = this.scopeOf(database, schema);
-    //        DBTableSelectParam param = new DBTableSelectParam(dbName, null);
-    //        param.setFull(false);
-    //        param.setDbName(dbName);
-    //        return this.selectTables(param);
-    //    }
-
-    /**
-     * 查询表列表
-     *
-     * @param param 参数
-     * @return 表列表
-     */
-    @Override
-    public List<MariadbTable> selectTables(DBTableSelectParam param) {
-        try {
-            String dbName = param.getDbName();
-            List<MariadbTable> tables = new ArrayList<>();
-            Connection connection = this.connection(dbName, null);
-            //if (param.isFull()) {
-            String sql = """
-                    SELECT
-                        `AUTO_INCREMENT`, `ROW_FORMAT`, `TABLE_COLLATION`, `TABLE_NAME`, `TABLE_COMMENT`, `ENGINE`
-                    FROM
-                        information_schema.TABLES
-                    WHERE
-                        `TABLE_SCHEMA` = ?
-                    AND
-                        `TABLE_TYPE` != 'VIEW'
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, dbName);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            while (resultSet.next()) {
-                MariadbTable table = new MariadbTable();
-                String tableEngine = resultSet.getString("ENGINE");
-                String tableName = resultSet.getString("TABLE_NAME");
-                String rowFormat = resultSet.getString("ROW_FORMAT");
-                Long autoIncrement = resultSet.getLong("AUTO_INCREMENT");
-                String tableComment = resultSet.getString("TABLE_COMMENT");
-                String tableCollation = resultSet.getString("TABLE_COLLATION");
-                if (param.isFull()) {
-                    String showCreateTable = this.showCreateTable(dbName, null, tableName);
-                    table.setCreateDefinition(showCreateTable);
-                }
-                table.setDbName(dbName);
-                table.setName(tableName);
-                table.setEngine(tableEngine);
-                table.setRowFormat(rowFormat);
-                table.setComment(tableComment);
-                table.setAutoIncrement(autoIncrement);
-                table.setCharsetAndCollation(tableCollation);
-                tables.add(table);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            //} else {
-            //    DatabaseMetaData metaData = connection.getMetaData();
-            //    ResultSet resultSet = metaData.getTables(null, null, "%", TABLE_TYPES);
-            //    while (resultSet.next()) {
-            //        if (ShellMariadbUtil.checkTableType(resultSet, dbName)) {
-            //            MariadbTable table = new MariadbTable();
-            //            table.setDbName(dbName);
-            //            String remarks = resultSet.getString("REMARKS");
-            //            String tableName = resultSet.getString("TABLE_NAME");
-            //            table.setName(tableName);
-            //            table.setComment(remarks);
-            //            tables.add(table);
-            //        }
-            //    }
-            //    IOUtil.close(resultSet);
-            //}
-            DBName.sortItems(tables);
-            return tables;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 查询字段
-     *
-     * @param param 参数
-     * @return 结果
-     */
-    @Override
-    public List<MariadbColumn> selectColumns(DBColumnSelectParam param) {
-        try {
-            String dbName = param.getDbName();
-            String tableName = param.getTableName();
-            DBColumns<MariadbColumn> columns = new DBColumns<>();
-            Connection connection = this.connection(dbName, null);
-            String sql = "SHOW FULL COLUMNS FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
-            PreparedStatement statement = connection.prepareStatement(sql);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            int position = 0;
-            while (resultSet.next()) {
-                String key = resultSet.getString("Key");
-                String type = resultSet.getString("Type");
-                String field = resultSet.getString("Field");
-                Object def = resultSet.getObject("Default");
-                String extra = resultSet.getString("Extra");
-                String nullable = resultSet.getString("Null");
-                String comment = resultSet.getString("Comment");
-                String collation = resultSet.getString("COLLATION");
-
-                MariadbColumn column = new MariadbColumn();
-                column.parseKey(key);
-                column.setType(type);
-                column.parseExtra(extra);
-                // 普通列没有生成列相关Extra，也要记录明确初始状态，供表设计判断类型切换。
-                column.setGenerated(column.isGenerated());
-                column.setGeneratedStorage(column.getGeneratedStorage());
-                column.parseCollation(collation);
-
-                column.setName(field);
-                column.setDbName(dbName);
-                column.setComment(comment);
-                column.setDefaultValue(def);
-                column.setPosition(position++);
-                column.setTableName(tableName);
-                column.setNullable("yes".equalsIgnoreCase(nullable));
-                columns.add(column);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            String generationSql = """
-                    SELECT COLUMN_NAME, GENERATION_EXPRESSION
-                    FROM INFORMATION_SCHEMA.COLUMNS
-                    WHERE TABLE_SCHEMA = ?
-                    AND TABLE_NAME = ?
-                    """;
-            PreparedStatement generationStatement = connection.prepareStatement(generationSql);
-            generationStatement.setString(1, dbName);
-            generationStatement.setString(2, tableName);
-            ResultSet generationResult = generationStatement.executeQuery();
-            while (generationResult.next()) {
-                MariadbColumn column = columns.column(generationResult.getString("COLUMN_NAME"));
-                if (column != null && column.isGenerated()) {
-                    String expression = generationResult.getString("GENERATION_EXPRESSION");
-                    if (StringUtil.isNotBlank(expression)) {
-                        column.setGeneratedExpression(expression);
-                    }
-                }
-            }
-            IOUtil.close(generationResult);
-            IOUtil.close(generationStatement);
-            // MariaDB的INFORMATION_SCHEMA会丢失补充平面字符，优先使用SHOW CREATE TABLE覆盖表达式。
-            String createSql = ShellMariadbHelper.showCreateTable(connection, dbName, tableName);
-            for (MariadbColumn column : columns) {
-                if (ShellMariadbHelper.isJsonColumn(createSql, column.getName())) {
-                    column.typeProperty().set("JSON");
-                    column.setSize(null);
-                }
-                if (column.isGenerated()) {
-                    String expression = ShellMariadbHelper.extractGeneratedExpression(
-                            createSql, column.getName());
-                    if (StringUtil.isNotBlank(expression)) {
-                        column.setGeneratedExpression(expression);
-                    }
-                }
-            }
-            // 返回排序后的数据
-            return new ArrayList<>(columns.sortOfPosition());
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 查询记录列表
-     *
-     * @param param 参数
-     * @return 记录列表
-     */
-    @Override
-    public List<MariadbRecord> selectRecords(DBRecordSelectParam<?, ?> p) {
-        @SuppressWarnings("unchecked")
-        DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = (DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey>) p;
-        try {
-            Connection connection = this.connection(param.getDbName(), null);
-            StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(param.getDbName(), param.getTableName(), this.dialect()));
-            String filterCondition = DBUtil.buildCondition(param.getFilters());
-            if (StringUtil.isNotBlank(filterCondition)) {
-                builder.append(" WHERE ").append(filterCondition);
-            }
-            if (param.hasPageControl()) {
-                builder.append(" LIMIT ")
-                        .append(param.getStart())
-                        .append(",")
-                        .append(param.getLimit());
-            }
-            String sql = builder.toString();
-            this.printSql(sql);
-            Statement statement = connection.createStatement();
-            ResultSet resultSet = statement.executeQuery(sql);
-            DBUtil.printMetaData(resultSet);
-            List<MariadbRecord> records = new ArrayList<>();
-            List<MariadbColumn> columns;
-            if (param.getColumns() != null) {
-                columns = param.getColumns();
-            } else {
-                columns = ShellMariadbHelper.parseColumns(resultSet);
-            }
-            while (resultSet.next()) {
-                MariadbRecord record = new MariadbRecord(columns, param.isReadonly());
-                for (MariadbColumn column : columns) {
-                    Object data = resultSet.getObject(column.getName());
-                    // 获取几何值
-                    if (column.supportGeometry()) {
-                        data = ShellMariadbHelper.getGeometryString(connection, data);
-                    }
-                    data = ShellMariadbDataUtil.valueStandardization(column, data);
-                    record.putValue(column, data);
-                }
-                records.add(record);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return records;
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 查询记录数量
-     *
-     * @param param 参数
-     * @return 记录数量
-     */
-    @Override
-    public long selectRecordCount(DBRecordSelectParam<?, ?> p) {
-        @SuppressWarnings("unchecked")
-        DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = (DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey>) p;
-        long count = 0;
-        try {
-            Connection connection = this.connection(param.getDbName(), null);
-            StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ");
-            builder.append(DBUtil.wrap(param.getDbName(), param.getTableName(), this.dialect()));
-            String filterCondition = DBUtil.buildCondition(param.getFilters());
-            if (StringUtil.isNotBlank(filterCondition)) {
-                builder.append(" WHERE ").append(filterCondition);
-            }
-            String sql = builder.toString();
-            this.printSql(sql);
-            Statement statement = connection.createStatement();
-            ResultSet resultSet = statement.executeQuery(sql);
-            if (resultSet.next()) {
-                count = resultSet.getLong(1);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        return count;
-    }
-
-    /**
-     * 插入记录
-     *
-     * @param param 参数
-     * @return 受影响行数
-     */
-    @Override
-    public long insertRecord(DBRecordInsertParam<?> p) {
-        @SuppressWarnings("unchecked")
-        DBRecordInsertParam<?> param = (DBRecordInsertParam<?>) p;
-        if (param == null || param.getRecord() == null) {
-            return 0;
-        }
-        try {
-            StringBuilder builder = new StringBuilder();
-            builder.append("INSERT INTO ")
-                    .append(DBUtil.wrap(param.getDbName(), param.getTableName(), this.dialect()))
-                    .append("(");
-            List<String> columnNames = new ArrayList<>(param.getRecord().columns());
-            for (String column : columnNames) {
-                builder.append(DBUtil.wrap(column, this.dialect())).append(",");
-            }
-            StringUtil.deleteLast(builder);
-            builder.append(")");
-            builder.append(" VALUES(");
-            for (String column : columnNames) {
-                if (param.getRecord().isTypeGeometry(column)) {
-                    builder.append("ST_GeomFromText(?),");
-                } else {
-                    builder.append("?,");
-                }
-            }
-            StringUtil.deleteLast(builder);
-            builder.append(")");
-            String sql = builder.toString();
-            this.printSql(sql);
-            Connection connection = this.connection(param.getDbName(), null);
-            PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
-            int index = 1;
-            for (String colName : columnNames) {
-                DBUtil.setVal(statement, valueForBinding(param.getRecord(), colName), index++);
-            }
-            int count = statement.executeUpdate();
-            MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
-            // 处理自动递增值
-            if (primaryKey != null && primaryKey.shouldReturnData()) {
-                Long newId = this.getGeneratedKeys(statement);
-                primaryKey.setReturnData(newId);
-            }
-            IOUtil.close(statement);
-            return count;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 删除记录
-     *
-     * @param param 参数
-     * @return 受影响行数
-     */
-    @Override
-    public long deleteRecord(DBRecordDeleteParam<?> p) {
-        @SuppressWarnings("unchecked")
-        DBRecordDeleteParam<?> param = (DBRecordDeleteParam<?>) p;
-        try {
-            int updateCount;
-            String dbName = param.getDbName();
-            String tableName = param.getTableName();
-            Connection connection = this.connection(dbName, null);
-            StringBuilder builder = new StringBuilder();
-            builder.append("DELETE FROM ")
-                    .append(DBUtil.wrap(dbName, tableName, this.dialect()))
-                    .append(" WHERE ");
-            if (param.getPrimaryKey() == null) {
-                DBRecordData recordData = param.getRecord();
-                boolean first = true;
-                for (String colName : recordData.notNullColumns()) {
-                    if (first) {
-                        first = false;
-                    } else {
-                        builder.append(" AND ");
-                    }
-                    builder.append(DBUtil.wrap(colName, this.dialect()))
-                            .append(" = ?");
-                }
-                builder.append(" LIMIT 1");
-                String sql = builder.toString();
-                this.printSql(sql);
-                PreparedStatement statement = connection.prepareStatement(sql);
-                int index = 1;
-                // 设置参数
-                for (String colName : recordData.notNullColumns()) {
-                    DBUtil.setVal(statement, valueForBinding(recordData, colName), index++);
-                }
-                updateCount = DBUtil.executeUpdate(statement);
-            } else {
-                MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
-                        .append(" = ?");
-                String sql = builder.toString();
-                this.printSql(sql);
-                PreparedStatement statement = connection.prepareStatement(sql);
-                DBUtil.setVal(statement, primaryKey.originalData(), 1);
-                updateCount = DBUtil.executeUpdate(statement);
-                IOUtil.close(statement);
-            }
-            return updateCount;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 更新记录
-     *
-     * @param param 参数
-     * @return 受影响行数
-     */
-    @Override
-    public long updateRecord(DBRecordUpdateParam<?> p) {
-        @SuppressWarnings("unchecked")
-        DBRecordUpdateParam<?> param = (DBRecordUpdateParam<?>) p;
-        try {
-            int updateCount;
-            String dbName = param.getDbName();
-            String tableName = param.getTableName();
-            DBRecordData recordData = param.getUpdateRecord();
-            List<String> updateColumns = new ArrayList<>(recordData.columns());
-            StringBuilder builder = new StringBuilder();
-            builder.append("UPDATE ")
-                    .append(DBUtil.wrap(dbName, tableName, this.dialect()))
-                    .append(" SET ");
-            for (String column : updateColumns) {
-                if (recordData.isTypeGeometry(column)) {
-                    builder.append(DBUtil.wrap(column, this.dialect())).append(" = ST_GeomFromText(?),");
-                } else {
-                    builder.append(DBUtil.wrap(column, this.dialect())).append(" = ?,");
-                }
-            }
-            builder.deleteCharAt(builder.length() - 1);
-            builder.append(" WHERE ");
-            Connection connection = this.connection(dbName, null);
-            if (param.getPrimaryKey() == null) {
-                DBRecordData originalRecordData = param.getRecord();
-                List<String> originalColumns = new ArrayList<>(originalRecordData.columns());
-                // 参数
-                boolean first = true;
-                for (String column : originalColumns) {
-                    if (first) {
-                        first = false;
-                    } else {
-                        builder.append(" AND ");
-                    }
-                    builder.append(DBUtil.wrap(column, this.dialect())).append(" = ?");
-                }
-                builder.append(" LIMIT 1");
-                int index = 1;
-                String sql = builder.toString();
-                this.printSql(sql);
-                PreparedStatement statement = connection.prepareStatement(sql);
-                // 设置值
-                for (String colName : updateColumns) {
-                    DBUtil.setVal(statement, valueForBinding(recordData, colName), index++);
-                }
-                // 设置参数
-                for (String colName : originalColumns) {
-                    DBUtil.setVal(statement, valueForBinding(originalRecordData, colName), index++);
-                }
-                updateCount = DBUtil.executeUpdate(statement);
-                IOUtil.close(statement);
-            } else {
-                MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
-                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect())).append(" = ?");
-                builder.append(" LIMIT 1");
-                String sql = builder.toString();
-                this.printSql(sql);
-                DBUtil.printData(recordData);
-                PreparedStatement statement = connection.prepareStatement(sql);
-                int index = 1;
-                // 设置值
-                for (String colName : updateColumns) {
-                    DBUtil.setVal(statement, valueForBinding(recordData, colName), index++);
-                }
-                // 设置参数
-                DBUtil.setVal(statement, primaryKey.originalData(), index);
-                updateCount = DBUtil.executeUpdate(statement);
-                IOUtil.close(statement);
-            }
-            return updateCount;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
+    public ObjectProperty<ShellConnState> stateProperty() {
+        return this.state;
     }
 
     /**
@@ -1391,208 +416,13 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         return recordData.value(columnName);
     }
 
-    /**
-     * 查询表的建表语句
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 建表语句
-     */
-    @Override
-    public String showCreateTable(DBTable table) {
-        String database = table.getDbName();
-        String schema = table.getSchema();
-        String tableName = table.getName();
-        String dbName = this.scopeOf(database, schema);
-        try {
-            Connection connection = this.connection(database, schema);
-            String sql = "SHOW CREATE TABLE " + DBUtil.wrap(tableName, this.dialect());
-            this.printSql(sql);
-            Statement stmt = connection.createStatement();
-            ResultSet resultSet = stmt.executeQuery(sql);
-            String createDefinition = "";
-            if (resultSet.next()) {
-                createDefinition = resultSet.getString(2);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(stmt);
-            return createDefinition;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
+    // ===== 库与模式 =====
 
     /**
-     * 查询视图的建视图语句
+     * 查询数据库列表
      *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param viewName 视图名称
-     * @return 建视图语句
+     * @return 数据库，不存在时返回 {@code null}
      */
-    @Override
-    public String showCreateView(DBView view) {
-        String database = view.getDbName();
-        String schema = view.getSchema();
-        String viewName = view.getName();
-        String dbName = this.scopeOf(database, schema);
-        try {
-            Connection connection = this.connection(database, schema);
-            String sql = "SHOW CREATE VIEW " + DBUtil.wrap(viewName, this.dialect());
-            this.printSql(sql);
-            Statement statement = connection.createStatement();
-            ResultSet resultSet = statement.executeQuery(sql);
-            String createDefinition = "";
-            if (resultSet.next()) {
-                createDefinition = resultSet.getString("Create View");
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return createDefinition;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 查询函数的建函数语句
-     *
-     * @param database     库名称
-     * @param schema       模式名称
-     * @param functionName 函数名称
-     * @return 建函数语句
-     */
-    @Override
-    public String showCreateFunction(DBFunction function) {
-        String database = function.getDbName();
-        String schema = function.getSchema();
-        String functionName = function.getName();
-        String dbName = this.scopeOf(database, schema);
-        try {
-            Connection connection = this.connection(database, schema);
-            String sql = "SHOW CREATE FUNCTION " + DBUtil.wrap(functionName, this.dialect());
-            this.printSql(sql);
-            Statement statement = connection.createStatement();
-            ResultSet resultSet = statement.executeQuery(sql);
-            String createDefinition = "";
-            if (resultSet.next()) {
-                createDefinition = resultSet.getString("Create Function");
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return createDefinition;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 查询过程的建过程语句
-     *
-     * @param database      库名称
-     * @param schema        模式名称
-     * @param procedureName 过程名称
-     * @return 建过程语句
-     */
-    @Override
-    public String showCreateProcedure(DBProcedure procedure) {
-        String database = procedure.getDbName();
-        String schema = procedure.getSchema();
-        String procedureName = procedure.getName();
-        String dbName = this.scopeOf(database, schema);
-        try {
-            Connection connection = this.connection(database, schema);
-            String sql = "SHOW CREATE PROCEDURE " + DBUtil.wrap(procedureName, this.dialect());
-            this.printSql(sql);
-            Statement statement = connection.createStatement();
-            ResultSet resultSet = statement.executeQuery(sql);
-            String createDefinition = "";
-            if (resultSet.next()) {
-                createDefinition = resultSet.getString("Create Procedure");
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return createDefinition;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 查询触发器的建触发器语句
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @return 建触发器语句
-     */
-    @Override
-    public String showCreateTrigger(DBTrigger trigger) {
-        String database = trigger.getDbName();
-        String schema = trigger.getSchema();
-        String triggerName = trigger.getName();
-        String dbName = this.scopeOf(database, schema);
-        try {
-            Connection connection = this.connection(database, schema);
-            String sql = "SHOW CREATE TRIGGER " + DBUtil.wrap(triggerName, this.dialect());
-            this.printSql(sql);
-            Statement statement = connection.createStatement();
-            // 执行SQL查询并获取结果集
-            ResultSet resultSet = statement.executeQuery(sql);
-            String createDefinition = "";
-            if (resultSet.next()) {
-                createDefinition = resultSet.getString("Sql Original Statement");
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return createDefinition;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 查询支持的存储引擎列表
-     *
-     * @return 存储引擎列表
-     */
-    public List<String> engines() {
-        if (this.hasProperty("engines")) {
-            return this.getProperty("engines");
-        }
-        try {
-            List<String> engines = new ArrayList<>();
-            String sql = """
-                    SELECT
-                        ENGINE
-                    FROM
-                        information_schema.ENGINES
-                    WHERE
-                        SUPPORT = 'YES'
-                    OR
-                        SUPPORT = 'DEFAULT'
-                    """;
-            this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
-            ResultSet resultSet = statement.executeQuery(sql);
-            DBUtil.printMetaData(resultSet);
-            while (resultSet.next()) {
-                engines.add(resultSet.getString(1));
-            }
-            IOUtil.close(statement);
-            this.putProperty("engines", engines);
-            return engines;
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-    }
-
     @Override
     public List<MariadbDatabase> selectDatabases() {
         try {
@@ -1612,6 +442,128 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             return list;
         } catch (Exception ex) {
             ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 查询数据库
+     *
+     * @param dbName 数据库名称
+     * @return 数据库
+     */
+    @Override
+    public MariadbDatabase database(String dbName) {
+        try {
+            MariadbDatabase database = new MariadbDatabase();
+            database.setName(dbName);
+            database.setCharsetAndCollation(this.databaseCollation(dbName));
+            return database;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 判断数据库是否存在
+     *
+     * @param dbName 数据库名称
+     * @return 是否存在
+     */
+    @Override
+    public boolean existDatabase(String dbName) {
+        boolean result = false;
+        try {
+            DatabaseMetaData metaData = this.getConnManager().connection().getMetaData();
+            // 执行查询操作，检查数据库是否存在
+            ResultSet resultSet = metaData.getCatalogs();
+            while (resultSet.next()) {
+                String catalogName = resultSet.getString("TABLE_CAT");
+                if (catalogName.equals(dbName)) {
+                    result = true;
+                    break;
+                }
+            }
+            IOUtil.close(resultSet);
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+        return result;
+    }
+
+    /**
+     * 创建数据库
+     *
+     * @param database 数据库
+     */
+    public void createDatabase(MariadbDatabase database) {
+        try {
+            StringBuilder builder = new StringBuilder("CREATE DATABASE ");
+            builder.append(DBUtil.wrap(database.getName(), this.dialect()));
+            if (StringUtil.isNotBlank(database.getCharset())) {
+                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(database.getCharset(), DBDialect.MARIADB));
+            }
+            if (StringUtil.isNotBlank(database.getCollation())) {
+                builder.append(" COLLATE ").append(DBUtil.wrapData(database.getCollation(), DBDialect.MARIADB));
+            }
+            String sql = builder.toString();
+            this.printSql(sql);
+            Statement statement = this.getConnManager().connection().createStatement();
+            statement.execute(sql);
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 修改数据库
+     *
+     * @param database 数据库
+     * @return 是否修改成功
+     */
+    public boolean alterDatabase(MariadbDatabase database) {
+        try {
+            // 无变化
+            if (database.getCharset() == null && database.getCollation() == null) {
+                return true;
+            }
+            StringBuilder builder = new StringBuilder("ALTER DATABASE ").append(DBUtil.wrap(database.getName(), this.dialect()));
+            if (database.getCharset() != null) {
+                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(database.getCharset(), DBDialect.MARIADB));
+            }
+            if (database.getCollation() != null) {
+                builder.append(" COLLATE ").append(DBUtil.wrapData(database.getCollation(), DBDialect.MARIADB));
+            }
+            String sql = builder.toString();
+            this.printSql(sql);
+            Statement statement = this.getConnManager().connection().createStatement();
+            statement.execute(sql);
+            IOUtil.close(statement);
+            return true;
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 删除数据库
+     *
+     * @param dbName 数据库名称
+     * @return 是否删除成功
+     */
+    @Override
+    public boolean dropDatabase(String dbName) {
+        try {
+            String sql = "DROP DATABASE IF EXISTS " + DBUtil.wrap(dbName, this.dialect());
+            this.printSql(sql);
+            Statement statement = this.getConnManager().connection().createStatement();
+            statement.executeUpdate(sql);
+            IOUtil.close(statement);
+            return true;
+        } catch (Exception ex) {
             throw new ShellException(ex);
         }
     }
@@ -1639,24 +591,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询数据库
-     *
-     * @param dbName 数据库名称
-     * @return 数据库
-     */
-    @Override
-    public MariadbDatabase database(String dbName) {
-        try {
-            MariadbDatabase database = new MariadbDatabase();
-            database.setName(dbName);
-            database.setCharsetAndCollation(this.databaseCollation(dbName));
-            return database;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
+    // ===== 表 =====
 
     //    /**
     //     * 查询表(简要信息)
@@ -1750,6 +685,475 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
+
+    //    /**
+    //     * 查询表列表(简要信息)
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @return 表列表
+    //     */
+    //    public List<MariadbTable> selectTablesSimple(String database, String schema) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        DBTableSelectParam param = new DBTableSelectParam(dbName, null);
+    //        param.setFull(false);
+    //        param.setDbName(dbName);
+    //        return this.selectTables(param);
+    //    }
+
+    /**
+     * 查询表列表
+     *
+     * @param param 参数
+     * @return 表列表
+     */
+    @Override
+    public List<MariadbTable> selectTables(DBTableSelectParam param) {
+        try {
+            String dbName = param.getDbName();
+            List<MariadbTable> tables = new ArrayList<>();
+            Connection connection = this.connection(dbName, null);
+            //if (param.isFull()) {
+            String sql = """
+                    SELECT
+                        `AUTO_INCREMENT`, `ROW_FORMAT`, `TABLE_COLLATION`, `TABLE_NAME`, `TABLE_COMMENT`, `ENGINE`
+                    FROM
+                        information_schema.TABLES
+                    WHERE
+                        `TABLE_SCHEMA` = ?
+                    AND
+                        `TABLE_TYPE` != 'VIEW'
+                    """;
+            this.printSql(sql);
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setString(1, dbName);
+            ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            while (resultSet.next()) {
+                MariadbTable table = new MariadbTable();
+                String tableEngine = resultSet.getString("ENGINE");
+                String tableName = resultSet.getString("TABLE_NAME");
+                String rowFormat = resultSet.getString("ROW_FORMAT");
+                Long autoIncrement = resultSet.getLong("AUTO_INCREMENT");
+                String tableComment = resultSet.getString("TABLE_COMMENT");
+                String tableCollation = resultSet.getString("TABLE_COLLATION");
+                if (param.isFull()) {
+                    String showCreateTable = this.showCreateTable(dbName, null, tableName);
+                    table.setCreateDefinition(showCreateTable);
+                }
+                table.setDbName(dbName);
+                table.setName(tableName);
+                table.setEngine(tableEngine);
+                table.setRowFormat(rowFormat);
+                table.setComment(tableComment);
+                table.setAutoIncrement(autoIncrement);
+                table.setCharsetAndCollation(tableCollation);
+                tables.add(table);
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            //} else {
+            //    DatabaseMetaData metaData = connection.getMetaData();
+            //    ResultSet resultSet = metaData.getTables(null, null, "%", TABLE_TYPES);
+            //    while (resultSet.next()) {
+            //        if (ShellMariadbUtil.checkTableType(resultSet, dbName)) {
+            //            MariadbTable table = new MariadbTable();
+            //            table.setDbName(dbName);
+            //            String remarks = resultSet.getString("REMARKS");
+            //            String tableName = resultSet.getString("TABLE_NAME");
+            //            table.setName(tableName);
+            //            table.setComment(remarks);
+            //            tables.add(table);
+            //        }
+            //    }
+            //    IOUtil.close(resultSet);
+            //}
+            DBName.sortItems(tables);
+            return tables;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 创建表
+     *
+     * @param param 参数
+     */
+    @Override
+    public void createTable(DBTableCreateParam<?> p) {
+        DBTableCreateParam<?> param = (DBTableCreateParam<?>) p;
+        Connection connection = null;
+        try {
+            String dbName = param.dbName();
+            connection = this.connection(dbName, null);
+            Statement statement = connection.createStatement();
+            List<String> sqlList = MariadbTableCreateSqlGenerator.generateSql(param);
+            connection.setAutoCommit(false);
+            for (String sql : sqlList) {
+                this.printSql(sql);
+                statement.executeUpdate(sql);
+            }
+            connection.commit();
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            DBUtil.rollback(connection);
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 修改表
+     *
+     * @param param 参数
+     */
+    @Override
+    public void alertTable(DBTableAlertParam<?> param) {
+        Connection connection = null;
+        try {
+            List<String> sqlList = MariadbTableAlertSqlGenerator.generateSql(param);
+            // 无变化
+            if (CollectionUtil.isEmpty(sqlList)) {
+                return;
+            }
+            String dbName = param.getTable().getDbName();
+            connection = this.connection(dbName, null);
+            connection.setAutoCommit(false);
+            Statement statement = connection.createStatement();
+            for (String sql : sqlList) {
+                this.printSql(sql);
+                statement.executeUpdate(sql);
+            }
+            connection.commit();
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            DBUtil.rollback(connection);
+            throw new ShellException(ex);
+        }
+    }
+
+    //@Deprecated
+    //public boolean existTable(String dbName, String tableName) {
+    //    boolean result;
+    //    try {
+    //        DatabaseMetaData metaData = this.connection(dbName, null).getMetaData();
+    //        ResultSet resultSet = metaData.getTables(null, dbName, tableName, TABLE_TYPES);
+    //        DBUtil.printMetaData(resultSet);
+    //        result = resultSet.next();
+    //        IOUtil.close(resultSet);
+    //    } catch (Exception ex) {
+    //        throw new ShellException(ex);
+    //    }
+    //    return result;
+    //}
+
+    /**
+     * 重命名表
+     *
+     * @param database     库名称
+     * @param schema       模式名称
+     * @param oldTableName 原表名称
+     * @param newTableName 新表名称
+     */
+    @Override
+    public void renameTable(String database, String schema, String oldTableName, String newTableName) {
+        String dbName = this.scopeOf(database, schema);
+        try {
+            StringBuilder builder = new StringBuilder("RENAME TABLE ");
+            builder.append(DBUtil.wrap(dbName, oldTableName, this.dialect()))
+                    .append(" TO ")
+                    .append(DBUtil.wrap(dbName, newTableName, this.dialect()));
+            String sql = builder.toString();
+            Connection connection = this.connection(database, schema);
+            Statement statement = connection.createStatement();
+            this.printSql(sql);
+            statement.execute(sql);
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    // public ShellConnect getDbConnect() {
+    //     return dbConnect;
+    // }
+
+    /**
+     * 克隆表
+     *
+     * @param database 库名称，可为空
+     * @param schema 模式名称，可为空
+     * @param tableName 表名称
+     * @param newTableName 新表名称
+     * @param includeRecord 参数
+     * @return 结果
+     */
+    @Override
+    public String cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
+        String dbName = this.scopeOf(database, schema);
+        // // 查询表
+        // DBTableSelectParam selectTableParam = new DBTableSelectParam();
+        // selectTableParam.setFull(true);
+        // selectTableParam.setDbName(dbName);
+        // selectTableParam.setTableName(tableName);
+        // MariadbTable table = this.selectTable(selectTableParam);
+        // 查询检查
+        List<MariadbCheck> checks = this.selectChecks(dbName, null, tableName);
+        // // 查询索引
+        // DBObjects<MariadbIndex> indexes = this.indexes(dbName, tableName);
+        // 查询触发器
+        List<MariadbTrigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(dbName, null, tableName));
+        // 查询外键
+        List<MariadbForeignKey> foreignKeys = this.selectForeignKeys(dbName, null, tableName);
+        // // 查询字段
+        // DBColumnSelectParam selectColumnParam = new DBColumnSelectParam();
+        // selectColumnParam.setDbName(dbName);
+        // selectColumnParam.setTableName(tableName);
+        // DBColumns<MariadbColumn> columns = this.selectColumns(selectColumnParam);
+        if (checks != null) {
+            for (MariadbCheck check : checks) {
+                check.setName(check.getName() + DBUtil.genCloneName());
+                check.clearStatus();
+                check.clearOriginalData();
+                check.setCreated(true);
+            }
+        }
+        if (triggers != null) {
+            for (MariadbTrigger trigger : triggers) {
+                trigger.setName(trigger.getName() + DBUtil.genCloneName());
+                trigger.clearStatus();
+                trigger.clearOriginalData();
+                trigger.setCreated(true);
+            }
+        }
+        // if (indexes != null) {
+        //     for (MariadbIndex index : indexes) {
+        //         index.setName(index.getName() + ShellMariadbUtil.genCloneName());
+        //     }
+        // }
+        if (foreignKeys != null) {
+            for (MariadbForeignKey foreignKey : foreignKeys) {
+                foreignKey.setName(foreignKey.getName() + DBUtil.genCloneName());
+                foreignKey.clearStatus();
+                foreignKey.clearOriginalData();
+                foreignKey.setCreated(true);
+            }
+        }
+        try {
+            Connection connection = this.connection(database, schema);
+
+            // 克隆基本的表结构
+            String sql = "CREATE TABLE " + DBUtil.wrap(dbName, newTableName, this.dialect())
+                    + " LIKE " + DBUtil.wrap(dbName, tableName, this.dialect());
+            this.printSql(sql);
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.execute();
+            IOUtil.close(stmt);
+            MariadbTable table = new MariadbTable();
+            table.setDbName(dbName);
+            table.setName(newTableName);
+
+            // 克隆表结构的检查、外键、触发器
+            DBTableAlertParam<MariadbTable> alertTableParam = new DBTableAlertParam<>(table);
+            alertTableParam.setTable(table);
+            alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new DBColumnSelectParam(dbName, null, newTableName))));
+            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new DBIndexSelectParam(dbName, null, newTableName))));
+            alertTableParam.setChecks(DBChecks.of(checks));
+            alertTableParam.setTriggers(DBTriggers.of(triggers));
+            alertTableParam.setForeignKeys(DBForeignKeys.of(foreignKeys));
+            this.alertTable(alertTableParam);
+
+            // 克隆数据
+            if (includeRecord) {
+                sql = "INSERT INTO " + DBUtil.wrap(dbName, newTableName, this.dialect())
+                        + " SELECT * FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
+                this.printSql(sql);
+                stmt = connection.prepareStatement(sql);
+                stmt.execute();
+                IOUtil.close(stmt);
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+        return newTableName;
+    }
+
+        /**
+     * 清空表数据
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     */
+    @Override
+    public void clearTable(String database, String schema, String tableName) {
+        String dbName = this.scopeOf(database, schema);
+        try {
+            Statement statement = this.connection(database, schema).createStatement();
+            String sql = "DELETE FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
+            this.printSql(sql);
+            statement.executeUpdate(sql);
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 截断表
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     */
+    @Override
+    public void truncateTable(String database, String schema, String tableName) {
+        String dbName = this.scopeOf(database, schema);
+        try {
+            Statement statement = this.connection(database, schema).createStatement();
+            String sql = "TRUNCATE TABLE " + DBUtil.wrap(dbName, tableName, this.dialect());
+            this.printSql(sql);
+            statement.executeUpdate(sql);
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 删除表
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     */
+    @Override
+    public void dropTable(String database, String schema, String tableName) {
+        String dbName = this.scopeOf(database, schema);
+        try {
+            Statement statement = this.connection(database, schema).createStatement();
+            String sql = "DROP TABLE " + DBUtil.wrap(dbName, tableName, this.dialect());
+            this.printSql(sql);
+            statement.executeUpdate(sql);
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 查询表的建表语句
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 建表语句
+     */
+    @Override
+    public String showCreateTable(DBTable table) {
+        String database = table.getDbName();
+        String schema = table.getSchema();
+        String tableName = table.getName();
+        String dbName = this.scopeOf(database, schema);
+        try {
+            Connection connection = this.connection(database, schema);
+            String sql = "SHOW CREATE TABLE " + DBUtil.wrap(tableName, this.dialect());
+            this.printSql(sql);
+            Statement stmt = connection.createStatement();
+            ResultSet resultSet = stmt.executeQuery(sql);
+            String createDefinition = "";
+            if (resultSet.next()) {
+                createDefinition = resultSet.getString(2);
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(stmt);
+            return createDefinition;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    //    /**
+    //     * db是否连接中
+    //     *
+    //     * @return 结果
+    //     */
+    //    public boolean isConnecting() {
+    //        return this.getState() == ShellConnState.CONNECTING;
+    //    }
+
+    /**
+     * 查询表数量
+     *
+     * @param database 库名称，可为空
+     * @param schema 模式名称，可为空
+     * @return 数量
+     */
+    @Override
+    public int tableSize(String database, String schema) {
+        String dbName = this.scopeOf(database, schema);
+        try {
+            int size = 0;
+            Connection connection = this.connection(database, schema);
+            DatabaseMetaData metaData = connection.getMetaData();
+            ResultSet resultSet = metaData.getTables(null, dbName, "%", TABLE_TYPES);
+            DBUtil.printMetaData(resultSet);
+            while (resultSet.next()) {
+                if (ShellMariadbUtil.checkTableType(resultSet, dbName)) {
+                    size++;
+                }
+            }
+            IOUtil.close(resultSet);
+            return size;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+        // int size = 0;
+        // try {
+        //     Connection connection = this.connection(dbName);
+        //     String sql = """
+        //             SELECT
+        //                 COUNT(*)
+        //             FROM
+        //                 information_schema.TABLES
+        //             WHERE
+        //                 TABLE_SCHEMA = ?
+        //             AND
+        //                 TABLE_TYPE = 'BASE TABLE'
+        //             OR
+        //                 TABLE_TYPE = 'TABLE'
+        //             OR
+        //                 TABLE_TYPE = 'SYSTEM VIEW'
+        //             OR
+        //                 TABLE_TYPE = 'SYSTEM TABLE'
+        //             """;
+        //     DBUtil.printSql(sql);
+        //     PreparedStatement statement = connection.prepareStatement(sql);
+        //     statement.setString(1, dbName);
+        //     ResultSet resultSet = statement.executeQuery();
+        //     DBUtil.printMetaData(resultSet);
+        //     if (resultSet.next()) {
+        //         size = resultSet.getInt(1);
+        //     }
+        //     IOUtil.close(resultSet);
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     throw new ShellException(ex);
+        // }
+        // return size;
+    }
+
+    // ===== 视图 =====
 
     // public MariadbTable selectFullTable(DBTableSelectParam param) {
     //     try {
@@ -2018,28 +1422,170 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 删除视图（指定库）
+     * 查询视图字段
      *
-     * @param database 库名称
-     * @param schema   模式名称
-     * @param view     视图
+     * @param param 查询参数
+     * @return 字段列表
      */
-    public void dropView(String database, String schema, MariadbView view) {
-        String dbName = this.scopeOf(database, view.getDbName());
-        String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(dbName, view.getName(), this.dialect());
-        this.executeSqlSimple(dbName, null, sql);
+    @Override
+    public List<MariadbColumn> viewColumns(DBColumnSelectParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String viewName = param.getTableName();
+        String dbName = this.scopeOf(database, schema);
+        //        try {
+        //            if (StringUtil.isBlank(viewName)) {
+        //                return Collections.emptyList();
+        //            }
+        //            String sql = """
+        //                    SELECT
+        //                        a.EXTRA as COLUMN_EXTRA,
+        //                        a.COLUMN_KEY as COLUMN_KEY,
+        //                        a.COLUMN_COMMENT as REMARKS,
+        //                        a.COLUMN_TYPE as COLUMN_TYPE,
+        //                        a.COLUMN_NAME as COLUMN_NAME,
+        //                        a.IS_NULLABLE as IS_NULLABLE,
+        //                        a.COLUMN_DEFAULT as COLUMN_DEF,
+        //                        a.COLLATION_NAME as COLLATION_NAME,
+        //                        a.CHARACTER_SET_NAME as CHARSET_NAME,
+        //                        a.ORDINAL_POSITION as ORDINAL_POSITION
+        //                    FROM
+        //                        INFORMATION_SCHEMA.`COLUMNS` a
+        //                    WHERE
+        //                        a.TABLE_SCHEMA = ?
+        //                    AND
+        //                        a.TABLE_NAME = ?
+        //                    """;
+        //            this.printSql(sql);
+        //            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
+        //            statement.setString(1, dbName);
+        //            statement.setString(2, viewName);
+        //            ResultSet resultSet = statement.executeQuery();
+        //            // 打印元数据
+        //            DBUtil.printMetaData(resultSet);
+        //            Map<String, MariadbColumn> columns = new HashMap<>();
+        //            while (resultSet.next()) {
+        //                Object def = resultSet.getObject("COLUMN_DEF");
+        //                String remarks = resultSet.getString("REMARKS");
+        //                int position = resultSet.getInt("ORDINAL_POSITION");
+        //                String nullable = resultSet.getString("IS_NULLABLE");
+        //                // String columnKey = resultSet.getString("COLUMN_KEY");
+        //                String columnType = resultSet.getString("COLUMN_TYPE");
+        //                String columnName = resultSet.getString("COLUMN_NAME");
+        //                String charsetName = resultSet.getString("CHARSET_NAME");
+        //                String columnExtra = resultSet.getString("COLUMN_EXTRA");
+        //                String collationName = resultSet.getString("COLLATION_NAME");
+        //                MariadbColumn column = new MariadbColumn();
+        //                column.initColumn(columnType, columnExtra);
+        //                column.setDbName(dbName);
+        //                column.setName(columnName);
+        //                column.setComment(remarks);
+        //                column.setDefaultValue(def);
+        //                column.setPosition(position);
+        //                column.setCharset(charsetName);
+        //                column.setTableName(viewName);
+        //                column.setCollation(collationName);
+        //                column.setNullable("yes".equalsIgnoreCase(nullable));
+        //                // column.setPrimaryKey("pri".equalsIgnoreCase(columnKey));
+        //                columns.put(columnName, column);
+        //            }
+        //            IOUtil.close(resultSet);
+        //            IOUtil.close(statement);
+        //
+        //            sql = "SELECT * FROM " + DBUtil.wrap(dbName, viewName, this.dialect()) + " LIMIT 1";
+        //            this.printSql(sql);
+        //            PreparedStatement statement1 = this.connection(database, schema).prepareStatement(sql);
+        //            ResultSet resultSet1 = statement1.executeQuery();
+        //            DBUtil.printMetaData(resultSet1);
+        //            DBColumns<MariadbColumn> dbColumns = ShellMariadbHelper.parseColumns(resultSet1);
+        //            IOUtil.close(resultSet1);
+        //            IOUtil.close(statement1);
+        //
+        //            // 初始化状态
+        //            for (MariadbColumn value : columns.values()) {
+        //                MariadbColumn dbColumn = dbColumns.column(value.getName());
+        //                if (dbColumn != null) {
+        //                    value.setNullable(dbColumn.isNullable());
+        //                    value.setAutoIncrement(dbColumn.isAutoIncrement());
+        //                }
+        //                value.initStatus();
+        //            }
+        //            // 返回排序后的数据
+        //            return CollectionUtil.sort(columns.values(), Comparator.comparingInt(MariadbColumn::getPosition));
+        //        } catch (Exception ex) {
+        //            ex.printStackTrace();
+        //            throw new ShellException(ex);
+        //        }
+        // MariaDB 的库与模式同义，统一折算成库名再查字段
+        List<MariadbColumn> columns = this.selectColumns(new DBColumnSelectParam(dbName, null, viewName));
+        this.initViewGeneratedColumns(dbName, viewName, columns);
+        return columns;
     }
 
     /**
-     * 删除视图。
+     * 查询视图记录
      *
-     * @param view 视图
+     * @param param 查询参数
+     * @return 记录列表
      */
     @Override
-    public void dropView(DBView view) {
-        this.dropView(view.getDbName(), view.getSchema(), (MariadbView) view);
+    public List<MariadbRecord> viewRecords(DBRecordSelectParam<?, ?> param) {
+        try {
+            String dbName = this.scopeOf(param.getDbName(), param.getSchema());
+            String viewName = param.getTableName();
+            Long start = param.getStart();
+            Long limit = param.getLimit();
+            List<? extends DBRecordFilter> filters = param.getFilters();
+            List<? extends DBColumn> columns = param.getColumns();
+            Connection connection = this.connection(dbName, null);
+            StringBuilder builder = new StringBuilder("SELECT * FROM ");
+            builder.append(DBUtil.wrap(dbName, viewName, this.dialect()));
+            String filterCondition = DBUtil.buildCondition(filters);
+            if (StringUtil.isNotBlank(filterCondition)) {
+                builder.append(" WHERE ").append(filterCondition);
+            }
+            if (start != null && limit != null) {
+                builder.append(" LIMIT ").append(start).append(",").append(limit);
+            }
+            String sql = builder.toString();
+            this.printSql(sql);
+            List<MariadbRecord> records = new ArrayList<>();
+            boolean updatable = ShellMariadbHelper.isViewUpdatable(connection, dbName, viewName);
+            DBColumns<MariadbColumn> recordColumns = columns == null || columns.isEmpty()
+                    ? new DBColumns<>(this.viewColumns(new DBColumnSelectParam(dbName, null, viewName)))
+                    : DBColumns.of(columns);
+            List<Object[]> rows = new ArrayList<>();
+            try (Statement statement = connection.createStatement();
+                 ResultSet resultSet = statement.executeQuery(sql)) {
+                DBUtil.printMetaData(resultSet);
+                while (resultSet.next()) {
+                    Object[] row = new Object[recordColumns.size()];
+                    int index = 0;
+                    for (MariadbColumn column : recordColumns) {
+                        row[index++] = resultSet.getObject(column.getName());
+                    }
+                    rows.add(row);
+                }
+            }
+            for (Object[] row : rows) {
+                MariadbRecord record = new MariadbRecord(recordColumns, !updatable);
+                int index = 0;
+                for (MariadbColumn column : recordColumns) {
+                    Object data = row[index++];
+                    // 获取几何值
+                    if (column.supportGeometry()) {
+                        data = ShellMariadbHelper.getGeometryString(connection, data);
+                    }
+                    data = ShellMariadbDataUtil.valueStandardization(column, data);
+                    record.putValue(column, data);
+                }
+                records.add(record);
+            }
+            return records;
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
     }
-
 
     /**
      * 判断视图是否存在
@@ -2099,6 +1645,532 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
+
+    /**
+     * 重命名视图
+     *
+     * @param database    库名称
+     * @param schema      模式名称
+     * @param oldViewName 原视图名称
+     * @param newViewName 新视图名称
+     */
+    @Override
+    public void renameView(String database, String schema, String oldViewName, String newViewName) {
+        String dbName = this.scopeOf(database, schema);
+        this.renameTable(dbName, null, oldViewName, newViewName);
+    }
+
+    /**
+     * 克隆视图
+     *
+     * @param database    库名称
+     * @param schema      模式名称
+     * @param viewName    视图名称
+     * @param newViewName 新视图名称
+     */
+    @Override
+    public void cloneView(String database, String schema, String viewName, String newViewName) {
+        String dbName = this.scopeOf(database, schema);
+        String sql = this.showCreateView(dbName, null, viewName);
+        try {
+            sql = sql.replace("VIEW " + DBUtil.wrap(viewName, DBDialect.MARIADB), "VIEW " + DBUtil.wrap(newViewName, DBDialect.MARIADB));
+            sql = sql.replace("VIEW " + DBUtil.wrap(dbName, viewName, DBDialect.MARIADB), "VIEW " + DBUtil.wrap(dbName, newViewName, DBDialect.MARIADB));
+            this.printSql(sql);
+            Connection connection = this.connection(database, schema);
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            stmt.execute();
+            IOUtil.close(stmt);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 删除视图（指定库）
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param view     视图
+     */
+    public void dropView(String database, String schema, MariadbView view) {
+        String dbName = this.scopeOf(database, view.getDbName());
+        String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(dbName, view.getName(), this.dialect());
+        this.executeSqlSimple(dbName, null, sql);
+    }
+
+    /**
+     * 删除视图。
+     *
+     * @param view 视图
+     */
+    @Override
+    public void dropView(DBView view) {
+        this.dropView(view.getDbName(), view.getSchema(), (MariadbView) view);
+    }
+
+    /**
+     * 查询视图的建视图语句
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param viewName 视图名称
+     * @return 建视图语句
+     */
+    @Override
+    public String showCreateView(DBView view) {
+        String database = view.getDbName();
+        String schema = view.getSchema();
+        String viewName = view.getName();
+        String dbName = this.scopeOf(database, schema);
+        try {
+            Connection connection = this.connection(database, schema);
+            String sql = "SHOW CREATE VIEW " + DBUtil.wrap(viewName, this.dialect());
+            this.printSql(sql);
+            Statement statement = connection.createStatement();
+            ResultSet resultSet = statement.executeQuery(sql);
+            String createDefinition = "";
+            if (resultSet.next()) {
+                createDefinition = resultSet.getString("Create View");
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            return createDefinition;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 初始化视图生成列。MariaDB 视图自身不保留基表的生成列标记。
+     *
+     * @param dbName   数据库名称
+     * @param viewName 视图名称
+     * @param columns  视图字段列表
+     */
+    private void initViewGeneratedColumns(String dbName, String viewName, List<MariadbColumn> columns) {
+        String sql = """
+                SELECT DISTINCT
+                    C.COLUMN_NAME,
+                    C.EXTRA,
+                    C.GENERATION_EXPRESSION
+                FROM INFORMATION_SCHEMA.VIEW_TABLE_USAGE V
+                JOIN INFORMATION_SCHEMA.COLUMNS C
+                  ON C.TABLE_SCHEMA = V.TABLE_SCHEMA
+                 AND C.TABLE_NAME = V.TABLE_NAME
+                WHERE V.VIEW_SCHEMA = ?
+                  AND V.VIEW_NAME = ?
+                  AND C.EXTRA LIKE '%GENERATED%'
+                """;
+        try (PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql)) {
+            statement.setString(1, dbName);
+            statement.setString(2, viewName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    String columnName = resultSet.getString("COLUMN_NAME");
+                    MariadbColumn column = columns.stream()
+                            .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), columnName))
+                            .findFirst().orElse(null);
+                    if (column == null) {
+                        continue;
+                    }
+                    column.setGenerated(true);
+                    String extra = resultSet.getString("EXTRA");
+                    column.setGeneratedStorage(StringUtil.containsIgnoreCase(extra, "STORED")
+                            ? "STORED" : "VIRTUAL");
+                    column.setGeneratedExpression(resultSet.getString("GENERATION_EXPRESSION"));
+                }
+            }
+        } catch (Exception ex) {
+            this.initViewGeneratedColumnsFromDefinition(dbName, viewName, columns);
+        }
+    }
+
+    /**
+     * 从视图定义提取基表并识别生成列，兼容不提供 VIEW_TABLE_USAGE 的 MariaDB。
+     *
+     * @param dbName   数据库名称
+     * @param viewName 视图名称
+     * @param columns  视图字段列表
+     */
+    private void initViewGeneratedColumnsFromDefinition(String dbName, String viewName,
+                                                        List<MariadbColumn> columns) {
+        try {
+            String definition;
+            try (PreparedStatement statement = this.connection(dbName, null).prepareStatement(
+                    "SELECT VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS "
+                            + "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?")) {
+                statement.setString(1, dbName);
+                statement.setString(2, viewName);
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    definition = resultSet.next() ? resultSet.getString(1) : null;
+                }
+            }
+            if (StringUtil.isBlank(definition)) {
+                return;
+            }
+            Matcher matcher = Pattern.compile(
+                            "(?is)\\b(?:FROM|JOIN)\\s+((?:`(?:``|[^`])+`|[A-Za-z0-9_$]+)"
+                                    + "(?:\\s*\\.\\s*(?:`(?:``|[^`])+`|[A-Za-z0-9_$]+))?)")
+                    .matcher(definition);
+            Map<String, String> tableRefs = new LinkedHashMap<>();
+            while (matcher.find()) {
+                String[] parts = matcher.group(1).split("\\s*\\.\\s*");
+                String tableName = unquoteIdentifier(parts[parts.length - 1]);
+                String tableDb = parts.length > 1
+                        ? unquoteIdentifier(parts[parts.length - 2]) : dbName;
+                tableRefs.putIfAbsent(tableDb + "\0" + tableName, tableDb);
+            }
+            String columnSql = "SELECT COLUMN_NAME, EXTRA, GENERATION_EXPRESSION "
+                    + "FROM INFORMATION_SCHEMA.COLUMNS "
+                    + "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND EXTRA LIKE '%GENERATED%'";
+            try (PreparedStatement columnStatement = this.getConnManager()
+                    .connection(dbName).prepareStatement(columnSql)) {
+                for (Map.Entry<String, String> entry : tableRefs.entrySet()) {
+                    String tableName = entry.getKey().substring(entry.getValue().length() + 1);
+                    columnStatement.setString(1, entry.getValue());
+                    columnStatement.setString(2, tableName);
+                    try (ResultSet resultSet = columnStatement.executeQuery()) {
+                        while (resultSet.next()) {
+                            String columnName = resultSet.getString("COLUMN_NAME");
+                            MariadbColumn column = columns.stream()
+                                    .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), columnName))
+                                    .findFirst().orElse(null);
+                            if (column != null) {
+                                column.setGenerated(true);
+                                String extra = resultSet.getString("EXTRA");
+                                column.setGeneratedStorage(StringUtil.containsIgnoreCase(extra, "STORED")
+                                        ? "STORED" : "VIRTUAL");
+                                column.setGeneratedExpression(resultSet.getString("GENERATION_EXPRESSION"));
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+    }
+
+    /**
+     * 查询视图数量
+     *
+     * @param database 库名称，可为空
+     * @param schema 模式名称，可为空
+     * @return 数量
+     */
+    @Override
+    public int viewSize(String database, String schema) {
+        String dbName = this.scopeOf(database, schema);
+        try {
+            int size = 0;
+            Connection connection = this.connection(database, schema);
+            DatabaseMetaData metaData = connection.getMetaData();
+            ResultSet resultSet = metaData.getTables(null, dbName, "%", VIEW_TYPES);
+            DBUtil.printMetaData(resultSet);
+            while (resultSet.next()) {
+                if (ShellMariadbUtil.checkViewType(resultSet, dbName)) {
+                    size++;
+                }
+            }
+            IOUtil.close(resultSet);
+            return size;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    // ===== 字段 =====
+
+    /**
+     * 查询字段
+     *
+     * @param param 参数
+     * @return 结果
+     */
+    @Override
+    public List<MariadbColumn> selectColumns(DBColumnSelectParam param) {
+        try {
+            String dbName = param.getDbName();
+            String tableName = param.getTableName();
+            DBColumns<MariadbColumn> columns = new DBColumns<>();
+            Connection connection = this.connection(dbName, null);
+            String sql = "SHOW FULL COLUMNS FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
+            PreparedStatement statement = connection.prepareStatement(sql);
+            ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            int position = 0;
+            while (resultSet.next()) {
+                String key = resultSet.getString("Key");
+                String type = resultSet.getString("Type");
+                String field = resultSet.getString("Field");
+                Object def = resultSet.getObject("Default");
+                String extra = resultSet.getString("Extra");
+                String nullable = resultSet.getString("Null");
+                String comment = resultSet.getString("Comment");
+                String collation = resultSet.getString("COLLATION");
+
+                MariadbColumn column = new MariadbColumn();
+                column.parseKey(key);
+                column.setType(type);
+                column.parseExtra(extra);
+                // 普通列没有生成列相关Extra，也要记录明确初始状态，供表设计判断类型切换。
+                column.setGenerated(column.isGenerated());
+                column.setGeneratedStorage(column.getGeneratedStorage());
+                column.parseCollation(collation);
+
+                column.setName(field);
+                column.setDbName(dbName);
+                column.setComment(comment);
+                column.setDefaultValue(def);
+                column.setPosition(position++);
+                column.setTableName(tableName);
+                column.setNullable("yes".equalsIgnoreCase(nullable));
+                columns.add(column);
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            String generationSql = """
+                    SELECT COLUMN_NAME, GENERATION_EXPRESSION
+                    FROM INFORMATION_SCHEMA.COLUMNS
+                    WHERE TABLE_SCHEMA = ?
+                    AND TABLE_NAME = ?
+                    """;
+            PreparedStatement generationStatement = connection.prepareStatement(generationSql);
+            generationStatement.setString(1, dbName);
+            generationStatement.setString(2, tableName);
+            ResultSet generationResult = generationStatement.executeQuery();
+            while (generationResult.next()) {
+                MariadbColumn column = columns.column(generationResult.getString("COLUMN_NAME"));
+                if (column != null && column.isGenerated()) {
+                    String expression = generationResult.getString("GENERATION_EXPRESSION");
+                    if (StringUtil.isNotBlank(expression)) {
+                        column.setGeneratedExpression(expression);
+                    }
+                }
+            }
+            IOUtil.close(generationResult);
+            IOUtil.close(generationStatement);
+            // MariaDB的INFORMATION_SCHEMA会丢失补充平面字符，优先使用SHOW CREATE TABLE覆盖表达式。
+            String createSql = ShellMariadbHelper.showCreateTable(connection, dbName, tableName);
+            for (MariadbColumn column : columns) {
+                if (ShellMariadbHelper.isJsonColumn(createSql, column.getName())) {
+                    column.typeProperty().set("JSON");
+                    column.setSize(null);
+                }
+                if (column.isGenerated()) {
+                    String expression = ShellMariadbHelper.extractGeneratedExpression(
+                            createSql, column.getName());
+                    if (StringUtil.isNotBlank(expression)) {
+                        column.setGeneratedExpression(expression);
+                    }
+                }
+            }
+            // 返回排序后的数据
+            return new ArrayList<>(columns.sortOfPosition());
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    // ===== 约束与键 =====
+
+    /**
+     * 查询检查
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 结果
+     */
+    @Override
+    public List<MariadbCheck> selectChecks(DBCheckSelectParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String tableName = param.getTableName();
+        String dbName = this.scopeOf(database, schema);
+        if (!this.isSupportCheckFeature()) {
+            return null;
+        }
+        try {
+            // String sql = """
+            //         SELECT
+            //             CHECK_CLAUSE AS 'CLAUSE',
+            //             CONSTRAINT_NAME AS 'NAME',
+            //             TABLE_NAME AS 'TABLE_NAME',
+            //             CONSTRAINT_SCHEMA AS 'DB_NAME'
+            //         FROM
+            //             information_schema.CHECK_CONSTRAINTS
+            //         WHERE
+            //             CONSTRAINT_SCHEMA = ?
+            //         AND
+            //             TABLE_NAME = ?;
+            //         """;
+            String sql = """
+                    SELECT
+                        tc.CONSTRAINT_SCHEMA AS 'DB_NAME',
+                        tc.CONSTRAINT_NAME AS 'NAME',
+                        tc.TABLE_NAME AS 'TABLE_NAME',
+                        cc.CHECK_CLAUSE as 'CLAUSE'
+                    FROM
+                        INFORMATION_SCHEMA.TABLE_CONSTRAINTS tc
+                    LEFT JOIN
+                        INFORMATION_SCHEMA.CHECK_CONSTRAINTS cc
+                    ON
+                        tc.CONSTRAINT_SCHEMA = cc.CONSTRAINT_SCHEMA
+                    AND
+                        tc.CONSTRAINT_NAME = cc.CONSTRAINT_NAME
+                    WHERE
+                        tc.CONSTRAINT_TYPE = 'CHECK'
+                    AND
+                        tc.CONSTRAINT_SCHEMA = ?
+                    AND
+                        tc.TABLE_NAME = ?;
+                    """;
+            this.printSql(sql);
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
+            statement.setString(1, dbName);
+            statement.setString(2, tableName);
+            ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            List<MariadbCheck> checks = new ArrayList<>();
+            while (resultSet.next()) {
+                MariadbCheck check = new MariadbCheck();
+                String name = resultSet.getString("NAME");
+                String clause = resultSet.getString("CLAUSE");
+                check.setName(name);
+                check.setClause(clause);
+                check.setDbName(dbName);
+                check.setTableName(tableName);
+                checks.add(check);
+            }
+            IOUtil.close(resultSet);
+            DBName.sortItems(checks);
+            return checks;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    //    /**
+    //     * 单作用域入口，按方言归属到库或模式。
+    //     * 查询检查
+    //     *
+    //     * @param dbName    数据库
+    //     * @param tableName 表名称
+    //     * @return 结果
+    //     */
+    //    public List<MariadbCheck> selectChecks(String dbName, String tableName) {
+    //        return this.selectChecks(dbName, null, tableName);
+    //    }
+
+    /**
+     * 查询外键
+     *
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 结果
+     */
+    @Override
+    public List<MariadbForeignKey> selectForeignKeys(DBForeignKeySelectParam param) {
+        String database = param.getDbName();
+        String schema = param.getSchema();
+        String tableName = param.getTableName();
+        String dbName = this.scopeOf(database, schema);
+        try {
+            // 查询外键
+            String sql = """
+                    SELECT
+                        a.COLUMN_NAME AS 'FKCOLUMN_NAME',
+                        a.REFERENCED_TABLE_SCHEMA AS 'PKTABLE_CAT',
+                        a.REFERENCED_TABLE_NAME AS 'PKTABLE_NAME',
+                        a.REFERENCED_COLUMN_NAME AS 'PKCOLUMN_NAME',
+                        a.CONSTRAINT_NAME AS 'FK_NAME',
+                        a1.UPDATE_RULE,
+                        a1.DELETE_RULE
+                    FROM
+                        information_schema.KEY_COLUMN_USAGE a
+                    JOIN
+                        information_schema.REFERENTIAL_CONSTRAINTS a1
+                    ON
+                        a.CONSTRAINT_NAME = a1.CONSTRAINT_NAME
+                    WHERE
+                        a.REFERENCED_TABLE_SCHEMA = ?
+                    AND
+                        a.TABLE_NAME = ?
+                    AND
+                        a.REFERENCED_TABLE_NAME IS NOT NULL;
+                    """;
+            this.printSql(sql);
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
+            statement.setString(1, dbName);
+            statement.setString(2, tableName);
+            ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            Map<String, MariadbForeignKey> foreignKeyMap = new HashMap<>();
+            while (resultSet.next()) {
+                String fkName = resultSet.getString("FK_NAME");
+                String fkColumnName = resultSet.getString("FKCOLUMN_NAME");
+                String pkColumnName = resultSet.getString("PKCOLUMN_NAME");
+                MariadbForeignKey foreignKey = foreignKeyMap.get(fkName);
+                if (foreignKey == null) {
+                    String pkTableName = resultSet.getString("PKTABLE_NAME");
+                    String pkTableCat = resultSet.getString("PKTABLE_CAT");
+                    String updateRule = resultSet.getString("UPDATE_RULE");
+                    String deleteRule = resultSet.getString("DELETE_RULE");
+                    foreignKey = new MariadbForeignKey();
+                    foreignKey.setName(fkName);
+                    foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase());
+                    foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase());
+                    foreignKey.setReferencedTable(pkTableName);
+                    foreignKey.setReferencedDatabase(pkTableCat);
+                    foreignKeyMap.put(fkName, foreignKey);
+                }
+                foreignKey.addColumn(fkColumnName);
+                foreignKey.addReferencedColumn(pkColumnName);
+            }
+            IOUtil.close(resultSet);
+            return new ArrayList<>(foreignKeyMap.values());
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 判断是否存在对象
+     *
+     * @param dbName 库名称，可为空
+     * @param schema 模式名称，可为空
+     * @param tableName 表名称
+     * @return 是否存在
+     */
+    @Override
+    public boolean existPrimaryKey(String dbName, String schema, String tableName) {
+        try {
+            Connection connection = this.connection(dbName, schema);
+            String sql = "SHOW INDEX FROM "
+                    + DBUtil.wrap(dbName, tableName, this.dialect())
+                    + " WHERE Key_name = 'PRIMARY'";
+            PreparedStatement stmt = connection.prepareStatement(sql);
+            ResultSet resultSet = stmt.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            boolean exist = resultSet.next();
+            IOUtil.close(resultSet);
+            IOUtil.close(stmt);
+            return exist;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    // ===== 索引 =====
 
     //    /**
     //     * 查询索引
@@ -2288,60 +2360,6 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 判断索引是否存在
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param indexName 索引名称
-     * @return 是否存在
-     */
-    /*
-    public boolean existIndex(String database, String schema, String indexName) {
-        String dbName = this.scopeOf(database, schema);
-        try {
-            String sql = "SELECT COUNT(1) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = ? AND INDEX_NAME = ?";
-            this.printSql(sql);
-            Connection connection = this.connection(database, schema);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, dbName);
-            statement.setString(2, indexName);
-            ResultSet resultSet = statement.executeQuery();
-            boolean exist = false;
-            if (resultSet.next()) {
-                exist = resultSet.getInt(1) > 0;
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            return exist;
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-    }
-    */
-
-
-
-
-    /**
-     * 删除触发器
-     *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param triggerName 触发器名称
-     * @param tableName   所属表名称
-     */
-    @Override
-    public void dropTrigger(DBTrigger trigger) {
-        String database = trigger.getDbName();
-        String schema = trigger.getSchema();
-        String triggerName = trigger.getName();
-        String tableName = trigger.getTableName();
-        String scope = this.scopeOf(database, schema);
-        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, DBDialect.MARIADB);
-        this.executeTriggerSql(scope, null, List.of(sql));
-    }
-
-    /**
      * 执行索引相关SQL
      *
      * @param database 库名称
@@ -2381,165 +2399,141 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         DBClient.super.executeIndexSql(database, schema, list);
     }
 
-    /**
-     * 查询检查
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     * @return 结果
-     */
-    @Override
-    public List<MariadbCheck> selectChecks(DBCheckSelectParam param) {
-        String database = param.getDbName();
-        String schema = param.getSchema();
-        String tableName = param.getTableName();
-        String dbName = this.scopeOf(database, schema);
-        if (!this.isSupportCheckFeature()) {
-            return null;
-        }
-        try {
-            // String sql = """
-            //         SELECT
-            //             CHECK_CLAUSE AS 'CLAUSE',
-            //             CONSTRAINT_NAME AS 'NAME',
-            //             TABLE_NAME AS 'TABLE_NAME',
-            //             CONSTRAINT_SCHEMA AS 'DB_NAME'
-            //         FROM
-            //             information_schema.CHECK_CONSTRAINTS
-            //         WHERE
-            //             CONSTRAINT_SCHEMA = ?
-            //         AND
-            //             TABLE_NAME = ?;
-            //         """;
-            String sql = """
-                    SELECT
-                        tc.CONSTRAINT_SCHEMA AS 'DB_NAME',
-                        tc.CONSTRAINT_NAME AS 'NAME',
-                        tc.TABLE_NAME AS 'TABLE_NAME',
-                        cc.CHECK_CLAUSE as 'CLAUSE'
-                    FROM
-                        INFORMATION_SCHEMA.TABLE_CONSTRAINTS tc
-                    LEFT JOIN
-                        INFORMATION_SCHEMA.CHECK_CONSTRAINTS cc
-                    ON
-                        tc.CONSTRAINT_SCHEMA = cc.CONSTRAINT_SCHEMA
-                    AND
-                        tc.CONSTRAINT_NAME = cc.CONSTRAINT_NAME
-                    WHERE
-                        tc.CONSTRAINT_TYPE = 'CHECK'
-                    AND
-                        tc.CONSTRAINT_SCHEMA = ?
-                    AND
-                        tc.TABLE_NAME = ?;
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
-            statement.setString(1, dbName);
-            statement.setString(2, tableName);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            List<MariadbCheck> checks = new ArrayList<>();
-            while (resultSet.next()) {
-                MariadbCheck check = new MariadbCheck();
-                String name = resultSet.getString("NAME");
-                String clause = resultSet.getString("CLAUSE");
-                check.setName(name);
-                check.setClause(clause);
-                check.setDbName(dbName);
-                check.setTableName(tableName);
-                checks.add(check);
-            }
-            IOUtil.close(resultSet);
-            DBName.sortItems(checks);
-            return checks;
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
+    // ===== 触发器 =====
 
     //    /**
-    //     * 单作用域入口，按方言归属到库或模式。
-    //     * 查询检查
+    //     * 查询触发器列表
     //     *
-    //     * @param dbName    数据库
+    //     * @param database  库名称
+    //     * @param schema    模式名称
     //     * @param tableName 表名称
     //     * @return 结果
     //     */
-    //    public List<MariadbCheck> selectChecks(String dbName, String tableName) {
-    //        return this.selectChecks(dbName, null, tableName);
+    //    public DBObjects<MariadbTrigger> selectTriggers(String database, String schema, String tableName) {
+    //        String dbName = this.scopeOf(database, schema);
+    //        DBTriggerSelectParam param = new DBTriggerSelectParam(dbName, null, null);
+    //        param.setFull(true);
+    //        param.setDbName(dbName);
+    //        param.setTableName(tableName);
+    //        return this.selectTriggers(param);
     //    }
 
+    //    /**
+    //     * 查询触发器列表
+    //     *
+    //     * @param dbName 数据库名称
+    //     * @return 结果
+    //     */
+    //    public List<MariadbTrigger> selectTriggers(String dbName) {
+    //        try {
+    //            String sql = """
+    //                    SELECT
+    //                        TRIGGER_NAME,
+    //                        ACTION_TIMING,
+    //                        ACTION_STATEMENT,
+    //                        EVENT_MANIPULATION,
+    //                        EVENT_OBJECT_TABLE
+    //                    FROM
+    //                        INFORMATION_SCHEMA.TRIGGERS
+    //                    WHERE
+    //                        TRIGGER_SCHEMA = ?
+    //                    """;
+    //            this.printSql(sql);
+    //            PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql);
+    //            statement.setString(1, dbName);
+    //            ResultSet resultSet = statement.executeQuery();
+    //            List<MariadbTrigger> list = new ArrayList<>();
+    //            while (resultSet.next()) {
+    //                MariadbTrigger trigger = new MariadbTrigger();
+    //                String name = resultSet.getString("TRIGGER_NAME");
+    //                String timing = resultSet.getString("ACTION_TIMING");
+    //                String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
+    //                String manipulation = resultSet.getString("EVENT_MANIPULATION");
+    //                String actionStatement = resultSet.getString("ACTION_STATEMENT");
+    //                trigger.setName(name);
+    //                trigger.setTableName(tableName);
+    //                trigger.setDefinition(actionStatement);
+    //                trigger.setPolicy(timing, manipulation);
+    //                list.add(trigger);
+    //            }
+    //            IOUtil.close(resultSet);
+    //            IOUtil.close(statement);
+    //            return list;
+    //        } catch (Exception ex) {
+    //            throw new ShellException(ex);
+    //        }
+    //    }
 
     /**
-     * 查询外键
+     * 查询触发器列表
      *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
+     * @param param 参数
      * @return 结果
      */
     @Override
-    public List<MariadbForeignKey> selectForeignKeys(DBForeignKeySelectParam param) {
-        String database = param.getDbName();
-        String schema = param.getSchema();
-        String tableName = param.getTableName();
-        String dbName = this.scopeOf(database, schema);
+    public DBObjects<MariadbTrigger> selectTriggers(DBTriggerSelectParam param) {
         try {
-            // 查询外键
-            String sql = """
-                    SELECT
-                        a.COLUMN_NAME AS 'FKCOLUMN_NAME',
-                        a.REFERENCED_TABLE_SCHEMA AS 'PKTABLE_CAT',
-                        a.REFERENCED_TABLE_NAME AS 'PKTABLE_NAME',
-                        a.REFERENCED_COLUMN_NAME AS 'PKCOLUMN_NAME',
-                        a.CONSTRAINT_NAME AS 'FK_NAME',
-                        a1.UPDATE_RULE,
-                        a1.DELETE_RULE
-                    FROM
-                        information_schema.KEY_COLUMN_USAGE a
-                    JOIN
-                        information_schema.REFERENTIAL_CONSTRAINTS a1
-                    ON
-                        a.CONSTRAINT_NAME = a1.CONSTRAINT_NAME
-                    WHERE
-                        a.REFERENCED_TABLE_SCHEMA = ?
-                    AND
-                        a.TABLE_NAME = ?
-                    AND
-                        a.REFERENCED_TABLE_NAME IS NOT NULL;
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
-            statement.setString(1, dbName);
-            statement.setString(2, tableName);
+            String dbName = param.getDbName();
+            PreparedStatement statement;
+            Connection connection = this.connection(dbName, null);
+            if (param.getTableName() == null) {
+                String sql = """
+                        SELECT
+                            TRIGGER_NAME,
+                            ACTION_TIMING,
+                            ACTION_STATEMENT,
+                            EVENT_MANIPULATION,
+                            EVENT_OBJECT_TABLE
+                        FROM
+                            INFORMATION_SCHEMA.TRIGGERS
+                        WHERE
+                            TRIGGER_SCHEMA = ?
+                        """;
+                this.printSql(sql);
+                statement = connection.prepareStatement(sql);
+                statement.setString(1, dbName);
+            } else {
+                String sql = """
+                        SELECT
+                            TRIGGER_NAME,
+                            ACTION_TIMING,
+                            ACTION_STATEMENT,
+                            EVENT_OBJECT_TABLE,
+                            EVENT_MANIPULATION
+                        FROM
+                            INFORMATION_SCHEMA.TRIGGERS
+                        WHERE
+                            TRIGGER_SCHEMA = ?
+                        AND
+                            EVENT_OBJECT_TABLE = ?
+                        """;
+                this.printSql(sql);
+                statement = connection.prepareStatement(sql);
+                statement.setString(1, dbName);
+                statement.setString(2, param.getTableName());
+            }
+
             ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            Map<String, MariadbForeignKey> foreignKeyMap = new HashMap<>();
+            DBObjects<MariadbTrigger> list = new DBObjects<>();
             while (resultSet.next()) {
-                String fkName = resultSet.getString("FK_NAME");
-                String fkColumnName = resultSet.getString("FKCOLUMN_NAME");
-                String pkColumnName = resultSet.getString("PKCOLUMN_NAME");
-                MariadbForeignKey foreignKey = foreignKeyMap.get(fkName);
-                if (foreignKey == null) {
-                    String pkTableName = resultSet.getString("PKTABLE_NAME");
-                    String pkTableCat = resultSet.getString("PKTABLE_CAT");
-                    String updateRule = resultSet.getString("UPDATE_RULE");
-                    String deleteRule = resultSet.getString("DELETE_RULE");
-                    foreignKey = new MariadbForeignKey();
-                    foreignKey.setName(fkName);
-                    foreignKey.setUpdatePolicy(updateRule == null ? null : updateRule.toUpperCase());
-                    foreignKey.setDeletePolicy(deleteRule == null ? null : deleteRule.toUpperCase());
-                    foreignKey.setReferencedTable(pkTableName);
-                    foreignKey.setReferencedDatabase(pkTableCat);
-                    foreignKeyMap.put(fkName, foreignKey);
+                MariadbTrigger trigger = new MariadbTrigger();
+                String name = resultSet.getString("TRIGGER_NAME");
+                String timing = resultSet.getString("ACTION_TIMING");
+                String tableName = resultSet.getString("EVENT_OBJECT_TABLE");
+                String manipulation = resultSet.getString("EVENT_MANIPULATION");
+                String actionStatement = resultSet.getString("ACTION_STATEMENT");
+                trigger.setName(name);
+                trigger.setTableName(tableName);
+                trigger.setDefinition(actionStatement);
+                trigger.setPolicy(timing, manipulation);
+                if (param.isFull()) {
+                    trigger.setCreateDefinition(this.showCreateTrigger(dbName, null, name));
                 }
-                foreignKey.addColumn(fkColumnName);
-                foreignKey.addReferencedColumn(pkColumnName);
+                list.add(trigger);
             }
             IOUtil.close(resultSet);
-            return new ArrayList<>(foreignKeyMap.values());
+            IOUtil.close(statement);
+            return list;
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -2547,881 +2541,103 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询视图字段
+     * 判断索引是否存在
      *
-     * @param param 查询参数
-     * @return 字段列表
+     * @param database  库名称
+     * @param schema    模式名称
+     * @param indexName 索引名称
+     * @return 是否存在
      */
-    @Override
-    public List<MariadbColumn> viewColumns(DBColumnSelectParam param) {
-        String database = param.getDbName();
-        String schema = param.getSchema();
-        String viewName = param.getTableName();
+    /*
+    public boolean existIndex(String database, String schema, String indexName) {
         String dbName = this.scopeOf(database, schema);
-        //        try {
-        //            if (StringUtil.isBlank(viewName)) {
-        //                return Collections.emptyList();
-        //            }
-        //            String sql = """
-        //                    SELECT
-        //                        a.EXTRA as COLUMN_EXTRA,
-        //                        a.COLUMN_KEY as COLUMN_KEY,
-        //                        a.COLUMN_COMMENT as REMARKS,
-        //                        a.COLUMN_TYPE as COLUMN_TYPE,
-        //                        a.COLUMN_NAME as COLUMN_NAME,
-        //                        a.IS_NULLABLE as IS_NULLABLE,
-        //                        a.COLUMN_DEFAULT as COLUMN_DEF,
-        //                        a.COLLATION_NAME as COLLATION_NAME,
-        //                        a.CHARACTER_SET_NAME as CHARSET_NAME,
-        //                        a.ORDINAL_POSITION as ORDINAL_POSITION
-        //                    FROM
-        //                        INFORMATION_SCHEMA.`COLUMNS` a
-        //                    WHERE
-        //                        a.TABLE_SCHEMA = ?
-        //                    AND
-        //                        a.TABLE_NAME = ?
-        //                    """;
-        //            this.printSql(sql);
-        //            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
-        //            statement.setString(1, dbName);
-        //            statement.setString(2, viewName);
-        //            ResultSet resultSet = statement.executeQuery();
-        //            // 打印元数据
-        //            DBUtil.printMetaData(resultSet);
-        //            Map<String, MariadbColumn> columns = new HashMap<>();
-        //            while (resultSet.next()) {
-        //                Object def = resultSet.getObject("COLUMN_DEF");
-        //                String remarks = resultSet.getString("REMARKS");
-        //                int position = resultSet.getInt("ORDINAL_POSITION");
-        //                String nullable = resultSet.getString("IS_NULLABLE");
-        //                // String columnKey = resultSet.getString("COLUMN_KEY");
-        //                String columnType = resultSet.getString("COLUMN_TYPE");
-        //                String columnName = resultSet.getString("COLUMN_NAME");
-        //                String charsetName = resultSet.getString("CHARSET_NAME");
-        //                String columnExtra = resultSet.getString("COLUMN_EXTRA");
-        //                String collationName = resultSet.getString("COLLATION_NAME");
-        //                MariadbColumn column = new MariadbColumn();
-        //                column.initColumn(columnType, columnExtra);
-        //                column.setDbName(dbName);
-        //                column.setName(columnName);
-        //                column.setComment(remarks);
-        //                column.setDefaultValue(def);
-        //                column.setPosition(position);
-        //                column.setCharset(charsetName);
-        //                column.setTableName(viewName);
-        //                column.setCollation(collationName);
-        //                column.setNullable("yes".equalsIgnoreCase(nullable));
-        //                // column.setPrimaryKey("pri".equalsIgnoreCase(columnKey));
-        //                columns.put(columnName, column);
-        //            }
-        //            IOUtil.close(resultSet);
-        //            IOUtil.close(statement);
-        //
-        //            sql = "SELECT * FROM " + DBUtil.wrap(dbName, viewName, this.dialect()) + " LIMIT 1";
-        //            this.printSql(sql);
-        //            PreparedStatement statement1 = this.connection(database, schema).prepareStatement(sql);
-        //            ResultSet resultSet1 = statement1.executeQuery();
-        //            DBUtil.printMetaData(resultSet1);
-        //            DBColumns<MariadbColumn> dbColumns = ShellMariadbHelper.parseColumns(resultSet1);
-        //            IOUtil.close(resultSet1);
-        //            IOUtil.close(statement1);
-        //
-        //            // 初始化状态
-        //            for (MariadbColumn value : columns.values()) {
-        //                MariadbColumn dbColumn = dbColumns.column(value.getName());
-        //                if (dbColumn != null) {
-        //                    value.setNullable(dbColumn.isNullable());
-        //                    value.setAutoIncrement(dbColumn.isAutoIncrement());
-        //                }
-        //                value.initStatus();
-        //            }
-        //            // 返回排序后的数据
-        //            return CollectionUtil.sort(columns.values(), Comparator.comparingInt(MariadbColumn::getPosition));
-        //        } catch (Exception ex) {
-        //            ex.printStackTrace();
-        //            throw new ShellException(ex);
-        //        }
-        // MariaDB 的库与模式同义，统一折算成库名再查字段
-        List<MariadbColumn> columns = this.selectColumns(new DBColumnSelectParam(dbName, null, viewName));
-        this.initViewGeneratedColumns(dbName, viewName, columns);
-        return columns;
-    }
-
-    /**
-     * 初始化视图生成列。MariaDB 视图自身不保留基表的生成列标记。
-     *
-     * @param dbName   数据库名称
-     * @param viewName 视图名称
-     * @param columns  视图字段列表
-     */
-    private void initViewGeneratedColumns(String dbName, String viewName, List<MariadbColumn> columns) {
-        String sql = """
-                SELECT DISTINCT
-                    C.COLUMN_NAME,
-                    C.EXTRA,
-                    C.GENERATION_EXPRESSION
-                FROM INFORMATION_SCHEMA.VIEW_TABLE_USAGE V
-                JOIN INFORMATION_SCHEMA.COLUMNS C
-                  ON C.TABLE_SCHEMA = V.TABLE_SCHEMA
-                 AND C.TABLE_NAME = V.TABLE_NAME
-                WHERE V.VIEW_SCHEMA = ?
-                  AND V.VIEW_NAME = ?
-                  AND C.EXTRA LIKE '%GENERATED%'
-                """;
-        try (PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql)) {
-            statement.setString(1, dbName);
-            statement.setString(2, viewName);
-            try (ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    String columnName = resultSet.getString("COLUMN_NAME");
-                    MariadbColumn column = columns.stream()
-                            .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), columnName))
-                            .findFirst().orElse(null);
-                    if (column == null) {
-                        continue;
-                    }
-                    column.setGenerated(true);
-                    String extra = resultSet.getString("EXTRA");
-                    column.setGeneratedStorage(StringUtil.containsIgnoreCase(extra, "STORED")
-                            ? "STORED" : "VIRTUAL");
-                    column.setGeneratedExpression(resultSet.getString("GENERATION_EXPRESSION"));
-                }
-            }
-        } catch (Exception ex) {
-            this.initViewGeneratedColumnsFromDefinition(dbName, viewName, columns);
-        }
-    }
-
-    /**
-     * 从视图定义提取基表并识别生成列，兼容不提供 VIEW_TABLE_USAGE 的 MariaDB。
-     *
-     * @param dbName   数据库名称
-     * @param viewName 视图名称
-     * @param columns  视图字段列表
-     */
-    private void initViewGeneratedColumnsFromDefinition(String dbName, String viewName,
-                                                        List<MariadbColumn> columns) {
         try {
-            String definition;
-            try (PreparedStatement statement = this.connection(dbName, null).prepareStatement(
-                    "SELECT VIEW_DEFINITION FROM INFORMATION_SCHEMA.VIEWS "
-                            + "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?")) {
-                statement.setString(1, dbName);
-                statement.setString(2, viewName);
-                try (ResultSet resultSet = statement.executeQuery()) {
-                    definition = resultSet.next() ? resultSet.getString(1) : null;
-                }
-            }
-            if (StringUtil.isBlank(definition)) {
-                return;
-            }
-            Matcher matcher = Pattern.compile(
-                            "(?is)\\b(?:FROM|JOIN)\\s+((?:`(?:``|[^`])+`|[A-Za-z0-9_$]+)"
-                                    + "(?:\\s*\\.\\s*(?:`(?:``|[^`])+`|[A-Za-z0-9_$]+))?)")
-                    .matcher(definition);
-            Map<String, String> tableRefs = new LinkedHashMap<>();
-            while (matcher.find()) {
-                String[] parts = matcher.group(1).split("\\s*\\.\\s*");
-                String tableName = unquoteIdentifier(parts[parts.length - 1]);
-                String tableDb = parts.length > 1
-                        ? unquoteIdentifier(parts[parts.length - 2]) : dbName;
-                tableRefs.putIfAbsent(tableDb + "\0" + tableName, tableDb);
-            }
-            String columnSql = "SELECT COLUMN_NAME, EXTRA, GENERATION_EXPRESSION "
-                    + "FROM INFORMATION_SCHEMA.COLUMNS "
-                    + "WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ? AND EXTRA LIKE '%GENERATED%'";
-            try (PreparedStatement columnStatement = this.getConnManager()
-                    .connection(dbName).prepareStatement(columnSql)) {
-                for (Map.Entry<String, String> entry : tableRefs.entrySet()) {
-                    String tableName = entry.getKey().substring(entry.getValue().length() + 1);
-                    columnStatement.setString(1, entry.getValue());
-                    columnStatement.setString(2, tableName);
-                    try (ResultSet resultSet = columnStatement.executeQuery()) {
-                        while (resultSet.next()) {
-                            String columnName = resultSet.getString("COLUMN_NAME");
-                            MariadbColumn column = columns.stream()
-                                    .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), columnName))
-                                    .findFirst().orElse(null);
-                            if (column != null) {
-                                column.setGenerated(true);
-                                String extra = resultSet.getString("EXTRA");
-                                column.setGeneratedStorage(StringUtil.containsIgnoreCase(extra, "STORED")
-                                        ? "STORED" : "VIRTUAL");
-                                column.setGeneratedExpression(resultSet.getString("GENERATION_EXPRESSION"));
-                            }
-                        }
-                    }
-                }
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
-    }
-
-    private static String unquoteIdentifier(String value) {
-        String result = value == null ? "" : value.trim();
-        if (result.length() >= 2 && result.startsWith("`") && result.endsWith("`")) {
-            result = result.substring(1, result.length() - 1);
-        }
-        return result.replace("``", "`");
-    }
-
-    /**
-     * 查询视图记录
-     *
-     * @param param 查询参数
-     * @return 记录列表
-     */
-    @Override
-    public List<MariadbRecord> viewRecords(DBRecordSelectParam<?, ?> param) {
-        try {
-            String dbName = this.scopeOf(param.getDbName(), param.getSchema());
-            String viewName = param.getTableName();
-            Long start = param.getStart();
-            Long limit = param.getLimit();
-            List<? extends DBRecordFilter> filters = param.getFilters();
-            List<? extends DBColumn> columns = param.getColumns();
-            Connection connection = this.connection(dbName, null);
-            StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(dbName, viewName, this.dialect()));
-            String filterCondition = DBUtil.buildCondition(filters);
-            if (StringUtil.isNotBlank(filterCondition)) {
-                builder.append(" WHERE ").append(filterCondition);
-            }
-            if (start != null && limit != null) {
-                builder.append(" LIMIT ").append(start).append(",").append(limit);
-            }
-            String sql = builder.toString();
+            String sql = "SELECT COUNT(1) FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = ? AND INDEX_NAME = ?";
             this.printSql(sql);
-            List<MariadbRecord> records = new ArrayList<>();
-            boolean updatable = ShellMariadbHelper.isViewUpdatable(connection, dbName, viewName);
-            DBColumns<MariadbColumn> recordColumns = columns == null || columns.isEmpty()
-                    ? new DBColumns<>(this.viewColumns(new DBColumnSelectParam(dbName, null, viewName)))
-                    : DBColumns.of(columns);
-            List<Object[]> rows = new ArrayList<>();
-            try (Statement statement = connection.createStatement();
-                 ResultSet resultSet = statement.executeQuery(sql)) {
-                DBUtil.printMetaData(resultSet);
-                while (resultSet.next()) {
-                    Object[] row = new Object[recordColumns.size()];
-                    int index = 0;
-                    for (MariadbColumn column : recordColumns) {
-                        row[index++] = resultSet.getObject(column.getName());
-                    }
-                    rows.add(row);
-                }
-            }
-            for (Object[] row : rows) {
-                MariadbRecord record = new MariadbRecord(recordColumns, !updatable);
-                int index = 0;
-                for (MariadbColumn column : recordColumns) {
-                    Object data = row[index++];
-                    // 获取几何值
-                    if (column.supportGeometry()) {
-                        data = ShellMariadbHelper.getGeometryString(connection, data);
-                    }
-                    data = ShellMariadbDataUtil.valueStandardization(column, data);
-                    record.putValue(column, data);
-                }
-                records.add(record);
-            }
-            return records;
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-    }
-    /**
-     * 创建表
-     *
-     * @param param 参数
-     */
-    @Override
-    public void createTable(DBTableCreateParam<?> p) {
-        DBTableCreateParam<?> param = (DBTableCreateParam<?>) p;
-        Connection connection = null;
-        try {
-            String dbName = param.dbName();
-            connection = this.connection(dbName, null);
-            Statement statement = connection.createStatement();
-            List<String> sqlList = MariadbTableCreateSqlGenerator.generateSql(param);
-            connection.setAutoCommit(false);
-            for (String sql : sqlList) {
-                this.printSql(sql);
-                statement.executeUpdate(sql);
-            }
-            connection.commit();
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            DBUtil.rollback(connection);
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 修改表
-     *
-     * @param param 参数
-     */
-    @Override
-    public void alertTable(DBTableAlertParam<?> param) {
-        Connection connection = null;
-        try {
-            List<String> sqlList = MariadbTableAlertSqlGenerator.generateSql(param);
-            // 无变化
-            if (CollectionUtil.isEmpty(sqlList)) {
-                return;
-            }
-            String dbName = param.getTable().getDbName();
-            connection = this.connection(dbName, null);
-            connection.setAutoCommit(false);
-            Statement statement = connection.createStatement();
-            for (String sql : sqlList) {
-                this.printSql(sql);
-                statement.executeUpdate(sql);
-            }
-            connection.commit();
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            DBUtil.rollback(connection);
-            throw new ShellException(ex);
-        }
-    }
-
-    //@Deprecated
-    //public boolean existTable(String dbName, String tableName) {
-    //    boolean result;
-    //    try {
-    //        DatabaseMetaData metaData = this.connection(dbName, null).getMetaData();
-    //        ResultSet resultSet = metaData.getTables(null, dbName, tableName, TABLE_TYPES);
-    //        DBUtil.printMetaData(resultSet);
-    //        result = resultSet.next();
-    //        IOUtil.close(resultSet);
-    //    } catch (Exception ex) {
-    //        throw new ShellException(ex);
-    //    }
-    //    return result;
-    //}
-
-    /**
-     * 重命名表
-     *
-     * @param database     库名称
-     * @param schema       模式名称
-     * @param oldTableName 原表名称
-     * @param newTableName 新表名称
-     */
-    @Override
-    public void renameTable(String database, String schema, String oldTableName, String newTableName) {
-        String dbName = this.scopeOf(database, schema);
-        try {
-            StringBuilder builder = new StringBuilder("RENAME TABLE ");
-            builder.append(DBUtil.wrap(dbName, oldTableName, this.dialect()))
-                    .append(" TO ")
-                    .append(DBUtil.wrap(dbName, newTableName, this.dialect()));
-            String sql = builder.toString();
             Connection connection = this.connection(database, schema);
-            Statement statement = connection.createStatement();
-            this.printSql(sql);
-            statement.execute(sql);
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setString(1, dbName);
+            statement.setString(2, indexName);
+            ResultSet resultSet = statement.executeQuery();
+            boolean exist = false;
+            if (resultSet.next()) {
+                exist = resultSet.getInt(1) > 0;
+            }
+            IOUtil.close(resultSet);
             IOUtil.close(statement);
+            return exist;
         } catch (Exception ex) {
-            ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
+    */
 
     /**
-     * 重命名视图
+     * 删除触发器
      *
      * @param database    库名称
      * @param schema      模式名称
-     * @param oldViewName 原视图名称
-     * @param newViewName 新视图名称
+     * @param triggerName 触发器名称
+     * @param tableName   所属表名称
      */
     @Override
-    public void renameView(String database, String schema, String oldViewName, String newViewName) {
-        String dbName = this.scopeOf(database, schema);
-        this.renameTable(dbName, null, oldViewName, newViewName);
+    public void dropTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        String triggerName = trigger.getName();
+        String tableName = trigger.getTableName();
+        String scope = this.scopeOf(database, schema);
+        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, DBDialect.MARIADB);
+        this.executeTriggerSql(scope, null, List.of(sql));
     }
 
     /**
-     * 重命名函数
+     * 查询触发器的建触发器语句
      *
-     * @param database        库名称
-     * @param schema          模式名称
-     * @param oldFunctionName 函数名称
-     * @param newFunctionName 新函数名称
+     * @param database    库名称
+     * @param schema      模式名称
+     * @param triggerName 触发器名称
+     * @return 建触发器语句
      */
     @Override
-    public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
+    public String showCreateTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        String triggerName = trigger.getName();
         String dbName = this.scopeOf(database, schema);
         try {
-            this.cloneFunction(dbName, null, oldFunctionName, newFunctionName);
-            MariadbFunction mariadbFunction = new MariadbFunction();
-            mariadbFunction.setDbName(dbName);
-            mariadbFunction.setName(oldFunctionName);
-            this.dropFunction(mariadbFunction);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-        /**
-     * 重命名过程
-     *
-     * @param database         库名称
-     * @param schema           模式名称
-     * @param oldProcedureName 过程名称
-     * @param newProcedureName 新过程名称
-     */
-    @Override
-    public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
-        String dbName = this.scopeOf(database, schema);
-        try {
-            this.cloneProcedure(dbName, null, oldProcedureName, newProcedureName);
-            MariadbProcedure mariadbProcedure = new MariadbProcedure();
-            mariadbProcedure.setDbName(dbName);
-            mariadbProcedure.setName(oldProcedureName);
-            this.dropProcedure(mariadbProcedure);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-        /**
-     * 清空表数据
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     */
-    @Override
-    public void clearTable(String database, String schema, String tableName) {
-        String dbName = this.scopeOf(database, schema);
-        try {
-            Statement statement = this.connection(database, schema).createStatement();
-            String sql = "DELETE FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
+            Connection connection = this.connection(database, schema);
+            String sql = "SHOW CREATE TRIGGER " + DBUtil.wrap(triggerName, this.dialect());
             this.printSql(sql);
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 截断表
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     */
-    @Override
-    public void truncateTable(String database, String schema, String tableName) {
-        String dbName = this.scopeOf(database, schema);
-        try {
-            Statement statement = this.connection(database, schema).createStatement();
-            String sql = "TRUNCATE TABLE " + DBUtil.wrap(dbName, tableName, this.dialect());
-            this.printSql(sql);
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 删除表
-     *
-     * @param database  库名称
-     * @param schema    模式名称
-     * @param tableName 表名称
-     */
-    @Override
-    public void dropTable(String database, String schema, String tableName) {
-        String dbName = this.scopeOf(database, schema);
-        try {
-            Statement statement = this.connection(database, schema).createStatement();
-            String sql = "DROP TABLE " + DBUtil.wrap(dbName, tableName, this.dialect());
-            this.printSql(sql);
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    @Override
-    public List<String> charsets() {
-        if (this.hasProperty("charsets")) {
-            return this.getProperty("charsets");
-        }
-        try {
-            List<String> charsets = new ArrayList<>();
-            Statement statement = this.getConnManager().connection().createStatement();
-            String sql = """
-                    SELECT
-                        CHARACTER_SET_NAME
-                    FROM
-                        INFORMATION_SCHEMA.CHARACTER_SETS;
-                    """;
-            this.printSql(sql);
+            Statement statement = connection.createStatement();
+            // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery(sql);
-            DBUtil.printMetaData(resultSet);
-            while (resultSet.next()) {
-                charsets.add(resultSet.getString(1));
+            String createDefinition = "";
+            if (resultSet.next()) {
+                createDefinition = resultSet.getString("Sql Original Statement");
             }
             IOUtil.close(resultSet);
             IOUtil.close(statement);
-            this.putProperty("charsets", charsets);
-            return charsets;
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 查询指定字符集支持的排序规则列表
-     *
-     * @param charset 字符集
-     * @return 排序规则列表
-     */
-    public List<String> collation(String charset) {
-        try {
-            Map<String, List<String>> collations = this.getProperty("collation");
-            if (collations == null) {
-                collations = new HashMap<>();
-                this.putProperty("collation", collations);
-            }
-            charset = charset.toUpperCase();
-            if (collations.containsKey(charset)) {
-                return collations.get(charset.toUpperCase());
-            }
-            String sql = """
-                    SELECT
-                        COLLATION_NAME
-                    FROM
-                        INFORMATION_SCHEMA.COLLATIONS
-                    WHERE
-                        CHARACTER_SET_NAME = ?;
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
-            statement.setString(1, charset);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            List<String> list = new ArrayList<>();
-            while (resultSet.next()) {
-                list.add(resultSet.getString(1));
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-            collations.put(charset, list);
-            return list;
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 判断数据库是否存在
-     *
-     * @param dbName 数据库名称
-     * @return 是否存在
-     */
-    @Override
-    public boolean existDatabase(String dbName) {
-        boolean result = false;
-        try {
-            DatabaseMetaData metaData = this.getConnManager().connection().getMetaData();
-            // 执行查询操作，检查数据库是否存在
-            ResultSet resultSet = metaData.getCatalogs();
-            while (resultSet.next()) {
-                String catalogName = resultSet.getString("TABLE_CAT");
-                if (catalogName.equals(dbName)) {
-                    result = true;
-                    break;
-                }
-            }
-            IOUtil.close(resultSet);
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-        return result;
-    }
-
-    /**
-     * 创建数据库
-     *
-     * @param database 数据库
-     */
-    public void createDatabase(MariadbDatabase database) {
-        try {
-            StringBuilder builder = new StringBuilder("CREATE DATABASE ");
-            builder.append(DBUtil.wrap(database.getName(), this.dialect()));
-            if (StringUtil.isNotBlank(database.getCharset())) {
-                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(database.getCharset(), DBDialect.MARIADB));
-            }
-            if (StringUtil.isNotBlank(database.getCollation())) {
-                builder.append(" COLLATE ").append(DBUtil.wrapData(database.getCollation(), DBDialect.MARIADB));
-            }
-            String sql = builder.toString();
-            this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
-            statement.execute(sql);
-            IOUtil.close(statement);
+            return createDefinition;
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
     }
 
-    /**
-     * 修改数据库
-     *
-     * @param database 数据库
-     * @return 是否修改成功
-     */
-    public boolean alterDatabase(MariadbDatabase database) {
-        try {
-            // 无变化
-            if (database.getCharset() == null && database.getCollation() == null) {
-                return true;
-            }
-            StringBuilder builder = new StringBuilder("ALTER DATABASE ").append(DBUtil.wrap(database.getName(), this.dialect()));
-            if (database.getCharset() != null) {
-                builder.append(" CHARACTER SET ").append(DBUtil.wrapData(database.getCharset(), DBDialect.MARIADB));
-            }
-            if (database.getCollation() != null) {
-                builder.append(" COLLATE ").append(DBUtil.wrapData(database.getCollation(), DBDialect.MARIADB));
-            }
-            String sql = builder.toString();
-            this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
-            statement.execute(sql);
-            IOUtil.close(statement);
-            return true;
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-    }
+    // ===== 序列 =====
 
     /**
-     * 查询数据库的默认排序规则
+     * 修改序列
      *
-     * @param dbName 数据库名称
-     * @return 排序规则
-     */
-    public String databaseCollation(String dbName) {
-        String collation = this.getProperty("collation_" + dbName);
-        if (StringUtil.isNotBlank(collation)) {
-            return collation;
-        }
-        try {
-            String sql = """
-                    SELECT
-                        DEFAULT_COLLATION_NAME
-                    FROM
-                        information_schema.SCHEMATA
-                    WHERE
-                        SCHEMA_NAME = ?;
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
-            statement.setString(1, dbName);
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            while (resultSet.next()) {
-                collation = resultSet.getString(1);
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        } finally {
-            this.putProperty("collation_" + dbName, collation);
-        }
-        return collation;
-    }
-
-    /**
-     * 删除数据库
-     *
-     * @param dbName 数据库名称
-     * @return 是否删除成功
+     * @param param 参数
      */
     @Override
-    public boolean dropDatabase(String dbName) {
-        try {
-            String sql = "DROP DATABASE IF EXISTS " + DBUtil.wrap(dbName, this.dialect());
-            this.printSql(sql);
-            Statement statement = this.getConnManager().connection().createStatement();
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
-            return true;
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
+    public void alertSequence(DBSequenceAlertParam<?> param) {
+        // 该方言不提供序列修改能力
     }
 
-    /**
-     * 执行计划sql
-     *
-     * @param dbName 数据库
-     * @param sql    sql
-     * @return 结果
-     */
-    @Override
-    public DBQueryResults<ShellMariadbExplainResult> explainSql(String database, String schema, String sql) {
-        String dbName = this.scopeOf(database, schema);
-        DBQueryResults<ShellMariadbExplainResult> results = new DBQueryResults<>();
-        Connection connection = null;
-        try {
-            this.printSql(sql);
-            DBSqlParser parser = DBSqlParser.getParser(sql, this.dialect());
-            List<String> list = parser.parseSql();
-            connection = this.connection(dbName, null);
-            connection.setAutoCommit(false);
-            Statement statement = connection.createStatement();
-            for (String execSql : list) {
-                ShellMariadbExplainResult result = new ShellMariadbExplainResult();
-                try {
-                    execSql = "EXPLAIN " + execSql.stripLeading();
-                    result.setContent(execSql);
-                    long startTime = System.nanoTime();
-                    ResultSet resultSet = statement.executeQuery(execSql);
-                    result.parseResult(resultSet, connection);
-                    result.setUsed(System.nanoTime() - startTime);
-                    IOUtil.close(resultSet);
-                    result.setSuccess(true);
-                } catch (SQLException ex) {
-                    result.setMsg(ex.toString());
-                }
-                results.addResult(result);
-            }
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            JulLog.warn("sql:\n{}", sql);
-            ex.printStackTrace();
-            DBUtil.rollback(connection);
-            results.parseError(ex);
-        }
-        return results;
-    }
-
-    /**
-     * 执行单个sql
-     *
-     * @param dbName 数据库名称
-     * @param sql    sql
-     * @return 结果
-     */
-    @Override
-    public ShellMariadbExecuteResult executeSingleSql(String database, String schema, String sql) {
-        String dbName = this.scopeOf(database, schema);
-        Connection connection = null;
-        ShellMariadbExecuteResult result = new ShellMariadbExecuteResult();
-        result.setContent(sql);
-        try {
-            this.printSql(sql);
-            DBSqlParser parser = DBSqlParser.getParser(sql, this.dialect());
-            String execSql = parser.parseSingleSql();
-            connection = this.connection(dbName, null);
-            Statement statement = connection.createStatement();
-            try {
-                long startTime = System.nanoTime();
-                boolean isQuery = statement.execute(execSql);
-                if (isQuery) {
-                    ResultSet resultSet = statement.getResultSet();
-                    result.setFullColumn(parser.isFullColumn(execSql));
-                    result.parseResult(resultSet, connection, !parser.isSelect(execSql));
-                    IOUtil.close(resultSet);
-                    result.setSuccess(true);
-                } else {
-                    connection.setAutoCommit(false);
-                    int updateCount = statement.getUpdateCount();
-                    connection.commit();
-                    result.setUpdateCount(updateCount);
-                    result.setSuccess(true);
-                }
-                long endTime = System.nanoTime();
-                result.setUsed(endTime - startTime);
-            } catch (SQLException ex) {
-                result.setMsg(ex.getMessage());
-            }
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            JulLog.warn("sql:\n{}", sql);
-            ex.printStackTrace();
-            DBUtil.rollback(connection);
-        }
-        return result;
-    }
-
-//    /**
-//     * 单作用域入口，按方言归属到库或模式。
-//     * 简单执行sql
-//     *
-//     * @param dbName 数据库名称
-//     * @param sql    sql
-//     */
-//    public void executeSqlSimple(String dbName, String sql) {
-//        this.executeSqlSimple(dbName, null, sql);
-//    }
-
-
-    /**
-     * 批量插入
-     *
-     * @param database      库名称
-     * @param schema        模式名称
-     * @param sqlList       sql列表
-     * @param newConnection 是否使用新连接
-     * @return 结果
-     */
-    @Override
-    public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
-        String dbName = this.scopeOf(database, schema);
-        Connection connection = null;
-        int result = 0;
-        try {
-            connection = newConnection ? this.getConnManager().newConnection(dbName) : this.connection(dbName, null);
-            connection.setAutoCommit(false);
-            Statement statement = connection.createStatement();
-            for (String sql : sqlList) {
-                this.printSql(sql);
-                statement.addBatch(sql);
-            }
-            int[] results = statement.executeBatch();
-            connection.commit();
-            IOUtil.close(statement);
-            for (int i : results) {
-                result += i;
-            }
-        } catch (Exception ex) {
-            JulLog.warn("sql:\n{}", sqlList);
-            ex.printStackTrace();
-            DBUtil.rollback(connection);
-            throw new ShellException(ex);
-        } finally {
-            if (newConnection) {
-                IOUtil.close(connection);
-            }
-        }
-        return result;
-    }
-
-    @Override
-    public DBDialect dialect() {
-        return DBDialect.MARIADB;
-    }
+    // ===== 例程（函数/过程） =====
 
     /**
      * 查询函数
@@ -3681,88 +2897,62 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 删除过程
+     * 查询例程参数列表
      *
-     * @param procedure 过程
+     * @param database    库名称
+     * @param schema      模式名称
+     * @param routineName 例程名称
+     * @param routineType 例程类型
+     * @return 例程参数列表
+     * @throws Exception 查询异常
      */
     @Override
-    public void dropProcedure(DBProcedure procedure) throws Exception {
-        String dbName = this.scopeOf(procedure.getDbName(), procedure.getSchema());
+    public List<MariadbRoutineParam> listRoutineParam(String database, String schema, String routineName, String routineType) throws Exception {
+        String dbName = this.scopeOf(database, schema);
         try {
-            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(dbName, procedure.getName(), this.dialect());
-            this.printSql(sql);
-            Statement statement = this.connection(dbName, null).createStatement();
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-        /**
-     * 创建过程
-     *
-     * @param param 参数
-     */
-    @Override
-    public void createProcedure(DBProcedureCreateParam<?> param) {
-        try {
-            String sql = MariadbProcedureCreateSqlGenerator.generateSqlSingle(param);
-            this.printSql(sql);
-            Statement statement = this.connection(param.getDbName(), null).createStatement();
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-    }
-
-    /**
-     * 修改过程
-     *
-     * @param param 参数
-     */
-    @Override
-    public void alertProcedure(DBProcedureAlertParam<?> param) {
-        Connection connection = null;
-        try {
-            connection = this.connection(param.getDbName(), null);
-            connection.setAutoCommit(false);
-            List<String> list = MariadbProcedureAlertSqlGenerator.generateSql(param);
-            Statement statement = connection.createStatement();
-            for (String sql : list) {
-                this.printSql(sql);
-                statement.executeUpdate(sql);
+            Connection connection = this.connection(database, schema);
+            String sql = """
+                    SELECT
+                    	`DATA_TYPE`,
+                    	`COLLATION_NAME`,
+                    	`DTD_IDENTIFIER`,
+                    	`PARAMETER_MODE`,
+                    	`PARAMETER_NAME`,
+                    	`CHARACTER_SET_NAME`
+                    FROM
+                    	INFORMATION_SCHEMA.PARAMETERS
+                    WHERE
+                    	ROUTINE_TYPE = ?
+                    AND
+                        SPECIFIC_SCHEMA = ?
+                    AND
+                        SPECIFIC_NAME = ?
+                    """;
+            List<MariadbRoutineParam> params = new ArrayList<>();
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setString(1, routineType);
+            statement.setString(2, dbName);
+            statement.setString(3, routineName);
+            // 执行SQL查询并获取结果集
+            ResultSet resultSet = statement.executeQuery();
+            while (resultSet.next()) {
+                MariadbRoutineParam param = new MariadbRoutineParam();
+                // param.setType(resultSet.getString("DATA_TYPE"));
+                param.setName(resultSet.getString("PARAMETER_NAME"));
+                param.setMode(resultSet.getString("PARAMETER_MODE"));
+                param.setCollation(resultSet.getString("COLLATION_NAME"));
+                param.setCharset(resultSet.getString("CHARACTER_SET_NAME"));
+                param.setDtdIdentifier(resultSet.getString("DTD_IDENTIFIER"));
+                params.add(param);
             }
-            connection.commit();
+            IOUtil.close(resultSet);
             IOUtil.close(statement);
+            DBName.sortItems(params);
+            return params;
         } catch (Exception ex) {
             ex.printStackTrace();
-            DBUtil.rollback(connection);
-            throw new ShellException(ex);
         }
-    }
-
-    /**
-     * 删除函数
-     *
-     * @param function 函数
-     */
-    @Override
-    public void dropFunction(DBFunction function) throws Exception {
-        String dbName = this.scopeOf(function.getDbName(), function.getSchema());
-        try {
-            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(dbName, function.getName(), this.dialect());
-            this.printSql(sql);
-            Statement statement = this.connection(dbName, null).createStatement();
-            statement.executeUpdate(sql);
-            IOUtil.close(statement);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
+        return Collections.emptyList();
     }
 
         // public MariadbFunction selectFunction(String dbName, String functionName) {
@@ -3835,212 +3025,117 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         }
     }
 
-    /**
-     * 查询单条记录
+        /**
+     * 创建过程
      *
      * @param param 参数
-     * @return 记录
      */
     @Override
-    public MariadbRecord selectRecord(DBRecordSelectParam<?, ?> p) {
-        @SuppressWarnings("unchecked")
-        DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param =
-                (DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey>) p;
+    public void createProcedure(DBProcedureCreateParam<?> param) {
         try {
-
-            String dbName = param.getDbName();
-            String tableName = param.getTableName();
-            Connection connection = this.connection(dbName, null);
-            MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
-            StringBuilder builder = new StringBuilder("SELECT * FROM ");
-            builder.append(DBUtil.wrap(dbName, tableName, this.dialect()))
-                    .append(" WHERE ")
-                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
-                    .append(" = ?");
-            String sql = builder.toString();
+            String sql = MariadbProcedureCreateSqlGenerator.generateSqlSingle(param);
             this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setObject(1, primaryKey.data());
-            ResultSet resultSet = statement.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            DBColumns<MariadbColumn> columns = ShellMariadbHelper.parseColumns(resultSet);
-            MariadbRecord record = new MariadbRecord(columns);
-            while (resultSet.next()) {
-                for (MariadbColumn column : columns) {
-                    Object data = resultSet.getObject(column.getName());
-                    // 获取几何值
-                    if (column.supportGeometry()) {
-                        data = ShellMariadbHelper.getGeometryString(connection, data);
-                    }
-                    data = ShellMariadbDataUtil.valueStandardization(column, data);
-                    record.putValue(column, data);
-                }
-            }
-            IOUtil.close(resultSet);
+            Statement statement = this.connection(param.getDbName(), null).createStatement();
+            statement.executeUpdate(sql);
             IOUtil.close(statement);
-            return record;
-        } catch (Exception ex) {
-            throw new ShellException(ex);
-        }
-    }
-
-    @Override
-    public String selectClientCharacter() {
-        String character = "";
-        try {
-            Connection conn = this.getConnManager().connection();
-            Statement stmt = conn.createStatement();
-            ResultSet resultSet = stmt.executeQuery("SHOW VARIABLES LIKE 'character_set_%'");
-            while (resultSet.next()) {
-                String name = resultSet.getString(1);
-                if ("character_set_client".equalsIgnoreCase(name)) {
-                    character = resultSet.getString(2);
-                    break;
-                }
-            }
-            IOUtil.close(resultSet);
-            IOUtil.close(stmt);
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-        return character;
-    }
-
-    @Override
-    public boolean existPrimaryKey(String dbName, String schema, String tableName) {
-        try {
-            Connection connection = this.connection(dbName, schema);
-            String sql = "SHOW INDEX FROM "
-                    + DBUtil.wrap(dbName, tableName, this.dialect())
-                    + " WHERE Key_name = 'PRIMARY'";
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            ResultSet resultSet = stmt.executeQuery();
-            DBUtil.printMetaData(resultSet);
-            boolean exist = resultSet.next();
-            IOUtil.close(resultSet);
-            IOUtil.close(stmt);
-            return exist;
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
         }
-    }
-
-    // public ShellConnect getDbConnect() {
-    //     return dbConnect;
-    // }
-
-    @Override
-    public String cloneTable(String database, String schema, String tableName, String newTableName, boolean includeRecord) {
-        String dbName = this.scopeOf(database, schema);
-        // // 查询表
-        // DBTableSelectParam selectTableParam = new DBTableSelectParam();
-        // selectTableParam.setFull(true);
-        // selectTableParam.setDbName(dbName);
-        // selectTableParam.setTableName(tableName);
-        // MariadbTable table = this.selectTable(selectTableParam);
-        // 查询检查
-        List<MariadbCheck> checks = this.selectChecks(dbName, null, tableName);
-        // // 查询索引
-        // DBObjects<MariadbIndex> indexes = this.indexes(dbName, tableName);
-        // 查询触发器
-        List<MariadbTrigger> triggers = this.selectTriggers(DBTriggerSelectParam.of(dbName, null, tableName));
-        // 查询外键
-        List<MariadbForeignKey> foreignKeys = this.selectForeignKeys(dbName, null, tableName);
-        // // 查询字段
-        // DBColumnSelectParam selectColumnParam = new DBColumnSelectParam();
-        // selectColumnParam.setDbName(dbName);
-        // selectColumnParam.setTableName(tableName);
-        // DBColumns<MariadbColumn> columns = this.selectColumns(selectColumnParam);
-        if (checks != null) {
-            for (MariadbCheck check : checks) {
-                check.setName(check.getName() + DBUtil.genCloneName());
-                check.clearStatus();
-                check.clearOriginalData();
-                check.setCreated(true);
-            }
-        }
-        if (triggers != null) {
-            for (MariadbTrigger trigger : triggers) {
-                trigger.setName(trigger.getName() + DBUtil.genCloneName());
-                trigger.clearStatus();
-                trigger.clearOriginalData();
-                trigger.setCreated(true);
-            }
-        }
-        // if (indexes != null) {
-        //     for (MariadbIndex index : indexes) {
-        //         index.setName(index.getName() + ShellMariadbUtil.genCloneName());
-        //     }
-        // }
-        if (foreignKeys != null) {
-            for (MariadbForeignKey foreignKey : foreignKeys) {
-                foreignKey.setName(foreignKey.getName() + DBUtil.genCloneName());
-                foreignKey.clearStatus();
-                foreignKey.clearOriginalData();
-                foreignKey.setCreated(true);
-            }
-        }
-        try {
-            Connection connection = this.connection(database, schema);
-
-            // 克隆基本的表结构
-            String sql = "CREATE TABLE " + DBUtil.wrap(dbName, newTableName, this.dialect())
-                    + " LIKE " + DBUtil.wrap(dbName, tableName, this.dialect());
-            this.printSql(sql);
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.execute();
-            IOUtil.close(stmt);
-            MariadbTable table = new MariadbTable();
-            table.setDbName(dbName);
-            table.setName(newTableName);
-
-            // 克隆表结构的检查、外键、触发器
-            DBTableAlertParam<MariadbTable> alertTableParam = new DBTableAlertParam<>(table);
-            alertTableParam.setTable(table);
-            alertTableParam.setColumns(new DBColumns<>(this.selectColumns(new DBColumnSelectParam(dbName, null, newTableName))));
-            alertTableParam.setIndexes(DBIndexs.of(this.selectIndexes(new DBIndexSelectParam(dbName, null, newTableName))));
-            alertTableParam.setChecks(DBChecks.of(checks));
-            alertTableParam.setTriggers(DBTriggers.of(triggers));
-            alertTableParam.setForeignKeys(DBForeignKeys.of(foreignKeys));
-            this.alertTable(alertTableParam);
-
-            // 克隆数据
-            if (includeRecord) {
-                sql = "INSERT INTO " + DBUtil.wrap(dbName, newTableName, this.dialect())
-                        + " SELECT * FROM " + DBUtil.wrap(dbName, tableName, this.dialect());
-                this.printSql(sql);
-                stmt = connection.prepareStatement(sql);
-                stmt.execute();
-                IOUtil.close(stmt);
-            }
-        } catch (Exception ex) {
-            ex.printStackTrace();
-            throw new ShellException(ex);
-        }
-        return newTableName;
     }
 
     /**
-     * 克隆视图
+     * 修改函数
      *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param viewName    视图名称
-     * @param newViewName 新视图名称
+     * @param param 参数
      */
     @Override
-    public void cloneView(String database, String schema, String viewName, String newViewName) {
-        String dbName = this.scopeOf(database, schema);
-        String sql = this.showCreateView(dbName, null, viewName);
+    public void alertFunction(DBFunctionAlertParam<?> param) {
+        Connection connection = null;
         try {
-            sql = sql.replace("VIEW " + DBUtil.wrap(viewName, DBDialect.MARIADB), "VIEW " + DBUtil.wrap(newViewName, DBDialect.MARIADB));
-            sql = sql.replace("VIEW " + DBUtil.wrap(dbName, viewName, DBDialect.MARIADB), "VIEW " + DBUtil.wrap(dbName, newViewName, DBDialect.MARIADB));
-            this.printSql(sql);
-            Connection connection = this.connection(database, schema);
-            PreparedStatement stmt = connection.prepareStatement(sql);
-            stmt.execute();
-            IOUtil.close(stmt);
+            connection = this.connection(param.getDbName(), null);
+            connection.setAutoCommit(false);
+            List<String> list = MariadbFunctionAlertSqlGenerator.generateSql(param);
+            Statement statement = connection.createStatement();
+            for (String sql : list) {
+                this.printSql(sql);
+                statement.executeUpdate(sql);
+            }
+            connection.commit();
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            DBUtil.rollback(connection);
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 修改过程
+     *
+     * @param param 参数
+     */
+    @Override
+    public void alertProcedure(DBProcedureAlertParam<?> param) {
+        Connection connection = null;
+        try {
+            connection = this.connection(param.getDbName(), null);
+            connection.setAutoCommit(false);
+            List<String> list = MariadbProcedureAlertSqlGenerator.generateSql(param);
+            Statement statement = connection.createStatement();
+            for (String sql : list) {
+                this.printSql(sql);
+                statement.executeUpdate(sql);
+            }
+            connection.commit();
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            DBUtil.rollback(connection);
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 重命名函数
+     *
+     * @param database        库名称
+     * @param schema          模式名称
+     * @param oldFunctionName 函数名称
+     * @param newFunctionName 新函数名称
+     */
+    @Override
+    public void renameFunction(String database, String schema, String oldFunctionName, String newFunctionName) {
+        String dbName = this.scopeOf(database, schema);
+        try {
+            this.cloneFunction(dbName, null, oldFunctionName, newFunctionName);
+            MariadbFunction mariadbFunction = new MariadbFunction();
+            mariadbFunction.setDbName(dbName);
+            mariadbFunction.setName(oldFunctionName);
+            this.dropFunction(mariadbFunction);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+        /**
+     * 重命名过程
+     *
+     * @param database         库名称
+     * @param schema           模式名称
+     * @param oldProcedureName 过程名称
+     * @param newProcedureName 新过程名称
+     */
+    @Override
+    public void renameProcedure(String database, String schema, String oldProcedureName, String newProcedureName) {
+        String dbName = this.scopeOf(database, schema);
+        try {
+            this.cloneProcedure(dbName, null, oldProcedureName, newProcedureName);
+            MariadbProcedure mariadbProcedure = new MariadbProcedure();
+            mariadbProcedure.setDbName(dbName);
+            mariadbProcedure.setName(oldProcedureName);
+            this.dropProcedure(mariadbProcedure);
         } catch (Exception ex) {
             ex.printStackTrace();
             throw new ShellException(ex);
@@ -4100,68 +3195,858 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
-     * 查询例程参数列表
+     * 删除函数
      *
-     * @param database    库名称
-     * @param schema      模式名称
-     * @param routineName 例程名称
-     * @param routineType 例程类型
-     * @return 例程参数列表
-     * @throws Exception 查询异常
+     * @param function 函数
      */
     @Override
-    public List<MariadbRoutineParam> listRoutineParam(String database, String schema, String routineName, String routineType) throws Exception {
+    public void dropFunction(DBFunction function) throws Exception {
+        String dbName = this.scopeOf(function.getDbName(), function.getSchema());
+        try {
+            String sql = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(dbName, function.getName(), this.dialect());
+            this.printSql(sql);
+            Statement statement = this.connection(dbName, null).createStatement();
+            statement.executeUpdate(sql);
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 删除过程
+     *
+     * @param procedure 过程
+     */
+    @Override
+    public void dropProcedure(DBProcedure procedure) throws Exception {
+        String dbName = this.scopeOf(procedure.getDbName(), procedure.getSchema());
+        try {
+            String sql = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(dbName, procedure.getName(), this.dialect());
+            this.printSql(sql);
+            Statement statement = this.connection(dbName, null).createStatement();
+            statement.executeUpdate(sql);
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 查询函数的建函数语句
+     *
+     * @param database     库名称
+     * @param schema       模式名称
+     * @param functionName 函数名称
+     * @return 建函数语句
+     */
+    @Override
+    public String showCreateFunction(DBFunction function) {
+        String database = function.getDbName();
+        String schema = function.getSchema();
+        String functionName = function.getName();
         String dbName = this.scopeOf(database, schema);
+        try {
+            Connection connection = this.connection(database, schema);
+            String sql = "SHOW CREATE FUNCTION " + DBUtil.wrap(functionName, this.dialect());
+            this.printSql(sql);
+            Statement statement = connection.createStatement();
+            ResultSet resultSet = statement.executeQuery(sql);
+            String createDefinition = "";
+            if (resultSet.next()) {
+                createDefinition = resultSet.getString("Create Function");
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            return createDefinition;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 查询过程的建过程语句
+     *
+     * @param database      库名称
+     * @param schema        模式名称
+     * @param procedureName 过程名称
+     * @return 建过程语句
+     */
+    @Override
+    public String showCreateProcedure(DBProcedure procedure) {
+        String database = procedure.getDbName();
+        String schema = procedure.getSchema();
+        String procedureName = procedure.getName();
+        String dbName = this.scopeOf(database, schema);
+        try {
+            Connection connection = this.connection(database, schema);
+            String sql = "SHOW CREATE PROCEDURE " + DBUtil.wrap(procedureName, this.dialect());
+            this.printSql(sql);
+            Statement statement = connection.createStatement();
+            ResultSet resultSet = statement.executeQuery(sql);
+            String createDefinition = "";
+            if (resultSet.next()) {
+                createDefinition = resultSet.getString("Create Procedure");
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            return createDefinition;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 查询函数数量
+     *
+     * @param database 库名称，可为空
+     * @param schema 模式名称，可为空
+     * @return 数量
+     */
+    @Override
+    public int functionSize(String database, String schema) {
+        String dbName = this.scopeOf(database, schema);
+        // int size = 0;
+        // try {
+        //     Connection connection = this.connection(dbName, schema);
+        //     DatabaseMetaData metaData = connection.getMetaData();
+        //     ResultSet resultSet = metaData.getFunctions(dbName, schema, "%");
+        //     DBUtil.printMetaData(resultSet);
+        //     if (resultSet.next()) {
+        //         if (ShellMariadbUtil.checkFunctionType(resultSet, dbName)) {
+        //             size++;
+        //         }
+        //     }
+        //     IOUtil.close(resultSet);
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     throw new ShellException(ex);
+        // }
+        // return size;
+        int size = 0;
         try {
             Connection connection = this.connection(database, schema);
             String sql = """
                     SELECT
-                    	`DATA_TYPE`,
-                    	`COLLATION_NAME`,
-                    	`DTD_IDENTIFIER`,
-                    	`PARAMETER_MODE`,
-                    	`PARAMETER_NAME`,
-                    	`CHARACTER_SET_NAME`
+                        COUNT(*)
                     FROM
-                    	INFORMATION_SCHEMA.PARAMETERS
+                        information_schema.ROUTINES
                     WHERE
-                    	ROUTINE_TYPE = ?
+                        ROUTINE_SCHEMA = ?
                     AND
-                        SPECIFIC_SCHEMA = ?
-                    AND
-                        SPECIFIC_NAME = ?
+                        ROUTINE_TYPE = 'FUNCTION';
                     """;
-            List<MariadbRoutineParam> params = new ArrayList<>();
+            this.printSql(sql);
             PreparedStatement statement = connection.prepareStatement(sql);
-            statement.setString(1, routineType);
-            statement.setString(2, dbName);
-            statement.setString(3, routineName);
-            // 执行SQL查询并获取结果集
+            statement.setString(1, dbName);
             ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            if (resultSet.next()) {
+                size = resultSet.getInt(1);
+            }
+            IOUtil.close(resultSet);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+        return size;
+    }
+
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 执行SQL语句
+//     *
+//     * @param dbName 数据库名称
+//     * @param sql    SQL语句
+//     * @return 执行结果
+//     */
+//    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String dbName, String sql) {
+//        return this.executeSql(dbName, null, sql);
+//    }
+
+//    /**
+//     * 执行SQL语句
+//     *
+//     * @param sql SQL语句
+//     * @return 执行结果
+//     */
+//    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String sql) {
+//        return this.executeSql(null, sql);
+//    }
+
+    /**
+     * 查询存储过程数量
+     *
+     * @param database 库名称，可为空
+     * @param schema 模式名称，可为空
+     * @return 数量
+     */
+    @Override
+    public int procedureSize(String database, String schema) {
+        String dbName = this.scopeOf(database, schema);
+        // int size = 0;
+        // try {
+        //     Connection connection = this.connection(dbName, schema);
+        //     DatabaseMetaData metaData = connection.getMetaData();
+        //     ResultSet resultSet = metaData.getProcedures(dbName, schema, "%");
+        //     DBUtil.printMetaData(resultSet);
+        //     while (resultSet.next()) {
+        //         if (ShellMariadbUtil.checkProcedureType(resultSet, dbName)) {
+        //             size++;
+        //         }
+        //     }
+        //     IOUtil.close(resultSet);
+        // } catch (Exception ex) {
+        //     ex.printStackTrace();
+        //     throw new ShellException(ex);
+        // }
+        // return size;
+        int size = 0;
+        try {
+            Connection connection = this.connection(database, schema);
+            String sql = """
+                    SELECT
+                        COUNT(*)
+                    FROM
+                        information_schema.ROUTINES
+                    WHERE
+                        ROUTINE_SCHEMA = ?
+                    AND
+                        ROUTINE_TYPE = 'PROCEDURE';
+                    """;
+            this.printSql(sql);
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setString(1, dbName);
+            ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            if (resultSet.next()) {
+                size = resultSet.getInt(1);
+            }
+            IOUtil.close(resultSet);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+        return size;
+    }
+
+    // ===== 记录 =====
+
+    /**
+     * 查询单条记录
+     *
+     * @param param 参数
+     * @return 记录
+     */
+    @Override
+    public MariadbRecord selectRecord(DBRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param =
+                (DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey>) p;
+        try {
+
+            String dbName = param.getDbName();
+            String tableName = param.getTableName();
+            Connection connection = this.connection(dbName, null);
+            MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
+            StringBuilder builder = new StringBuilder("SELECT * FROM ");
+            builder.append(DBUtil.wrap(dbName, tableName, this.dialect()))
+                    .append(" WHERE ")
+                    .append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                    .append(" = ?");
+            String sql = builder.toString();
+            this.printSql(sql);
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setObject(1, primaryKey.data());
+            ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            DBColumns<MariadbColumn> columns = ShellMariadbHelper.parseColumns(resultSet);
+            MariadbRecord record = new MariadbRecord(columns);
             while (resultSet.next()) {
-                MariadbRoutineParam param = new MariadbRoutineParam();
-                // param.setType(resultSet.getString("DATA_TYPE"));
-                param.setName(resultSet.getString("PARAMETER_NAME"));
-                param.setMode(resultSet.getString("PARAMETER_MODE"));
-                param.setCollation(resultSet.getString("COLLATION_NAME"));
-                param.setCharset(resultSet.getString("CHARACTER_SET_NAME"));
-                param.setDtdIdentifier(resultSet.getString("DTD_IDENTIFIER"));
-                params.add(param);
+                for (MariadbColumn column : columns) {
+                    Object data = resultSet.getObject(column.getName());
+                    // 获取几何值
+                    if (column.supportGeometry()) {
+                        data = ShellMariadbHelper.getGeometryString(connection, data);
+                    }
+                    data = ShellMariadbDataUtil.valueStandardization(column, data);
+                    record.putValue(column, data);
+                }
             }
             IOUtil.close(resultSet);
             IOUtil.close(statement);
-            DBName.sortItems(params);
-            return params;
+            return record;
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 查询记录数量
+     *
+     * @param param 参数
+     * @return 记录数量
+     */
+    @Override
+    public long selectRecordCount(DBRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = (DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey>) p;
+        long count = 0;
+        try {
+            Connection connection = this.connection(param.getDbName(), null);
+            StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ");
+            builder.append(DBUtil.wrap(param.getDbName(), param.getTableName(), this.dialect()));
+            String filterCondition = DBUtil.buildCondition(param.getFilters());
+            if (StringUtil.isNotBlank(filterCondition)) {
+                builder.append(" WHERE ").append(filterCondition);
+            }
+            String sql = builder.toString();
+            this.printSql(sql);
+            Statement statement = connection.createStatement();
+            ResultSet resultSet = statement.executeQuery(sql);
+            if (resultSet.next()) {
+                count = resultSet.getLong(1);
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
         } catch (Exception ex) {
             ex.printStackTrace();
+            throw new ShellException(ex);
         }
-        return Collections.emptyList();
+        return count;
     }
+
+    /**
+     * 查询记录列表
+     *
+     * @param param 参数
+     * @return 记录列表
+     */
+    @Override
+    public List<MariadbRecord> selectRecords(DBRecordSelectParam<?, ?> p) {
+        @SuppressWarnings("unchecked")
+        DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey> param = (DBRecordSelectParam<MariadbColumn, MariadbRecordPrimaryKey>) p;
+        try {
+            Connection connection = this.connection(param.getDbName(), null);
+            StringBuilder builder = new StringBuilder("SELECT * FROM ");
+            builder.append(DBUtil.wrap(param.getDbName(), param.getTableName(), this.dialect()));
+            String filterCondition = DBUtil.buildCondition(param.getFilters());
+            if (StringUtil.isNotBlank(filterCondition)) {
+                builder.append(" WHERE ").append(filterCondition);
+            }
+            if (param.hasPageControl()) {
+                builder.append(" LIMIT ")
+                        .append(param.getStart())
+                        .append(",")
+                        .append(param.getLimit());
+            }
+            String sql = builder.toString();
+            this.printSql(sql);
+            Statement statement = connection.createStatement();
+            ResultSet resultSet = statement.executeQuery(sql);
+            DBUtil.printMetaData(resultSet);
+            List<MariadbRecord> records = new ArrayList<>();
+            List<MariadbColumn> columns;
+            if (param.getColumns() != null) {
+                columns = param.getColumns();
+            } else {
+                columns = ShellMariadbHelper.parseColumns(resultSet);
+            }
+            while (resultSet.next()) {
+                MariadbRecord record = new MariadbRecord(columns, param.isReadonly());
+                for (MariadbColumn column : columns) {
+                    Object data = resultSet.getObject(column.getName());
+                    // 获取几何值
+                    if (column.supportGeometry()) {
+                        data = ShellMariadbHelper.getGeometryString(connection, data);
+                    }
+                    data = ShellMariadbDataUtil.valueStandardization(column, data);
+                    record.putValue(column, data);
+                }
+                records.add(record);
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            return records;
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 插入记录
+     *
+     * @param param 参数
+     * @return 受影响行数
+     */
+    @Override
+    public long insertRecord(DBRecordInsertParam<?> p) {
+        @SuppressWarnings("unchecked")
+        DBRecordInsertParam<?> param = (DBRecordInsertParam<?>) p;
+        if (param == null || param.getRecord() == null) {
+            return 0;
+        }
+        try {
+            StringBuilder builder = new StringBuilder();
+            builder.append("INSERT INTO ")
+                    .append(DBUtil.wrap(param.getDbName(), param.getTableName(), this.dialect()))
+                    .append("(");
+            List<String> columnNames = new ArrayList<>(param.getRecord().columns());
+            for (String column : columnNames) {
+                builder.append(DBUtil.wrap(column, this.dialect())).append(",");
+            }
+            StringUtil.deleteLast(builder);
+            builder.append(")");
+            builder.append(" VALUES(");
+            for (String column : columnNames) {
+                if (param.getRecord().isTypeGeometry(column)) {
+                    builder.append("ST_GeomFromText(?),");
+                } else {
+                    builder.append("?,");
+                }
+            }
+            StringUtil.deleteLast(builder);
+            builder.append(")");
+            String sql = builder.toString();
+            this.printSql(sql);
+            Connection connection = this.connection(param.getDbName(), null);
+            PreparedStatement statement = connection.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS);
+            int index = 1;
+            for (String colName : columnNames) {
+                DBUtil.setVal(statement, valueForBinding(param.getRecord(), colName), index++);
+            }
+            int count = statement.executeUpdate();
+            MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
+            // 处理自动递增值
+            if (primaryKey != null && primaryKey.shouldReturnData()) {
+                Long newId = this.getGeneratedKeys(statement);
+                primaryKey.setReturnData(newId);
+            }
+            IOUtil.close(statement);
+            return count;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 更新记录
+     *
+     * @param param 参数
+     * @return 受影响行数
+     */
+    @Override
+    public long updateRecord(DBRecordUpdateParam<?> p) {
+        @SuppressWarnings("unchecked")
+        DBRecordUpdateParam<?> param = (DBRecordUpdateParam<?>) p;
+        try {
+            int updateCount;
+            String dbName = param.getDbName();
+            String tableName = param.getTableName();
+            DBRecordData recordData = param.getUpdateRecord();
+            List<String> updateColumns = new ArrayList<>(recordData.columns());
+            StringBuilder builder = new StringBuilder();
+            builder.append("UPDATE ")
+                    .append(DBUtil.wrap(dbName, tableName, this.dialect()))
+                    .append(" SET ");
+            for (String column : updateColumns) {
+                if (recordData.isTypeGeometry(column)) {
+                    builder.append(DBUtil.wrap(column, this.dialect())).append(" = ST_GeomFromText(?),");
+                } else {
+                    builder.append(DBUtil.wrap(column, this.dialect())).append(" = ?,");
+                }
+            }
+            builder.deleteCharAt(builder.length() - 1);
+            builder.append(" WHERE ");
+            Connection connection = this.connection(dbName, null);
+            if (param.getPrimaryKey() == null) {
+                DBRecordData originalRecordData = param.getRecord();
+                List<String> originalColumns = new ArrayList<>(originalRecordData.columns());
+                // 参数
+                boolean first = true;
+                for (String column : originalColumns) {
+                    if (first) {
+                        first = false;
+                    } else {
+                        builder.append(" AND ");
+                    }
+                    builder.append(DBUtil.wrap(column, this.dialect())).append(" = ?");
+                }
+                builder.append(" LIMIT 1");
+                int index = 1;
+                String sql = builder.toString();
+                this.printSql(sql);
+                PreparedStatement statement = connection.prepareStatement(sql);
+                // 设置值
+                for (String colName : updateColumns) {
+                    DBUtil.setVal(statement, valueForBinding(recordData, colName), index++);
+                }
+                // 设置参数
+                for (String colName : originalColumns) {
+                    DBUtil.setVal(statement, valueForBinding(originalRecordData, colName), index++);
+                }
+                updateCount = DBUtil.executeUpdate(statement);
+                IOUtil.close(statement);
+            } else {
+                MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect())).append(" = ?");
+                builder.append(" LIMIT 1");
+                String sql = builder.toString();
+                this.printSql(sql);
+                DBUtil.printData(recordData);
+                PreparedStatement statement = connection.prepareStatement(sql);
+                int index = 1;
+                // 设置值
+                for (String colName : updateColumns) {
+                    DBUtil.setVal(statement, valueForBinding(recordData, colName), index++);
+                }
+                // 设置参数
+                DBUtil.setVal(statement, primaryKey.originalData(), index);
+                updateCount = DBUtil.executeUpdate(statement);
+                IOUtil.close(statement);
+            }
+            return updateCount;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 删除记录
+     *
+     * @param param 参数
+     * @return 受影响行数
+     */
+    @Override
+    public long deleteRecord(DBRecordDeleteParam<?> p) {
+        @SuppressWarnings("unchecked")
+        DBRecordDeleteParam<?> param = (DBRecordDeleteParam<?>) p;
+        try {
+            int updateCount;
+            String dbName = param.getDbName();
+            String tableName = param.getTableName();
+            Connection connection = this.connection(dbName, null);
+            StringBuilder builder = new StringBuilder();
+            builder.append("DELETE FROM ")
+                    .append(DBUtil.wrap(dbName, tableName, this.dialect()))
+                    .append(" WHERE ");
+            if (param.getPrimaryKey() == null) {
+                DBRecordData recordData = param.getRecord();
+                boolean first = true;
+                for (String colName : recordData.notNullColumns()) {
+                    if (first) {
+                        first = false;
+                    } else {
+                        builder.append(" AND ");
+                    }
+                    builder.append(DBUtil.wrap(colName, this.dialect()))
+                            .append(" = ?");
+                }
+                builder.append(" LIMIT 1");
+                String sql = builder.toString();
+                this.printSql(sql);
+                PreparedStatement statement = connection.prepareStatement(sql);
+                int index = 1;
+                // 设置参数
+                for (String colName : recordData.notNullColumns()) {
+                    DBUtil.setVal(statement, valueForBinding(recordData, colName), index++);
+                }
+                updateCount = DBUtil.executeUpdate(statement);
+            } else {
+                MariadbRecordPrimaryKey primaryKey = (MariadbRecordPrimaryKey) param.getPrimaryKey();
+                builder.append(DBUtil.wrap(primaryKey.getColumnName(), this.dialect()))
+                        .append(" = ?");
+                String sql = builder.toString();
+                this.printSql(sql);
+                PreparedStatement statement = connection.prepareStatement(sql);
+                DBUtil.setVal(statement, primaryKey.originalData(), 1);
+                updateCount = DBUtil.executeUpdate(statement);
+                IOUtil.close(statement);
+            }
+            return updateCount;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
+    // ===== SQL 执行 =====
+
+//    /**
+//     * 单作用域入口，按方言归属到库或模式。
+//     * 简单执行sql
+//     *
+//     * @param dbName 数据库名称
+//     * @param sql    sql
+//     */
+//    public void executeSqlSimple(String dbName, String sql) {
+//        this.executeSqlSimple(dbName, null, sql);
+//    }
+
+    /**
+     * 批量插入
+     *
+     * @param database      库名称
+     * @param schema        模式名称
+     * @param sqlList       sql列表
+     * @param newConnection 是否使用新连接
+     * @return 结果
+     */
+    @Override
+    public int insertBatch(String database, String schema, List<String> sqlList, boolean newConnection) {
+        String dbName = this.scopeOf(database, schema);
+        Connection connection = null;
+        int result = 0;
+        try {
+            connection = newConnection ? this.getConnManager().newConnection(dbName) : this.connection(dbName, null);
+            connection.setAutoCommit(false);
+            Statement statement = connection.createStatement();
+            for (String sql : sqlList) {
+                this.printSql(sql);
+                statement.addBatch(sql);
+            }
+            int[] results = statement.executeBatch();
+            connection.commit();
+            IOUtil.close(statement);
+            for (int i : results) {
+                result += i;
+            }
+        } catch (Exception ex) {
+            JulLog.warn("sql:\n{}", sqlList);
+            ex.printStackTrace();
+            DBUtil.rollback(connection);
+            throw new ShellException(ex);
+        } finally {
+            if (newConnection) {
+                IOUtil.close(connection);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * 执行单个sql
+     *
+     * @param dbName 数据库名称
+     * @param sql    sql
+     * @return 结果
+     */
+    @Override
+    public ShellMariadbExecuteResult executeSingleSql(String database, String schema, String sql) {
+        String dbName = this.scopeOf(database, schema);
+        Connection connection = null;
+        ShellMariadbExecuteResult result = new ShellMariadbExecuteResult();
+        result.setContent(sql);
+        try {
+            this.printSql(sql);
+            DBSqlParser parser = DBSqlParser.getParser(sql, this.dialect());
+            String execSql = parser.parseSingleSql();
+            connection = this.connection(dbName, null);
+            Statement statement = connection.createStatement();
+            try {
+                long startTime = System.nanoTime();
+                boolean isQuery = statement.execute(execSql);
+                if (isQuery) {
+                    ResultSet resultSet = statement.getResultSet();
+                    result.setFullColumn(parser.isFullColumn(execSql));
+                    result.parseResult(resultSet, connection, !parser.isSelect(execSql));
+                    IOUtil.close(resultSet);
+                    result.setSuccess(true);
+                } else {
+                    connection.setAutoCommit(false);
+                    int updateCount = statement.getUpdateCount();
+                    connection.commit();
+                    result.setUpdateCount(updateCount);
+                    result.setSuccess(true);
+                }
+                long endTime = System.nanoTime();
+                result.setUsed(endTime - startTime);
+            } catch (SQLException ex) {
+                result.setMsg(ex.getMessage());
+            }
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            JulLog.warn("sql:\n{}", sql);
+            ex.printStackTrace();
+            DBUtil.rollback(connection);
+        }
+        return result;
+    }
+
+    /**
+     * 执行SQL语句
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param sql      SQL语句
+     * @return 执行结果
+     */
+    @Override
+    public DBQueryResults<ShellMariadbExecuteResult> executeSql(String database, String schema, String sql) {
+        String dbName = this.scopeOf(database, schema);
+        DBQueryResults<ShellMariadbExecuteResult> results = new DBQueryResults<>();
+        Connection connection = null;
+        try {
+            this.printSql(sql);
+            DBSqlParser parser = DBSqlParser.getParser(sql, this.dialect());
+            List<String> list = parser.parseSql();
+            connection = this.connection(database, schema);
+            connection.setAutoCommit(false);
+            Statement statement = connection.createStatement();
+            for (String execSql : list) {
+                ShellMariadbExecuteResult result = new ShellMariadbExecuteResult();
+                result.setContent(execSql);
+                try {
+                    long startTime = System.nanoTime();
+                    boolean isQuery = statement.execute(execSql);
+                    if (isQuery) {
+                        ResultSet resultSet = statement.getResultSet();
+                        result.setFullColumn(parser.isFullColumn(execSql));
+                        result.parseResult(resultSet, connection, !parser.isSelect(execSql));
+                        IOUtil.close(resultSet);
+                        result.setSuccess(true);
+                    } else {
+                        int updateCount = statement.getUpdateCount();
+                        result.setUpdateCount(updateCount);
+                        result.setSuccess(true);
+                    }
+                    long endTime = System.nanoTime();
+                    result.setUsed(endTime - startTime);
+                } catch (SQLException ex) {
+                    result.setMsg(ex.toString());
+                }
+                results.addResult(result);
+            }
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            DBUtil.rollback(connection);
+            results.parseError(ex);
+        }
+        return results;
+    }
+
+    /**
+     * 执行计划sql
+     *
+     * @param dbName 数据库
+     * @param sql    sql
+     * @return 结果
+     */
+    @Override
+    public DBQueryResults<ShellMariadbExplainResult> explainSql(String database, String schema, String sql) {
+        String dbName = this.scopeOf(database, schema);
+        DBQueryResults<ShellMariadbExplainResult> results = new DBQueryResults<>();
+        Connection connection = null;
+        try {
+            this.printSql(sql);
+            DBSqlParser parser = DBSqlParser.getParser(sql, this.dialect());
+            List<String> list = parser.parseSql();
+            connection = this.connection(dbName, null);
+            connection.setAutoCommit(false);
+            Statement statement = connection.createStatement();
+            for (String execSql : list) {
+                ShellMariadbExplainResult result = new ShellMariadbExplainResult();
+                try {
+                    execSql = "EXPLAIN " + execSql.stripLeading();
+                    result.setContent(execSql);
+                    long startTime = System.nanoTime();
+                    ResultSet resultSet = statement.executeQuery(execSql);
+                    result.parseResult(resultSet, connection);
+                    result.setUsed(System.nanoTime() - startTime);
+                    IOUtil.close(resultSet);
+                    result.setSuccess(true);
+                } catch (SQLException ex) {
+                    result.setMsg(ex.toString());
+                }
+                results.addResult(result);
+            }
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            JulLog.warn("sql:\n{}", sql);
+            ex.printStackTrace();
+            DBUtil.rollback(connection);
+            results.parseError(ex);
+        }
+        return results;
+    }
+
+    /**
+     * unquoteIdentifier
+     *
+     * @param value 值
+     * @return 结果
+     */
+    private static String unquoteIdentifier(String value) {
+        String result = value == null ? "" : value.trim();
+        if (result.length() >= 2 && result.startsWith("`") && result.endsWith("`")) {
+            result = result.substring(1, result.length() - 1);
+        }
+        return result.replace("``", "`");
+    }
+
+//    @Override
+//    public boolean isSupportCheckFeature() {
+//        return this.isSupportFeature(DBFeature.CHECK);
+//    }
+
+//    @Override
+//    public boolean isSupportEventFeature() {
+//        return this.isSupportFeature(DBFeature.EVENT);
+//    }
+
+    /**
+     * 获取对象
+     *
+     * @param statement 语句
+     * @return 结果
+     */
+    @Override
+    public Long getGeneratedKeys(Statement statement) throws Exception {
+        ResultSet rs = statement.getGeneratedKeys();
+        Long newId = null;
+        if (rs.next()) {
+            newId = rs.getLong(1);
+        } else {
+            IOUtil.close(statement);
+            String sql = "SELECT LAST_INSERT_ID();";
+            statement = statement.getConnection().createStatement();
+            ResultSet resultSet = statement.executeQuery(sql);
+            if (resultSet.next()) {
+                newId = resultSet.getLong(1);
+            }
+            IOUtil.close(statement);
+            IOUtil.close(resultSet);
+        }
+        IOUtil.close(rs);
+        return newId;
+    }
+
+    /**
+     * 表类型集合
+     */
+    public static final String[] TABLE_TYPES = new String[]{"TABLE", "SYSTEM TABLE", "SYSTEM VIEW", "GLOBAL TEMPORARY", "LOCAL TEMPORARY", "ALIAS", "SYNONYM"};
+
+    /**
+     * 视图类型集合
+     */
+    public static final String[] VIEW_TYPES = new String[]{"VIEW"};
 
     // 已下线：listRoutineParam(dbName, routineName, routineType)、listFunctionParam(dbName, functionName)、
     // listProcedureParam(dbName, procedureName)。统一使用 DBClient 提供的
     // listRoutineParam/listFunctionParam/listProcedureParam(database, schema, name[, type])。
 
+    /**
+     * 打印 SQL
+     *
+     * @param sql SQL 语句
+     */
     @Override
     public void printSql(String sql) {
         DBUtil.printSql(sql);
@@ -4169,9 +4054,292 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
         ShellEventUtil.printSql(compressedSql, this.shellConnect);
     }
 
+    // ===== 事件 =====
+
+    /**
+     * 创建方言的事件模型
+     *
+     * @return 事件实例
+     */
     @Override
-    public void alertSequence(DBSequenceAlertParam<?> param) {
-        // 该方言不提供序列修改能力
+    public DBEvent newEvent() {
+        return new MariadbEvent();
+    }
+
+    // ===== 元信息 =====
+
+    /**
+     * 查询客户端字符集
+     *
+     * @return 结果
+     */
+    @Override
+    public String selectClientCharacter() {
+        String character = "";
+        try {
+            Connection conn = this.getConnManager().connection();
+            Statement stmt = conn.createStatement();
+            ResultSet resultSet = stmt.executeQuery("SHOW VARIABLES LIKE 'character_set_%'");
+            while (resultSet.next()) {
+                String name = resultSet.getString(1);
+                if ("character_set_client".equalsIgnoreCase(name)) {
+                    character = resultSet.getString(2);
+                    break;
+                }
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(stmt);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return character;
+    }
+
+    /**
+     * 查询产品信息
+     *
+     * @return 结果
+     */
+    @Override
+    public String selectProduct() {
+        if (this.hasProperty("product")) {
+            return this.getProperty("product");
+        }
+        String product = "";
+        try {
+            Connection conn = this.getConnManager().connection();
+            Statement stmt = conn.createStatement();
+            ResultSet resultSet = stmt.executeQuery("SELECT @@version_comment AS db_product");
+            if (resultSet.next()) {
+                product = resultSet.getString(1);
+            }
+            this.putProperty("product", product);
+            IOUtil.close(resultSet);
+            IOUtil.close(stmt);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return product;
+    }
+
+    /**
+     * 查询版本
+     *
+     * @return 结果
+     */
+    @Override
+    public String selectVersion() {
+        if (this.hasProperty("version")) {
+            return this.getProperty("version");
+        }
+        String version = "";
+        try {
+            Connection conn = this.getConnManager().connection();
+            Statement stmt = conn.createStatement();
+            ResultSet resultSet = stmt.executeQuery("SELECT VERSION()");
+            if (resultSet.next()) {
+                version = resultSet.getString(1);
+            }
+            this.putProperty("version", version);
+            IOUtil.close(resultSet);
+            IOUtil.close(stmt);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return version;
+    }
+
+    /**
+     * charsets
+     *
+     * @return 字符集
+     */
+    @Override
+    public List<String> charsets() {
+        if (this.hasProperty("charsets")) {
+            return this.getProperty("charsets");
+        }
+        try {
+            List<String> charsets = new ArrayList<>();
+            Statement statement = this.getConnManager().connection().createStatement();
+            String sql = """
+                    SELECT
+                        CHARACTER_SET_NAME
+                    FROM
+                        INFORMATION_SCHEMA.CHARACTER_SETS;
+                    """;
+            this.printSql(sql);
+            ResultSet resultSet = statement.executeQuery(sql);
+            DBUtil.printMetaData(resultSet);
+            while (resultSet.next()) {
+                charsets.add(resultSet.getString(1));
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            this.putProperty("charsets", charsets);
+            return charsets;
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 查询指定字符集支持的排序规则列表
+     *
+     * @param charset 字符集
+     * @return 排序规则列表
+     */
+    public List<String> collation(String charset) {
+        try {
+            Map<String, List<String>> collations = this.getProperty("collation");
+            if (collations == null) {
+                collations = new HashMap<>();
+                this.putProperty("collation", collations);
+            }
+            charset = charset.toUpperCase();
+            if (collations.containsKey(charset)) {
+                return collations.get(charset.toUpperCase());
+            }
+            String sql = """
+                    SELECT
+                        COLLATION_NAME
+                    FROM
+                        INFORMATION_SCHEMA.COLLATIONS
+                    WHERE
+                        CHARACTER_SET_NAME = ?;
+                    """;
+            this.printSql(sql);
+            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            statement.setString(1, charset);
+            ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            List<String> list = new ArrayList<>();
+            while (resultSet.next()) {
+                list.add(resultSet.getString(1));
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            collations.put(charset, list);
+            return list;
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+    }
+
+    /**
+     * 查询数据库的默认排序规则
+     *
+     * @param dbName 数据库名称
+     * @return 排序规则
+     */
+    public String databaseCollation(String dbName) {
+        String collation = this.getProperty("collation_" + dbName);
+        if (StringUtil.isNotBlank(collation)) {
+            return collation;
+        }
+        try {
+            String sql = """
+                    SELECT
+                        DEFAULT_COLLATION_NAME
+                    FROM
+                        information_schema.SCHEMATA
+                    WHERE
+                        SCHEMA_NAME = ?;
+                    """;
+            this.printSql(sql);
+            PreparedStatement statement = this.getConnManager().connection().prepareStatement(sql);
+            statement.setString(1, dbName);
+            ResultSet resultSet = statement.executeQuery();
+            DBUtil.printMetaData(resultSet);
+            while (resultSet.next()) {
+                collation = resultSet.getString(1);
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        } finally {
+            this.putProperty("collation_" + dbName, collation);
+        }
+        return collation;
+    }
+
+    /**
+     * 查询支持的存储引擎列表
+     *
+     * @return 存储引擎列表
+     */
+    public List<String> engines() {
+        if (this.hasProperty("engines")) {
+            return this.getProperty("engines");
+        }
+        try {
+            List<String> engines = new ArrayList<>();
+            String sql = """
+                    SELECT
+                        ENGINE
+                    FROM
+                        information_schema.ENGINES
+                    WHERE
+                        SUPPORT = 'YES'
+                    OR
+                        SUPPORT = 'DEFAULT'
+                    """;
+            this.printSql(sql);
+            Statement statement = this.getConnManager().connection().createStatement();
+            ResultSet resultSet = statement.executeQuery(sql);
+            DBUtil.printMetaData(resultSet);
+            while (resultSet.next()) {
+                engines.add(resultSet.getString(1));
+            }
+            IOUtil.close(statement);
+            this.putProperty("engines", engines);
+            return engines;
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+    }
+
+    // ===== 特性 =====
+
+    /**
+     * 判断是否端口
+     *
+     * @param feature 参数
+     * @return 是否成立
+     */
+    @Override
+    public boolean isSupportFeature(DBFeature feature) {
+        try {
+            if (feature == DBFeature.EVENT) {
+                return true;
+            }
+            // 检查约束
+            if (feature == DBFeature.CHECK) {
+                String version = this.selectVersion();
+                // mariadb
+                if (StringUtil.containsIgnoreCase(version, "mariadb")) {
+                    return true;
+                }
+                // 最低支持版本8.0.16
+                String[] arr = version.split("\\.");
+                if (Integer.parseInt(arr[0]) < 8) {
+                    return false;
+                }
+                if (Integer.parseInt(arr[0]) > 8) {
+                    return true;
+                }
+                if (Integer.parseInt(arr[0]) == 8 && arr.length >= 2) {
+                    return Integer.parseInt(arr[1]) > 0;
+                }
+                if (Integer.parseInt(arr[0]) == 8 && arr.length >= 3) {
+                    return Integer.parseInt(arr[2]) >= 16;
+                }
+            }
+        } catch (Exception ex) {
+            ex.printStackTrace();
+        }
+        return false;
     }
 
 }

@@ -629,3 +629,73 @@ UI/业务层：
   `showCreateTrigger(3参)`、`dropTrigger(4参)`、`renameIndex/renameTrigger/3参`。
 - 回归：`cn.oyzh.easyshell.sqlite.**` + `db.**` + `data.**` 252 例通过（26 例外部夹具跳过）；
   `cn.oyzh.easyshell.h2.**` 101 例通过；fx-base 全量编译通过。
+
+### 7.18 泛型收敛评估与方法按功能排序（2026-12-05）
+
+#### 1. `? extends` → `<T extends>` 的实测结论
+
+尝试把 `DBClient` 中 9 处 `List<? extends X>` / `DBQueryResults<? extends X>` 改为泛型方法
+（`<T extends X> List<T>` / `<T extends DBQueryResult> DBQueryResults<T>`）后，
+`easyshell` 出现 36 处编译错误，集中在 `selectRecords` / `viewRecords`：
+
+```
+ShellMysqlClient 中的 selectRecords(DBRecordSelectParam<?,?>) 和 DBClient 中的
+selectRecords(DBRecordSelectParam<?,?>) 具有相同疑符, 但两者均不覆盖对方
+```
+
+原因是方言以**具体类型**收窄覆写（`List<MysqlRecord> selectRecords(...)`），
+而泛型父方法的返回类型 `List<T>` 无法被子类型 `List<MysqlRecord>` 替换。
+
+结论：**`? extends` 是“方言收窄返回”的唯一合法写法，保留**。
+单对象参数契约（`showCreateXxx(DBObject)` 等）与泛型通配符无关，不受影响。
+该试验已回滚，仅保留结论记录。
+
+#### 2. 方法按功能分组排序
+
+`DBClient` 由原先的 14 个分节整合为 16 个功能组，组内统一按
+「查询 → 单对象查询 → 存在性 → 创建 → 修改 → 重命名 → 克隆 → 清空/截断 → 删除
+ → 定义（showCreate）→ 执行相关 SQL → 统计 → 辅助」排列：
+
+连接与属性 / 库与模式 / 表 / 视图 / 字段 / 约束与键 / 索引 / 触发器 / 类型 /
+序列 / 例程（函数/过程）/ 记录 / SQL 执行 / 事件 / 元信息 / 特性
+
+9 个方言客户端建立同样的功能组（无对应对象时该组自然不出现），并修正排序前的方法错位：
+
+- 视图区里混入 `createTable`/`alertTable`/`renameTable`；
+- 索引区里混入 `createView`/`alterView` 与 `createType`/`renameType`/`dropType`；
+- 序列区里混入 `cloneTable`/`cloneView`/`cloneFunction`/`cloneProcedure`；
+- 例程区里混入 `showCreateFunction`/`showCreateProcedure`；
+- SQL 执行区里混入 `selectSequence`/`renameSequence`/`dropSchema`。
+
+排序规则：
+
+- 构造器固定在类首；字段、静态块保留在类头不动；
+- 私有辅助方法跟随其上方最近的契约方法，保持“实现紧邻声明”；
+- 被注释掉的旧方法块跟随相邻方法，不参与语义排序。
+
+#### 3. Javadoc 补齐
+
+- `DBClient`：20 处缺失 Javadoc 人工补写（`newConnection`、`connection(DBScope)`、
+  `getConnManager`、`dropSchema`、`selectView`、`selectForeignKeys` 及 12 个
+  `@Deprecated` 过渡入口，过渡入口注明替代的对象入口）。
+- 9 个方言客户端：573 处按签名生成（`mysql` 25、`mariadb` 26、`postgresql` 36、
+  `oracle` 83、`sqlserver` 65、`db2` 143、`h2` 76、`sqlite` 47、`dameng` 72），
+  统一为 `@param` / `@return` 格式；`@Deprecated` 过渡入口标注替代方法。
+
+#### 4. 解析器要点
+
+方法边界识别必须先做**注释与字符串屏蔽**，否则以下写法会让成员切分错位：
+
+- 整块注释掉的旧方法（`/* public boolean existIndex(...) { ... } */`）；
+- `@Override` 与声明之间残留空行；
+- 跨行方法签名（参数列在下一行）；
+- 文本块 `"""` 中的 SQL 花括号。
+
+#### 5. 回归
+
+- `cn.oyzh.easyshell.db.**` + `sqlite.**` + `h2.**`：306 例通过、1 例跳过；
+- `data.**` 合并回归：353 例通过、26 例跳过（外部夹具）；
+- 真实库契约测试：MySQL 7、MariaDB 7、PostgreSQL 12、SQL Server 12、
+  DB2 14、达梦 8、Oracle 11g 14（7 例按模式跳过）；
+- `fx-db` 49 例，2 例为既有失败（`DataHandlerProcessedTest` 的 List 实现类断言，
+  与本轮无关）。

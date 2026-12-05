@@ -71,6 +71,36 @@ when exercising table create/alter workflows. Read
 [object-lifecycle-integration-matrix.md](references/object-lifecycle-integration-matrix.md)
 when exercising schema-object create/alter/rename/clone/drop workflows.
 
+## 大文件成员排序与注释
+
+多个方言客户端（单文件 4000~7000 行）容易出现方法离散摆放：视图区里夹着建表、
+索引区里夹着类型、SQL 执行区里夹着序列。需要统一重排或补 Javadoc 时，用：
+
+```bash
+python3 scripts/java_member_sorter.py both <ShellXxxClient.java>
+```
+
+- `sort`：按功能分组重排顶层方法（连接与属性 / 库与模式 / 表 / 视图 / 字段 /
+  约束与键 / 索引 / 触发器 / 类型 / 序列 / 例程 / 记录 / SQL 执行 / 事件 /
+  元信息 / 特性），组内按「查询→存在性→创建→修改→重命名→克隆→清空/截断→删除
+  →定义→执行→统计」排列；构造器置首，字段与静态块留在类头，私有辅助方法跟随其
+  上方最近的契约方法。
+- `doc`：只给缺少 Javadoc 的方法补注释，已有注释不动。
+- 必须在**未排序的原文件**上运行一次；对已排序文件重复运行会重复插入分节注释。
+- 运行后务必 `mvn compile` 并跑该方言的契约测试，确认没有误切方法体。
+
+解析器先做注释与字符串屏蔽再切分成员，因为以下写法会让成员边界错位：
+
+- 整块 `/* ... */` 注释掉的旧方法；
+- `@Override` 与声明之间存在空行；
+- 跨行方法签名（参数另起一行）；
+- 文本块 `"""` 中的 SQL 花括号。
+
+契约层泛型的经验：`List<? extends DBColumn>` 这类 `? extends` **不能**替换为
+`<T extends DBColumn> List<T>`。方言以具体类型收窄覆写
+（`List<MysqlRecord> selectRecords(...)`），泛型父方法的返回类型无法被替换，
+会报“具有相同疑符，但两者均不覆盖对方”。`? extends` 是方言收窄返回的唯一合法写法。
+
 ## Completion evidence
 
 Report:
