@@ -231,7 +231,32 @@ mvn -o -Dtest='cn.oyzh.easyshell.mysql.*Test,cn.oyzh.easyshell.data.mysql.*Test'
 
 ### 6.4 MariaDB
 
-（待填）
+新增 `cn.oyzh.easyshell.data.mariadb.MariadbDataWorkflowUiIntegrationTest`（10 例，真实容器 `friendly_mirzakhani`，127.0.0.1:33306），
+用例与 MySQL 一一对应：元数据（六类对象族、能力表确认无序列）、8 种导出、5 种导入、
+整库/仅结构/单表转储、运行文件恢复（含函数/过程/触发器/事件）、六类对象跨库传输、
+事件与例程全生命周期、视图/索引/触发器/CHECK 行为验证。
+
+结果：10 例全部通过，未发现 MariaDB 侧新增缺陷（此前 `selectEvent` 幻影对象的
+共享层修复同时生效，事件改名后旧名正确消失）。
+
+同时修正既有红测 `MariadbClientContractIntegrationTest.paramEntriesHonorNarrowing`：
+与 MySQL 同源问题，MariaDB 同样拒绝自增列上的 CHECK
+（`Function or expression 'AUTO_INCREMENT' cannot be used in the CHECK clause`），
+夹具改为约束普通列。
+
+验证命令与结果：
+
+```bash
+mvn -o -Dtest=MariadbDataWorkflowUiIntegrationTest test    # 10 例通过
+mvn -o -Dtest='cn.oyzh.easyshell.mariadb.*Test,cn.oyzh.easyshell.data.mariadb.*Test,cn.oyzh.easyshell.test.mariadb.*Test' test
+# 43 例通过，1 例跳过（MariadbComplexDataFixtureTest 依赖外部夹具）
+```
+
+已知限制：MariaDB 10.3+ 原生支持 `CREATE SEQUENCE`，但产品未暴露序列对象
+（`ShellMariadbClient` 的 `createSequence`/`selectSequences` 仍为契约默认空实现，
+能力表 `EVENT_OBJECTS` 也不含 `SEQUENCE`）。这属于**功能缺口**而非回归缺陷，
+列入后续 backlog：补序列支持时需同时更新能力表、树节点与传输页。
+
 
 ### 6.5 PostgreSQL
 
