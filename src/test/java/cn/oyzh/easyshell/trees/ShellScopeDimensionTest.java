@@ -120,6 +120,9 @@ public class ShellScopeDimensionTest {
             assertEquals(dbName, tablesItem.dbName());
             assertEquals(H2_SCHEMA, tablesItem.schema());
 
+            // 数据页面按纯模式定位：H2 的库名（文件名或 mem）混进来会让转储/SQL文件找不到对象
+            assertEquals(H2_SCHEMA, schemaItem.dataScope());
+
             // 例程分组必须取自己的模式，不能把库名当模式名
             assertEquals(H2_SCHEMA, functionsItem.schema());
 
@@ -193,6 +196,8 @@ public class ShellScopeDimensionTest {
         assertEquals("scope_db", schemaItem.dbName());
         assertEquals("scope_sch", schemaItem.schema());
         assertEquals("scope_sch", schemaItem.scopeName());
+        // 分层方言的数据页面按「库.模式」定位
+        assertEquals("scope_db.scope_sch", schemaItem.dataScope());
 
         // 对象节点跨三级解析：表节点必须拿到模式名，而不是库名
         ShellPostgresqlTablesTreeItem tablesItem = new ShellPostgresqlTablesTreeItem(treeView);

@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import static org.junit.Assert.assertEquals;
@@ -351,6 +352,270 @@ public class ShellTreeArchitectureTest {
                 }
             }
         }
+    }
+
+    /**
+     * 节点过滤器由基类默认实现，子类不再重复声明
+     * <p>
+     * 9 个方言子类的 {@code createItemFilter()} 实现完全一致（都只返回 {@code new ShellDBTreeItemFilter<>()}），
+     * 已收敛为 {@link cn.oyzh.easyshell.trees.db.ShellDBTreeView#createItemFilter()} 的默认实现，
+     * 保留该方法作为扩展点，方言要定制过滤规则时再覆写；旧实现按约定注释保留。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void itemFilterCreatedOnce() throws Exception {
+        Path base = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/ShellDBTreeView.java");
+        String baseSource = stripComments(Files.readString(base));
+        // 扩展点必须保留，且是带默认实现的可覆写方法
+        assertTrue("基类应保留 createItemFilter 扩展点",
+                baseSource.contains("protected ShellDBTreeItemFilter<C> createItemFilter()"));
+        assertFalse("createItemFilter 不应声明为 abstract", baseSource.contains("abstract ShellDBTreeItemFilter<C> createItemFilter()"));
+        assertTrue("createItemFilter 应返回通用过滤器", baseSource.contains("new ShellDBTreeItemFilter<>()"));
+        assertTrue("getItemFilter 应委托 createItemFilter", baseSource.contains("this.createItemFilter()"));
+
+        int checked = 0;
+        for (String dialect : DIALECTS) {
+            Path dialectDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect);
+            if (!Files.isDirectory(dialectDir)) {
+                continue;
+            }
+            try (Stream<Path> stream = Files.list(dialectDir)) {
+                for (Path treeView : stream.filter(Files::isRegularFile)
+                        .filter(f -> f.getFileName().toString().matches("Shell\\w+TreeView\\.java")).toList()) {
+                    checked++;
+                    assertFalse(treeView + " 重复声明 createItemFilter",
+                            stripComments(Files.readString(treeView)).contains("createItemFilter()"));
+                }
+            }
+        }
+        // 防止文件改名后守卫静默失效
+        assertEquals("方言树视图数量不符", DIALECTS.size(), checked);
+    }
+
+    /**
+     * 作用域关闭/删除事件只在两个作用域基类发出
+     * <p>
+     * 库维度与模式维度各有自己的事件类型：数据库关闭走
+     * {@link cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil}，
+     * 模式关闭走 {@link cn.oyzh.easyshell.event.db.schema.ShellDBSchemaEventUtil}。
+     * 方言节点与方言事件工具不得再各自复制一份相同的转发方法。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void scopeLifecycleEventsDeclaredOnce() throws Exception {
+        String databaseBase = stripComments(Files.readString(
+                Path.of("src/main/java/cn/oyzh/easyshell/trees/db/scope/ShellDBDatabaseTreeItem.java")));
+        assertTrue("库节点基类应默认发数据库关闭事件",
+                databaseBase.contains("ShellDBDatabaseEventUtil.databaseClosed(this)"));
+        assertTrue("库节点基类应默认发数据库删除事件",
+                databaseBase.contains("ShellDBDatabaseEventUtil.databaseDropped(this)"));
+
+        String treeBase = stripComments(Files.readString(
+                Path.of("src/main/java/cn/oyzh/easyshell/trees/db/ShellDBTreeItem.java")));
+        assertTrue("树节点基类应提供关闭子作用域的方法", treeBase.contains("closeScopeChildren()"));
+
+        String schemaBase = stripComments(Files.readString(
+                Path.of("src/main/java/cn/oyzh/easyshell/trees/db/scope/ShellDBSchemaTreeItem.java")));
+        assertTrue("模式节点基类应默认发模式关闭事件",
+                schemaBase.contains("ShellDBSchemaEventUtil.schemaClosed(this)"));
+        assertTrue("模式节点基类应默认发模式删除事件",
+                schemaBase.contains("ShellDBSchemaEventUtil.schemaDropped(this)"));
+
+        // 方言事件工具不得再复制 scope 生命周期转发；方言节点也不得再直接调用那些旧方法
+        Pattern legacyUtilCall = Pattern.compile(
+                "Shell(Mysql|Mariadb|Oracle|Dameng|Db2|Postgresql|SqlServer)EventUtil\\."
+                        + "(schemaClosed|schemaDropped|databaseClosed|databaseDropped)\\(");
+        int checked = 0;
+        for (String root : List.of("src/main/java/cn/oyzh/easyshell/trees",
+                "src/main/java/cn/oyzh/easyshell/event")) {
+            try (Stream<Path> stream = Files.walk(Path.of(root))) {
+                for (Path file : stream.filter(Files::isRegularFile)
+                        .filter(f -> f.getFileName().toString().endsWith(".java")).toList()) {
+                    checked++;
+                    String source = stripComments(Files.readString(file));
+                    assertFalse(file + " 仍在用方言级 scope 事件转发",
+                            legacyUtilCall.matcher(source).find());
+                    // 方言事件工具本身不得再声明这些转发方法（通用事件工具不受此限）
+                    String name = file.getFileName().toString();
+                    if (name.matches("Shell(Mysql|Mariadb|Oracle|Dameng|Db2|Postgresql|SqlServer)EventUtil\\.java")) {
+                        assertFalse(file + " 仍在声明方言级 scope 事件转发",
+                                source.matches("(?s).*public static void (schemaClosed|schemaDropped|databaseClosed|databaseDropped)\\(.*"));
+                    }
+                }
+            }
+        }
+        assertTrue("未扫描到源码", checked > 0);
+
+        // 分层库节点不再各自实现关闭模式子节点
+        for (String file : List.of(
+                "src/main/java/cn/oyzh/easyshell/trees/postgresql/database/ShellPostgresqlDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/sqlserver/database/ShellSqlServerDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/db2/database/ShellDb2DatabaseTreeItem.java")) {
+            String source = stripComments(Files.readString(Path.of(file)));
+            assertFalse(file + " 重复声明 closeSchemaChildren", source.contains("closeSchemaChildren()"));
+            assertTrue(file + " 应使用基类 closeScopeChildren", source.contains("closeScopeChildren()"));
+        }
+    }
+
+    /**
+     * 数据工作流入口只在作用域基类实现一次
+     * <p>
+     * 转储、运行 SQL 文件、数据传输、删除确认文案都只是按「作用域名称」打开统一的数据页面，
+     * 各方言没有差异，因此由 {@link cn.oyzh.easyshell.trees.db.scope.ShellDBSchemaTreeItem}
+     * 与 {@link cn.oyzh.easyshell.trees.db.scope.ShellDBDatabaseTreeItem} 提供默认实现，
+     * 作用域名称的方言差异只允许通过 {@code dataScope()} 表达。
+     * 方言节点里的逐字复制按约定注释保留，新代码不得再声明。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void dataWorkflowActionsDeclaredOnce() throws Exception {
+        for (String base : List.of(
+                "src/main/java/cn/oyzh/easyshell/trees/db/scope/ShellDBSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/db/scope/ShellDBDatabaseTreeItem.java")) {
+            String source = stripComments(Files.readString(Path.of(base)));
+            for (String method : List.of("void dump()", "void runSqlFile()", "void transportData()")) {
+                assertFalse(base + " 的 " + method + " 不应再是抽象方法",
+                        source.contains("abstract " + method));
+                assertTrue(base + " 应默认实现 " + method, source.contains("protected " + method));
+            }
+            assertTrue(base + " 应通过 ShellDataViewFactory 打开数据页面",
+                    source.contains("ShellDataViewFactory."));
+        }
+        String schemaBase = stripComments(Files.readString(
+                Path.of("src/main/java/cn/oyzh/easyshell/trees/db/scope/ShellDBSchemaTreeItem.java")));
+        assertTrue("模式节点基类应提供作用域名称扩展点", schemaBase.contains("public String dataScope()"));
+        String databaseBase = stripComments(Files.readString(
+                Path.of("src/main/java/cn/oyzh/easyshell/trees/db/scope/ShellDBDatabaseTreeItem.java")));
+        assertTrue("库节点基类应默认生成删除确认文案",
+                databaseBase.contains("ShellI18nHelper.confirmDeleteDatabase(this.dbName())"));
+
+        // 方言作用域节点不得再各自声明这些入口
+        List<String> dialectScopeNodes = List.of(
+                "src/main/java/cn/oyzh/easyshell/trees/h2/schema/ShellH2SchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/db2/schema/ShellDb2SchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/oracle/schema/ShellOracleSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/dameng/schema/ShellDamengSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/postgresql/schema/ShellPostgresqlSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/sqlserver/schema/ShellSqlServerSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/mysql/database/ShellMysqlDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/mariadb/database/ShellMariadbDatabaseTreeItem.java");
+        int checked = 0;
+        for (String file : dialectScopeNodes) {
+            Path path = Path.of(file);
+            if (!Files.exists(path)) {
+                continue;
+            }
+            checked++;
+            String source = stripComments(Files.readString(path));
+            for (String method : List.of("void dump()", "void runSqlFile()", "void transportData()",
+                    "String confirmDeleteMessage()")) {
+                assertFalse(file + " 重复声明 " + method, source.contains(method));
+            }
+        }
+        // 防止文件改名后守卫静默失效
+        assertEquals("方言作用域节点数量不符", 8, checked);
+    }
+
+    /**
+     * 整库级数据操作按方言能力门控
+     * <p>
+     * 存在模式层级的方言（库-模式-对象）整库转储与传输无法定位对象，必须先选模式：
+     * 判据由 {@link cn.oyzh.easyshell.trees.db.ShellDBTreeItem#supportWholeDatabase()} 统一读取
+     * 方言声明，菜单项与执行逻辑都不得绕过；只有库层级的方言（MySQL、MariaDB）保留整库入口。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void wholeDatabaseDataActionsGatedByDialect() throws Exception {
+        String base = stripComments(Files.readString(
+                Path.of("src/main/java/cn/oyzh/easyshell/trees/db/ShellDBTreeItem.java")));
+        assertTrue("基类应提供整库操作能力判定", base.contains("protected boolean supportWholeDatabase()"));
+        assertTrue("判据应取方言是否存在模式层级", base.contains("!dialect.supportSchema()"));
+        assertTrue("基类应提供整库转储菜单项", base.contains("protected FXMenuItem wholeDatabaseDumpMenuItem("));
+        assertTrue("基类应提供整库传输菜单项", base.contains("protected FXMenuItem wholeDatabaseTransportMenuItem("));
+
+        // 库节点基类：菜单与执行逻辑都必须先判定能力，不能直连数据页面
+        String databaseBase = stripComments(Files.readString(
+                Path.of("src/main/java/cn/oyzh/easyshell/trees/db/scope/ShellDBDatabaseTreeItem.java")));
+        assertTrue("库节点应使用受控的转储菜单项",
+                databaseBase.contains("this.wholeDatabaseDumpMenuItem(this::dump)"));
+        assertTrue("库节点应使用受控的传输菜单项",
+                databaseBase.contains("this.wholeDatabaseTransportMenuItem(this::transportData)"));
+        assertFalse("库节点不应直接创建转储菜单项", databaseBase.contains("MenuItemHelper.dumpData("));
+        assertFalse("库节点不应直接创建传输菜单项", databaseBase.contains("MenuItemHelper.transportData("));
+        assertTrue("转储执行前应判定整库能力",
+                databaseBase.matches("(?s).*void dump\\(\\) \\{.{0,240}supportWholeDatabase\\(\\).*"));
+        assertTrue("传输执行前应判定整库能力",
+                databaseBase.matches("(?s).*void transportData\\(\\) \\{.{0,240}supportWholeDatabase\\(\\).*"));
+
+        // 分层方言库节点：入口只能以禁用态提供，不得直接打开数据页面
+        for (String file : List.of(
+                "src/main/java/cn/oyzh/easyshell/trees/postgresql/database/ShellPostgresqlDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/sqlserver/database/ShellSqlServerDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/db2/database/ShellDb2DatabaseTreeItem.java")) {
+            String source = stripComments(Files.readString(Path.of(file)));
+            assertTrue(file + " 应提供受控的整库转储入口", source.contains("this.wholeDatabaseDumpMenuItem("));
+            assertTrue(file + " 应提供受控的整库传输入口", source.contains("this.wholeDatabaseTransportMenuItem("));
+            assertFalse(file + " 不应直接打开转储页面", source.contains("MenuItemHelper.dumpData("));
+            assertFalse(file + " 不应直接打开传输页面", source.contains("MenuItemHelper.transportData("));
+        }
+    }
+
+    /**
+     * 作用域删除只由一个模板方法决定删库还是删模式
+     * <p>
+     * 删除流程（可删除校验 → 确认 → 执行删除 → 删除后回调 → 移除 → 刷新）是模板方法，
+     * 唯一有差异的「删什么」由 {@link cn.oyzh.easyshell.trees.db.ShellDBTreeItem#dropScope()} 按维度决定：
+     * 有模式维度删模式，否则删库。库节点基类、模式节点基类、各方言库/模式节点都不得再声明自己的删除入口。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void dropScopeDeclaredOnce() throws Exception {
+        String base = stripComments(Files.readString(
+                Path.of("src/main/java/cn/oyzh/easyshell/trees/db/ShellDBTreeItem.java")));
+        assertTrue("基类应提供作用域删除模板方法", base.contains("protected boolean dropScope()"));
+        assertFalse("作用域删除不应是抽象方法", base.contains("abstract boolean dropScope()"));
+        assertTrue("模板方法应按维度删除模式", base.contains("dropSchema(this.dbName(), schema)"));
+        assertTrue("模板方法应在无模式维度时删除库", base.contains("dropDatabase(this.dbName())"));
+
+        for (String scopeBase : List.of(
+                "src/main/java/cn/oyzh/easyshell/trees/db/scope/ShellDBSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/db/scope/ShellDBDatabaseTreeItem.java")) {
+            assertFalse(scopeBase + " 不应再声明 dropScope",
+                    stripComments(Files.readString(Path.of(scopeBase))).contains("boolean dropScope()"));
+        }
+
+        // 方言作用域节点（含分层方言的库节点）不得再复制删库/删模式的转发层
+        List<String> dialectScopeNodes = List.of(
+                "src/main/java/cn/oyzh/easyshell/trees/h2/schema/ShellH2SchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/db2/schema/ShellDb2SchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/oracle/schema/ShellOracleSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/dameng/schema/ShellDamengSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/postgresql/schema/ShellPostgresqlSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/sqlserver/schema/ShellSqlServerSchemaTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/mysql/database/ShellMysqlDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/mariadb/database/ShellMariadbDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/postgresql/database/ShellPostgresqlDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/sqlserver/database/ShellSqlServerDatabaseTreeItem.java",
+                "src/main/java/cn/oyzh/easyshell/trees/db2/database/ShellDb2DatabaseTreeItem.java");
+        int checked = 0;
+        for (String file : dialectScopeNodes) {
+            Path path = Path.of(file);
+            if (!Files.exists(path)) {
+                continue;
+            }
+            checked++;
+            String source = stripComments(Files.readString(path));
+            for (String method : List.of("dropScope()", "dropDatabase()")) {
+                assertFalse(file + " 重复声明 " + method, source.contains("boolean " + method));
+            }
+        }
+        // 防止文件改名后守卫静默失效
+        assertEquals("方言作用域节点数量不符", 11, checked);
     }
 
     /**
