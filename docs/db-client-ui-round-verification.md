@@ -194,7 +194,40 @@ H2 无存储过程，`createProcedure` 明确抛异常；触发器为 Java 触�
 
 ### 6.3 MySQL
 
-（待填）
+新增 `cn.oyzh.easyshell.data.mysql.MysqlDataWorkflowUiIntegrationTest`（10 例，真实容器 `silly_hamilton`，127.0.0.1:13306）：
+
+| 用例 | 覆盖 |
+| --- | --- |
+| `adapterMetadataReflectsLiveDatabase` | 库列表、版本；表/视图/函数/过程/触发器/事件六类对象族；导出对象；字段；能力表确认 MySQL 无序列 |
+| `exportsEveryFormatToChosenPath` | 8 种格式落到页面选定路径 |
+| `importsEveryFormatThroughAdapter` | 5 种格式回灌 |
+| `dumpsWholeDatabaseAndRestoresByRunningFile` | 整库转储 → 新库运行文件：表/视图/函数/过程/触发器/事件/数据全部恢复，函数可调用、视图可查 |
+| `dumpStructureOnlySkipsRecords` | 仅结构：不含记录，但仍带例程与事件定义 |
+| `dumpSingleTableRestoresOnlyThatTable` | 单表转储 → 恢复只出现目标表，视图未被带出 |
+| `transportsEverySupportedObjectType` | 六类对象（表/视图/函数/过程/触发器/事件）跨库传输 + 行为验证 |
+| `eventLifecycleCoversCreateAlertRenameCloneDrop` | 事件新建 → 改定义 → 改名（旧名消失）→ 克隆 → 删除 |
+| `routineLifecycleCoversCreateAlertCloneRenameDrop` | 函数与过程各自：新建 → 调用 → 改定义（行为变化）→ 克隆调用 → 改名调用 → 删除 |
+| `viewIndexTriggerAndCheckKeepBehavior` | 视图改定义/改名/克隆；唯一索引克隆仍强制唯一；触发器建→触发→重建改定义→删除后不再触发；CHECK 新增拒绝违规值、删除后放行 |
+
+本轮修复的缺陷：
+
+1. **`selectEvent` 查不到时返回空壳对象**（fx-db `DBClient`）：
+   查询未命中仍返回 `newEventInstance()`，`selectEvent(旧名)` 在改名后依然非空，
+   克隆/删除流程会把不存在的事件当成存在。与表/视图/序列/例程已修过的「幻影对象」
+   是同一类缺陷，事件入口此前漏修。改为 `resultSet.next()` 为假时返回 `null`。
+   修复前用例报 `eventLifecycle...:421` 失败。
+2. **既有红测 `MysqlClientContractIntegrationTest.paramEntriesHonorNarrowing`**：
+   夹具给自增列加 CHECK，MySQL 直接拒绝（ERROR 3813 `Check constraint ... cannot refer to
+   an auto-increment column`）。改为对普通列 `name` 加约束，恢复该用例可跑。
+
+验证命令与结果：
+
+```bash
+mvn -o -Dtest=MysqlDataWorkflowUiIntegrationTest test        # 10 例通过
+mvn -o -Dtest='cn.oyzh.easyshell.mysql.*Test,cn.oyzh.easyshell.data.mysql.*Test' test
+# 41 例通过，1 例跳过（MysqlComplexDataFixtureTest 依赖外部夹具）
+```
+
 
 ### 6.4 MariaDB
 

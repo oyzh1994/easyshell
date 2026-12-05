@@ -414,6 +414,16 @@ fail inside fx-db rather than in the dialect client. Check these first.
   `<T extends DBIndex> List<T>` does not infer from the loop variable; direct assignment infers
   fine.
 
+- `selectEvent` returns a non-null stub for a dropped or renamed event (fx-db default):
+  `selectEvent(oldName)` keeps answering after `renameEvent`, so clone/delete flows act on a
+  phantom event. It is the same defect class as the table/view/sequence/routine misses below,
+  and the event entry was missed when those five dialects were fixed. Return `null` when
+  `resultSet.next()` is false, and assert `selectEvent(oldName) == null` after every rename
+  or drop in the event lifecycle test.
+- MySQL rejects `CHECK` referring to an auto-increment column (ERROR 3813): a parameter-entry
+  fixture that puts `CHECK (id > 0)` on an identity key never reaches the assertion it was
+  written for. Constrain an ordinary column instead, and re-run the class — a red test that
+  fails during fixture setup hides the real coverage.
 - `existXxx` reports a dropped object as still existing on Oracle or DB2: both
   `selectTable`/`selectView`/`selectSequence`/`selectFunction`/`selectProcedure` pre-built the
   result object and returned it even when the catalog query matched no row. Return `null` when
