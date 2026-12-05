@@ -1,6 +1,18 @@
 package cn.oyzh.easyshell.data.sqlserver.handler;
 
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.DBTriggerBase;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBSequenceBase;
+import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.DBProcedureBase;
+import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBFunctionBase;
+import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.DBViewBase;
+import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.DBTableBase;
+import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.easyshell.data.sqlserver.file.ShellSqlServerDataImportHelper;
 import cn.oyzh.easyshell.db.data.ShellDataTransportSelection;
@@ -223,7 +235,11 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         try {
             this.checkInterrupt();
             // 创建表
-            String createDefinition = this.sourceClient.showCreateTable(this.sourceDbName, this.sourceSchema, tableName);
+            DBTable tableTarget = new DBTableBase();
+            tableTarget.setDbName(this.sourceDbName);
+            tableTarget.setSchema(this.sourceSchema);
+            tableTarget.setName(tableName);
+            String createDefinition = this.sourceClient.showCreateTable(tableTarget);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
@@ -309,7 +325,11 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             this.processedIncr();
 
             // 创建视图
-            String createDefinition = this.sourceClient.showCreateView(this.sourceDbName, this.sourceSchema, viewName);
+            DBView viewTarget = new DBViewBase();
+            viewTarget.setDbName(this.sourceDbName);
+            viewTarget.setSchema(this.sourceSchema);
+            viewTarget.setName(viewName);
+            String createDefinition = this.sourceClient.showCreateView(viewTarget);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
@@ -347,7 +367,11 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             this.processedIncr();
 
             // 创建函数
-            String createDefinition = this.sourceClient.showCreateFunction(this.sourceDbName, this.sourceSchema, functionName);
+            DBFunction functionTarget = new DBFunctionBase();
+            functionTarget.setDbName(this.sourceDbName);
+            functionTarget.setSchema(this.sourceSchema);
+            functionTarget.setName(functionName);
+            String createDefinition = this.sourceClient.showCreateFunction(functionTarget);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
@@ -385,7 +409,11 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             this.processedIncr();
 
             // 创建过程
-            String createDefinition = this.sourceClient.showCreateProcedure(this.sourceDbName, this.sourceSchema, procedureName);
+            DBProcedure procedureTarget = new DBProcedureBase();
+            procedureTarget.setDbName(this.sourceDbName);
+            procedureTarget.setSchema(this.sourceSchema);
+            procedureTarget.setName(procedureName);
+            String createDefinition = this.sourceClient.showCreateProcedure(procedureTarget);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(
@@ -414,7 +442,11 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
         try {
             this.checkInterrupt();
             // 创建触发器定义
-            String createDefinition = this.sourceClient.showCreateTrigger(this.sourceDbName, this.sourceSchema, triggerName);
+            DBTrigger triggerTarget = new DBTriggerBase();
+            triggerTarget.setDbName(this.sourceDbName);
+            triggerTarget.setSchema(this.sourceSchema);
+            triggerTarget.setName(triggerName);
+            String createDefinition = this.sourceClient.showCreateTrigger(triggerTarget);
             String dropTable = "DROP TRIGGER IF EXISTS "
                     + DBUtil.wrap(this.targetSchema, triggerName, DBDialect.SQLSERVER) + ";";
             this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, dropTable);
@@ -455,7 +487,11 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
             this.processedIncr();
 
             // 创建触发器
-            String createDefinition = this.sourceClient.showCreateSequence(this.sourceDbName, this.sourceSchema, sequenceName);
+            DBSequence sequenceTarget = new DBSequenceBase();
+            sequenceTarget.setDbName(this.sourceDbName);
+            sequenceTarget.setSchema(this.sourceSchema);
+            sequenceTarget.setName(sequenceName);
+            String createDefinition = this.sourceClient.showCreateSequence(sequenceTarget);
             // TODO: 去除特定架构
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellSqlServerUtil.replaceSchemaForDdl(

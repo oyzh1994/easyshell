@@ -856,11 +856,6 @@ public class ShellDamengSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     }
 
     @Override
-    public void dropIndex(String indexName, String tableName) {
-        this.client().dropIndex(null, this.schema(), indexName);
-    }
-
-    @Override
     public DBTrigger newTrigger() {
         return new DamengTrigger();
     }

@@ -144,7 +144,7 @@ public class ShellIndexTreeItem extends RichTreeItem<ShellIndexTreeItemValue> {
                 return;
             }
             String oldName = this.indexName();
-            this.target.renameIndex(oldName, newName, this.tableName());
+            this.target.renameIndex(this.value, newName);
             // 先记录旧名称再更新节点值，避免异步事件读取到新名称
             ShellIndexEventUtil.renameIndex(this.target, this.value, newName);
             this.value.setName(newName);
@@ -167,7 +167,7 @@ public class ShellIndexTreeItem extends RichTreeItem<ShellIndexTreeItemValue> {
     private void doCloneIndex() {
         try {
             String newName = this.indexName() + DBUtil.genCloneName();
-            this.target.cloneIndex(this.indexName(), newName, this.tableName());
+            this.target.cloneIndex(this.value, newName);
             this.target.reloadIndexes();
         } catch (Exception ex) {
             MessageBox.exception(ex, this.getWindow());
@@ -180,7 +180,7 @@ public class ShellIndexTreeItem extends RichTreeItem<ShellIndexTreeItemValue> {
             return;
         }
         try {
-            this.target.dropIndex(this.indexName(), this.tableName());
+            this.target.dropIndex(this.value);
             ShellIndexEventUtil.dropIndex(this.target, this.value);
             super.remove();
         } catch (Exception ex) {

@@ -9,6 +9,10 @@ import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.DBIndexBase;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
@@ -147,11 +151,11 @@ public class H2ClientContractIntegrationTest {
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, tableName)).isEmpty());
         String triggerDdl = client.showCreateTrigger(null, SCHEMA, "TRG_CONTRACT");
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
-        client.dropTrigger(null, SCHEMA, "TRG_CONTRACT", tableName);
+        { DBTrigger t = new DBTriggerBase(); t.setDbName(null); t.setSchema(SCHEMA); t.setName("TRG_CONTRACT"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(null, SCHEMA, "TRG_CONTRACT"));
 
         // H2 的 DROP INDEX 只接受模式限定的索引名，不能带 ON 表名
-        client.dropIndex(null, SCHEMA, "IDX_CONTRACT_NAME", tableName);
+        { DBIndex t = new DBIndexBase(); t.setDbName(null); t.setSchema(SCHEMA); t.setName("IDX_CONTRACT_NAME"); t.setTableName(tableName); client.dropIndex(t); }
         assertFalse(client.existIndex(null, SCHEMA, "IDX_CONTRACT_NAME"));
         client.dropTable(null, SCHEMA, tableName);
     }

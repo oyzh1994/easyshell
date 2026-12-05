@@ -1,6 +1,10 @@
 package cn.oyzh.easyshell.mariadb;
 
 import cn.oyzh.fx.db.DBRawQueryResults;
+import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.DBViewBase;
+import cn.oyzh.fx.db.DBTableBase;
 import cn.oyzh.easyshell.llm.LLMDBToolsUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
@@ -173,7 +177,11 @@ public class ShellMariadbLLMTools implements LLMTools {
             return "Database and table are required.";
         }
         try {
-            String result = this.client.showCreateTable(database, null, table);
+            DBTable target = new DBTableBase();
+            target.setDbName(database);
+            target.setSchema(null);
+            target.setName(table);
+            String result = this.client.showCreateTable(target);
             return result == null || result.isBlank() ? "Not found: " + database + "." + table : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
@@ -191,7 +199,11 @@ public class ShellMariadbLLMTools implements LLMTools {
             return "Database and view are required.";
         }
         try {
-            String result = this.client.showCreateView(database, null, view);
+            DBView target = new DBViewBase();
+            target.setDbName(database);
+            target.setSchema(null);
+            target.setName(view);
+            String result = this.client.showCreateView(target);
             return result == null || result.isBlank() ? "Not found: " + database + "." + view : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();

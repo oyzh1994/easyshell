@@ -47,6 +47,8 @@ import cn.oyzh.easyshell.util.driver.ShellDriverReflectionUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleComplexValueUtil;
 import cn.oyzh.easyshell.util.oracle.ShellOracleDataUtil;
 import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
@@ -1937,7 +1939,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @return 建表语句
      */
     @Override
-    public String showCreateTable(String database, String schema, String tableName) {
+    public String showCreateTable(DBTable table) {
+        String database = table.getDbName();
+        String schema = table.getSchema();
+        String tableName = table.getName();
         schema = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
@@ -1957,7 +1962,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @return 建视图语句
      */
     @Override
-    public String showCreateView(String database, String schema, String viewName) {
+    public String showCreateView(DBView view) {
+        String database = view.getDbName();
+        String schema = view.getSchema();
+        String viewName = view.getName();
         schema = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
@@ -1977,7 +1985,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @return 建函数语句
      */
     @Override
-    public String showCreateFunction(String database, String schema, String functionName) {
+    public String showCreateFunction(DBFunction function) {
+        String database = function.getDbName();
+        String schema = function.getSchema();
+        String functionName = function.getName();
         schema = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
@@ -1989,7 +2000,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String showCreateSequence(String database, String schema, String sequenceName) {
+    public String showCreateSequence(DBSequence sequence) {
+        String database = sequence.getDbName();
+        String schema = sequence.getSchema();
+        String sequenceName = sequence.getName();
         try {
             Connection connection = this.connection(database, schema);
             return ShellOracleHelper.getSequenceDefinition(connection, schema, sequenceName);
@@ -2008,7 +2022,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @return 建过程语句
      */
     @Override
-    public String showCreateProcedure(String database, String schema, String procedureName) {
+    public String showCreateProcedure(DBProcedure procedure) {
+        String database = procedure.getDbName();
+        String schema = procedure.getSchema();
+        String procedureName = procedure.getName();
         schema = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
@@ -2028,7 +2045,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @return 建触发器语句
      */
     @Override
-    public String showCreateTrigger(String database, String schema, String triggerName) {
+    public String showCreateTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        String triggerName = trigger.getName();
         schema = this.scopeOf(database, schema);
         try {
             Connection connection = this.connection(database, schema);
@@ -2790,7 +2810,11 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
      * @param tableName   所属表名称
      */
     @Override
-    public void dropTrigger(String database, String schema, String triggerName, String tableName) {
+    public void dropTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        String triggerName = trigger.getName();
+        String tableName = trigger.getTableName();
         String scope = this.scopeOf(database, schema);
         String sql = "DROP TRIGGER " + DBUtil.wrap(scope, triggerName, DBDialect.ORACLE);
         this.executeTriggerSql(null, scope, List.of(sql));

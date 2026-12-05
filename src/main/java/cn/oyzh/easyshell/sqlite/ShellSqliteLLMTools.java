@@ -5,6 +5,10 @@ import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
 import cn.oyzh.easyshell.llm.LLMUtil;
 import cn.oyzh.fx.db.DBRawQueryResults;
+import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.DBViewBase;
+import cn.oyzh.fx.db.DBTableBase;
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 
@@ -133,7 +137,11 @@ public class ShellSqliteLLMTools implements LLMTools {
         }
         String dbName = database == null || database.isBlank() ? "main" : database.trim();
         try {
-            String result = this.client.showCreateTable(dbName, null, table);
+            DBTable target = new DBTableBase();
+            target.setDbName(dbName);
+            target.setSchema(null);
+            target.setName(table);
+            String result = this.client.showCreateTable(target);
             return result == null || result.isBlank() ? "Not found: " + table : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
@@ -152,7 +160,11 @@ public class ShellSqliteLLMTools implements LLMTools {
         }
         String dbName = database == null || database.isBlank() ? "main" : database.trim();
         try {
-            String result = this.client.showCreateView(dbName, null, view);
+            DBView target = new DBViewBase();
+            target.setDbName(dbName);
+            target.setSchema(null);
+            target.setName(view);
+            String result = this.client.showCreateView(target);
             return result == null || result.isBlank() ? "Not found: " + view : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();

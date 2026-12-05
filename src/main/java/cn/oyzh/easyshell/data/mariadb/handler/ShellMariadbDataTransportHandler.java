@@ -2,6 +2,18 @@ package cn.oyzh.easyshell.data.mariadb.handler;
 
 import cn.oyzh.common.util.CollectionUtil;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.DBEventBase;
+import cn.oyzh.fx.db.DBEvent;
+import cn.oyzh.fx.db.DBTriggerBase;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBProcedureBase;
+import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBFunctionBase;
+import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.DBViewBase;
+import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.DBTableBase;
+import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
@@ -130,7 +142,11 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.processedIncr();
 
             // 创建表
-            String createTable = this.sourceClient.showCreateTable(this.sourceDatabase, null, tableName);
+            DBTable tableTarget = new DBTableBase();
+            tableTarget.setDbName(this.sourceDatabase);
+            tableTarget.setSchema(null);
+            tableTarget.setName(tableName);
+            String createTable = this.sourceClient.showCreateTable(tableTarget);
             this.targetClient.executeSqlSimple(this.targetDatabase, null, createTable);
             this.message("Create Table " + tableName);
             this.processedIncr();
@@ -199,7 +215,11 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.processedIncr();
 
             // 创建视图
-            String createView = this.sourceClient.showCreateView(this.sourceDatabase, null, viewName);
+            DBView viewTarget = new DBViewBase();
+            viewTarget.setDbName(this.sourceDatabase);
+            viewTarget.setSchema(null);
+            viewTarget.setName(viewName);
+            String createView = this.sourceClient.showCreateView(viewTarget);
             this.targetClient.executeSqlSimple(this.targetDatabase, null, createView);
             this.message("Create View " + viewName);
             this.processedIncr();
@@ -230,7 +250,11 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.processedIncr();
 
             // 创建函数
-            String createView = this.sourceClient.showCreateFunction(this.sourceDatabase, null, functionName);
+            DBFunction functionTarget = new DBFunctionBase();
+            functionTarget.setDbName(this.sourceDatabase);
+            functionTarget.setSchema(null);
+            functionTarget.setName(functionName);
+            String createView = this.sourceClient.showCreateFunction(functionTarget);
             this.targetClient.executeSqlSimple(this.targetDatabase, null, createView);
             this.message("Create Function " + functionName);
             this.processedIncr();
@@ -261,7 +285,11 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.processedIncr();
 
             // 创建过程
-            String createView = this.sourceClient.showCreateProcedure(this.sourceDatabase, null, procedureName);
+            DBProcedure procedureTarget = new DBProcedureBase();
+            procedureTarget.setDbName(this.sourceDatabase);
+            procedureTarget.setSchema(null);
+            procedureTarget.setName(procedureName);
+            String createView = this.sourceClient.showCreateProcedure(procedureTarget);
             this.targetClient.executeSqlSimple(this.targetDatabase, null, createView);
             this.message("Create Procedure " + procedureName);
             this.processedIncr();
@@ -292,7 +320,11 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.processedIncr();
 
             // 创建触发器
-            String createView = this.sourceClient.showCreateTrigger(this.sourceDatabase, null, triggerName);
+            DBTrigger triggerTarget = new DBTriggerBase();
+            triggerTarget.setDbName(this.sourceDatabase);
+            triggerTarget.setSchema(null);
+            triggerTarget.setName(triggerName);
+            String createView = this.sourceClient.showCreateTrigger(triggerTarget);
             this.targetClient.executeSqlSimple(this.targetDatabase, null, createView);
             this.message("Create Trigger " + triggerName);
             this.processedIncr();
@@ -323,7 +355,11 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
             this.processedIncr();
 
             // 创建事件
-            String createEvent = this.sourceClient.showCreateEvent(this.sourceDatabase, null, eventName);
+            DBEvent eventTarget = new DBEventBase();
+            eventTarget.setDbName(this.sourceDatabase);
+            eventTarget.setSchema(null);
+            eventTarget.setName(eventName);
+            String createEvent = this.sourceClient.showCreateEvent(eventTarget);
             this.targetClient.executeSqlSimple(this.targetDatabase, null, createEvent);
             this.message("Create Event " + eventName);
             this.processedIncr();

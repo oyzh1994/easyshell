@@ -582,3 +582,50 @@
 测试类与用例数：
 
 - `cn.oyzh.easyshell.sqlite.**` 105 例通过、1 例跳过（外部夹具）
+
+### 7.17 对象参数优先（2026-12-05）
+
+按「一个对象一个方法」收敛零散参数，避免 `(database, schema, name, tableName, ...)` 这类签名继续扩散。
+
+`DBClient` 契约调整：
+
+- 新增对象入口（子类实现点）：
+  `showCreateTable(DBTable)`、`showCreateView(DBView)`、`showCreateIndex(DBIndex)`、
+  `showCreateFunction(DBFunction)`、`showCreateProcedure(DBProcedure)`、
+  `showCreateSequence(DBSequence)`、`showCreateTrigger(DBTrigger)`、`showCreateEvent(DBEvent)`；
+  `existIndex(DBIndex)`、`existTrigger(DBTrigger)`。
+- 停用并注释下线：`dropIndex(database, schema, indexName)`、
+  `dropIndex(database, schema, indexName, tableName)`、
+  `dropTrigger(database, schema, triggerName, tableName)`；删除类操作统一走
+  `dropIndex(DBIndex)` / `dropTrigger(DBTrigger)`（`dropFunction`/`dropProcedure`/`dropSequence`/
+  `dropEvent`/`dropType` 此前已是对象入口）。
+- `showCreateXxx` 的旧三参方法保留为 `@Deprecated` 转发：方言内部仍有约 128 处调用，
+  一次性改签名会把方言实现体全部打散；新代码与业务层已全部迁移到对象入口，
+  旧签名只做兼容，不再作为实现点。
+- fx-db 新增 `DBTableBase`/`DBViewBase`/`DBFunctionBase`/`DBProcedureBase`/`DBSequenceBase`/
+  `DBTriggerBase`/`DBEventBase`，与既有 `DBIndexBase` 一起支撑「按名称临时构造对象」的兼容转发。
+
+方言层：
+
+- 9 个客户端把 `showCreateTable/View/Function/Procedure/Sequence/Trigger` 与 `dropTrigger`
+  的覆写签名改为对象参数，方法体开头从对象取 `dbName/schema/name`，SQL 拼装逻辑不变。
+- 补 `DBTable`/`DBTrigger`/`DBFunction` 等缺失 import；H2、SQLite 修正参数对象与局部变量同名冲突。
+
+UI/业务层：
+
+- `ShellIndexTarget`/`ShellTriggerTarget` 改为对象入口：
+  `selectIndexDefinition(DBIndex)`、`dropIndex(DBIndex)`、`renameIndex(DBIndex, newName)`、
+  `cloneIndex(DBIndex, newName)`；触发器同名改造。
+- `ShellIndexTreeItem`/`ShellTriggerTreeItem`/两个设计页签直接传当前对象，不再传 name+tableName。
+- `ShellSqliteTableDesignTabController`、`ShellH2TableDesignTabController` 删除手写
+  `DROP INDEX/DROP TRIGGER` SQL，改为 `client.dropIndex/dropTrigger(对象)`；
+  创建索引/触发器从 `executeSqlSimple` 改为 `executeIndexSql`/`executeTriggerSql`。
+- 9 个 `ShellXxxLLMTools` 与 7 个数据搬运 handler 的 `showCreateXxx(db, schema, name)`
+  全部改为构造对象后调用对象入口。
+
+测试：
+
+- 契约测试、共享层测试改用对象签名，并新增反向断言：方言类不得再声明
+  `showCreateTrigger(3参)`、`dropTrigger(4参)`、`renameIndex/renameTrigger/3参`。
+- 回归：`cn.oyzh.easyshell.sqlite.**` + `db.**` + `data.**` 252 例通过（26 例外部夹具跳过）；
+  `cn.oyzh.easyshell.h2.**` 101 例通过；fx-base 全量编译通过。

@@ -46,6 +46,11 @@ import cn.oyzh.easyshell.query.dameng.ShellDamengExecuteResult;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
 import cn.oyzh.easyshell.util.db.ShellSequenceUtil;
 import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
@@ -1377,7 +1382,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @return 建表语句
      */
     @Override
-    public String showCreateTable(String database, String schema, String tableName) {
+    public String showCreateTable(DBTable table) {
+        String database = table.getDbName();
+        String schema = table.getSchema();
+        String tableName = table.getName();
         return this.showCreateDdl(database, schema, "TABLE", tableName);
     }
 
@@ -1390,7 +1398,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @return 建视图语句
      */
     @Override
-    public String showCreateView(String database, String schema, String viewName) {
+    public String showCreateView(DBView view) {
+        String database = view.getDbName();
+        String schema = view.getSchema();
+        String viewName = view.getName();
         return this.showCreateDdl(database, schema, "VIEW", viewName);
     }
 
@@ -1403,12 +1414,18 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @return 建函数语句
      */
     @Override
-    public String showCreateFunction(String database, String schema, String functionName) {
+    public String showCreateFunction(DBFunction function) {
+        String database = function.getDbName();
+        String schema = function.getSchema();
+        String functionName = function.getName();
         return this.showCreateDdl(database, schema, "FUNCTION", functionName);
     }
 
     @Override
-    public String showCreateSequence(String database, String schema, String sequenceName) {
+    public String showCreateSequence(DBSequence sequence) {
+        String database = sequence.getDbName();
+        String schema = sequence.getSchema();
+        String sequenceName = sequence.getName();
         return this.showCreateDdl(database, schema, "SEQUENCE", sequenceName);
     }
 
@@ -1421,7 +1438,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @return 建过程语句
      */
     @Override
-    public String showCreateProcedure(String database, String schema, String procedureName) {
+    public String showCreateProcedure(DBProcedure procedure) {
+        String database = procedure.getDbName();
+        String schema = procedure.getSchema();
+        String procedureName = procedure.getName();
         return this.showCreateDdl(database, schema, "PROCEDURE", procedureName);
     }
 
@@ -1434,7 +1454,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @return 建触发器语句
      */
     @Override
-    public String showCreateTrigger(String database, String schema, String triggerName) {
+    public String showCreateTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        String triggerName = trigger.getName();
         return this.showCreateDdl(database, schema, "TRIGGER", triggerName);
     }
 
@@ -1936,7 +1959,11 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
      * @param tableName   所属表名称
      */
     @Override
-    public void dropTrigger(String database, String schema, String triggerName, String tableName) {
+    public void dropTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        String triggerName = trigger.getName();
+        String tableName = trigger.getTableName();
         String scope = this.scopeOf(database, schema);
         String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, DBDialect.DAMENG);
         this.executeTriggerSql(database, scope, List.of(sql));

@@ -49,10 +49,10 @@ public interface ShellTriggerTarget {
     /**
      * 查询触发器定义（已去除语句终止符，便于编辑器展示与改写）
      *
-     * @param triggerName 触发器名称
+     * @param trigger 触发器
      * @return 触发器定义
      */
-    String triggerDefinition(String triggerName);
+    String triggerDefinition(DBTrigger trigger);
 
     /**
      * 执行触发器相关SQL
@@ -72,10 +72,9 @@ public interface ShellTriggerTarget {
     /**
      * 删除触发器
      *
-     * @param triggerName 触发器名称
-     * @param tableName   所属表名称
+     * @param trigger 触发器
      */
-    void dropTrigger(String triggerName, String tableName);
+    void dropTrigger(DBTrigger trigger);
 
     /**
      * 创建一个新的触发器对象
@@ -92,31 +91,29 @@ public interface ShellTriggerTarget {
     /**
      * 重命名触发器
      *
-     * @param oldName   原触发器名称
-     * @param newName   新触发器名称
-     * @param tableName 所属表名称
+     * @param trigger 触发器
+     * @param newName 新触发器名称
      */
-    default void renameTrigger(String oldName, String newName, String tableName) {
-        String definition = this.triggerDefinition(oldName);
+    default void renameTrigger(DBTrigger trigger, String newName) {
+        String definition = this.triggerDefinition(trigger);
         if (StringUtil.isBlank(definition)) {
-            throw new ShellException("Trigger definition not found: " + oldName);
+            throw new ShellException("Trigger definition not found: " + trigger.getName());
         }
         String newDefinition = ShellTriggerHelper.renameDefinition(definition, newName);
-        this.dropTrigger(oldName, tableName);
+        this.dropTrigger(trigger);
         this.executeTriggerSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
     }
 
     /**
      * 克隆触发器
      *
-     * @param oldName   原触发器名称
-     * @param newName   新触发器名称
-     * @param tableName 所属表名称
+     * @param trigger 触发器
+     * @param newName 新触发器名称
      */
-    default void cloneTrigger(String oldName, String newName, String tableName) {
-        String definition = this.triggerDefinition(oldName);
+    default void cloneTrigger(DBTrigger trigger, String newName) {
+        String definition = this.triggerDefinition(trigger);
         if (StringUtil.isBlank(definition)) {
-            throw new ShellException("Trigger definition not found: " + oldName);
+            throw new ShellException("Trigger definition not found: " + trigger.getName());
         }
         String newDefinition = ShellTriggerHelper.renameDefinition(definition, newName);
         this.executeTriggerSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));

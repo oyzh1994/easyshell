@@ -8,6 +8,10 @@ import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.DBIndexBase;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
@@ -136,11 +140,11 @@ public class SqliteClientContractIntegrationTest {
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DATABASE, null, tableName)).isEmpty());
         String triggerDdl = client.showCreateTrigger(DATABASE, null, "trg_contract");
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
-        client.dropTrigger(DATABASE, null, "trg_contract", tableName);
+        { DBTrigger t = new DBTriggerBase(); t.setDbName(DATABASE); t.setSchema(null); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(DATABASE, null, "trg_contract"));
 
         // SQLite 的 DROP INDEX 只接受库限定的索引名，不能带 ON 表名
-        client.dropIndex(DATABASE, null, "idx_contract_name", tableName);
+        { DBIndex t = new DBIndexBase(); t.setDbName(DATABASE); t.setSchema(null); t.setName("idx_contract_name"); t.setTableName(tableName); client.dropIndex(t); }
         assertFalse(client.existIndex(DATABASE, null, "idx_contract_name"));
         client.dropTable(DATABASE, null, tableName);
     }

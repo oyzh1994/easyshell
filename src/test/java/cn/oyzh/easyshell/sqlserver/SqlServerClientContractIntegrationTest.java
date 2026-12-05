@@ -15,6 +15,10 @@ import cn.oyzh.easyshell.sqlserver.type.SqlServerTypeDefinition;
 import cn.oyzh.easyshell.sqlserver.view.SqlServerView;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.DBIndexBase;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -177,11 +181,11 @@ public class SqlServerClientContractIntegrationTest {
         String triggerDdl = client.showCreateTrigger(DATABASE, SCHEMA, "trg_contract");
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
 
-        client.dropTrigger(DATABASE, SCHEMA, "trg_contract", tableName);
+        { DBTrigger t = new DBTriggerBase(); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(DATABASE, SCHEMA, "trg_contract"));
 
         // SQL Server 与 MySQL 同属「索引名不带模式前缀 + ON 表名」语法
-        client.dropIndex(DATABASE, SCHEMA, "idx_contract_name", tableName);
+        { DBIndex t = new DBIndexBase(); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("idx_contract_name"); t.setTableName(tableName); client.dropIndex(t); }
         assertFalse(client.existIndex(DATABASE, SCHEMA, "idx_contract_name"));
 
         client.dropTable(DATABASE, SCHEMA, tableName);
@@ -424,7 +428,7 @@ public class SqlServerClientContractIntegrationTest {
         assertEquals(byTable.get(0).getName(), byParam.get(0).getName());
         assertEquals(tableName, byTable.get(0).getTableName());
 
-        client.dropIndex(DATABASE, SCHEMA, "idx_contract_two_level", tableName);
+        { DBIndex t = new DBIndexBase(); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("idx_contract_two_level"); t.setTableName(tableName); client.dropIndex(t); }
         client.dropTable(DATABASE, SCHEMA, tableName);
     }
 

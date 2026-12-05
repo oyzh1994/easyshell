@@ -286,12 +286,8 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     }
 
     @Override
-    public String selectIndexDefinition(String indexName) {
-        String database = this.dbName();
-        if (database == null) {
-            return this.client().selectIndexDefinition(this.dbName(), this.indexScope(), indexName);
-        }
-        return this.client().selectIndexDefinition(database, this.indexScope(), indexName);
+    public String selectIndexDefinition(DBIndex index) {
+        return this.client().selectIndexDefinition(this.dbName(), this.indexScope(), index.getName());
     }
 
     @Override
@@ -315,14 +311,13 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
 
     /**
      * 删除索引
-     * <p>
-     * 方言实现：部分数据库按名称删除，部分按索引对象删除。
      *
-     * @param indexName 索引名称
-     * @param tableName 表名称
+     * @param index 索引
      */
     @Override
-    public abstract void dropIndex(String indexName, String tableName);
+    public void dropIndex(DBIndex index) {
+        this.client().dropIndex(index);
+    }
 
     @Override
     public void reloadIndexes() {
@@ -362,12 +357,8 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     }
 
     @Override
-    public String triggerDefinition(String triggerName) {
-        String database = this.dbName();
-        if (database == null) {
-            return ShellTriggerHelper.stripTerminator(this.client().showCreateTrigger(this.dbName(), this.triggerScope(), triggerName));
-        }
-        return ShellTriggerHelper.stripTerminator(this.client().showCreateTrigger(database, this.triggerScope(), triggerName));
+    public String triggerDefinition(DBTrigger trigger) {
+        return ShellTriggerHelper.stripTerminator(this.client().showCreateTrigger(trigger));
     }
 
     @Override
@@ -390,13 +381,8 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     }
 
     @Override
-    public void dropTrigger(String triggerName, String tableName) {
-        String database = this.dbName();
-        if (database == null) {
-            this.client().dropTrigger(this.dbName(), this.triggerScope(), triggerName, tableName);
-            return;
-        }
-        this.client().dropTrigger(database, this.triggerScope(), triggerName, tableName);
+    public void dropTrigger(DBTrigger trigger) {
+        this.client().dropTrigger(trigger);
     }
 
     @Override

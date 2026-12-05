@@ -871,14 +871,6 @@ public class ShellDb2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTr
     }
 
     @Override
-    public void dropIndex(String indexName, String tableName) {
-        Db2Index index = new Db2Index();
-        index.setSchema(this.schema());
-        index.setName(indexName);
-        this.client().dropIndex(index);
-    }
-
-    @Override
     public DBTrigger newTrigger() {
         return new Db2Trigger();
     }

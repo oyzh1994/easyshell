@@ -13,6 +13,10 @@ import cn.oyzh.easyshell.oracle.type.OracleTypeDefinition;
 import cn.oyzh.easyshell.oracle.view.OracleView;
 import cn.oyzh.easyshell.util.oracle.ShellOracleColumnUtil;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBIndexBase;
+import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
@@ -214,10 +218,10 @@ public class OracleClientContractIntegrationTest {
         String triggerDdl = this.client.showCreateTrigger(null, this.schema, triggerName);
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
 
-        this.client.dropTrigger(null, this.schema, triggerName, tableName);
+        { DBTrigger t = new DBTriggerBase(); t.setDbName(null); t.setSchema(this.schema); t.setName(triggerName); t.setTableName(tableName); this.client.dropTrigger(t); }
         assertFalse(this.client.existTrigger(null, this.schema, triggerName));
 
-        this.client.dropIndex(null, this.schema, indexName);
+        { DBIndex t = new DBIndexBase(); t.setDbName(null); t.setSchema(this.schema); t.setName(indexName); this.client.dropIndex(t); }
         assertFalse(this.client.existIndex(null, this.schema, indexName));
 
         this.client.dropTable(null, this.schema, tableName);

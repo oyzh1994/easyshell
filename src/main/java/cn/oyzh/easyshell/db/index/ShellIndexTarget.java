@@ -48,10 +48,10 @@ public interface ShellIndexTarget {
     /**
      * 查询索引定义
      *
-     * @param indexName 索引名称
+     * @param index 索引
      * @return 索引定义
      */
-    String selectIndexDefinition(String indexName);
+    String selectIndexDefinition(DBIndex index);
 
     /**
      * 执行索引相关SQL
@@ -71,10 +71,9 @@ public interface ShellIndexTarget {
     /**
      * 删除索引
      *
-     * @param indexName 索引名称
-     * @param tableName 表名称
+     * @param index 索引
      */
-    void dropIndex(String indexName, String tableName);
+    void dropIndex(DBIndex index);
 
     /**
      * 创建一个新的索引对象
@@ -93,31 +92,29 @@ public interface ShellIndexTarget {
      * <p>
      * 复用索引定义完成重命名：先删除原索引，再以新名称执行定义。
      *
-     * @param oldName   原索引名称
-     * @param newName   新索引名称
-     * @param tableName 所属表名称
+     * @param index   索引
+     * @param newName 新索引名称
      */
-    default void renameIndex(String oldName, String newName, String tableName) {
-        String definition = this.selectIndexDefinition(oldName);
+    default void renameIndex(DBIndex index, String newName) {
+        String definition = this.selectIndexDefinition(index);
         if (StringUtil.isBlank(definition)) {
-            throw new ShellException("Index definition not found: " + oldName);
+            throw new ShellException("Index definition not found: " + index.getName());
         }
         String newDefinition = ShellIndexHelper.renameDefinition(definition, newName);
-        this.dropIndex(oldName, tableName);
+        this.dropIndex(index);
         this.executeIndexSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));
     }
 
     /**
      * 克隆索引
      *
-     * @param oldName   原索引名称
-     * @param newName   新索引名称
-     * @param tableName 所属表名称
+     * @param index   索引
+     * @param newName 新索引名称
      */
-    default void cloneIndex(String oldName, String newName, String tableName) {
-        String definition = this.selectIndexDefinition(oldName);
+    default void cloneIndex(DBIndex index, String newName) {
+        String definition = this.selectIndexDefinition(index);
         if (StringUtil.isBlank(definition)) {
-            throw new ShellException("Index definition not found: " + oldName);
+            throw new ShellException("Index definition not found: " + index.getName());
         }
         String newDefinition = ShellIndexHelper.renameDefinition(definition, newName);
         this.executeIndexSql(ShellIndexHelper.parseSqlList(newDefinition, this.dialect()));

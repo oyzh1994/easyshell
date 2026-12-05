@@ -1,6 +1,10 @@
 package cn.oyzh.easyshell.postgresql;
 
 import cn.oyzh.fx.db.DBRawQueryResults;
+import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.DBViewBase;
+import cn.oyzh.fx.db.DBTableBase;
 import cn.oyzh.easyshell.llm.LLMDBToolsUtil;
 import cn.oyzh.easyshell.llm.LLMExecutionMode;
 import cn.oyzh.easyshell.llm.tool.LLMTools;
@@ -177,7 +181,11 @@ public class ShellPostgresqlLLMTools implements LLMTools {
             return "Schema and table are required.";
         }
         try {
-            String result = this.client.showCreateTable(null, schema, table);
+            DBTable target = new DBTableBase();
+            target.setDbName(null);
+            target.setSchema(schema);
+            target.setName(table);
+            String result = this.client.showCreateTable(target);
             return result == null || result.isBlank() ? "Not found: " + schema + "." + table : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();
@@ -195,7 +203,11 @@ public class ShellPostgresqlLLMTools implements LLMTools {
             return "Schema and view are required.";
         }
         try {
-            String result = this.client.showCreateView(null, schema, view);
+            DBView target = new DBViewBase();
+            target.setDbName(null);
+            target.setSchema(schema);
+            target.setName(view);
+            String result = this.client.showCreateView(target);
             return result == null || result.isBlank() ? "Not found: " + schema + "." + view : result;
         } catch (Exception ex) {
             return "Execution failed: " + ex.getMessage();

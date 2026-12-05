@@ -120,7 +120,7 @@ public class ShellTriggerDesignTabController extends RichTabController {
             this.definition.forgetHistory();
             NodeGroupUtil.disappear(this.getTab(), "action3");
         } else {// 查询触发器定义
-            String definition = this.target.triggerDefinition(this.trigger.getName());
+            String definition = this.target.triggerDefinition(this.trigger);
             // 查询不到定义时保留编辑器内容，避免用户编辑的内容丢失
             if (StringUtil.isNotBlank(definition)) {
                 this.definition.text(definition);
@@ -189,7 +189,7 @@ public class ShellTriggerDesignTabController extends RichTabController {
             }
             // 修改触发器时，如果提交的是创建语句，则先删除原触发器（多数数据库不支持直接修改触发器定义）
             if (!this.newData && this.needDropBeforeSave(sqlList)) {
-                this.target.dropTrigger(this.trigger.getName(), this.trigger.getTableName());
+                this.target.dropTrigger(this.trigger);
             }
             // 执行触发器定义
             this.target.executeTriggerSql(sqlList);

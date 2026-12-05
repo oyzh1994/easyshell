@@ -835,8 +835,4 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
         return new MysqlTrigger();
     }
 
-    @Override
-    public void dropIndex(String indexName, String tableName) {
-        this.client().dropIndex(this.dbName(), null, indexName, tableName);
-    }
 }

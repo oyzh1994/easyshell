@@ -15,6 +15,10 @@ import cn.oyzh.easyshell.postgresql.type.PostgresqlTypeDefinition;
 import cn.oyzh.easyshell.postgresql.view.PostgresqlView;
 import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlColumnUtil;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.DBIndexBase;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
@@ -174,11 +178,11 @@ public class PostgresqlClientContractIntegrationTest {
         String triggerDdl = client.showCreateTrigger(DATABASE, SCHEMA, "trg_contract");
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
 
-        client.dropTrigger(DATABASE, SCHEMA, "trg_contract", tableName);
+        { DBTrigger t = new DBTriggerBase(); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(DATABASE, SCHEMA, "trg_contract"));
 
         // 模式级方言：DROP INDEX 只接受模式限定的索引名，不带 ON 表名
-        client.dropIndex(DATABASE, SCHEMA, "idx_contract_name", tableName);
+        { DBIndex t = new DBIndexBase(); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("idx_contract_name"); t.setTableName(tableName); client.dropIndex(t); }
         assertFalse(client.existIndex(DATABASE, SCHEMA, "idx_contract_name"));
 
         client.dropFunction(client.selectFunction(new DBFunctionSelectParam(DATABASE, SCHEMA, functionName)));
@@ -421,7 +425,7 @@ public class PostgresqlClientContractIntegrationTest {
         assertEquals(byTable.get(0).getName(), byParam.get(0).getName());
         assertEquals(tableName, byTable.get(0).getTableName());
 
-        client.dropIndex(DATABASE, SCHEMA, "idx_contract_two_level", tableName);
+        { DBIndex t = new DBIndexBase(); t.setDbName(DATABASE); t.setSchema(SCHEMA); t.setName("idx_contract_two_level"); t.setTableName(tableName); client.dropIndex(t); }
         client.dropTable(DATABASE, SCHEMA, tableName);
     }
 

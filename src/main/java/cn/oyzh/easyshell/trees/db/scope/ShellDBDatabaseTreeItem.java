@@ -248,8 +248,8 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
     }
 
     @Override
-    public String selectIndexDefinition(String indexName) {
-        return this.client().selectIndexDefinition(this.scopeName(), null, indexName);
+    public String selectIndexDefinition(DBIndex index) {
+        return this.client().selectIndexDefinition(this.scopeName(), null, index.getName());
     }
 
     @Override
@@ -264,14 +264,13 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     /**
      * 删除索引
-     * <p>
-     * 方言实现：部分数据库按名称删除，部分按索引对象删除。
      *
-     * @param indexName 索引名称
-     * @param tableName 表名称
+     * @param index 索引
      */
     @Override
-    public abstract void dropIndex(String indexName, String tableName);
+    public void dropIndex(DBIndex index) {
+        this.client().dropIndex(index);
+    }
 
     @Override
     public void reloadIndexes() {
@@ -299,8 +298,8 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
     }
 
     @Override
-    public String triggerDefinition(String triggerName) {
-        return ShellTriggerHelper.stripTerminator(this.client().showCreateTrigger(this.scopeName(), null, triggerName));
+    public String triggerDefinition(DBTrigger trigger) {
+        return ShellTriggerHelper.stripTerminator(this.client().showCreateTrigger(trigger));
     }
 
     @Override
@@ -314,8 +313,8 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
     }
 
     @Override
-    public void dropTrigger(String triggerName, String tableName) {
-        this.client().dropTrigger(this.scopeName(), null, triggerName, tableName);
+    public void dropTrigger(DBTrigger trigger) {
+        this.client().dropTrigger(trigger);
     }
 
     @Override

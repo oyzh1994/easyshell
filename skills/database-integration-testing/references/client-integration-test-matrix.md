@@ -436,6 +436,23 @@ fail inside fx-db rather than in the dialect client. Check these first.
 - `selectIndexes(DBIndexSelectParam)` on SQLite enumerates indexes across all attached databases
   and ignores `param.getDbName()`; callers that need table-scoped results must filter by table.
 
+- Prefer one-object-one-method contracts: `showCreateTrigger(DBTrigger)`, `dropIndex(DBIndex)`,
+  `dropTrigger(DBTrigger)` instead of `(database, schema, name[, table])`. Loose argument lists
+  drift silently: a caller that passes the schema twice, or swaps table/schema, still compiles.
+  When a dialect lacks the object form, add it to `DBClient` and let each client override it
+  rather than keeping a wider signature. Old wide signatures may stay only as deprecated
+  `new XxxBase()` + delegate shims, never as the implementation point.
+
+- A UI/controller that writes `DROP INDEX IF EXISTS "name"` / `DROP TRIGGER IF EXISTS "name"`
+  through `executeSqlSimple` bypasses dialect rules and existence checks. Route it through
+  `client.dropIndex(index)` / `client.dropTrigger(trigger)`, and route DDL lists through
+  `executeIndexSql` / `executeTriggerSql`. Keep raw SQL in controllers only for what the user
+  literally typed in an editor.
+
+- Object overloads must be tested by reflection in both directions: the new signature exists on
+  every client, and the removed wide signature does not. `getMethod` on a removed signature
+  otherwise passes silently when a deprecated shim is left behind.
+
 ## Commands
 
 Use targeted tests during development:

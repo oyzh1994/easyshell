@@ -19,6 +19,8 @@ import cn.oyzh.easyshell.internal.ShellConnState;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.easyshell.postgresql.database.PostgresqlDatabase;
 import cn.oyzh.easyshell.postgresql.foreignKey.PostgresqlForeignKey;
 import cn.oyzh.easyshell.postgresql.function.PostgresqlFunction;
@@ -2435,7 +2437,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 建表语句
      */
     @Override
-    public String showCreateTable(String database, String schema, String tableName) {
+    public String showCreateTable(DBTable table) {
+        String database = table.getDbName();
+        String schema = table.getSchema();
+        String tableName = table.getName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
             String fullName = DBUtil.wrap(schema, tableName, DBDialect.POSTGRESQL);
@@ -2766,7 +2771,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 建视图语句
      */
     @Override
-    public String showCreateView(String database, String schema, String viewName) {
+    public String showCreateView(DBView view) {
+        String database = view.getDbName();
+        String schema = view.getSchema();
+        String viewName = view.getName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
             String sql = """
@@ -2831,7 +2839,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 建函数语句
      */
     @Override
-    public String showCreateFunction(String database, String schema, String functionName) {
+    public String showCreateFunction(DBFunction function) {
+        String database = function.getDbName();
+        String schema = function.getSchema();
+        String functionName = function.getName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
             String sql = """
@@ -2872,7 +2883,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String showCreateSequence(String database, String schema, String sequenceName) {
+    public String showCreateSequence(DBSequence sequence) {
+        String database = sequence.getDbName();
+        String schema = sequence.getSchema();
+        String sequenceName = sequence.getName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
             String sql = """
@@ -2940,7 +2954,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 建过程语句
      */
     @Override
-    public String showCreateProcedure(String database, String schema, String procedureName) {
+    public String showCreateProcedure(DBProcedure procedure) {
+        String database = procedure.getDbName();
+        String schema = procedure.getSchema();
+        String procedureName = procedure.getName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
             String sql = """
@@ -2987,7 +3004,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @return 建触发器语句
      */
     @Override
-    public String showCreateTrigger(String database, String schema, String triggerName) {
+    public String showCreateTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        String triggerName = trigger.getName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
             String sql = """
@@ -4045,12 +4065,16 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
      * @param tableName   所属表名称
      */
     @Override
-    public void dropTrigger(String database, String scope, String triggerName, String tableName) {
+    public void dropTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String scope = trigger.getSchema();
+        String triggerName = trigger.getName();
+        String tableName = trigger.getTableName();
         if (StringUtil.isBlank(tableName)) {
             DBTriggerSelectParam param = new DBTriggerSelectParam(scope, scope, triggerName);
             param.setDbName(database);
-            for (PostgresqlTrigger trigger : this.selectTriggers(param)) {
-                tableName = trigger.getTableName();
+            for (PostgresqlTrigger found : this.selectTriggers(param)) {
+                tableName = found.getTableName();
                 break;
             }
         }

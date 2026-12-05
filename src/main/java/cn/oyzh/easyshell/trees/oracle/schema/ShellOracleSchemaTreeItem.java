@@ -875,14 +875,6 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
     }
 
     @Override
-    public void dropIndex(String indexName, String tableName) {
-        OracleIndex index = new OracleIndex();
-        index.setSchema(this.schema());
-        index.setName(indexName);
-        this.client().dropIndex(index);
-    }
-
-    @Override
     public DBTrigger newTrigger() {
         return new OracleTrigger();
     }

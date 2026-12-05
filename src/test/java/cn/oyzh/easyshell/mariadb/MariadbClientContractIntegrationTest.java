@@ -13,6 +13,10 @@ import cn.oyzh.easyshell.mariadb.table.MariadbTable;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.fx.db.DBEvent;
+import cn.oyzh.fx.db.DBIndexBase;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBEventAlertParam;
@@ -176,10 +180,10 @@ public class MariadbClientContractIntegrationTest {
         assertFalse(client.selectTriggers(DBTriggerSelectParam.of(DATABASE, null, null)).isEmpty());
         String triggerDdl = client.showCreateTrigger(DATABASE, null, "trg_contract");
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
-        client.dropTrigger(DATABASE, null, "trg_contract", tableName);
+        { DBTrigger t = new DBTriggerBase(); t.setDbName(DATABASE); t.setSchema(null); t.setName("trg_contract"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(DATABASE, null, "trg_contract"));
 
-        client.dropIndex(DATABASE, null, "idx_contract_name", tableName);
+        { DBIndex t = new DBIndexBase(); t.setDbName(DATABASE); t.setSchema(null); t.setName("idx_contract_name"); t.setTableName(tableName); client.dropIndex(t); }
         assertFalse(client.existIndex(DATABASE, null, "idx_contract_name"));
         client.dropTable(DATABASE, null, tableName);
     }

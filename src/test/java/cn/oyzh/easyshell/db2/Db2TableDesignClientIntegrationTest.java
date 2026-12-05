@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.db2;
 import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
@@ -107,7 +109,7 @@ public class Db2TableDesignClientIntegrationTest {
                         }
                     }
                     for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, null))) {
-                        client.dropTrigger(null, SCHEMA, trigger.getName(), trigger.getTableName());
+                        { DBTrigger t = new DBTriggerBase(); t.setDbName(null); t.setSchema(SCHEMA); t.setName(trigger.getName()); t.setTableName(trigger.getTableName()); client.dropTrigger(t); }
                     }
                     client.dropSchema(null, SCHEMA);
                 } catch (Exception ignored) {

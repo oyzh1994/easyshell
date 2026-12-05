@@ -36,6 +36,7 @@ import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
 import cn.oyzh.easyshell.util.h2.ShellH2ColumnUtil;
 import cn.oyzh.easyshell.util.h2.ShellH2DataUtil;
 import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
@@ -741,9 +742,12 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String showCreateSequence(String database, String schema, String sequenceName) {
-        H2Sequence sequence = this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
-        return sequence == null ? null : ShellIndexHelper.stripTerminator(H2SequenceSqlGenerator.create(sequence));
+    public String showCreateSequence(DBSequence sequence) {
+        String database = sequence.getDbName();
+        String schema = sequence.getSchema();
+        String sequenceName = sequence.getName();
+        H2Sequence full = this.selectSequence(new DBSequenceSelectParam(database, schema, sequenceName));
+        return full == null ? null : ShellIndexHelper.stripTerminator(H2SequenceSqlGenerator.create(full));
     }
 
     /**
@@ -1582,7 +1586,10 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 建触发器语句
      */
     @Override
-    public String showCreateTrigger(String database, String schema, String triggerName) {
+    public String showCreateTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        String triggerName = trigger.getName();
         return this.showCreate(null, this.schemaName(database, schema), triggerName);
     }
 
@@ -1595,7 +1602,11 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param tableName   所属表名称
      */
     @Override
-    public void dropTrigger(String database, String schema, String triggerName, String tableName) {
+    public void dropTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        String triggerName = trigger.getName();
+        String tableName = trigger.getTableName();
         String sql = "DROP TRIGGER IF EXISTS "
                 + H2GeneratorUtil.qualified(this.schemaName(database, schema), triggerName);
         this.executeTriggerSql(database, schema, List.of(sql));
@@ -2987,13 +2998,16 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 建表语句
      */
     @Override
-    public String showCreateTable(String database, String schema, String tableName) {
-        H2Table table = this.selectTableSimple(database, schema, tableName);
-        if (table == null) {
+    public String showCreateTable(DBTable table) {
+        String database = table.getDbName();
+        String schema = table.getSchema();
+        String tableName = table.getName();
+        H2Table full = this.selectTableSimple(database, schema, tableName);
+        if (full == null) {
             return null;
         }
         return H2TableCreateSqlGenerator.createTable(
-                table.getName(), this.selectColumns(new DBColumnSelectParam(database, schema, tableName)), null);
+                full.getName(), this.selectColumns(new DBColumnSelectParam(database, schema, tableName)), null);
     }
 
     //    /**
@@ -3016,7 +3030,10 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @return 创建语句
      */
     @Override
-    public String showCreateView(String database, String schema, String viewName) {
+    public String showCreateView(DBView view) {
+        String database = view.getDbName();
+        String schema = view.getSchema();
+        String viewName = view.getName();
         return this.showCreate(database, schema, viewName);
     }
 

@@ -112,7 +112,7 @@ public class ShellTriggerSharedTest {
         }
 
         @Override
-        public String triggerDefinition(String triggerName) {
+        public String triggerDefinition(DBTrigger trigger) {
             return "CREATE TRIGGER TRG_NAME AFTER INSERT ON T_USER FOR EACH ROW BEGIN END";
         }
 
@@ -126,7 +126,7 @@ public class ShellTriggerSharedTest {
         }
 
         @Override
-        public void dropTrigger(String triggerName, String tableName) {
+        public void dropTrigger(DBTrigger trigger) {
         }
 
         @Override
@@ -308,14 +308,20 @@ public class ShellTriggerSharedTest {
                     NoSuchMethodException.class, () ->
                             client.getMethod("selectTriggers", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("showCreateTrigger", String.class, String.class, String.class));
+                    client.getMethod("showCreateTrigger", cn.oyzh.fx.db.DBTrigger.class));
+            assertThrows(client.getSimpleName() + " 不应再声明 showCreateTrigger(database, schema, name)",
+                    NoSuchMethodException.class, () -> client.getDeclaredMethod(
+                            "showCreateTrigger", String.class, String.class, String.class));
             assertThrows(client.getSimpleName() + " 不应再声明 selectTriggerDefinition",
                     NoSuchMethodException.class, () ->
                             client.getMethod("selectTriggerDefinition", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("existTrigger", String.class, String.class, String.class));
+                    client.getMethod("existTrigger", cn.oyzh.fx.db.DBTrigger.class));
             assertNotNull(client.getSimpleName(),
-                    client.getMethod("dropTrigger", String.class, String.class, String.class, String.class));
+                    client.getMethod("dropTrigger", cn.oyzh.fx.db.DBTrigger.class));
+            assertThrows(client.getSimpleName() + " 不应再声明 dropTrigger(database, schema, name, table)",
+                    NoSuchMethodException.class, () -> client.getDeclaredMethod(
+                            "dropTrigger", String.class, String.class, String.class, String.class));
             assertNotNull(client.getSimpleName(),
                     client.getMethod("executeTriggerSql", String.class, String.class, List.class));
         }
@@ -404,9 +410,15 @@ public class ShellTriggerSharedTest {
                 cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem.class);
         for (Class<?> node : nodes) {
             assertNotNull(node.getSimpleName(),
-                    node.getMethod("renameTrigger", String.class, String.class, String.class));
+                    node.getMethod("renameTrigger", cn.oyzh.fx.db.DBTrigger.class, String.class));
             assertNotNull(node.getSimpleName(),
-                    node.getMethod("cloneTrigger", String.class, String.class, String.class));
+                    node.getMethod("cloneTrigger", cn.oyzh.fx.db.DBTrigger.class, String.class));
+            assertThrows(node.getSimpleName() + " 不应再声明 renameTrigger(name, newName, table)",
+                    NoSuchMethodException.class, () -> node.getMethod(
+                            "renameTrigger", String.class, String.class, String.class));
+            assertThrows(node.getSimpleName() + " 不应再声明 cloneTrigger(name, newName, table)",
+                    NoSuchMethodException.class, () -> node.getMethod(
+                            "cloneTrigger", String.class, String.class, String.class));
         }
     }
 

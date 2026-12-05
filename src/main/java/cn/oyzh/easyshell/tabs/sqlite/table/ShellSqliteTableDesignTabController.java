@@ -17,9 +17,15 @@ import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTriggerControl;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
-import cn.oyzh.fx.db.param.DBTriggerSelectParam;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBIndexBase;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.ui.DBStatusTableView;
 import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.tabs.ParentTabController;
@@ -30,10 +36,9 @@ import cn.oyzh.fx.plus.controls.text.area.FXTextArea;
 import cn.oyzh.fx.plus.information.MessageBox;
 import cn.oyzh.fx.plus.node.NodeGroupUtil;
 import cn.oyzh.fx.plus.node.NodeUtil;
-import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.tableview.TableViewUtil;
+import cn.oyzh.fx.plus.util.FXUtil;
 import cn.oyzh.fx.plus.window.StageManager;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.i18n.I18nHelper;
 import javafx.beans.value.ObservableValue;
 import javafx.collections.ListChangeListener;
@@ -265,14 +270,14 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
 
     private List<SQLiteIndexControl> loadIndexes() {
         return SQLiteIndexControl.of(this.client
-        .<SQLiteIndex>selectIndexes(this.dbItem.dbName(), null, this.originalName).stream()
+                .<SQLiteIndex>selectIndexes(this.dbItem.dbName(), null, this.originalName).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }
 
     private List<SQLiteTriggerControl> loadTriggers() {
         return SQLiteTriggerControl.of(new ArrayList<>(this.client
-        .<SQLiteTrigger>selectTriggers(DBTriggerSelectParam.of(this.dbItem.dbName(), null, this.originalName))).stream()
+                .<SQLiteTrigger>selectTriggers(DBTriggerSelectParam.of(this.dbItem.dbName(), null, this.originalName))).stream()
                 .filter(item -> StringUtil.isNotBlank(item.getDefinition()))
                 .toList());
     }
@@ -638,7 +643,7 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
             String targetName = this.tableName;
             SQLiteTable target = this.buildTable(targetName);
             if (this.newData) {
-                this.client.createTable(target);
+                this.client.createTable(new DBTableCreateParam<>(target));
             } else {
                 this.dropChangedIndexes();
                 this.dropChangedTriggers();
@@ -744,14 +749,21 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
     private void dropIndex(SQLiteIndex index) {
         String name = StringUtil.blankToDefault(index.originalName(), index.getName());
         if (StringUtil.isNotBlank(name)) {
-            this.client.executeSqlSimple("DROP INDEX IF EXISTS " + SQLiteGeneratorUtil.quote(name));
+            DBIndex target = new DBIndexBase();
+            target.setName(name);
+            target.setDbName(this.dbItem.dbName());
+            this.client.dropIndex(target);
         }
     }
 
     private void dropTrigger(SQLiteTrigger trigger) {
         String name = StringUtil.blankToDefault(trigger.originalName(), trigger.getName());
         if (StringUtil.isNotBlank(name)) {
-            this.client.executeSqlSimple("DROP TRIGGER IF EXISTS " + SQLiteGeneratorUtil.quote(name));
+            DBTrigger target = new DBTriggerBase();
+            target.setName(name);
+            target.setDbName(this.dbItem.dbName());
+            target.setTableName(trigger.getTableName());
+            this.client.dropTrigger(target);
         }
     }
 
@@ -761,7 +773,8 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
                 continue;
             }
             if (index.isCreated() || index.isChangedDefinition()) {
-                this.client.executeSqlSimple(index.normalizedDefinition(previousName, targetName));
+                this.client.executeIndexSql(this.dbItem.dbName(), null,
+                        List.of(index.normalizedDefinition(previousName, targetName)));
             }
         }
     }
@@ -772,7 +785,8 @@ public class ShellSqliteTableDesignTabController extends ParentTabController {
                 continue;
             }
             if (trigger.isCreated() || trigger.isChangedDefinition()) {
-                this.client.executeSqlSimple(trigger.normalizedDefinition(previousName, targetName));
+                this.client.executeTriggerSql(this.dbItem.dbName(), null,
+                        List.of(trigger.normalizedDefinition(previousName, targetName)));
             }
         }
     }

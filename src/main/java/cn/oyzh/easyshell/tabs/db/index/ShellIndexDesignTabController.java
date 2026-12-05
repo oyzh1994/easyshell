@@ -120,7 +120,7 @@ public class ShellIndexDesignTabController extends RichTabController {
             this.definition.forgetHistory();
             NodeGroupUtil.disappear(this.getTab(), "action3");
         } else {// 查询索引定义
-            String definition = this.target.selectIndexDefinition(this.index.getName());
+            String definition = this.target.selectIndexDefinition(this.index);
             // 查询不到定义时保留编辑器内容，避免用户编辑的内容丢失
             if (StringUtil.isNotBlank(definition)) {
                 this.definition.text(definition);
@@ -184,7 +184,7 @@ public class ShellIndexDesignTabController extends RichTabController {
             }
             // 修改索引时，如果提交的是创建语句，则先删除原索引（多数数据库不支持直接修改索引的字段）
             if (!this.newData && this.needDropBeforeSave(sqlList)) {
-                this.target.dropIndex(this.index.getName(), this.index.getTableName());
+                this.target.dropIndex(this.index);
             }
             // 执行索引定义
             this.target.executeIndexSql(sqlList);

@@ -22,6 +22,7 @@ import java.util.List;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -235,7 +236,9 @@ public class DBClientScopeArchitectureTest {
         for (Class<?> client : CLIENTS) {
             assertNotNull(client.getSimpleName() + " 缺少 selectTable(database, schema, tableName)",
                     this.findMethodRecursive(client, "selectTable", String.class, String.class, String.class));
-            assertNotNull(client.getSimpleName() + " 缺少 showCreateTable(database, schema, tableName)",
+            assertNotNull(client.getSimpleName() + " 缺少 showCreateTable(DBTable)",
+                    this.findMethod(client, "showCreateTable", cn.oyzh.fx.db.DBTable.class));
+            assertNull(client.getSimpleName() + " 不应再声明 showCreateTable(database, schema, tableName)",
                     this.findMethod(client, "showCreateTable", String.class, String.class, String.class));
             assertNotNull(client.getSimpleName() + " 缺少 renameTable(database, schema, old, new)",
                     this.findMethod(client, "renameTable", String.class, String.class,

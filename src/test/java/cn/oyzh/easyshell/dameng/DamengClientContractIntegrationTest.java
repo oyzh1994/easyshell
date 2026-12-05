@@ -14,6 +14,10 @@ import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.util.dameng.ShellDamengColumnUtil;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.DBIndexBase;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
@@ -183,10 +187,10 @@ public class DamengClientContractIntegrationTest {
         String triggerDdl = client.showCreateTrigger(null, SCHEMA, "CONTRACT_TRIGGER");
         assertTrue(triggerDdl, triggerDdl.toUpperCase().contains("TRIGGER"));
 
-        client.dropTrigger(null, SCHEMA, "CONTRACT_TRIGGER", tableName);
+        { DBTrigger t = new DBTriggerBase(); t.setDbName(null); t.setSchema(SCHEMA); t.setName("CONTRACT_TRIGGER"); t.setTableName(tableName); client.dropTrigger(t); }
         assertFalse(client.existTrigger(null, SCHEMA, "CONTRACT_TRIGGER"));
 
-        client.dropIndex(null, SCHEMA, "IDX_CONTRACT_NAME", tableName);
+        { DBIndex t = new DBIndexBase(); t.setDbName(null); t.setSchema(SCHEMA); t.setName("IDX_CONTRACT_NAME"); t.setTableName(tableName); client.dropIndex(t); }
         assertFalse(client.existIndex(null, SCHEMA, "IDX_CONTRACT_NAME"));
 
         client.dropTable(null, SCHEMA, logTable);

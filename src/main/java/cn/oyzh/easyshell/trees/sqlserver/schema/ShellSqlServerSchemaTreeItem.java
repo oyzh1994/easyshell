@@ -878,11 +878,6 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
     }
 
     @Override
-    public void dropIndex(String indexName, String tableName) {
-        this.client().dropIndex(this.dbName(), this.schema(), indexName, tableName);
-    }
-
-    @Override
     public DBTrigger newTrigger() {
         return new SqlServerTrigger();
     }

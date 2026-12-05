@@ -29,6 +29,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -124,7 +125,7 @@ public class ShellIndexSharedTest {
         }
 
         @Override
-        public String selectIndexDefinition(String indexName) {
+        public String selectIndexDefinition(DBIndex index) {
             return "CREATE INDEX IDX_NAME ON T_USER (C1)";
         }
 
@@ -138,7 +139,7 @@ public class ShellIndexSharedTest {
         }
 
         @Override
-        public void dropIndex(String indexName, String tableName) {
+        public void dropIndex(DBIndex index) {
         }
 
         @Override
@@ -288,9 +289,15 @@ public class ShellIndexSharedTest {
                 cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem.class);
         for (Class<?> node : nodes) {
             assertNotNull(node.getSimpleName(),
-                    node.getMethod("renameIndex", String.class, String.class, String.class));
+                    node.getMethod("renameIndex", cn.oyzh.fx.db.DBIndex.class, String.class));
             assertNotNull(node.getSimpleName(),
-                    node.getMethod("cloneIndex", String.class, String.class, String.class));
+                    node.getMethod("cloneIndex", cn.oyzh.fx.db.DBIndex.class, String.class));
+            assertThrows(node.getSimpleName() + " 不应再声明 renameIndex(name, newName, table)",
+                    NoSuchMethodException.class, () -> node.getMethod(
+                            "renameIndex", String.class, String.class, String.class));
+            assertThrows(node.getSimpleName() + " 不应再声明 cloneIndex(name, newName, table)",
+                    NoSuchMethodException.class, () -> node.getMethod(
+                            "cloneIndex", String.class, String.class, String.class));
         }
     }
 

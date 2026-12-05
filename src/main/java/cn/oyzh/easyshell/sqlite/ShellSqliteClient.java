@@ -4,7 +4,6 @@ import cn.oyzh.common.log.JulLog;
 import cn.oyzh.common.util.IOUtil;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.db.index.ShellIndexHelper;
-import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.event.ShellEventUtil;
 import cn.oyzh.easyshell.exception.ShellException;
@@ -33,10 +32,13 @@ import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
 import cn.oyzh.easyshell.sqlite.view.SQLiteView;
 import cn.oyzh.easyshell.util.sqlite.ShellSqliteDataUtil;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.DBRawQueryResults;
 import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBView;
 import cn.oyzh.fx.db.column.DBColumn;
 import cn.oyzh.fx.db.object.DBObjects;
@@ -45,20 +47,20 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
-import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.param.DBSequenceAlertParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
-import cn.oyzh.fx.db.param.DBRecordDeleteParam;
+import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
-import cn.oyzh.fx.db.param.DBRecordSelectParam;
-import cn.oyzh.fx.db.param.DBTableCreateParam;
 import cn.oyzh.fx.db.query.DBQueryResult;
 import cn.oyzh.fx.db.query.DBQueryResults;
 import cn.oyzh.fx.db.record.DBRecordData;
@@ -346,7 +348,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-        //    /**
+    //    /**
     //     * 查询表列表(简要信息)
     //     *
     //     * @param database 库名称
@@ -416,21 +418,21 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             throw new ShellException(ex);
         }
     }
-//
-//        /**
-//     * 查询视图列表(简要信息)
-//     *
-//     * @param database 库名称
-//     * @param schema   模式名称
-//     * @return 视图列表
-//     */
-//    public List<SQLiteView> selectViewsSimple(String database, String schema) {
-//        String dbName = this.databaseName(database, schema);
-//        DBViewSelectParam param = new DBViewSelectParam(dbName, null, null);
-//        param.setFull(false);
-//        param.setDbName(dbName);
-//        return this.selectViews(param);
-//    }
+    //
+    //        /**
+    //     * 查询视图列表(简要信息)
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @return 视图列表
+    //     */
+    //    public List<SQLiteView> selectViewsSimple(String database, String schema) {
+    //        String dbName = this.databaseName(database, schema);
+    //        DBViewSelectParam param = new DBViewSelectParam(dbName, null, null);
+    //        param.setFull(false);
+    //        param.setDbName(dbName);
+    //        return this.selectViews(param);
+    //    }
 
     /**
      * 查询视图列表
@@ -532,21 +534,21 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         }
     }
 
-//        /**
-//     * 查询指定视图(简要信息)
-//     *
-//     * @param database 库名称
-//     * @param schema   模式名称
-//     * @param viewName 视图名称
-//     * @return 视图定义
-//     */
-//    public SQLiteView selectViewSimple(String database, String schema, String viewName) {
-//        String dbName = this.databaseName(database, schema);
-//        DBViewSelectParam param = new DBViewSelectParam(dbName, null, viewName);
-//        param.setFull(false);
-//        param.setDbName(dbName);
-//        return this.selectView(param);
-//    }
+    //        /**
+    //     * 查询指定视图(简要信息)
+    //     *
+    //     * @param database 库名称
+    //     * @param schema   模式名称
+    //     * @param viewName 视图名称
+    //     * @return 视图定义
+    //     */
+    //    public SQLiteView selectViewSimple(String database, String schema, String viewName) {
+    //        String dbName = this.databaseName(database, schema);
+    //        DBViewSelectParam param = new DBViewSelectParam(dbName, null, viewName);
+    //        param.setFull(false);
+    //        param.setDbName(dbName);
+    //        return this.selectView(param);
+    //    }
 
     /**
      * 查询指定视图
@@ -937,10 +939,17 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param triggerName 触发器名称
      * @param tableName   所属表名称
      */
+    // 已停用：零散参数不可控，删除触发器统一使用 dropTrigger(DBTrigger)
+    //    public void dropTrigger(String database, String schema, String triggerName, String tableName) {
+    //        String scope = this.databaseName(database, schema);
+    //        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.SQLITE);
+    //        this.executeTriggerSql(scope, null, List.of(sql));
+    //    }
+
     @Override
-    public void dropTrigger(String database, String schema, String triggerName, String tableName) {
-        String scope = this.databaseName(database, schema);
-        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.SQLITE);
+    public void dropTrigger(DBTrigger trigger) {
+        String scope = this.databaseName(trigger.getDbName(), trigger.getSchema());
+        String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(trigger.getName(), DBDialect.SQLITE);
         this.executeTriggerSql(scope, null, List.of(sql));
     }
 
@@ -1223,6 +1232,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         selectParam.setReadonly(true);
         return this.selectRecords(selectParam);
     }
+
     @Override
     public long selectRecordCount(DBRecordSelectParam<?, ?> param) {
         StringBuilder builder = new StringBuilder("SELECT COUNT(*) FROM ")
@@ -1645,7 +1655,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 建表语句
      */
     @Override
-    public String showCreateTable(String database, String schema, String tableName) {
+    public String showCreateTable(DBTable table) {
+        String database = table.getDbName();
+        String schema = table.getSchema();
+        String tableName = table.getName();
         return this.showCreate(this.databaseName(database, schema), tableName);
     }
 
@@ -1658,7 +1671,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 创建语句
      */
     @Override
-    public String showCreateView(String database, String schema, String viewName) {
+    public String showCreateView(DBView view) {
+        String database = view.getDbName();
+        String schema = view.getSchema();
+        String viewName = view.getName();
         return this.showCreate(this.databaseName(database, schema), viewName);
     }
 
@@ -1671,10 +1687,13 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 创建语句
      */
     @Override
-    public String showCreateFunction(String database, String schema, String functionName) {
+    public String showCreateFunction(DBFunction function) {
+        String database = function.getDbName();
+        String schema = function.getSchema();
+        String functionName = function.getName();
         String dbName = this.databaseName(database, schema);
-        SQLiteFunction function = this.selectFunction(dbName, null, functionName);
-        return function == null ? null : function.getDefinition();
+        SQLiteFunction full = this.selectFunction(dbName, null, functionName);
+        return full == null ? null : full.getDefinition();
     }
 
     /**
@@ -1685,7 +1704,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param indexName 索引名称
      * @return 创建语句
      */
-    public String showCreateIndex(String database, String schema, String indexName) {
+    public String showCreateIndex(DBIndex index) {
+        String database = index.getDbName();
+        String schema = index.getSchema();
+        String indexName = index.getName();
         return this.showCreate(this.databaseName(database, schema), indexName);
     }
 
@@ -1698,7 +1720,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @return 创建语句
      */
     @Override
-    public String showCreateTrigger(String database, String schema, String triggerName) {
+    public String showCreateTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        String triggerName = trigger.getName();
         return this.showCreate(this.databaseName(database, schema), triggerName);
     }
 
@@ -1758,8 +1783,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      */
     @Override
-    public void createTable(DBTableCreateParam<?> p) {
-        DBTableCreateParam<?> param = (DBTableCreateParam<?>) p;
+    public void createTable(DBTableCreateParam<?> param) {
         List<String> sqlList = SQLiteTableCreateSqlGenerator.generateSql(param);
         for (String sql : sqlList) {
             this.executeSqlSimple(sql);
@@ -1839,10 +1863,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public void updateTable(String database, String schema, String originalName, SQLiteTable table) {
         String dbName = this.databaseName(database, schema);
         if (StringUtil.isBlank(originalName)) {
-            this.createTable(table);
+            this.createTable(new DBTableCreateParam<>(table));
             return;
         }
-        SQLiteTable source = this.<SQLiteTable>selectTable(dbName, null, originalName);
+        SQLiteTable source = this.selectTable(dbName, null, originalName);
         if (source == null) {
             throw new IllegalArgumentException("SQLite table does not exist: " + originalName);
         }

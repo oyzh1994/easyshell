@@ -285,8 +285,13 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
     }
 
     @Override
-    public String selectIndexDefinition(String indexName) {
-        return this.client().selectIndexDefinition(this.dbName(), null, indexName);
+    public String selectIndexDefinition(DBIndex index) {
+        return this.client().selectIndexDefinition(this.dbName(), null, index.getName());
+    }
+
+    @Override
+    public void dropIndex(DBIndex index) {
+        this.client().dropIndex(index);
     }
 
     @Override
@@ -297,11 +302,6 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
     @Override
     public boolean existIndex(String indexName) {
         return this.client().existIndex(this.dbName(), null, indexName);
-    }
-
-    @Override
-    public void dropIndex(String indexName, String tableName) {
-        this.client().dropIndex(this.dbName(), null, indexName);
     }
 
     @Override
@@ -333,8 +333,8 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
     }
 
     @Override
-    public String triggerDefinition(String triggerName) {
-        return ShellTriggerHelper.stripTerminator(this.client().showCreateTrigger(this.dbName(), null, triggerName));
+    public String triggerDefinition(DBTrigger trigger) {
+        return ShellTriggerHelper.stripTerminator(this.client().showCreateTrigger(trigger));
     }
 
     @Override
@@ -348,8 +348,8 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
     }
 
     @Override
-    public void dropTrigger(String triggerName, String tableName) {
-        this.client().dropTrigger(this.dbName(), null, triggerName, tableName);
+    public void dropTrigger(DBTrigger trigger) {
+        this.client().dropTrigger(trigger);
     }
 
     @Override

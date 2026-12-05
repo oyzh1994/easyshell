@@ -5,6 +5,18 @@ import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.DBTriggerBase;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBSequenceBase;
+import cn.oyzh.fx.db.DBSequence;
+import cn.oyzh.fx.db.DBProcedureBase;
+import cn.oyzh.fx.db.DBProcedure;
+import cn.oyzh.fx.db.DBFunctionBase;
+import cn.oyzh.fx.db.DBFunction;
+import cn.oyzh.fx.db.DBViewBase;
+import cn.oyzh.fx.db.DBView;
+import cn.oyzh.fx.db.DBTableBase;
+import cn.oyzh.fx.db.DBTable;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
 import cn.oyzh.easyshell.dameng.table.DamengTable;
@@ -189,7 +201,11 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.processedIncr();
 
             // 创建表
-            String createDefinition = this.sourceClient.showCreateTable(null, this.sourceSchema, tableName);
+            DBTable tableTarget = new DBTableBase();
+            tableTarget.setDbName(null);
+            tableTarget.setSchema(this.sourceSchema);
+            tableTarget.setName(tableName);
+            String createDefinition = this.sourceClient.showCreateTable(tableTarget);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -270,7 +286,11 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.processedIncr();
 
             // 创建视图
-            String createDefinition = this.sourceClient.showCreateView(null, this.sourceSchema, viewName);
+            DBView viewTarget = new DBViewBase();
+            viewTarget.setDbName(null);
+            viewTarget.setSchema(this.sourceSchema);
+            viewTarget.setName(viewName);
+            String createDefinition = this.sourceClient.showCreateView(viewTarget);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -304,7 +324,11 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.processedIncr();
 
             // 创建函数
-            String createDefinition = this.sourceClient.showCreateFunction(null, this.sourceSchema, functionName);
+            DBFunction functionTarget = new DBFunctionBase();
+            functionTarget.setDbName(null);
+            functionTarget.setSchema(this.sourceSchema);
+            functionTarget.setName(functionName);
+            String createDefinition = this.sourceClient.showCreateFunction(functionTarget);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -338,7 +362,11 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.processedIncr();
 
             // 创建过程
-            String createDefinition = this.sourceClient.showCreateProcedure(null, this.sourceSchema, procedureName);
+            DBProcedure procedureTarget = new DBProcedureBase();
+            procedureTarget.setDbName(null);
+            procedureTarget.setSchema(this.sourceSchema);
+            procedureTarget.setName(procedureName);
+            String createDefinition = this.sourceClient.showCreateProcedure(procedureTarget);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -372,7 +400,11 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.processedIncr();
 
             // 创建触发器
-            String createDefinition = this.sourceClient.showCreateTrigger(null, this.sourceSchema, triggerName);
+            DBTrigger triggerTarget = new DBTriggerBase();
+            triggerTarget.setDbName(null);
+            triggerTarget.setSchema(this.sourceSchema);
+            triggerTarget.setName(triggerName);
+            String createDefinition = this.sourceClient.showCreateTrigger(triggerTarget);
             // TODO: 去除特定架构
 //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);
@@ -406,7 +438,11 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
             this.processedIncr();
 
             // 创建触发器
-            String createDefinition = this.sourceClient.showCreateSequence(null, this.sourceSchema, sequenceName);
+            DBSequence sequenceTarget = new DBSequenceBase();
+            sequenceTarget.setDbName(null);
+            sequenceTarget.setSchema(this.sourceSchema);
+            sequenceTarget.setName(sequenceName);
+            String createDefinition = this.sourceClient.showCreateSequence(sequenceTarget);
             // TODO: 去除特定架构
             //            createDefinition = createDefinition.replaceFirst(DBUtil.wrap(this.sourceSchema, this.dialect) + ".", "");
             createDefinition = ShellDamengUtil.removeSchema(createDefinition,this.sourceSchema);

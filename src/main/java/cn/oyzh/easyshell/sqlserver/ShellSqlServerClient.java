@@ -50,6 +50,8 @@ import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerColumnUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerDataUtil;
 import cn.oyzh.easyshell.util.sqlserver.ShellSqlServerUtil;
 import cn.oyzh.fx.db.DBClient;
+import cn.oyzh.fx.db.DBTable;
+import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFunction;
 import cn.oyzh.fx.db.DBFeature;
@@ -2021,7 +2023,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String showCreateTable(String database, String schema, String tableName) {
+    public String showCreateTable(DBTable table) {
+        String database = table.getDbName();
+        String schema = table.getSchema();
+        String tableName = table.getName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
             String fullName = DBUtil.wrap(schema, tableName, DBDialect.SQLSERVER);
@@ -2293,18 +2298,27 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String showCreateView(String database, String schema, String viewName) {
+    public String showCreateView(DBView view) {
+        String database = view.getDbName();
+        String schema = view.getSchema();
+        String viewName = view.getName();
         return this.moduleDefinition("V", schema, viewName);
     }
 
     @Override
-    public String showCreateFunction(String database, String schema, String functionName) {
+    public String showCreateFunction(DBFunction function) {
+        String database = function.getDbName();
+        String schema = function.getSchema();
+        String functionName = function.getName();
         String definition = this.moduleDefinition("FN,IF,TF,FS,FT,AF", schema, functionName);
         return StringUtil.isBlank(definition) ? "" : definition;
     }
 
     @Override
-    public String showCreateSequence(String database, String schema, String sequenceName) {
+    public String showCreateSequence(DBSequence sequence) {
+        String database = sequence.getDbName();
+        String schema = sequence.getSchema();
+        String sequenceName = sequence.getName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
             String sql = """
@@ -2361,12 +2375,18 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     @Override
-    public String showCreateProcedure(String database, String schema, String procedureName) {
+    public String showCreateProcedure(DBProcedure procedure) {
+        String database = procedure.getDbName();
+        String schema = procedure.getSchema();
+        String procedureName = procedure.getName();
         return this.moduleDefinition("P", schema, procedureName);
     }
 
     @Override
-    public String showCreateTrigger(String database, String schema, String triggerName) {
+    public String showCreateTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String schema = trigger.getSchema();
+        String triggerName = trigger.getName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
             String sql = """
@@ -3357,7 +3377,11 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     //    }
 
     @Override
-    public void dropTrigger(String database, String scope, String triggerName, String tableName) {
+    public void dropTrigger(DBTrigger trigger) {
+        String database = trigger.getDbName();
+        String scope = trigger.getSchema();
+        String triggerName = trigger.getName();
+        String tableName = trigger.getTableName();
         String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(scope, triggerName, DBDialect.SQLSERVER);
         this.executeTriggerSql(database, scope, List.of(sql));
     }

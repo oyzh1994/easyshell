@@ -1,5 +1,7 @@
 package cn.oyzh.easyshell.db2;
 import cn.oyzh.fx.db.DBChecks;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.DBForeignKeys;
 import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
@@ -115,7 +117,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
                         }
                     }
                     for (Db2Trigger trigger : client.<Db2Trigger>selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, null))) {
-                        client.dropTrigger(null, SCHEMA, trigger.getName(), trigger.getTableName());
+                        { DBTrigger t = new DBTriggerBase(); t.setDbName(null); t.setSchema(SCHEMA); t.setName(trigger.getName()); t.setTableName(trigger.getTableName()); client.dropTrigger(t); }
                     }
                     client.dropSchema(null, SCHEMA);
                 } catch (Exception ignored) {
@@ -432,7 +434,7 @@ public class Db2ObjectLifecycleClientIntegrationTest {
             assertEquals("original", scalarString("SELECT \"name\" AS \"value\" FROM "
                     + quoted(log)));
 
-                    client.dropTrigger(null, SCHEMA, trigger, table);
+                    { DBTrigger t = new DBTriggerBase(); t.setDbName(null); t.setSchema(SCHEMA); t.setName(trigger); t.setTableName(table); client.dropTrigger(t); }
             String modified = ShellDb2Helper.buildTriggerDdl(SCHEMA, trigger, "AFTER INSERT",
                     table, "INSERT INTO " + quoted(log) + "(\"name\") VALUES ('modified')");
                     client.executeTriggerSql(null, SCHEMA, List.of(modified));
@@ -448,14 +450,14 @@ public class Db2ObjectLifecycleClientIntegrationTest {
 
             String renamedDefinition = ShellTriggerHelper.renameDefinition(
             client.showCreateTrigger(null, SCHEMA, clone), renamed);
-            client.dropTrigger(null, SCHEMA, clone, table);
+            { DBTrigger t = new DBTriggerBase(); t.setDbName(null); t.setSchema(SCHEMA); t.setName(clone); t.setTableName(table); client.dropTrigger(t); }
             client.executeTriggerSql(null, SCHEMA,
                     ShellIndexHelper.parseSqlList(renamedDefinition, DBDialect.DB2));
                     assertFalse(client.existTrigger(null, SCHEMA, clone));
                     assertTrue(client.existTrigger(null, SCHEMA, renamed));
 
-                    client.dropTrigger(null, SCHEMA, trigger, table);
-                    client.dropTrigger(null, SCHEMA, renamed, table);
+                    { DBTrigger t = new DBTriggerBase(); t.setDbName(null); t.setSchema(SCHEMA); t.setName(trigger); t.setTableName(table); client.dropTrigger(t); }
+                    { DBTrigger t = new DBTriggerBase(); t.setDbName(null); t.setSchema(SCHEMA); t.setName(renamed); t.setTableName(table); client.dropTrigger(t); }
                     assertFalse(client.existTrigger(null, SCHEMA, trigger));
                     assertFalse(client.existTrigger(null, SCHEMA, renamed));
         } finally {
@@ -967,7 +969,13 @@ public class Db2ObjectLifecycleClientIntegrationTest {
     }
 
     private static void dropTrigger(String name) {
-        try { client.dropTrigger(null, SCHEMA, name, null); } catch (Exception ignored) { }
+        try {
+            DBTrigger t = new DBTriggerBase();
+            t.setSchema(SCHEMA);
+            t.setName(name);
+            client.dropTrigger(t);
+        } catch (Exception ignored) {
+        }
     }
 
     private static void dropSequence(String name) {

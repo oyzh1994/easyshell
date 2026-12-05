@@ -25,6 +25,10 @@ import cn.oyzh.easyshell.h2.trigger.H2TriggerControl;
 import cn.oyzh.easyshell.trees.h2.schema.ShellH2SchemaTreeItem;
 import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.DBIndex;
+import cn.oyzh.fx.db.DBIndexBase;
+import cn.oyzh.fx.db.DBTrigger;
+import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.listener.DBStatusListener;
 import cn.oyzh.fx.db.listener.DBStatusListenerManager;
 import cn.oyzh.fx.db.DBChecks;
@@ -814,14 +818,23 @@ public class ShellH2TableDesignTabController extends ParentTabController {
     private void dropIndex(H2Index index) {
         String name = StringUtil.blankToDefault(index.originalName(), index.getName());
         if (StringUtil.isNotBlank(name)) {
-            this.client.executeSqlSimple("DROP INDEX IF EXISTS " + H2GeneratorUtil.quote(name));
+            DBIndex target = new DBIndexBase();
+            target.setName(name);
+            target.setDbName(this.dbItem.dbName());
+            target.setSchema(this.dbItem.schema());
+            this.client.dropIndex(target);
         }
     }
 
     private void dropTrigger(H2Trigger trigger) {
         String name = StringUtil.blankToDefault(trigger.originalName(), trigger.getName());
         if (StringUtil.isNotBlank(name)) {
-            this.client.executeSqlSimple("DROP TRIGGER IF EXISTS " + H2GeneratorUtil.quote(name));
+            DBTrigger target = new DBTriggerBase();
+            target.setName(name);
+            target.setDbName(this.dbItem.dbName());
+            target.setSchema(this.dbItem.schema());
+            target.setTableName(trigger.getTableName());
+            this.client.dropTrigger(target);
         }
     }
 
@@ -831,7 +844,8 @@ public class ShellH2TableDesignTabController extends ParentTabController {
                 continue;
             }
             if (index.isCreated() || index.isChangedDefinition()) {
-                this.client.executeSqlSimple(index.normalizedDefinition(previousName, targetName));
+                this.client.executeIndexSql(this.dbItem.dbName(), this.dbItem.schema(),
+                        List.of(index.normalizedDefinition(previousName, targetName)));
             }
         }
     }
@@ -842,7 +856,8 @@ public class ShellH2TableDesignTabController extends ParentTabController {
                 continue;
             }
             if (trigger.isCreated() || trigger.isChangedDefinition()) {
-                this.client.executeSqlSimple(trigger.normalizedDefinition(previousName, targetName));
+                this.client.executeTriggerSql(this.dbItem.dbName(), this.dbItem.schema(),
+                        List.of(trigger.normalizedDefinition(previousName, targetName)));
             }
         }
     }
