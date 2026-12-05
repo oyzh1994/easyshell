@@ -223,6 +223,18 @@ Do not silently collapse NULL into `''`.
   dialect's `showCreateTable` already appends that family (PostgreSQL appends
   `CREATE [UNIQUE] INDEX`). A redundant step duplicates the statement in the dump and
   only survives because of the preceding `DROP ... IF EXISTS`.
+- Index silently missing after restore: Dameng's `showCreateTable` comes from
+  `DBMS_METADATA.GET_DDL('TABLE', ...)`, which carries columns and constraints but not
+  plain indexes. A dump step is required. When adding it, skip indexes that back a
+  `P`/`U` constraint (`ALL_CONSTRAINTS.INDEX_NAME`, Dameng system names look like
+  `INDEX33593929` and are `INDEX_TYPE != 'PRIMARY'`), because the table DDL already
+  creates them and Dameng rejects a second index over the same column list
+  (`此列列表已索引`). With `continueWithErrors=false` that aborts the whole restore.
+- Run-file replay reorders data: a line-based handler that queues `INSERT` lines and
+  flushes only at EOF applies the data *after* views/triggers are created. Dameng's
+  handler did this, so restore-time inserts fired the restored trigger (audit row count
+  `1` expected, `3` observed) and any "seed then create view" script broke. Flush before
+  every non-INSERT execution point, except inside a `SET IDENTITY_INSERT` window.
 
 ## Environment prerequisites
 

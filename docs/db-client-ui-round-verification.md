@@ -73,7 +73,7 @@ ShellDBData{Export,Import,Dump,Transport,RunFile}Controller
 | DB2 | `Db2ObjectLifecycleClientIntegrationTest`（11 例全对象族） | `Db2ComplexTypeClientIntegrationTest`、`Db2TableDesignClientIntegrationTest` | 部分 | 部分 | 部分 | 有 |
 | H2 | `H2ClientContractIntegrationTest` | `H2ComplexTableIntegrationTest`、`H2DesignAndDataTest` | 有 | 有 | 部分 | 有 |
 | SQLite | `SqliteClientContractIntegrationTest`（10 例） | `SQLiteComplexDataIntegrationTest`、`SQLiteDesignAndDataTest` | 有 | 无 | 无 | 有 |
-| 达梦 | `DamengClientContractIntegrationTest` | `DamengComplexDataIntegrationTest`、生成列 | 有 | 有 | 部分 | 有 |
+| 达梦 | `DamengClientContractIntegrationTest` | `DamengComplexDataIntegrationTest`、生成列 | 有（含 UI 适配器入口 `DamengDataWorkflowUiIntegrationTest`） | 有（同左） | 有（同左，整库/仅结构/单表 + 跨模式运行文件） | 生成列 |
 
 ### 4.1 已确认缺口
 
@@ -323,7 +323,67 @@ mvn -o -Dtest='cn.oyzh.easyshell.postgresql.*Test,cn.oyzh.easyshell.data.postgre
 
 ### 6.6 达梦
 
-（待填）
+环境：127.0.0.1:15237（docker），`SYSDBA/SYSDBA`。模式级方言：`database` 恒为 `null`，
+模式名承载作用域，标识符大写加双引号。夹具模式 `ESDM_UI`，另有 `ESDM_UI_T`（传输）、
+`ESDM_UI_R`（整库还原）、`ESDM_UI_S`（单表还原）。
+
+新增 `cn.oyzh.easyshell.data.dameng.DamengDataWorkflowUiIntegrationTest`（9 例）：
+
+| 用例 | 覆盖 |
+| --- | --- |
+| `adapterMetadataReflectsLiveSchema` | 模式列表、版本、`defaultScope`（确认为 `null`，见已知限制）；表/视图/序列/函数/过程/触发器/自定义类型七类对象族；能力表确认**无事件**；`exportObjects` 只含物理表；表 5 列、视图 3 列 |
+| `exportsEveryFormatToChosenPath` | 8 种格式落到页面选定路径，SQL 校验表名，文本格式校验夹具值 |
+| `importsEveryFormatThroughAdapter` | 5 种格式回灌 `T_IMPORT_*` 后重查行数与值（导入模式用页面默认的 `1`＝追加） |
+| `dumpsWholeSchemaAndRestoresByRunningFile` | 整库转储 → **另一模式**运行文件：表/视图/索引/触发器/序列/函数/过程/自定义类型/数据全部恢复，视图可查，触发器在新模式正常触发且只触发一次，源模式未被污染 |
+| `dumpStructureOnlySkipsRecords` | `dataType=1` 不写记录 |
+| `dumpSingleTableWritesOnlyThatTable` | `dumpType=2` 单表转储不含审计表，能单独还原到空模式 |
+| `transportsObjectsToAnotherSchema` | 七类对象族跨模式传输，目标模式重查 + 数据校验 |
+| `transportOnlyMovesSelectedObjects` | 只勾函数时，序列/表/自定义类型都不能被搬走（达梦此处本来就正确，留作护栏） |
+| `objectFamiliesKeepBehaviorAcrossRenameAndClone` | 视图改定义/改名/克隆；序列克隆/改名（`NEXTVAL` 取值验证，达梦改名走克隆+删除）；函数克隆/改名；过程克隆；触发器克隆后双触发、删克隆后单触发；唯一索引克隆后仍强制唯一；自定义类型建表引用后删表删类型；CHECK 约束拒绝非法值 |
+
+本轮修复的缺陷：
+
+1. **整库/单表转储丢失普通索引**（`ShellDamengDataDumpHandler`）：
+   表定义取自 `DBMS_METADATA.GET_DDL('TABLE', ...)`，其中只有列、约束与存储子句，
+   普通索引在语句之外；处理器没有对应的转储步骤，恢复后索引全丢。
+   补 `dumpIndex(table)`：按表查索引 → 取 `DBMS_METADATA.GET_DDL('INDEX', ...)` →
+   剥掉模式限定（与表一致，靠运行文件切模式落库）→ `DROP INDEX IF EXISTS` + `CREATE`。
+   回退该修复，`dumpsWholeSchemaAndRestoresByRunningFile` 立刻报 `index should be restored`。
+2. **约束自带索引被重复写出**（同一处，随修复 1 暴露）：
+   主键/唯一约束会自动建索引，系统命名形如 `INDEX33593929`，且 `INDEX_TYPE` 不是 `PRIMARY`，
+   所以 `selectIndexes` 会返回它。若照抄进转储，目标库建完表后同列再建索引会被达梦拒绝
+   （`此列列表已索引`），`continueWithErrors=false` 时整个还原直接中断。
+   为此给 `ShellDamengClient` 增加 `selectConstraintIndexNames()`（查 `ALL_CONSTRAINTS`
+   的 `P`/`U` 约束 `INDEX_NAME`），转储时跳过这类索引。
+   该缺陷由既有用例 `DamengComplexDataIntegrationTest.dumpsUserDefinedTypesBeforeTables`
+   捕获（UDT 表是 `IDENTITY` 主键），修复后该用例恢复绿色。
+3. **运行文件把 INSERT 攒到最后才执行**（`ShellDamengDataRunSqlFileHandler`）：
+   处理器遇到 `INSERT INTO` 只入队，仅在文件末尾（或 `SET IDENTITY_INSERT` 边界）批量落盘，
+   执行 `DROP`/`COMMENT`/`CREATE` 前都不落盘。结果是转储里的数据在**触发器、视图建好之后**才灌入：
+   触发器对还原数据额外触发（审计表多出 2 行），「先插数据再建视图/触发器」的脚本顺序也被打乱。
+   改为在每个非 INSERT 执行点前先 `doBatchInsert()`（`SET IDENTITY_INSERT` 行除外，自增窗口需保留），
+   与 PostgreSQL 运行文件处理器的顺序语义对齐。回退该修复，触发器断言变红
+   （`expected:<1> but was:<3>`）。
+
+验证命令与结果：
+
+```bash
+mvn -o -Dtest=DamengDataWorkflowUiIntegrationTest test      # 9 例通过
+mvn -o -Dtest='cn.oyzh.easyshell.dameng.*Test,cn.oyzh.easyshell.data.dameng.*Test' test
+# 41 例通过，1 例跳过（DamengComplexDataFixtureTest 依赖外部夹具）
+```
+
+已知限制：
+
+- **`defaultScope` 返回 `null`**：导出/导入/传输页打开时「数据库」下拉框没有预选项，
+  需用户手动选择模式（Oracle、DB2、MySQL 适配器同样返回 `null`，SQLite 返回 `main`）。
+  达梦的登录用户通常就是默认模式，可考虑返回 `ShellConnect.getUser()`，但涉及多模式用户的
+  预期行为，本轮只记录不改。
+- **同一列列表不能建两个索引**：克隆唯一索引时不能沿用同一列集，用例改用更宽的键
+  （`(NAME)` 与 `(NAME, AMOUNT)`）验证克隆语义；这是达梦引擎限制，不是产品缺陷。
+- `adapter.columns()` 把模式名同时塞进 `DBColumnSelectParam` 的库名与模式名两个槽位，
+  当前 `selectColumns` 只读模式名所以无害，但语义上应传 `null`。
+- 单表转储同样会带上模式内全部自定义类型（`dumpType()` 对 `dumpType=1/2` 都调用）。
 
 ### 6.7 Oracle
 

@@ -8,6 +8,7 @@ import cn.oyzh.easyshell.dameng.ShellDamengClient;
 import cn.oyzh.easyshell.dameng.column.DamengColumn;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.dameng.function.DamengFunction;
+import cn.oyzh.easyshell.dameng.index.DamengIndex;
 import cn.oyzh.easyshell.dameng.procedure.DamengProcedure;
 import cn.oyzh.easyshell.dameng.record.DamengRecord;
 import cn.oyzh.easyshell.dameng.record.DamengRecordPrimaryKey;
@@ -19,6 +20,7 @@ import cn.oyzh.easyshell.dameng.view.DamengView;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.easyshell.util.dameng.ShellDamengDataUtil;
@@ -276,11 +278,56 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
             tableComment = tableComment.replace("$2", "''");
         }
         this.fileWriter.appendLine(tableComment);
+        // 普通索引不属于建表语句（DBMS_METADATA.GET_DDL('TABLE', ...) 只给表定义），必须单独写出
+        this.dumpIndex(table);
         if (this.isDumpRecord()) {
             this.message("Dumping Records of Table " + table.getName());
             this.dumpRecord(table, columns);
         }
         this.processedIncr();
+    }
+
+    /**
+     * 转储表的普通索引。     * <p>
+     * 达梦的表定义取自 {@code DBMS_METADATA.GET_DDL('TABLE', ...)}，其中不含普通索引，
+     * 而索引定义在建表语句之外。若不再单独写出，整库/单表转储存到目标库后索引会静默丢失。
+     *
+     * @param table 表
+     * @throws Exception 异常
+     */
+    protected void dumpIndex(DamengTable table) throws Exception {
+        DBIndexSelectParam param = new DBIndexSelectParam(null, this.schema, null);
+        param.setTableName(table.getName());
+        List<DamengIndex> indexes = this.dbClient.selectIndexes(param);
+        if (CollectionUtil.isEmpty(indexes)) {
+            return;
+        }
+        // 主键、唯一约束自带的索引已随建表语句创建，再写一次会因「此列列表已索引」失败
+        List<String> constraintIndexes = this.dbClient.selectConstraintIndexNames(null, this.schema, table.getName());
+        this.message("Dumping Indexes of Table " + table.getName());
+        for (DamengIndex index : indexes) {
+            try {
+                this.checkInterrupt();
+                if (constraintIndexes.contains(index.getName())) {
+                    continue;
+                }
+                String definition = this.dbClient.selectIndexDefinition(null, this.schema, index.getName());
+                if (StringUtil.isBlank(definition)) {
+                    continue;
+                }
+                // 转储文件按「剥模式 + 运行文件切模式」落库，索引定义同样要剥掉模式限定
+                definition = ShellDamengUtil.removeSchema(definition, this.schema);
+                String line0 = "";
+                String line1 = "-- ----------------------------";
+                String line2 = "-- Index structure for " + index.getName();
+                String line3 = "-- ----------------------------";
+                String dropIndex = "DROP INDEX IF EXISTS " + DBUtil.wrap(index.getName(), DBDialect.DAMENG) + ";";
+                this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropIndex, withTerminator(definition)));
+                this.processedIncr();
+            } catch (Exception ex) {
+                this.handleDumpError(ex);
+            }
+        }
     }
 
     /**
@@ -290,8 +337,7 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
      * @param columns 字段列表
      * @throws Exception 异常
      */
-    protected void dumpRecord(DamengTable table, DBColumns<DamengColumn> columns) throws Exception {
-        String tableName = table.getName();
+    protected void dumpRecord(DamengTable table, DBColumns<DamengColumn> columns) throws Exception {        String tableName = table.getName();
         long start = 0;
         String line0 = "-- ----------------------------";
         String line1 = "-- Records of " + tableName;
@@ -506,5 +552,19 @@ public class ShellDamengDataDumpHandler extends DBDataDumpHandler {
                 }
             }
         }
+    }
+
+    /**
+     * 补全sql定义结尾的分号
+     *
+     * @param definition sql定义
+     * @return 补全后的sql定义
+     */
+    private static String withTerminator(String definition) {
+        if (StringUtil.isBlank(definition)) {
+            return "";
+        }
+        definition = definition.stripTrailing();
+        return definition.endsWith(";") ? definition : definition + ";";
     }
 }
