@@ -87,8 +87,8 @@ public class ShellSqlServerDatabaseTreeItem extends ShellDBTreeItem<ShellDBScope
      * @return 用户名
      */
     public String userName() {
-        ShellConnect info = this.info();
-        return info == null ? null : info.getUser();
+        ShellConnect connect = this.connect();
+        return connect == null ? null : connect.getUser();
     }
 
     @Override

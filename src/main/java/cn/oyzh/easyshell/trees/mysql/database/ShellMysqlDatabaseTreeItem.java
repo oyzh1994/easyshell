@@ -138,7 +138,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
 
     @Override
     protected void transportData() {
-        ShellMysqlViewFactory.transportData(this.info(), this.dbName());
+        ShellMysqlViewFactory.transportData(this.connect(), this.dbName());
     }
 
     /**
@@ -147,7 +147,7 @@ public class ShellMysqlDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellDBS
      * @return 用户名
      */
     public String userName() {
-        return this.info().getUser();
+        return this.connect().getUser();
     }
 
     /**

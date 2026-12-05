@@ -61,32 +61,36 @@ public class ShellDamengViewTreeItem extends ShellDBViewTreeItem<ShellDBObjectTr
         return this.objectName();
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.dbName();
-    }
+    // 旧实现：把库名当模式名（分层方言错、Oracle/达梦直接 null），
+    // 模式名已由 ShellDBSchemaTreeItem#schema() 沿父链提供，原文注释保留待清理
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.dbName();
+//    }
 
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
-    public ShellConnect info() {
-        return this.parent().info();
-    }
+    // 旧实现：与 connect() 完全等价（仅别名），已统一为基类 connect()，原文注释保留待清理
+//    /**
+//     * 获取连接信息
+//     *
+//     * @return 连接信息
+//     */
+//    public ShellConnect info() {
+//        return this.parent().info();
+//    }
 
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.parent().infoName();
-    }
+    // 旧实现：与 connectName() 完全等价（仅别名），已统一为基类 connectName()，原文注释保留待清理
+//    /**
+//     * 获取连接名称
+//     *
+//     * @return 连接名称
+//     */
+//    public String infoName() {
+//        return this.parent().infoName();
+//    }
 
     /**
      * 获取所属模式节点

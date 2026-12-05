@@ -148,17 +148,18 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
 
     @Override
     protected void transportData() {
-        ShellSqlServerViewFactory.transportData(this.info(), SqlServerDataAdapter.scopeName(this.dbName(), this.schema()));
+        ShellSqlServerViewFactory.transportData(this.connect(), SqlServerDataAdapter.scopeName(this.dbName(), this.schema()));
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.scopeName();
-    }
+    // 旧实现：模式名改由 ShellDBSchemaTreeItem#schema() 统一自报，原文注释保留待清理
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.scopeName();
+//    }
 
     /**
      * 获取用户名
@@ -166,7 +167,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 用户名
      */
     public String userName() {
-        return this.info().getUser();
+        return this.connect().getUser();
     }
 
     /**

@@ -43,6 +43,6 @@ public abstract class ShellSqliteBaseTab extends RichTab {
      * @return 连接名称
      */
     public String connectName() {
-        return this.dbItem() == null ? null : this.dbItem().infoName();
+        return this.dbItem() == null ? null : this.dbItem().connectName();
     }
 }

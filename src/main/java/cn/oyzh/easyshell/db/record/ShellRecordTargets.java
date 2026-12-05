@@ -104,7 +104,7 @@ public final class ShellRecordTargets {
      */
     public static ShellRecordTarget of(Object source) {
         if (source instanceof ShellMysqlTableTreeItem item) {
-            return builder(item, DBDialect.MYSQL, item.infoName(), item.dbName(), item.tableName(), false, true, item.client())
+            return builder(item, DBDialect.MYSQL, item.connectName(), item.dbName(), item.tableName(), false, true, item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -121,7 +121,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((MysqlRecordPrimaryKey) key));
         }
         if (source instanceof ShellMysqlViewTreeItem item) {
-            return builder(item, DBDialect.MYSQL, item.infoName(), item.dbName(), item.viewName(), true, item.isUpdatable(), item.client())
+            return builder(item, DBDialect.MYSQL, item.connectName(), item.dbName(), item.viewName(), true, item.isUpdatable(), item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -138,7 +138,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((MysqlRecordPrimaryKey) key));
         }
         if (source instanceof ShellMariadbTableTreeItem item) {
-            return builder(item, DBDialect.MARIADB, item.infoName(), item.dbName(), item.tableName(), false, true, item.client())
+            return builder(item, DBDialect.MARIADB, item.connectName(), item.dbName(), item.tableName(), false, true, item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -155,7 +155,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((MariadbRecordPrimaryKey) key));
         }
         if (source instanceof ShellMariadbViewTreeItem item) {
-            return builder(item, DBDialect.MARIADB, item.infoName(), item.dbName(), item.viewName(), true, item.isUpdatable(), item.client())
+            return builder(item, DBDialect.MARIADB, item.connectName(), item.dbName(), item.viewName(), true, item.isUpdatable(), item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -172,7 +172,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((MariadbRecordPrimaryKey) key));
         }
         if (source instanceof ShellDamengTableTreeItem item) {
-            return builder(item, DBDialect.DAMENG, item.infoName(), item.schema(), item.tableName(), false, true, item.client())
+            return builder(item, DBDialect.DAMENG, item.connectName(), item.schema(), item.tableName(), false, true, item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -189,7 +189,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((DamengRecordPrimaryKey) key));
         }
         if (source instanceof ShellDamengViewTreeItem item) {
-            return builder(item, DBDialect.DAMENG, item.infoName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
+            return builder(item, DBDialect.DAMENG, item.connectName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -206,7 +206,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((DamengRecordPrimaryKey) key));
         }
         if (source instanceof ShellDb2TableTreeItem item) {
-            return builder(item, DBDialect.DB2, item.infoName(), item.schema(), item.tableName(), false, true, item.client())
+            return builder(item, DBDialect.DB2, item.connectName(), item.schema(), item.tableName(), false, true, item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -223,7 +223,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((Db2RecordPrimaryKey) key));
         }
         if (source instanceof ShellDb2ViewTreeItem item) {
-            return builder(item, DBDialect.DB2, item.infoName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
+            return builder(item, DBDialect.DB2, item.connectName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -240,7 +240,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((Db2RecordPrimaryKey) key));
         }
         if (source instanceof ShellOracleTableTreeItem item) {
-            return builder(item, DBDialect.ORACLE, item.infoName(), item.schema(), item.tableName(), false, true, item.client())
+            return builder(item, DBDialect.ORACLE, item.connectName(), item.schema(), item.tableName(), false, true, item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -257,7 +257,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((OracleRecordPrimaryKey) key));
         }
         if (source instanceof ShellOracleViewTreeItem item) {
-            return builder(item, DBDialect.ORACLE, item.infoName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
+            return builder(item, DBDialect.ORACLE, item.connectName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -274,7 +274,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((OracleRecordPrimaryKey) key));
         }
         if (source instanceof ShellPostgresqlTableTreeItem item) {
-            return builder(item, DBDialect.POSTGRESQL, item.infoName(), item.schema(), item.tableName(), false, true, item.client())
+            return builder(item, DBDialect.POSTGRESQL, item.connectName(), item.schema(), item.tableName(), false, true, item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -291,7 +291,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((PostgresqlRecordPrimaryKey) key));
         }
         if (source instanceof ShellPostgresqlViewTreeItem item) {
-            return builder(item, DBDialect.POSTGRESQL, item.infoName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
+            return builder(item, DBDialect.POSTGRESQL, item.connectName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -308,7 +308,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((PostgresqlRecordPrimaryKey) key));
         }
         if (source instanceof ShellSqlServerTableTreeItem item) {
-            return builder(item, DBDialect.SQLSERVER, item.infoName(), item.schema(), item.tableName(), false, true, item.client())
+            return builder(item, DBDialect.SQLSERVER, item.connectName(), item.schema(), item.tableName(), false, true, item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -325,7 +325,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((SqlServerRecordPrimaryKey) key));
         }
         if (source instanceof ShellSqlServerViewTreeItem item) {
-            return builder(item, DBDialect.SQLSERVER, item.infoName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
+            return builder(item, DBDialect.SQLSERVER, item.connectName(), item.schema(), item.viewName(), true, item.isUpdatable(), item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -342,7 +342,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((SqlServerRecordPrimaryKey) key));
         }
         if (source instanceof ShellH2TableTreeItem item) {
-            return builder(item, DBDialect.H2, item.infoName(), item.dbName(), item.tableName(), false, true, item.client())
+            return builder(item, DBDialect.H2, item.connectName(), item.dbName(), item.tableName(), false, true, item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -359,7 +359,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((H2RecordPrimaryKey) key));
         }
         if (source instanceof ShellH2ViewTreeItem item) {
-            return builder(item, DBDialect.H2, item.infoName(), item.dbName(), item.viewName(), true, item.isUpdatable(), item.client())
+            return builder(item, DBDialect.H2, item.connectName(), item.dbName(), item.viewName(), true, item.isUpdatable(), item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -376,7 +376,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((H2RecordPrimaryKey) key));
         }
         if (source instanceof ShellSqliteTableTreeItem item) {
-            return builder(item, DBDialect.SQLITE, item.infoName(), item.dbName(), item.tableName(), false, true, item.client())
+            return builder(item, DBDialect.SQLITE, item.connectName(), item.dbName(), item.tableName(), false, true, item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))
@@ -393,7 +393,7 @@ public final class ShellRecordTargets {
                     .delete((data, key) -> key == null ? item.deleteRecord(data) : item.deleteRecord((SQLiteRecordPrimaryKey) key));
         }
         if (source instanceof ShellSqliteViewTreeItem item) {
-            return builder(item, DBDialect.SQLITE, item.infoName(), item.dbName(), item.viewName(), true, item.isUpdatable(), item.client())
+            return builder(item, DBDialect.SQLITE, item.connectName(), item.dbName(), item.viewName(), true, item.isUpdatable(), item.client())
                     .columns(item::columns)
                     .primaryKey(item::getPrimaryKey)
                     .page((pageNo, limit, filters, columns) -> item.recordPage(pageNo, limit, filters(filters), columns(columns)))

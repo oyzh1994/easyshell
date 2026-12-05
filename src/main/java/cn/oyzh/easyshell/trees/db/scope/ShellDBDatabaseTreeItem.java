@@ -79,6 +79,11 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
         return this.value == null ? null : this.value.getName();
     }
 
+    @Override
+    public String dbName() {
+        return this.scopeName();
+    }
+
     /**
      * 创建分组子节点
      * <p>

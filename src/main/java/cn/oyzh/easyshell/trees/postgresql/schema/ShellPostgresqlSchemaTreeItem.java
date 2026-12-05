@@ -147,17 +147,18 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
 
     @Override
     protected void transportData() {
-        ShellPostgresqlViewFactory.transportData(this.info(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()));
+        ShellPostgresqlViewFactory.transportData(this.connect(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()));
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.scopeName();
-    }
+    // 旧实现：模式名改由 ShellDBSchemaTreeItem#schema() 统一自报，原文注释保留待清理
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.scopeName();
+//    }
 
     /**
      * 获取用户名
@@ -165,7 +166,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 用户名
      */
     public String userName() {
-        return this.info().getUser();
+        return this.connect().getUser();
     }
 
     /**

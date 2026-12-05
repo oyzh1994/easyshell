@@ -138,7 +138,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
 
     @Override
     protected void transportData() {
-        ShellMariadbViewFactory.transportData(this.info(), this.dbName());
+        ShellMariadbViewFactory.transportData(this.connect(), this.dbName());
     }
 
     /**
@@ -147,7 +147,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 用户名
      */
     public String userName() {
-        return this.info().getUser();
+        return this.connect().getUser();
     }
 
     /**

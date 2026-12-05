@@ -146,17 +146,18 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 
     @Override
     protected void transportData() {
-        ShellOracleViewFactory.transportData(this.info(), this.schema());
+        ShellOracleViewFactory.transportData(this.connect(), this.schema());
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.scopeName();
-    }
+    // 旧实现：模式名改由 ShellDBSchemaTreeItem#schema() 统一自报，原文注释保留待清理
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.scopeName();
+//    }
 
     /**
      * 获取用户名
@@ -164,7 +165,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 用户名
      */
     public String userName() {
-        return this.info().getUser();
+        return this.connect().getUser();
     }
 
     /**

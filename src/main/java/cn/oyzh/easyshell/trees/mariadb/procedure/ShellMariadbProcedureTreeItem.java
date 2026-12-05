@@ -129,12 +129,13 @@ public class ShellMariadbProcedureTreeItem extends ShellDBProcedureTreeItem<Shel
                 .createDefinition(procedure.getCreateDefinition());
     }
 
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.parent().infoName();
-    }
+    // 旧实现：与 connectName() 完全等价（仅别名），已统一为基类 connectName()，原文注释保留待清理
+//    /**
+//     * 获取连接名称
+//     *
+//     * @return 连接名称
+//     */
+//    public String infoName() {
+//        return this.parent().infoName();
+//    }
 }

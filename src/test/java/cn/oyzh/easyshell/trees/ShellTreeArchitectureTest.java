@@ -31,6 +31,14 @@ public class ShellTreeArchitectureTest {
             "mysql", "mariadb", "oracle", "postgresql", "sqlserver", "db2", "dameng", "h2", "sqlite");
 
     /**
+     * 对象节点目录
+     * <p>
+     * 这些节点只描述对象本身，作用域维度必须沿父链解析，不得各自覆写。
+     */
+    private static final List<String> OBJECT_FAMILIES = List.of(
+            "table", "view", "function", "procedure", "sequence");
+
+    /**
      * 对象类别与对应基类后缀
      */
     private static final List<String[]> KINDS = List.of(
@@ -241,6 +249,122 @@ public class ShellTreeArchitectureTest {
             count++;
         }
         assertTrue("恢复的注释文件数量异常：" + count, count >= 138);
+    }
+
+    /**
+     * 作用域维度只在接口与基类声明一次
+     * <p>
+     * 库名与模式名由 {@code ShellDBScopeItem} 约定，库节点基类自报库名、模式节点基类自报模式名，
+     * 方言目录不得重复声明，否则改一处漏一处的老问题会重新长回来。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void scopeDimensionsDeclaredOnce() throws Exception {
+        Path scopeItem = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/ShellDBScopeItem.java");
+        String content = Files.readString(scopeItem);
+        assertTrue(scopeItem.toString(), content.contains("default String dbName()"));
+        assertTrue(scopeItem.toString(), content.contains("default String schema()"));
+
+        // 只服务 H2/SQLite 的补丁接口已被接口维度方法取代：文件按约定整段注释保留，不得再声明或实现
+        Path legacyScopeItem = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/ShellDBDatabaseScopeItem.java");
+        assertTrue("ShellDBDatabaseScopeItem 应保留为注释", Files.exists(legacyScopeItem));
+        assertFalse("ShellDBDatabaseScopeItem 不得再声明接口",
+                stripComments(Files.readString(legacyScopeItem)).contains("interface ShellDBDatabaseScopeItem"));
+        try (Stream<Path> stream = Files.walk(Path.of("src/main/java/cn/oyzh/easyshell/trees"))) {
+            for (Path file : stream.filter(Files::isRegularFile)
+                    .filter(f -> f.getFileName().toString().endsWith(".java")).toList()) {
+                assertFalse(file + " 不得再实现 ShellDBDatabaseScopeItem",
+                        stripComments(Files.readString(file)).contains("implements ShellDBDatabaseScopeItem"));
+            }
+        }
+
+        for (String dialect : DIALECTS) {
+            Path databaseDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, "database");
+            if (Files.isDirectory(databaseDir)) {
+                for (Path file : this.list(databaseDir, "DatabaseTreeItem.java")) {
+                    // 注释掉的旧实现不算重复声明，比对前先剥离注释
+                    String source = stripComments(Files.readString(file));
+                    // 扁平库节点继承 ShellDBDatabaseTreeItem，维度由基类统一回答；
+                    // 分层库节点直接继承 ShellDBTreeItem，没有共用基类，只能各自自报
+                    if (!source.contains("extends ShellDBDatabaseTreeItem<")) {
+                        continue;
+                    }
+                    assertFalse(file + " 重复声明 dbName", source.contains("public String dbName()"));
+                    assertFalse(file + " 重复声明 scopeName", source.contains("public String scopeName()"));
+                }
+            }
+            Path schemaDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, "schema");
+            if (Files.isDirectory(schemaDir)) {
+                for (Path file : this.list(schemaDir, "SchemaTreeItem.java")) {
+                    assertFalse(file + " 重复声明 schema",
+                            stripComments(Files.readString(file)).contains("public String schema()"));
+                }
+            }
+            // 表/视图/函数/过程/序列节点不得各自覆写维度：历史上 26 处
+            // schema(){ return this.dbName(); } 把库名当模式名（分层方言错、Oracle/达梦返回 null）
+            for (String family : OBJECT_FAMILIES) {
+                Path familyDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect, family);
+                if (!Files.isDirectory(familyDir)) {
+                    continue;
+                }
+                for (Path file : this.list(familyDir, "TreeItem.java")) {
+                    String source = stripComments(Files.readString(file));
+                    assertFalse(file + " 重复声明 schema", source.contains("public String schema()"));
+                    assertFalse(file + " 重复声明 dbName", source.contains("public String dbName()"));
+                    assertFalse(file + " 重复声明 scopeName", source.contains("public String scopeName()"));
+                }
+            }
+        }
+    }
+
+    /**
+     * 连接信息访问器只在基类声明一次
+     * <p>
+     * {@code info()} / {@code infoName()} 与 {@code connect()} / {@code connectName()} 完全等价，
+     * 历史上每个节点都复制一份 {@code this.parent().info()} 转发；现已统一到
+     * {@link cn.oyzh.easyshell.trees.db.ShellDBTreeItem}，旧实现按约定注释保留，新代码不得再声明。
+     *
+     * @throws Exception 异常
+     */
+    @Test
+    public void connectionAccessorsDeclaredOnce() throws Exception {
+        Path base = Path.of("src/main/java/cn/oyzh/easyshell/trees/db/ShellDBTreeItem.java");
+        String baseSource = stripComments(Files.readString(base));
+        assertTrue("基类应提供 connect()", baseSource.contains("public ShellConnect connect()"));
+        assertTrue("基类应提供 connectName()", baseSource.contains("public String connectName()"));
+        assertFalse("基类不应再声明 info()", baseSource.contains("public ShellConnect info()"));
+        assertFalse("基类不应再声明 infoName()", baseSource.contains("public String infoName()"));
+
+        for (String dialect : DIALECTS) {
+            Path dialectDir = Path.of("src/main/java/cn/oyzh/easyshell/trees", dialect);
+            if (!Files.isDirectory(dialectDir)) {
+                continue;
+            }
+            try (Stream<Path> stream = Files.walk(dialectDir)) {
+                for (Path file : stream.filter(Files::isRegularFile)
+                        .filter(f -> f.getFileName().toString().endsWith(".java")).toList()) {
+                    // 注释掉的旧实现不算重复声明，比对前先剥离注释
+                    String source = stripComments(Files.readString(file));
+                    assertFalse(file + " 重复声明 info", source.contains("public ShellConnect info()"));
+                    assertFalse(file + " 重复声明 infoName", source.contains("public String infoName()"));
+                }
+            }
+        }
+    }
+
+    /**
+     * 剥离注释
+     * <p>
+     * 旧实现按约定以注释形式保留，声明校验必须只看真实代码，否则注释会误判为重复声明。
+     *
+     * @param source 源码
+     * @return 去掉块注释与行注释后的源码
+     */
+    private static String stripComments(String source) {
+        String stripped = source.replaceAll("(?s)/\\*.*?\\*/", "");
+        stripped = stripped.replaceAll("(?m)^\\s*//.*$", "");
+        return stripped.replaceAll("\\s//.*$", "");
     }
 
     /**

@@ -3,7 +3,6 @@ package cn.oyzh.easyshell.trees.h2.root;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
-import cn.oyzh.easyshell.trees.db.ShellDBDatabaseScopeItem;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellQuery;
 import cn.oyzh.easyshell.h2.ShellH2Client;
@@ -36,7 +35,8 @@ import java.util.ArrayList;
  * @since 2026-11-03
  */
 public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellH2Client>
-        implements ShellDBScopeItem, ShellDBDatabaseScopeItem {
+        // 旧实现曾额外实现 ShellDBDatabaseScopeItem，该标记接口已整段注释保留（见 ShellDBDatabaseScopeItem.java）
+        implements ShellDBScopeItem {
 
     /**
      * 构造H2树根节点
@@ -49,21 +49,41 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
         this.setValue(new ShellDBRootTreeItemValue(I18nHelper::schema, SchemaSVGGlyph::new));
     }
 
+    /**
+     * 获取库名称
+     * <p>
+     * H2 为单库多模式，树上没有独立数据库节点，由根节点自报库名。
+     *
+     * @return 库名称
+     */
     @Override
-    public String databaseName() {
+    public String dbName() {
+        // 旧实现：return this.databaseName();（已内联，原文注释保留待清理）
         ShellH2Client client = this.client();
         return client == null ? null : client.defaultDatabaseName();
     }
 
-    @Override
-    public String dbName() {
-        return this.databaseName();
-    }
+    // 旧实现：通过 ShellDBDatabaseScopeItem#databaseName() 提供库名，原文注释保留待清理
+//    @Override
+//    public String databaseName() {
+//        ShellH2Client client = this.client();
+//        return client == null ? null : client.defaultDatabaseName();
+//    }
 
     @Override
     public String scopeName() {
         ShellH2Client client = this.client();
         return client == null ? null : client.schema();
+    }
+
+    /**
+     * 获取模式名称
+     *
+     * @return 模式名称
+     */
+    @Override
+    public String schema() {
+        return this.scopeName();
     }
 
     @Override
@@ -87,7 +107,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @return 执行结果
      */
     public DBQueryResults<ShellH2ExecuteResult> executeSql(String sql) {
-        return (DBQueryResults<ShellH2ExecuteResult>) this.client().executeSql(
+        return this.client().executeSql(
                 this.dbName(), this.scopeName(), sql);
     }
 
@@ -99,7 +119,7 @@ public class ShellH2RootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValu
      * @return 执行结果
      */
     public DBQueryResults<ShellH2ExecuteResult> executeSql(String schema, String sql) {
-        return (DBQueryResults<ShellH2ExecuteResult>) this.client().executeSql(this.dbName(), schema, sql);
+        return this.client().executeSql(this.dbName(), schema, sql);
     }
 
     /**

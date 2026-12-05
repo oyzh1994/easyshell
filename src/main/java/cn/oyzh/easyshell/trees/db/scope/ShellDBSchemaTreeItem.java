@@ -83,6 +83,11 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     public String scopeName() {
         return this.value == null ? null : this.value.getName();
     }
+
+    @Override
+    public String schema() {
+        return this.scopeName();
+    }
 //
 //    /**
 //     * 获取模式所属的库名称

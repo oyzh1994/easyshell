@@ -67,7 +67,7 @@ public class ShellH2SchemaUpdateController extends StageController {
             }
             String originalName = this.schema.getName();
             List<ShellQuery> queries = ShellQueryStore.INSTANCE.list(
-                    this.connectItem.info().getId(), originalName);
+                    this.connectItem.connect().getId(), originalName);
             ShellH2SchemaTreeItem item = this.connectItem.schemaGroup(originalName);
             this.connectItem.renameSchema(originalName, targetName);
             this.connectItem.tabPane().closeSchemaTabs(originalName);

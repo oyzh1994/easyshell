@@ -123,13 +123,13 @@ public final class ShellQueryTargets {
                     .executor(item::executeSql)
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
-                    .infoId(() -> item.info().getId())
+                    .infoId(() -> item.connect().getId())
                     .index(() -> ShellDamengQueryUtil.useScope(item.client(), item.schema()))
                     .save(query -> {
                         query.setDbName(item.schema());
                         // 两级结构：数据库名称即模式名称，不单独记录模式
                         query.setSchema(null);
-                        query.setIid(item.info().getId());
+                        query.setIid(item.connect().getId());
                         boolean result;
                         // 新增查询
                         if (query.isNew()) {
@@ -216,13 +216,13 @@ public final class ShellQueryTargets {
                     .executor(item::executeSql)
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
-                    .infoId(() -> item.info().getId())
+                    .infoId(() -> item.connect().getId())
                     .index(() -> ShellDb2QueryUtil.useScope(item.client(), item.schema()))
                     .save(query -> {
                         query.setDbName(item.schema());
                         // 两级结构：数据库名称即模式名称，不单独记录模式
                         query.setSchema(null);
-                        query.setIid(item.info().getId());
+                        query.setIid(item.connect().getId());
                         boolean result;
                         if (query.isNew()) {
                             result = ShellQueryStore.INSTANCE.insert(query);
@@ -305,13 +305,13 @@ public final class ShellQueryTargets {
                     .executor(item::executeSql)
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
-                    .infoId(() -> item.info().getId())
+                    .infoId(() -> item.connect().getId())
                     .index(() -> ShellOracleQueryUtil.useScope(item.client(), item.schema()))
                     .save(query -> {
                         query.setDbName(item.schema());
                         // 两级结构：数据库名称即模式名称，不单独记录模式
                         query.setSchema(null);
-                        query.setIid(item.info().getId());
+                        query.setIid(item.connect().getId());
                         boolean result;
                         if (query.isNew()) {
                             result = ShellQueryStore.INSTANCE.insert(query);
@@ -394,13 +394,13 @@ public final class ShellQueryTargets {
                     .executor(item::executeSql)
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
-                    .infoId(() -> item.info().getId())
+                    .infoId(() -> item.connect().getId())
                     .index(() -> ShellPostgresqlQueryUtil.useScope(item.client(),
                             PostgresqlDataAdapter.scopeName(item.dbName(), item.schema())))
                     .save(query -> {
                         query.setDbName(item.dbName());
                         query.setSchema(item.schema());
-                        query.setIid(item.info().getId());
+                        query.setIid(item.connect().getId());
                         boolean result;
                         if (query.isNew()) {
                             result = ShellQueryStore.INSTANCE.insert(query);
@@ -486,13 +486,13 @@ public final class ShellQueryTargets {
                     .executor(item::executeSql)
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
-                    .infoId(() -> item.info().getId())
+                    .infoId(() -> item.connect().getId())
                     .index(() -> ShellSqlServerQueryUtil.useScope(item.client(),
                             SqlServerDataAdapter.scopeName(item.dbName(), item.schema())))
                     .save(query -> {
                         query.setDbName(item.dbName());
                         query.setSchema(item.schema());
-                        query.setIid(item.info().getId());
+                        query.setIid(item.connect().getId());
                         boolean result;
                         if (query.isNew()) {
                             result = ShellQueryStore.INSTANCE.insert(query);
@@ -578,13 +578,13 @@ public final class ShellQueryTargets {
                     .executor(item::executeSql)
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
-                    .infoId(() -> item.info().getId())
+                    .infoId(() -> item.connect().getId())
                     .index(() -> ShellMysqlQueryUtil.useScope(item.client(), item.dbName()))
                     .save(query -> {
                         query.setDbName(item.dbName());
                         // 两层结构：数据库名称即模式名称，不单独记录模式
                         query.setSchema(null);
-                        query.setIid(item.info().getId());
+                        query.setIid(item.connect().getId());
                         boolean result;
                         if (query.isNew()) {
                             result = ShellQueryStore.INSTANCE.insert(query);
@@ -665,13 +665,13 @@ public final class ShellQueryTargets {
                     .executor(item::executeSql)
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
-                    .infoId(() -> item.info().getId())
+                    .infoId(() -> item.connect().getId())
                     .index(() -> ShellMariadbQueryUtil.useScope(item.client(), item.dbName()))
                     .save(query -> {
                         query.setDbName(item.dbName());
                         // 两层结构：数据库名称即模式名称，不单独记录模式
                         query.setSchema(null);
-                        query.setIid(item.info().getId());
+                        query.setIid(item.connect().getId());
                         boolean result;
                         if (query.isNew()) {
                             result = ShellQueryStore.INSTANCE.insert(query);
@@ -752,11 +752,11 @@ public final class ShellQueryTargets {
                     .executor(sql -> item.executeSql(item.client().schemaName(target.schema()), sql))
                     .explainer(sql -> item.explainSql(item.client().schemaName(target.schema()), sql))
                     .singleExecutor(sql -> item.executeSingleSql(item.client().schemaName(target.schema()), sql))
-                    .infoId(() -> item.info().getId())
+                    .infoId(() -> item.connect().getId())
                     .save(query -> {
                         query.setDbName(item.dbName());
                         query.setSchema(null);
-                        query.setIid(item.info().getId());
+                        query.setIid(item.connect().getId());
                         boolean result;
                         if (query.isNew()) {
                             result = ShellQueryStore.INSTANCE.insert(query);
@@ -847,11 +847,11 @@ public final class ShellQueryTargets {
                     .executor(item::executeSql)
                     .explainer(item::explainSql)
                     .singleExecutor(item::executeSingleSql)
-                    .infoId(() -> item.info().getId())
+                    .infoId(() -> item.connect().getId())
                     .save(query -> {
                         query.setDbName(item.dbName());
                         query.setSchema(null);
-                        query.setIid(item.info().getId());
+                        query.setIid(item.connect().getId());
                         boolean result;
                         if (query.isNew()) {
                             result = ShellQueryStore.INSTANCE.insert(query);
