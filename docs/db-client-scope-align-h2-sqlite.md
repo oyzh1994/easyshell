@@ -40,6 +40,9 @@
 
 ## 3. 遗留待办
 
+> 对象族入口（表、库、视图、函数、过程、序列）的对齐情况另见
+> [db-client-h2-sqlite-audit.md](db-client-h2-sqlite-audit.md)。
+
 ### [ ] H2-TRIGGER-01：H2 触发器页签无法保真编辑 Java 源码触发器
 
 **优先级：P2　状态：登记，暂不实施**
