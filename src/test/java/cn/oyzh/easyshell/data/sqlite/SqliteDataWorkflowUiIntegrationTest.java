@@ -28,7 +28,7 @@ import cn.oyzh.fx.db.data.handler.DataImportHandler;
 import cn.oyzh.fx.db.data.handler.DataTransportHandler;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
-import cn.oyzh.fx.plus.chooser.FXChooser;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -501,7 +501,7 @@ public class SqliteDataWorkflowUiIntegrationTest {
         ShellDBDataExportTable table = new ShellDBDataExportTable();
         table.setName(name);
         table.setSelected(true);
-        table.setExtension(FXChooser.extensionFilter(format));
+        table.setExtension(FXChooserHelper.extensionFilter(format));
         table.setFilePath(file.toString());
         table.columns(adapter.columns(client, SCOPE, name));
         List<Boolean> selected = new ArrayList<>();

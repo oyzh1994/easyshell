@@ -38,7 +38,7 @@ import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
 import cn.oyzh.fx.db.DBEvent;
 import cn.oyzh.fx.db.DBEventBase;
-import cn.oyzh.fx.plus.chooser.FXChooser;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
@@ -654,7 +654,7 @@ public class MariadbDataWorkflowUiIntegrationTest {
         ShellDBDataExportTable table = new ShellDBDataExportTable();
         table.setName(name);
         table.setSelected(true);
-        table.setExtension(FXChooser.extensionFilter(format));
+        table.setExtension(FXChooserHelper.extensionFilter(format));
         table.setFilePath(file.toString());
         table.columns(adapter.columns(client, DATABASE, name));
         List<Boolean> selected = new ArrayList<>();

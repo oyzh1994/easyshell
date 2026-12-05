@@ -33,7 +33,7 @@ import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
-import cn.oyzh.fx.plus.chooser.FXChooser;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -552,7 +552,7 @@ public class H2DataWorkflowUiIntegrationTest {
         ShellDBDataExportTable table = new ShellDBDataExportTable();
         table.setName(name);
         table.setSelected(true);
-        table.setExtension(FXChooser.extensionFilter(format));
+        table.setExtension(FXChooserHelper.extensionFilter(format));
         table.setFilePath(file.toString());
         table.columns(adapter.columns(client, SCHEMA, name));
         List<Boolean> selected = new ArrayList<>();

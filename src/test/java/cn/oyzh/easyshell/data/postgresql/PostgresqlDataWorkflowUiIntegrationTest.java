@@ -40,7 +40,7 @@ import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
-import cn.oyzh.fx.plus.chooser.FXChooser;
+import cn.oyzh.fx.plus.chooser.FXChooserHelper;
 import org.junit.AfterClass;
 import org.junit.Assume;
 import org.junit.BeforeClass;
@@ -698,7 +698,7 @@ public class PostgresqlDataWorkflowUiIntegrationTest {
         table.setName(name);
         table.setSelected(true);
         // 先设扩展名再设路径：扩展名监听器会用「桌面 + 对象名」重置路径，反序会丢掉页面选定的文件
-        table.setExtension(FXChooser.extensionFilter(format));
+        table.setExtension(FXChooserHelper.extensionFilter(format));
         table.setFilePath(file.toString());
         table.columns(adapter.columns(client, scope(SCHEMA), name));
         return table;
