@@ -886,8 +886,11 @@ public class ShellDb2Helper {
     public static String getIndexDefinition(Connection connection, String schema, String indexName) throws SQLException {
         try {
             String definition = getMetadataDefinition(connection, schema, "INDEX", indexName);
-            if (StringUtil.isNotBlank(definition)) {
-                return stripDefinitionTerminator(definition);
+            // 元数据接口可能只返回一个终结符（";"），剥掉后才是真正的空定义，
+            // 此时必须继续走数据字典兜底，否则调用方会执行空 SQL（DB2 报 -4462）
+            String stripped = StringUtil.isBlank(definition) ? "" : stripDefinitionTerminator(definition);
+            if (StringUtil.isNotBlank(stripped)) {
+                return stripped;
             }
         } catch (SQLException ignored) {
             // 权限不足等场景，降级为从数据字典构建
@@ -1698,6 +1701,8 @@ public class ShellDb2Helper {
                 ORDER BY C.COLNO
                 """;
         List<String> definitions = new ArrayList<>();
+        // 生成列名称：DB2 不允许 CHECK 约束引用生成列（SQLCODE=-548），需要据此跳过这类冗余约束
+        List<String> generatedColumns = new ArrayList<>();
         try (PreparedStatement statement = connection.prepareStatement(columnSql)) {
             statement.setString(1, schema);
             statement.setString(2, tableName);
@@ -1727,6 +1732,7 @@ public class ShellDb2Helper {
                     } else if (generated && StringUtil.isNotBlank(generatedExpression)) {
                         definition.append(" GENERATED ALWAYS AS (")
                                 .append(generatedExpression).append(')');
+                        generatedColumns.add(StringUtil.trim(resultSet.getString(1)));
                     } else if (StringUtil.isNotBlank(defaultValue)) {
                         definition.append(" DEFAULT ").append(defaultValue.strip());
                     }
@@ -1738,6 +1744,7 @@ public class ShellDb2Helper {
             }
         }
         definitions.addAll(readTableConstraints(connection, schema, tableName));
+        definitions.addAll(readCheckConstraints(connection, schema, tableName, generatedColumns));
         definitions.addAll(readForeignKeyConstraints(connection, schema, tableName));
         String tableNameDefinition = DBUtil.wrap(schema, tableName, DBDialect.DB2);
         String definition = "CREATE TABLE " + tableNameDefinition + " (\n" + String.join(",\n", definitions) + "\n)";
@@ -1815,6 +1822,84 @@ public class ShellDb2Helper {
                     + " " + type + " (" + columnNames + ")");
         });
         return definitions;
+    }
+
+    /**
+     * 读取表上的检查约束。
+     *
+     * <p>{@code SYSCAT.TABCONST} 里 {@code TYPE='K'} 的记录本身不含表达式，
+     * 表达式在 {@code SYSCAT.CHECKS.TEXT}，因此必须单独查询，否则建表 DDL
+     * 会丢掉全部 CHECK 约束（转储、传输、克隆都会静默丢约束）。</p>
+     *
+     * <p>DB2 不接受引用生成列的 CHECK 约束（{@code SQLCODE=-548} / {@code SQLSTATE=42621}，
+     * CREATE TABLE 与 ALTER TABLE 均如此），而这类约束的语义已被生成表达式本身保证，
+     * 因此按生成列排除，否则整张表在目标库都建不出来。</p>
+     *
+     * @param connection       连接
+     * @param schema           模式
+     * @param tableName        表名称
+     * @param generatedColumns 生成列名称列表
+     * @return 约束定义列表
+     * @throws SQLException 异常
+     */
+    private static List<String> readCheckConstraints(Connection connection, String schema, String tableName,
+                                                     List<String> generatedColumns) throws SQLException {
+        String sql = """
+                SELECT C.CONSTNAME, C.TEXT
+                FROM SYSCAT.CHECKS C
+                WHERE C.TABSCHEMA = ?
+                AND C.TABNAME = ?
+                AND C.CONSTNAME <> ''
+                ORDER BY C.CONSTNAME
+                """;
+        List<String> definitions = new ArrayList<>();
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, schema);
+            statement.setString(2, tableName);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                while (resultSet.next()) {
+                    String constraintName = StringUtil.trim(resultSet.getString(1));
+                    // SYSCAT.CHECKS.TEXT 可能带语句终结符，必须剥掉，否则 CHECK (...) 里会多出一个分号
+                    String expression = StringUtil.trim(resultSet.getString(2));
+                    if (StringUtil.isBlank(constraintName) || StringUtil.isBlank(expression)) {
+                        continue;
+                    }
+                    while (expression.endsWith(";")) {
+                        expression = StringUtil.trim(expression.substring(0, expression.length() - 1));
+                    }
+                    if (StringUtil.isBlank(expression) || referencesGeneratedColumn(expression, generatedColumns)) {
+                        continue;
+                    }
+                    // 表达式由 DB2 以「已加引号的标识符」形式返回，已带括号时不再重复包裹
+                    boolean wrapped = expression.startsWith("(") && expression.endsWith(")");
+                    definitions.add("  CONSTRAINT " + DBUtil.wrap(constraintName, DBDialect.DB2)
+                            + " CHECK " + (wrapped ? expression : "(" + expression + ")"));
+                }
+            }
+        }
+        return definitions;
+    }
+
+    /**
+     * 判断检查约束的表达式是否引用了生成列。
+     *
+     * @param expression       约束表达式
+     * @param generatedColumns 生成列名称列表
+     * @return 是否引用生成列
+     */
+    private static boolean referencesGeneratedColumn(String expression, List<String> generatedColumns) {
+        if (generatedColumns == null || generatedColumns.isEmpty()) {
+            return false;
+        }
+        for (String column : generatedColumns) {
+            if (StringUtil.equals(column, "")) {
+                continue;
+            }
+            if (expression.contains("\"" + column + "\"")) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

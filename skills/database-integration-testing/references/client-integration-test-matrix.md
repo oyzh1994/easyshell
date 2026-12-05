@@ -266,6 +266,32 @@ Do not silently collapse NULL into `''`.
   second index over the same column list. A lifecycle test that "clones" an index must
   target a different column list than the fixture's index, otherwise the very first
   `CREATE UNIQUE INDEX` fails before anything is asserted.
+- Dictionary-rebuilt table DDL silently drops whole families: DB2's
+  `ShellDb2Helper.readTableConstraints` read only `SYSCAT.TABCONST.TYPE IN ('P','U')`, so
+  every `CHECK` constraint disappeared from dump, transport and clone. When a dialect
+  rebuilds DDL from the catalog rather than from a metadata API, enumerate the families
+  it *claims* to support (PK, UNIQUE, CHECK, FK, index, identity, generated) and assert
+  each one survives a restore. For DB2 the check text lives in `SYSCAT.CHECKS.TEXT`
+  (`SYSCAT.TABCONST` has no expression) and may carry a trailing `;`.
+- `CHECK` on a generated column cannot be recreated: DB2 rejects it with
+  `SQLCODE=-548` / `SQLSTATE=42621` in both `CREATE TABLE` and
+  `ALTER TABLE ... ADD CONSTRAINT`. Such a constraint is redundant with the generated
+  expression, so skip it by generated-column name instead of aborting the whole restore.
+  Probe it directly: build a two-column table with `GENERATED ALWAYS AS` plus a matching
+  `CHECK`, and confirm the failure is the database's, not the DDL builder's.
+- Sequence dump with no body: DB2's `selectSequencesSimple` sets `full=false` and
+  therefore never fills `createDefinition`, so the dump emitted `DROP SEQUENCE` without a
+  `CREATE SEQUENCE` and every sequence vanished on restore. Prefer the full query
+  (`DBSequenceSelectParam.setFull(true)`) whenever a handler needs the DDL.
+- Empty definition executed as SQL: `getIndexDefinition` checked `isNotBlank` *before*
+  stripping the `;` terminator, so a metadata result of `";"` skipped the catalog
+  fallback and the caller ran an empty statement (`DB2 -4462 未使用标记来传递 SQL`).
+  Strip first, then decide, and still guard `isBlank` at the call sites.
+- Placeholder literals leaking into SQL: DB2's XML reader substitutes
+  `__EASYSHELL_NULL__` / `__EASYSHELL_EMPTY__`, and the binding write path decodes them
+  while the batch-SQL path did not, so `INSERT ... VALUES ('__EASYSHELL_NULL__')` hit a
+  `DECIMAL` column (`SQLCODE=-420`). When one handler has two write paths, assert the
+  same NULL / empty-string semantics on both.
 
 ## Environment prerequisites
 

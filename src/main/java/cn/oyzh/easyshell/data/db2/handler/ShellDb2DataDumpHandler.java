@@ -29,9 +29,11 @@ import cn.oyzh.fx.db.util.DBUtil;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTypeSelectParam;
 
 /**
@@ -276,6 +278,8 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
             tableComment = tableComment.replace("$2", "''");
         }
         this.fileWriter.appendLine(tableComment);
+        // 表的普通索引不在建表 DDL 里，必须单独转储，否则还原后索引全丢
+        this.dumpIndex(table);
         Map<String, BigDecimal> identityMaxValues = Map.of();
         if (this.isDumpRecord()) {
             this.message("Dumping Records of Table " + table.getName());
@@ -415,6 +419,36 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
     }
 
     /**
+     * 转储表上的普通索引。
+     *
+     * <p>{@code ShellDb2Helper.getTableDefinition} 只按 {@code SYSCAT} 重建列、主键/唯一约束与外键，
+     * 不包含普通索引，因此需要独立一段。主键与唯一约束的支撑索引已由约束子句创建，
+     * 这里按约束名排除，避免目标库报「列列表已索引」。</p>
+     *
+     * @param table 表
+     * @throws Exception 异常
+     */
+    protected void dumpIndex(Db2Table table) throws Exception {
+        List<String> indexNames = this.dbClient.selectPlainIndexNames(null, this.schema, table.getName());
+        for (String indexName : indexNames) {
+            this.checkInterrupt();
+            this.message("Dumping Index " + indexName);
+            String definition = this.dbClient.selectIndexDefinition(null, this.schema, indexName);
+            if (StringUtil.isBlank(definition)) {
+                continue;
+            }
+            definition = ShellDb2Util.removeSchema(definition, this.schema);
+            this.fileWriter.appendLines(List.of(
+                    "-- ----------------------------",
+                    "-- Index structure for " + indexName,
+                    "-- ----------------------------",
+                    ShellDb2Helper.buildDropIfExistsSql("INDEX", indexName),
+                    sqlStatement(definition)));
+            this.processedIncr();
+        }
+    }
+
+    /**
      * 转储视图
      *
      * @throws Exception 异常
@@ -547,7 +581,11 @@ public class ShellDb2DataDumpHandler extends DBDataDumpHandler {
      * @throws Exception 异常
      */
     protected void dumpSequence() throws Exception {
-        List<Db2Sequence> sequences = this.dbClient.selectSequencesSimple(null, this.schema);
+        // 必须用 full 查询：selectSequencesSimple 不填充 createDefinition，
+        // 直接取定义会写出空的建序列语句，还原后序列整体丢失
+        DBSequenceSelectParam param = new DBSequenceSelectParam(null, this.schema, null);
+        param.setFull(true);
+        List<Db2Sequence> sequences = new ArrayList<>(this.dbClient.selectSequences(param));
         if (CollectionUtil.isNotEmpty(sequences)) {
             for (Db2Sequence sequence : sequences) {
                 if (isSystemGeneratedSequence(sequence.getName())) {

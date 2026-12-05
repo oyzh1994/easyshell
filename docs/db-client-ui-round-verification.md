@@ -69,8 +69,8 @@ ShellDBData{Export,Import,Dump,Transport,RunFile}Controller
 | MariaDB | `MariadbClientContractIntegrationTest` | `MariadbComplexDataIntegrationTest` | 有 | 有 | 无 | 生成列 |
 | PostgreSQL | `PostgresqlClientContractIntegrationTest`（含序列/类型/克隆/模式改名） | `PostgresqlCustomTypeIntegrationTest`、`...DataFormat*Test` | 有（含 UI 适配器入口 `PostgresqlDataWorkflowUiIntegrationTest`） | 有（同左） | 有（同左，整库/仅结构/单表 + 跨模式运行文件） | 生成列/序列/触发器体 |
 | Oracle | `OracleClientContractIntegrationTest`（11g + 23c 参数化） | `OracleComplexDataIntegrationTest`（12 例，含 UDT、虚拟列、序列、克隆） | 有（含 UI 适配器入口 `OracleDataWorkflowUiIntegrationTest`） | 有（同左） | 有（同左，整库/仅结构/单表 + 跨用户运行文件） | 有 |
-| SQL Server | `SqlServerClientContractIntegrationTest` | `SqlServerIntegrationTest`（18 例，含 dump/run-file/全库 dump/传输/设计） | 有 | 有 | 有 | `SqlServerDesignUiTest` |
-| DB2 | `Db2ObjectLifecycleClientIntegrationTest`（11 例全对象族） | `Db2ComplexTypeClientIntegrationTest`、`Db2TableDesignClientIntegrationTest` | 部分 | 部分 | 部分 | 有 |
+| SQL Server | `SqlServerClientContractIntegrationTest` | `SqlServerIntegrationTest`（18 例，含 dump/run-file/全库 dump/传输/设计） | 有（含 UI 适配器入口 `SqlServerDataWorkflowUiIntegrationTest`） | 有（同左） | 有（同左，整库/仅结构/单表 + 跨模式运行文件） | `SqlServerDesignUiTest` |
+| DB2 | `Db2ObjectLifecycleClientIntegrationTest`（14 例全对象族） | `Db2ComplexTypeClientIntegrationTest`、`Db2TableDesignClientIntegrationTest` | 有（含 UI 适配器入口 `Db2DataWorkflowUiIntegrationTest`） | 有（同左） | 有（同左，整库/仅结构/单表 + 跨模式运行文件） | 有 |
 | H2 | `H2ClientContractIntegrationTest` | `H2ComplexTableIntegrationTest`、`H2DesignAndDataTest` | 有 | 有 | 部分 | 有 |
 | SQLite | `SqliteClientContractIntegrationTest`（10 例） | `SQLiteComplexDataIntegrationTest`、`SQLiteDesignAndDataTest` | 有 | 无 | 无 | 有 |
 | 达梦 | `DamengClientContractIntegrationTest` | `DamengComplexDataIntegrationTest`、生成列 | 有（含 UI 适配器入口 `DamengDataWorkflowUiIntegrationTest`） | 有（同左） | 有（同左，整库/仅结构/单表 + 跨模式运行文件） | 生成列 |
@@ -494,4 +494,69 @@ mvn -o -Dtest='SqlServer*Test,cn.oyzh.easyshell.db.data.SqlServerDataScopeTest,c
 
 ### 6.9 DB2
 
-（待填）
+环境：`127.0.0.1:15000/TESTDB`，`db2inst1/easyshell`。
+DB2 只有模式层级，页面「数据库」下拉项就是模式名，`Db2DataAdapter.defaultScope` 返回 `null`
+（打开页面必须手选模式）。四个模式：夹具 `ESDB2UI`、传输目标 `ESDB2UIT`、
+整库还原 `ESDB2UIR`、单表还原 `ESDB2UIS`。
+
+测试需要先把 jcc 注册进测试态 provider（`JdbcDriverManager.importCustom` +
+`DBConnManager.configureProvider`），与既有 DB2 测试保持一致。
+
+新增 `cn.oyzh.easyshell.data.db2.Db2DataWorkflowUiIntegrationTest`（9 例）：
+
+| 用例 | 覆盖 |
+| --- | --- |
+| `adapterMetadataReflectsLiveSchema` | 模式即作用域、`defaultScope` 为 `null`、版本；表/视图/序列/函数/过程/触发器/自定义类型七类对象族；`exportObjects` 只含物理表；表 5 列 |
+| `exportsEveryFormatToChosenPath` | 8 种格式落到页面选定路径，SQL 校验表名，文本格式校验夹具值 |
+| `importsEveryFormatThroughAdapter` | 5 种格式回灌 `T_IMPORT_*` 后重查行数与值（XML 的 NULL 与空串占位符解码也在校验范围内） |
+| `dumpsWholeSchemaAndRestoresByRunningFile` | 整库转储 → **另一个模式**运行文件：表/视图/索引/触发器/序列/函数/过程/自定义类型/CHECK/数据全部恢复；CHECK 仍拒绝负值；触发器在目标模式触发且写目标模式的审计表；源模式与源审计表未污染 |
+| `dumpStructureOnlySkipsRecords` | `dataType=1` 不写记录但仍带表 DDL（含 CHECK） |
+| `dumpSingleTableWritesOnlyThatTable` | `dumpType=2` 单表转储不含审计表，可单独还原到空模式，索引随表恢复 |
+| `transportsObjectsToAnotherSchema` | 七类对象族跨模式传输（表连数据、普通索引单独搬运），目标模式重查 + 数据/函数求值/触发器行为校验 |
+| `transportOnlyMovesSelectedObjects` | 只勾函数时，序列/表/视图/自定义类型都不能被搬走（护栏；DB2 的传输处理器本来就按勾选分发，本轮确认无缺口） |
+| `objectFamiliesKeepBehaviorAcrossRenameAndClone` | 表克隆（带数据）/改名；视图改定义/改名/克隆；序列克隆/改名（`NEXT VALUE FOR`）；函数与过程克隆+改名；触发器新增后双触发、删除后单触发；唯一索引克隆后仍强制唯一；自定义类型建表引用后删表删类型；CHECK 拒绝负值 |
+
+本轮修复的缺陷（DB2 是缺口最多的一个方言）：
+
+1. **建表定义完全不含 CHECK 约束**（`ShellDb2Helper.readTableConstraints`）：
+   该方法的 `SYSCAT.TABCONST` 查询只取 `TYPE IN ('P','U')`，`TYPE='K'` 的检查约束被忽略，
+   于是转储、传输、克隆都会静默丢 CHECK。补 `readCheckConstraints`，表达式从
+   `SYSCAT.CHECKS.TEXT` 读，并剥掉末尾的语句终结符（否则生成的是 `CHECK (...;)`）。
+2. **引用生成列的 CHECK 无法重建**：DB2 拒绝此类约束（`SQLCODE=-548` / `SQLSTATE=42621`），
+   `CREATE TABLE` 与 `ALTER TABLE ADD CONSTRAINT` 都一样。`DEMO.COMPLEX_TYPES` 上就有一条
+   `CHECK ("VIRTUAL_TEXT" = (VARCHAR_VALUE || '-virtual'))`，直接导致克隆与传输建表失败。
+   这类约束的语义已由生成表达式本身保证，按生成列名跳过。
+   回退该修复，`Db2ObjectLifecycleClientIntegrationTest` 报 `SQLCODE=-548`。
+3. **整库转储丢序列**（`ShellDb2DataDumpHandler.dumpSequence`）：
+   用了 `selectSequencesSimple`，而 DB2 只在 `param.isFull()` 时填充 `createDefinition`，
+   于是 dump 里只有 `DROP SEQUENCE` 没有 `CREATE SEQUENCE`，还原后序列全部消失。
+   改为 `DBSequenceSelectParam` 显式 `setFull(true)`。
+4. **整库/单表转储与传输丢普通索引**：`getTableDefinition` 按 `SYSCAT` 重建列、主键/唯一约束、
+   外键，不含普通索引。新增 `ShellDb2Client.selectPlainIndexNames`（排除 `UNIQUERULE='P'`
+   与和 `P`/`U` 约束同名的支撑索引），转储补 `dumpIndex`、传输补 `transportIndexes`。
+5. **XML 导入把 NULL 占位符写进数值列**（`ShellDb2DataImportHandler`）：
+   XML 读取器用 `__EASYSHELL_NULL__` / `__EASYSHELL_EMPTY__` 区分 NULL 与空串，
+   绑定参数路径会解码，但 DB2 的批量 SQL 路径直接拼字符串，导致
+   `INSERT ... VALUES ('__EASYSHELL_NULL__')` 写进 `DECIMAL` 列，DB2 报 `SQLCODE=-420`。
+   在拼 SQL 前按文件格式解码（XML 用 `decodeXmlValue`，定界文本用 `decodeDelimitedValue`）。
+6. **索引定义为空时执行了空 SQL**（`ShellDb2Helper.getIndexDefinition`）：
+   元数据接口有时只返回一个 `;`，`stripDefinitionTerminator` 之后才是真正的空定义，
+   但判空发生在剥离之前，于是兜底的 `buildIndexDefinition` 被跳过，调用方执行空语句，
+   DB2 报 `-4462 未使用标记来传递 SQL`。改为先剥离再判空，两侧调用点也加了空定义护栏。
+
+验证命令与结果：
+
+```bash
+mvn -o -Dtest=Db2DataWorkflowUiIntegrationTest test            # 9 例通过，5.6s
+mvn -o -Dtest='cn.oyzh.easyshell.db2.*Test,cn.oyzh.easyshell.data.db2.*Test' test
+# 105 例通过（含既有 Db2ComplexTypeClientIntegrationTest 13 例、Db2ObjectLifecycleClientIntegrationTest 14 例、
+# Db2DdlSyntaxTest 22 例、Db2IntegrationTest 20 例）
+```
+
+已知限制 / 观察：
+
+- **`defaultScope` 返回 `null`**（与 Oracle、达梦、MySQL 一致）：页面打开时需手动选模式。
+- DB2 的转储产物一律剥掉模式限定，跨模式还原靠「运行文件在哪个作用域执行」决定归属；
+  因此没有 Oracle 那种「必须换连接」的限制。
+- 单表转储同样会带上模式内全部自定义类型（`dumpType == 2` 分支先调 `dumpType()`），
+  与 SQL Server 同构，属有意为之。

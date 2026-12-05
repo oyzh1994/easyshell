@@ -228,8 +228,37 @@ public class ShellDb2DataImportHandler extends DBDataImportHandler<String> {
             }
             return;
         }
-        List<String> sqlList = ShellDb2DataImportHelper.toInsertSql(columns, records, this.config);
+        List<String> sqlList = ShellDb2DataImportHelper.toInsertSql(
+                columns, this.decodeLiterals(columns, records), this.config);
         this.addInsert(sqlList);
+    }
+
+    /**
+     * 解码文件格式自带的 NULL / 空字符串保留字。
+     *
+     * <p>XML 读取器用 {@code __EASYSHELL_NULL__} / {@code __EASYSHELL_EMPTY__} 区分 NULL 与空串，
+     * 定界文本读取器用各自的保留字。走绑定参数的写入路径会解码，但本处理器的批量 SQL 路径
+     * 直接把读取值拼进 INSERT，于是保留字被当成普通字符串写进数值列
+     * （DB2 报 {@code SQLCODE=-420}）。这里按文件格式做一次解码，两条写入路径语义对齐。</p>
+     *
+     * @param columns 字段列表
+     * @param records 记录列表
+     * @return 解码后的记录列表
+     */
+    private List<Db2Record> decodeLiterals(DBColumns<Db2Column> columns, List<Db2Record> records) {
+        for (Db2Record record : records) {
+            for (Db2Column column : columns) {
+                Object value = record.getValue(column.getName());
+                if (!(value instanceof CharSequence)) {
+                    continue;
+                }
+                Object decoded = this.isXmlType()
+                        ? ShellDb2DataImportHelper.decodeXmlValue(value)
+                        : ShellDb2DataImportHelper.decodeDelimitedValue(value);
+                record.putValue(column, decoded);
+            }
+        }
+        return records;
     }
 
     /**
