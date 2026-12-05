@@ -8,10 +8,12 @@ import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.ShellOracleHelper;
+import cn.oyzh.easyshell.oracle.index.OracleIndex;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
 import cn.oyzh.easyshell.oracle.function.OracleFunction;
 import cn.oyzh.easyshell.oracle.procedure.OracleProcedure;
@@ -279,6 +281,8 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
             tableComment = tableComment.replace("$2", "''");
         }
         this.fileWriter.appendLine(tableComment);
+        // 普通索引不属于建表语句（DBMS_METADATA.GET_DDL('TABLE', ...) 只给表定义），必须单独写出
+        this.dumpIndex(table);
         Map<String, BigDecimal> identityMaxValues = Map.of();
         if (this.isDumpRecord()) {
             this.message("Dumping Records of Table " + table.getName());
@@ -286,6 +290,46 @@ public class ShellOracleDataDumpHandler extends DBDataDumpHandler {
         }
         this.dumpIdentityRestart(table, createDefinition, columns, identityMaxValues);
         this.processedIncr();
+    }
+
+    /**
+     * 转储表的普通索引。
+     * <p>
+     * Oracle 的表定义取自 {@code DBMS_METADATA.GET_DDL('TABLE', ...)}，其中不含普通索引；
+     * {@code selectIndexes} 已经排除了主键/唯一约束自带的索引，所以这里直接写即可，
+     * 不会与建表语句重复。
+     *
+     * @param table 表
+     * @throws Exception 异常
+     */
+    protected void dumpIndex(OracleTable table) throws Exception {
+        DBIndexSelectParam param = new DBIndexSelectParam(null, this.schema, null);
+        param.setTableName(table.getName());
+        List<OracleIndex> indexes = this.dbClient.selectIndexes(param);
+        if (CollectionUtil.isEmpty(indexes)) {
+            return;
+        }
+        this.message("Dumping Indexes of Table " + table.getName());
+        for (OracleIndex index : indexes) {
+            try {
+                this.checkInterrupt();
+                String definition = this.dbClient.selectIndexDefinition(null, this.schema, index.getName());
+                if (StringUtil.isBlank(definition)) {
+                    continue;
+                }
+                // 转储产物统一剥掉模式限定，靠运行文件所在用户的默认模式落库
+                definition = ShellOracleUtil.removeSchema(definition, this.schema);
+                String line0 = "";
+                String line1 = "-- ----------------------------";
+                String line2 = "-- Index structure for " + index.getName();
+                String line3 = "-- ----------------------------";
+                String dropIndex = ShellOracleHelper.buildDropIfExistsSql("INDEX", index.getName(), "");
+                this.fileWriter.appendLines(List.of(line0, line1, line2, line3, dropIndex, sqlStatement(definition)));
+                this.processedIncr();
+            } catch (Exception ex) {
+                this.handleDumpError(ex);
+            }
+        }
     }
 
     /**

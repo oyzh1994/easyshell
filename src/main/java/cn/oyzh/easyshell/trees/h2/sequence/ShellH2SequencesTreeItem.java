@@ -34,14 +34,16 @@ public class ShellH2SequencesTreeItem extends ShellDBSequenceGroupTreeItem<Shell
         this.setValue(new ShellDBObjectGroupTreeItemValue(this, I18nHelper::sequence, SequenceSVGGlyph::new, this::getObjectSize));
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.dbName();
-    }
+    // 旧实现：把库名当模式名（分层方言错、Oracle/达梦直接 null），
+    // 模式名已由 ShellDBSchemaTreeItem#schema() 沿父链提供，原文注释保留待清理
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.dbName();
+//    }
 
     @Override
     protected List<H2Sequence> selectItems() {

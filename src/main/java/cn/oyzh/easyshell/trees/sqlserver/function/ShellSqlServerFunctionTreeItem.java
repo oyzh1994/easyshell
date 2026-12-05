@@ -46,42 +46,47 @@ public class ShellSqlServerFunctionTreeItem extends ShellDBFunctionTreeItem<Shel
         return this.objectName();
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.dbName();
-    }
+    // 旧实现：把库名当模式名（分层方言错、Oracle/达梦直接 null），
+    // 模式名已由 ShellDBSchemaTreeItem#schema() 沿父链提供，原文注释保留待清理
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.dbName();
+//    }
 
-    /**
-     * 获取所属数据库名称
-     *
-     * @return 数据库名称
-     */
-    public String dbName() {
-        ShellSqlServerSchemaTreeItem item = this.scopeItem();
-        return item == null ? null : item.dbName();
-    }
+    // 旧实现：显式找最近作用域节点再问库名，与基类沿父链解析等价，原文注释保留待清理
+//    /**
+//     * 获取所属数据库名称
+//     *
+//     * @return 数据库名称
+//     */
+//    public String dbName() {
+//        ShellSqlServerSchemaTreeItem item = this.scopeItem();
+//        return item == null ? null : item.dbName();
+//    }
 
-    /**
-     * 获取连接信息
-     *
-     * @return 连接信息
-     */
-    public ShellConnect info() {
-        return this.parent().info();
-    }
+    // 旧实现：与 connect() 完全等价（仅别名），已统一为基类 connect()，原文注释保留待清理
+//    /**
+//     * 获取连接信息
+//     *
+//     * @return 连接信息
+//     */
+//    public ShellConnect info() {
+//        return this.parent().info();
+//    }
 
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.parent().infoName();
-    }
+    // 旧实现：与 connectName() 完全等价（仅别名），已统一为基类 connectName()，原文注释保留待清理
+//    /**
+//     * 获取连接名称
+//     *
+//     * @return 连接名称
+//     */
+//    public String infoName() {
+//        return this.parent().infoName();
+//    }
 
     /**
      * 获取所属模式节点

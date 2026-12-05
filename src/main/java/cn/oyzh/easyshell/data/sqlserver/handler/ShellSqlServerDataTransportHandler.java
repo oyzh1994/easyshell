@@ -214,6 +214,13 @@ public class ShellSqlServerDataTransportHandler extends DBDataTransportHandler<S
      * 传输独立序列，作为表默认值的依赖。
      */
     private void transportSequences() throws Exception {
+        // 页面勾选的序列优先：空列表表示用户明确取消了全部序列，不能回退成全量传输
+        if (this.sequences != null) {
+            for (DBDataTransportObject sequence : this.sequences) {
+                this.transportSequence(sequence.getName());
+            }
+            return;
+        }
         List<SqlServerSequence> sourceSequences = this.sourceClient.selectSequences(
                 new DBSequenceSelectParam(this.sourceDbName, this.sourceSchema, null));
         if (CollectionUtil.isNotEmpty(sourceSequences)) {

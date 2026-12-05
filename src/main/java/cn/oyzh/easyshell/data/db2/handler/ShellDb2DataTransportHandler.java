@@ -282,6 +282,9 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             this.message("Create Table " + tableName);
             this.processedIncr();
 
+            // 建表 DDL 不含普通索引，必须单独搬运，否则目标表丢索引
+            this.transportIndexes(tableName);
+
             // 传输表数据
             if (this.dataType == 0) {
                 this.message("Transport Table " + tableName + " Starting");
@@ -326,6 +329,30 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
             } else {
                 throw ex;
             }
+        }
+    }
+
+    /**
+     * 传输表上的普通索引。
+     *
+     * <p>主键与唯一约束的支撑索引已经由建表 DDL 的约束子句创建，
+     * 因此只搬运 {@code selectPlainIndexNames} 返回的用户索引。</p>
+     *
+     * @param tableName 表名称
+     * @throws InterruptedException 异常
+     */
+    private void transportIndexes(String tableName) throws InterruptedException {
+        for (String indexName : this.sourceClient.selectPlainIndexNames(null, this.sourceSchema, tableName)) {
+            this.checkInterrupt();
+            String definition = this.sourceClient.selectIndexDefinition(null, this.sourceSchema, indexName);
+            if (StringUtil.isBlank(definition)) {
+                this.message("Skip Index " + indexName + " without definition");
+                continue;
+            }
+            definition = ShellDb2Util.removeSchema(definition, this.sourceSchema);
+            this.targetClient.executeSqlSimple(null, this.targetSchema, definition);
+            this.message("Create Index " + indexName);
+            this.processedIncr();
         }
     }
 

@@ -100,23 +100,25 @@ public class ShellMysqlTablesTreeItem extends ShellDBTableGroupTreeItem<ShellDBO
         return this.getObjectSize();
     }
 
-    /**
-     * 获取mysql信息
-     *
-     * @return mysql信息
-     */
-    public ShellConnect info() {
-        return this.parent().info();
-    }
+    // 旧实现：与 connect() 完全等价（仅别名），已统一为基类 connect()，原文注释保留待清理
+//    /**
+//     * 获取mysql信息
+//     *
+//     * @return mysql信息
+//     */
+//    public ShellConnect info() {
+//        return this.parent().info();
+//    }
 
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.parent().infoName();
-    }
+    // 旧实现：与 connectName() 完全等价（仅别名），已统一为基类 connectName()，原文注释保留待清理
+//    /**
+//     * 获取连接名称
+//     *
+//     * @return 连接名称
+//     */
+//    public String infoName() {
+//        return this.parent().infoName();
+//    }
 
     /**
      * 新增表并刷新排序

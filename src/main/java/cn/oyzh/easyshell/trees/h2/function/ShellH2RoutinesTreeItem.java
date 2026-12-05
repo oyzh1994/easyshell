@@ -53,14 +53,15 @@ public class ShellH2RoutinesTreeItem extends ShellDBFunctionGroupTreeItem<ShellD
         return this.kind;
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.dbName();
-    }
+    // 旧实现取的是库名（H2 单库多模式，库里没有同名模式），改由父链解析模式名，原文注释保留待清理
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.dbName();
+//    }
 
     @Override
     protected List<H2Routine> selectItems() {

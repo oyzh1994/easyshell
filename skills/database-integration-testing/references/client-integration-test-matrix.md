@@ -16,6 +16,48 @@ Allowed for business assertions:
 Direct JDBC is reserved for proving a server limitation, constructing an external
 failure, or inspecting behavior the client intentionally does not expose.
 
+## Data-workflow UI entry
+
+Import/export/dump/run-file/transport now reach the database through the page adapters, not
+by calling a dialect handler directly:
+
+```
+controller/db/data/ShellDBData*Controller
+  → ShellDataAdapters.of(client)            // one adapter per dialect
+  → adapter.scopes/objects/exportObjects/columns/version/defaultScope
+  → adapter.create*Handler(client, scope) + adapter.apply*Handler(...)
+  → Data*Handler.doAction()
+```
+
+A handler-level test proves the handler, not the page. Cover both: pass the page's
+`ShellDBDataExportTable`/`ShellDataImportFile`/`ShellDataExportOptions` through
+`apply*Handler`, then assert the file the user chose and the rows the user sees.
+
+### Transport: build the object map the way the page does
+
+`ShellDBDataTransportController.collectObjects()` always puts **every** capability key into the
+map, using an empty list when nothing is checked. `ShellDataTransportSelection.contains` treats
+`null` as "legacy caller, fill in dependencies" and an empty list as "nothing selected", so a test
+that only puts the keys it cares about silently exercises the `null` path and hides selection bugs.
+
+```java
+// faithful to the page: all capability types present, unselected == empty list
+for (ShellDataObjectType type : adapter.capabilities().transportObjects()) {
+    objects.put(type, selection.getOrDefault(type, List.of()));
+}
+```
+
+Always assert the negative direction too — "I only checked the function, so the sequence must
+**not** be in the target". A handler that iterates the whole schema instead of the selection
+passes the positive assertion and only fails the negative one (PostgreSQL `transportSequences`
+and SQL Server `transportSequences` did exactly this, one dialect apart). The fixes were
+independently required, so audit **every** object family of **every** dialect rather than
+trusting that one handler's shape carries over.
+
+Also note that a transported trigger can only be proven by behaviour: include the side table
+the trigger writes in the table selection, insert a row in the target scope, and assert the
+side table of the *target* scope grew while the source scope's did not.
+
 ## Complex-type fixture
 
 Include the types the database actually supports:
@@ -176,8 +218,80 @@ Do not silently collapse NULL into `''`.
 - Duplicate `CREATE VIEW`: normalize catalog text whether it contains the full DDL or
   only the query body.
 - Format silently imports zero rows: map `xlsx` to the handler's `excel` type.
+- `adapter.columns(...)` empty for a view: the SQL Server implementation joins
+  `SYS.TABLES`, so views never match. Only the export page calls `columns()`, and its
+  object list comes from `exportObjects()` (physical tables only), so this is a boundary
+  rather than a defect — assert it explicitly instead of copying the view column count
+  from a dialect whose catalog covers both. PostgreSQL's catalog does, so the same
+  assertion is not portable.
 - Provider test accidentally uses classpath: verify through a temporary isolated
   provider registry and restore the application provider afterward.
+- Unchecked objects still transported: a transport handler that iterates the whole
+  schema instead of the page selection moves everything even when the user cleared the
+  list. PostgreSQL and SQL Server both had this in `transportSequences`, which read
+  `selectSequences(...)` and never `this.sequences`. Audit every object family in every
+  dialect, not just the one that failed first: types went through
+  `ShellDataTransportSelection.contains(...)` correctly while sequences did not.
+  Assert the negative direction as well; when reverting the fix, the guard must go red
+  with `expected null, but was:<PostgresqlSequence@...>` / `<SqlServerSequence@...>`.
+- Phantom dump gap: before adding a `dump<ObjectFamily>()` step, check whether the
+  dialect's `showCreateTable` already appends that family (PostgreSQL and SQL Server
+  both append `CREATE [UNIQUE] [CLUSTERED|NONCLUSTERED] INDEX`). A redundant step
+  duplicates the statement in the dump and only survives because of the preceding
+  `DROP ... IF EXISTS`. Only metadata-driven dialects (Dameng, Oracle — both
+  `DBMS_METADATA.GET_DDL('TABLE', ...)`) and dictionary-driven ones that rebuild the
+  DDL by hand need an explicit index step.
+- Single-table dump is not strictly single-table: SQL Server's `dumpType == 2` branch
+  calls `dumpType()` before dumping the selected table, so the file carries every
+  custom type in the scope. Treat that as intended (types are table dependencies), but
+  do not assert "no other objects" against the whole file — assert on the other tables.
+- Index silently missing after restore: Dameng's `showCreateTable` comes from
+  `DBMS_METADATA.GET_DDL('TABLE', ...)`, which carries columns and constraints but not
+  plain indexes. A dump step is required. When adding it, skip indexes that back a
+  `P`/`U` constraint (`ALL_CONSTRAINTS.INDEX_NAME`, Dameng system names look like
+  `INDEX33593929` and are `INDEX_TYPE != 'PRIMARY'`), because the table DDL already
+  creates them and Dameng rejects a second index over the same column list
+  (`此列列表已索引`). With `continueWithErrors=false` that aborts the whole restore.
+- Run-file replay reorders data: a line-based handler that queues `INSERT` lines and
+  flushes only at EOF applies the data *after* views/triggers are created. Dameng's
+  handler did this, so restore-time inserts fired the restored trigger (audit row count
+  `1` expected, `3` observed) and any "seed then create view" script broke. Flush before
+  every non-INSERT execution point, except inside a `SET IDENTITY_INSERT` window.
+- Oracle dump loses plain indexes too: `DBMS_METADATA.GET_DDL('TABLE', ...)` has no
+  index section (its `selectIndexes` already filters constraint/LOB/domain/function-based
+  indexes, so no extra filtering is needed). Emitting `DROP INDEX` in the dump needs
+  `ORA-01418` added to the tolerated codes of `ShellOracleHelper.buildDropIfExistsSql`,
+  otherwise the "drop if exists" block raises on a target without that index.
+- One index per column list: Oracle (`ORA-01408`) and Dameng (`此列列表已索引`) reject a
+  second index over the same column list. A lifecycle test that "clones" an index must
+  target a different column list than the fixture's index, otherwise the very first
+  `CREATE UNIQUE INDEX` fails before anything is asserted.
+- Dictionary-rebuilt table DDL silently drops whole families: DB2's
+  `ShellDb2Helper.readTableConstraints` read only `SYSCAT.TABCONST.TYPE IN ('P','U')`, so
+  every `CHECK` constraint disappeared from dump, transport and clone. When a dialect
+  rebuilds DDL from the catalog rather than from a metadata API, enumerate the families
+  it *claims* to support (PK, UNIQUE, CHECK, FK, index, identity, generated) and assert
+  each one survives a restore. For DB2 the check text lives in `SYSCAT.CHECKS.TEXT`
+  (`SYSCAT.TABCONST` has no expression) and may carry a trailing `;`.
+- `CHECK` on a generated column cannot be recreated: DB2 rejects it with
+  `SQLCODE=-548` / `SQLSTATE=42621` in both `CREATE TABLE` and
+  `ALTER TABLE ... ADD CONSTRAINT`. Such a constraint is redundant with the generated
+  expression, so skip it by generated-column name instead of aborting the whole restore.
+  Probe it directly: build a two-column table with `GENERATED ALWAYS AS` plus a matching
+  `CHECK`, and confirm the failure is the database's, not the DDL builder's.
+- Sequence dump with no body: DB2's `selectSequencesSimple` sets `full=false` and
+  therefore never fills `createDefinition`, so the dump emitted `DROP SEQUENCE` without a
+  `CREATE SEQUENCE` and every sequence vanished on restore. Prefer the full query
+  (`DBSequenceSelectParam.setFull(true)`) whenever a handler needs the DDL.
+- Empty definition executed as SQL: `getIndexDefinition` checked `isNotBlank` *before*
+  stripping the `;` terminator, so a metadata result of `";"` skipped the catalog
+  fallback and the caller ran an empty statement (`DB2 -4462 未使用标记来传递 SQL`).
+  Strip first, then decide, and still guard `isBlank` at the call sites.
+- Placeholder literals leaking into SQL: DB2's XML reader substitutes
+  `__EASYSHELL_NULL__` / `__EASYSHELL_EMPTY__`, and the binding write path decodes them
+  while the batch-SQL path did not, so `INSERT ... VALUES ('__EASYSHELL_NULL__')` hit a
+  `DECIMAL` column (`SQLCODE=-420`). When one handler has two write paths, assert the
+  same NULL / empty-string semantics on both.
 
 ## Environment prerequisites
 
@@ -397,6 +511,16 @@ fail inside fx-db rather than in the dialect client. Check these first.
   `<T extends DBIndex> List<T>` does not infer from the loop variable; direct assignment infers
   fine.
 
+- `selectEvent` returns a non-null stub for a dropped or renamed event (fx-db default):
+  `selectEvent(oldName)` keeps answering after `renameEvent`, so clone/delete flows act on a
+  phantom event. It is the same defect class as the table/view/sequence/routine misses below,
+  and the event entry was missed when those five dialects were fixed. Return `null` when
+  `resultSet.next()` is false, and assert `selectEvent(oldName) == null` after every rename
+  or drop in the event lifecycle test.
+- MySQL rejects `CHECK` referring to an auto-increment column (ERROR 3813): a parameter-entry
+  fixture that puts `CHECK (id > 0)` on an identity key never reaches the assertion it was
+  written for. Constrain an ordinary column instead, and re-run the class — a red test that
+  fails during fixture setup hides the real coverage.
 - `existXxx` reports a dropped object as still existing on Oracle or DB2: both
   `selectTable`/`selectView`/`selectSequence`/`selectFunction`/`selectProcedure` pre-built the
   result object and returned it even when the catalog query matched no row. Return `null` when
@@ -453,8 +577,20 @@ fail inside fx-db rather than in the dialect client. Check these first.
   every client, and the removed wide signature does not. `getMethod` on a removed signature
   otherwise passes silently when a deprecated shim is left behind.
 
-## Commands
+- Exported file lands on the Desktop instead of the path the user picked (SQLite/H2 data
+  adapters): `convertTables` called `setFilePath(...)` before `setExtension(...)`, and the
+  extension property listener recomputes the path as `~/Desktop/<name>.<ext>` for file
+  databases. Set the extension first, then the file path. Assert the export through
+  `ShellDataAdapter.applyExportHandler` + `doAction()` and check `Files.exists(chosenPath)`;
+  a handler-level test bypasses this conversion and stays green.
+- Statements after `dropTrigger`/`executeIndexSql` are invisible to other pooled connections:
+  the shared `DBClient.executeSqlList` set `autoCommit=false`, committed, and never restored
+  it, so the caller's connection stayed in a manual transaction. Manage the boundary only
+  when the caller was in auto-commit and restore it in `finally`. Symptom in tests is an
+  order dependency: `selectColumns` on a table created by the previous test returns an empty
+  list, while the same test passes when run alone.
 
+## Commands
 Use targeted tests during development:
 
 ```bash

@@ -2,7 +2,7 @@ package cn.oyzh.easyshell.trees.sqlite;
 
 import cn.oyzh.easyshell.sqlite.ShellSqliteClient;
 import cn.oyzh.easyshell.tabs.sqlite.ShellSqliteTabPane;
-import cn.oyzh.easyshell.trees.db.ShellDBTreeItemFilter;
+//import cn.oyzh.easyshell.trees.db.ShellDBTreeItemFilter;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeView;
 import cn.oyzh.easyshell.trees.sqlite.root.ShellSqliteRootTreeItem;
 import cn.oyzh.easyshell.trees.sqlite.table.ShellSqliteTableTreeItem;
@@ -36,10 +36,11 @@ public class ShellSqliteTreeView extends ShellDBTreeView<ShellSqliteClient> {
         return new ShellSqliteRootTreeItem(this);
     }
 
-    @Override
-    protected ShellDBTreeItemFilter<ShellSqliteClient> createItemFilter() {
-        return new ShellDBTreeItemFilter<>();
-    }
+    // 旧实现：与基类完全一致（只返回 new ShellDBTreeItemFilter<>()），已由 ShellDBTreeView#createItemFilter() 提供默认实现，原文注释保留待清理
+//    @Override
+//    protected ShellDBTreeItemFilter<ShellSqliteClient> createItemFilter() {
+//        return new ShellDBTreeItemFilter<>();
+//    }
 
     /**
      * 设置数据库标签页

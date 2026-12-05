@@ -1,7 +1,7 @@
 package cn.oyzh.easyshell.trees.oracle.schema;
 
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
+//import cn.oyzh.easyshell.event.oracle.ShellOracleEventUtil;
 import cn.oyzh.easyshell.oracle.ShellOracleClient;
 import cn.oyzh.easyshell.oracle.check.OracleCheck;
 import cn.oyzh.easyshell.oracle.column.OracleColumn;
@@ -114,20 +114,23 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 //        return ShellI18nHelper.confirmDeleteSchema(this.schema());
 //    }
 
-    @Override
-    protected boolean dropScope() {
-        return this.parent().dropSchema(this.schema());
-    }
+    // 旧实现：只是 parent().dropSchema(...) 的一层转发，已由 ShellDBTreeItem#dropScope()
+    // 的模板方法统一（按维度删模式或删库），原文注释保留待清理
+//    @Override
+//    protected boolean dropScope() {
+//        return this.parent().dropSchema(this.schema());
+//    }
 
-    @Override
-    protected void onDropped() {
-        ShellOracleEventUtil.schemaDropped(this);
-    }
+    // 旧实现：与基类默认实现完全一致（只发模式事件），已由 ShellDBSchemaTreeItem#onClosed()/onDropped() 提供，原文注释保留待清理
+//    @Override
+//    protected void onDropped() {
+//        ShellOracleEventUtil.schemaDropped(this);
+//    }
 
-    @Override
-    protected void onClosed() {
-        ShellOracleEventUtil.schemaClosed(this);
-    }
+//    @Override
+//    protected void onClosed() {
+//        ShellOracleEventUtil.schemaClosed(this);
+//    }
 
     @Override
     public void editDB() {
@@ -139,24 +142,26 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
 //        ShellOracleViewFactory.dumpData(this.client(), this.schema(), null, 1);
 //    }
 
-    @Override
-    protected void runSqlFile() {
-        ShellOracleViewFactory.runSqlFile(this.client(), this.schema());
-    }
+    // 旧实现：与基类默认实现完全一致（只按作用域转发到数据页面），已由 ShellDBSchemaTreeItem#runSqlFile()/transportData() 提供，原文注释保留待清理
+//    @Override
+//    protected void runSqlFile() {
+//        ShellOracleViewFactory.runSqlFile(this.client(), this.schema());
+//    }
 
-    @Override
-    protected void transportData() {
-        ShellOracleViewFactory.transportData(this.info(), this.schema());
-    }
+//    @Override
+//    protected void transportData() {
+//        ShellOracleViewFactory.transportData(this.connect(), this.schema());
+//    }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.scopeName();
-    }
+    // 旧实现：模式名改由 ShellDBSchemaTreeItem#schema() 统一自报，原文注释保留待清理
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.scopeName();
+//    }
 
     /**
      * 获取用户名
@@ -164,7 +169,7 @@ public class ShellOracleSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScop
      * @return 用户名
      */
     public String userName() {
-        return this.info().getUser();
+        return this.connect().getUser();
     }
 
     /**

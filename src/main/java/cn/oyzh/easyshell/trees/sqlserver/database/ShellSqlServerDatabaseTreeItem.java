@@ -4,7 +4,8 @@ import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.domain.ShellConnect;
-import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
+//import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
 import cn.oyzh.easyshell.sqlserver.database.SqlServerDatabase;
 import cn.oyzh.easyshell.sqlserver.schema.SqlServerSchema;
@@ -87,8 +88,8 @@ public class ShellSqlServerDatabaseTreeItem extends ShellDBTreeItem<ShellDBScope
      * @return 用户名
      */
     public String userName() {
-        ShellConnect info = this.info();
-        return info == null ? null : info.getUser();
+        ShellConnect connect = this.connect();
+        return connect == null ? null : connect.getUser();
     }
 
     @Override
@@ -122,28 +123,29 @@ public class ShellSqlServerDatabaseTreeItem extends ShellDBTreeItem<ShellDBScope
         return list;
     }
 
-    /**
-     * 关闭所有模式子节点（便于各标签页感知关闭）
-     */
-    protected void closeSchemaChildren() {
-        for (TreeItem<?> child : this.unfilteredChildren()) {
-            if (child instanceof ShellSqlServerSchemaTreeItem item) {
-                item.closeDB();
-            }
-        }
-    }
+    // 旧实现：按方言模式类型逐个关闭，与 ShellDBTreeItem#closeScopeChildren() 等价，原文注释保留待清理
+//    /**
+//     * 关闭所有模式子节点（便于各标签页感知关闭）
+//     */
+//    protected void closeSchemaChildren() {
+//        for (TreeItem<?> child : this.unfilteredChildren()) {
+//            if (child instanceof ShellSqlServerSchemaTreeItem item) {
+//                item.closeDB();
+//            }
+//        }
+//    }
 
     /**
      * 关闭数据库（释放子节点与连接）
      */
     public void closeDB() {
         // 先关闭模式节点，便于各标签页感知关闭
-        this.closeSchemaChildren();
+        this.closeScopeChildren();
         this.clearChild();
         this.collapse();
         this.setLoaded(false);
         this.client().closeDatabase(this.dbName());
-        ShellSqlServerEventUtil.databaseClosed(this);
+        ShellDBDatabaseEventUtil.databaseClosed(this);
     }
 
     /**
@@ -226,9 +228,9 @@ public class ShellSqlServerDatabaseTreeItem extends ShellDBTreeItem<ShellDBScope
                 .onStart(() -> {
                     if (MessageBox.confirm(ShellI18nHelper.confirmDeleteDatabase(this.dbName()), this.getWindow())) {
                         // 先关闭模式节点，便于各标签页感知关闭
-                        this.closeSchemaChildren();
-                        if (this.dropDatabase()) {
-                            ShellSqlServerEventUtil.databaseDropped(this);
+                        this.closeScopeChildren();
+                        if (this.dropScope()) {
+                            ShellDBDatabaseEventUtil.databaseDropped(this);
                             super.remove();
                         } else {
                             MessageBox.warn(I18nHelper.operationFail(), this.getWindow());
@@ -241,14 +243,16 @@ public class ShellSqlServerDatabaseTreeItem extends ShellDBTreeItem<ShellDBScope
         super.startWaiting(task);
     }
 
-    /**
-     * 执行删除数据库
-     *
-     * @return 是否成功
-     */
-    protected boolean dropDatabase() {
-        return this.client().dropDatabase(this.dbName());
-    }
+    // 旧实现：与 ShellDBTreeItem#dropScope() 的删库分支完全一致（client().dropDatabase(dbName)），
+    // 已统一到基类模板方法，原文注释保留待清理
+//    /**
+//     * 执行删除数据库
+//     *
+//     * @return 是否成功
+//     */
+//    protected boolean dropDatabase() {
+//        return this.client().dropDatabase(this.dbName());
+//    }
 
     /**
      * 模式是否存在
@@ -317,6 +321,10 @@ public class ShellSqlServerDatabaseTreeItem extends ShellDBTreeItem<ShellDBScope
         }
         items.add(MenuItemHelper.editDatabase(this::editDB));
         items.add(MenuItemHelper.deleteDatabase(this::delete));
+        items.add(MenuItemManager.getSeparatorMenuItem());
+        // 三级结构（库-模式-对象）整库转储/传输必须先选模式，入口以禁用态提供
+        items.add(this.wholeDatabaseDumpMenuItem(this::wholeDatabaseUnsupported));
+        items.add(this.wholeDatabaseTransportMenuItem(this::wholeDatabaseUnsupported));
         return items;
     }
 

@@ -5,7 +5,7 @@ import cn.oyzh.fx.db.DBIndexs;
 import cn.oyzh.fx.db.DBTriggers;
 
 import cn.oyzh.fx.db.column.DBColumns;
-import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
+//import cn.oyzh.easyshell.event.mariadb.ShellMariadbEventUtil;
 import cn.oyzh.easyshell.mariadb.ShellMariadbClient;
 import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
@@ -39,7 +39,8 @@ import cn.oyzh.easyshell.trees.mariadb.terminal.ShellMariadbTerminalTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewTreeItem;
 import cn.oyzh.easyshell.trees.mariadb.view.ShellMariadbViewsTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
-import cn.oyzh.easyshell.util.ShellI18nHelper;
+// 旧实现（confirmDeleteMessage）依赖以下 import，随实现一并注释保留待清理：
+//import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbViewFactory;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
@@ -101,45 +102,49 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
         return items;
     }
 
-    @Override
-    protected String confirmDeleteMessage() {
-        return ShellI18nHelper.confirmDeleteDatabase(this.dbName());
-    }
+    // 旧实现：与基类默认实现完全一致（只按库名转发到数据页面），已由 ShellDBDatabaseTreeItem#dump()/runSqlFile()/transportData()/confirmDeleteMessage() 提供，原文注释保留待清理
+//    @Override
+//    protected String confirmDeleteMessage() {
+//        return ShellI18nHelper.confirmDeleteDatabase(this.dbName());
+//    }
 
-    @Override
-    protected boolean dropScope() {
-        return this.parent().dropDatabase(this.dbName());
-    }
+    // 旧实现：只是 parent().dropDatabase(...) 的一层转发，已由 ShellDBTreeItem#dropScope()
+    // 的模板方法统一（无模式维度时删库），原文注释保留待清理
+//    @Override
+//    protected boolean dropScope() {
+//        return this.parent().dropDatabase(this.dbName());
+//    }
 
-    @Override
-    protected void onDropped() {
-        ShellMariadbEventUtil.databaseDropped(this);
-    }
+    // 旧实现：与基类默认实现完全一致（只发数据库事件），已由 ShellDBDatabaseTreeItem#onClosed()/onDropped() 提供，原文注释保留待清理
+//    @Override
+//    protected void onDropped() {
+//        ShellMariadbEventUtil.databaseDropped(this);
+//    }
 
-    @Override
-    protected void onClosed() {
-        ShellMariadbEventUtil.databaseClosed(this);
-    }
+//    @Override
+//    protected void onClosed() {
+//        ShellMariadbEventUtil.databaseClosed(this);
+//    }
 
     @Override
     public void editDB() {
         ShellMariadbViewFactory.databaseUpdate(this.value(), this.parent());
     }
 
-    @Override
-    protected void dump() {
-        ShellMariadbViewFactory.dumpData(this.client(), this.dbName(), null, 1);
-    }
+//    @Override
+//    protected void dump() {
+//        ShellMariadbViewFactory.dumpData(this.client(), this.dbName(), null, 1);
+//    }
 
-    @Override
-    protected void runSqlFile() {
-        ShellMariadbViewFactory.runSqlFile(this.client(), this.dbName());
-    }
+//    @Override
+//    protected void runSqlFile() {
+//        ShellMariadbViewFactory.runSqlFile(this.client(), this.dbName());
+//    }
 
-    @Override
-    protected void transportData() {
-        ShellMariadbViewFactory.transportData(this.info(), this.dbName());
-    }
+//    @Override
+//    protected void transportData() {
+//        ShellMariadbViewFactory.transportData(this.connect(), this.dbName());
+//    }
 
     /**
      * 获取用户名
@@ -147,7 +152,7 @@ public class ShellMariadbDatabaseTreeItem extends ShellDBDatabaseTreeItem<ShellD
      * @return 用户名
      */
     public String userName() {
-        return this.info().getUser();
+        return this.connect().getUser();
     }
 
     /**

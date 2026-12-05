@@ -81,14 +81,15 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
         return this.parent().parent();
     }
 
-    /**
-     * 获取mariadb信息
-     *
-     * @return mariadb信息
-     */
-    public ShellConnect info() {
-        return this.parent().info();
-    }
+    // 旧实现：与 connect() 完全等价（仅别名），已统一为基类 connect()，原文注释保留待清理
+//    /**
+//     * 获取mariadb信息
+//     *
+//     * @return mariadb信息
+//     */
+//    public ShellConnect info() {
+//        return this.parent().info();
+//    }
 
     @Override
     public void open() {
@@ -251,14 +252,15 @@ public class ShellMariadbTableTreeItem extends ShellDBTableTreeItem<ShellDBObjec
         return paging;
     }
 
-    /**
-     * 获取连接名称
-     *
-     * @return 连接名称
-     */
-    public String infoName() {
-        return this.parent().infoName();
-    }
+    // 旧实现：与 connectName() 完全等价（仅别名），已统一为基类 connectName()，原文注释保留待清理
+//    /**
+//     * 获取连接名称
+//     *
+//     * @return 连接名称
+//     */
+//    public String infoName() {
+//        return this.parent().infoName();
+//    }
 
     /**
      * 获取表列列表

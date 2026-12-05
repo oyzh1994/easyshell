@@ -7,7 +7,7 @@ import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.easyshell.db.data.adapter.PostgresqlDataAdapter;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
+//import cn.oyzh.easyshell.event.postgresql.ShellPostgresqlEventUtil;
 import cn.oyzh.easyshell.postgresql.ShellPostgresqlClient;
 import cn.oyzh.easyshell.postgresql.check.PostgresqlCheck;
 import cn.oyzh.easyshell.postgresql.column.PostgresqlColumn;
@@ -115,20 +115,22 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
 //        return ShellI18nHelper.confirmDeleteSchema(this.schema());
 //    }
 
-    @Override
-    protected boolean dropScope() {
-        return this.client().dropSchema(this.dbName(), this.schema());
-    }
+    // 旧实现：与基类默认实现完全一致（client().dropSchema(dbName, schema)），已由 ShellDBSchemaTreeItem#dropScope() 提供，原文注释保留待清理
+//    @Override
+//    protected boolean dropScope() {
+//        return this.client().dropSchema(this.dbName(), this.schema());
+//    }
 
-    @Override
-    protected void onDropped() {
-        ShellPostgresqlEventUtil.schemaDropped(this);
-    }
+    // 旧实现：与基类默认实现完全一致（只发模式事件），已由 ShellDBSchemaTreeItem#onClosed()/onDropped() 提供，原文注释保留待清理
+//    @Override
+//    protected void onDropped() {
+//        ShellPostgresqlEventUtil.schemaDropped(this);
+//    }
 
-    @Override
-    protected void onClosed() {
-        ShellPostgresqlEventUtil.schemaClosed(this);
-    }
+//    @Override
+//    protected void onClosed() {
+//        ShellPostgresqlEventUtil.schemaClosed(this);
+//    }
 
     @Override
     public void editDB() {
@@ -140,24 +142,38 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
 //        ShellPostgresqlViewFactory.dumpData(this.client(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()), null, 1);
 //    }
 
-    @Override
-    protected void runSqlFile() {
-        ShellPostgresqlViewFactory.runSqlFile(this.client(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()));
-    }
-
-    @Override
-    protected void transportData() {
-        ShellPostgresqlViewFactory.transportData(this.info(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()));
-    }
-
     /**
-     * 获取模式名称
+     * 数据操作使用的作用域名称
+     * <p>
+     * 本方言的库与模式分层，数据页面按「库.模式」定位对象，因此覆写基类默认的纯模式名称。
      *
-     * @return 模式名称
+     * @return 作用域名称
      */
-    public String schema() {
-        return this.scopeName();
+    @Override
+    public String dataScope() {
+        return PostgresqlDataAdapter.scopeName(this.dbName(), this.schema());
     }
+
+    // 旧实现：与基类默认实现完全一致（只按作用域转发到数据页面），已由 ShellDBSchemaTreeItem#runSqlFile()/transportData() 提供，原文注释保留待清理
+//    @Override
+//    protected void runSqlFile() {
+//        ShellPostgresqlViewFactory.runSqlFile(this.client(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()));
+//    }
+
+//    @Override
+//    protected void transportData() {
+//        ShellPostgresqlViewFactory.transportData(this.connect(), PostgresqlDataAdapter.scopeName(this.dbName(), this.schema()));
+//    }
+
+    // 旧实现：模式名改由 ShellDBSchemaTreeItem#schema() 统一自报，原文注释保留待清理
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.scopeName();
+//    }
 
     /**
      * 获取用户名
@@ -165,7 +181,7 @@ public class ShellPostgresqlSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDB
      * @return 用户名
      */
     public String userName() {
-        return this.info().getUser();
+        return this.connect().getUser();
     }
 
     /**

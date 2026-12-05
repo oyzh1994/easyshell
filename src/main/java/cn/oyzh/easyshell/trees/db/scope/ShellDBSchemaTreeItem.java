@@ -18,7 +18,8 @@ import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
-import cn.oyzh.fx.db.util.DBUtil;
+// 旧实现（dump 里拼「库.模式」）依赖以下 import，随实现一并注释保留待清理：
+// import cn.oyzh.fx.db.util.DBUtil;
 import cn.oyzh.fx.gui.menu.MenuItemHelper;
 import cn.oyzh.fx.gui.tree.view.RichTreeItemValue;
 import cn.oyzh.fx.gui.tree.view.RichTreeView;
@@ -82,6 +83,11 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
     @Override
     public String scopeName() {
         return this.value == null ? null : this.value.getName();
+    }
+
+    @Override
+    public String schema() {
+        return this.scopeName();
     }
 //
 //    /**
@@ -180,14 +186,16 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
         return ShellI18nHelper.confirmDeleteSchema(this.schema());
     }
 
-    /**
-     * 执行删除模式
-     *
-     * @return 是否成功
-     */
-    protected boolean dropScope(){
-        return this.client().dropSchema(this.dbName(), this.schema());
-    }
+    // 旧实现：只按「库 + 模式」删除模式，已被 ShellDBTreeItem#dropScope() 的模板方法取代
+    // （有模式维度删模式、否则删库，库维度与模式维度的差异集中在基类一处），原文注释保留待清理
+//    /**
+//     * 执行删除模式
+//     *
+//     * @return 是否成功
+//     */
+//    protected boolean dropScope() {
+//        return this.client().dropSchema(this.dbName(), this.schema());
+//    }
 
     /**
      * 删除后回调
@@ -201,23 +209,45 @@ public abstract class ShellDBSchemaTreeItem<V extends RichTreeItemValue, T exten
      */
     public abstract void editDB();
 
+    /**
+     * 数据操作使用的作用域名称
+     * <p>
+     * 转储、运行 SQL 文件、数据传输都按此名称定位数据对象。默认只有模式维度
+     * （H2、DB2、Oracle、达梦等方言的库名不对数据页面生效，混入库名反而找不到对象）；
+     * 库与模式分层且数据页面按「库.模式」定位的方言（PostgreSQL、SQL Server）覆写本方法。
+     *
+     * @return 作用域名称
+     */
+    public String dataScope() {
+        return this.schema();
+    }
 
     /**
      * 转储
      */
-    protected  void dump(){
-        ShellDataViewFactory.dumpData(this.client(), DBUtil.scopeName(this.dbName(),this.schema()), null, 1);
+    protected void dump() {
+        // 旧实现：ShellDataViewFactory.dumpData(this.client(), DBUtil.scopeName(this.dbName(), this.schema()), null, 1);
+        // 旧实现把库名与模式名拼在一起，H2/DB2 会拼出「库.模式」导致数据页面找不到对象
+        ShellDataViewFactory.dumpData(this.client(), this.dataScope(), null, 1);
     }
 
     /**
      * 运行sql文件
+     * <p>
+     * 默认打开当前作用域的 SQL 文件执行页面，方言无差异时无需覆写。
      */
-    protected abstract void runSqlFile();
+    protected void runSqlFile() {
+        ShellDataViewFactory.runFile(this.client(), this.dataScope());
+    }
 
     /**
      * 传输数据
+     * <p>
+     * 默认以当前作用域为源打开数据传输页面，方言无差异时无需覆写。
      */
-    protected abstract void transportData();
+    protected void transportData() {
+        ShellDataViewFactory.transportData(this.connect(), this.dataScope());
+    }
 
     @Override
     public List<MenuItem> getMenuItems() {

@@ -8,7 +8,7 @@ import cn.oyzh.fx.db.DBTriggers;
 import cn.oyzh.easyshell.db.data.adapter.SqlServerDataAdapter;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.db.type.ShellTypeTarget;
-import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
+//import cn.oyzh.easyshell.event.sqlserver.ShellSqlServerEventUtil;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExecuteResult;
 import cn.oyzh.easyshell.query.sqlserver.ShellSqlServerExplainResult;
 import cn.oyzh.easyshell.sqlserver.ShellSqlServerClient;
@@ -116,20 +116,23 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
 //        return ShellI18nHelper.confirmDeleteSchema(this.schema());
 //    }
 
-    @Override
-    protected boolean dropScope() {
-        return this.parent().dropSchema(this.schema());
-    }
+    // 旧实现：只是 parent().dropSchema(...) 的一层转发，已由 ShellDBTreeItem#dropScope()
+    // 的模板方法统一（按维度删模式或删库），原文注释保留待清理
+//    @Override
+//    protected boolean dropScope() {
+//        return this.parent().dropSchema(this.schema());
+//    }
 
-    @Override
-    protected void onDropped() {
-        ShellSqlServerEventUtil.schemaDropped(this);
-    }
+    // 旧实现：与基类默认实现完全一致（只发模式事件），已由 ShellDBSchemaTreeItem#onClosed()/onDropped() 提供，原文注释保留待清理
+//    @Override
+//    protected void onDropped() {
+//        ShellSqlServerEventUtil.schemaDropped(this);
+//    }
 
-    @Override
-    protected void onClosed() {
-        ShellSqlServerEventUtil.schemaClosed(this);
-    }
+//    @Override
+//    protected void onClosed() {
+//        ShellSqlServerEventUtil.schemaClosed(this);
+//    }
 
     @Override
     public void editDB() {
@@ -141,24 +144,38 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
 //        ShellSqlServerViewFactory.dumpData(this.client(), SqlServerDataAdapter.scopeName(this.dbName(), this.schema()), null, 1);
 //    }
 
-    @Override
-    protected void runSqlFile() {
-        ShellSqlServerViewFactory.runSqlFile(this.client(), SqlServerDataAdapter.scopeName(this.dbName(), this.schema()));
-    }
-
-    @Override
-    protected void transportData() {
-        ShellSqlServerViewFactory.transportData(this.info(), SqlServerDataAdapter.scopeName(this.dbName(), this.schema()));
-    }
-
     /**
-     * 获取模式名称
+     * 数据操作使用的作用域名称
+     * <p>
+     * 本方言的库与模式分层，数据页面按「库.模式」定位对象，因此覆写基类默认的纯模式名称。
      *
-     * @return 模式名称
+     * @return 作用域名称
      */
-    public String schema() {
-        return this.scopeName();
+    @Override
+    public String dataScope() {
+        return SqlServerDataAdapter.scopeName(this.dbName(), this.schema());
     }
+
+    // 旧实现：与基类默认实现完全一致（只按作用域转发到数据页面），已由 ShellDBSchemaTreeItem#runSqlFile()/transportData() 提供，原文注释保留待清理
+//    @Override
+//    protected void runSqlFile() {
+//        ShellSqlServerViewFactory.runSqlFile(this.client(), SqlServerDataAdapter.scopeName(this.dbName(), this.schema()));
+//    }
+
+//    @Override
+//    protected void transportData() {
+//        ShellSqlServerViewFactory.transportData(this.connect(), SqlServerDataAdapter.scopeName(this.dbName(), this.schema()));
+//    }
+
+    // 旧实现：模式名改由 ShellDBSchemaTreeItem#schema() 统一自报，原文注释保留待清理
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.scopeName();
+//    }
 
     /**
      * 获取用户名
@@ -166,7 +183,7 @@ public class ShellSqlServerSchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBS
      * @return 用户名
      */
     public String userName() {
-        return this.info().getUser();
+        return this.connect().getUser();
     }
 
     /**

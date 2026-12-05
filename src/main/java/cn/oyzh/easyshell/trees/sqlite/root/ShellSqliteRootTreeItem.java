@@ -1,7 +1,6 @@
 package cn.oyzh.easyshell.trees.sqlite.root;
 
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
-import cn.oyzh.easyshell.trees.db.ShellDBDatabaseScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
@@ -46,7 +45,8 @@ import cn.oyzh.easyshell.db.trigger.ShellTriggerHelper;
  * @since 2026-11-03
  */
 public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItemValue, ShellSqliteClient>
-        implements ShellDBScopeItem, ShellDBDatabaseScopeItem, ShellIndexTarget, ShellTriggerTarget {
+        // 旧实现曾额外实现 ShellDBDatabaseScopeItem，该标记接口已整段注释保留（见 ShellDBDatabaseScopeItem.java）
+        implements ShellDBScopeItem, ShellIndexTarget, ShellTriggerTarget {
 
     /**
      * SQLite 默认数据库名称
@@ -75,14 +75,15 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
     }
 
     @Override
-    public String databaseName() {
-        return DEFAULT_DB_NAME;
-    }
-
-    @Override
     public String dbName() {
         return DEFAULT_DB_NAME;
     }
+
+    // 旧实现：库名经 ShellDBDatabaseScopeItem#databaseName() 回答，与 dbName() 重复，原文注释保留待清理
+//    @Override
+//    public String databaseName() {
+//        return DEFAULT_DB_NAME;
+//    }
 
     /**
      * 获取数据库标签页
@@ -252,7 +253,7 @@ public class ShellSqliteRootTreeItem extends ShellDBTreeItem<ShellDBRootTreeItem
         FXMenuItem exportData = MenuItemHelper.exportData(() -> ShellSqliteViewFactory.exportData(this.client(), null));
         FXMenuItem dumpData = MenuItemHelper.dumpData(() -> ShellSqliteViewFactory.dumpData(this.client(), null));
         FXMenuItem runSqlFile = MenuItemHelper.runSqlFile(() -> ShellSqliteViewFactory.runSqlFile(this.client()));
-        FXMenuItem transportData = MenuItemHelper.transportData(() -> ShellSqliteViewFactory.transportData(this.info()));
+        FXMenuItem transportData = MenuItemHelper.transportData(() -> ShellSqliteViewFactory.transportData(this.connect()));
         items.add(importData);
         items.add(exportData);
         items.add(dumpData);

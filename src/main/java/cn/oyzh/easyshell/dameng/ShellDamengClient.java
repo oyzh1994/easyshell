@@ -1745,6 +1745,42 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
 
     // ===== 索引 =====
 
+    /**
+     * 查询表上由主键、唯一约束自动创建的索引名称。
+     * <p>
+     * 这类索引随建表语句一起生成，且达梦不允许同一列列表存在两个索引，
+     * 转储时若再单独写一次，目标库建索引会因「此列列表已索引」失败。
+     *
+     * @param database  库名称，可为空
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 约束索引名称列表
+     */
+    public List<String> selectConstraintIndexNames(String database, String schema, String tableName) {
+        String owner = this.scopeOf(database, schema);
+        try {
+            Connection connection = this.connection(database, owner);
+            String sql = "SELECT INDEX_NAME FROM ALL_CONSTRAINTS"
+                    + " WHERE OWNER = ? AND TABLE_NAME = ?"
+                    + " AND CONSTRAINT_TYPE IN ('P', 'U') AND INDEX_NAME IS NOT NULL";
+            this.printSql(sql);
+            PreparedStatement statement = connection.prepareStatement(sql);
+            statement.setString(1, owner);
+            statement.setString(2, tableName);
+            ResultSet resultSet = statement.executeQuery();
+            List<String> names = new ArrayList<>();
+            while (resultSet.next()) {
+                names.add(resultSet.getString(1));
+            }
+            IOUtil.close(resultSet);
+            IOUtil.close(statement);
+            return names;
+        } catch (Exception ex) {
+            ex.printStackTrace();
+            throw new ShellException(ex);
+        }
+    }
+
     @Override
     public List<DamengIndex> selectIndexes(DBIndexSelectParam param) {
         String schema = param.getScope();

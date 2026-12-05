@@ -3167,6 +3167,56 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         }
     }
 
+    /**
+     * 查询表上的普通索引名称。
+     *
+     * <p>主键与唯一约束的支撑索引会由建表 DDL 里的约束子句自动创建，
+     * 转储/传输时若再单独创建一次，DB2 会报「索引已存在」或「列列表已索引」，
+     * 因此这里按约束名排除（DB2 默认用约束名命名支撑索引）。</p>
+     *
+     * @param database  库名称，DB2 忽略
+     * @param schema    模式名称
+     * @param tableName 表名称
+     * @return 普通索引名称列表
+     */
+    public List<String> selectPlainIndexNames(String database, String schema, String tableName) {
+        String scope = this.scopeOf(database, schema);
+        String sql = """
+                SELECT DISTINCT I.INDNAME
+                FROM SYSCAT.INDEXES I
+                WHERE I.TABSCHEMA = ?
+                  AND I.TABNAME = ?
+                  AND I.UNIQUERULE <> 'P'
+                  AND I.INDNAME NOT IN (
+                      SELECT TC.CONSTNAME
+                      FROM SYSCAT.TABCONST TC
+                      WHERE TC.TABSCHEMA = I.TABSCHEMA
+                        AND TC.TABNAME = I.TABNAME
+                        AND TC.TYPE IN ('P', 'U'))
+                ORDER BY I.INDNAME
+                """;
+        this.printSql(sql);
+        try {
+            Connection connection = this.connection(database, scope);
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                statement.setString(1, scope);
+                statement.setString(2, tableName);
+                List<String> names = new ArrayList<>();
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    while (resultSet.next()) {
+                        String name = StringUtil.trim(resultSet.getString(1));
+                        if (StringUtil.isNotBlank(name)) {
+                            names.add(name);
+                        }
+                    }
+                }
+                return names;
+            }
+        } catch (Exception ex) {
+            throw new ShellException(ex);
+        }
+    }
+
     @Override
     public void executeIndexSql(String database, String schema, List<String> sqlList) {
         schema = this.scopeOf(database, schema);

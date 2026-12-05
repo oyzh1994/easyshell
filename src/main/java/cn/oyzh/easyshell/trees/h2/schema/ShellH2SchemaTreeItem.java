@@ -58,14 +58,15 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
         this.setValue(new ShellDBScopeTreeItemValue(this, this::schema, SchemaSVGGlyph::new));
     }
 
-    /**
-     * 获取模式名称
-     *
-     * @return 模式名称
-     */
-    public String schema() {
-        return this.scopeName();
-    }
+    // 旧实现：模式名改由 ShellDBSchemaTreeItem#schema() 统一自报，原文注释保留待清理
+//    /**
+//     * 获取模式名称
+//     *
+//     * @return 模式名称
+//     */
+//    public String schema() {
+//        return this.scopeName();
+//    }
 
     /**
      * 更新模式节点名称
@@ -97,11 +98,13 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
 //        return ShellI18nHelper.confirmDeleteSchema(this.schema());
 //    }
 
-    @Override
-    protected boolean dropScope() {
-        this.parent().dropSchema(this.schema());
-        return true;
-    }
+    // 旧实现：只是 parent().dropSchema(...) 的一层转发，已由 ShellDBTreeItem#dropScope()
+    // 的模板方法统一（按维度删模式或删库），原文注释保留待清理
+//    @Override
+//    protected boolean dropScope() {
+//        this.parent().dropSchema(this.schema());
+//        return true;
+//    }
 
     @Override
     protected void onDropped() {
@@ -123,15 +126,16 @@ public class ShellH2SchemaTreeItem extends ShellDBSchemaTreeItem<ShellDBScopeTre
 //        ShellH2ViewFactory.dumpData(this.client(), this.schema(), null, 1, 0);
 //    }
 
-    @Override
-    protected void runSqlFile() {
-        ShellH2ViewFactory.runSqlFile(this.client(), this.schema());
-    }
+    // 旧实现：与基类默认实现完全一致（只按作用域转发到数据页面），已由 ShellDBSchemaTreeItem#runSqlFile()/transportData() 提供，原文注释保留待清理
+//    @Override
+//    protected void runSqlFile() {
+//        ShellH2ViewFactory.runSqlFile(this.client(), this.schema());
+//    }
 
-    @Override
-    protected void transportData() {
-        ShellH2ViewFactory.transportData(this.info(), this.schema());
-    }
+//    @Override
+//    protected void transportData() {
+//        ShellH2ViewFactory.transportData(this.connect(), this.schema());
+//    }
 
     @Override
     public DBIndex newIndex() {

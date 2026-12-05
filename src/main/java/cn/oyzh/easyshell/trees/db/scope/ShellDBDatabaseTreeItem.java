@@ -2,13 +2,16 @@ package cn.oyzh.easyshell.trees.db.scope;
 
 import cn.oyzh.common.thread.Task;
 import cn.oyzh.common.thread.TaskBuilder;
+import cn.oyzh.easyshell.db.data.ShellDataViewFactory;
 import cn.oyzh.easyshell.db.index.ShellIndexTarget;
 import cn.oyzh.easyshell.db.trigger.ShellTriggerTarget;
+import cn.oyzh.easyshell.event.db.database.ShellDBDatabaseEventUtil;
 import cn.oyzh.easyshell.internal.ShellBaseClient;
 import cn.oyzh.easyshell.trees.db.ShellDBScopeItem;
 import cn.oyzh.easyshell.trees.db.ShellDBTreeItem;
 import cn.oyzh.easyshell.trees.index.ShellIndexesTreeItem;
 import cn.oyzh.easyshell.trees.trigger.ShellTriggersTreeItem;
+import cn.oyzh.easyshell.util.ShellI18nHelper;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBIndex;
@@ -79,6 +82,11 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
         return this.value == null ? null : this.value.getName();
     }
 
+    @Override
+    public String dbName() {
+        return this.scopeName();
+    }
+
     /**
      * 创建分组子节点
      * <p>
@@ -118,8 +126,11 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     /**
      * 关闭后回调
+     * <p>
+     * 默认发出数据库关闭事件，供标签页等监听方清理；方言如需额外处理可覆写并调用父实现。
      */
     protected void onClosed() {
+        ShellDBDatabaseEventUtil.databaseClosed(this);
     }
 
     /**
@@ -155,22 +166,31 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     /**
      * 删除确认文案
+     * <p>
+     * 默认按数据库名生成确认文案，方言无差异时无需覆写。
      *
      * @return 确认文案
      */
-    protected abstract String confirmDeleteMessage();
+    protected String confirmDeleteMessage() {
+        return ShellI18nHelper.confirmDeleteDatabase(this.dbName());
+    }
 
-    /**
-     * 执行删除数据库
-     *
-     * @return 是否成功
-     */
-    protected abstract boolean dropScope();
+    // 旧实现：abstract，由各方言库节点各自实现（其实都是 parent().dropDatabase() 的一层转发），
+    // 已由 ShellDBTreeItem#dropScope() 统一为「有模式维度删模式、否则删库」的模板方法，原文注释保留待清理
+//    /**
+//     * 执行删除数据库
+//     *
+//     * @return 是否成功
+//     */
+//    protected abstract boolean dropScope();
 
     /**
      * 删除后回调
+     * <p>
+     * 默认发出数据库删除事件，供标签页等监听方清理；方言如需额外处理可覆写并调用父实现。
      */
     protected void onDropped() {
+        ShellDBDatabaseEventUtil.databaseDropped(this);
     }
 
     /**
@@ -180,18 +200,40 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
 
     /**
      * 转储
+     * <p>
+     * 默认转储整个数据库，方言无差异时无需覆写。
+     * 存在模式层级时整库转储拿不到对象，必须先选模式，因此在此拦下（菜单项同时为禁用态）。
      */
-    protected abstract void dump();
+    protected void dump() {
+        if (!this.supportWholeDatabase()) {
+            this.wholeDatabaseUnsupported();
+            return;
+        }
+        ShellDataViewFactory.dumpData(this.client(), this.dbName(), null, 1);
+    }
 
     /**
      * 运行sql文件
+     * <p>
+     * 默认打开当前数据库的 SQL 文件执行页面，方言无差异时无需覆写。
      */
-    protected abstract void runSqlFile();
+    protected void runSqlFile() {
+        ShellDataViewFactory.runFile(this.client(), this.dbName());
+    }
 
     /**
      * 传输数据
+     * <p>
+     * 默认以当前数据库为源打开数据传输页面，方言无差异时无需覆写。
+     * 与转储同理，存在模式层级时整库传输不可用。
      */
-    protected abstract void transportData();
+    protected void transportData() {
+        if (!this.supportWholeDatabase()) {
+            this.wholeDatabaseUnsupported();
+            return;
+        }
+        ShellDataViewFactory.transportData(this.connect(), this.dbName());
+    }
 
     @Override
     public List<MenuItem> getMenuItems() {
@@ -202,9 +244,9 @@ public abstract class ShellDBDatabaseTreeItem<V extends RichTreeItemValue, T ext
         items.add(MenuItemHelper.editDatabase(this::editDB));
         items.add(MenuItemHelper.deleteDatabase(this::delete));
         items.add(MenuItemManager.getSeparatorMenuItem());
-        items.add(MenuItemHelper.dumpData(this::dump));
+        items.add(this.wholeDatabaseDumpMenuItem(this::dump));
         items.add(MenuItemHelper.runSqlFile(this::runSqlFile));
-        items.add(MenuItemHelper.transportData(this::transportData));
+        items.add(this.wholeDatabaseTransportMenuItem(this::transportData));
         return items;
     }
 

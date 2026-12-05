@@ -1338,7 +1338,9 @@ public class ShellOracleHelper {
                     EXECUTE IMMEDIATE '%s';
                 EXCEPTION
                     WHEN OTHERS THEN
-                        IF SQLCODE NOT IN (-942, -2289, -4043, -4080, -32794) THEN
+                        -- -942 表/视图不存在、-2289 触发器不存在、-4043/-4080/-32794 其它对象不存在、
+                        -- -1418 索引不存在（DROP INDEX 用）
+                        IF SQLCODE NOT IN (-942, -1418, -2289, -4043, -4080, -32794) THEN
                             RAISE;
                         END IF;
                 END;
@@ -1357,7 +1359,8 @@ public class ShellOracleHelper {
         while (cause != null) {
             if (cause instanceof SQLException) {
                 int errorCode = ((SQLException) cause).getErrorCode();
-                if (errorCode == 942 || errorCode == 2289 || errorCode == 4043 || errorCode == 4080) {
+                if (errorCode == 942 || errorCode == 1418 || errorCode == 2289
+                        || errorCode == 4043 || errorCode == 4080) {
                     return true;
                 }
             }

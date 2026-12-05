@@ -265,8 +265,36 @@ Treat a passing test with catalog leftovers as a failed cleanup.
 Record database restrictions with SQLCODE/SQLSTATE and test the actual diagnostic
 the user will receive.
 
-## 11. DB2 reference implementation
+## 10.1 Whole-schema dump coverage
 
+A dump that matches the tree but misses an object family is a silent data-loss defect: the
+restored database looks complete until something references the missing object.
+
+- Derive the dump's object families from the same capability list the UI uses
+  (`ShellDataCapabilities.transportObjects()` / the tree's object nodes), not from what the
+  handler happens to loop over. H2's dump used to write schema, tables, indexes, views and
+  triggers only, while the tree and transport page both expose sequences and alias
+  functions; restoring lost every sequence.
+- Order the output by dependency: sequences and functions before tables (defaults and
+  generated columns reference them), tables before indexes, views after tables, triggers
+  last.
+- Assert restoration by behaviour, not by name alone: call the restored function, take a
+  value from the restored sequence, query the restored view.
+- A single-table dump is not a schema dump: it carries no `CREATE SCHEMA`. State that in the
+  test (create the schema in the target first) instead of silently relying on it.
+- Restore into a *different* scope when the dialect supports schema rewriting (PostgreSQL and
+  SQL Server do via the dump header's `Source Schema`; DB2 and Oracle strip the qualifier
+  entirely and rely on the running connection's scope). It proves three things at once: the
+  rewrite works for quoted `"sch".` prefixes and for dialect-specific literals
+  (`pg_get_serial_sequence('"sch"."tbl"', ...)`, `OBJECT_ID(N'[sch].[tbl]')`,
+  `DBCC CHECKIDENT('\[sch\]\.')`), the trigger body follows the table, and the source scope
+  stays untouched.
+- A `CHECK` constraint is part of "coverage": assert that a restored constraint still rejects
+  an illegal value, not that its name appears in the file. Some dialects cannot recreate
+  specific constraints at all (DB2 refuses any `CHECK` that references a generated column),
+  so the *behaviour* assertion is what tells you whether the family really survived.
+
+## 11. DB2 reference implementation
 The maintained live matrix is `Db2ObjectLifecycleClientIntegrationTest`:
 
 | Method | Coverage |

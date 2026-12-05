@@ -23,6 +23,16 @@
       "domestic": true
     },
     {
+      "name": "tencent-alt",
+      "baseUrl": "https://mirrors.tencent.com/nexus/repository/maven-public",
+      "domestic": true
+    },
+    {
+      "name": "aliyun-legacy",
+      "baseUrl": "https://maven.aliyun.com/nexus/content/groups/public",
+      "domestic": true
+    },
+    {
       "name": "maven-central",
       "baseUrl": "https://repo1.maven.org/maven2",
       "domestic": false
@@ -35,6 +45,16 @@
     {
       "name": "google-central",
       "baseUrl": "https://maven-central.storage-download.googleapis.com/maven2",
+      "domestic": false
+    },
+    {
+      "name": "google-central-asia",
+      "baseUrl": "https://maven-central-asia.storage-download.googleapis.com/maven2",
+      "domestic": false
+    },
+    {
+      "name": "google-central-eu",
+      "baseUrl": "https://maven-central-eu.storage-download.googleapis.com/maven2",
       "domestic": false
     }
   ],

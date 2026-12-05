@@ -22,8 +22,8 @@ import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureDroppedEvent;
 import cn.oyzh.easyshell.event.db.procedure.ShellDBProcedureRenamedEvent;
 import cn.oyzh.easyshell.event.db.query.ShellDBQueryRenamedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaAddedEvent;
-import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
-import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
+//import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaClosedEvent;
+//import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaDroppedEvent;
 import cn.oyzh.easyshell.event.db.schema.ShellDBSchemaUpdatedEvent;
 import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDesignEvent;
 import cn.oyzh.easyshell.event.db.sequence.ShellDBSequenceDroppedEvent;
@@ -181,16 +181,17 @@ public class ShellOracleEventUtil {
         EventUtil.post(event);
     }
 
-    /**
-     * 模式关闭事件
-     *
-     * @param dbItem 数据库节点
-     */
-    public static void schemaClosed(ShellOracleSchemaTreeItem dbItem) {
-        ShellDBSchemaClosedEvent event = new ShellDBSchemaClosedEvent();
-        event.data(dbItem);
-        EventUtil.post(event);
-    }
+    // 旧实现：与 ShellDBSchemaEventUtil/ShellDBDatabaseEventUtil 的通用实现完全一致，已统一到 trees/db/scope 两个基类的默认回调，原文注释保留待清理
+//    /**
+//     * 模式关闭事件
+//     *
+//     * @param dbItem 数据库节点
+//     */
+//    public static void schemaClosed(ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBSchemaClosedEvent event = new ShellDBSchemaClosedEvent();
+//        event.data(dbItem);
+//        EventUtil.post(event);
+//    }
 
     /**
      * 模式新增事件
@@ -218,16 +219,17 @@ public class ShellOracleEventUtil {
         EventUtil.post(event);
     }
 
-    /**
-     * 模式删除事件
-     *
-     * @param dbItem 数据库节点
-     */
-    public static void schemaDropped(ShellOracleSchemaTreeItem dbItem) {
-        ShellDBSchemaDroppedEvent event = new ShellDBSchemaDroppedEvent();
-        event.data(dbItem);
-        EventUtil.post(event);
-    }
+    // 旧实现：与 ShellDBSchemaEventUtil/ShellDBDatabaseEventUtil 的通用实现完全一致，已统一到 trees/db/scope 两个基类的默认回调，原文注释保留待清理
+//    /**
+//     * 模式删除事件
+//     *
+//     * @param dbItem 数据库节点
+//     */
+//    public static void schemaDropped(ShellOracleSchemaTreeItem dbItem) {
+//        ShellDBSchemaDroppedEvent event = new ShellDBSchemaDroppedEvent();
+//        event.data(dbItem);
+//        EventUtil.post(event);
+//    }
 
 //    /**
 //     * 查询新增事件

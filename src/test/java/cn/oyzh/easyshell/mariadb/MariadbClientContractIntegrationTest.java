@@ -335,10 +335,11 @@ public class MariadbClientContractIntegrationTest {
         String tableB = "contract_narrow_b";
         client.createTable(table(tableA, "id", "name"));
         client.createTable(table(tableB, "id", "name"));
+        // MariaDB 不允许 CHECK 引用自增列，这里用普通列做约束条件
         client.executeSqlSimple(DATABASE, null, "ALTER TABLE `" + tableA
-                + "` ADD CONSTRAINT `chk_narrow_a` CHECK (`id` > 0)");
+                + "` ADD CONSTRAINT `chk_narrow_a` CHECK (`name` <> '')");
         client.executeSqlSimple(DATABASE, null, "ALTER TABLE `" + tableB
-                + "` ADD CONSTRAINT `chk_narrow_b` CHECK (`id` > 0)");
+                + "` ADD CONSTRAINT `chk_narrow_b` CHECK (`name` <> '')");
         client.executeIndexSql(DATABASE, null, List.of(
                 "CREATE INDEX `idx_narrow_a` ON `" + tableA + "` (`name`)",
                 "CREATE INDEX `idx_narrow_b` ON `" + tableB + "` (`name`)"));

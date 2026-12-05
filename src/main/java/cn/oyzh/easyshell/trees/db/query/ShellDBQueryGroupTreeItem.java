@@ -68,7 +68,7 @@ public abstract class ShellDBQueryGroupTreeItem<C extends ShellBaseClient & DBCl
      * @return 查询列表
      */
     protected List<ShellQuery> loadQueries() {
-        return ShellQueryStore.INSTANCE.list(this.info().getId(), this.queryDatabase(), this.querySchema());
+        return ShellQueryStore.INSTANCE.list(this.connect().getId(), this.queryDatabase(), this.querySchema());
     }
 
     /**
