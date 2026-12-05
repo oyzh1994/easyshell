@@ -33,6 +33,25 @@ A handler-level test proves the handler, not the page. Cover both: pass the page
 `ShellDBDataExportTable`/`ShellDataImportFile`/`ShellDataExportOptions` through
 `apply*Handler`, then assert the file the user chose and the rows the user sees.
 
+### Transport: build the object map the way the page does
+
+`ShellDBDataTransportController.collectObjects()` always puts **every** capability key into the
+map, using an empty list when nothing is checked. `ShellDataTransportSelection.contains` treats
+`null` as "legacy caller, fill in dependencies" and an empty list as "nothing selected", so a test
+that only puts the keys it cares about silently exercises the `null` path and hides selection bugs.
+
+```java
+// faithful to the page: all capability types present, unselected == empty list
+for (ShellDataObjectType type : adapter.capabilities().transportObjects()) {
+    objects.put(type, selection.getOrDefault(type, List.of()));
+}
+```
+
+Always assert the negative direction too — "I only checked the function, so the sequence must
+**not** be in the target". A handler that iterates the whole schema instead of the selection
+passes the positive assertion and only fails the negative one (PostgreSQL `transportSequences`
+did exactly this).
+
 ## Complex-type fixture
 
 Include the types the database actually supports:
@@ -195,6 +214,15 @@ Do not silently collapse NULL into `''`.
 - Format silently imports zero rows: map `xlsx` to the handler's `excel` type.
 - Provider test accidentally uses classpath: verify through a temporary isolated
   provider registry and restore the application provider afterward.
+- Unchecked objects still transported: a transport handler that iterates the whole
+  schema instead of the page selection (PostgreSQL `transportSequences` read
+  `selectSequences(...)` and never `this.sequences`) moves everything even when the
+  user cleared the list. Assert the negative direction as well; when reverting the
+  fix, the guard must go red with `expected null, but was:<PostgresqlSequence@...>`.
+- Phantom dump gap: before adding a `dump<ObjectFamily>()` step, check whether the
+  dialect's `showCreateTable` already appends that family (PostgreSQL appends
+  `CREATE [UNIQUE] INDEX`). A redundant step duplicates the statement in the dump and
+  only survives because of the preceding `DROP ... IF EXISTS`.
 
 ## Environment prerequisites
 

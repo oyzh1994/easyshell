@@ -213,8 +213,18 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
 
     /**
      * 传输独立序列，作为表默认值的依赖。
+     * <p>
+     * 页面每次都会把七类对象族全部传下来，未勾选时是空列表。若直接遍历模式内的全部序列，
+     * 会把用户没有勾选的序列一起搬走，因此这里严格按勾选范围传输；只有 {@code null}
+     * （旧入口未指定选择）才补齐模式内全部序列。
      */
     private void transportSequences() throws Exception {
+        if (this.sequences != null) {
+            for (DBDataTransportObject sequence : this.sequences) {
+                this.transportSequence(sequence.getName());
+            }
+            return;
+        }
         List<PostgresqlSequence> sourceSequences = this.sourceClient.selectSequences(
                 new DBSequenceSelectParam(this.sourceDbName, this.sourceSchema, null));
         if (CollectionUtil.isNotEmpty(sourceSequences)) {

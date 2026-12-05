@@ -282,6 +282,10 @@ restored database looks complete until something references the missing object.
   value from the restored sequence, query the restored view.
 - A single-table dump is not a schema dump: it carries no `CREATE SCHEMA`. State that in the
   test (create the schema in the target first) instead of silently relying on it.
+- Restore into a *different* scope when the dialect supports schema rewriting (PostgreSQL does
+  via the dump header's `Source Schema`). It proves three things at once: the rewrite works for
+  quoted `"sch".` prefixes and for `pg_get_serial_sequence('"sch"."tbl"', ...)` literals, the
+  trigger function body follows the table, and the source scope stays untouched.
 
 ## 11. DB2 reference implementation
 The maintained live matrix is `Db2ObjectLifecycleClientIntegrationTest`:

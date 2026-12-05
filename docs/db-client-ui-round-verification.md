@@ -67,7 +67,7 @@ ShellDBData{Export,Import,Dump,Transport,RunFile}Controller
 | --- | --- | --- | --- | --- | --- | --- |
 | MySQL | `MysqlClientContractIntegrationTest`（表/视图/索引触发器/外键/例程/事件/批量/收窄） | `MysqlComplexDataIntegrationTest`（复杂列编辑、JSON、全格式导入导出、跨库传输） | 有 | 有 | 无 | `MysqlGeneratedColumnIntegrationTest` |
 | MariaDB | `MariadbClientContractIntegrationTest` | `MariadbComplexDataIntegrationTest` | 有 | 有 | 无 | 生成列 |
-| PostgreSQL | `PostgresqlClientContractIntegrationTest`（含序列/类型/克隆/模式改名） | `PostgresqlCustomTypeIntegrationTest`、`...DataFormat*Test` | 有 | 无 | 无 | 生成列/序列/触发器体 |
+| PostgreSQL | `PostgresqlClientContractIntegrationTest`（含序列/类型/克隆/模式改名） | `PostgresqlCustomTypeIntegrationTest`、`...DataFormat*Test` | 有（含 UI 适配器入口 `PostgresqlDataWorkflowUiIntegrationTest`） | 有（同左） | 有（同左，整库/仅结构/单表 + 跨模式运行文件） | 生成列/序列/触发器体 |
 | Oracle | `OracleClientContractIntegrationTest` | `OracleComplexDataIntegrationTest`（12 例，含 UDT、虚拟列、序列、克隆） | 有 | 有 | 有（`OracleSqlLargeValueExportTest` 仅单测） | 有 |
 | SQL Server | `SqlServerClientContractIntegrationTest` | `SqlServerIntegrationTest`（18 例，含 dump/run-file/全库 dump/传输/设计） | 有 | 有 | 有 | `SqlServerDesignUiTest` |
 | DB2 | `Db2ObjectLifecycleClientIntegrationTest`（11 例全对象族） | `Db2ComplexTypeClientIntegrationTest`、`Db2TableDesignClientIntegrationTest` | 部分 | 部分 | 部分 | 有 |
@@ -90,6 +90,10 @@ ShellDBData{Export,Import,Dump,Transport,RunFile}Controller
    检查约束只有 DB2 矩阵里覆盖。
 5. **SQLite 导出路径作用域可疑**：`SQLiteDataExportHandler.exportTable` 调
    `client.selectRecords(null, null, tableName, ...)`，作用域写死 null，附加库（`ATTACH`）导出可能取错库。
+6. **传输页的「空选择」与「未指定」必须区分**：`ShellDataTransportSelection.contains` 用
+   `null` 表示旧入口未指定（回退为补齐依赖），空列表表示明确取消全部。处理器若不读选择字段
+   直接遍历全模式，就会出现「全部取消勾选仍然全量搬运」——PostgreSQL 序列命中过，
+   其余方言在逐库巡检时要逐个确认（Oracle 已确认正确）。
 
 ## 5. 每库完成定义（DoD）
 
@@ -260,7 +264,62 @@ mvn -o -Dtest='cn.oyzh.easyshell.mariadb.*Test,cn.oyzh.easyshell.data.mariadb.*T
 
 ### 6.5 PostgreSQL
 
-（待填）
+环境：127.0.0.1:15432（docker），`postgres/postgres@2026`，库 `postgres`。
+作用域用「库.模式」组合表达（`PostgresqlDataAdapter.SCOPE_SEPARATOR`），
+夹具模式 `easyshell_pg_ui`，另有传输目标 `easyshell_pg_ui_t`、还原目标 `easyshell_pg_ui_r` / `easyshell_pg_ui_s`。
+
+新增 `cn.oyzh.easyshell.data.postgresql.PostgresqlDataWorkflowUiIntegrationTest`（9 例）：
+
+| 用例 | 覆盖 |
+| --- | --- |
+| `adapterMetadataReflectsLiveSchema` | `库.模式` 作用域拆分/拼装、`scopes` 含目标模式、`defaultScope`/`version`；表/视图/序列/函数/过程/触发器/**自定义类型**七类对象族；`exportObjects` 只含物理表（不含视图）；表 5 列、视图 3 列 |
+| `exportsEveryFormatToChosenPath` | 8 种格式落到页面选定路径，SQL 校验表名，文本格式校验夹具值 |
+| `importsEveryFormatThroughAdapter` | 5 种格式回灌 `t_import_*` 后重查行数与值 |
+| `dumpsWholeSchemaAndRestoresByRunningFile` | 整库转储 → **另一模式**运行文件：表/视图/索引/触发器/序列/函数/过程/自定义类型/数据全部恢复，函数可调用，**触发器在新模式下正常触发**（审计写入被改写到新模式），源模式未被污染 |
+| `dumpStructureOnlySkipsRecords` | `dataType=1` 不写记录 |
+| `dumpSingleTableWritesOnlyThatTable` | `dumpType=2` 单表转储不含审计表，能单独还原到空模式 |
+| `transportsObjectsToAnotherSchema` | 七类对象族跨模式传输，目标模式重查 + 数据/函数行为校验 |
+| `transportOnlyMovesSelectedObjects` | **只勾函数时，序列/表/自定义类型都不能被搬走**（回归护栏） |
+| `objectFamiliesKeepBehaviorAcrossRenameAndClone` | 视图改定义/改名/克隆；序列克隆/改名（`nextval` 取值验证）；函数克隆/改名；过程克隆；触发器克隆后双触发、删克隆后单触发；唯一索引克隆后仍强制唯一；自定义类型建表引用后删表删类型；CHECK 约束拒绝非法值 |
+
+本轮修复的缺陷：
+
+1. **传输忽略序列勾选**（`ShellPostgresqlDataTransportHandler.transportSequences`）：
+   方法只遍历 `selectSequences(...)` 的**全模式**结果，从不读 `this.sequences`，
+   于是页面把序列全部取消勾选也照样全量搬运；同类问题在 Oracle 处理器里是对的
+   （只遍历 `this.sequences`）。改为：`this.sequences != null` 时严格按勾选传输
+   （空列表＝一个都不传），只有 `null`（旧入口未指定选择）才回退为「补齐全模式序列」。
+   `transportOnlyMovesSelectedObjects` 就是这条的护栏——回退该修复后该例会报
+   `unselected sequence must not be transported expected null, but was:<PostgresqlSequence@...>`。
+
+调研中被排除的**误报**（记录以免后续重复踩）：
+
+- 「整库转储丢失普通索引」：`ShellPostgresqlDataDumpHandler` 没有 `dumpIndex()`，但
+  `ShellPostgresqlClient.showCreateTable` 在表 DDL 末尾已拼出 `CREATE [UNIQUE] INDEX`，
+  转储恢复后索引确实存在。曾按此假设加了 `dumpIndex()`，实测用例全绿但会在同一份转储里
+  重复写一次 `CREATE INDEX`（靠前置 `DROP INDEX IF EXISTS` 才不报错），已回退。
+
+验证命令与结果：
+
+```bash
+mvn -o -Dtest=PostgresqlDataWorkflowUiIntegrationTest test      # 9 例通过
+mvn -o -Dtest='cn.oyzh.easyshell.postgresql.*Test,cn.oyzh.easyshell.data.postgresql.*Test' test
+# 60 例通过
+```
+
+已知限制与差异：
+
+- **导出页只列物理表**：`PostgresqlDataAdapter.exportObjects` 返回 `selectTables`，且
+  `wrapExportTable` 直接强转 `ShellDataExportTable`，视图不是该类型会 CCE，因此视图不进
+  导出列表（与 MySQL 一致；SQLite/H2 通过自建导出对象可以导视图）。视图数据目前只能走
+  传输或 SQL 编辑器导出。这是「跨方言不一致」而非本方言缺陷，若要统一需改
+  `wrapExportTable` 契约。
+- **单表转储不写 `CREATE SCHEMA`**：`dumpType=2` 的产物要求目标模式已存在（UI 上由页面
+  选定作用域保证）；整库转储同样不写 `CREATE SCHEMA`，与 H2 单表转储同类行为。
+- **整库转储会带上全模式自定义类型**：`dumpType=1/2` 都调用 `dumpType()`，单表转储里也会
+  出现模式内全部枚举/域/复合类型（不是只带表依赖的类型），属可接受的冗余。
+- 运行文件处理器按转储文件头的 `Source Schema` 重写模式限定（含 `"sch".` 双引号形式与
+  `pg_get_serial_sequence('"sch"."tbl"', ...)` 字符串字面量），因此跨模式还原可用。
 
 ### 6.6 达梦
 
