@@ -165,8 +165,9 @@ public class H2DataAdapter implements ShellDataAdapter {
         List<H2DataExportTable> list = new ArrayList<>();
         for (ShellDataExportTable table : tables) {
             if (table.getOrigin() instanceof H2DataExportTable origin) {
-                origin.setFilePath(table.getFilePath());
+                // 先设扩展名再设路径：扩展名监听器会用「桌面 + 对象名」重置路径，反序会丢掉页面选定的文件
                 origin.setExtension(table.getExtension());
+                origin.setFilePath(table.getFilePath());
                 for (int i = 0; i < table.getColumns().size(); i++) {
                     ((H2DataExportColumn) table.getColumns().get(i)).setSelected(table.getColumnSelected().get(i));
                 }
@@ -175,8 +176,8 @@ public class H2DataAdapter implements ShellDataAdapter {
             }
             H2DataExportTable exportTable = new H2DataExportTable();
             exportTable.setName(table.getName());
-            exportTable.setFilePath(table.getFilePath());
             exportTable.setExtension(table.getExtension());
+            exportTable.setFilePath(table.getFilePath());
             List<H2DataExportColumn> columns = new ArrayList<>();
             for (DBColumn column : table.getColumns()) {
                 columns.add((H2DataExportColumn) column);

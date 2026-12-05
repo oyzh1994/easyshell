@@ -16,6 +16,23 @@ Allowed for business assertions:
 Direct JDBC is reserved for proving a server limitation, constructing an external
 failure, or inspecting behavior the client intentionally does not expose.
 
+## Data-workflow UI entry
+
+Import/export/dump/run-file/transport now reach the database through the page adapters, not
+by calling a dialect handler directly:
+
+```
+controller/db/data/ShellDBData*Controller
+  → ShellDataAdapters.of(client)            // one adapter per dialect
+  → adapter.scopes/objects/exportObjects/columns/version/defaultScope
+  → adapter.create*Handler(client, scope) + adapter.apply*Handler(...)
+  → Data*Handler.doAction()
+```
+
+A handler-level test proves the handler, not the page. Cover both: pass the page's
+`ShellDBDataExportTable`/`ShellDataImportFile`/`ShellDataExportOptions` through
+`apply*Handler`, then assert the file the user chose and the rows the user sees.
+
 ## Complex-type fixture
 
 Include the types the database actually supports:
@@ -453,8 +470,20 @@ fail inside fx-db rather than in the dialect client. Check these first.
   every client, and the removed wide signature does not. `getMethod` on a removed signature
   otherwise passes silently when a deprecated shim is left behind.
 
-## Commands
+- Exported file lands on the Desktop instead of the path the user picked (SQLite/H2 data
+  adapters): `convertTables` called `setFilePath(...)` before `setExtension(...)`, and the
+  extension property listener recomputes the path as `~/Desktop/<name>.<ext>` for file
+  databases. Set the extension first, then the file path. Assert the export through
+  `ShellDataAdapter.applyExportHandler` + `doAction()` and check `Files.exists(chosenPath)`;
+  a handler-level test bypasses this conversion and stays green.
+- Statements after `dropTrigger`/`executeIndexSql` are invisible to other pooled connections:
+  the shared `DBClient.executeSqlList` set `autoCommit=false`, committed, and never restored
+  it, so the caller's connection stayed in a manual transaction. Manage the boundary only
+  when the caller was in auto-commit and restore it in `finally`. Symptom in tests is an
+  order dependency: `selectColumns` on a table created by the previous test returns an empty
+  list, while the same test passes when run alone.
 
+## Commands
 Use targeted tests during development:
 
 ```bash
