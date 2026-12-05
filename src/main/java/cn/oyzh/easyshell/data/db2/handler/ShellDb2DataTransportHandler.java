@@ -30,7 +30,6 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.record.DBRecordData;
-import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -228,8 +227,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
 
     private void dropTargetType(String typeName) throws Exception {
         if (this.targetClient.existObject(this.targetSchema, typeName, "TYPE")) {
-            this.targetClient.executeSqlSimple(null, this.targetSchema,
-                    "DROP TYPE " + DBUtil.wrap(typeName, DBDialect.DB2) + " FORCE");
+            this.targetClient.dropTypeIfExists(null, this.targetSchema, typeName, "TYPE", false);
             this.message("Drop Type " + typeName);
         } else {
             this.message("Skip Drop Type " + typeName);
@@ -511,8 +509,7 @@ public class ShellDb2DataTransportHandler extends DBDataTransportHandler<String>
 
     private void dropTargetObject(String objectType, String objectName, String objectLabel) throws Exception {
         if (this.targetClient.existObject(this.targetSchema, objectName, objectType)) {
-            String dropSql = "DROP " + objectType + " " + DBUtil.wrap(objectName, DBDialect.DB2) + ";";
-            this.targetClient.executeSqlSimple(null, this.targetSchema, dropSql);
+            this.targetClient.dropObjectIfExists(null, this.targetSchema, objectName, objectType);
             this.message("Drop " + objectLabel + " " + objectName);
         } else {
             this.message("Skip Drop " + objectLabel + " " + objectName);

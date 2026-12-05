@@ -214,6 +214,17 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 开启/关闭外键约束检查
+     *
+     * @param database 库名称，可为空
+     * @param enabled  是否启用
+     */
+    @Override
+    public void setForeignKeyChecks(String database, boolean enabled) {
+        this.executeSqlSimple(database, null, "SET FOREIGN_KEY_CHECKS = " + (enabled ? 1 : 0) + ";");
+    }
+
+    /**
      * 关闭对象
      */
     @Override
@@ -711,10 +722,11 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public List<MariadbTable> selectTables(DBTableSelectParam param) {
         try {
             String dbName = param.getDbName();
+            String tableNameFilter = param.getTableName();
             List<MariadbTable> tables = new ArrayList<>();
             Connection connection = this.connection(dbName, null);
-            //if (param.isFull()) {
-            String sql = """
+            // 库是必备条件，表名按参数可选收窄（表设计页签按名称取单表时使用）。
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         `AUTO_INCREMENT`, `ROW_FORMAT`, `TABLE_COLLATION`, `TABLE_NAME`, `TABLE_COMMENT`, `ENGINE`
                     FROM
@@ -723,10 +735,16 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                         `TABLE_SCHEMA` = ?
                     AND
                         `TABLE_TYPE` != 'VIEW'
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = connection.prepareStatement(sql);
+                    """);
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql.append(" AND `TABLE_NAME` = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, dbName);
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(2, tableNameFilter);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             while (resultSet.next()) {
@@ -1341,8 +1359,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public List<MariadbView> selectViews(DBViewSelectParam param) {
         try {
             String dbName = param.getDbName();
+            String viewNameFilter = param.getViewName();
             List<MariadbView> list = new ArrayList<>();
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         t.`TABLE_NAME`,
                         t.`TABLE_COMMENT`,
@@ -1362,11 +1381,18 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                         t.`TABLE_TYPE` = 'VIEW'
                     AND
                         t.`TABLE_SCHEMA` = ?
-                    """;
-            this.printSql(sql);
+                    """);
+            // 视图名按参数可选收窄
+            if (StringUtil.isNotBlank(viewNameFilter)) {
+                sql.append(" AND t.`TABLE_NAME` = ?");
+            }
+            this.printSql(sql.toString());
             Connection connection = this.connection(dbName, null);
-            PreparedStatement statement = connection.prepareStatement(sql);
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, dbName);
+            if (StringUtil.isNotBlank(viewNameFilter)) {
+                statement.setString(2, viewNameFilter);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -1990,10 +2016,11 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public List<MariadbCheck> selectChecks(DBCheckSelectParam param) {
         String database = param.getDbName();
         String schema = param.getSchema();
+        String checkName = param.getCheckName();
         String tableName = param.getTableName();
         String dbName = this.scopeOf(database, schema);
         if (!this.isSupportCheckFeature()) {
-            return null;
+            return List.of();
         }
         try {
             // String sql = """
@@ -2027,13 +2054,26 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                         tc.CONSTRAINT_TYPE = 'CHECK'
                     AND
                         tc.CONSTRAINT_SCHEMA = ?
-                    AND
-                        tc.TABLE_NAME = ?;
                     """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(database, schema).prepareStatement(sql);
-            statement.setString(1, dbName);
-            statement.setString(2, tableName);
+            // 表名与检查名均为可选条件，两者都为空时查询作用域下全部检查约束
+            StringBuilder sqlBuilder = new StringBuilder(sql);
+            if (StringUtil.isNotBlank(tableName)) {
+                sqlBuilder.append(" AND tc.TABLE_NAME = ?");
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                sqlBuilder.append(" AND tc.CONSTRAINT_NAME = ?");
+            }
+            sqlBuilder.append(" ORDER BY tc.TABLE_NAME, tc.CONSTRAINT_NAME");
+            this.printSql(sqlBuilder.toString());
+            PreparedStatement statement = this.connection(database, schema).prepareStatement(sqlBuilder.toString());
+            int index = 1;
+            statement.setString(index++, dbName);
+            if (StringUtil.isNotBlank(tableName)) {
+                statement.setString(index++, tableName);
+            }
+            if (StringUtil.isNotBlank(checkName)) {
+                statement.setString(index, checkName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBUtil.printMetaData(resultSet);
             List<MariadbCheck> checks = new ArrayList<>();
@@ -2044,7 +2084,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                 check.setName(name);
                 check.setClause(clause);
                 check.setDbName(dbName);
-                check.setTableName(tableName);
+                check.setTableName(resultSet.getString("TABLE_NAME"));
                 checks.add(check);
             }
             IOUtil.close(resultSet);
@@ -2243,6 +2283,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public List<MariadbIndex> selectIndexes(DBIndexSelectParam param) {
         String dbName = param.getScope();
         String indexName = param.getIndexName();
+        String tableNameFilter = param.getTableName();
         try {
             String sql = """
                     SELECT
@@ -2259,6 +2300,10 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                     WHERE
                         TABLE_SCHEMA = ?
                     """;
+            // 表名与索引名均为可选条件，按 AND 组合；只给索引名时不排除主键索引
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql += " AND TABLE_NAME = ?";
+            }
             if (StringUtil.isNotBlank(indexName)) {
                 sql += " AND INDEX_NAME = ?";
             } else {
@@ -2269,8 +2314,12 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
             Connection connection = this.connection(dbName, null);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, dbName);
+            int paramIndex = 2;
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(paramIndex++, tableNameFilter);
+            }
             if (StringUtil.isNotBlank(indexName)) {
-                statement.setString(2, indexName);
+                statement.setString(paramIndex, indexName);
             }
             ResultSet resultSet = statement.executeQuery();
             Map<String, MariadbIndex> indexMap = new HashMap<>();
@@ -2474,43 +2523,38 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public DBObjects<MariadbTrigger> selectTriggers(DBTriggerSelectParam param) {
         try {
             String dbName = param.getDbName();
+            String tableNameFilter = param.getTableName();
+            String triggerName = param.getTriggerName();
             PreparedStatement statement;
             Connection connection = this.connection(dbName, null);
-            if (param.getTableName() == null) {
-                String sql = """
-                        SELECT
-                            TRIGGER_NAME,
-                            ACTION_TIMING,
-                            ACTION_STATEMENT,
-                            EVENT_MANIPULATION,
-                            EVENT_OBJECT_TABLE
-                        FROM
-                            INFORMATION_SCHEMA.TRIGGERS
-                        WHERE
-                            TRIGGER_SCHEMA = ?
-                        """;
-                this.printSql(sql);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, dbName);
-            } else {
-                String sql = """
-                        SELECT
-                            TRIGGER_NAME,
-                            ACTION_TIMING,
-                            ACTION_STATEMENT,
-                            EVENT_OBJECT_TABLE,
-                            EVENT_MANIPULATION
-                        FROM
-                            INFORMATION_SCHEMA.TRIGGERS
-                        WHERE
-                            TRIGGER_SCHEMA = ?
-                        AND
-                            EVENT_OBJECT_TABLE = ?
-                        """;
-                this.printSql(sql);
-                statement = connection.prepareStatement(sql);
-                statement.setString(1, dbName);
-                statement.setString(2, param.getTableName());
+            // 表名与触发器名均为可选条件，按 AND 组合；都为空时查询库下全部触发器
+            StringBuilder sql = new StringBuilder("""
+                    SELECT
+                        TRIGGER_NAME,
+                        ACTION_TIMING,
+                        ACTION_STATEMENT,
+                        EVENT_MANIPULATION,
+                        EVENT_OBJECT_TABLE
+                    FROM
+                        INFORMATION_SCHEMA.TRIGGERS
+                    WHERE
+                        TRIGGER_SCHEMA = ?
+                    """);
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql.append(" AND EVENT_OBJECT_TABLE = ?");
+            }
+            if (StringUtil.isNotBlank(triggerName)) {
+                sql.append(" AND TRIGGER_NAME = ?");
+            }
+            this.printSql(sql.toString());
+            statement = connection.prepareStatement(sql.toString());
+            int paramIndex = 1;
+            statement.setString(paramIndex++, dbName);
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(paramIndex++, tableNameFilter);
+            }
+            if (StringUtil.isNotBlank(triggerName)) {
+                statement.setString(paramIndex, triggerName);
             }
 
             ResultSet resultSet = statement.executeQuery();
@@ -2716,8 +2760,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public List<MariadbFunction> selectFunctions(DBFunctionSelectParam param) {
         try {
             String dbName = param.getDbName();
+            String functionName = param.getFunctionName();
             List<MariadbFunction> list = new ArrayList<>();
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         `ROUTINE_NAME`,
                         `SECURITY_TYPE`,
@@ -2729,10 +2774,17 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                         `ROUTINE_SCHEMA` = ?
                     AND
                         `ROUTINE_TYPE` = 'FUNCTION'
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql);
+                    """);
+            // 函数名按参数可选收窄
+            if (StringUtil.isNotBlank(functionName)) {
+                sql.append(" AND `ROUTINE_NAME` = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql.toString());
             statement.setString(1, dbName);
+            if (StringUtil.isNotBlank(functionName)) {
+                statement.setString(2, functionName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -2845,8 +2897,9 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
     public List<MariadbProcedure> selectProcedures(DBProcedureSelectParam param) {
         try {
             String dbName = param.getDbName();
+            String procedureName = param.getProcedureName();
             List<MariadbProcedure> list = new ArrayList<>();
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         `ROUTINE_NAME`,
                         `SECURITY_TYPE`,
@@ -2858,10 +2911,17 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
                         `ROUTINE_SCHEMA` = ?
                     AND
                         `ROUTINE_TYPE` = 'PROCEDURE'
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql);
+                    """);
+            // 过程名按参数可选收窄
+            if (StringUtil.isNotBlank(procedureName)) {
+                sql.append(" AND `ROUTINE_NAME` = ?");
+            }
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.connection(dbName, null).prepareStatement(sql.toString());
             statement.setString(1, dbName);
+            if (StringUtil.isNotBlank(procedureName)) {
+                statement.setString(2, procedureName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据

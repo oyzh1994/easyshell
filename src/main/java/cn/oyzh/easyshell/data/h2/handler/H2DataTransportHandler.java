@@ -114,8 +114,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
             throw new IllegalArgumentException("Source H2 table does not exist: " + sourceTableName);
         }
         List<H2Column> columns = this.sourceClient.selectColumns(new DBColumnSelectParam(this.sourceDatabase, sourceSchema, sourceTableName));
-        this.targetClient.executeSqlSimple("DROP TABLE IF EXISTS "
-                + H2GeneratorUtil.qualified(targetSchema, targetTableName));
+        this.targetClient.dropTableIfExists(null, targetSchema, targetTableName);
         String definition = this.sourceClient.showCreate(sourceSchema, sourceTableName);
         if (definition == null || definition.isBlank()) {
             throw new IllegalArgumentException("Source H2 table definition is empty: " + sourceTableName);
@@ -173,8 +172,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
             throw new IllegalArgumentException("Source H2 view does not exist: " + viewName);
         }
         definition = this.requalifySchema(definition, sourceSchema, targetSchema);
-        this.targetClient.executeSqlSimple("DROP VIEW IF EXISTS "
-                + H2GeneratorUtil.qualified(targetSchema, targetViewName));
+        this.targetClient.dropViewIfExists(null, targetSchema, targetViewName);
         this.targetClient.executeSqlSimple(null, targetSchema,
                 H2ViewCreateSqlGenerator.createView(targetSchema, targetViewName, definition));
     }
@@ -210,7 +208,7 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
      * @param type         依赖类型，index 或 trigger
      */
     private void transportDependencies(String sourceSchema, String targetSchema,
-                                       String objectName, String type) {
+                                       String objectName, String type) throws Exception {
         if (StringUtil.equalsIgnoreCase(type, "index")) {
             for (H2Index index : this.sourceClient.<H2Index>selectIndexes(null, sourceSchema, objectName)) {
                 this.transportDependency(sourceSchema, targetSchema, "INDEX",
@@ -237,13 +235,11 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
      * @param sql          对象定义
      */
     private void transportDependency(String sourceSchema, String targetSchema,
-                                     String type, String name, String sql) {
+                                     String type, String name, String sql) throws Exception {
         if (StringUtil.isBlank(sql)) {
             return;
         }
-        this.targetClient.executeSqlSimple(null, targetSchema,
-                "DROP " + type + " IF EXISTS "
-                        + H2GeneratorUtil.qualified(targetSchema, name));
+        this.targetClient.dropObjectIfExists(null, targetSchema, name, type);
         String dependencySource = H2SqlSchemaRewriter.firstQualifiedSchema(sql);
         if (dependencySource == null) {
             dependencySource = sourceSchema;

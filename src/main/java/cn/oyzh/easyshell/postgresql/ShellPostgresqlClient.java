@@ -1914,8 +1914,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
+            String viewName = param.getViewName();
             List<PostgresqlView> list = new ArrayList<>();
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         C.RELNAME AS "VIEW_NAME",
                         CASE WHEN V.IS_UPDATABLE = 'YES' THEN 'N' ELSE 'Y' END AS "READ_ONLY",
@@ -1932,14 +1933,19 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         N.NSPNAME = ?
                     AND
                         C.RELKIND = 'v'
-                    ORDER BY
-                        C.RELNAME
-                    """;
-
-            this.printSql(sql);
+                    """);
+            // 视图名按参数可选收窄
+            if (StringUtil.isNotBlank(viewName)) {
+                sql.append(" AND C.RELNAME = ?");
+            }
+            sql.append(" ORDER BY C.RELNAME");
+            this.printSql(sql.toString());
             Connection connection = this.getConnManager().connection(database, null);
-            PreparedStatement statement = connection.prepareStatement(sql);
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(viewName)) {
+                statement.setString(2, viewName);
+            }
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
             DBUtil.printMetaData(resultSet);
@@ -3184,6 +3190,7 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         String database = param.getDbName();
         String schema = param.getScope();
         String indexName = param.getIndexName();
+        String tableNameFilter = param.getTableName();
         try {
             Connection connection = this.getConnManager().connection(database, null);
             String sql = """
@@ -3211,6 +3218,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                     WHERE
                         N.NSPNAME = ?
                     """;
+            // 表名与索引名均为可选条件，按 AND 组合
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql += " AND TC.RELNAME = ?";
+            }
             if (StringUtil.isNotBlank(indexName)) {
                 sql += " AND IC.RELNAME = ?";
             } else {
@@ -3230,8 +3241,12 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
+            int paramIndex = 2;
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(paramIndex++, tableNameFilter);
+            }
             if (StringUtil.isNotBlank(indexName)) {
-                statement.setString(2, indexName);
+                statement.setString(paramIndex, indexName);
             }
             ResultSet resultSet = statement.executeQuery();
             Map<String, PostgresqlIndex> indexMap = new HashMap<>();
@@ -3898,6 +3913,85 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 删除类型（不存在时跳过，可要求级联删除依赖对象）
+     * <p>
+     * PostgreSQL 在重建类型前，目标端可能仍有表引用该类型，
+     * 此时必须追加 {@code CASCADE} 才能删除成功。
+     *
+     * @param database   库名称，可为空
+     * @param schema     模式名称
+     * @param typeName   类型名称
+     * @param objectType 对象类型
+     * @param cascade    是否删除依赖对象
+     */
+    @Override
+    public void dropTypeIfExists(String database, String schema, String typeName, String objectType, boolean cascade) {
+        if (StringUtil.isBlank(typeName)) {
+            return;
+        }
+        if (!this.existType(database, schema, typeName)) {
+            return;
+        }
+        if (!cascade) {
+            this.dropType(database, schema, typeName, objectType);
+            return;
+        }
+        String keyword = StringUtil.equalsIgnoreCase(objectType, PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN) ? "DOMAIN" : "TYPE";
+        String sql = "DROP " + keyword + " IF EXISTS "
+                + DBUtil.wrap(schema, typeName, DBDialect.POSTGRESQL) + " CASCADE";
+        this.executeTypeSql(database, schema, List.of(sql));
+    }
+
+    /**
+     * 删除对象（不存在时跳过，可要求级联删除依赖对象）
+     * <p>
+     * PostgreSQL 删除表、视图、序列时若存在依赖对象必须显式 {@code CASCADE}，
+     * 否则删除失败；其余对象类型沿用基类语义。
+     *
+     * @param database   库名称，可为空
+     * @param schema     模式名称
+     * @param objectName 对象名称
+     * @param objectType 对象类型
+     * @param cascade    是否删除依赖对象
+     * @throws Exception 异常
+     */
+    @Override
+    public void dropObjectIfExists(String database, String schema, String objectName, String objectType, boolean cascade) throws Exception {
+        if (!cascade || StringUtil.isBlank(objectName) || StringUtil.isBlank(objectType)) {
+            DBClient.super.dropObjectIfExists(database, schema, objectName, objectType, cascade);
+            return;
+        }
+        String type = objectType.toUpperCase();
+        if (!"TABLE".equals(type) && !"VIEW".equals(type) && !"SEQUENCE".equals(type)) {
+            DBClient.super.dropObjectIfExists(database, schema, objectName, objectType, cascade);
+            return;
+        }
+        String sql = "DROP " + type + " IF EXISTS "
+                + DBUtil.wrap(schema, objectName, DBDialect.POSTGRESQL) + " CASCADE";
+        this.executeSqlSimple(database, schema, sql);
+    }
+
+    /**
+     * 重置序列的下一个取值
+     *
+     * @param database     库名称，可为空
+     * @param schema       模式名称
+     * @param sequenceName 序列名称
+     * @param nextValue    下一个取值
+     */
+    @Override
+    public void restartSequence(String database, String schema, String sequenceName, BigInteger nextValue) {
+        if (StringUtil.isBlank(sequenceName) || nextValue == null) {
+            return;
+        }
+        String sequence = DBUtil.wrap(schema, sequenceName, DBDialect.POSTGRESQL);
+        String sequenceLiteral = DBUtil.wrapData(sequence, DBDialect.POSTGRESQL).toString();
+        // is_called=false 表示该值由下一次 nextval 返回
+        this.executeSqlSimple(database, schema,
+                "SELECT setval(" + sequenceLiteral + "::regclass, " + nextValue + ", false);");
+    }
+
+    /**
      * 查询建类型语句（指定库）
      *
      * @param database 库名称
@@ -4002,9 +4096,10 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
+            String sequenceName = param.getSequenceName();
             PreparedStatement statement;
             Connection connection = this.getConnManager().connection(database, null);
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         S.SCHEMANAME AS "SEQUENCE_OWNER",
                         S.SEQUENCENAME AS "SEQUENCE_NAME",
@@ -4032,12 +4127,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                             AND D.REFCLASSID = 'pg_class'::REGCLASS
                             AND D.REFOBJSUBID > 0
                         )
-                    ORDER BY
-                        S.SEQUENCENAME
-                    """;
-            this.printSql(sql);
-            statement = connection.prepareStatement(sql);
+                    """);
+            // 序列名按参数可选收窄
+            if (StringUtil.isNotBlank(sequenceName)) {
+                sql.append(" AND S.SEQUENCENAME = ?");
+            }
+            sql.append(" ORDER BY S.SEQUENCENAME");
+            this.printSql(sql.toString());
+            statement = connection.prepareStatement(sql.toString());
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(sequenceName)) {
+                statement.setString(2, sequenceName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBObjects<PostgresqlSequence> list = new DBObjects<>();
             while (resultSet.next()) {
@@ -4545,8 +4646,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
+            String functionName = param.getFunctionName();
             List<PostgresqlFunction> list = new ArrayList<>();
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         P.OID AS "OID",
                         P.PRONAME AS "ROUTINE_NAME",
@@ -4576,12 +4678,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                             AND D.REFCLASSID = 'pg_type'::REGCLASS
                             AND D.DEPTYPE = 'i'
                         )
-                    ORDER BY
-                        P.PRONAME, P.OID
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
+                    """);
+            // 函数名按参数可选收窄
+            if (StringUtil.isNotBlank(functionName)) {
+                sql.append(" AND P.PRONAME = ?");
+            }
+            sql.append(" ORDER BY P.PRONAME, P.OID");
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql.toString());
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(functionName)) {
+                statement.setString(2, functionName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -4741,8 +4849,9 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             String database = param.getDbName();
+            String procedureName = param.getProcedureName();
             List<PostgresqlProcedure> list = new ArrayList<>();
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         P.OID AS "OID",
                         P.PRONAME AS "ROUTINE_NAME",
@@ -4759,12 +4868,18 @@ public class ShellPostgresqlClient implements ShellBaseClient, DBClient {
                         N.NSPNAME = ?
                     AND
                         P.PROKIND = 'p'
-                    ORDER BY
-                        P.PRONAME, P.OID
-                    """;
-            this.printSql(sql);
-            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql);
+                    """);
+            // 过程名按参数可选收窄
+            if (StringUtil.isNotBlank(procedureName)) {
+                sql.append(" AND P.PRONAME = ?");
+            }
+            sql.append(" ORDER BY P.PRONAME, P.OID");
+            this.printSql(sql.toString());
+            PreparedStatement statement = this.getConnManager().connection(database, null).prepareStatement(sql.toString());
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(procedureName)) {
+                statement.setString(2, procedureName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据

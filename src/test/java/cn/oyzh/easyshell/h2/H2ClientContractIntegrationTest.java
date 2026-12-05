@@ -1,6 +1,7 @@
 package cn.oyzh.easyshell.h2;
 
 import cn.oyzh.easyshell.domain.ShellConnect;
+import cn.oyzh.easyshell.h2.check.H2Check;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.index.H2Index;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
@@ -13,16 +14,19 @@ import cn.oyzh.fx.db.DBIndexBase;
 import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggerBase;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import cn.oyzh.fx.db.param.DBViewSelectParam;
 import org.junit.AfterClass;
+import org.junit.Assume;
 import org.junit.BeforeClass;
 import org.junit.Test;
 
@@ -33,6 +37,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -55,7 +60,12 @@ public class H2ClientContractIntegrationTest {
     public static void setUp() throws Throwable {
         ShellJdbcDriverContextHolder.initialize();
         tempDir = Files.createTempDirectory("easyshell-h2-contract-");
-        client = openClient(tempDir.resolve("contract-db"));
+        try {
+            client = openClient(tempDir.resolve("contract-db"));
+        } catch (Throwable ex) {
+            // 缺少 H2 驱动包或 JavaFX 运行环境时跳过，避免把环境缺失算作断言失败
+            Assume.assumeNoException("H2 client is not available", ex);
+        }
         client.executeSqlSimple("CREATE SCHEMA " + SCHEMA);
     }
 
@@ -222,6 +232,118 @@ public class H2ClientContractIntegrationTest {
         String count = client.queryString(null, SCHEMA, "SELECT COUNT(*) FROM " + SCHEMA + "." + tableName);
         assertTrue(count, "2".equals(count));
         client.dropTable(null, SCHEMA, tableName);
+    }
+
+    /**
+     * 参数入口语义：非空字段必须参与收窄，空字段不得拼成固定谓词。
+     * <p>
+     * 每类对象准备两张表各一个同名结构对象，分别校验「只给名称」「只给表名」
+     * 「名称 + 表名组合（命中/不命中）」「全部为空」四种入参。
+     */
+    @Test
+    public void paramEntriesHonorNarrowing() throws Exception {
+        String tableA = "CONTRACT_NARROW_A";
+        String tableB = "CONTRACT_NARROW_B";
+        client.createTable(table(tableA, "ID", "NAME"));
+        client.createTable(table(tableB, "ID", "NAME"));
+        client.executeSqlSimple(null, SCHEMA, "ALTER TABLE " + SCHEMA + "." + tableA
+                + " ADD CONSTRAINT CHK_NARROW_A CHECK (ID > 0)");
+        client.executeSqlSimple(null, SCHEMA, "ALTER TABLE " + SCHEMA + "." + tableB
+                + " ADD CONSTRAINT CHK_NARROW_B CHECK (ID > 0)");
+        client.executeIndexSql(null, SCHEMA, List.of(
+                "CREATE INDEX IDX_NARROW_A ON " + SCHEMA + "." + tableA + " (NAME)",
+                "CREATE INDEX IDX_NARROW_B ON " + SCHEMA + "." + tableB + " (NAME)"));
+        client.executeSqlSimple(null, SCHEMA, trigger("TRG_NARROW_A", tableA).toCreateSql(tableA));
+        client.executeSqlSimple(null, SCHEMA, trigger("TRG_NARROW_B", tableB).toCreateSql(tableB));
+        client.createView(view("CONTRACT_NARROW_VIEW_A", tableA));
+        client.createView(view("CONTRACT_NARROW_VIEW_B", tableB));
+
+        // 表：只给表名 → 只查该表；不给表名 → 查作用域下全部
+        DBTableSelectParam tableByName = new DBTableSelectParam(null, SCHEMA);
+        tableByName.setTableName(tableA);
+        List<H2Table> narrowedTables = client.selectTables(tableByName);
+        assertEquals(narrowedTables.toString(), 1, narrowedTables.size());
+        assertEquals(tableA, narrowedTables.get(0).getName());
+        List<H2Table> allTables = client.selectTables(new DBTableSelectParam(null, SCHEMA));
+        assertTrue(allTables.toString(), allTables.stream().anyMatch(item -> tableA.equalsIgnoreCase(item.getName())));
+        assertTrue(allTables.toString(), allTables.stream().anyMatch(item -> tableB.equalsIgnoreCase(item.getName())));
+
+        // 索引：只给表名 → 该表全部索引；只给名称 → 单条；两者组合 → AND；不匹配 → 空
+        DBIndexSelectParam indexByTable = new DBIndexSelectParam(null, SCHEMA, null);
+        indexByTable.setTableName(tableA);
+        List<H2Index> tableIndexes = client.selectIndexes(indexByTable);
+        assertTrue(tableIndexes.toString(), tableIndexes.stream().anyMatch(item -> "IDX_NARROW_A".equalsIgnoreCase(item.getName())));
+        assertTrue(tableIndexes.toString(), tableIndexes.stream().noneMatch(item -> "IDX_NARROW_B".equalsIgnoreCase(item.getName())));
+        List<H2Index> indexByName = client.selectIndexes(new DBIndexSelectParam(null, SCHEMA, "IDX_NARROW_B"));
+        assertEquals(indexByName.toString(), 1, indexByName.size());
+        assertEquals(tableB, indexByName.get(0).getTableName());
+        DBIndexSelectParam indexCombo = new DBIndexSelectParam(null, SCHEMA, "IDX_NARROW_A");
+        indexCombo.setTableName(tableA);
+        assertEquals(1, client.selectIndexes(indexCombo).size());
+        DBIndexSelectParam indexMismatch = new DBIndexSelectParam(null, SCHEMA, "IDX_NARROW_A");
+        indexMismatch.setTableName(tableB);
+        assertTrue(client.selectIndexes(indexMismatch).toString(), client.selectIndexes(indexMismatch).isEmpty());
+
+        // 触发器：同上四种组合
+        List<H2Trigger> tableTriggers = client.selectTriggers(DBTriggerSelectParam.of(null, SCHEMA, tableA));
+        assertTrue(tableTriggers.toString(), tableTriggers.stream().anyMatch(item -> "TRG_NARROW_A".equalsIgnoreCase(item.getName())));
+        assertTrue(tableTriggers.toString(), tableTriggers.stream().noneMatch(item -> "TRG_NARROW_B".equalsIgnoreCase(item.getName())));
+        List<H2Trigger> triggerByName = client.selectTriggers(new DBTriggerSelectParam(null, SCHEMA, "TRG_NARROW_B"));
+        assertEquals(triggerByName.toString(), 1, triggerByName.size());
+        DBTriggerSelectParam triggerMismatch = new DBTriggerSelectParam(null, SCHEMA, "TRG_NARROW_A");
+        triggerMismatch.setTableName(tableB);
+        assertTrue(client.selectTriggers(triggerMismatch).toString(), client.selectTriggers(triggerMismatch).isEmpty());
+
+        // 检查约束：只给表名 / 只给约束名 / 组合不匹配
+        List<H2Check> tableChecks = client.selectChecks(new DBCheckSelectParam(null, SCHEMA, tableA));
+        assertTrue(tableChecks.toString(), tableChecks.stream().anyMatch(item -> "CHK_NARROW_A".equalsIgnoreCase(item.getName())));
+        assertTrue(tableChecks.toString(), tableChecks.stream().noneMatch(item -> "CHK_NARROW_B".equalsIgnoreCase(item.getName())));
+        DBCheckSelectParam checkByName = new DBCheckSelectParam(null, SCHEMA, null);
+        checkByName.setCheckName("CHK_NARROW_B");
+        List<H2Check> checkResult = client.selectChecks(checkByName);
+        assertEquals(checkResult.toString(), 1, checkResult.size());
+        assertEquals(tableB, checkResult.get(0).getTableName());
+        DBCheckSelectParam checkMismatch = new DBCheckSelectParam(null, SCHEMA, tableA);
+        checkMismatch.setCheckName("CHK_NARROW_B");
+        assertTrue(client.selectChecks(checkMismatch).toString(), client.selectChecks(checkMismatch).isEmpty());
+
+        // 视图：只给名称 → 单条；不给名称 → 全部
+        List<H2View> viewByName = client.selectViews(new DBViewSelectParam(null, SCHEMA, "CONTRACT_NARROW_VIEW_B"));
+        assertEquals(viewByName.toString(), 1, viewByName.size());
+        List<H2View> allViews = client.selectViews(new DBViewSelectParam(null, SCHEMA, null));
+        assertTrue(allViews.toString(), allViews.stream().anyMatch(item -> "CONTRACT_NARROW_VIEW_A".equalsIgnoreCase(item.getName())));
+
+        // 不存在则跳过：任何类型都不应抛异常
+        client.dropTableIfExists(null, SCHEMA, "CONTRACT_NARROW_MISSING");
+        client.dropViewIfExists(null, SCHEMA, "CONTRACT_NARROW_MISSING");
+        client.dropIndexIfExists(null, SCHEMA, "IDX_NARROW_MISSING");
+        client.dropObjectIfExists(null, SCHEMA, "CONTRACT_NARROW_MISSING", "TABLE");
+        client.dropObjectIfExists(null, SCHEMA, "CONTRACT_NARROW_MISSING", "TRIGGER");
+
+        // 按对象类型分派删除：存在则删除
+        client.dropObjectIfExists(null, SCHEMA, "IDX_NARROW_A", "INDEX");
+        assertFalse(client.existIndex(null, SCHEMA, "IDX_NARROW_A"));
+        client.dropObjectIfExists(null, SCHEMA, "CONTRACT_NARROW_VIEW_B", "VIEW");
+        assertFalse(client.existView(null, SCHEMA, "CONTRACT_NARROW_VIEW_B"));
+        client.dropObjectIfExists(null, SCHEMA, "TRG_NARROW_B", "TRIGGER");
+        assertFalse(client.existTrigger(null, SCHEMA, "TRG_NARROW_B"));
+
+        client.dropTable(null, SCHEMA, tableB);
+        client.dropTable(null, SCHEMA, tableA);
+    }
+
+    private static H2Trigger trigger(String triggerName, String tableName) {
+        H2Trigger trigger = new H2Trigger(triggerName);
+        trigger.setPolicy("BEFORE INSERT");
+        trigger.setDefinition("SELECT 1;");
+        return trigger;
+    }
+
+    private static DBViewCreateParam<H2View> view(String viewName, String tableName) {
+        H2View view = new H2View(viewName);
+        view.setDbName(SCHEMA);
+        view.setDefinition("SELECT ID, NAME FROM " + SCHEMA + "." + tableName);
+        return new DBViewCreateParam<>(view);
     }
 
     private static DBTableCreateParam<H2Table> table(String tableName, String... columnNames) {

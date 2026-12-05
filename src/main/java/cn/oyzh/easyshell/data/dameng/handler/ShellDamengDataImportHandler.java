@@ -19,7 +19,6 @@ import cn.oyzh.fx.db.data.file.DBDataTxtTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataTypeFileReader;
 import cn.oyzh.fx.db.data.file.DBDataXmlTypeFileReader;
 import cn.oyzh.fx.db.data.handler.DBDataImportHandler;
-import cn.oyzh.fx.db.util.DBUtil;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -91,9 +90,10 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
                 this.dbClient.clearTable(null, this.schema, tableName);
             }
             DBColumns<DamengColumn> columns = new DBColumns<>(this.dbClient.selectColumns(new DBColumnSelectParam(file.getScope(), file.getScope(), tableName)));
+            // 自增列显式插入：会话级开关需要与插入语句在同一条连接上生效，先落盘已缓存的插入语句
             if (columns.isIdentityAutoIncrementType()) {
-                String line = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " ON;";
-                this.addInsert(line);
+                this.doBatchInsert();
+                this.dbClient.setIdentityInsert(null, this.schema, tableName, true);
             }
             try (DBDataTypeFileReader reader = this.initReader(file.getFile())) {
                 if (reader == null) {
@@ -128,12 +128,11 @@ public class ShellDamengDataImportHandler extends DBDataImportHandler<String> {
                         }
                     }
                 }
-                if (columns.isIdentityAutoIncrementType()) {
-                    String line = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " OFF;";
-                    this.addInsert(line);
-                }
-                // 收尾批量插入
+                // 收尾批量插入：自增列必须在关闭 IDENTITY_INSERT 之前落盘
                 this.doBatchInsert();
+                if (columns.isIdentityAutoIncrementType()) {
+                    this.dbClient.setIdentityInsert(null, this.schema, tableName, false);
+                }
             }
         } catch (Exception ex) {
             if (this.isContinueWithErrors()) {

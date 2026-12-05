@@ -2568,6 +2568,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     @Override
     public List<H2Index> selectIndexes(DBIndexSelectParam param) {
         String idxName = param.getIndexName();
+        String tableName = param.getTableName();
         String schema = this.schemaName(param.getDbName(), param.getSchema());
         List<H2Index> indexes = new ArrayList<>();
         // INFORMATION_SCHEMA.INDEXES 无定义列，定义由 DatabaseMetaData 按需构建；
@@ -2594,6 +2595,8 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
             JulLog.warn("Load h2 indexes failed: {}", ex.getMessage());
         }
         return indexes.stream()
+                .filter(item -> StringUtil.isBlank(tableName)
+                        || StringUtil.equalsIgnoreCase(item.getTableName(), tableName))
                 .filter(item -> StringUtil.isBlank(idxName)
                         || StringUtil.equalsIgnoreCase(item.getName(), idxName))
                 .toList();

@@ -4,12 +4,15 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.mariadb.column.MariadbColumn;
+import cn.oyzh.easyshell.mariadb.check.MariadbCheck;
 import cn.oyzh.easyshell.mariadb.database.MariadbDatabase;
+import cn.oyzh.easyshell.mariadb.index.MariadbIndex;
 import cn.oyzh.easyshell.mariadb.event.MariadbEvent;
 import cn.oyzh.easyshell.mariadb.function.MariadbFunction;
 import cn.oyzh.easyshell.mariadb.procedure.MariadbProcedure;
 import cn.oyzh.easyshell.mariadb.routine.MariadbRoutineParam;
 import cn.oyzh.easyshell.mariadb.table.MariadbTable;
+import cn.oyzh.easyshell.mariadb.trigger.MariadbTrigger;
 import cn.oyzh.easyshell.mariadb.view.MariadbView;
 import cn.oyzh.easyshell.util.mariadb.ShellMariadbColumnUtil;
 import cn.oyzh.fx.db.DBEvent;
@@ -18,6 +21,7 @@ import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBEventAlertParam;
 import cn.oyzh.fx.db.param.DBEventCreateParam;
@@ -29,6 +33,7 @@ import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
+import cn.oyzh.fx.db.param.DBTableSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.param.DBViewCreateParam;
 import org.junit.AfterClass;
@@ -44,6 +49,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -307,6 +313,93 @@ public class MariadbClientContractIntegrationTest {
         client.dropEvent(client.selectEvent(DATABASE, null, eventName));
         assertFalse(client.eventSize(DATABASE, null) > 0);
         client.dropTable(DATABASE, null, tableName);
+    }
+
+    /**
+     * 参数入口语义：非空字段必须参与收窄，空字段不得拼成固定谓词。
+     * <p>
+     * 覆盖本轮修复的 {@code selectChecks}（原实现固定拼接 {@code TABLE_NAME = ?}，
+     * 不传表名时恒查 0 行），并对齐表/索引/触发器/视图/例程的四种入参组合。
+     */
+    @Test
+    public void paramEntriesHonorNarrowing() throws Exception {
+        String tableA = "contract_narrow_a";
+        String tableB = "contract_narrow_b";
+        client.createTable(table(tableA, "id", "name"));
+        client.createTable(table(tableB, "id", "name"));
+        client.executeSqlSimple(DATABASE, null, "ALTER TABLE `" + tableA
+                + "` ADD CONSTRAINT `chk_narrow_a` CHECK (`id` > 0)");
+        client.executeSqlSimple(DATABASE, null, "ALTER TABLE `" + tableB
+                + "` ADD CONSTRAINT `chk_narrow_b` CHECK (`id` > 0)");
+        client.executeIndexSql(DATABASE, null, List.of(
+                "CREATE INDEX `idx_narrow_a` ON `" + tableA + "` (`name`)",
+                "CREATE INDEX `idx_narrow_b` ON `" + tableB + "` (`name`)"));
+        client.executeSqlSimple(DATABASE, null, "CREATE TRIGGER `trg_narrow_a` BEFORE INSERT ON `"
+                + tableA + "` FOR EACH ROW SET @narrow_a = NEW.id");
+        client.executeSqlSimple(DATABASE, null, "CREATE TRIGGER `trg_narrow_b` BEFORE INSERT ON `"
+                + tableB + "` FOR EACH ROW SET @narrow_b = NEW.id");
+
+        // 检查约束：只给表名 / 只给约束名 / 组合 / 不匹配
+        DBCheckSelectParam checkByTable = new DBCheckSelectParam(DATABASE, null, tableA);
+        List<MariadbCheck> tableChecks = client.selectChecks(checkByTable);
+        assertTrue(tableChecks.toString(), tableChecks.stream()
+                .anyMatch(item -> "chk_narrow_a".equalsIgnoreCase(item.getName())));
+        assertTrue(tableChecks.toString(), tableChecks.stream()
+                .noneMatch(item -> "chk_narrow_b".equalsIgnoreCase(item.getName())));
+        DBCheckSelectParam checkByName = new DBCheckSelectParam(DATABASE, null, null);
+        checkByName.setCheckName("chk_narrow_b");
+        List<MariadbCheck> namedChecks = client.selectChecks(checkByName);
+        assertEquals(namedChecks.toString(), 1, namedChecks.size());
+        assertEquals(tableB, namedChecks.get(0).getTableName());
+        DBCheckSelectParam checkMismatch = new DBCheckSelectParam(DATABASE, null, tableA);
+        checkMismatch.setCheckName("chk_narrow_b");
+        assertTrue(client.selectChecks(checkMismatch).toString(), client.selectChecks(checkMismatch).isEmpty());
+
+        // 索引：只给表名 / 只给名称 / 组合 / 不匹配
+        DBIndexSelectParam indexByTable = new DBIndexSelectParam(DATABASE, null, null);
+        indexByTable.setTableName(tableA);
+        assertTrue(client.selectIndexes(indexByTable).stream()
+                .anyMatch(item -> "idx_narrow_a".equalsIgnoreCase(item.getName())));
+        assertTrue(client.selectIndexes(indexByTable).stream()
+                .noneMatch(item -> "idx_narrow_b".equalsIgnoreCase(item.getName())));
+        List<MariadbIndex> indexByName = client.selectIndexes(new DBIndexSelectParam(DATABASE, null, "idx_narrow_b"));
+        assertEquals(indexByName.toString(), 1, indexByName.size());
+        assertNotNull(indexByName.get(0).getTableName());
+        DBIndexSelectParam indexMismatch = new DBIndexSelectParam(DATABASE, null, "idx_narrow_a");
+        indexMismatch.setTableName(tableB);
+        assertTrue(client.selectIndexes(indexMismatch).toString(), client.selectIndexes(indexMismatch).isEmpty());
+
+        // 触发器：只给表名 / 只给名称 / 组合不匹配
+        List<MariadbTrigger> tableTriggers = client.selectTriggers(DBTriggerSelectParam.of(DATABASE, null, tableA));
+        assertTrue(tableTriggers.toString(), tableTriggers.stream()
+                .anyMatch(item -> "trg_narrow_a".equalsIgnoreCase(item.getName())));
+        assertTrue(tableTriggers.toString(), tableTriggers.stream()
+                .noneMatch(item -> "trg_narrow_b".equalsIgnoreCase(item.getName())));
+        List<MariadbTrigger> triggerByName = client.selectTriggers(new DBTriggerSelectParam(DATABASE, null, "trg_narrow_b"));
+        assertTrue(triggerByName.toString(), triggerByName.stream()
+                .anyMatch(item -> "trg_narrow_b".equalsIgnoreCase(item.getName())));
+
+        // 表 / 视图：只给名称收窄，不给名称查全部
+        DBTableSelectParam tableByName = new DBTableSelectParam(DATABASE, null);
+        tableByName.setTableName(tableA);
+        assertTrue(client.selectTables(tableByName).stream()
+                .anyMatch(item -> tableA.equalsIgnoreCase(item.getName())));
+        assertTrue(client.selectTables(tableByName).stream()
+                .noneMatch(item -> tableB.equalsIgnoreCase(item.getName())));
+
+        // 不存在则跳过：任何类型都不应抛异常
+        client.dropTableIfExists(DATABASE, null, "contract_narrow_missing");
+        client.dropViewIfExists(DATABASE, null, "contract_narrow_missing");
+        client.dropFunctionIfExists(DATABASE, null, "contract_narrow_missing");
+        client.dropProcedureIfExists(DATABASE, null, "contract_narrow_missing");
+        client.dropObjectIfExists(DATABASE, null, "contract_narrow_missing", "TRIGGER");
+
+        client.dropObjectIfExists(DATABASE, null, "idx_narrow_a", "INDEX");
+        assertFalse(client.existIndex(DATABASE, null, "idx_narrow_a"));
+        client.dropObjectIfExists(DATABASE, null, "trg_narrow_b", "TRIGGER");
+        assertFalse(client.existTrigger(DATABASE, null, "trg_narrow_b"));
+        client.dropTable(DATABASE, null, tableB);
+        client.dropTable(DATABASE, null, tableA);
     }
 
     private static DBTableCreateParam<MariadbTable> table(String tableName, String... columnNames) {

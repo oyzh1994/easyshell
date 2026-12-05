@@ -68,7 +68,7 @@ public class H2DataImportHandler extends DBDataImportHandler<String> {
             throw new IllegalArgumentException("H2 target table has no columns: " + tableName);
         }
         if (this.config.isCopyMode()) {
-            this.client.executeSqlSimple("DELETE FROM " + cn.oyzh.easyshell.h2.generator.H2GeneratorUtil.quote(tableName));
+            this.client.clearTable(null, this.schema, tableName);
         }
         try (DBDataTypeFileReader reader = this.initReader(new File(file.getFilePath()))) {
             if (reader == null) {

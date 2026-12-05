@@ -34,8 +34,8 @@ import cn.oyzh.easyshell.util.postgresql.ShellPostgresqlUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
-import cn.oyzh.fx.db.util.DBUtil;
 
+import java.math.BigInteger;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -195,11 +195,8 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             if (!this.shouldTransportType(type.getName())) {
                 continue;
             }
-            String keyword = PostgresqlTypeDefinition.OBJECT_TYPE_DOMAIN.equals(type.getObjectType())
-                    ? "DOMAIN" : "TYPE";
-            String drop = "DROP " + keyword + " IF EXISTS "
-                    + DBUtil.wrap(this.targetSchema, type.getName(), DBDialect.POSTGRESQL) + " CASCADE;";
-            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, drop);
+            this.targetClient.dropTypeIfExists(this.targetDbName, this.targetSchema, type.getName(),
+                    type.getObjectType(), true);
         }
         for (PostgresqlTypeDefinition type : types) {
             if (!this.shouldTransportType(type.getName())) {
@@ -237,8 +234,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
         try {
             this.checkInterrupt();
             // 删除目标模式中的表
-            String dropTable = "DROP TABLE IF EXISTS " + DBUtil.wrap(this.targetSchema, tableName, DBDialect.POSTGRESQL) + " CASCADE;";
-            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, dropTable);
+            this.targetClient.dropObjectIfExists(this.targetDbName, this.targetSchema, tableName, "TABLE", true);
             this.message("Drop Table " + tableName);
             this.processedIncr();
 
@@ -318,8 +314,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
         try {
             this.checkInterrupt();
             // 删除视图
-            String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(this.targetSchema, viewName, DBDialect.POSTGRESQL) + " CASCADE;";
-            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, dropTable);
+            this.targetClient.dropObjectIfExists(this.targetDbName, this.targetSchema, viewName, "VIEW", true);
             this.message("Drop View " + viewName);
             this.processedIncr();
 
@@ -357,10 +352,12 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             this.checkInterrupt();
             // 删除函数：重载函数必须带输入参数签名
             PostgresqlFunction sourceFunction = this.sourceClient.selectFunction(this.sourceDbName, this.sourceSchema, functionName);
-            String dropTable = sourceFunction == null || sourceFunction.getName() == null
-                    ? "DROP FUNCTION IF EXISTS " + DBUtil.wrap(this.targetSchema, functionName, DBDialect.POSTGRESQL) + ";"
-                    : ShellPostgresqlUtil.dropRoutineSql(this.targetSchema, functionName, sourceFunction.getParams(), false);
-            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, dropTable);
+            if (sourceFunction == null || sourceFunction.getName() == null) {
+                this.targetClient.dropFunctionIfExists(this.targetDbName, this.targetSchema, functionName);
+            } else {
+                this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema,
+                        ShellPostgresqlUtil.dropRoutineSql(this.targetSchema, functionName, sourceFunction.getParams(), false));
+            }
             this.message("Drop Function " + functionName);
             this.processedIncr();
 
@@ -398,10 +395,12 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             this.checkInterrupt();
             // 删除过程：重载过程必须带输入参数签名
             PostgresqlProcedure sourceProcedure = this.sourceClient.selectProcedure(this.sourceDbName, this.sourceSchema, procedureName);
-            String dropTable = sourceProcedure == null || sourceProcedure.getName() == null
-                    ? "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(this.targetSchema, procedureName, DBDialect.POSTGRESQL) + ";"
-                    : ShellPostgresqlUtil.dropRoutineSql(this.targetSchema, procedureName, sourceProcedure.getParams(), true);
-            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, dropTable);
+            if (sourceProcedure == null || sourceProcedure.getName() == null) {
+                this.targetClient.dropProcedureIfExists(this.targetDbName, this.targetSchema, procedureName);
+            } else {
+                this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema,
+                        ShellPostgresqlUtil.dropRoutineSql(this.targetSchema, procedureName, sourceProcedure.getParams(), true));
+            }
             this.message("Drop Procedure " + procedureName);
             this.processedIncr();
 
@@ -456,14 +455,8 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
                     }
                 }
             }
-            String dropTable;
-            if (StringUtil.isBlank(triggerTable)) {
-                dropTable = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.POSTGRESQL) + ";";
-            } else {
-                dropTable = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.POSTGRESQL)
-                        + " ON " + DBUtil.wrap(this.targetSchema, triggerTable, DBDialect.POSTGRESQL) + ";";
-            }
-            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, dropTable);
+            // PostgreSQL 删除触发器必须指定所属表，由客户端按触发器名称解析
+            this.targetClient.dropTriggerIfExists(this.targetDbName, this.targetSchema, triggerName);
             this.message("Drop Trigger " + triggerName);
             this.processedIncr();
 
@@ -494,8 +487,7 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
         try {
             this.checkInterrupt();
             // 删除触发器
-            String dropTable = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(this.targetSchema, sequenceName, DBDialect.POSTGRESQL) + " CASCADE;";
-            this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema, dropTable);
+            this.targetClient.dropObjectIfExists(this.targetDbName, this.targetSchema, sequenceName, "SEQUENCE", true);
             this.message("Drop Sequence " + sequenceName);
             this.processedIncr();
 
@@ -511,10 +503,11 @@ public class ShellPostgresqlDataTransportHandler extends DBDataTransportHandler<
             this.executeDefinition(createDefinition);
             PostgresqlSequence sourceSequence = this.sourceClient.selectSequence(new DBSequenceSelectParam(this.sourceDbName, this.sourceSchema, sequenceName));
             if (sourceSequence != null && sourceSequence.getCurrentVal() != null) {
-                String sequence = DBUtil.wrap(this.targetSchema, sequenceName, DBDialect.POSTGRESQL);
-                String sequenceLiteral = DBUtil.wrapData(sequence, DBDialect.POSTGRESQL).toString();
-                this.targetClient.executeSqlSimple(this.targetDbName, this.targetSchema,
-                        "SELECT setval(" + sequenceLiteral + "::regclass, " + sourceSequence.getCurrentVal() + ", true);");
+                BigInteger next = sourceSequence.getCurrentVal();
+                if (sourceSequence.getIncrementBy() != null) {
+                    next = next.add(sourceSequence.getIncrementBy());
+                }
+                this.targetClient.restartSequence(this.targetDbName, this.targetSchema, sequenceName, next);
             }
             this.message("Create Sequence " + sequenceName);
             this.processedIncr();

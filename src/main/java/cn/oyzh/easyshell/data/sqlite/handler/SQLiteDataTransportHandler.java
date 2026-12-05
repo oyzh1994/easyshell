@@ -2,7 +2,6 @@ package cn.oyzh.easyshell.data.sqlite.handler;
 
 import cn.oyzh.common.util.StringUtil;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
-import cn.oyzh.easyshell.sqlite.generator.SQLiteGeneratorUtil;
 import cn.oyzh.easyshell.sqlite.generator.record.SQLiteRecordSqlGenerator;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
@@ -89,7 +88,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
         }
         List<SQLiteColumn> columns = this.sourceClient.selectColumns(new DBColumnSelectParam(null, null, tableName));
         source.setColumns(columns);
-        this.targetClient.executeSqlSimple("DROP TABLE IF EXISTS " + SQLiteGeneratorUtil.quote(tableName));
+        this.targetClient.dropTableIfExists(null, null, tableName);
         if (source.getDefinition() == null || source.getDefinition().isBlank()) {
             throw new IllegalArgumentException("Source SQLite table definition is empty: " + tableName);
         }
@@ -124,7 +123,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
         if (definition == null) {
             throw new IllegalArgumentException("Source SQLite view does not exist: " + viewName);
         }
-        this.targetClient.executeSqlSimple("DROP VIEW IF EXISTS " + SQLiteGeneratorUtil.quote(viewName));
+        this.targetClient.dropViewIfExists(null, null, viewName);
         this.targetClient.executeSqlSimple(definition);
     }
 
@@ -154,7 +153,7 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
      * @param objectName 表或视图名称
      * @param type       依赖类型，index 或 trigger
      */
-    private void transportDependencies(String objectName, String type) {
+    private void transportDependencies(String objectName, String type) throws Exception {
         if ("index".equalsIgnoreCase(type)) {
             for (SQLiteIndex index : this.sourceClient.<SQLiteIndex>selectIndexes(
                     this.sourceDatabase, null, objectName)) {
@@ -174,12 +173,11 @@ public class SQLiteDataTransportHandler extends DBDataTransportHandler<String> {
      * @param name 对象名称
      * @param sql  对象定义
      */
-    private void transportDependency(String type, String name, String sql) {
+    private void transportDependency(String type, String name, String sql) throws Exception {
         if (StringUtil.isBlank(sql)) {
             return;
         }
-        this.targetClient.executeSqlSimple("DROP " + type + " IF EXISTS "
-                + SQLiteGeneratorUtil.quote(name));
+        this.targetClient.dropObjectIfExists(null, null, name, type);
         this.targetClient.executeSqlSimple(sql);
     }
 

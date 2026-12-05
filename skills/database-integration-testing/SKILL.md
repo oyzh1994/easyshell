@@ -25,6 +25,15 @@ only through direct JDBC. Treat a skipped live test as unverified.
   class-level `Assume` into a silent skip that still reports green.
 - Every defect fix must update this skill. Add the reusable failure mode, invariant,
   or verification step to the relevant reference before reporting the fix complete.
+- Every `xxSelectParam` entry must honor its parameter semantics: a non-empty name field
+  narrows to that object, a non-empty table field narrows to that table, both together
+  combine with AND, and both empty returns the whole scope. Never bind an empty field as
+  a fixed predicate such as `TABLE_NAME = ?` with a `null` value.
+- Business-layer handlers must not hand-write structure-changing SQL. Use client methods
+  (`dropTableIfExists`, `dropObjectIfExists`, `clearTable`, `setForeignKeyChecks`,
+  `setIdentityInsert`, `restartSequence`, ...) instead of literal `DROP` / `DELETE FROM` /
+  `SET ...` statements. SQL text generation (dump, formatter, SQL file writer) and the
+  user SQL runner are the only allowed exceptions.
 
 ## Diagnosis before implementation
 
@@ -53,19 +62,25 @@ only through direct JDBC. Treat a skipped live test as unverified.
 5. For table-design work, follow
    [table-design-integration-matrix.md](references/table-design-integration-matrix.md)
    and include preview, catalog read-back, data behavior, and rollback checks.
-6. For create/alter/rename/clone/drop work on tables, views, sequences, routines,
+6. For parameter-entry work, follow
+   [param-entry-semantics.md](references/param-entry-semantics.md) and add a
+   `paramEntriesHonorNarrowing` case that asserts name-only, table-only, combined, and
+   mismatched inputs.
+7. For create/alter/rename/clone/drop work on tables, views, sequences, routines,
    indexes, triggers, or types, follow
    [object-lifecycle-integration-matrix.md](references/object-lifecycle-integration-matrix.md)
    and verify behavior after every lifecycle transition.
-7. Run only the targeted client test first. Fix the lowest shared layer that caused
+8. Run only the targeted client test first. Fix the lowest shared layer that caused
    the failure, then rerun the class.
-8. Record the defect's reusable lesson in the appropriate reference and validate the
+9. Record the defect's reusable lesson in the appropriate reference and validate the
    project skill. Do not finish a bug-fix task without this skill update.
 
 Read [provider-integration-checklist.md](references/provider-integration-checklist.md)
 before implementing adapter wiring. Read
 [client-integration-test-matrix.md](references/client-integration-test-matrix.md)
 before designing or reviewing the live test suite. Read
+[param-entry-semantics.md](references/param-entry-semantics.md)
+before touching any `xxSelectParam` entry or removing SQL from a business handler. Read
 [table-design-integration-matrix.md](references/table-design-integration-matrix.md)
 when exercising table create/alter workflows. Read
 [object-lifecycle-integration-matrix.md](references/object-lifecycle-integration-matrix.md)
@@ -109,6 +124,8 @@ Report:
 - database/container and driver version;
 - test class and executed test count;
 - formats and complex types covered;
+- parameter entries covered (name-only / table-only / combined / mismatched);
+- any removed business-layer SQL, with the client method that replaced it;
 - any server-imposed limitation, with the database error code;
 - targeted commands run and whether anything was skipped.
 

@@ -1873,8 +1873,9 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     public List<SqlServerView> selectViews(DBViewSelectParam param) {
         try {
             String schema = param.getSchema();
+            String viewName = param.getViewName();
             List<SqlServerView> list = new ArrayList<>();
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         V.NAME AS "VIEW_NAME",
                         M.DEFINITION AS "DEFINITION",
@@ -1885,13 +1886,19 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     LEFT JOIN SYS.EXTENDED_PROPERTIES EP ON EP.MAJOR_ID = V.OBJECT_ID
                         AND EP.MINOR_ID = 0 AND EP.CLASS = 1 AND EP.NAME = 'MS_Description'
                     WHERE S.NAME = ?
-                    ORDER BY V.NAME
-                    """;
-
-            this.printSql(sql);
+                    """);
+            // 视图名按参数可选收窄
+            if (StringUtil.isNotBlank(viewName)) {
+                sql.append(" AND V.NAME = ?");
+            }
+            sql.append(" ORDER BY V.NAME");
+            this.printSql(sql.toString());
             Connection connection = this.getConnManager().connection(param.getDbName(), null);
-            PreparedStatement statement = connection.prepareStatement(sql);
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(viewName)) {
+                statement.setString(2, viewName);
+            }
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
             DBUtil.printMetaData(resultSet);
@@ -2812,6 +2819,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     public List<SqlServerIndex> selectIndexes(DBIndexSelectParam param) {
         String schema = param.getScope();
         String indexName = param.getIndexName();
+        String tableNameFilter = param.getTableName();
         try {
             Connection connection = this.getConnManager().connection(param.getDbName(), null);
             String sql = """
@@ -2829,6 +2837,10 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     JOIN SYS.COLUMNS A ON A.OBJECT_ID = K.OBJECT_ID AND A.COLUMN_ID = K.COLUMN_ID
                     WHERE S.NAME = ?
                     """;
+            // 表名与索引名均为可选条件，按 AND 组合
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql += " AND TB.NAME = ?";
+            }
             if (StringUtil.isNotBlank(indexName)) {
                 sql += " AND IX.NAME = ?";
             } else {
@@ -2839,8 +2851,12 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
+            int paramIndex = 2;
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(paramIndex++, tableNameFilter);
+            }
             if (StringUtil.isNotBlank(indexName)) {
-                statement.setString(2, indexName);
+                statement.setString(paramIndex, indexName);
             }
             ResultSet resultSet = statement.executeQuery();
             Map<String, SqlServerIndex> indexMap = new HashMap<>();
@@ -3749,11 +3765,19 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     FROM SYS.SEQUENCES S
                     JOIN SYS.SCHEMAS SC ON SC.SCHEMA_ID = S.SCHEMA_ID
                     WHERE SC.NAME = ?
-                    ORDER BY S.NAME
                     """;
+            // 序列名按参数可选收窄
+            String sequenceName = param.getSequenceName();
+            if (StringUtil.isNotBlank(sequenceName)) {
+                sql += " AND S.NAME = ?";
+            }
+            sql += " ORDER BY S.NAME";
             this.printSql(sql);
             statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(sequenceName)) {
+                statement.setString(2, sequenceName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBObjects<SqlServerSequence> list = new DBObjects<>();
             while (resultSet.next()) {
@@ -4021,6 +4045,24 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 重置序列的下一个取值
+     *
+     * @param database     库名称，可为空
+     * @param schema       模式名称
+     * @param sequenceName 序列名称
+     * @param nextValue    下一个取值
+     */
+    @Override
+    public void restartSequence(String database, String schema, String sequenceName, BigInteger nextValue) {
+        if (StringUtil.isBlank(sequenceName) || nextValue == null) {
+            return;
+        }
+        String sql = "ALTER SEQUENCE " + DBUtil.wrap(schema, sequenceName, DBDialect.SQLSERVER)
+                + " RESTART WITH " + nextValue + ";";
+        this.executeSqlSimple(database, schema, sql);
+    }
+
+    /**
      * 查询创建语句序列
      *
      * @return 创建语句，不存在时返回 {@code null}
@@ -4224,6 +4266,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     public List<SqlServerFunction> selectFunctions(DBFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
+            String functionName = param.getFunctionName();
             List<SqlServerFunction> list = new ArrayList<>();
             String sql = """
                     SELECT
@@ -4242,11 +4285,18 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = O.SCHEMA_ID
                     JOIN SYS.SQL_MODULES M ON M.OBJECT_ID = O.OBJECT_ID
                     WHERE S.NAME = ? AND O.TYPE IN ('FN','IF','TF','FS','FT','AF')
-                    ORDER BY O.NAME, O.OBJECT_ID
                     """;
+            // 函数名按参数可选收窄
+            if (StringUtil.isNotBlank(functionName)) {
+                sql += " AND O.NAME = ?";
+            }
+            sql += " ORDER BY O.NAME, O.OBJECT_ID";
             this.printSql(sql);
             PreparedStatement statement = this.getConnManager().connection(param.getDbName(), null).prepareStatement(sql);
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(functionName)) {
+                statement.setString(2, functionName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -4396,6 +4446,7 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
     public List<SqlServerProcedure> selectProcedures(DBProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
+            String procedureName = param.getProcedureName();
             List<SqlServerProcedure> list = new ArrayList<>();
             String sql = """
                     SELECT
@@ -4414,11 +4465,18 @@ public class ShellSqlServerClient implements ShellBaseClient, DBClient {
                     JOIN SYS.SCHEMAS S ON S.SCHEMA_ID = O.SCHEMA_ID
                     JOIN SYS.SQL_MODULES M ON M.OBJECT_ID = O.OBJECT_ID
                     WHERE S.NAME = ? AND O.TYPE = 'P'
-                    ORDER BY O.NAME, O.OBJECT_ID
                     """;
+            // 过程名按参数可选收窄
+            if (StringUtil.isNotBlank(procedureName)) {
+                sql += " AND O.NAME = ?";
+            }
+            sql += " ORDER BY O.NAME, O.OBJECT_ID";
             this.printSql(sql);
             PreparedStatement statement = this.getConnManager().connection(param.getDbName(), null).prepareStatement(sql);
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(procedureName)) {
+                statement.setString(2, procedureName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据

@@ -3,13 +3,16 @@ package cn.oyzh.easyshell.mysql;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.driver.ShellJdbcDriverContext;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.easyshell.mysql.check.MysqlCheck;
 import cn.oyzh.easyshell.mysql.column.MysqlColumn;
+import cn.oyzh.easyshell.mysql.index.MysqlIndex;
 import cn.oyzh.easyshell.mysql.database.MysqlDatabase;
 import cn.oyzh.easyshell.mysql.event.MysqlEvent;
 import cn.oyzh.easyshell.mysql.function.MysqlFunction;
 import cn.oyzh.easyshell.mysql.procedure.MysqlProcedure;
 import cn.oyzh.easyshell.mysql.routine.MysqlRoutineParam;
 import cn.oyzh.easyshell.mysql.table.MysqlTable;
+import cn.oyzh.easyshell.mysql.trigger.MysqlTrigger;
 import cn.oyzh.easyshell.mysql.view.MysqlView;
 import cn.oyzh.easyshell.util.mysql.ShellMysqlColumnUtil;
 import cn.oyzh.fx.db.DBEvent;
@@ -18,6 +21,7 @@ import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.column.DBColumns;
+import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBEventAlertParam;
 import cn.oyzh.fx.db.param.DBEventCreateParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
@@ -45,6 +49,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.Date;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
@@ -312,6 +317,94 @@ public class MysqlClientContractIntegrationTest {
         client.dropEvent(client.selectEvent(DATABASE, null, eventName));
         assertFalse(client.eventSize(DATABASE, null) > 0);
         client.dropTable(DATABASE, null, tableName);
+    }
+
+    /**
+     * 参数入口语义：非空字段必须参与收窄，空字段不得拼成固定谓词。
+     * <p>
+     * MySQL 是参数入口的基准实现，本用例固化为其它方言对齐的参照：
+     * 表/视图按名称收窄，索引/触发器/检查既可按所属表查询，也可按名称查询，
+     * 两者同时给出时按 AND 组合。
+     */
+    @Test
+    public void paramEntriesHonorNarrowing() throws Exception {
+        String tableA = "contract_narrow_a";
+        String tableB = "contract_narrow_b";
+        client.createTable(table(tableA, "id", "name"));
+        client.createTable(table(tableB, "id", "name"));
+        client.executeSqlSimple(DATABASE, null, "ALTER TABLE `" + tableA
+                + "` ADD CONSTRAINT `chk_narrow_a` CHECK (`id` > 0)");
+        client.executeSqlSimple(DATABASE, null, "ALTER TABLE `" + tableB
+                + "` ADD CONSTRAINT `chk_narrow_b` CHECK (`id` > 0)");
+        client.executeIndexSql(DATABASE, null, List.of(
+                "CREATE INDEX `idx_narrow_a` ON `" + tableA + "` (`name`)",
+                "CREATE INDEX `idx_narrow_b` ON `" + tableB + "` (`name`)"));
+        client.executeSqlSimple(DATABASE, null, "CREATE TRIGGER `trg_narrow_a` BEFORE INSERT ON `"
+                + tableA + "` FOR EACH ROW SET @narrow_a = NEW.id");
+        client.executeSqlSimple(DATABASE, null, "CREATE TRIGGER `trg_narrow_b` BEFORE INSERT ON `"
+                + tableB + "` FOR EACH ROW SET @narrow_b = NEW.id");
+
+        // 检查约束：只给表名 / 只给约束名 / 组合 / 不匹配
+        List<MysqlCheck> tableChecks = client.selectChecks(new DBCheckSelectParam(DATABASE, null, tableA));
+        assertTrue(tableChecks.toString(), tableChecks.stream()
+                .anyMatch(item -> "chk_narrow_a".equalsIgnoreCase(item.getName())));
+        assertTrue(tableChecks.toString(), tableChecks.stream()
+                .noneMatch(item -> "chk_narrow_b".equalsIgnoreCase(item.getName())));
+        DBCheckSelectParam checkByName = new DBCheckSelectParam(DATABASE, null, null);
+        checkByName.setCheckName("chk_narrow_b");
+        List<MysqlCheck> namedChecks = client.selectChecks(checkByName);
+        assertEquals(namedChecks.toString(), 1, namedChecks.size());
+        assertEquals(tableB, namedChecks.get(0).getTableName());
+        DBCheckSelectParam checkMismatch = new DBCheckSelectParam(DATABASE, null, tableA);
+        checkMismatch.setCheckName("chk_narrow_b");
+        assertTrue(client.selectChecks(checkMismatch).toString(), client.selectChecks(checkMismatch).isEmpty());
+
+        // 索引：只给表名 / 只给名称 / 不匹配
+        DBIndexSelectParam indexByTable = new DBIndexSelectParam(DATABASE, null, null);
+        indexByTable.setTableName(tableA);
+        assertTrue(client.selectIndexes(indexByTable).stream()
+                .anyMatch(item -> "idx_narrow_a".equalsIgnoreCase(item.getName())));
+        assertTrue(client.selectIndexes(indexByTable).stream()
+                .noneMatch(item -> "idx_narrow_b".equalsIgnoreCase(item.getName())));
+        List<MysqlIndex> indexByName = client.selectIndexes(new DBIndexSelectParam(DATABASE, null, "idx_narrow_b"));
+        assertEquals(indexByName.toString(), 1, indexByName.size());
+        assertNotNull(indexByName.get(0).getTableName());
+        DBIndexSelectParam indexMismatch = new DBIndexSelectParam(DATABASE, null, "idx_narrow_a");
+        indexMismatch.setTableName(tableB);
+        assertTrue(client.selectIndexes(indexMismatch).toString(), client.selectIndexes(indexMismatch).isEmpty());
+
+        // 触发器：只给表名 / 只给名称
+        List<MysqlTrigger> tableTriggers = client.selectTriggers(DBTriggerSelectParam.of(DATABASE, null, tableA));
+        assertTrue(tableTriggers.toString(), tableTriggers.stream()
+                .anyMatch(item -> "trg_narrow_a".equalsIgnoreCase(item.getName())));
+        assertTrue(tableTriggers.toString(), tableTriggers.stream()
+                .noneMatch(item -> "trg_narrow_b".equalsIgnoreCase(item.getName())));
+        List<MysqlTrigger> triggerByName = client.selectTriggers(new DBTriggerSelectParam(DATABASE, null, "trg_narrow_b"));
+        assertTrue(triggerByName.toString(), triggerByName.stream()
+                .anyMatch(item -> "trg_narrow_b".equalsIgnoreCase(item.getName())));
+
+        // 表：只给名称 → 只查该表
+        DBTableSelectParam tableByName = new DBTableSelectParam(DATABASE, null);
+        tableByName.setTableName(tableA);
+        assertTrue(client.selectTables(tableByName).stream()
+                .anyMatch(item -> tableA.equalsIgnoreCase(item.getName())));
+        assertTrue(client.selectTables(tableByName).stream()
+                .noneMatch(item -> tableB.equalsIgnoreCase(item.getName())));
+
+        // 不存在则跳过：任何类型都不应抛异常
+        client.dropTableIfExists(DATABASE, null, "contract_narrow_missing");
+        client.dropViewIfExists(DATABASE, null, "contract_narrow_missing");
+        client.dropFunctionIfExists(DATABASE, null, "contract_narrow_missing");
+        client.dropProcedureIfExists(DATABASE, null, "contract_narrow_missing");
+        client.dropEventIfExists(DATABASE, null, "contract_narrow_missing");
+        client.dropObjectIfExists(DATABASE, null, "contract_narrow_missing", "TRIGGER");
+
+        client.dropObjectIfExists(DATABASE, null, "idx_narrow_a", "INDEX");
+        assertFalse(client.existIndex(DATABASE, null, "idx_narrow_a"));
+        client.dropObjectIfExists(DATABASE, null, "trg_narrow_b", "TRIGGER");
+        assertFalse(client.existTrigger(DATABASE, null, "trg_narrow_b"));
+        client.dropTable(DATABASE, null, tableB);
+        client.dropTable(DATABASE, null, tableA);
     }
 
     private static DBTableCreateParam<MysqlTable> table(String tableName, String... columnNames) {

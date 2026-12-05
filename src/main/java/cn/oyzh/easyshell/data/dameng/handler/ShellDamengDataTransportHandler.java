@@ -195,8 +195,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
         try {
             this.checkInterrupt();
             // 删除表
-            String dropTable = "DROP TABLE IF EXISTS " + DBUtil.wrap(tableName, DBDialect.DAMENG) + ";";
-            this.targetClient.executeSqlSimple(null, this.targetSchema, dropTable);
+            this.targetClient.dropTableIfExists(null, this.targetSchema, tableName);
             this.message("Drop Table " + tableName);
             this.processedIncr();
 
@@ -219,8 +218,8 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
                 DBColumns<DamengColumn> columns = new DBColumns<>(this.sourceClient.selectColumns(new DBColumnSelectParam(this.sourceSchema, this.sourceSchema, tableName)));
                 boolean hasIdentity = columns.hasAutoIncrement() && !StringUtil.containsIgnoreCase(createDefinition, " AUTO_INCREMENT ");
                 if (hasIdentity) {
-                    String line0 = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " ON;";
-                    this.addInsert(line0);
+                    this.doBatchInsert();
+                    this.targetClient.setIdentityInsert(null, this.targetSchema, tableName, true);
                 }
                 long start = 0;
                 while (true) {
@@ -251,12 +250,11 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
                         }
                     }
                 }
-                if (hasIdentity) {
-                    String line1 = "SET IDENTITY_INSERT " + DBUtil.wrap(tableName, DBDialect.DAMENG) + " OFF;";
-                    this.addInsert(line1);
-                }
-                // 收尾批量插入
+                // 收尾批量插入：自增列必须在关闭 IDENTITY_INSERT 之前落盘
                 this.doBatchInsert();
+                if (hasIdentity) {
+                    this.targetClient.setIdentityInsert(null, this.targetSchema, tableName, false);
+                }
                 this.message("Transport Table " + tableName + " Finished");
             }
         } catch (Exception ex) {
@@ -280,8 +278,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
         try {
             this.checkInterrupt();
             // 删除视图
-            String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(viewName, DBDialect.DAMENG) + ";";
-            this.targetClient.executeSqlSimple(null, this.targetSchema, dropTable);
+            this.targetClient.dropViewIfExists(null, this.targetSchema, viewName);
             this.message("Drop View " + viewName);
             this.processedIncr();
 
@@ -318,8 +315,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
         try {
             this.checkInterrupt();
             // 删除函数
-            String dropTable = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(functionName, DBDialect.DAMENG) + ";";
-            this.targetClient.executeSqlSimple(null, this.targetSchema, dropTable);
+            this.targetClient.dropFunctionIfExists(null, this.targetSchema, functionName);
             this.message("Drop Function " + functionName);
             this.processedIncr();
 
@@ -356,8 +352,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
         try {
             this.checkInterrupt();
             // 删除过程
-            String dropTable = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(procedureName, DBDialect.DAMENG) + ";";
-            this.targetClient.executeSqlSimple(null, this.targetSchema, dropTable);
+            this.targetClient.dropProcedureIfExists(null, this.targetSchema, procedureName);
             this.message("Drop Procedure " + procedureName);
             this.processedIncr();
 
@@ -394,8 +389,7 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
         try {
             this.checkInterrupt();
             // 删除触发器
-            String dropTable = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.DAMENG) + ";";
-            this.targetClient.executeSqlSimple(null, this.targetSchema, dropTable);
+            this.targetClient.dropTriggerIfExists(null, this.targetSchema, triggerName);
             this.message("Drop Trigger " + triggerName);
             this.processedIncr();
 
@@ -431,9 +425,8 @@ public class ShellDamengDataTransportHandler extends DBDataTransportHandler<Stri
     private void transportSequence(String sequenceName) throws Exception {
         try {
             this.checkInterrupt();
-            // 删除触发器
-            String dropTable = "DROP SEQUENCE IF EXISTS " + DBUtil.wrap(sequenceName, DBDialect.DAMENG) + ";";
-            this.targetClient.executeSqlSimple(null, this.targetSchema, dropTable);
+            // 删除序列
+            this.targetClient.dropSequenceIfExists(null, this.targetSchema, sequenceName);
             this.message("Drop Sequence " + sequenceName);
             this.processedIncr();
 

@@ -220,6 +220,17 @@ public class ShellMysqlClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 开启/关闭外键约束检查
+     *
+     * @param database 库名称，可为空
+     * @param enabled  是否启用
+     */
+    @Override
+    public void setForeignKeyChecks(String database, boolean enabled) {
+        this.executeSqlSimple(database, null, "SET FOREIGN_KEY_CHECKS = " + (enabled ? 1 : 0) + ";");
+    }
+
+    /**
      * 关闭对象
      */
     @Override

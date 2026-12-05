@@ -24,7 +24,6 @@ import cn.oyzh.easyshell.util.mariadb.ShellMariadbDataUtil;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DBDataTransportHandler;
-import cn.oyzh.fx.db.util.DBUtil;
 
 import java.util.List;
 
@@ -87,7 +86,8 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
     protected void doActionInternal() throws Exception {
         this.message("Transport Starting");
         try {
-            this.targetClient.executeSqlSimple(this.targetDatabase, null, "SET FOREIGN_KEY_CHECKS = 0;");
+            // 传输期间关闭外键检查，避免父子表顺序造成约束冲突
+            this.targetClient.setForeignKeyChecks(this.targetDatabase, false);
             if (CollectionUtil.isNotEmpty(this.tables)) {
                 for (DBDataTransportObject table : this.tables) {
                     this.transportTable(table.getName());
@@ -118,7 +118,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
                     this.transportEvent(event.getName());
                 }
             }
-            this.targetClient.executeSqlSimple(this.targetDatabase, null, "SET FOREIGN_KEY_CHECKS = 1;");
+            this.targetClient.setForeignKeyChecks(this.targetDatabase, true);
         } catch (Exception ex) {
             this.handleFailure(ex, true);
         } finally {
@@ -136,8 +136,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
         try {
             this.checkInterrupt();
             // 删除表
-            String dropTable = "DROP TABLE IF EXISTS " + DBUtil.wrap(tableName, DBDialect.MARIADB) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, null, dropTable);
+            this.targetClient.dropTableIfExists(this.targetDatabase, null, tableName);
             this.message("Drop Table " + tableName);
             this.processedIncr();
 
@@ -209,8 +208,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
         try {
             this.checkInterrupt();
             // 删除视图
-            String dropTable = "DROP VIEW IF EXISTS " + DBUtil.wrap(viewName, DBDialect.MARIADB) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, null, dropTable);
+            this.targetClient.dropViewIfExists(this.targetDatabase, null, viewName);
             this.message("Drop View " + viewName);
             this.processedIncr();
 
@@ -244,8 +242,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
         try {
             this.checkInterrupt();
             // 删除函数
-            String dropTable = "DROP FUNCTION IF EXISTS " + DBUtil.wrap(functionName, DBDialect.MARIADB) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, null, dropTable);
+            this.targetClient.dropFunctionIfExists(this.targetDatabase, null, functionName);
             this.message("Drop Function " + functionName);
             this.processedIncr();
 
@@ -279,8 +276,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
         try {
             this.checkInterrupt();
             // 删除过程
-            String dropTable = "DROP PROCEDURE IF EXISTS " + DBUtil.wrap(procedureName, DBDialect.MARIADB) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, null, dropTable);
+            this.targetClient.dropProcedureIfExists(this.targetDatabase, null, procedureName);
             this.message("Drop Procedure " + procedureName);
             this.processedIncr();
 
@@ -314,8 +310,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
         try {
             this.checkInterrupt();
             // 删除触发器
-            String dropTable = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.MARIADB) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, null, dropTable);
+            this.targetClient.dropTriggerIfExists(this.targetDatabase, null, triggerName);
             this.message("Drop Trigger " + triggerName);
             this.processedIncr();
 
@@ -349,8 +344,7 @@ public class ShellMariadbDataTransportHandler extends DBDataTransportHandler<Str
         try {
             this.checkInterrupt();
             // 删除事件
-            String dropTable = "DROP EVENT IF EXISTS " + DBUtil.wrap(eventName, DBDialect.MARIADB) + ";";
-            this.targetClient.executeSqlSimple(this.targetDatabase, null, dropTable);
+            this.targetClient.dropEventIfExists(this.targetDatabase, null, eventName);
             this.message("Drop Event " + eventName);
             this.processedIncr();
 

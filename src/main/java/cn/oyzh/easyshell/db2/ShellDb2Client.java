@@ -2132,6 +2132,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public List<Db2View> selectViews(DBViewSelectParam param) {
         try {
             String schema = param.getSchema();
+            String viewName = param.getViewName();
             List<Db2View> list = new ArrayList<>();
             String definitionColumn = param.isFull() ? "V.TEXT AS DEFINITION" : "NULL AS DEFINITION";
             String sql = """
@@ -2151,11 +2152,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     WHERE
                         V.VIEWSCHEMA = ?
                     """.formatted(definitionColumn);
-
+            // 视图名按参数可选收窄
+            if (StringUtil.isNotBlank(viewName)) {
+                sql += " AND V.VIEWNAME = ?";
+            }
             this.printSql(sql);
             Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(viewName)) {
+                statement.setString(2, viewName);
+            }
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
             DBUtil.printMetaData(resultSet);
@@ -3323,6 +3330,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public List<Db2Index> selectIndexes(DBIndexSelectParam param) {
         try {
             String schema = param.getScope();
+            String tableNameFilter = param.getTableName();
             StringBuilder sql = new StringBuilder("""
                     SELECT
                         I.INDNAME AS "Key_name",
@@ -3342,6 +3350,10 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     WHERE
                         I.TABSCHEMA = ?
                     """);
+            // 表名与索引名均为可选条件，按 AND 组合
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql.append(" AND I.TABNAME = ?");
+            }
             if (StringUtil.isNotBlank(param.getIndexName())) {
                 sql.append(" AND I.INDNAME = ?");
             } else {
@@ -3353,6 +3365,9 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
             PreparedStatement statement = connection.prepareStatement(sql.toString());
             int paramIndex = 1;
             statement.setString(paramIndex++, schema);
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(paramIndex++, tableNameFilter);
+            }
             if (StringUtil.isNotBlank(param.getIndexName())) {
                 statement.setString(paramIndex++, param.getIndexName());
             }
@@ -3886,9 +3901,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     WHERE
                         SEQSCHEMA = ?
                     """;
+            // 序列名按参数可选收窄
+            String sequenceName = param.getSequenceName();
+            if (StringUtil.isNotBlank(sequenceName)) {
+                sql += " AND SEQNAME = ?";
+            }
             this.printSql(sql);
             statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(sequenceName)) {
+                statement.setString(2, sequenceName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBObjects<Db2Sequence> list = new DBObjects<>();
             while (resultSet.next()) {
@@ -4255,6 +4278,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
     public List<Db2Function> selectFunctions(DBFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
+            String functionName = param.getFunctionName();
             List<Db2Function> list = new ArrayList<>();
             String sql = """
                     SELECT
@@ -4272,10 +4296,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     AND
                         R.ROUTINETYPE = 'F'
                     """;
+            // 函数名按参数可选收窄
+            if (StringUtil.isNotBlank(functionName)) {
+                sql += " AND R.ROUTINENAME = ?";
+            }
             this.printSql(sql);
             Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(functionName)) {
+                statement.setString(2, functionName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -4438,6 +4469,7 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
         try {
             String schema = param.getSchema();
             List<Db2Procedure> list = new ArrayList<>();
+            String procedureName = param.getProcedureName();
             String sql = """
                     SELECT
                         -- DB2 LUW 的 SYSCAT.ROUTINES 没有 AGGREGATE/PIPELINED 列，也不支持此类例程特性
@@ -4454,10 +4486,17 @@ public class ShellDb2Client implements ShellBaseClient, DBClient {
                     AND
                         R.ROUTINETYPE = 'P'
                     """;
+            // 过程名按参数可选收窄
+            if (StringUtil.isNotBlank(procedureName)) {
+                sql += " AND R.ROUTINENAME = ?";
+            }
             this.printSql(sql);
             Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(procedureName)) {
+                statement.setString(2, procedureName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据

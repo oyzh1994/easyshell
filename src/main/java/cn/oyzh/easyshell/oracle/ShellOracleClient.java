@@ -1545,12 +1545,13 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public List<OracleView> selectViews(DBViewSelectParam param) {
         try {
             String schema = param.getSchema();
+            String viewName = param.getViewName();
             List<OracleView> list = new ArrayList<>();
             String definitionColumn = param.isFull() ? "V.TEXT AS DEFINITION" : "NULL AS DEFINITION";
             String securityTypeColumn = this.supportsBequeath()
                     ? "V.BEQUEATH AS SECURITY_TYPE"
                     : "NULL AS SECURITY_TYPE";
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         V.VIEW_NAME,
                         %s,
@@ -1567,12 +1568,18 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         V.VIEW_NAME = C.TABLE_NAME
                     WHERE
                         V.OWNER = ?
-                    """.formatted(definitionColumn, securityTypeColumn);
-
-            this.printSql(sql);
+                    """.formatted(definitionColumn, securityTypeColumn));
+            // 视图名按参数可选收窄
+            if (StringUtil.isNotBlank(viewName)) {
+                sql.append(" AND V.VIEW_NAME = ?");
+            }
+            this.printSql(sql.toString());
             Connection connection = this.connection(null, schema);
-            PreparedStatement statement = connection.prepareStatement(sql);
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(viewName)) {
+                statement.setString(2, viewName);
+            }
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
             DBUtil.printMetaData(resultSet);
@@ -2845,6 +2852,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public List<OracleIndex> selectIndexes(DBIndexSelectParam param) {
         try {
             String schema = param.getScope();
+            String tableNameFilter = param.getTableName();
             StringBuilder sql = new StringBuilder("""
                     SELECT
                         I.INDEX_NAME AS "Key_name",
@@ -2864,6 +2872,10 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                     WHERE
                         I.TABLE_OWNER = ?
                     """);
+            // 表名与索引名均为可选条件，按 AND 组合
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql.append(" AND I.TABLE_NAME = ?");
+            }
             if (StringUtil.isNotBlank(param.getIndexName())) {
                 sql.append(" AND I.INDEX_NAME = ?");
             } else {
@@ -2885,6 +2897,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
             PreparedStatement statement = connection.prepareStatement(sql.toString());
             int paramIndex = 1;
             statement.setString(paramIndex++, schema);
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(paramIndex++, tableNameFilter);
+            }
             if (StringUtil.isNotBlank(param.getIndexName())) {
                 statement.setString(paramIndex++, param.getIndexName());
             }
@@ -3439,6 +3454,7 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public DBObjects<OracleSequence> selectSequences(DBSequenceSelectParam param) {
         try {
             String schema = param.getSchema();
+            String sequenceName = param.getSequenceName();
             PreparedStatement statement;
             Connection connection = this.connection(null, schema);
             String sql = """
@@ -3458,9 +3474,16 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                     WHERE
                         SEQUENCE_OWNER = ?
                     """;
+            // 序列名按参数可选收窄
+            if (StringUtil.isNotBlank(sequenceName)) {
+                sql += " AND SEQUENCE_NAME = ?";
+            }
             this.printSql(sql);
             statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(sequenceName)) {
+                statement.setString(2, sequenceName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBObjects<OracleSequence> list = new DBObjects<>();
             while (resultSet.next()) {
@@ -3906,8 +3929,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public List<OracleFunction> selectFunctions(DBFunctionSelectParam param) {
         try {
             String schema = param.getSchema();
+            String functionName = param.getFunctionName();
             List<OracleFunction> list = new ArrayList<>();
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         P.AGGREGATE,
                         P.PIPELINED,
@@ -3927,11 +3951,18 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         O.OWNER = ?
                     AND
                         O.OBJECT_TYPE = 'FUNCTION'
-                    """;
-            this.printSql(sql);
+                    """);
+            // 函数名按参数可选收窄
+            if (StringUtil.isNotBlank(functionName)) {
+                sql.append(" AND O.OBJECT_NAME = ?");
+            }
+            this.printSql(sql.toString());
             Connection connection = this.connection(null, schema);
-            PreparedStatement statement = connection.prepareStatement(sql);
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(functionName)) {
+                statement.setString(2, functionName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -4109,8 +4140,9 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
     public List<OracleProcedure> selectProcedures(DBProcedureSelectParam param) {
         try {
             String schema = param.getSchema();
+            String procedureName = param.getProcedureName();
             List<OracleProcedure> list = new ArrayList<>();
-            String sql = """
+            StringBuilder sql = new StringBuilder("""
                     SELECT
                         P.AGGREGATE,
                         P.PIPELINED,
@@ -4126,11 +4158,18 @@ public class ShellOracleClient implements ShellBaseClient, DBClient {
                         O.OWNER = ?
                     AND
                         O.OBJECT_TYPE = 'PROCEDURE'
-                    """;
-            this.printSql(sql);
+                    """);
+            // 过程名按参数可选收窄
+            if (StringUtil.isNotBlank(procedureName)) {
+                sql.append(" AND O.OBJECT_NAME = ?");
+            }
+            this.printSql(sql.toString());
             Connection connection = this.connection(null, schema);
-            PreparedStatement statement = connection.prepareStatement(sql);
+            PreparedStatement statement = connection.prepareStatement(sql.toString());
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(procedureName)) {
+                statement.setString(2, procedureName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据

@@ -214,6 +214,24 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 开启/关闭自增列显式插入
+     *
+     * @param database 库名称，可为空
+     * @param schema   模式名称
+     * @param table    表名称
+     * @param enabled  是否启用
+     */
+    @Override
+    public void setIdentityInsert(String database, String schema, String table, boolean enabled) {
+        if (StringUtil.isBlank(table)) {
+            return;
+        }
+        String sql = "SET IDENTITY_INSERT " + DBUtil.wrap(schema, table, DBDialect.DAMENG)
+                + (enabled ? " ON;" : " OFF;");
+        this.executeSqlSimple(database, schema, sql);
+    }
+
+    /**
      * 查询表空间列表
      *
      * @return 表空间
@@ -1073,6 +1091,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public List<DamengView> selectViews(DBViewSelectParam param) {
         try {
             String schema = param.getSchema();
+            String viewName = param.getViewName();
             List<DamengView> list = new ArrayList<>();
             String sql = """
                     SELECT
@@ -1092,11 +1111,17 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                     WHERE
                         V.OWNER = ?
                     """;
-
+            // 视图名按参数可选收窄
+            if (StringUtil.isNotBlank(viewName)) {
+                sql += " AND V.VIEW_NAME = ?";
+            }
             this.printSql(sql);
             Connection connection = this.connection(null, schema);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(viewName)) {
+                statement.setString(2, viewName);
+            }
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
             DBUtil.printMetaData(resultSet);
@@ -2009,6 +2034,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
     public List<DamengIndex> selectIndexes(DBIndexSelectParam param) {
         String schema = param.getScope();
         String indexName = param.getIndexName();
+        String tableNameFilter = param.getTableName();
         try {
             Connection connection = this.connection(null, schema);
             String sql = """
@@ -2030,6 +2056,10 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                     WHERE
                         I.TABLE_OWNER = ?
                     """;
+            // 表名与索引名均为可选条件，按 AND 组合
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                sql += " AND I.TABLE_NAME = ?";
+            }
             if (StringUtil.isNotBlank(indexName)) {
                 sql += " AND I.INDEX_NAME = ?";
             } else {
@@ -2039,8 +2069,12 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
             this.printSql(sql);
             PreparedStatement statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
+            int paramIndex = 2;
+            if (StringUtil.isNotBlank(tableNameFilter)) {
+                statement.setString(paramIndex++, tableNameFilter);
+            }
             if (StringUtil.isNotBlank(indexName)) {
-                statement.setString(2, indexName);
+                statement.setString(paramIndex, indexName);
             }
             ResultSet resultSet = statement.executeQuery();
             Map<String, DamengIndex> indexMap = new HashMap<>();
@@ -2555,11 +2589,19 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                     FROM
                         ALL_SEQUENCES
                     WHERE
-                        SEQUENCE_OWNER = ?;
+                        SEQUENCE_OWNER = ?
                     """;
+            // 序列名按参数可选收窄
+            String sequenceName = param.getSequenceName();
+            if (StringUtil.isNotBlank(sequenceName)) {
+                sql += " AND SEQUENCE_NAME = ?";
+            }
             this.printSql(sql);
             statement = connection.prepareStatement(sql);
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(sequenceName)) {
+                statement.setString(2, sequenceName);
+            }
             ResultSet resultSet = statement.executeQuery();
             DBObjects<DamengSequence> list = new DBObjects<>();
             while (resultSet.next()) {
@@ -2870,6 +2912,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         try {
             String dbName = param.getDbName();
             String schema = param.getSchema();
+            String functionName = param.getFunctionName();
             List<DamengFunction> list = new ArrayList<>();
             String sql = """
                     SELECT
@@ -2892,9 +2935,16 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                     AND
                         O.OBJECT_TYPE = 'FUNCTION'
                     """;
+            // 函数名按参数可选收窄
+            if (StringUtil.isNotBlank(functionName)) {
+                sql += " AND O.OBJECT_NAME = ?";
+            }
             this.printSql(sql);
             PreparedStatement statement = this.connection(dbName, schema).prepareStatement(sql);
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(functionName)) {
+                statement.setString(2, functionName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据
@@ -3052,6 +3102,7 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
         try {
             String dbName = param.getDbName();
             String schema = param.getSchema();
+            String procedureName = param.getProcedureName();
             List<DamengProcedure> list = new ArrayList<>();
             String sql = """
                     SELECT
@@ -3070,9 +3121,16 @@ public class ShellDamengClient implements ShellBaseClient, DBClient {
                     AND
                         O.OBJECT_TYPE = 'PROCEDURE'
                     """;
+            // 过程名按参数可选收窄
+            if (StringUtil.isNotBlank(procedureName)) {
+                sql += " AND O.OBJECT_NAME = ?";
+            }
             this.printSql(sql);
             PreparedStatement statement = this.connection(dbName, schema).prepareStatement(sql);
             statement.setString(1, schema);
+            if (StringUtil.isNotBlank(procedureName)) {
+                statement.setString(2, procedureName);
+            }
             // 执行SQL查询并获取结果集
             ResultSet resultSet = statement.executeQuery();
             // 打印元数据

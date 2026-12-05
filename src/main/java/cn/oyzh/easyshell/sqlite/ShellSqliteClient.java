@@ -461,6 +461,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     @Override
     public List<SQLiteTable> selectTables(DBTableSelectParam param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
+        String tableName = param.getTableName();
         String sql = """
                 SELECT
                     name, type, sql
@@ -470,14 +471,20 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                     type = 'table'
                 AND
                     name NOT LIKE 'sqlite_%%'
-                ORDER BY
-                    name
                 """.formatted(this.sqliteMaster(dbName));
+        // 表名按参数可选收窄
+        if (StringUtil.isNotBlank(tableName)) {
+            sql += " AND name = ?";
+        }
+        sql += " ORDER BY name";
         List<SQLiteTable> tables = new ArrayList<>();
         try {
             Connection connection = this.getConnManager().connection();
-            try (PreparedStatement statement = connection.prepareStatement(sql);
-                 ResultSet resultSet = statement.executeQuery()) {
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                if (StringUtil.isNotBlank(tableName)) {
+                    statement.setString(1, tableName);
+                }
+                try (ResultSet resultSet = statement.executeQuery()) {
                 while (resultSet.next()) {
                     SQLiteTable table = new SQLiteTable();
                     table.setDbName(dbName);
@@ -500,6 +507,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                         table.setConstraints(SQLiteColumnDefinitionParser.tableConstraints(table.getDefinition()));
                     }
                     tables.add(table);
+                }
                 }
             }
             return tables;
@@ -819,6 +827,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     @Override
     public List<SQLiteView> selectViews(DBViewSelectParam param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
+        String viewName = param.getViewName();
         String sql = """
                 SELECT
                     name, sql
@@ -828,23 +837,30 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
                     type = 'view'
                 AND
                     name NOT LIKE 'sqlite_%%'
-                ORDER BY
-                    name
                 """.formatted(this.sqliteMaster(dbName));
+        // 视图名按参数可选收窄
+        if (StringUtil.isNotBlank(viewName)) {
+            sql += " AND name = ?";
+        }
+        sql += " ORDER BY name";
         List<SQLiteView> views = new ArrayList<>();
         try {
             Connection connection = this.getConnManager().connection();
-            try (PreparedStatement statement = connection.prepareStatement(sql);
-                 ResultSet resultSet = statement.executeQuery()) {
-                while (resultSet.next()) {
-                    SQLiteView view = new SQLiteView();
-                    view.setDbName(dbName);
-                    view.setName(resultSet.getString("name"));
-                    view.setDefinition(SQLiteViewCreateSqlGenerator.viewDefinition(resultSet.getString("sql")));
-                    if (param.isFull()) {
-                        this.loadViewColumns(view, dbName);
+            try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                if (StringUtil.isNotBlank(viewName)) {
+                    statement.setString(1, viewName);
+                }
+                try (ResultSet resultSet = statement.executeQuery()) {
+                    while (resultSet.next()) {
+                        SQLiteView view = new SQLiteView();
+                        view.setDbName(dbName);
+                        view.setName(resultSet.getString("name"));
+                        view.setDefinition(SQLiteViewCreateSqlGenerator.viewDefinition(resultSet.getString("sql")));
+                        if (param.isFull()) {
+                            this.loadViewColumns(view, dbName);
+                        }
+                        views.add(view);
                     }
-                    views.add(view);
                 }
             }
             return views;
@@ -1329,7 +1345,10 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     public List<SQLiteIndex> selectIndexes(DBIndexSelectParam param) {
         // SQLite 为单文件数据库，直接在当前连接上查询
         String indexName = param.getIndexName();
+        String tableName = param.getTableName();
         return this.loadIndexes().stream()
+                .filter(item -> StringUtil.isBlank(tableName)
+                        || StringUtil.equalsIgnoreCase(item.getTableName(), tableName))
                 .filter(item -> StringUtil.isBlank(indexName)
                         || StringUtil.equalsIgnoreCase(item.getName(), indexName))
                 .sorted(Comparator.comparing(SQLiteIndex::getName, String.CASE_INSENSITIVE_ORDER))
@@ -1749,6 +1768,13 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
             }
         } catch (Exception ex) {
             JulLog.debug("sqlite function_list is unavailable", ex);
+        }
+        // 函数名按参数可选收窄
+        String functionName = param.getFunctionName();
+        if (StringUtil.isNotBlank(functionName)) {
+            functions = functions.stream()
+                    .filter(function -> StringUtil.equalsIgnoreCase(function.getName(), functionName))
+                    .toList();
         }
         return functions;
     }

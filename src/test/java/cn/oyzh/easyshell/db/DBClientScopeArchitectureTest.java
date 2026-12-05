@@ -18,7 +18,12 @@ import cn.oyzh.fx.db.param.DBViewCreateParam;
 import org.junit.Test;
 
 import java.lang.reflect.Method;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
@@ -374,6 +379,90 @@ public class DBClientScopeArchitectureTest {
             assertTrue(client.getSimpleName() + " 不应再声明 dropEvent(database, schema, event)",
                     this.findMethodRecursive(client, "dropEvent", String.class, String.class, DBEvent.class) == null);
         }
+    }
+
+    /**
+     * 「不存在则跳过」删除入口：必须全部由 {@link DBClient} 提供，方言按需覆写。
+     */
+    @Test
+    public void testDropIfExistsFamilyDeclaredOnDbClient() {
+        for (String name : List.of("dropTableIfExists", "dropViewIfExists", "dropIndexIfExists",
+                "dropTriggerIfExists", "dropSequenceIfExists", "dropEventIfExists")) {
+            assertNotNull("DBClient 缺少 " + name + "(database, schema, name)",
+                    this.findMethod(DBClient.class, name, String.class, String.class, String.class));
+        }
+        assertNotNull("DBClient 缺少 dropTypeIfExists(database, schema, typeName, objectType)",
+                this.findMethod(DBClient.class, "dropTypeIfExists",
+                        String.class, String.class, String.class, String.class));
+        assertNotNull("DBClient 缺少级联删除类型入口",
+                this.findMethod(DBClient.class, "dropTypeIfExists",
+                        String.class, String.class, String.class, String.class, boolean.class));
+        assertNotNull("DBClient 缺少 dropObjectIfExists(database, schema, name, objectType)",
+                this.findMethod(DBClient.class, "dropObjectIfExists",
+                        String.class, String.class, String.class, String.class));
+        assertNotNull("DBClient 缺少级联删除对象入口",
+                this.findMethod(DBClient.class, "dropObjectIfExists",
+                        String.class, String.class, String.class, String.class, boolean.class));
+        // 会话级开关与序列推进同样上提到客户端
+        assertNotNull("DBClient 缺少 setForeignKeyChecks(database, enabled)",
+                this.findMethod(DBClient.class, "setForeignKeyChecks", String.class, boolean.class));
+        assertNotNull("DBClient 缺少 setIdentityInsert(database, schema, table, enabled)",
+                this.findMethod(DBClient.class, "setIdentityInsert",
+                        String.class, String.class, String.class, boolean.class));
+        assertNotNull("DBClient 缺少 restartSequence(database, schema, sequenceName, nextValue)",
+                this.findMethod(DBClient.class, "restartSequence",
+                        String.class, String.class, String.class, java.math.BigInteger.class));
+        // 所有方言客户端都必须能解析到这些入口
+        for (Class<?> client : CLIENTS) {
+            assertNotNull(client.getSimpleName() + " 缺少 dropObjectIfExists",
+                    this.findMethodRecursive(client, "dropObjectIfExists",
+                            String.class, String.class, String.class, String.class));
+            assertNotNull(client.getSimpleName() + " 缺少 dropTableIfExists",
+                    this.findMethodRecursive(client, "dropTableIfExists",
+                            String.class, String.class, String.class));
+        }
+    }
+
+    /**
+     * 业务层禁止手写结构变更 SQL：DDL/DML 必须走客户端方法。
+     * <p>
+     * 允许的边界：{@code *DataDumpHandler}（输出 SQL 文本）、{@code *RunSqlFileHandler}
+     * （执行用户提供的 SQL 文件）、{@code data/*}{@code /file/**}（SQL 文件生成）。
+     */
+    @Test
+    public void testBusinessHandlersAvoidRawDdl() throws Exception {
+        Path root = Paths.get("src/main/java/cn/oyzh/easyshell/data");
+        assertTrue("业务处理器目录不存在: " + root.toAbsolutePath(), Files.isDirectory(root));
+        List<String> forbidden = List.of("\"DROP ", "\"DELETE FROM ", "\"TRUNCATE ",
+                "\"SET FOREIGN_KEY_CHECKS", "\"SET IDENTITY_INSERT", "\"ALTER SEQUENCE ");
+        List<String> violations = new ArrayList<>();
+        try (Stream<Path> paths = Files.walk(root)) {
+            for (Path path : paths.filter(Files::isRegularFile).toList()) {
+                String fileName = path.getFileName().toString();
+                if (!fileName.endsWith(".java") || !fileName.contains("Handler")) {
+                    continue;
+                }
+                if (fileName.endsWith("DataDumpHandler.java") || fileName.endsWith("RunSqlFileHandler.java")) {
+                    continue;
+                }
+                List<String> lines = Files.readAllLines(path);
+                for (int i = 0; i < lines.size(); i++) {
+                    String line = lines.get(i);
+                    // 注释行记录的是方言语法参考，不算业务层执行型 SQL
+                    String trimmed = line.trim();
+                    if (trimmed.startsWith("//") || trimmed.startsWith("*")) {
+                        continue;
+                    }
+                    for (String token : forbidden) {
+                        if (line.contains(token)) {
+                            violations.add(path + ":" + (i + 1) + " -> " + trimmed);
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue("业务层仍在手写结构变更 SQL（请改用 DBClient 的对象方法）：\n" + String.join("\n", violations),
+                violations.isEmpty());
     }
 
     /**
