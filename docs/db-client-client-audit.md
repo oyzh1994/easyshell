@@ -43,16 +43,16 @@
 | 方言 | 文件行数 | `@Override` 数 |
 | --- | --- | --- |
 | MySQL | 4320 | 88 |
-| MariaDB | 4090 | 84 |
-| PostgreSQL | 6745 | 107 |
+| MariaDB | 4156 | 86 |
+| PostgreSQL | 6744 | 106 |
 | Oracle | 5607 | 100 |
 | SQL Server | 5942 | 107 |
 | DB2 | 5651 | 109 |
-| H2 | 3911 | 88 |
+| H2 | 3910 | 92 |
 | SQLite | 2819 | 78 |
 | 达梦 | 3646 | 93 |
 
-注：部分方法实现了接口但未写 `@Override`（如 MySQL 的 `tableSize`、`selectTables(param)`），统计时按方法名补充识别。
+注：`@Override` 数由源码直接统计；本轮已把能加的契约覆盖方法全部补齐，收窄参数的重载（如 `createDatabase(PostgresqlDatabase)`、`createTable(SQLiteTable)`）无法加注解，属正常重载。
 
 ## 4. 问题分类
 
@@ -63,20 +63,20 @@
 | MySQL/MariaDB/SQLite | `alertSequence(param)` | 空方法体 + 注释 | 删除，走默认空实现 |
 | MySQL/MariaDB | `insertBatch(database, schema, sqlList)` | `scopeOf` 后转调私有三参 | 删除，改由模板转调四参覆写 |
 | H2 | `sequenceSize(dbName, schema)` | `selectSequences(param).size()`，等价模板 | 删除 |
-| 待补 | 其余方言 | 逐个核对 | 进行中 |
+| 全部方言 | 其余重复覆写 | 已逐个核对 | 无剩余可直接删除项（剩余覆写均有方言语义，见 E 节） |
 
 ### B. 遗留「两级/单作用域」入口
 
-接口成员中仍保留 `(String schema, ...)` 或 `(String dbName, ...)` 旧签名，需要迁移或注释下线：
+第九轮遗留的 `(String schema, ...)` / `(String dbName, ...)` 旧签名已全部迁移或注释下线，本轮逐方言核对结果：
 
 | 方言 | 旧签名 | 目标 |
 | --- | --- | --- |
 | MySQL/MariaDB | `insertBatch(dbName, sqlList, newConnection)` | 四参覆写 |
 | MySQL/MariaDB | `listRoutineParam(dbName, name, type)`、`listFunctionParam(dbName, name)`、`listProcedureParam(dbName, name)` | 注释下线（`DBClient` 已有三/四参模板） |
-| PostgreSQL/Oracle/SQL Server/DB2/达梦 | `cloneTable(schema, ...)`、`cloneView/cloneFunction/cloneProcedure(schema, ...)` | 逻辑移入三级签名，旧壳下线（**PG/DB2/达梦/ Oracle 已下线**，SQL Server 待复核） |
-| PostgreSQL/Oracle/SQL Server/DB2 | `listRoutineParam(schema, ...)`、`listFunctionParam(schema, name)`、`listProcedureParam(schema, name)` | 同上（**PG/DB2 已下线**，SQL Server 待复核） |
-| PostgreSQL/Oracle/SQL Server/DB2/达梦 | `renameSequence(schema, old, new)` | 同上（**PG/DB2/达梦已下线**，SQL Server 待复核） |
-| PostgreSQL/Oracle/SQL Server | `insertBatch(schema, sqlList, newConnection)` | 四参覆写（**PG 已改为四参覆写**，SQL Server 待复核） |
+| PostgreSQL/Oracle/SQL Server/DB2/达梦 | `cloneTable(schema, ...)`、`cloneView/cloneFunction/cloneProcedure(schema, ...)` | 逻辑移入三级签名，旧壳下线（**PG/DB2/达梦/Oracle/SQL Server 全部已下线**） |
+| PostgreSQL/Oracle/SQL Server/DB2 | `listRoutineParam(schema, ...)`、`listFunctionParam(schema, name)`、`listProcedureParam(schema, name)` | 同上（**PG/DB2/Oracle/SQL Server 全部已下线**） |
+| PostgreSQL/Oracle/SQL Server/DB2/达梦 | `renameSequence(schema, old, new)` | 同上（**PG/DB2/达梦/Oracle/SQL Server 全部已下线**） |
+| PostgreSQL/Oracle/SQL Server | `insertBatch(schema, sqlList, newConnection)` | 四参覆写（**PG/SQL Server/MySQL/MariaDB/H2/SQLite/DB2/Oracle/达梦 均为四参覆写**） |
 
 非接口成员的 UI 便利方法（如 H2 `showCreate(name)`、SQLite `showCreate(dbName, objectName)`、`selectRowCount(name)`)
 保留，但需在注释里标明「树节点/UI 便利入口」，避免被误当作契约成员。
@@ -84,6 +84,11 @@
 ### C. 需要补的 param 实现（方言返回空默认值）
 
 逐个方言比对 `DBClient` 返回 `null`/`List.of()`/`0` 的默认方法与客户端实现，补齐真正可支持的 param 入口。
+
+结论：9 个方言的表/视图/索引/触发器/列/记录 param 入口均已覆盖；SQLite 无序列与存储过程，
+对应 param 查询按方言如实返回空集合，未做假实现。`cloneTable`/`cloneView`/`cloneFunction`/
+`cloneProcedure` 在 9 个方言均已实现或显式声明不支持（SQLite 函数/过程克隆抛
+`UnsupportedOperationException`，不返回假成功）。
 
 ### D. 硬实现/疑似缺陷
 
