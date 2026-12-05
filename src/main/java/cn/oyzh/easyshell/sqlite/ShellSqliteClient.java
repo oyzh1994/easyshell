@@ -248,6 +248,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return value.isEmpty() ? this.defaultDatabaseName() : value;
     }
 
+    @Override
     public int tableSize(String database, String schema) {
         String dbName = this.databaseName(database, schema);
         String sql = "SELECT COUNT(*) FROM " + this.sqliteMaster(dbName)
@@ -255,6 +256,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return this.count(database, null, sql);
     }
 
+    @Override
     public int viewSize(String database, String schema) {
         String dbName = this.databaseName(database, schema);
         String sql = "SELECT COUNT(*) FROM " + this.sqliteMaster(dbName)
@@ -262,11 +264,13 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return this.count(database, null, sql);
     }
 
+    @Override
     public int procedureSize(String database, String schema) {
         String dbName = this.databaseName(database, schema);
         return 0;
     }
 
+    @Override
     public int functionSize(String database, String schema) {
         String dbName = this.databaseName(database, schema);
         return this.selectFunctions(dbName, null).size();
@@ -320,6 +324,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param dbName 数据库名称
      * @return 数据库
      */
+    @Override
     public SQLiteDatabase database(String dbName) {
         try {
             SQLiteDatabase database = new SQLiteDatabase();
@@ -362,6 +367,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 表列表
      */
+    @Override
     public List<SQLiteTable> selectTables(DBTableSelectParam param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
         String sql = """
@@ -432,6 +438,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 视图列表
      */
+    @Override
     public List<SQLiteView> selectViews(DBViewSelectParam param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
         String sql = """
@@ -474,6 +481,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 表定义
      */
+    @Override
     public SQLiteTable selectTable(DBTableSelectParam param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
         String sql = """
@@ -546,6 +554,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 视图定义
      */
+    @Override
     public SQLiteView selectView(DBViewSelectParam param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
         String sql = """
@@ -604,6 +613,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 函数列表
      */
+    @Override
     public List<SQLiteFunction> selectFunctions(DBFunctionSelectParam param) {
         List<SQLiteFunction> functions = new ArrayList<>();
         try {
@@ -646,6 +656,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 函数信息
      */
+    @Override
     public SQLiteFunction selectFunction(DBFunctionSelectParam param) {
         return this.<SQLiteFunction>selectFunctionsSimple(param.getDbName(), param.getSchema()).stream()
                 .filter(item -> StringUtil.equalsIgnoreCase(item.getName(), param.getFunctionName()))
@@ -852,6 +863,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param indexName 索引名称
      * @return 索引定义
      */
+    @Override
     public String selectIndexDefinition(String database, String schema, String indexName) {
         String dbName = this.databaseName(database, schema);
         return ShellIndexHelper.stripTerminator(this.showCreate(indexName));
@@ -911,6 +923,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param triggerName 触发器名称
      * @return 是否存在
      */
+    @Override
     public boolean existTrigger(String database, String schema, String triggerName) {
         String scope = this.databaseName(database, schema);
         return !this.selectTriggers(new DBTriggerSelectParam(scope, scope, triggerName)).isEmpty();
@@ -924,6 +937,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param triggerName 触发器名称
      * @param tableName   所属表名称
      */
+    @Override
     public void dropTrigger(String database, String schema, String triggerName, String tableName) {
         String scope = this.databaseName(database, schema);
         String sql = "DROP TRIGGER IF EXISTS " + DBUtil.wrap(triggerName, DBDialect.SQLITE);
@@ -1149,6 +1163,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 记录列表
      */
+    @Override
     public List<SQLiteRecord> selectRecords(DBRecordSelectParam<?, ?> param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
         List<SQLiteColumn> columns = param.columns();
@@ -1285,6 +1300,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 受影响行数
      */
+    @Override
     public long insertRecord(DBRecordInsertParam<?> param) {
         if (param == null || param.getRecord() == null || param.getRecord().isEmpty()) {
             return 0;
@@ -1329,6 +1345,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @return 受影响行数
      */
+    @Override
     public long updateRecord(DBRecordUpdateParam<?> param) {
         if (param == null || param.getUpdateRecord() == null || param.getUpdateRecord().isEmpty()) {
             return 0;
@@ -1381,6 +1398,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @return 受影响行数
      */
+    @Override
     public long deleteRecord(DBRecordDeleteParam<?> param) {
         if (param == null) {
             return 0;
@@ -1484,6 +1502,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param param 参数
      * @return 字段列表
      */
+    @Override
     public List<SQLiteColumn> selectColumns(DBColumnSelectParam param) {
         String dbName = this.databaseName(param.getDbName(), param.getSchema());
         String objectName = param.getTableName();
@@ -1625,6 +1644,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param tableName 表名称
      * @return 建表语句
      */
+    @Override
     public String showCreateTable(String database, String schema, String tableName) {
         return this.showCreate(this.databaseName(database, schema), tableName);
     }
@@ -1637,6 +1657,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param viewName 视图名称
      * @return 创建语句
      */
+    @Override
     public String showCreateView(String database, String schema, String viewName) {
         return this.showCreate(this.databaseName(database, schema), viewName);
     }
@@ -1649,6 +1670,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param functionName 函数名称
      * @return 创建语句
      */
+    @Override
     public String showCreateFunction(String database, String schema, String functionName) {
         String dbName = this.databaseName(database, schema);
         SQLiteFunction function = this.selectFunction(dbName, null, functionName);
@@ -1675,6 +1697,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param triggerName 触发器名称
      * @return 创建语句
      */
+    @Override
     public String showCreateTrigger(String database, String schema, String triggerName) {
         return this.showCreate(this.databaseName(database, schema), triggerName);
     }
@@ -1687,6 +1710,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param viewName 视图名称
      * @return 是否存在
      */
+    @Override
     public boolean existView(String database, String schema, String viewName) {
         String dbName = this.databaseName(database, schema);
         return this.objectNames(dbName, "view").stream()
@@ -1733,6 +1757,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
+    @Override
     public void createTable(DBTableCreateParam<?> p) {
         DBTableCreateParam<?> param = (DBTableCreateParam<?>) p;
         List<String> sqlList = SQLiteTableCreateSqlGenerator.generateSql(param);
@@ -1746,6 +1771,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
+    @Override
     public void alertTable(DBTableAlertParam<?> param) {
         String sql = SQLiteTableAlertSqlGenerator.generateSqlSingle(param);
         if (StringUtil.isBlank(sql)) {
@@ -1796,6 +1822,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      *
      * @param param 参数
      */
+    @Override
     public void alertFunction(DBFunctionAlertParam<?> param) {
         SQLiteFunction.validate((SQLiteFunction) param.getFunction());
         this.executeSqlSimple(SQLiteFunctionAlertSqlGenerator.generateSqlSingle(param));
@@ -1946,6 +1973,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param oldName  原表名
      * @param newName  新表名
      */
+    @Override
     public void renameTable(String database, String schema, String oldName, String newName) {
         String dbName = this.databaseName(database, schema);
         this.requireExistingObject(dbName, oldName, "table");
@@ -1970,6 +1998,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param schema    模式名称（SQLite 无模式层级，仅作旧调用兼容）
      * @param tableName 表名
      */
+    @Override
     public void clearTable(String database, String schema, String tableName) {
         String dbName = this.databaseName(database, schema);
         this.requireExistingObject(dbName, tableName, "table");
@@ -1984,6 +2013,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param schema    模式名称（SQLite 无模式层级，仅作旧调用兼容）
      * @param tableName 表名
      */
+    @Override
     public void truncateTable(String database, String schema, String tableName) {
         String dbName = this.databaseName(database, schema);
         this.requireExistingObject(dbName, tableName, "table");
@@ -2004,6 +2034,7 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
      * @param schema    模式名称（SQLite 无模式层级，仅作旧调用兼容）
      * @param tableName 表名
      */
+    @Override
     public void dropTable(String database, String schema, String tableName) {
         String dbName = this.databaseName(database, schema);
         this.requireExistingObject(dbName, tableName, "table");

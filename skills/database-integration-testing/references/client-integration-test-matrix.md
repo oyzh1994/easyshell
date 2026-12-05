@@ -410,6 +410,32 @@ fail inside fx-db rather than in the dialect client. Check these first.
   argument is the only meaningful signature. Keep them and record why; only database+schema
   dialects (PostgreSQL, SQL Server) must expose the two-argument form.
 
+- SQLite has no schema level: the database name (`main` or an attached database) carries the
+  scope and the `schema` argument is a compatibility placeholder. Pass `("main", null, ...)` in
+  tests; do not invent a schema name just to fill the signature.
+
+- `DROP INDEX` in SQLite accepts only the database-qualified index name (`DROP INDEX main.idx`),
+  never the `ON <table>` suffix that MySQL/PostgreSQL allow. The shared four-argument
+  `dropIndex(database, schema, indexName, tableName)` must ignore `tableName` on SQLite, and the
+  test should assert the index is really gone (`existIndex == false`), not merely that no
+  exception was thrown.
+
+- `PRAGMA function_list` is not available on every SQLite driver/version. `selectFunctions` must
+  swallow the failure and return an empty list, so that `selectFunction` (which filters that list
+  with `findFirst().orElse(null)`) still yields `null` instead of propagating an exception.
+
+- Renaming a view cannot rely on `CREATE OR REPLACE`: SQLite rebuilds the whole object. A rename
+  must run in one transaction that drops dependent views and view triggers, drops the old view,
+  creates the new one, then replays the dependent definitions rewritten to the new name.
+  Otherwise the dependent views silently become broken and `SELECT` against them fails.
+
+- `cloneTable` must rewrite the object name inside the `CREATE TABLE` text
+  (`SQLiteGeneratorUtil.replaceCreateObjectName`) plus every index definition and table
+  reference; copying the DDL verbatim creates a second table with the old name and fails.
+
+- `selectIndexes(DBIndexSelectParam)` on SQLite enumerates indexes across all attached databases
+  and ignores `param.getDbName()`; callers that need table-scoped results must filter by table.
+
 ## Commands
 
 Use targeted tests during development:

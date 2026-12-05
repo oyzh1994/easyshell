@@ -167,6 +167,73 @@ public class SqliteClientContractIntegrationTest {
     }
 
     /**
+     * 查询不存在的对象时必须返回 {@code null}，不能返回预建空对象，
+     * 否则 {@code existXxx}、删除与克隆流程会把不存在的对象当成已存在。
+     */
+    @Test
+    public void missingObjectsReturnNull() {
+        assertTrue(client.selectTable(DATABASE, null, "no_such_table") == null);
+        assertTrue(client.selectView(new DBViewSelectParam(DATABASE, null, "no_such_view")) == null);
+        assertTrue(client.selectFunction(new cn.oyzh.fx.db.param.DBFunctionSelectParam(DATABASE, null, "no_such_fn")) == null);
+
+        assertFalse(client.existView(DATABASE, null, "no_such_view"));
+        assertFalse(client.existIndex(DATABASE, null, "no_such_index"));
+        assertFalse(client.existTrigger(DATABASE, null, "no_such_trigger"));
+        assertFalse(client.selectIndexes(new DBIndexSelectParam(DATABASE, null, "no_such_index"))
+                .stream().anyMatch(item -> "no_such_index".equalsIgnoreCase(item.getName())));
+    }
+
+    /**
+     * 克隆表：结构、数据与索引都要跟随，且保留源表。
+     */
+    @Test
+    public void cloneTableWithRecordsAndIndex() {
+        String tableName = "contract_clone_src";
+        String cloneName = "contract_clone_dst";
+        client.createTable(table(tableName, "id", "name"));
+        client.executeIndexSql(DATABASE, null, List.of(
+                "CREATE INDEX main.idx_contract_clone ON " + tableName + " (name)"));
+        client.executeSqlSimple(DATABASE, null,
+                "INSERT INTO " + tableName + " (id, name) VALUES (1, 'a'), (2, 'b')");
+
+        String result = client.cloneTable(DATABASE, null, tableName, cloneName, true);
+        assertTrue("cloneTable returned " + result, cloneName.equalsIgnoreCase(result));
+        assertNotNull(client.selectTable(DATABASE, null, cloneName));
+        assertNotNull("source table must be kept", client.selectTable(DATABASE, null, tableName));
+
+        String count = client.queryString(DATABASE, null, "SELECT COUNT(*) FROM " + cloneName);
+        assertTrue(count, "2".equals(count));
+        assertTrue("index should be cloned on the new table",
+                client.<SQLiteIndex>selectIndexes(DATABASE, null, cloneName).stream()
+                        .anyMatch(item -> item.getName().toLowerCase().startsWith("idx_contract_clone")));
+
+        client.dropTable(DATABASE, null, cloneName);
+        client.dropTable(DATABASE, null, tableName);
+    }
+
+    /**
+     * 重命名被其他视图引用的视图后，依赖视图仍可查询。
+     */
+    @Test
+    public void renameViewKeepsDependentViews() {
+        String baseTable = "contract_rename_base";
+        client.createTable(table(baseTable, "id", "name"));
+        client.executeSqlSimple(DATABASE, null, "CREATE VIEW v_contract_inner AS SELECT id, name FROM " + baseTable);
+        client.executeSqlSimple(DATABASE, null, "CREATE VIEW v_contract_outer AS SELECT id FROM v_contract_inner");
+
+        client.renameView(DATABASE, null, "v_contract_inner", "v_contract_inner_new");
+        assertNotNull(client.selectView(new DBViewSelectParam(DATABASE, null, "v_contract_inner_new")));
+        assertTrue(client.selectView(new DBViewSelectParam(DATABASE, null, "v_contract_inner")) == null);
+
+        // 依赖视图被重建后仍应能查询
+        assertNotNull(client.queryString(DATABASE, null, "SELECT COUNT(*) FROM v_contract_outer"));
+
+        client.executeSqlSimple(DATABASE, null, "DROP VIEW v_contract_outer");
+        client.executeSqlSimple(DATABASE, null, "DROP VIEW v_contract_inner_new");
+        client.dropTable(DATABASE, null, baseTable);
+    }
+
+    /**
      * 批量插入四参入口。
      */
     @Test

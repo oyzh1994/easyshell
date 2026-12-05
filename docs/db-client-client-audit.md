@@ -49,7 +49,7 @@
 | SQL Server | 5942 | 107 |
 | DB2 | 5651 | 109 |
 | H2 | 3911 | 88 |
-| SQLite | 2788 | 44 |
+| SQLite | 2819 | 78 |
 | 达梦 | 3646 | 93 |
 
 注：部分方法实现了接口但未写 `@Override`（如 MySQL 的 `tableSize`、`selectTables(param)`），统计时按方法名补充识别。
@@ -552,3 +552,28 @@
 测试类与用例数：
 
 - `cn.oyzh.easyshell.h2.**` 101 例通过、0 跳过
+
+### 7.16 SQLite 复核（2026-12-05）
+
+改动摘要：
+
+- 方言层：补齐 31 处 `@Override`（47 → 78），覆盖 `tableSize`/`viewSize`/`procedureSize`/
+  `functionSize`、`database(String)`、5 个 `selectXxx`、`showCreateXxx`、`existView`/
+  `existTrigger`/`dropTrigger`/`selectIndexDefinition`、记录增删改查、`selectColumns`、
+  `createTable(param)`/`alertTable`/`alertFunction`、`renameTable`/`clearTable`/
+  `truncateTable`/`dropTable`。
+- 排查确认：`selectTable`/`selectView`/`selectFunction` 本就在目录无行时返回 `null`，
+  不存在六个大方言的空对象缺陷；SQLite 无序列与存储过程，对应方法由模板返回空集合/`null`。
+  `cloneTable`、`cloneView`、`renameView`（含依赖视图卸载/重建）此前已实现，本轮只补注解与测试。
+- 判定保留（SQLite 内部便捷入口，`DBClient` 无对应模板，非遗留两级契约入口）：
+  `showCreate(String objectName)`、`showCreate(String database, String objectName)`、
+  `selectRowCount(String objectName[, String filter])`、`executeSqlSimple(String sql)`
+  （单参版本在 `DBClient` 已下线，此处为 SQLite 本地便捷方法）。
+- 测试：契约测试由 5 例扩到 8 例，新增
+  - `missingObjectsReturnNull`：不存在的表/视图/函数返回 `null`，`existView`/`existIndex`/`existTrigger` 为 `false`；
+  - `cloneTableWithRecordsAndIndex`：克隆后结构与 2 行数据一致、索引跟随、源表保留；
+  - `renameViewKeepsDependentViews`：重命名被引用视图后，依赖视图仍可查询。
+
+测试类与用例数：
+
+- `cn.oyzh.easyshell.sqlite.**` 105 例通过、1 例跳过（外部夹具）
