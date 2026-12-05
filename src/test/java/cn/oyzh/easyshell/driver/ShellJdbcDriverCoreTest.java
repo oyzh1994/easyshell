@@ -418,10 +418,12 @@ public class ShellJdbcDriverCoreTest {
         Path dir = temporaryFolder.newFolder("drivers-mirrors").toPath();
         JdbcDriverRegistry registry = new JdbcDriverRegistry(dir, ShellJdbcDriverContext.SEED_RESOURCE);
         List<JdbcDriverMirror> mirrors = registry.mirrors();
-        assertEquals(7, mirrors.size());
-        assertEquals(4, mirrors.stream().filter(JdbcDriverMirror::domestic).count());
+        assertEquals(11, mirrors.size());
+        assertEquals(6, mirrors.stream().filter(JdbcDriverMirror::domestic).count());
         assertTrue(mirrors.stream().anyMatch(mirror ->
                 "aliyun-public".equals(mirror.name())));
+        assertTrue(mirrors.stream().anyMatch(mirror ->
+                "google-central-asia".equals(mirror.name())));
         assertTrue(mirrors.stream().anyMatch(mirror ->
                 JdbcDriverCoordinate.DEFAULT_REGISTRY_BASE.equals(mirror.baseUrl())));
     }
