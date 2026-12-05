@@ -13,4 +13,7 @@
 - 驱动目录：测试态 `~/.easyshell_dev/drivers`，生产态 `~/.easyshell/drivers`，子目录名形如 `h2-2.5-or-later-remote-2.5.252`，内含 jar 与 `meta.json`。
 - 测试类若依赖 `ShellJdbcDriverContext` 的静态初始化，必须在**每个**测试类各自的 `static` 块中 `Class.forName`，否则「单独跑失败、全量跑通过」。
 - 审计脚本：`tools/dbclient-param-audit.py`（`--silent-entries` 检查契约空实现被便捷重载掩盖）。
+- 数据工作流（导入/导出/传输/转储/运行文件）的测试必须走 UI 入口：`ShellDataAdapters.of(client)` → `apply*Handler` → `doAction()`，并断言真实 catalog 与真实文件；直连处理器会漏掉适配器的参数回填问题。
+- 判断「转储是否需要补某对象族」前，先确认该方言的 `showCreateTable` 是否已包含它：PostgreSQL、SQL Server 末尾已拼 `CREATE INDEX`（补会写出重复语句）；达梦、Oracle、DB2 走数据字典重建 DDL，必须补索引/CHECK 步骤。
+- 传输对象 map 必须按页面 `collectObjects()` 那样一次给全七类对象族（未勾选给空列表），并断言反向护栏（只勾 A 时 B 不能出现在目标）。
 - 已知环境遗留：`fx-plus:1.3.8` 依赖的 `cn.oyzh.common.xml.XMLReader` 在 `base-common:1.0.5` 中缺失，导致 11 个架构/FXML 测试失败，与业务改动无关。
