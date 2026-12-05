@@ -50,7 +50,13 @@ for (ShellDataObjectType type : adapter.capabilities().transportObjects()) {
 Always assert the negative direction too — "I only checked the function, so the sequence must
 **not** be in the target". A handler that iterates the whole schema instead of the selection
 passes the positive assertion and only fails the negative one (PostgreSQL `transportSequences`
-did exactly this).
+and SQL Server `transportSequences` did exactly this, one dialect apart). The fixes were
+independently required, so audit **every** object family of **every** dialect rather than
+trusting that one handler's shape carries over.
+
+Also note that a transported trigger can only be proven by behaviour: include the side table
+the trigger writes in the table selection, insert a row in the target scope, and assert the
+side table of the *target* scope grew while the source scope's did not.
 
 ## Complex-type fixture
 
@@ -212,17 +218,33 @@ Do not silently collapse NULL into `''`.
 - Duplicate `CREATE VIEW`: normalize catalog text whether it contains the full DDL or
   only the query body.
 - Format silently imports zero rows: map `xlsx` to the handler's `excel` type.
+- `adapter.columns(...)` empty for a view: the SQL Server implementation joins
+  `SYS.TABLES`, so views never match. Only the export page calls `columns()`, and its
+  object list comes from `exportObjects()` (physical tables only), so this is a boundary
+  rather than a defect — assert it explicitly instead of copying the view column count
+  from a dialect whose catalog covers both. PostgreSQL's catalog does, so the same
+  assertion is not portable.
 - Provider test accidentally uses classpath: verify through a temporary isolated
   provider registry and restore the application provider afterward.
 - Unchecked objects still transported: a transport handler that iterates the whole
-  schema instead of the page selection (PostgreSQL `transportSequences` read
-  `selectSequences(...)` and never `this.sequences`) moves everything even when the
-  user cleared the list. Assert the negative direction as well; when reverting the
-  fix, the guard must go red with `expected null, but was:<PostgresqlSequence@...>`.
+  schema instead of the page selection moves everything even when the user cleared the
+  list. PostgreSQL and SQL Server both had this in `transportSequences`, which read
+  `selectSequences(...)` and never `this.sequences`. Audit every object family in every
+  dialect, not just the one that failed first: types went through
+  `ShellDataTransportSelection.contains(...)` correctly while sequences did not.
+  Assert the negative direction as well; when reverting the fix, the guard must go red
+  with `expected null, but was:<PostgresqlSequence@...>` / `<SqlServerSequence@...>`.
 - Phantom dump gap: before adding a `dump<ObjectFamily>()` step, check whether the
-  dialect's `showCreateTable` already appends that family (PostgreSQL appends
-  `CREATE [UNIQUE] INDEX`). A redundant step duplicates the statement in the dump and
-  only survives because of the preceding `DROP ... IF EXISTS`.
+  dialect's `showCreateTable` already appends that family (PostgreSQL and SQL Server
+  both append `CREATE [UNIQUE] [CLUSTERED|NONCLUSTERED] INDEX`). A redundant step
+  duplicates the statement in the dump and only survives because of the preceding
+  `DROP ... IF EXISTS`. Only metadata-driven dialects (Dameng, Oracle — both
+  `DBMS_METADATA.GET_DDL('TABLE', ...)`) and dictionary-driven ones that rebuild the
+  DDL by hand need an explicit index step.
+- Single-table dump is not strictly single-table: SQL Server's `dumpType == 2` branch
+  calls `dumpType()` before dumping the selected table, so the file carries every
+  custom type in the scope. Treat that as intended (types are table dependencies), but
+  do not assert "no other objects" against the whole file — assert on the other tables.
 - Index silently missing after restore: Dameng's `showCreateTable` comes from
   `DBMS_METADATA.GET_DDL('TABLE', ...)`, which carries columns and constraints but not
   plain indexes. A dump step is required. When adding it, skip indexes that back a

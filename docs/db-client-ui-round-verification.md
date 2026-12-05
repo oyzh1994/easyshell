@@ -442,7 +442,55 @@ mvn -o -Dtest='cn.oyzh.easyshell.oracle.*Test,cn.oyzh.easyshell.data.oracle.*Tes
 
 ### 6.8 SQL Server
 
-（待填）
+环境：`127.0.0.1:14333`，`sa/easyshell@2026`。
+SQL Server 一个连接只对应一个库，页面「数据库」下拉项是 `库.模式` 组合作用域
+（`SqlServerDataAdapter.scopeName/scopeDatabase/scopeSchema`）。
+测试自建库 `EASYSHELL_SQLSRV_UI`，四个模式：夹具 `ES_UI`、传输目标 `ES_UI_T`、
+整库还原 `ES_UI_R`、单表还原 `ES_UI_S`。
+
+新增 `cn.oyzh.easyshell.data.sqlserver.SqlServerDataWorkflowUiIntegrationTest`（9 例）：
+
+| 用例 | 覆盖 |
+| --- | --- |
+| `adapterMetadataReflectsLiveSchema` | `库.模式` 作用域拆装、`scopes()` 含夹具作用域、`defaultScope()` 带分隔符、版本；表/视图/序列/函数/过程/触发器/自定义类型七类对象族；`exportObjects` 只含物理表；表 5 列 |
+| `exportsEveryFormatToChosenPath` | 8 种格式落到页面选定路径，SQL 校验表名，文本格式校验夹具值 |
+| `importsEveryFormatThroughAdapter` | 5 种格式回灌 `t_import_*` 后重查行数与值（导入模式 `1`＝追加，目标表为空） |
+| `dumpsWholeSchemaAndRestoresByRunningFile` | 整库转储 → **另一个模式**运行文件：表/视图/索引/触发器/序列/函数/过程/自定义类型/CHECK/数据全部恢复；恢复后的 CHECK 仍拒绝负值；触发器在目标模式触发且写入的是目标模式的审计表；源模式与源审计表均未污染 |
+| `dumpStructureOnlySkipsRecords` | `dataType=1` 不写记录 |
+| `dumpSingleTableWritesOnlyThatTable` | `dumpType=2` 单表转储不含审计表，可单独还原到空模式，索引随表定义一起恢复 |
+| `transportsObjectsToAnotherSchema` | 七类对象族跨模式传输（表连数据、索引随表定义、序列重启到源当前值），目标模式重查 + 数据/函数求值/触发器行为校验 |
+| `transportOnlyMovesSelectedObjects` | 只勾函数时，序列/表/视图/自定义类型都不能被搬走（护栏） |
+| `objectFamiliesKeepBehaviorAcrossRenameAndClone` | 表克隆（带数据）/改名；视图改定义/改名/克隆；序列克隆/改名（`NEXT VALUE FOR`）；函数与过程克隆+改名；触发器新增后双触发、删除后单触发；唯一索引克隆后仍强制唯一；自定义类型建表引用后删表删类型；CHECK 拒绝负值 |
+
+本轮修复的缺陷：
+
+1. **传输忽略序列勾选**（`ShellSqlServerDataTransportHandler.transportSequences`）：
+   该方法无条件按 `selectSequences` 全量传输，完全不读 `this.sequences`。
+   页面 `collectObjects()` 每次都会把七类对象族全部传下来（未勾选为空列表），
+   于是「只勾函数」的传输会把模式内所有序列一起搬走。改为勾选列表优先、`null` 才回退全量。
+   回退该修复，`transportOnlyMovesSelectedObjects` 报
+   `unselected sequence must not be transported expected null, but was:<SqlServerSequence@...>`。
+   这与 PostgreSQL 是同一处缺陷，说明「传输处理器必须读选择字段」要逐方言核一遍。
+
+验证命令与结果：
+
+```bash
+mvn -o -Dtest=SqlServerDataWorkflowUiIntegrationTest test   # 9 例通过，3.4s
+mvn -o -Dtest='SqlServer*Test,cn.oyzh.easyshell.db.data.SqlServerDataScopeTest,cn.oyzh.easyshell.query.sqlserver.SqlServerQuerySourceTest' test
+# 68 例通过（含既有 SqlServerIntegrationTest 18 例、SqlServerDesignUiTest 15 例、契约 12 例）
+```
+
+已知限制 / 观察：
+
+- **适配器 `columns()` 对视图返回空**：实现走 `SYS.COLUMNS JOIN SYS.TABLES`，视图不在
+  `SYS.TABLES` 里。当前唯一调用点是导出页（对象只来自物理表），所以不构成 UI 缺陷，
+  与 PG 的「`exportObjects` 只返回物理表」同属「导出链路只处理表」的边界。
+- **单表转储也会带上模式内全部自定义类型**：`doActionInternal` 的 `dumpType == 2` 分支
+  先调 `dumpType()` 再转储目标表。自定义类型是表结构的依赖，这里是有意为之，
+  但意味着「单表转储」并非严格只含一张表。
+- 表的普通索引**不需要**额外转储步骤：`ShellSqlServerClient.showCreateTable` 末尾已经拼
+  `CREATE [UNIQUE] [CLUSTERED|NONCLUSTERED] INDEX ...`，与 PostgreSQL 同构。
+  这是排查达梦/Oracle 索引缺口时必须先确认的一点，否则会写出重复的 `CREATE INDEX`。
 
 ### 6.9 DB2
 
