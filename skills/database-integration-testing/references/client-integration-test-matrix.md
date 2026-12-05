@@ -235,6 +235,15 @@ Do not silently collapse NULL into `''`.
   handler did this, so restore-time inserts fired the restored trigger (audit row count
   `1` expected, `3` observed) and any "seed then create view" script broke. Flush before
   every non-INSERT execution point, except inside a `SET IDENTITY_INSERT` window.
+- Oracle dump loses plain indexes too: `DBMS_METADATA.GET_DDL('TABLE', ...)` has no
+  index section (its `selectIndexes` already filters constraint/LOB/domain/function-based
+  indexes, so no extra filtering is needed). Emitting `DROP INDEX` in the dump needs
+  `ORA-01418` added to the tolerated codes of `ShellOracleHelper.buildDropIfExistsSql`,
+  otherwise the "drop if exists" block raises on a target without that index.
+- One index per column list: Oracle (`ORA-01408`) and Dameng (`此列列表已索引`) reject a
+  second index over the same column list. A lifecycle test that "clones" an index must
+  target a different column list than the fixture's index, otherwise the very first
+  `CREATE UNIQUE INDEX` fails before anything is asserted.
 
 ## Environment prerequisites
 

@@ -68,7 +68,7 @@ ShellDBData{Export,Import,Dump,Transport,RunFile}Controller
 | MySQL | `MysqlClientContractIntegrationTest`（表/视图/索引触发器/外键/例程/事件/批量/收窄） | `MysqlComplexDataIntegrationTest`（复杂列编辑、JSON、全格式导入导出、跨库传输） | 有 | 有 | 无 | `MysqlGeneratedColumnIntegrationTest` |
 | MariaDB | `MariadbClientContractIntegrationTest` | `MariadbComplexDataIntegrationTest` | 有 | 有 | 无 | 生成列 |
 | PostgreSQL | `PostgresqlClientContractIntegrationTest`（含序列/类型/克隆/模式改名） | `PostgresqlCustomTypeIntegrationTest`、`...DataFormat*Test` | 有（含 UI 适配器入口 `PostgresqlDataWorkflowUiIntegrationTest`） | 有（同左） | 有（同左，整库/仅结构/单表 + 跨模式运行文件） | 生成列/序列/触发器体 |
-| Oracle | `OracleClientContractIntegrationTest` | `OracleComplexDataIntegrationTest`（12 例，含 UDT、虚拟列、序列、克隆） | 有 | 有 | 有（`OracleSqlLargeValueExportTest` 仅单测） | 有 |
+| Oracle | `OracleClientContractIntegrationTest`（11g + 23c 参数化） | `OracleComplexDataIntegrationTest`（12 例，含 UDT、虚拟列、序列、克隆） | 有（含 UI 适配器入口 `OracleDataWorkflowUiIntegrationTest`） | 有（同左） | 有（同左，整库/仅结构/单表 + 跨用户运行文件） | 有 |
 | SQL Server | `SqlServerClientContractIntegrationTest` | `SqlServerIntegrationTest`（18 例，含 dump/run-file/全库 dump/传输/设计） | 有 | 有 | 有 | `SqlServerDesignUiTest` |
 | DB2 | `Db2ObjectLifecycleClientIntegrationTest`（11 例全对象族） | `Db2ComplexTypeClientIntegrationTest`、`Db2TableDesignClientIntegrationTest` | 部分 | 部分 | 部分 | 有 |
 | H2 | `H2ClientContractIntegrationTest` | `H2ComplexTableIntegrationTest`、`H2DesignAndDataTest` | 有 | 有 | 部分 | 有 |
@@ -387,7 +387,58 @@ mvn -o -Dtest='cn.oyzh.easyshell.dameng.*Test,cn.oyzh.easyshell.data.dameng.*Tes
 
 ### 6.7 Oracle
 
-（待填）
+环境：11g `127.0.0.1:21521/XE`、23c `127.0.0.1:31521/FREEPDB1`，
+SYSTEM/`easyshell@2026` 建用户，业务用户口令 `Easyshell2026`。
+Oracle 只有模式层级（模式即用户），`database` 恒为 `null`；每次运行随机生成 4 个模式：
+源 `EU11S*/EU23S*`、传输目标 `T*`、整库还原 `R*`、单表还原 `N*`。
+
+新增 `cn.oyzh.easyshell.data.oracle.OracleDataWorkflowUiIntegrationTest`（9 例 ×2 实例，`@Parameterized`，
+用 `-Doracle.test.mode=11g|23c` 可只跑一个）：
+
+| 用例 | 覆盖 |
+| --- | --- |
+| `adapterMetadataReflectsLiveSchema` | 模式列表、版本、`defaultScope`（确认为 `null`）；表/视图/序列/函数/过程/触发器/自定义类型七类对象族；能力表确认无事件；`exportObjects` 只含物理表；表 5 列、视图 3 列 |
+| `exportsEveryFormatToChosenPath` | 8 种格式落到页面选定路径，SQL 校验表名，文本格式校验夹具值 |
+| `importsEveryFormatThroughAdapter` | 5 种格式回灌 `T_IMPORT_*` 后重查行数与值（导入模式用页面默认的 `1`＝追加） |
+| `dumpsWholeSchemaAndRestoresByRunningFile` | 整库转储 → **另一个用户（模式）**运行文件：表/视图/索引/触发器/序列/函数/过程/自定义类型/数据全部恢复，视图可查、函数可调用，触发器在目标模式正常触发，源模式未污染 |
+| `dumpStructureOnlySkipsRecords` | `dataType=1` 不写记录 |
+| `dumpSingleTableWritesOnlyThatTable` | `dumpType=2` 单表转储不含审计表，能单独还原到空模式 |
+| `transportsObjectsToAnotherSchema` | 七类对象族跨模式传输，目标模式重查 + 数据校验 |
+| `transportOnlyMovesSelectedObjects` | 只勾函数时，序列/表/自定义类型都不能被搬走（护栏） |
+| `objectFamiliesKeepBehaviorAcrossRenameAndClone` | 视图改定义/改名/克隆；序列克隆/改名（`NEXTVAL`）；函数与过程克隆；触发器克隆后双触发、删克隆后单触发；唯一索引克隆后仍强制唯一；自定义类型建表引用后删表删类型；CHECK 约束拒绝非法值 |
+
+本轮修复的缺陷：
+
+1. **整库/单表转储丢失普通索引**（`ShellOracleDataDumpHandler`）：
+   与达梦同源——表定义来自 `DBMS_METADATA.GET_DDL('TABLE', ...)`，不含普通索引，处理器没有
+   对应的转储步骤。补 `dumpIndex(table)`：按表查索引 → `selectIndexDefinition` →
+   `ShellOracleUtil.removeSchema` → 条件删除 + `CREATE`。
+   回退该修复，`dumpsWholeSchemaAndRestoresByRunningFile` 报 `index should be restored`。
+   注：Oracle 的 `selectIndexes` 本身已排除主键/唯一约束、LOB、域索引与函数索引，
+   不需要像达梦那样额外过滤约束索引。
+2. **`DROP INDEX` 的「不存在则跳过」漏了 `ORA-01418`**（`ShellOracleHelper.buildDropIfExistsSql`）：
+   该模板只容忍 `-942/-2289/-4043/-4080/-32794`，而 Oracle 删不存在的索引用的是
+   `ORA-01418`，于是转储里的索引段在目标库直接抛错。补上 `-1418`，并同步
+   `isObjectNotExists` 的判定。
+3. **Oracle 不允许同一列列表建两个索引**（用例写法，不是产品缺陷）：
+   夹具已在 `(NAME)` 上建了索引，生命周期用例改用 `(MEMO)` 建唯一索引、
+   `(NAME, AMOUNT)` 作克隆索引；这与达梦的限制同类，写入 skill 失败模式。
+
+验证命令与结果：
+
+```bash
+mvn -o -Dtest=OracleDataWorkflowUiIntegrationTest -Doracle.test.mode=11g test   # 9 例通过
+mvn -o -Dtest=OracleDataWorkflowUiIntegrationTest -Doracle.test.mode=23c test   # 9 例通过
+mvn -o -Dtest='cn.oyzh.easyshell.oracle.*Test,cn.oyzh.easyshell.data.oracle.*Test' test
+```
+
+已知限制：
+
+- **`defaultScope` 返回 `null`**（与达梦、DB2、MySQL 一致）：页面打开时需手动选模式。
+- 转储产物一律剥掉模式限定，靠「运行文件由谁执行」决定落到哪个模式；因此跨模式还原必须换连接，
+  不能用同一个连接改模式名（这是 Oracle 模式即用户的必然结果）。
+- `DBMS_METADATA.GET_DDL` 的输出含 `STORAGE`/`TABLESPACE` 等物理子句，跨实例还原时若目标库
+  没有同名表空间会失败（本轮两个实例都用 `USERS`，未触发）。
 
 ### 6.8 SQL Server
 
