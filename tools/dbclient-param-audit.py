@@ -22,6 +22,7 @@
 用法：
   python tools/dbclient-param-audit.py
   python tools/dbclient-param-audit.py --raw-ddl
+  python tools/dbclient-param-audit.py --silent-entries   # 报告型，恒返回 0
   python tools/dbclient-param-audit.py --show mariadb:710,1340
   python tools/dbclient-param-audit.py --json
 
@@ -37,6 +38,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MAIN_JAVA = os.path.join(ROOT, "src", "main", "java")
 CLIENT_ROOT = os.path.join(MAIN_JAVA, "cn", "oyzh", "easyshell")
+# 契约定义在兄弟仓库 fx-base，可用 FXD_PATH 环境变量覆盖
+DB_CLIENT_PATH = os.environ.get("FXD_PATH") or os.path.join(
+    os.path.dirname(ROOT), "fx-base", "fx-db", "src", "main", "java",
+    "cn", "oyzh", "fx", "db", "DBClient.java")
 
 # 方言包名 -> 客户端类名
 CLIENTS = [
@@ -78,6 +83,78 @@ RAW_DDL_TOKENS = ['"DROP ', '"DELETE FROM ', '"TRUNCATE ',
 METHOD_HEAD = re.compile(
     r"(?m)^    (?:@\w+(?:\([^)]*\))?\s*\n\s*)*public [^\n;{]*\([^;{]*Param[^;{]*\)\s*\{")
 PARAM_ARG = re.compile(r"(\w+Param(?:<[^>]*>)?)\s+(\w+)")
+
+# 契约方法声明（含 default / abstract / 泛型前缀），用于「静默失效」检查
+CONTRACT_HEAD = re.compile(
+    r"(?m)^    (?:(?:public|protected)\s+)?(?:default\s+)?(?:<[^>]+>\s+)?"
+    r"[A-Za-z_][\w<>\[\], .]*\s+(\w+)\s*\(([^)]*)\)\s*\{")
+# 视为「空实现」的方法体：空块、返回 null/false/0/空集合
+NOOP_BODY = re.compile(
+    r"\s*(?:\{\s*\}|return\s+(?:null|false|0|List\.of\(\)|Collections\.emptyList\(\));"
+    r"|\{\s*return\s+(?:null|false|0|List\.of\(\)|Collections\.emptyList\(\));\s*\})\s*$")
+KEYWORDS = {"if", "for", "while", "switch", "catch", "else", "return", "try", "synchronized"}
+
+
+def signature_params(text):
+    """把形参列表解析成类型简称元组，用于跨文件按签名匹配（而非仅按方法名）。"""
+    result = []
+    for part in [item.strip() for item in text.split(",") if item.strip()]:
+        part = part.split("@")[-1].strip()
+        tokens = part.split()
+        if len(tokens) < 2:
+            return None
+        type_name = " ".join(tokens[:-1])
+        type_name = re.sub(r"<.*?>", "", type_name).replace("...", "[]").strip()
+        result.append(type_name.split(".")[-1])
+    return tuple(result)
+
+
+def iter_methods(text):
+    """产出 (name, params, body)：按声明行匹配的 public/default 方法。"""
+    for match in CONTRACT_HEAD.finditer(text):
+        name = match.group(1)
+        if name in KEYWORDS:
+            continue
+        params = signature_params(match.group(2))
+        if params is None:
+            continue
+        brace = text.index("{", match.end() - 1)
+        depth = 0
+        for pos in range(brace, len(text)):
+            if text[pos] == "{":
+                depth += 1
+            elif text[pos] == "}":
+                depth -= 1
+                if depth == 0:
+                    yield name, params, text[brace:pos + 1]
+                    break
+
+
+def analyze_silent_entries():
+    """找出契约层默认是空实现、但方言没有覆写同签名的入口。
+
+    这类入口会让调用「看起来成功、实际什么都没做」，H2 的 createFunction
+    就是这么漏掉的：方言只提供了同名不同参的便捷重载。
+    """
+    db_client = DB_CLIENT_PATH
+    if not os.path.isfile(db_client):
+        raise SystemExit(f"找不到契约文件: {db_client}")
+    with open(db_client, encoding="utf-8") as handle:
+        contract = {}
+        for name, params, body in iter_methods(handle.read()):
+            contract.setdefault((name, params), body)
+
+    noops = {sig for sig, body in contract.items() if NOOP_BODY.match(body)}
+    rows = []
+    for pkg, cls in CLIENTS:
+        path = os.path.join(CLIENT_ROOT, pkg, cls + ".java")
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8") as handle:
+            declared = {(name, params) for name, params, _ in iter_methods(handle.read())}
+        for name, params in sorted(noops - declared):
+            rows.append({"client": cls, "method": name, "params": ",".join(params)})
+    return rows
 
 
 def method_spans(text):
@@ -182,6 +259,8 @@ def show_snippets(targets, context=26):
 def main():
     parser = argparse.ArgumentParser(description="DBClient 方言子类审计")
     parser.add_argument("--raw-ddl", action="store_true", help="扫描业务层手写 DDL/DML")
+    parser.add_argument("--silent-entries", action="store_true",
+                        help="找出契约默认空实现且方言未覆写的入口")
     parser.add_argument("--json", action="store_true", help="输出 JSON")
     parser.add_argument("--show", nargs="*", default=None,
                         help="打印方法片段，格式 client:line,line（如 mariadb:710,1340）")
@@ -190,6 +269,22 @@ def main():
 
     if args.show:
         show_snippets(args.show)
+        return 0
+
+    if args.silent_entries:
+        rows = analyze_silent_entries()
+        if args.json:
+            print(json.dumps(rows, ensure_ascii=False, indent=2))
+        else:
+            current = None
+            for row in rows:
+                if row["client"] != current:
+                    current = row["client"]
+                    print(f"\n## {current}")
+                print(f"  {row['method']}({row['params']})")
+            print(f"\n契约默认空实现但未覆写 {len(rows)} 处（含方言本身不支持的能力，需人工分诊）"
+                  if rows else "\n所有方言都覆写了空实现契约方法")
+        # 报告型检查：方言不支持某能力属正常差异，因此不参与失败判定
         return 0
 
     if args.raw_ddl:

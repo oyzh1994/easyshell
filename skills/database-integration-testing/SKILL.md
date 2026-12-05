@@ -34,6 +34,16 @@ only through direct JDBC. Treat a skipped live test as unverified.
   `setIdentityInsert`, `restartSequence`, ...) instead of literal `DROP` / `DELETE FROM` /
   `SET ...` statements. SQL text generation (dump, formatter, SQL file writer) and the
   user SQL runner are the only allowed exceptions.
+- Every contract entry added by `DBClient` must be overridden by each dialect that can
+  support it, **with the exact signature** (`createFunction(DBFunctionCreateParam)` is not
+  satisfied by a convenience overload `createFunction(XxxRoutine)`). A default empty body
+  makes the call look successful while doing nothing. When the dialect genuinely cannot
+  support the capability, override and throw a clear exception instead of inheriting the
+  silent no-op.
+- A contract template that accepts a name must resolve the real object before delegating,
+  never pass a freshly built base object (`new DBViewBase()`). Dialects cast the argument
+  to their own subtype in `dropView` / record-binding paths, so a base instance fails with
+  `ClassCastException` only on real execution.
 
 ## Diagnosis before implementation
 
@@ -70,9 +80,16 @@ only through direct JDBC. Treat a skipped live test as unverified.
    indexes, triggers, or types, follow
    [object-lifecycle-integration-matrix.md](references/object-lifecycle-integration-matrix.md)
    and verify behavior after every lifecycle transition.
-8. Run only the targeted client test first. Fix the lowest shared layer that caused
+8. For H2/SQLite and other file-based dialects, run the same live assertions against a
+   temporary database file: the behaviour must not be inferred from another dialect. See
+   the file-database section of
+   [param-entry-semantics.md](references/param-entry-semantics.md).
+9. Run only the targeted client test first. Fix the lowest shared layer that caused
    the failure, then rerun the class.
-9. Record the defect's reusable lesson in the appropriate reference and validate the
+10. Audit contract coverage with `python tools/dbclient-param-audit.py` (parameter
+   narrowing) and `--silent-entries` (default no-op not overridden) before declaring the
+   work complete.
+11. Record the defect's reusable lesson in the appropriate reference and validate the
    project skill. Do not finish a bug-fix task without this skill update.
 
 Read [provider-integration-checklist.md](references/provider-integration-checklist.md)
@@ -125,6 +142,7 @@ Report:
 - test class and executed test count;
 - formats and complex types covered;
 - parameter entries covered (name-only / table-only / combined / mismatched);
+- for file-based dialects, the temporary database file used and that the run was not skipped;
 - any removed business-layer SQL, with the client method that replaced it;
 - any server-imposed limitation, with the database error code;
 - targeted commands run and whether anything was skipped.

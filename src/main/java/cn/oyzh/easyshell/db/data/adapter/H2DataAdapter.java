@@ -23,6 +23,8 @@ import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBName;
 import cn.oyzh.fx.db.DBScope;
 import cn.oyzh.fx.db.column.DBColumn;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
 import cn.oyzh.fx.db.data.handler.DataDumpHandler;
 import cn.oyzh.fx.db.data.handler.DataExportHandler;
@@ -70,6 +72,8 @@ public class H2DataAdapter implements ShellDataAdapter {
         return switch (type) {
             case TABLE -> dbClient.selectTables(null, dbName);
             case VIEW -> dbClient.selectViews(null, dbName);
+            case FUNCTION -> dbClient.selectFunctions(new DBFunctionSelectParam(null, dbName, null));
+            case SEQUENCE -> dbClient.selectSequences(new DBSequenceSelectParam(null, dbName, null));
             default -> List.of();
         };
     }
@@ -238,6 +242,8 @@ public class H2DataAdapter implements ShellDataAdapter {
         transportHandler.setTargetDatabase(targetScope);
         transportHandler.setTables(objects.get(ShellDataObjectType.TABLE));
         transportHandler.setViews(objects.get(ShellDataObjectType.VIEW));
+        transportHandler.setFunctions(objects.get(ShellDataObjectType.FUNCTION));
+        transportHandler.setSequences(objects.get(ShellDataObjectType.SEQUENCE));
     }
 
     @Override

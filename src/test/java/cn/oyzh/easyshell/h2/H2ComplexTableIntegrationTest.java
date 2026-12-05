@@ -9,12 +9,18 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.easyshell.h2.record.H2Record;
+import cn.oyzh.easyshell.h2.routine.H2Routine;
+import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.h2.record.H2RecordPrimaryKey;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.query.h2.ShellH2ExecuteResult;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
 import cn.oyzh.fx.db.param.DBTableAlertParam;
 import cn.oyzh.fx.db.param.DBViewAlertParam;
@@ -39,6 +45,14 @@ import cn.oyzh.fx.db.param.DBColumnSelectParam;
  * H2 复杂表端到端测试：元数据、导入导出、表编辑、关联视图、查询编辑和传输。
  */
 public class H2ComplexTableIntegrationTest {
+
+    static {
+        // 单个测试类运行时不会经过应用启动流程，需要显式初始化 JDBC Provider
+        try {
+            Class.forName("cn.oyzh.easyshell.driver.ShellJdbcDriverContext");
+        } catch (ClassNotFoundException ignored) {
+        }
+    }
 
     private Path tempDir;
 
@@ -453,6 +467,69 @@ public class H2ComplexTableIntegrationTest {
      *
      * @throws Throwable 异常
      */
+    /**
+     * 函数（别名）与序列的传输：目标端必须能重建函数，并保持序列的下一个取值。
+     */
+    @Test
+    public void testTransportFunctionsAndSequences() throws Throwable {
+        H2Routine function = new H2Routine();
+        function.setSchema("PUBLIC");
+        function.setName("DEMO_FN_ADD");
+        function.setDefinition("int demoFnAdd(int a, int b) { return a + b; }");
+        DBFunctionCreateParam<H2Routine> functionParam = new DBFunctionCreateParam<>(null, "PUBLIC");
+        functionParam.setFunction(function);
+        this.client.createFunction(functionParam);
+
+        H2Sequence sequence = new H2Sequence();
+        sequence.setSchema("PUBLIC");
+        sequence.setName("DEMO_SEQ_POS");
+        sequence.setCurrentVal(java.math.BigInteger.valueOf(42));
+        sequence.setIncrementBy(java.math.BigInteger.valueOf(3));
+        DBSequenceCreateParam<H2Sequence> sequenceParam = new DBSequenceCreateParam<>(null, "PUBLIC");
+        sequenceParam.setSequence(sequence);
+        this.client.createSequence(sequenceParam);
+
+        Path targetFile = this.tempDir.resolve("target-routine");
+        ShellH2Client target = new ShellH2Client(this.connect(targetFile));
+        target.start(5);
+        try {
+            H2DataTransportHandler handler = new H2DataTransportHandler();
+            handler.setSourceClient(this.client);
+            handler.setTargetClient(target);
+            handler.setFunctions(List.of(object("DEMO_FN_ADD")));
+            handler.setSequences(List.of(object("DEMO_SEQ_POS")));
+            handler.doAction();
+
+            H2Routine targetFunction = target.selectFunction(
+                    new DBFunctionSelectParam(null, "PUBLIC", "DEMO_FN_ADD"));
+            Assert.assertNotNull(targetFunction);
+            String definition = target.showCreateFunction(targetFunction);
+            Assert.assertNotNull(definition);
+            Assert.assertTrue(definition.toUpperCase().contains("CREATE ALIAS"));
+
+            H2Sequence targetSequence = target.selectSequence(
+                    new DBSequenceSelectParam(null, "PUBLIC", "DEMO_SEQ_POS"));
+            Assert.assertNotNull(targetSequence);
+            // BASE_VALUE 即下一次 nextval 返回值，传输后必须与来源一致
+            Assert.assertEquals(42, targetSequence.getCurrentVal().intValue());
+            Assert.assertEquals(3, targetSequence.getIncrementBy().intValue());
+        } finally {
+            target.close();
+        }
+    }
+
+    /**
+     * 构造传输对象
+     *
+     * @param name 对象名称
+     * @return 传输对象
+     */
+    private static DBDataTransportObject object(String name) {
+        DBDataTransportObject object = new DBDataTransportObject();
+        object.setName(name);
+        return object;
+    }
+
     @Test
     public void testTransportComplexTablesAndViews() throws Throwable {
         Path targetFile = this.tempDir.resolve("target");

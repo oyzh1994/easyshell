@@ -244,7 +244,13 @@ param.setCheckName("ck_age");
   会话开关与连接缓存的关系、级联删除参数、测试用例设计要求。
 - `SKILL.md` 增加两条硬约束与一条工作流步骤，并在 `Completion evidence` 中要求报告参数入口覆盖与被移除的业务层 SQL。
 
-### 7.6 复用工具（`tools/dbclient-param-audit.py`）
+### 7.6 后续专项
+
+H2 / SQLite 的对象族入口对齐（表、库、视图、函数、过程、序列）另行记录在
+[db-client-h2-sqlite-audit.md](db-client-h2-sqlite-audit.md)，本轮补充的
+「契约默认空实现未覆写」检查也来源于该专项。
+
+### 7.7 复用工具（`tools/dbclient-param-audit.py`）
 
 本轮排查用的临时脚本已整理为仓库工具，路径不写死、按脚本位置推导仓库根：
 
@@ -253,6 +259,7 @@ param.setCheckName("ck_age");
 | `python tools/dbclient-param-audit.py` | 扫 9 个方言的 `*SelectParam` 入口，列出未使用收窄字段的方法；有确定缺口时退出码 1 |
 | `python tools/dbclient-param-audit.py --all` | 列出全部参数入口（含正常项），用于人工巡检覆盖率 |
 | `python tools/dbclient-param-audit.py --raw-ddl` | 扫 `data/**` 业务层手写的 DDL/DML 字面量，与架构测试同口径，有命中时退出码 1 |
+| `python tools/dbclient-param-audit.py --silent-entries` | 按签名比对契约空实现是否被方言覆写（报告型） |
 | `python tools/dbclient-param-audit.py --show mariadb:710,1340` | 按行号打印方法片段，用于人工确认疑似缺口 |
 | `python tools/dbclient-param-audit.py --json` | 机器可读输出，便于接入 CI |
 

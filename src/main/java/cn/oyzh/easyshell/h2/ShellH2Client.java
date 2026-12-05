@@ -41,8 +41,11 @@ import cn.oyzh.fx.db.DBClient;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.DBFeature;
 import cn.oyzh.fx.db.param.DBFunctionAlertParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBProcedureSelectParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
 import cn.oyzh.fx.db.param.DBRecordUpdateParam;
@@ -446,6 +449,32 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
         }
         this.executeSqlSimple("ALTER SCHEMA " + H2GeneratorUtil.quote(originalName)
                 + " RENAME TO " + H2GeneratorUtil.quote(targetName.trim()));
+    }
+
+    /**
+     * 修改模式。
+     * <p>
+     * 与其他方言保持同一入口：按 {@code originalName → name} 生成重命名语句；
+     * 名称未变化时视为成功，不产生任何 SQL。
+     *
+     * @param schema 模式
+     * @return 修改成功返回 true
+     */
+    @Override
+    public boolean alterSchema(DBSchema schema) {
+        if (schema == null) {
+            return false;
+        }
+        String oldName = schema.originalName();
+        String newName = schema.getName();
+        if (StringUtil.isBlank(newName)) {
+            return false;
+        }
+        if (StringUtil.isBlank(oldName) || StringUtil.equalsIgnoreCase(oldName, newName)) {
+            return true;
+        }
+        this.renameSchema(oldName, newName);
+        return true;
     }
 
     @Override
@@ -1634,7 +1663,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
 
     @Override
     public void dropView(DBView view) {
-        this.dropView(view.getSchema(), (H2View) view);
+        this.dropView(view.getSchema(), view);
     }
 
     /**
@@ -1643,7 +1672,7 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
      * @param schema 模式名称
      * @param view   视图
      */
-    private void dropView(String schema, H2View view) {
+    private void dropView(String schema, DBView view) {
         schema = this.schemaName(schema);
         String viewName = this.requireExistingObject(schema, view.getName(), "view");
         this.executeSqlSimple("DROP VIEW " + H2GeneratorUtil.qualified(schema, viewName));
@@ -2625,6 +2654,28 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 重启序列。
+     * <p>
+     * H2 的 {@code BASE_VALUE} 即「下一次 nextval 返回值」，语义与
+     * {@code RESTART WITH} 一致，因此直接使用传入值重启，不做增量偏移。
+     *
+     * @param database     库名称，可为空
+     * @param schema       模式名称，可为空
+     * @param sequenceName 序列名称
+     * @param nextValue    下一次 nextval 应返回的值
+     */
+    @Override
+    public void restartSequence(String database, String schema, String sequenceName, BigInteger nextValue) {
+        if (StringUtil.isBlank(sequenceName) || nextValue == null) {
+            return;
+        }
+        String schemaName = this.schemaName(database, schema);
+        this.executeSqlSimple(database, schemaName,
+                "ALTER SEQUENCE " + H2GeneratorUtil.qualified(schemaName, sequenceName)
+                        + " RESTART WITH " + nextValue);
+    }
+
+    /**
      * 查询视图 SELECT 定义（来自 INFORMATION_SCHEMA.VIEWS.VIEW_DEFINITION）。
      *
      * @param viewName 视图名称
@@ -2819,6 +2870,22 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     /**
+     * 创建函数（契约入口）。
+     * <p>
+     * 统一入口在 {@code DBClient}，方言必须覆写；否则参数入口会被默认空实现吞掉，
+     * 表现为「调用成功但函数不存在」。
+     *
+     * @param param 创建参数
+     */
+    @Override
+    public void createFunction(DBFunctionCreateParam<?> param) {
+        if (param == null || !(param.getFunction() instanceof H2Routine function)) {
+            throw new IllegalArgumentException("H2 requires a routine to create a function");
+        }
+        this.createFunction(function);
+    }
+
+    /**
      * 修改函数。H2 不支持 ALTER ALIAS，采用 DROP + CREATE。
      *
      * @param originalName 原函数名
@@ -2926,6 +2993,28 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     @Override
     public void dropFunction(DBFunction function) throws Exception {
         this.dropFunctionInternal(function.getSchema(), function.getName());
+    }
+
+    /**
+     * 查询建函数语句。
+     * <p>
+     * H2 2.x 不提供对象的原始 DDL，但 {@code INFORMATION_SCHEMA.ROUTINES}
+     * 保留了别名函数的源码（{@code ROUTINE_DEFINITION}）或外部方法名
+     * （{@code EXTERNAL_NAME}），据此可重建等价的 {@code CREATE ALIAS}。
+     *
+     * @param function 函数
+     * @return 建函数语句，不存在时返回 {@code null}
+     */
+    @Override
+    public String showCreateFunction(DBFunction function) {
+        if (function == null || StringUtil.isBlank(function.getName())) {
+            return null;
+        }
+        H2Routine routine = this.selectFunction(function.getDbName(), function.getSchema(), function.getName());
+        if (routine == null) {
+            return null;
+        }
+        return ShellIndexHelper.stripTerminator(H2FunctionSqlGenerator.create(routine));
     }
 
     @Override
@@ -3859,6 +3948,55 @@ public class ShellH2Client implements ShellBaseClient, DBClient {
     }
 
     // ===== 特性 =====
+
+    /**
+     * 开启/关闭外键检查。
+     * <p>
+     * H2 用 {@code SET REFERENTIAL_INTEGRITY} 表达与 MySQL
+     * {@code FOREIGN_KEY_CHECKS} 等价的会话级开关，传输期间依赖它绕过父子表顺序约束。
+     *
+     * @param database 库名称，可为空
+     * @param enabled  是否启用
+     */
+    @Override
+    public void setForeignKeyChecks(String database, boolean enabled) {
+        this.executeSqlSimple("SET REFERENTIAL_INTEGRITY " + (enabled ? "TRUE" : "FALSE") + ";");
+    }
+
+    /**
+     * 创建存储过程。
+     * <p>
+     * H2 没有存储过程，只有别名函数；这里明确拒绝，避免调用方以为创建成功。
+     *
+     * @param param 创建参数
+     */
+    @Override
+    public void createProcedure(DBProcedureCreateParam<?> param) {
+        throw new ShellException("H2 不支持存储过程，请使用别名函数");
+    }
+
+    /**
+     * 修改存储过程。H2 无存储过程，明确拒绝。
+     *
+     * @param param 修改参数
+     */
+    @Override
+    public void alertProcedure(DBProcedureAlertParam<?> param) {
+        throw new ShellException("H2 不支持存储过程，请使用别名函数");
+    }
+
+    /**
+     * 重命名存储过程。H2 无存储过程，明确拒绝。
+     *
+     * @param database        库名称
+     * @param schema          模式名称
+     * @param oldName         原名称
+     * @param newName         新名称
+     */
+    @Override
+    public void renameProcedure(String database, String schema, String oldName, String newName) {
+        throw new ShellException("H2 不支持存储过程，请使用别名函数");
+    }
 
     @Override
     public boolean isSupportFeature(DBFeature feature) {

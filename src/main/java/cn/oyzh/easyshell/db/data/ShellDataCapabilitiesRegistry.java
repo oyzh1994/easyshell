@@ -65,11 +65,20 @@ public final class ShellDataCapabilitiesRegistry {
             ShellDataObjectType.EVENT);
 
     /**
-     * H2、SQLite传输对象
+     * SQLite传输对象：无序列，函数不可持久化，仅表与视图
      */
     private static final List<ShellDataObjectType> TABLE_OBJECTS = List.of(
             ShellDataObjectType.TABLE,
             ShellDataObjectType.VIEW);
+
+    /**
+     * H2传输对象：支持别名函数与序列，无存储过程
+     */
+    private static final List<ShellDataObjectType> H2_OBJECTS = List.of(
+            ShellDataObjectType.TABLE,
+            ShellDataObjectType.VIEW,
+            ShellDataObjectType.FUNCTION,
+            ShellDataObjectType.SEQUENCE);
 
     /**
      * MongoDB传输对象
@@ -105,7 +114,7 @@ public final class ShellDataCapabilitiesRegistry {
         map.put(DBDialect.SQLSERVER, new ShellDataCapabilities(DBDialect.SQLSERVER,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TYPE_OBJECTS, "sql", "sql", false));
         map.put(DBDialect.H2, new ShellDataCapabilities(DBDialect.H2,
-                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
+                "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, H2_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.SQLITE, new ShellDataCapabilities(DBDialect.SQLITE,
                 "base.tableName", SQL_EXPORT_FORMATS, SQL_IMPORT_FORMATS, TABLE_OBJECTS, "sql", "sql", true));
         map.put(DBDialect.MONGODB, new ShellDataCapabilities(DBDialect.MONGODB,

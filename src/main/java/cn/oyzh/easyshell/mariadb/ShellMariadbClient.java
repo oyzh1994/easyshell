@@ -1513,7 +1513,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
      * @param schema   模式名称
      * @param view     视图
      */
-    public void dropView(String database, String schema, MariadbView view) {
+    public void dropView(String database, String schema, DBView view) {
         String dbName = this.scopeOf(database, view.getDbName());
         String sql = "DROP VIEW IF EXISTS " + DBUtil.wrap(dbName, view.getName(), this.dialect());
         this.executeSqlSimple(dbName, null, sql);
@@ -1521,7 +1521,7 @@ public class ShellMariadbClient implements ShellBaseClient, DBClient {
 
     @Override
     public void dropView(DBView view) {
-        this.dropView(view.getDbName(), view.getSchema(), (MariadbView) view);
+        this.dropView(view.getDbName(), view.getSchema(), view);
     }
 
     @Override

@@ -3,6 +3,7 @@ package cn.oyzh.easyshell.sqlite;
 import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.internal.ShellPrototype;
 import cn.oyzh.easyshell.sqlite.column.SQLiteColumn;
+import cn.oyzh.easyshell.sqlite.function.SQLiteFunction;
 import cn.oyzh.easyshell.sqlite.index.SQLiteIndex;
 import cn.oyzh.easyshell.sqlite.table.SQLiteTable;
 import cn.oyzh.easyshell.sqlite.trigger.SQLiteTrigger;
@@ -13,6 +14,7 @@ import cn.oyzh.fx.db.DBIndex;
 import cn.oyzh.fx.db.DBTrigger;
 import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
@@ -30,8 +32,10 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -265,6 +269,70 @@ public class SqliteClientContractIntegrationTest {
         String count = client.queryString(DATABASE, null, "SELECT COUNT(*) FROM " + tableName);
         assertTrue(count, "2".equals(count));
         client.dropTable(DATABASE, null, tableName);
+    }
+
+    /**
+     * 函数（表函数视图 / 生成列）创建后必须能通过 dropFunction 删除。
+     * <p>
+     * SQLite 无服务端持久化函数：创建函数实际落成视图或生成列，
+     * 因此删除入口要按种类分派，不能直接下发 {@code DROP FUNCTION}。
+     */
+    @Test
+    public void functionLifecycleDropsKindSpecificObject() throws Exception {
+        // 表函数视图 → 实际是视图
+        SQLiteFunction function = new SQLiteFunction();
+        function.setDbName(DATABASE);
+        function.setKind(SQLiteFunction.KIND_TABLE_VIEW);
+        function.setName("contract_fn_view");
+        function.setDefinition("SELECT 1 AS n");
+        DBFunctionCreateParam<SQLiteFunction> createParam = new DBFunctionCreateParam<>(DATABASE, null);
+        createParam.setFunction(function);
+        client.createFunction(createParam);
+        assertNotNull(client.selectView(DATABASE, null, "contract_fn_view"));
+
+        client.dropFunction(function);
+        assertTrue(client.selectView(DATABASE, null, "contract_fn_view") == null);
+
+        // 生成列 → 实际是表字段
+        String tableName = "contract_fn_table";
+        client.createTable(table(tableName, "id", "name"));
+        SQLiteFunction column = new SQLiteFunction();
+        column.setDbName(DATABASE);
+        column.setKind(SQLiteFunction.KIND_GENERATED_COLUMN);
+        column.setName("gen_col");
+        column.setTargetTable(tableName);
+        column.setReturnType("INTEGER");
+        column.setExpression("id * 2");
+        DBFunctionCreateParam<SQLiteFunction> columnParam = new DBFunctionCreateParam<>(DATABASE, null);
+        columnParam.setFunction(column);
+        client.createFunction(columnParam);
+        assertTrue(client.selectColumns(new DBColumnSelectParam(DATABASE, null, tableName)).stream()
+                .anyMatch(item -> "gen_col".equalsIgnoreCase(item.getName())));
+
+        client.dropFunction(column);
+        assertTrue(client.selectColumns(new DBColumnSelectParam(DATABASE, null, tableName)).stream()
+                .noneMatch(item -> "gen_col".equalsIgnoreCase(item.getName())));
+
+        // 内置函数不可删除，必须明确拒绝而不是下发非法 SQL
+        SQLiteFunction builtin = new SQLiteFunction();
+        builtin.setName("abs");
+        builtin.setKind(SQLiteFunction.KIND_BUILTIN);
+        assertThrows(UnsupportedOperationException.class, () -> client.dropFunction(builtin));
+
+        client.dropTable(DATABASE, null, tableName);
+    }
+
+    /**
+     * 外键开关：与 MySQL/MariaDB 同名的会话级入口，SQLite 映射到 PRAGMA。
+     */
+    @Test
+    public void foreignKeyChecksToggle() {
+        client.setForeignKeyChecks(DATABASE, true);
+        assertEquals("1", client.queryString(DATABASE, null, "PRAGMA foreign_keys"));
+        client.setForeignKeyChecks(DATABASE, false);
+        assertEquals("0", client.queryString(DATABASE, null, "PRAGMA foreign_keys"));
+        // 恢复默认开启，避免影响后续用例
+        client.setForeignKeyChecks(DATABASE, true);
     }
 
     /**

@@ -115,3 +115,62 @@ PostgreSQL 删除表/视图/序列/类型时，若存在依赖对象必须显式
 
 同一用例顺带断言“不存在则跳过”系列（`dropXxxIfExists`、`dropObjectIfExists`）
 对缺失对象不抛异常、对存在对象确实删除。
+
+## 4. 文件型数据库（H2 / SQLite）的真实测试
+
+H2 与 SQLite 没有服务端，但集成测试同样必须真实执行，不允许用 mock 推断行为。
+
+- 驱动装在 `~/.easyshell_dev/drivers`（测试态）或 `~/.easyshell/drivers`（生产态），
+  目录名形如 `h2-2.5-or-later-remote-2.5.252`，内含 jar 与 `meta.json`；
+  缺失驱动时 `JdbcDriverRegistry` 只会空转，不会回退到 classpath。
+- 数据库用 `Files.createTempDirectory(...)` 下的新文件，`@AfterClass` 删除。
+- 测试类必须显式触发 `ShellJdbcDriverContext` 的静态块，否则报
+  `JDBC provider manager is not configured`。只在一个类里初始化会让其它类
+  **依赖测试执行顺序**（单独跑失败、全量跑通过），必须每类各自初始化。
+- H2 的 `NEXT VALUE` 在同一语句内多次调用返回同一个值；`INFORMATION_SCHEMA.SEQUENCES.BASE_VALUE`
+  就是「下一次 nextval 返回值」，`RESTART WITH` 直接使用该语义，不要加增量。
+- SQLite 的 `PRAGMA foreign_keys` 是连接级开关；连接按 `(database, schema)` 缓存，
+  所以开关对同作用域的后续语句生效。
+
+## 5. 入口对齐的三个陷阱
+
+### 同名不同参：契约入口被「便捷重载」掩盖
+
+H2 只实现了 `createFunction(H2Routine)`，契约入口 `createFunction(DBFunctionCreateParam)`
+沿用 `DBClient` 的空实现。调用方按契约调用会「成功返回、函数不存在」。
+
+- 检查方式：按**方法名 + 形参类型**比对，而不是只比对方法名；
+  `python tools/dbclient-param-audit.py --silent-entries` 已内置该检查。
+- 方言确实不支持时，覆写并抛异常（如 H2/SQLite 的 `createProcedure`），不要留空实现。
+
+### 基类对象透传：只在真实执行时才炸
+
+`dropViewIfExists(db, schema, name)` 早期实现 `new DBViewBase()` 再调 `dropView`，
+而 MySQL/MariaDB/H2 的 `dropView` 内部强转为各自的 `XxxView`，真实执行直接
+`ClassCastException`。
+
+- 模板方法只有名称时，先 `selectXxx` 查出真实对象再删除。
+- 方言侧若只在删除时用到基类属性（库名、模式、名称），把重载参数放宽到基类接口，
+  从根上去掉强转。
+
+### 按种类分派：同一入口对应不同真实对象
+
+SQLite 的「函数」可能是视图（表函数视图）、表字段（生成列）或不可持久化的内置函数。
+删除入口必须按 `kind` 分派，并对不可删除的种类明确拒绝：
+
+| kind | 真实对象 | 删除动作 |
+|---|---|---|
+| `TABLE_VIEW` | 视图 | `DROP VIEW`（先做存在性校验） |
+| `GENERATED_COLUMN` | 表字段 | `ALTER TABLE ... DROP COLUMN` |
+| `BUILTIN` / `SQL_EXPRESSION` | 不存在 | 抛 `UnsupportedOperationException` |
+
+## 6. 会话级开关的方言映射
+
+| 语义 | MySQL / MariaDB | H2 | SQLite | 达梦 | SQL Server |
+|---|---|---|---|---|---|
+| 关闭外键检查 | `SET FOREIGN_KEY_CHECKS` | `SET REFERENTIAL_INTEGRITY` | `PRAGMA foreign_keys` | — | — |
+| 显式插入自增值 | — | 不需要 | — | `SET IDENTITY_INSERT` | `SET IDENTITY_INSERT` |
+| 重启序列 | — | `ALTER SEQUENCE ... RESTART WITH` | — | — | `ALTER SEQUENCE ... RESTART WITH` |
+
+统一入口为 `setForeignKeyChecks` / `setIdentityInsert` / `restartSequence`，
+业务层不得出现上述任一 SQL 字面量。

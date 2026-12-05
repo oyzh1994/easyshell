@@ -49,6 +49,8 @@ import cn.oyzh.fx.db.param.DBFunctionAlertParam;
 import cn.oyzh.fx.db.param.DBFunctionCreateParam;
 import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureAlertParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBRecordDeleteParam;
 import cn.oyzh.fx.db.param.DBRecordInsertParam;
 import cn.oyzh.fx.db.param.DBRecordSelectParam;
@@ -89,6 +91,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -1699,6 +1702,47 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
         return full == null ? null : full.getDefinition();
     }
 
+    /**
+     * 删除函数。
+     * <p>
+     * SQLite 没有服务端持久化函数，只有「生成列」与「表函数视图」两种以函数形式呈现的对象，
+     * 因此按种类分派到对应的真实对象删除；内置函数与纯表达式模板无法持久化，明确拒绝。
+     *
+     * @param function 函数
+     * @throws Exception 删除失败
+     */
+    @Override
+    public void dropFunction(DBFunction function) throws Exception {
+        if (function == null || StringUtil.isBlank(function.getName())) {
+            return;
+        }
+        if (!(function instanceof SQLiteFunction value)) {
+            throw new UnsupportedOperationException("SQLite 需要具体的函数对象才能判断删除目标");
+        }
+        String kind = Objects.toString(value.getKind(), "");
+        String functionName = value.getName();
+        String dbName = this.databaseName(value.getDbName(), value.getSchema());
+        if (SQLiteFunction.KIND_TABLE_VIEW.equals(kind)) {
+            // 表函数视图本质是视图，走视图删除以复用既有的存在性校验
+            this.requireExistingObject(dbName, functionName, "view");
+            this.executeSqlSimple(dbName, null,
+                    "DROP VIEW " + SQLiteGeneratorUtil.qualified(dbName, functionName));
+            return;
+        }
+        if (SQLiteFunction.KIND_GENERATED_COLUMN.equals(kind)) {
+            String tableName = value.getTargetTable();
+            if (StringUtil.isBlank(tableName)) {
+                throw new IllegalArgumentException("SQLite 生成列缺少所属表: " + functionName);
+            }
+            this.executeSqlSimple(dbName, null,
+                    "ALTER TABLE " + SQLiteGeneratorUtil.qualified(dbName, tableName)
+                            + " DROP COLUMN " + SQLiteGeneratorUtil.quote(functionName));
+            return;
+        }
+        throw new UnsupportedOperationException(
+                "SQLite 内置函数或表达式模板不支持删除: " + functionName);
+    }
+
     @Override
     public int functionSize(String database, String schema) {
         String dbName = this.databaseName(database, schema);
@@ -2685,6 +2729,53 @@ public class ShellSqliteClient implements ShellBaseClient, DBClient {
     // ===== 特性 =====
 
     // 已下线：单作用域批量插入入口，统一使用 insertBatch(database, schema, sqlList, newConnection)
+
+    /**
+     * 开启/关闭外键检查。
+     * <p>
+     * SQLite 用 {@code PRAGMA foreign_keys} 表达与 MySQL {@code FOREIGN_KEY_CHECKS}
+     * 等价的会话级开关；连接按 (database, schema) 缓存，因此开关对后续语句生效。
+     *
+     * @param database 库名称，可为空
+     * @param enabled  是否启用
+     */
+    @Override
+    public void setForeignKeyChecks(String database, boolean enabled) {
+        this.executeSqlSimple(database, null, "PRAGMA foreign_keys = " + (enabled ? "ON" : "OFF") + ";");
+    }
+
+    /**
+     * 创建存储过程。SQLite 无存储过程，明确拒绝而不是静默成功。
+     *
+     * @param param 创建参数
+     */
+    @Override
+    public void createProcedure(DBProcedureCreateParam<?> param) {
+        throw new ShellException("SQLite 不支持存储过程");
+    }
+
+    /**
+     * 修改存储过程。SQLite 无存储过程，明确拒绝。
+     *
+     * @param param 修改参数
+     */
+    @Override
+    public void alertProcedure(DBProcedureAlertParam<?> param) {
+        throw new ShellException("SQLite 不支持存储过程");
+    }
+
+    /**
+     * 重命名存储过程。SQLite 无存储过程，明确拒绝。
+     *
+     * @param database 库名称
+     * @param schema   模式名称
+     * @param oldName  原名称
+     * @param newName  新名称
+     */
+    @Override
+    public void renameProcedure(String database, String schema, String oldName, String newName) {
+        throw new ShellException("SQLite 不支持存储过程");
+    }
 
     @Override
     public boolean isSupportFeature(DBFeature feature) {

@@ -4,11 +4,14 @@ import cn.oyzh.easyshell.domain.ShellConnect;
 import cn.oyzh.easyshell.h2.check.H2Check;
 import cn.oyzh.easyshell.h2.column.H2Column;
 import cn.oyzh.easyshell.h2.index.H2Index;
+import cn.oyzh.easyshell.h2.routine.H2Routine;
 import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
 import cn.oyzh.easyshell.h2.view.H2View;
 import cn.oyzh.easyshell.internal.ShellPrototype;
+import cn.oyzh.fx.db.DBSchema;
+import cn.oyzh.easyshell.exception.ShellException;
 import cn.oyzh.fx.db.column.DBColumns;
 import cn.oyzh.fx.db.DBIndexBase;
 import cn.oyzh.fx.db.DBIndex;
@@ -17,7 +20,10 @@ import cn.oyzh.fx.db.DBTriggerBase;
 import cn.oyzh.fx.db.param.DBCheckSelectParam;
 import cn.oyzh.fx.db.param.DBColumnSelectParam;
 import cn.oyzh.fx.db.param.DBForeignKeySelectParam;
+import cn.oyzh.fx.db.param.DBFunctionCreateParam;
+import cn.oyzh.fx.db.param.DBFunctionSelectParam;
 import cn.oyzh.fx.db.param.DBIndexSelectParam;
+import cn.oyzh.fx.db.param.DBProcedureCreateParam;
 import cn.oyzh.fx.db.param.DBSequenceCreateParam;
 import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTableCreateParam;
@@ -40,6 +46,7 @@ import java.util.List;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -229,6 +236,100 @@ public class H2ClientContractIntegrationTest {
     }
 
     /**
+     * 序列重启：{@code RESTART WITH} 的取值即下一次 nextval 返回值。
+     */
+    @Test
+    public void restartSequenceResetsNextValue() throws Exception {
+        H2Sequence sequence = new H2Sequence();
+        sequence.setSchema(SCHEMA);
+        sequence.setName("SEQ_RESTART");
+        sequence.setCurrentVal(BigInteger.valueOf(5));
+        sequence.setIncrementBy(BigInteger.TWO);
+        DBSequenceCreateParam<H2Sequence> createParam = new DBSequenceCreateParam<>(null, SCHEMA);
+        createParam.setSequence(sequence);
+        client.createSequence(createParam);
+
+        client.restartSequence(null, SCHEMA, "SEQ_RESTART", BigInteger.valueOf(100));
+        H2Sequence restarted = client.selectSequence(new DBSequenceSelectParam(null, SCHEMA, "SEQ_RESTART"));
+        assertNotNull(restarted);
+        // BASE_VALUE 即下一次 nextval 返回值
+        assertEquals(BigInteger.valueOf(100), restarted.getCurrentVal());
+
+        // 名称或值缺失时静默跳过；序列不存在时由数据库报错（与其他方言一致）
+        client.restartSequence(null, SCHEMA, "SEQ_RESTART", null);
+        assertThrows(ShellException.class,
+                () -> client.restartSequence(null, SCHEMA, "SEQ_RESTART_MISSING", BigInteger.ONE));
+
+        client.dropSequence(restarted);
+    }
+
+    /**
+     * 函数（CREATE ALIAS）生命周期：创建后能反查建函数语句，删除后不可见。
+     */
+    @Test
+    public void functionLifecycle() throws Exception {
+        H2Routine function = new H2Routine();
+        function.setSchema(SCHEMA);
+        function.setName("FN_CONTRACT");
+        function.setDefinition("int fnContract(int x) { return x + 1; }");
+        DBFunctionCreateParam<H2Routine> createParam = new DBFunctionCreateParam<>(null, SCHEMA);
+        createParam.setFunction(function);
+        client.createFunction(createParam);
+
+        H2Routine created = client.selectFunction(new DBFunctionSelectParam(null, SCHEMA, "FN_CONTRACT"));
+        assertNotNull(created);
+        assertEquals("FUNCTION", created.getType());
+
+        // H2 无原始 DDL，按 INFORMATION_SCHEMA.ROUTINES 重建 CREATE ALIAS
+        String definition = client.showCreateFunction(created);
+        assertNotNull(definition);
+        assertTrue(definition, definition.toUpperCase().contains("CREATE ALIAS"));
+        assertTrue(definition, definition.contains("FN_CONTRACT"));
+        assertTrue(definition, definition.contains("return x + 1"));
+
+        // 不存在的函数返回 null，不抛异常
+        H2Routine missing = new H2Routine();
+        missing.setName("FN_CONTRACT_MISSING");
+        assertTrue(client.showCreateFunction(missing) == null);
+
+        client.dropFunction(created);
+        assertTrue(client.selectFunction(new DBFunctionSelectParam(null, SCHEMA, "FN_CONTRACT")) == null);
+        assertTrue(client.showCreateFunction(created) == null);
+    }
+
+    /**
+     * 外键开关与会话级校验：H2 用 SET REFERENTIAL_INTEGRITY 表达；
+     * 存储过程不支持时必须显式拒绝，不能静默成功。
+     */
+    @Test
+    public void foreignKeySwitchAndUnsupportedProcedures() {
+        client.setForeignKeyChecks(null, false);
+        client.setForeignKeyChecks(null, true);
+
+        assertThrows(ShellException.class,
+                () -> client.createProcedure(new DBProcedureCreateParam<>(null, SCHEMA)));
+    }
+
+    /**
+     * 模式改名走统一入口 {@code alterSchema(DBSchema)}。
+     */
+    @Test
+    public void alterSchemaRenamesThroughContractEntry() {
+        client.createSchema("CONTRACT_SCHEMA_SRC");
+        DBSchema schema = client.findSchema("CONTRACT_SCHEMA_SRC");
+        assertNotNull(schema);
+        schema.initStatus();
+        schema.setName("CONTRACT_SCHEMA_DST");
+
+        assertTrue(client.alterSchema(schema));
+        assertNotNull(client.findSchema("CONTRACT_SCHEMA_DST"));
+        assertTrue(client.findSchema("CONTRACT_SCHEMA_SRC") == null);
+
+        client.dropSchema(null, "CONTRACT_SCHEMA_DST");
+    }
+
+
+    /**
      * 批量插入四参入口。
      */
     @Test
@@ -338,6 +439,8 @@ public class H2ClientContractIntegrationTest {
         client.dropObjectIfExists(null, SCHEMA, "TRG_NARROW_B", "TRIGGER");
         assertFalse(client.existTrigger(null, SCHEMA, "TRG_NARROW_B"));
 
+        // 视图依赖表，先删视图再删表
+        client.dropViewIfExists(null, SCHEMA, "CONTRACT_NARROW_VIEW_A");
         client.dropTable(null, SCHEMA, tableB);
         client.dropTable(null, SCHEMA, tableA);
     }

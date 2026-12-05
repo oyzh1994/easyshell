@@ -10,8 +10,12 @@ import cn.oyzh.easyshell.h2.generator.H2GeneratorUtil;
 import cn.oyzh.easyshell.h2.generator.record.H2RecordSqlGenerator;
 import cn.oyzh.easyshell.h2.generator.view.H2ViewCreateSqlGenerator;
 import cn.oyzh.easyshell.h2.index.H2Index;
+import cn.oyzh.easyshell.h2.routine.H2Routine;
+import cn.oyzh.easyshell.h2.sequence.H2Sequence;
 import cn.oyzh.easyshell.h2.table.H2Table;
 import cn.oyzh.easyshell.h2.trigger.H2Trigger;
+import cn.oyzh.fx.db.param.DBSequenceCreateParam;
+import cn.oyzh.fx.db.param.DBSequenceSelectParam;
 import cn.oyzh.fx.db.param.DBTriggerSelectParam;
 import cn.oyzh.fx.db.DBDialect;
 import cn.oyzh.fx.db.data.dto.DBDataTransportObject;
@@ -38,6 +42,16 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
 
     private List<DBDataTransportObject> views;
 
+    /**
+     * 函数（H2 别名函数）
+     */
+    private List<DBDataTransportObject> functions;
+
+    /**
+     * 序列
+     */
+    private List<DBDataTransportObject> sequences;
+
     private final List<String> tablesWithDependencies = new ArrayList<>();
 
     private final List<String> viewsWithTriggers = new ArrayList<>();
@@ -59,6 +73,29 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
                 && this.sourceClient.schemaName(this.sourceDatabase)
                 .equalsIgnoreCase(this.targetClient.schemaName(this.targetDatabase))) {
             throw new IllegalArgumentException("Source and target H2 schemas must be different");
+        }
+        // 序列与函数可能被表定义、生成列或视图引用，先于表传输
+        if (this.sequences != null) {
+            for (DBDataTransportObject sequence : this.sequences) {
+                this.checkInterrupt();
+                try {
+                    this.transportSequence(sequence.getName());
+                    this.processedIncr();
+                } catch (Exception ex) {
+                    this.handleTransportError(ex);
+                }
+            }
+        }
+        if (this.functions != null) {
+            for (DBDataTransportObject function : this.functions) {
+                this.checkInterrupt();
+                try {
+                    this.transportFunction(function.getName());
+                    this.processedIncr();
+                } catch (Exception ex) {
+                    this.handleTransportError(ex);
+                }
+            }
         }
         if (this.tables != null) {
             for (DBDataTransportObject table : this.tables) {
@@ -364,5 +401,94 @@ public class H2DataTransportHandler extends DBDataTransportHandler<String> {
      */
     public void setViews(List<DBDataTransportObject> views) {
         this.views = views;
+    }
+
+    /**
+     * 设置函数（H2 别名函数）
+     *
+     * @param functions 函数列表
+     */
+    public void setFunctions(List<DBDataTransportObject> functions) {
+        this.functions = functions;
+    }
+
+    /**
+     * 设置序列
+     *
+     * @param sequences 序列列表
+     */
+    public void setSequences(List<DBDataTransportObject> sequences) {
+        this.sequences = sequences;
+    }
+
+    /**
+     * 传输函数（H2 别名函数）。
+     *
+     * @param functionName 函数名称
+     * @throws Exception 异常
+     */
+    private void transportFunction(String functionName) throws Exception {
+        try {
+            String sourceSchema = this.sourceClient.schemaName(this.sourceDatabase);
+            String targetSchema = this.targetClient.schemaName(this.targetDatabase);
+            H2Routine sourceFunction = this.sourceClient.selectFunction(null, sourceSchema, functionName);
+            if (sourceFunction == null) {
+                throw new IllegalArgumentException("Source H2 function does not exist: " + functionName);
+            }
+            // 目标端先清理同名函数，避免 CREATE ALIAS 冲突
+            this.targetClient.dropFunctionIfExists(null, targetSchema, functionName);
+            String createDefinition = this.sourceClient.showCreateFunction(sourceFunction);
+            if (StringUtil.isBlank(createDefinition)) {
+                throw new IllegalArgumentException("Source H2 function definition is empty: " + functionName);
+            }
+            this.targetClient.executeSqlSimple(null, targetSchema,
+                    this.requalifySchema(createDefinition, sourceSchema, targetSchema));
+            this.message("Create Function " + functionName);
+        } catch (Exception ex) {
+            if (this.isContinueWithErrors()) {
+                this.exception(ex);
+                this.processedDecr();
+            } else {
+                throw ex;
+            }
+        }
+    }
+
+    /**
+     * 传输序列，并保持来源序列的下一个取值。
+     *
+     * @param sequenceName 序列名称
+     * @throws Exception 异常
+     */
+    private void transportSequence(String sequenceName) throws Exception {
+        try {
+            String sourceSchema = this.sourceClient.schemaName(this.sourceDatabase);
+            String targetSchema = this.targetClient.schemaName(this.targetDatabase);
+            H2Sequence sourceSequence = this.sourceClient.selectSequence(
+                    new DBSequenceSelectParam(null, sourceSchema, sequenceName));
+            if (sourceSequence == null) {
+                throw new IllegalArgumentException("Source H2 sequence does not exist: " + sequenceName);
+            }
+            this.targetClient.dropSequenceIfExists(null, targetSchema, sequenceName);
+            H2Sequence targetSequence = new H2Sequence();
+            targetSequence.copy(sourceSequence);
+            targetSequence.setSchema(targetSchema);
+            DBSequenceCreateParam<H2Sequence> createParam = new DBSequenceCreateParam<>(null, targetSchema);
+            createParam.setSequence(targetSequence);
+            this.targetClient.createSequence(createParam);
+            // H2 的 BASE_VALUE 即下一次 nextval 返回值，直接按来源值重启
+            if (sourceSequence.getCurrentVal() != null) {
+                this.targetClient.restartSequence(null, targetSchema, sequenceName,
+                        sourceSequence.getCurrentVal());
+            }
+            this.message("Create Sequence " + sequenceName);
+        } catch (Exception ex) {
+            if (this.isContinueWithErrors()) {
+                this.exception(ex);
+                this.processedDecr();
+            } else {
+                throw ex;
+            }
+        }
     }
 }
